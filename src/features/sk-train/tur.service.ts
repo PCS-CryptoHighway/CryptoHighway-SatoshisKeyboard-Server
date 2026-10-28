@@ -231,8 +231,14 @@ export interface KalipEki {
    * Ders kartında `sunucuAcar` olarak gider; istemci tur yokken de sefer ritmini sürdürür.
    */
   sunucuAcar?(sabitler: DersSabitleri): boolean;
-  /** TS-K · B9: `durumVerisi`nin istemciye görünür kısmı (P03 "puanlanıyor n/5"); yoksa null. */
-  gorunurDurum?(sabitler: DersSabitleri, tur: TurGorunumu<unknown, unknown>): Record<string, unknown> | null;
+  /**
+   * TS-K · B9: `durumVerisi`nin istemciye görünür kısmı (P03 "puanlanıyor n/5"); yoksa null.
+   * Blok 533: `canliGorunur` kalıbında açık tur için son TAZE fiyat (`null` = taze değil, OFFLINE;
+   * `undefined` = bu yolda okunmadı) → kalıp canlı hâli (açık net, P05 ENTRY DELAY) kendisi hesaplar.
+   */
+  gorunurDurum?(sabitler: DersSabitleri, tur: TurGorunumu<unknown, unknown>, canli?: CanliFiyat | null): Record<string, unknown> | null;
+  /** Blok 533: görünür durum açık turda canlı fiyat ister (GET /sefer/:id okur; mutasyon cevabı okumaz). */
+  canliGorunur?: boolean;
   /**
    * Blok 528 · GET /sefer/:id/onizleme: tur açılmadan kararın sunucu sayıları (P01 TP/SL fiyatı + ATR).
    * Veri yoksa alan null (409 değil); geçersiz sorgu 400. Yoksa uç 404 `PREVIEW_NOT_FOUND`.
@@ -677,7 +683,24 @@ export class TurServisi implements HatServisi {
 
   private async seferDtosu(seferId: string): Promise<SeferDto> {
     const s = await this.o.db.skTrainSefer.findUniqueOrThrow({ where: { id: seferId }, include: { turlar: { include: { dolumlar: true } } } });
-    return seferDtoTemiz(s, this.siradakiDegerlendirme(s), undefined, (t) => this.gorunurDurum(t), await this.araKarne(s));
+    const canli = await this.canliHaritasi(s.turlar);
+    return seferDtoTemiz(s, this.siradakiDegerlendirme(s), undefined, (t) => this.gorunurDurum(t, canli.get(t.id)), await this.araKarne(s));
+  }
+
+  /** Blok 533: `canliGorunur` kalıbının açık turları → son taze fiyat (taze değilse null; okunamazsa null). */
+  private async canliHaritasi(turlar: readonly SkTrainTur[]): Promise<Map<string, CanliFiyat | null>> {
+    const out = new Map<string, CanliFiyat | null>();
+    const simdi = this.o.saat();
+    for (const t of turlar) {
+      if (!ACIK_DURUMLAR.includes(t.durum) || !this.kalip(t.kalip)?.canliGorunur) continue;
+      try {
+        const c = await this.o.canli.son(t.sembol, simdi);
+        out.set(t.id, canliTazeMi(c, simdi, this.o.tazeMs) ? c : null);
+      } catch {
+        out.set(t.id, null);
+      }
+    }
+    return out;
   }
 
   /** Blok 533: açık seferin o anki karnesi (kalıp karnesi, durum ACIK); hata seferi düşürmez (null, loglanır). */
@@ -1099,12 +1122,12 @@ export class TurServisi implements HatServisi {
     return turDtoTemiz(t, undefined, this.gorunurDurum(t));
   }
 
-  private gorunurDurum(t: SkTrainTur): Record<string, unknown> | null {
+  private gorunurDurum(t: SkTrainTur, canli?: CanliFiyat | null): Record<string, unknown> | null {
     const kalip = this.kalip(t.kalip);
     if (!kalip?.gorunurDurum) return null;
     try {
       const m = motorOku(t.sonucJson);
-      return kalip.gorunurDurum(m.sabitler, this.gorunum({ ...t, dolumlar: [] }, m));
+      return kalip.gorunurDurum(m.sabitler, this.gorunum({ ...t, dolumlar: [] }, m), canli);
     } catch (error) {
       logger.warn('sk.train.gorunur_durum_failed', { turId: t.id, error: String((error as Error)?.message ?? error) });
       return null;

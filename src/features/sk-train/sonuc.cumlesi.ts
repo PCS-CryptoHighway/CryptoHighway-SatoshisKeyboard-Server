@@ -18,15 +18,17 @@
  *   kat            ATR katı                         ("0.8")
  *   r              R katı                           ("-0.53")
  *   sure           milisaniye → mm:ss / s:dd:ss
+ *   metin          olduğu gibi (P04 bölge adı «S1»; sunucunun adı)
  * `ondalik` pilotun basamağıdır; `deger: null` → istemci «—» yazar (uydurma yok).
  */
 
-export const CUMLE_DEGER_TURLERI = ['sayi', 'para', 'tutar', 'fiyat', 'yuzde', 'yuzdeIsaretli', 'kat', 'r', 'sure'] as const;
+export const CUMLE_DEGER_TURLERI = ['sayi', 'para', 'tutar', 'fiyat', 'yuzde', 'yuzdeIsaretli', 'kat', 'r', 'sure', 'metin'] as const;
 export type CumleDegerTuru = (typeof CUMLE_DEGER_TURLERI)[number];
 
 export interface CumleDegeri {
   tur: CumleDegerTuru;
-  deger: number | null;
+  /** `metin` türünde dize (ör. P04 bölge adı «S1»); öteki türlerde sayı. */
+  deger: number | string | null;
   ondalik: number;
 }
 

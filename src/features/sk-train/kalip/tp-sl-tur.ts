@@ -526,8 +526,12 @@ export function p01Onizleme(s: DersSabitleri, sorgu: { tpAtr?: number; slAtr?: n
     kaydirici: { min: sayiSabiti(s, 'TP_SL_MIN'), max: sayiSabiti(s, 'TP_SL_MAX'), adim: sayiSabiti(s, 'TP_SL_ADIM'), varsayilan: VARS },
     canli: c ? { fiyat: c.fiyat, zaman: new Date(c.zamanMs).toISOString() } : null,
     atr: olcum ? { deger: olcum.atr, aralik: metinSabiti(s, 'IV'), mumSayisi: olcum.mumSayisi, sonMumMs: olcum.sonMumMs } : null,
+    // Blok 533 (DENETIM-KAYIP P01 #17/#23): iki olası çıkışın ücreti + başa baş hareketi (pilot bilet :100, :294).
     plan: pl
-      ? { giris: pl.entry, tp: pl.tp, sl: pl.sl, adet: pl.qty, hedefNetP1x: isaretliP1x(pl.nTp), stopNetP1x: isaretliP1x(pl.nSl), rrBrut: pl.rrG, rrNet: pl.rrN }
+      ? {
+          giris: pl.entry, tp: pl.tp, sl: pl.sl, adet: pl.qty, hedefNetP1x: isaretliP1x(pl.nTp), stopNetP1x: isaretliP1x(pl.nSl), rrBrut: pl.rrG, rrNet: pl.rrN,
+          ucretTpP1x: isaretliP1x(pl.fTp), ucretSlP1x: isaretliP1x(pl.fSl), basaBas: basaBas(sayiSabiti(s, 'FEE'), pl.entry, 1, pl.atr),
+        }
       : null,
     secenekler: c && olcum
       ? { tp: izgara(s).map((k) => ({ kat: k, fiyat: c.fiyat + k * olcum.atr })), sl: izgara(s).map((k) => ({ kat: k, fiyat: c.fiyat - k * olcum.atr })) }
@@ -581,8 +585,12 @@ export type TpSlDurumu = PozisyonDurumu | BirakDurumu | IsaretDurumu
  * Blok 528 · `TurDto.gorunurDurum` (B9): istemcinin çizeceği TP/SL/giriş + saatler, turun KENDİ iç
  * durumundan (sunucunun hesabı; istemci a·ATR hesaplamaz §3.11). Null kuralı `TpSlGorunurDurumSemasi`.
  */
-export function tpSlGorunurDurum(s: DersSabitleri, d: TpSlDurumu): TpSlGorunurDurum {
-  const ortak = { ders: d.ders, faz: d.faz, sembol: d.sembol, yon: d.yon > 0 ? 'LONG' : 'SHORT', atr: d.atr }
+export function tpSlGorunurDurum(s: DersSabitleri, d: TpSlDurumu, karar?: TpSlKarari | null, canli?: CanliFiyat | null): TpSlGorunurDurum {
+  const ortak = {
+    ders: d.ders, faz: d.faz, sembol: d.sembol, yon: d.yon > 0 ? 'LONG' : 'SHORT', atr: d.atr,
+    plan: d.faz === 'pozisyon' ? tpSlPlani(s, d, karar ?? null) : null,
+    canli: canli === undefined ? null : tpSlCanliDurum(s, d, canli),
+  }
   const baslangic = d.ders === 'P05' ? (d.faz === 'isaret' ? d.isaret.origin : d.p05!.isaret.origin) : null
   if (d.faz === 'isaret') {
     return TpSlGorunurDurumSemasi.parse({
@@ -594,6 +602,60 @@ export function tpSlGorunurDurum(s: DersSabitleri, d: TpSlDurumu): TpSlGorunurDu
     return TpSlGorunurDurumSemasi.parse({ ...ortak, giris: d.giris, girisMs: d.girisMs, tp: null, sl: null, bitisMs: d.bitisMs, pencereBitisMs: null, baslangic })
   }
   return TpSlGorunurDurumSemasi.parse({ ...ortak, giris: d.giris, girisMs: d.girisMs, tp: d.tp, sl: d.sl, bitisMs: d.bitisMs, pencereBitisMs: null, baslangic })
+}
+
+/**
+ * Blok 533 (DENETIM-KAYIP P01 #29 bilet): açık pozisyonun kilitli planı — iki çıkışın neti, R:R, başa baş.
+ * P01 `p01Plani` (kilitli giriş + ATR + kat) · P05 `p05Hesap` (stop = hareketin başı, hedef 1:1). Hesap sunucuda.
+ */
+export function tpSlPlani(s: DersSabitleri, d: PozisyonDurumu, karar: TpSlKarari | null) {
+  const FEE = sayiSabiti(s, 'FEE')
+  if (d.ders === 'P01') {
+    if (!karar || karar.ders !== 'P01') return null
+    const pl = p01Plani(s, d.giris, d.atr, karar.tpAtr, karar.slAtr)
+    return { hedefNetP1x: isaretliP1x(pl.nTp), stopNetP1x: isaretliP1x(pl.nSl), rrBrut: pl.rrG, rrNet: pl.rrN, basaBas: basaBas(FEE, d.giris, 1, d.atr) }
+  }
+  const o = { dir: d.yon, qty: d.adet, entry: d.giris, stop: d.sl }
+  const hedef = p05Hesap(s, { ...o, exit: d.tp }).net!
+  const stop = p05Hesap(s, { ...o, exit: d.sl }).net!
+  return {
+    hedefNetP1x: isaretliP1x(hedef), stopNetP1x: isaretliP1x(stop), rrBrut: Math.abs(d.tp - d.giris) / Math.abs(d.giris - d.sl),
+    rrNet: stop < 0 ? hedef / -stop : null, basaBas: basaBas(FEE, d.giris, d.yon, d.atr),
+  }
+}
+
+/**
+ * Blok 533 (DENETIM-KAYIP P01 #25 · P05 #15/#17/#28): turun CANLI hâli, son taze fiyatla (yoksa null → «—»,
+ * OFFLINE; uydurma yok). Kapanış hesabının aynısı (çıkış = şimdiki fiyat, iki ücret düşülmüş):
+ *  · pozisyon → `acik` (brüt · ücret · net · P05'te R)
+ *  · P05 işaret penceresi → `simdiGirersen` (ENTRY DELAY: karar anı = şimdi; `p05Kaydi` ile aynı ölçü —
+ *    gecikme, işaretten beri mum, işaretin ötesi, stop ATR, kovalama) + `stopIsaretteAtr` + risk/ücret $
+ *  · bırakış → `birakSonrasiAtr` (karar fiyatından lehte hareket, ATR katı).
+ */
+export function tpSlCanliDurum(s: DersSabitleri, d: TpSlDurumu, canli: CanliFiyat | null) {
+  if (!canli || canli.sembol !== d.sembol || !(canli.fiyat > 0)) return null
+  const p = canli.fiyat
+  const temel = { fiyat: p, zamanMs: canli.zamanMs, acik: null, simdiGirersen: null, birakSonrasiAtr: null }
+  if (d.faz === 'pozisyon') {
+    if (d.ders === 'P01') {
+      const k = p01Kapanis(s, { qty: d.adet, entry: d.giris }, p)
+      return { ...temel, acik: { brutP1x: isaretliP1x(k.gross), ucretP1x: isaretliP1x(k.fee), netP1x: isaretliP1x(k.net), R: null } }
+    }
+    const h = p05Hesap(s, { dir: d.yon, qty: d.adet, entry: d.giris, stop: d.sl, exit: p })
+    return { ...temel, acik: { brutP1x: isaretliP1x(h.gross!), ucretP1x: isaretliP1x(h.fee!), netP1x: isaretliP1x(h.net!), R: h.R ?? null } }
+  }
+  if (d.faz === 'birak') return { ...temel, birakSonrasiAtr: (d.yon * (p - d.giris)) / d.atr }
+  const i = d.isaret
+  const zirve = i.dir * (p - d.zirve) > 0 ? p : d.zirve
+  const r = p05Kaydi(s, { isaret: i, decT: canli.zamanMs, decP: p }, i, zirve, canli.zamanMs)
+  const h = p05Hesap(s, { dir: i.dir, qty: sayiSabiti(s, 'SIZE') / p, entry: p, stop: i.origin })
+  return {
+    ...temel,
+    simdiGirersen: {
+      delayS: r.delayS, delayC: r.delayC, pastATR: r.pastATR, stopATR: r.stopATR, chase: r.chase, pct: r.pct,
+      stopIsaretteAtr: Math.abs(i.flagP - i.origin) / i.atr, riskP1x: isaretliP1x(h.risk), ucretP1x: isaretliP1x(h.feeIn + h.feeStop),
+    },
+  }
 }
 
 // ─── ÖRNEK YÜRÜTÜCÜSÜ ───────────────────────────────────────────────────────

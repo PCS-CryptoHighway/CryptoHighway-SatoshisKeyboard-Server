@@ -405,6 +405,34 @@ export const TpSlGorunurDurumSemasi = z
     bitisMs: ms.nullable(),
     pencereBitisMs: ms.nullable(),
     baslangic: fiyat.nullable(),
+    /** Blok 533: açık pozisyonun kilitli planı (yalnız `pozisyon`; öteki fazlarda null). */
+    plan: z
+      .object({
+        hedefNetP1x: p1x, stopNetP1x: p1x, rrBrut: z.number().finite(), rrNet: z.number().finite().nullable(),
+        basaBas: z.object({ d: z.number().finite(), p: z.number().finite(), x: z.number().finite().nullable() }).strict(),
+      })
+      .strict()
+      .nullable(),
+    /**
+     * Blok 533: turun CANLI hâli (son taze fiyatla; fiyat taze değilse null = OFFLINE «—»). Bir fazın alanı
+     * dolu, ötekiler null: `acik` (pozisyon: brüt · ücret · net, P05 R) · `simdiGirersen` (P05 işaret
+     * penceresi, ENTRY DELAY) · `birakSonrasiAtr` (P05 bırakış).
+     */
+    canli: z
+      .object({
+        fiyat, zamanMs: ms,
+        acik: z.object({ brutP1x: p1x, ucretP1x: p1x, netP1x: p1x, R: z.number().finite().nullable() }).strict().nullable(),
+        simdiGirersen: z
+          .object({
+            delayS: z.number().finite(), delayC: z.number().int(), pastATR: z.number().finite(), stopATR: z.number().finite(), chase: z.boolean(),
+            pct: z.number().finite().nullable(), stopIsaretteAtr: z.number().finite(), riskP1x: p1x, ucretP1x: p1x,
+          })
+          .strict()
+          .nullable(),
+        birakSonrasiAtr: z.number().finite().nullable(),
+      })
+      .strict()
+      .nullable(),
   })
   .strict();
 export type TpSlGorunurDurum = z.infer<typeof TpSlGorunurDurumSemasi>;
@@ -416,9 +444,36 @@ export type TpSlGorunurDurum = z.infer<typeof TpSlGorunurDurumSemasi>;
 export const CumleSatiriSemasi = z
   .object({
     anahtar: z.string().regex(/^[a-z][a-zA-Z0-9-]*$/),
-    degerler: z.record(z.object({ tur: z.enum(CUMLE_DEGER_TURLERI), deger: z.number().finite().nullable(), ondalik: z.number().int().min(0).max(4) }).strict()),
+    degerler: z.record(
+      z.object({ tur: z.enum(CUMLE_DEGER_TURLERI), deger: z.union([z.number().finite(), z.string().min(1)]).nullable(), ondalik: z.number().int().min(0).max(4) }).strict(),
+    ),
   })
   .strict();
+
+/**
+ * Blok 533 · `TurDto.gorunurDurum` — kalıp `sinyal-seferi` (P02). Teklif bekliyorken `giris` null ve
+ * `pencereBitisMs` = kişisel pencere sonu; girişten sonra `giris` (stop · hedef · süre sonu · boyut · risk)
+ * dolu, `pencereBitisMs` null. `canli` = son taze fiyatla açık brüt/ücret/net (taze değilse ya da
+ * girilmediyse null).
+ */
+export const P02GorunurDurumSemasi = z
+  .object({
+    yon: z.enum(['LONG', 'SHORT']),
+    pencereBitisMs: ms.nullable(),
+    giris: z
+      .object({
+        fiyat, sl: fiyat, tp: fiyat, adet: z.number().finite().positive(), atr: fiyat, riskYuzde: z.number().finite().positive(),
+        riskP1x: p1x, girisMs: ms, bitisMs: ms,
+      })
+      .strict()
+      .nullable(),
+    canli: z
+      .object({ fiyat, zamanMs: ms, acik: z.object({ brutP1x: p1x, ucretP1x: p1x, netP1x: p1x }).strict() })
+      .strict()
+      .nullable(),
+  })
+  .strict();
+export type P02GorunurDurum = z.infer<typeof P02GorunurDurumSemasi>;
 
 /** Blok 532 · `tur.atama.ts` yeri: `turNo` ≥ 1, `yer` 1…tur boyu. Yalnız SAYILAN kayıt yer alır. */
 export const TurYeriSemasi = z.object({ turNo: z.number().int().min(1), yer: z.number().int().min(1) }).strict();
@@ -467,10 +522,27 @@ export const BolgeGorunurDurumSemasi = z
           touchT: ms.nullable(),
           resT: ms.nullable(),
           closes: z.number().int().min(0).nullable(),
+          /** Blok 533 «Değme anı»: kilit/değme fiyatı, kilit ATR'si, boy/uzaklık ATR, kenardan en iyi uzaklaşma ($ · ATR). */
+          lockP: fiyat,
+          touchP: fiyat.nullable(),
+          atr: fiyat,
+          wAtr: z.number().finite(),
+          dAtr: z.number().finite(),
+          best: z.number().finite().nullable(),
+          bestAtr: z.number().finite().nullable(),
+          /** Tutma: fiyat bu seviyeye varırsa TUTTU (kenardan AWAY × ATR) · kırılma: 5m kapanış bunun ötesinde → KIRILDI. */
+          tutmaEsigi: fiyat,
+          kirilmaKapanisi: fiyat,
+          puanMumu: z.number().int().min(1),
+          /** Bekleyen bölgede canlı fiyata uzaklık (taze fiyat yoksa ya da bölge beklemiyorsa null). */
+          uzaklik: z.object({ fiyat: z.number().finite().min(0), atr: z.number().finite().min(0) }).strict().nullable(),
+          /** Sonuçlanan bölgenin cümlesi (p04.json: tuttu · kirildi · tepkisiz · sinanmadi); bekleyen/puanlanan bölgede null. */
+          olay: CumleSatiriSemasi.nullable(),
         })
         .strict(),
     ),
     turYeri: TurYeriSemasi.nullable(),
+    canli: z.object({ fiyat, zamanMs: ms }).strict().nullable(),
   })
   .strict();
 export type BolgeGorunurDurum = z.infer<typeof BolgeGorunurDurumSemasi>;
@@ -513,6 +585,10 @@ export const P01OnizlemeDtoSemasi = z
         stopNetP1x: p1x,
         rrBrut: z.number().finite(),
         rrNet: z.number().finite(),
+        /** Blok 533: iki olası çıkışın ücret toplamı (giriş + çıkış dolumu) ve başa baş hareketi ($ · % · ATR). */
+        ucretTpP1x: p1x,
+        ucretSlP1x: p1x,
+        basaBas: z.object({ d: z.number().finite(), p: z.number().finite(), x: z.number().finite().nullable() }).strict(),
       })
       .strict()
       .nullable(),

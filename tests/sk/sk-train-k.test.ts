@@ -137,15 +137,34 @@ describe('E · KalipEki bağları (TS-1b B2/B4/B8 · B9 · T4)', () => {
     const g = BolgeGorunurDurumSemasi.parse(ek('bolge').gorunurDurum!(sabitler('P04'), gor('ACIK', { bolgeler: [z(5, 'eval', { touchT: 5_500, touchP: 1, touchOpen: 5_000, closes: 2, best: 0.4 }), z(4, 'wait')] })));
     expect(g).toEqual({
       bolgeler: [
-        { id: 'b4', n: 4, round: 2, y0: 104, y1: 105, side: 'R', st: 'wait', turns: 3, lockT: 4_000, bitisMs: 4_000 + EXPIRE, touchT: null, resT: null, closes: null },
-        { id: 'b5', n: 5, round: 2, y0: 105, y1: 106, side: 'S', st: 'eval', turns: 4, lockT: 5_000, bitisMs: null, touchT: 5_500, resT: null, closes: 2 },
+        {
+          id: 'b4', n: 4, round: 2, y0: 104, y1: 105, side: 'R', st: 'wait', turns: 3, lockT: 4_000, bitisMs: 4_000 + EXPIRE, touchT: null, resT: null, closes: null,
+          // Blok 533 «Değme anı»: R bölgesi tutma = alt kenar − AWAY×ATR (1×2) · kırılma = üst kenarın ötesinde kapanış.
+          lockP: 99, touchP: null, atr: 2, wAtr: 0.5, dAtr: 0.3, best: null, bestAtr: null, tutmaEsigi: 102, kirilmaKapanisi: 105, puanMumu: 6, uzaklik: null, olay: null,
+        },
+        {
+          id: 'b5', n: 5, round: 2, y0: 105, y1: 106, side: 'S', st: 'eval', turns: 4, lockT: 5_000, bitisMs: null, touchT: 5_500, resT: null, closes: 2,
+          lockP: 99, touchP: 1, atr: 2, wAtr: 0.5, dAtr: 0.3, best: 0.4, bestAtr: 0.2, tutmaEsigi: 108, kirilmaKapanisi: 105, puanMumu: 6, uzaklik: null, olay: null,
+        },
       ],
       turYeri: { turNo: 2, yer: 2 },
+      canli: null,
     });
     const bitti = BolgeGorunurDurumSemasi.parse(ek('bolge').gorunurDurum!(sabitler('P04'), gor('KAPANDI', { bolgeler: [z(6, 'expired', { resT: 6_000 + EXPIRE }), z(3, 'held', { touchT: 3_100, closes: 1, resT: 3_900 })] })));
     expect(bitti.bolgeler.map((b) => [b.n, b.st, b.bitisMs, b.resT])).toEqual([[3, 'held', null, 3_900], [6, 'expired', null, 6_000 + EXPIRE]]);
     expect(bitti.turYeri).toEqual({ turNo: 2, yer: 3 });
-    expect(ek('bolge').gorunurDurum!(sabitler('P04'), gor('ACIK', { bolgeler: [] }))).toEqual({ bolgeler: [], turYeri: null });
+    expect(ek('bolge').gorunurDurum!(sabitler('P04'), gor('ACIK', { bolgeler: [] }))).toEqual({ bolgeler: [], turYeri: null, canli: null });
+    // Blok 533: sonuçlanan bölgenin olay cümlesi (p04.json; zone = S/R + n) · bekleyen bölgede canlı uzaklık ($ · ATR)
+    expect(bitti.bolgeler.map((b) => b.olay)).toEqual([
+      { anahtar: 'tuttu', degerler: { zone: { tur: 'metin', deger: 'S3', ondalik: 0 } } },
+      { anahtar: 'sinanmadi', degerler: { zone: { tur: 'metin', deger: 'R6', ondalik: 0 } } },
+    ]);
+    for (const b of bitti.bolgeler) for (const dil of ['en', 'tr'] as const) expect(b.olay!.anahtar in DERSLER.P04.metin[dil].sonucCumleleri).toBe(true);
+    const c = { sembol: 'BTCUSDT', fiyat: 100, zamanMs: 9_000 };
+    const canliG = BolgeGorunurDurumSemasi.parse(ek('bolge').gorunurDurum!(sabitler('P04'), gor('ACIK', { bolgeler: [z(4, 'wait'), z(5, 'wait')] }), c));
+    expect(canliG.canli).toEqual({ fiyat: 100, zamanMs: 9_000 });
+    expect(canliG.bolgeler.map((b) => b.uzaklik)).toEqual([{ fiyat: 4, atr: 2 }, { fiyat: 0, atr: 0 }]); // R: y0 − p = 4 · S: p − y1 < 0 → 0 (değdi)
+    expect(BolgeGorunurDurumSemasi.parse(ek('bolge').gorunurDurum!(sabitler('P04'), gor('ACIK', { bolgeler: [z(4, 'wait')] }), { ...c, sembol: 'ETHUSDT' })).canli).toBeNull();
   });
   it('P02 koşul (T4 · EP3G0FAK) = karnenin `dusukDusus` alanı: BITTI ve en derin düşüş ≤ DD_OK', () => {
     const tur = (net: number, bakiye: number) => ({ durum: 'KAPANDI', oyuncuKarari: true, netP1x: net, sonuc: { riskYuzde: 2, bakiyeSonrasiP1x: bakiye, ucretP1x: 10, brutP1x: net + 10, neden: 'TP', gecikmeMs: 1000 } }) as Herhangi;
@@ -528,7 +547,16 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
       z1.map((z: Herhangi) => [z.id, z.n, z.round, z.y0, z.y1, z.side, z.st, z.lockT, z.st === 'wait' ? z.lockT + BOLGE_SABITLERI.EXPIRE.deger : null]),
     );
     expect(g.turYeri).toEqual({ turNo: 1, yer: 2 });
-    expect(BolgeGorunurDurumSemasi.parse((await svc.sefer(UID, sefer.id)).turlar[0]!.gorunurDurum)).toEqual(g);
+    // Blok 533: GET canlı fiyatı okur → bekleyen bölgede uzaklık + `canli`; geri kalan alanlar POST cevabıyla aynı.
+    const gg = BolgeGorunurDurumSemasi.parse((await svc.sefer(UID, sefer.id)).turlar[0]!.gorunurDurum);
+    expect({ ...gg, canli: null, bolgeler: gg.bolgeler.map((z) => ({ ...z, uzaklik: null })) }).toEqual(g);
+    const p = canli.BTCUSDT!.fiyat;
+    expect(gg.canli).toEqual({ fiyat: p, zamanMs: canli.BTCUSDT!.zamanMs });
+    for (const z of gg.bolgeler) {
+      const ara = Math.max(0, z.side === 'S' ? p - z.y1 : z.y0 - p);
+      expect(z.uzaklik!.fiyat).toBeCloseTo(ara, 6);
+      expect(z.uzaklik!.atr).toBeCloseTo(ara / z.atr, 9);
+    }
     // Blok 532: çizim reddi → 400 INVALID_DECISION + details.neden (mevcut hata zarfı)
     const ret = await hata(() => svc.turAc(UID, sefer.id, { kalip: 'bolge', karar: { cizim: { a: c2.kilitFiyat - 20, b: c2.kilitFiyat + 20, dokunus: false } } }, 'bolge-anahtar-ret'));
     expect([ret.kod, ret.http, ret.ayrinti?.neden]).toEqual(['INVALID_DECISION', 400, 'FIYATI_KAPSIYOR']);

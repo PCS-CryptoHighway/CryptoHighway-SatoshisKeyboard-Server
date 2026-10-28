@@ -465,6 +465,27 @@ export interface P02Durumu {
   giris: P02Giris | null;
 }
 
+/**
+ * Blok 533 (DENETIM-KAYIP P02 #3/#21): açık işlemin oyuncuya görünen hâli — iç durumdan (`_motor`) stop/hedef/
+ * süre sonu/boyut/risk; teklif bekliyorsa kişisel pencere sonu. `canli` (son TAZE fiyat; null = OFFLINE) varsa
+ * açık brüt · ücret · net kapanış formülüyle (`fill`, çıkış = şimdiki fiyat). Hesap sunucuda (§3.11).
+ */
+export function p02GorunurDurum(sabitler: DersSabitleri, d: P02Durumu | null, teklif: { yon: P02Yon; kisiselBitisMs: number }, canli?: { fiyat: number; zamanMs: number } | null) {
+  const a = p02Ayari(sabitler);
+  const g = d?.giris ?? null;
+  const acik = g && canli && canli.fiyat > 0 ? fill(a.fee, g.adet, g.fiyat, canli.fiyat, yonCarpani(teklif.yon)) : null;
+  return {
+    yon: teklif.yon,
+    pencereBitisMs: g ? null : teklif.kisiselBitisMs,
+    giris: g
+      ? { fiyat: g.fiyat, sl: g.sl, tp: g.tp, adet: g.adet, atr: g.atr, riskYuzde: g.riskYuzde, riskP1x: dolardanP1x(g.riskUsd), girisMs: g.t0Ms, bitisMs: g.bitisMs }
+      : null,
+    canli: g && canli && acik
+      ? { fiyat: canli.fiyat, zamanMs: canli.zamanMs, acik: { brutP1x: isaretliP1x(acik.gross), ucretP1x: isaretliP1x(acik.fee), netP1x: isaretliP1x(acik.net) } }
+      : null,
+  };
+}
+
 /** Riskin pilot sınırları içinde ve 0,5 adımında olması (`setRisk`, :841). */
 export function riskGecerliMi(a: P02Ayari, r: number): boolean {
   return Number.isFinite(r) && r >= a.riskMin && r <= a.riskMax && Math.round(r / a.riskAdim) * a.riskAdim === r;

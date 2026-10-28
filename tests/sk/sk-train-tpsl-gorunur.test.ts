@@ -24,7 +24,7 @@ import { SK_KAPI_BAYRAGI } from '../../src/features/sk/sk.service';
 import { trainIcerigiOku, trainSemaJson, type TrainIcerigi } from '../../src/features/sk-train/icerik.yukleyici';
 import { TrainHatasi, type CanliFiyat, type DersSabitleri } from '../../src/features/sk-train/kalip.arayuz';
 import { trainKalipKaydi } from '../../src/features/sk-train/kalip.kayit';
-import { aggTradeOrnegi, canliOrnegi, isaretliP1x, p01Onizleme, tpSlKalibi, type TpSlDurumu } from '../../src/features/sk-train/kalip/tp-sl-tur';
+import { aggTradeOrnegi, basaBas, canliOrnegi, isaretliP1x, p01Kapanis, p01Onizleme, p01Plani, tpSlKalibi, type TpSlDurumu } from '../../src/features/sk-train/kalip/tp-sl-tur';
 import { sonKapanmisMumlar, type MumKaynagi } from '../../src/features/sk-train/mum.service';
 import { ATR_GECMISI } from '../../src/features/sk-train/atr';
 import { SK_TRAIN_BAYRAGI } from '../../src/features/sk-train/train.route';
@@ -89,7 +89,7 @@ describe('G · tp-sl-tur gorunurDurum (sunucunun sayıları; istemci hesaplamaz)
     const g = ek('tp-sl-tur').gorunurDurum!(s, gor(ac.durumVerisi))!;
     expect(g).toEqual({
       ders: 'P05', faz: 'isaret', sembol: v.isaret.sembol, yon: v.isaret.dir > 0 ? 'LONG' : 'SHORT', atr: v.isaret.atr,
-      giris: null, girisMs: null, tp: null, sl: null, bitisMs: null, pencereBitisMs: v.isaret.flagT + 15 * 60_000, baslangic: v.isaret.origin,
+      giris: null, girisMs: null, tp: null, sl: null, bitisMs: null, pencereBitisMs: v.isaret.flagT + 15 * 60_000, baslangic: v.isaret.origin, plan: null, canli: null,
     });
   });
 
@@ -112,12 +112,12 @@ describe('G · tp-sl-tur gorunurDurum (sunucunun sayıları; istemci hesaplamaz)
     const adim = tpSlKalibi.kararVer!(s, { ...gor(ac.durumVerisi), durum: 'BEKLIYOR' }, { secim: 'birak' }, { sembol: v.isaret.sembol, fiyat: v.karar.decP, zamanMs: v.karar.decT }, v.karar.decT);
     expect(ek('tp-sl-tur').gorunurDurum!(s, gor(adim.durumVerisi))).toEqual({
       ders: 'P05', faz: 'birak', sembol: v.isaret.sembol, yon: 'SHORT', atr: v.isaret.atr, giris: v.karar.decP, girisMs: v.karar.decT,
-      tp: null, sl: null, bitisMs: v.karar.decT + 120 * 60_000, pencereBitisMs: null, baslangic: v.isaret.origin,
+      tp: null, sl: null, bitisMs: v.karar.decT + 120 * 60_000, pencereBitisMs: null, baslangic: v.isaret.origin, plan: null, canli: null,
     });
   });
 
   it('şema katı: fazla alan ya da negatif fiyat kırmızı', () => {
-    const ok = { ders: 'P01', faz: 'pozisyon', sembol: 'BTCUSDT', yon: 'LONG', atr: 1, giris: 2, girisMs: 3, tp: 4, sl: 1, bitisMs: null, pencereBitisMs: null, baslangic: null };
+    const ok = { ders: 'P01', faz: 'pozisyon', sembol: 'BTCUSDT', yon: 'LONG', atr: 1, giris: 2, girisMs: 3, tp: 4, sl: 1, bitisMs: null, pencereBitisMs: null, baslangic: null, plan: null, canli: null };
     expect(TpSlGorunurDurumSemasi.safeParse(ok).success).toBe(true);
     expect(TpSlGorunurDurumSemasi.safeParse({ ...ok, fazla: 1 }).success).toBe(false);
     expect(TpSlGorunurDurumSemasi.safeParse({ ...ok, tp: -1 }).success).toBe(false);
@@ -183,9 +183,10 @@ describe('Ö · p01Onizleme (tur açılmadan; canlı fiyat + kapanmış 15m Wild
 // ═══ K · öteki kalıplar ═══════════════════════════════════════════════════
 
 describe('K · öteki kalıplar davranış değiştirmez', () => {
-  it('gorunurDurum yalnız bolge (Blok 532) · cagri · tasfiye · tp-sl-tur; onizleme yalnız tp-sl-tur', () => {
+  it('gorunurDurum yalnız bolge (Blok 532) · cagri · tasfiye · tp-sl-tur · sinyal-seferi (Blok 533); canlı fiyatlı: bolge · sinyal-seferi · tp-sl-tur; onizleme yalnız tp-sl-tur', () => {
     const kayit = trainKalipKaydi();
-    expect(kayit.filter((k) => k.gorunurDurum).map((k) => k.id).sort()).toEqual(['bolge', 'cagri', 'tasfiye', 'tp-sl-tur']);
+    expect(kayit.filter((k) => k.gorunurDurum).map((k) => k.id).sort()).toEqual(['bolge', 'cagri', 'sinyal-seferi', 'tasfiye', 'tp-sl-tur']);
+    expect(kayit.filter((k) => k.canliGorunur).map((k) => k.id).sort()).toEqual(['bolge', 'sinyal-seferi', 'tp-sl-tur']);
     expect(kayit.filter((k) => k.onizleme).map((k) => k.id)).toEqual(['tp-sl-tur']);
   });
 });
@@ -342,11 +343,20 @@ describe('R · GET /sk/train/sefer/:id/onizleme + gorunurDurum (REST)', () => {
     expect(r.status).toBe(201);
     const tur = TurDtoSemasi.parse(r.body.data);
     const g = TpSlGorunurDurumSemasi.parse(tur.gorunurDurum);
-    const dv = motorOku((await prisma.skTrainTur.findUniqueOrThrow({ where: { id: tur.id } })).sonucJson).durumVerisi as TpSlDurumu & { tp: number; sl: number; giris: number };
+    const dv = motorOku((await prisma.skTrainTur.findUniqueOrThrow({ where: { id: tur.id } })).sonucJson).durumVerisi as TpSlDurumu & { tp: number; sl: number; giris: number; adet: number };
     expect([g.faz, g.giris, g.tp, g.sl, g.bitisMs, g.pencereBitisMs]).toEqual(['pozisyon', dv.giris, dv.tp, dv.sl, null, null]);
     expect(g.tp!).toBeCloseTo(V1.beklenen.plan.tp, 9);
     const sefer = (await al(`/sk/train/sefer/${s.id}`)).body.data;
-    expect(sefer.turlar[0].gorunurDurum).toEqual(g);
+    // Blok 533: POST cevabı fiyat okumaz (canli null); GET açık turda son taze fiyatla açık neti verir — kapanış formülü
+    // (`p01Kapanis`, çıkış = canlı fiyat, iki ücret); plan kilitli giriş/ATR/katla (`p01Plani`).
+    expect(g.canli).toBeNull();
+    const gg = TpSlGorunurDurumSemasi.parse(sefer.turlar[0].gorunurDurum);
+    expect({ ...gg, canli: null }).toEqual(g);
+    const c = canli.BTCUSDT!;
+    const k = p01Kapanis(sabitler('P01'), { qty: dv.adet, entry: dv.giris }, c.fiyat);
+    expect(gg.canli).toEqual({ fiyat: c.fiyat, zamanMs: c.zamanMs, acik: { brutP1x: isaretliP1x(k.gross), ucretP1x: isaretliP1x(k.fee), netP1x: isaretliP1x(k.net), R: null }, simdiGirersen: null, birakSonrasiAtr: null });
+    const pl = p01Plani(sabitler('P01'), dv.giris, dv.atr, 1, 1);
+    expect(g.plan).toEqual({ hedefNetP1x: isaretliP1x(pl.nTp), stopNetP1x: isaretliP1x(pl.nSl), rrBrut: 1, rrNet: pl.rrN, basaBas: basaBas(0.001, dv.giris, 1, dv.atr) });
     // 528-d1: worker yolu (svc.mumlariIsle) turu gerçek vektör kanıtıyla TP'de kapatır → kapanmış turda son değerler kalır
     const kanit = (V1.kanit as Herhangi[]).map((x) => (x[0] === 'c' ? canliOrnegi(x[1], x[2]) : aggTradeOrnegi({ a: x[3], p: x[2], q: x[4], T: x[1] })));
     simdi = kanit[kanit.length - 1]!.closeTime + 5_000;
@@ -355,7 +365,7 @@ describe('R · GET /sk/train/sefer/:id/onizleme + gorunurDurum (REST)', () => {
     expect((kapali.sonucJson as Herhangi).res).toBe('TP');
     const sonra = (await al(`/sk/train/sefer/${s.id}`)).body.data.turlar[0];
     expect(sonra.durum).toBe('KAPANDI');
-    expect(sonra.gorunurDurum).toEqual(g); // tp/sl/giris hâlâ dolu, aynı değerler
+    expect(sonra.gorunurDurum).toEqual(g); // tp/sl/giris hâlâ dolu, aynı değerler; kapanmış turda canlı yok
     expect([sonra.gorunurDurum.tp, sonra.gorunurDurum.sl, sonra.gorunurDurum.giris].every((x: unknown) => typeof x === 'number')).toBe(true);
   });
 

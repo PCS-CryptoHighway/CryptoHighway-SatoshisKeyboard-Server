@@ -27,7 +27,7 @@ import type { Mum } from '../market/klines.service';
 import { dolardanP1x } from '../sk-cekirdek/para.rules';
 import { ATR_GECMISI } from './atr';
 import { DERINLIK_ZAMAN_ASIMI_MS } from './derinlik';
-import { TERMINAL_TUR_DURUMLARI, TrainHatasi, sayiSabiti, type DersSabitleri, type HerhangiKalip } from './kalip.arayuz';
+import { TERMINAL_TUR_DURUMLARI, TrainHatasi, sayiSabiti, type CanliFiyat, type DersSabitleri, type HerhangiKalip } from './kalip.arayuz';
 import {
   BOLGE_KURAL_LITERALLERI,
   BolgeGovdesiSemasi,
@@ -42,7 +42,7 @@ import {
   type BolgeTurDurumu,
 } from './kalip/bolge';
 import { gecerliTurYeri, siraninTurYeri } from './tur.atama';
-import { BolgeGorunurDurumSemasi, CagriGorunurDurumSemasi, type BolgeGorunurDurum, type CagriGorunurDurum } from './train.schema';
+import { BolgeGorunurDurumSemasi, CagriGorunurDurumSemasi, P02GorunurDurumSemasi, type BolgeGorunurDurum, type CagriGorunurDurum } from './train.schema';
 import { cagriKalibi, cagriKarnesi, cagriSabitleri, cagriSeferHedefi, cagriTurAcIsle, kopusVoidEdilirMi, type CagriDurumu } from './kalip/cagri';
 import {
   OyuncuTurGovdesiSemasi,
@@ -55,10 +55,10 @@ import {
   likiditeSeferAyari,
   type LikiditeDurumu,
 } from './kalip/likidite';
-import { p02Ayari, p02Karnesi, sinyalSeferiKalibi, type P02KarneIslemi } from './kalip/sinyal-seferi';
+import { p02Ayari, p02GorunurDurum, p02Karnesi, sinyalSeferiKalibi, type P02Durumu, type P02KarneIslemi, type P02Teklifi } from './kalip/sinyal-seferi';
 import { ogrenildiMi, p08AcisKarari, p08BaslangicP1x, p08Baglami, tasfiyeKalibi, type P08Durum } from './kalip/tasfiye';
 import { p01KararKur, p01Karne, p01Onizleme, p05IsaretDersiMi, p05Karne, tpSlGorunurDurum, tpSlIslemKaydiGerekir, tpSlKalibi, type TpSlDurumu, type TpSlKarari } from './kalip/tp-sl-tur';
-import { bolgeCumleSatirlari, p01Cumleleri, p02BitisSatirlari, p02Cumleleri, p03Cumleleri, p05Cumleleri } from './sonuc.cumlesi';
+import { bolgeCumleSatirlari, type CumleSatiri, p01Cumleleri, p02BitisSatirlari, p02Cumleleri, p03Cumleleri, p05Cumleleri } from './sonuc.cumlesi';
 import { zamanaYaymaKalibi, zamanaYaymaSiradakiOlayMs, type ZamanaYaymaDurumu } from './kalip/zamana-yayma';
 import type { IstemciTurBaglami, IstemciTurEylemi, KalipEki, KayitliKalip, SeferTurOzeti } from './tur.service';
 
@@ -120,7 +120,9 @@ const tpSlEki: KalipEki = {
     return { eylem: 'ac', karar: p01KararKur(b.sabitler, b.karar, mumlar, b.simdiMs) };
   },
   /** Blok 528: çizilecek giriş/TP/SL + saatler (iç durumdan; §3.11 istemci hesaplamaz). */
-  gorunurDurum: (s, tur) => tpSlGorunurDurum(s, tur.durumVerisi as TpSlDurumu),
+  gorunurDurum: (s, tur, canli) => tpSlGorunurDurum(s, tur.durumVerisi as TpSlDurumu, tur.karar as TpSlKarari, canli),
+  // Blok 533: açık K/Z (P01/P05) ve P05 ENTRY DELAY son taze fiyatla (DENETIM-KAYIP P01 #25 · P05 #17).
+  canliGorunur: true,
   /** Blok 528: P01 tur açılmadan TP/SL fiyatı + ATR (canlı veriden; yoksa null). P05 turu sunucu açar → önizleme yok. */
   async onizleme(b) {
     if (b.dersId !== 'P01') throw new HttpError(404, 'Preview not available', undefined, 'PREVIEW_NOT_FOUND');
@@ -162,6 +164,9 @@ const p02Eki: KalipEki = {
   },
   // Blok 532: P02 teklifini sunucu açar (15m kapanışında canlı sinyal).
   sunucuAcar: () => true,
+  /** Blok 533: stop/hedef/süre sonu iç durumdan + canlı açık net (DENETIM-KAYIP P02 #3/#21). */
+  gorunurDurum: (s, tur, canli) => P02GorunurDurumSemasi.parse(p02GorunurDurum(s, tur.durumVerisi as P02Durumu | null, tur.karar as P02Teklifi, canli)),
+  canliGorunur: true,
   async istemciTurAc() {
     throw gecersiz('P02 rounds open from a live signal, not from a request'); // giriş: POST /tur/:id/karar
   },
@@ -219,19 +224,48 @@ export function cagriGorunurDurum(s: DersSabitleri, d: CagriDurumu): CagriGorunu
  * `bitisMs` yalnız `wait`te (`lockT + EXPIRE`, pilot `onPrice` süre kuralı); `turYeri` en son bölgenin
  * yeri (`siraninTurYeri(n, TUR_BOYU)`). Hesap sunucuda; istemci saymaz.
  */
-export function bolgeGorunurDurum(s: DersSabitleri, d: BolgeTurDurumu): BolgeGorunurDurum {
-  const expire = bolgeSabitleri(s).EXPIRE;
+export function bolgeGorunurDurum(s: DersSabitleri, d: BolgeTurDurumu, canli?: CanliFiyat | null): BolgeGorunurDurum {
+  const sb = bolgeSabitleri(s);
   const boyu = BOLGE_KURAL_LITERALLERI.TUR_BOYU.deger;
   const bolgeler = [...d.bolgeler].sort((a, b) => a.n - b.n);
   const son = bolgeler[bolgeler.length - 1];
+  const c = canli && canli.sembol === sb.SYM && canli.fiyat > 0 ? canli : null;
   return BolgeGorunurDurumSemasi.parse({
-    bolgeler: bolgeler.map((z) => ({
-      id: z.id, n: z.n, round: z.round, y0: z.y0, y1: z.y1, side: z.side, st: z.st, turns: z.turns, lockT: z.lockT,
-      bitisMs: z.st === 'wait' ? z.lockT + expire : null,
-      touchT: z.touchT ?? null, resT: z.resT ?? null, closes: z.closes ?? null,
-    })),
+    bolgeler: bolgeler.map((z) => {
+      // Blok 533 (DENETIM-KAYIP P04 #21/#24 «Değme anı»): kilit/değme fiyatı, ATR, kenardan en iyi uzaklaşma ve
+      // pilotun iki eşiği (tutma: kenardan AWAY×ATR · kırılma: öbür kenarın ötesinde kapanış) — `fiyatOlayi`/`kapanisOlayi` ile aynı.
+      const ara = c && z.st === 'wait' ? (z.side === 'S' ? c.fiyat - z.y1 : z.y0 - c.fiyat) : null;
+      return {
+        id: z.id, n: z.n, round: z.round, y0: z.y0, y1: z.y1, side: z.side, st: z.st, turns: z.turns, lockT: z.lockT,
+        bitisMs: z.st === 'wait' ? z.lockT + sb.EXPIRE : null,
+        touchT: z.touchT ?? null, resT: z.resT ?? null, closes: z.closes ?? null,
+        lockP: z.lockP, touchP: z.touchP ?? null, atr: z.atr, wAtr: z.wAtr, dAtr: z.dAtr, best: z.best ?? null,
+        bestAtr: z.best === undefined ? null : z.best / z.atr,
+        tutmaEsigi: z.side === 'S' ? z.y1 + sb.AWAY * z.atr : z.y0 - sb.AWAY * z.atr,
+        kirilmaKapanisi: z.side === 'S' ? z.y0 : z.y1,
+        puanMumu: sb.K,
+        uzaklik: ara === null ? null : { fiyat: Math.max(0, ara), atr: Math.max(0, ara) / z.atr },
+        olay: bolgeOlayCumlesi(z),
+      };
+    }),
     turYeri: son ? siraninTurYeri(son.n, boyu) : null,
+    canli: c ? { fiyat: c.fiyat, zamanMs: c.zamanMs } : null,
   });
+}
+
+/**
+ * Blok 533 (DENETIM-KAYIP P04 #23, pilot `toast(z)` :560-567): sonuçlanan bölgenin cümlesi (p04.json anahtarı);
+ * bekleyen ve puanlanan bölgede null. Pilotun «değdi» ve «VOID» tostu p04.json'da yok (yeni TR baytı + onay → DURUM).
+ */
+export function bolgeOlayCumlesi(z: Pick<Bolge, 'side' | 'n' | 'st'>): CumleSatiri | null {
+  const zone = { tur: 'metin' as const, deger: `${z.side}${z.n}`, ondalik: 0 };
+  switch (z.st) {
+    case 'held': return { anahtar: 'tuttu', degerler: { zone } };
+    case 'broken': return { anahtar: 'kirildi', degerler: { zone } };
+    case 'flat': return { anahtar: 'tepkisiz', degerler: { zone } };
+    case 'expired': return { anahtar: 'sinanmadi', degerler: { zone } };
+    default: return null;
+  }
 }
 
 const bolgeleri = (dv: unknown): Bolge[] => (dv as BolgeTurDurumu | null)?.bolgeler ?? [];
@@ -245,8 +279,9 @@ const bolgeEki: KalipEki = {
    * sayının ROZET_SEFER'e EŞİT olduğu seferde tutar → T4 ömürde bir (KARAR 35 K5).
    */
   kosulTuttu: (s, _turlar, g) => g.bitenSefer === tamsayi(s, 'ROZET_SEFER'),
-  /** Blok 532: turdaki bölgeler + yer (iç durumdan; istemci hesaplamaz). */
-  gorunurDurum: (s, tur) => bolgeGorunurDurum(s, tur.durumVerisi as BolgeTurDurumu),
+  /** Blok 532: turdaki bölgeler + yer (iç durumdan; istemci hesaplamaz). Blok 533: + değme anı + canlı uzaklık. */
+  gorunurDurum: (s, tur, canli) => bolgeGorunurDurum(s, tur.durumVerisi as BolgeTurDurumu, canli),
+  canliGorunur: true,
   /**
    * Oyuncu bir bölge çizer; sunucu turu seçer (açık tur 3 bölgeden azsa ona
    * eklenir, değilse yeni tur) — istemci tur hesabı yapmaz (§3.11). ATR ve

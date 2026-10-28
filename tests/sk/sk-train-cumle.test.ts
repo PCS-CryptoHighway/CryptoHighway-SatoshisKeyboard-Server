@@ -9,6 +9,8 @@ import p03 from '../../src/content/sk/train/dersler/p03.json';
 import p04 from '../../src/content/sk/train/dersler/p04.json';
 import p05 from '../../src/content/sk/train/dersler/p05.json';
 import { cagriKarnesi } from '../../src/features/sk-train/kalip/cagri';
+import { fill, p02GorunurDurum } from '../../src/features/sk-train/kalip/sinyal-seferi';
+import { basaBas, isaretliP1x, p01Kapanis, p01Plani, p05Hesap, tpSlCanliDurum, tpSlPlani } from '../../src/features/sk-train/kalip/tp-sl-tur';
 import {
   bolgeCumleSatirlari,
   p01Cumleleri,
@@ -22,7 +24,7 @@ import {
   type P02CumleGirdisi,
   type P05CumleGirdisi,
 } from '../../src/features/sk-train/sonuc.cumlesi';
-import { CumleSatiriSemasi, DersDetayDtoSemasi, SeferDtoSemasi } from '../../src/features/sk-train/train.schema';
+import { CumleSatiriSemasi, DersDetayDtoSemasi, P02GorunurDurumSemasi, SeferDtoSemasi } from '../../src/features/sk-train/train.schema';
 
 type Ders = { metin: { en: { sonucCumleleri: Record<string, string> }; tr: { sonucCumleleri: Record<string, string> } } };
 const anahtarlar = (c: CumleSatiri[]) => c.map((x) => x.anahtar);
@@ -186,5 +188,62 @@ describe('Blok 533 · DTO sözleşmesi', () => {
     expect(Object.keys(DersDetayDtoSemasi.shape)).toContain('sonucCumleleri');
     expect(Object.keys(SeferDtoSemasi.shape)).toContain('araKarne');
     expect(SeferDtoSemasi.shape.araKarne.safeParse(null).success).toBe(true);
+  });
+});
+
+// ═══ Blok 533 · açık turun canlı hâli (DENETIM-KAYIP P01 #25 · P02 #3/#21 · P05 #17) ═══
+
+describe('Blok 533 · canlı görünür durum (son taze fiyatla; istemci hesaplamaz)', () => {
+  const S05 = Object.fromEntries(Object.entries(p05.sabitler).map(([k, v]) => [k, v])) as never;
+  const S01 = Object.fromEntries(Object.entries(p01.sabitler).map(([k, v]) => [k, v])) as never;
+  const S02 = Object.fromEntries(Object.entries(p02.sabitler).map(([k, v]) => [k, v])) as never;
+  const isaret = { sembol: 'BTCUSDT', dir: 1 as const, atr: 200, th: 2.5, origin: 80_000, originT: 0, flagT: 900_000 * 10, flagP: 80_600, zirve: 80_600 };
+  it('P05 işaret penceresi → simdiGirersen = karar anı şimdi olsaydı kaydedilecek ölçü (ENTRY DELAY)', () => {
+    const d = { faz: 'isaret', ders: 'P05', sembol: 'BTCUSDT', yon: 1, atr: 200, yaklasik: false, isaret, zirve: 80_700 } as never;
+    const now = isaret.flagT + 1_000 * 400; // 6:40 sonra, aynı 15m mumu
+    const c = tpSlCanliDurum(S05, d, { sembol: 'BTCUSDT', fiyat: 80_800, zamanMs: now })!;
+    expect(c.acik).toBeNull();
+    const h = p05Hesap(S05, { dir: 1, qty: 1000 / 80_800, entry: 80_800, stop: 80_000 });
+    expect(c.simdiGirersen).toEqual({
+      delayS: 400, delayC: 0, pastATR: 1, stopATR: 4, chase: true, pct: 100, stopIsaretteAtr: 3,
+      riskP1x: isaretliP1x(h.risk), ucretP1x: isaretliP1x(h.feeIn + h.feeStop),
+    });
+    expect(tpSlCanliDurum(S05, d, null)).toBeNull(); // OFFLINE → «—»
+    expect(tpSlCanliDurum(S05, d, { sembol: 'ETHUSDT', fiyat: 1, zamanMs: now })).toBeNull();
+  });
+  it('P01 pozisyon → açık net = kapanış formülü (çıkış = canlı); plan = kilitli plan', () => {
+    const pl = p01Plani(S01, 84_000, 400, 1, 2);
+    const d = { faz: 'pozisyon', ders: 'P01', sembol: 'BTCUSDT', yon: 1, atr: 400, yaklasik: false, girisMs: 1, giris: 84_000, tp: pl.tp, sl: pl.sl, adet: pl.qty, bitisMs: null, zirve: 84_000 } as never;
+    const k = p01Kapanis(S01, { qty: pl.qty, entry: 84_000 }, 84_100);
+    expect(tpSlCanliDurum(S01, d, { sembol: 'BTCUSDT', fiyat: 84_100, zamanMs: 5 })!.acik).toEqual({ brutP1x: isaretliP1x(k.gross), ucretP1x: isaretliP1x(k.fee), netP1x: isaretliP1x(k.net), R: null });
+    expect(tpSlPlani(S01, d, { ders: 'P01', tpAtr: 1, slAtr: 2 } as never)).toEqual({ hedefNetP1x: isaretliP1x(pl.nTp), stopNetP1x: isaretliP1x(pl.nSl), rrBrut: 0.5, rrNet: pl.rrN, basaBas: basaBas(0.001, 84_000, 1, 400) });
+    expect(tpSlPlani(S01, d, null)).toBeNull();
+  });
+  it('P05 pozisyon → açık net + R; plan stop netinde −1R', () => {
+    const d = { faz: 'pozisyon', ders: 'P05', sembol: 'BTCUSDT', yon: 1, atr: 200, yaklasik: false, girisMs: 1, giris: 80_800, tp: 81_600, sl: 80_000, adet: 1000 / 80_800, bitisMs: 9, zirve: 80_800 } as never;
+    const h = p05Hesap(S05, { dir: 1, qty: 1000 / 80_800, entry: 80_800, stop: 80_000, exit: 81_000 });
+    expect(tpSlCanliDurum(S05, d, { sembol: 'BTCUSDT', fiyat: 81_000, zamanMs: 5 })!.acik).toEqual({ brutP1x: isaretliP1x(h.gross!), ucretP1x: isaretliP1x(h.fee!), netP1x: isaretliP1x(h.net!), R: h.R });
+    const plan = tpSlPlani(S05, d, null)!;
+    const stop = p05Hesap(S05, { dir: 1, qty: 1000 / 80_800, entry: 80_800, stop: 80_000, exit: 80_000 });
+    expect(stop.net! / stop.risk).toBeCloseTo(-1, 12);
+    expect(plan.stopNetP1x).toBe(isaretliP1x(stop.net!));
+    expect(plan.rrBrut).toBe(1);
+  });
+  it('P05 bırakış → karar fiyatından lehte hareket (ATR)', () => {
+    const d = { faz: 'birak', ders: 'P05', sembol: 'BTCUSDT', yon: -1, atr: 200, yaklasik: false, girisMs: 1, giris: 80_000, bitisMs: 9, enIyi: 80_000, zirve: 80_000, p05: {} } as never;
+    expect(tpSlCanliDurum(S05, d, { sembol: 'BTCUSDT', fiyat: 79_700, zamanMs: 5 })!.birakSonrasiAtr).toBe(1.5);
+  });
+  it('P02: teklif → kişisel pencere sonu; giriş → stop/hedef/süre sonu + canlı açık net (`fill`)', () => {
+    const teklif = { yon: 'SHORT' as const, kisiselBitisMs: 777 };
+    expect(P02GorunurDurumSemasi.parse(p02GorunurDurum(S02, { giris: null }, teklif, null))).toEqual({ yon: 'SHORT', pencereBitisMs: 777, giris: null, canli: null });
+    const giris = { riskYuzde: 2, riskUsd: 200, fiyat: 80_000, atr: 300, sl: 80_300, tp: 79_550, adet: 0.6, t0Ms: 10, bitisMs: 7_200_010, gecikmeMs: 5, kesme: null };
+    const g = P02GorunurDurumSemasi.parse(p02GorunurDurum(S02, { giris }, teklif, { fiyat: 79_900, zamanMs: 20 }));
+    const f = fill(0.001, 0.6, 80_000, 79_900, -1);
+    expect(g).toEqual({
+      yon: 'SHORT', pencereBitisMs: null,
+      giris: { fiyat: 80_000, sl: 80_300, tp: 79_550, adet: 0.6, atr: 300, riskYuzde: 2, riskP1x: 20_000, girisMs: 10, bitisMs: 7_200_010 },
+      canli: { fiyat: 79_900, zamanMs: 20, acik: { brutP1x: isaretliP1x(f.gross), ucretP1x: isaretliP1x(f.fee), netP1x: isaretliP1x(f.net) } },
+    });
+    expect(p02GorunurDurum(S02, { giris }, teklif, null).canli).toBeNull();
   });
 });
