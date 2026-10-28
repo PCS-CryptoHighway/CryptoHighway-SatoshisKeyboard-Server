@@ -462,6 +462,60 @@ function bitir(c: CagriSabitleri, tur: TurGorunumu<CagriAcilisi, CagriDurumu>, d
   return { durum: 'KAPANDI', dolumlar, durumVerisi: dv, sonuc, netP1x }
 }
 
+// ─── Karne (pilot `stats(list)` P03:644-653 · kare 4 defter + kare 5) ───────
+
+/** Karne girdisi: seferin turu (`SeferTurOzeti` alt kümesi; `ucretP1x` turun ödediği ücret). */
+export interface CagriKarneTuru { durum: TrainTurDurumu; netP1x: number | null; ucretP1x?: number; sonuc: Record<string, unknown> | null }
+
+const CAGRI_SECIM_ANAHTARLARI = ['GIR', 'BEKLE', 'GEC', 'YOK'] as const
+
+/**
+ * Sefer karnesi (Blok 533 · DENETIM-KAYIP P03 #19/#20/#28): puanlaması biten her çağrı (`sonuc.tuttu`
+ * boolean — KAPANDI ve SEÇİLMEDİ) seçimine göre toplanır; VOID ayrı sayılır. Pilot alan adları:
+ * seçim başına n · TUTTU · GERİ DÖNDÜ · işlem · NET (işlem yoksa null) · ücret; BEKLE'de şartın
+ * durdurduğu (`dogrulandi === false`) ve onlardan geri dönen; bırakılan (GEÇ + SEÇİLMEDİ) ve
+ * "girseydin" karşı olgu neti (`karsiOlgu.netP1x`, aynı ücretle). Hesap sunucuda (§3.11).
+ */
+export function cagriKarnesi(turlar: readonly CagriKarneTuru[]) {
+  const biten = turlar.filter((t) => t.durum !== 'VOID' && t.sonuc !== null && typeof t.sonuc.tuttu === 'boolean').map((t) => t.sonuc!)
+  const ucret = (r: Record<string, unknown>) => Number(r.ucretGirisP1x ?? 0) + Number(r.ucretCikisP1x ?? 0)
+  const topla = (a: readonly number[]) => a.reduce((x, y) => x + y, 0)
+  const secime = (secim: string) => {
+    const a = biten.filter((r) => r.secim === secim)
+    const islem = a.filter((r) => r.islem === true)
+    return {
+      n: a.length,
+      tuttu: a.filter((r) => r.tuttu === true).length,
+      geriDondu: a.filter((r) => r.tuttu === false).length,
+      islem: islem.length,
+      brutP1x: islem.length ? topla(islem.map((r) => Number(r.brutP1x))) : null,
+      netP1x: islem.length ? topla(islem.map((r) => Number(r.netP1x))) : null,
+      ucretP1x: topla(a.map(ucret)),
+    }
+  }
+  const secimler = Object.fromEntries(CAGRI_SECIM_ANAHTARLARI.map((s) => [s, secime(s)])) as Record<(typeof CAGRI_SECIM_ANAHTARLARI)[number], ReturnType<typeof secime>>
+  const islemler = biten.filter((r) => r.islem === true)
+  const engel = biten.filter((r) => r.secim === 'BEKLE' && r.dogrulandi === false)
+  const birakilan = biten.filter((r) => r.secim === 'GEC' || r.secim === 'YOK')
+  const voidler = turlar.filter((t) => t.durum === 'VOID')
+  return {
+    secimler,
+    kirilim: biten.length,
+    tuttu: biten.filter((r) => r.tuttu === true).length,
+    geriDondu: biten.filter((r) => r.tuttu === false).length,
+    brutP1x: topla(islemler.map((r) => Number(r.brutP1x))),
+    ucretP1x: topla(biten.map(ucret)),
+    netP1x: topla(islemler.map((r) => Number(r.netP1x))),
+    bekleEngel: { n: engel.length, geriDondu: engel.filter((r) => r.tuttu === false).length },
+    birakilan: {
+      n: birakilan.length,
+      tuttu: birakilan.filter((r) => r.tuttu === true).length,
+      karsiOlguNetP1x: topla(birakilan.map((r) => Number((r.karsiOlgu as { netP1x?: unknown } | undefined)?.netP1x ?? 0))),
+    },
+    void: { n: voidler.length, ucretP1x: topla(voidler.map((t) => t.ucretP1x ?? 0)) },
+  }
+}
+
 // ─── Sunucu: çağrı açma kapısı (pilot S.call · busy · counted) ──────────────
 
 /** Kapının okuduğu tur özeti (aynı seferin cagri turları). */

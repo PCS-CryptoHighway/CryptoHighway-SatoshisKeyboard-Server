@@ -892,4 +892,28 @@ describe('W · sunucu işleri: oyuncu yokken turu açan olaylar (P02 · P05 · P
     expect(CagriGorunurDurumSemasi.parse(t.gorunurDurum)).toMatchObject({ secim: 'GIR', turYeri: { turNo: 1, yer: 1 } });
     expect(CagriGorunurDurumSemasi.parse((await svc.sefer(UID, sefer.id)).turlar[0]!.gorunurDurum).turYeri).toEqual({ turNo: 1, yer: 1 });
   });
+
+  it('Blok 533 · P03 araKarne: açık seferde kalıp karnesi (seçime göre; puanlanmayan çağrı sayılmaz), cümle sefer bitmeden null; ders detayı şablonları isteğin dilinde', async () => {
+    const V = VEKTOR('p03.json');
+    const sc = V.senaryolar.find((x: Herhangi) => x.id === 'v01-gir-yukari-tuttu');
+    seriler = { [`${sc.sembol}|15m`]: sc.mumlar.map(mum) };
+    simdi = sc.kirilimMumMs + 10_000;
+    canli = { BTCUSDT: { sembol: 'BTCUSDT', fiyat: sc.saniyeler[0][1], zamanMs: simdi - 500 } };
+    const { sefer } = await svc.seferAc(UID, 'P03', 'en');
+    expect(sefer.araKarne).toMatchObject({ kirilim: 0, secimler: { GIR: { n: 0 } }, void: { n: 0 }, cumle: null, puan: null });
+    expect(sefer.karne).toBeNull();
+    const w = isler();
+    for (const [t, p] of sc.saniyeler as Array<[number, number]>) {
+      if (t < sc.kirilimMumMs + 6_000) continue;
+      simdi = t;
+      canli = { [sc.sembol]: { sembol: sc.sembol, fiyat: p, zamanMs: t } };
+      if ((await w.tikle(new Date(t))).p03) break;
+    }
+    const s = await svc.sefer(UID, sefer.id);
+    expect(s.turlar).toHaveLength(1);
+    expect(s.araKarne).toMatchObject({ kirilim: 0, cumle: null }); // çağrı açık, puanlanmadı
+    const d = await svc.ders(UID, 'P03', 'tr');
+    expect(d.sonucCumleleri).toEqual(DERSLER.P03.metin.tr.sonucCumleleri);
+    expect((await svc.ders(UID, 'P03', 'en')).sonucCumleleri.turTuttu).toBe(DERSLER.P03.metin.en.sonucCumleleri.turTuttu);
+  });
 });

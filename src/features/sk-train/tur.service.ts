@@ -150,6 +150,8 @@ export interface SeferTurOzeti {
   oyuncuKarari: boolean;
   netP1x: number | null;
   sonuc: Record<string, unknown> | null;
+  /** Blok 533: turun ödediği ücret (karne VOID satırı); yalnız karne girdisinde dolu. */
+  ucretP1x?: number;
 }
 
 export interface KalipEki {
@@ -248,10 +250,10 @@ export interface OnizlemeBaglami {
   canli(sembol: string): Promise<CanliFiyat | null>;
 }
 
-/** Karne girdisi (sefer sonu). */
+/** Karne girdisi (sefer sonu; Blok 533: `ACIK` = sefer sürerken `araKarne`). */
 export interface KarneGirdisi {
   dersId: string;
-  durum: 'BITTI' | 'IFLAS';
+  durum: 'BITTI' | 'IFLAS' | 'ACIK';
   baslangicP1x: number;
   turlar: readonly SeferTurOzeti[];
   dersTurlari: readonly SeferTurOzeti[];
@@ -409,7 +411,8 @@ export const seferDtoTemiz = (
   siradakiTur: Date | null,
   odul?: OdulDto,
   gorunurDurum?: (t: SkTrainTur) => Record<string, unknown> | null,
-): SeferDto => seferDto({ ...s, turlar: s.turlar.map(turSatiriniTemizle) }, siradakiTur, odul, gorunurDurum ? (t) => gorunurDurum(s.turlar.find((x) => x.id === t.id) ?? t) : undefined);
+  araKarne: Record<string, unknown> | null = null,
+): SeferDto => seferDto({ ...s, turlar: s.turlar.map(turSatiriniTemizle) }, siradakiTur, odul, gorunurDurum ? (t) => gorunurDurum(s.turlar.find((x) => x.id === t.id) ?? t) : undefined, araKarne);
 
 // ─── Ortam ──────────────────────────────────────────────────────────────────
 
@@ -667,14 +670,29 @@ export class TurServisi implements HatServisi {
   async ders(userId: string, dersId: string, dil: TrainDil) {
     const o = this.oynanabilirYaDaHata(dersId);
     const ozet = await this.seferOzeti(userId);
-    return DersDetayDtoSemasi.parse({ ...this.kart(o, dil, ozet, this.ustalikKilidi(ozet)), nasilCalisir: o.ders.metin[dil].nasilCalisir, sabitler: o.ders.sabitler });
+    return DersDetayDtoSemasi.parse({ ...this.kart(o, dil, ozet, this.ustalikKilidi(ozet)), nasilCalisir: o.ders.metin[dil].nasilCalisir, sonucCumleleri: o.ders.metin[dil].sonucCumleleri, sabitler: o.ders.sabitler });
   }
 
   // ── Sefer ───────────────────────────────────────────────────────────────
 
   private async seferDtosu(seferId: string): Promise<SeferDto> {
     const s = await this.o.db.skTrainSefer.findUniqueOrThrow({ where: { id: seferId }, include: { turlar: { include: { dolumlar: true } } } });
-    return seferDtoTemiz(s, this.siradakiDegerlendirme(s), undefined, (t) => this.gorunurDurum(t));
+    return seferDtoTemiz(s, this.siradakiDegerlendirme(s), undefined, (t) => this.gorunurDurum(t), await this.araKarne(s));
+  }
+
+  /** Blok 533: açık seferin o anki karnesi (kalıp karnesi, durum ACIK); hata seferi düşürmez (null, loglanır). */
+  private async araKarne(s: SkTrainSefer & { turlar: SkTrainTur[] }): Promise<Record<string, unknown> | null> {
+    if (s.durum !== 'ACIK') return null;
+    const o = this.oynanabilir(s.dersId);
+    if (!o) return null;
+    try {
+      // Sefer sonundaki karne gibi turun kilitli sabitleriyle (içerik sürümü değişse de aynı sayı).
+      const sabitler = s.turlar.length ? motorOku(s.turlar[0]!.sonucJson).sabitler : o.ders.sabitler;
+      return await this.karneKur(this.o.db, o.ders.kalip, sabitler, s, 'ACIK');
+    } catch (error) {
+      logger.error('sk.train.ara_karne_failed', { seferId: s.id, error: String((error as Error)?.message ?? error) });
+      return null;
+    }
   }
 
   /**
@@ -1355,24 +1373,34 @@ export class TurServisi implements HatServisi {
    * JSON (B1). Hata geçişi geri almaz (loglanır; karne sonradan yeniden kurulabilir).
    */
   private async karneYaz(tx: Tx, t: SkTrainTur, sefer: SkTrainSefer, durum: 'BITTI' | 'IFLAS'): Promise<void> {
-    const kalip = this.kalip(t.kalip);
-    if (!kalip?.karne) return;
     try {
-      const ozet = (x: { durum: TrainTurDurumu; oyuncuKarari: boolean; netP1x: bigint | null; sonucJson: Prisma.JsonValue }): SeferTurOzeti => ({
-        durum: x.durum, oyuncuKarari: x.oyuncuKarari, netP1x: x.netP1x === null ? null : Number(x.netP1x), sonuc: herkeseAcikSonuc(x.sonucJson),
-      });
-      const sec = { durum: true, oyuncuKarari: true, netP1x: true, sonucJson: true } as const;
-      const turlar = await tx.skTrainTur.findMany({ where: { seferId: sefer.id }, orderBy: { sira: 'asc' }, select: sec });
-      const dersTurlari = await tx.skTrainTur.findMany({
-        where: { userId: sefer.userId, sefer: { dersId: sefer.dersId } }, orderBy: [{ olusturuldu: 'asc' }, { sira: 'asc' }], select: sec,
-      });
-      const karne = kalip.karne(motorOku(t.sonucJson).sabitler, {
-        dersId: sefer.dersId, durum, baslangicP1x: Number(sefer.baslangicP1x), turlar: turlar.map(ozet), dersTurlari: dersTurlari.map(ozet),
-      });
+      const karne = await this.karneKur(tx, t.kalip, motorOku(t.sonucJson).sabitler, sefer, durum);
       if (karne === null) return;
       await tx.$executeRaw`UPDATE "SkTrainSefer" SET "karneJson" = ${JSON.stringify(karne)}::jsonb WHERE "id" = ${sefer.id}`;
     } catch (error) {
       logger.error('sk.train.karne_failed', { seferId: sefer.id, error: String((error as Error)?.message ?? error) });
+    }
+  }
+
+  /** Kalıbın karnesi (sefer sonu ve `araKarne` aynı yoldan); kalıp karne vermiyorsa null. */
+  private async karneKur(
+    db: Tx | PrismaClient, kalipAdi: string, sabitler: DersSabitleri,
+    sefer: Pick<SkTrainSefer, 'id' | 'userId' | 'dersId' | 'baslangicP1x'>, durum: KarneGirdisi['durum'],
+  ): Promise<Record<string, unknown> | null> {
+    const kalip = this.kalip(kalipAdi);
+    if (!kalip?.karne) return null;
+    {
+      const ozet = (x: { durum: TrainTurDurumu; oyuncuKarari: boolean; netP1x: bigint | null; ucretP1x: bigint; sonucJson: Prisma.JsonValue }): SeferTurOzeti => ({
+        durum: x.durum, oyuncuKarari: x.oyuncuKarari, netP1x: x.netP1x === null ? null : Number(x.netP1x), ucretP1x: Number(x.ucretP1x), sonuc: herkeseAcikSonuc(x.sonucJson),
+      });
+      const sec = { durum: true, oyuncuKarari: true, netP1x: true, ucretP1x: true, sonucJson: true } as const;
+      const turlar = await db.skTrainTur.findMany({ where: { seferId: sefer.id }, orderBy: { sira: 'asc' }, select: sec });
+      const dersTurlari = await db.skTrainTur.findMany({
+        where: { userId: sefer.userId, sefer: { dersId: sefer.dersId } }, orderBy: [{ olusturuldu: 'asc' }, { sira: 'asc' }], select: sec,
+      });
+      return kalip.karne(sabitler, {
+        dersId: sefer.dersId, durum, baslangicP1x: Number(sefer.baslangicP1x), turlar: turlar.map(ozet), dersTurlari: dersTurlari.map(ozet),
+      });
     }
   }
 

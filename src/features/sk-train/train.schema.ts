@@ -23,6 +23,7 @@ import { z } from 'zod';
 
 import { KLINE_ARALIK_MS } from '../market/klines.schema';
 import { TRAIN_HATA_HTTP, TRAIN_KALIPLARI } from './kalip.arayuz';
+import { CUMLE_DEGER_TURLERI } from './sonuc.cumlesi';
 
 // ─── Ortak desenler ─────────────────────────────────────────────────────────
 
@@ -210,6 +211,11 @@ export const DersKartiDtoSemasi = z
 
 export const DersDetayDtoSemasi = DersKartiDtoSemasi.extend({
   nasilCalisir: z.array(z.string()),
+  /**
+   * Blok 533 · KARAR 10: sonuç cümlesi ŞABLONLARI (isteğin dilinde; anahtar = karnenin `cumle[].anahtar`).
+   * İstemci `{{ad}}` yerine `cumle[].degerler.ad`ı türüne göre biçimler; dal seçmez, hesap yapmaz.
+   */
+  sonucCumleleri: z.record(z.string()),
   sabitler: z.record(z.object({ deger: z.union([z.number(), z.string(), z.boolean()]), kaynakIzi: z.string() }).strict()),
 }).strict();
 
@@ -271,6 +277,11 @@ export const SeferDtoSemasi = z
     /** Defter = turların akan listesi (KARAR 2). */
     turlar: z.array(TurDtoSemasi),
     karne: z.record(z.unknown()).nullable(),
+    /**
+     * Blok 533: sefer SÜRERKEN karnenin o anki hâli (aynı kalıp `karne`si, durum `ACIK`; pilotların canlı
+     * karnesi — ör. P05 3. girişten sonra cümle). Sefer bitince null; bitmiş seferin karnesi `karne`.
+     */
+    araKarne: z.record(z.unknown()).nullable(),
     /** Sıradaki tur ne zaman (sunucunun mum takvimi); bilinmiyorsa null. */
     siradakiTur: zaman.nullable(),
     odul: OdulDtoSemasi.optional(),
@@ -397,6 +408,17 @@ export const TpSlGorunurDurumSemasi = z
   })
   .strict();
 export type TpSlGorunurDurum = z.infer<typeof TpSlGorunurDurumSemasi>;
+
+/**
+ * Blok 533 · karne `cumle[]` satırı (`sonuc.cumlesi.ts`). `degerler` anahtarları şablonun `{{…}}` tutucularıyla
+ * birebir (nöbet `sk-train-cumle`). `deger: null` → «—».
+ */
+export const CumleSatiriSemasi = z
+  .object({
+    anahtar: z.string().regex(/^[a-z][a-zA-Z0-9-]*$/),
+    degerler: z.record(z.object({ tur: z.enum(CUMLE_DEGER_TURLERI), deger: z.number().finite().nullable(), ondalik: z.number().int().min(0).max(4) }).strict()),
+  })
+  .strict();
 
 /** Blok 532 · `tur.atama.ts` yeri: `turNo` ≥ 1, `yer` 1…tur boyu. Yalnız SAYILAN kayıt yer alır. */
 export const TurYeriSemasi = z.object({ turNo: z.number().int().min(1), yer: z.number().int().min(1) }).strict();
@@ -556,12 +578,13 @@ export function seferDto(
   siradakiTur: Date | null,
   odul?: OdulDto,
   gorunurDurum?: (t: SkTrainTur) => Record<string, unknown> | null,
+  araKarne: Record<string, unknown> | null = null,
 ): SeferDto {
   return SeferDtoSemasi.parse({
     id: s.id, dersId: s.dersId, durum: s.durum, baslangicP1x: guvenliSayi(s.baslangicP1x), bakiyeP1x: guvenliSayi(s.bakiyeP1x),
     hedefTur: s.hedefTur, bitenTur: s.bitenTur, acildi: s.acildi.toISOString(), bitti: iso(s.bitti),
     turlar: [...s.turlar].sort((a, b) => a.sira - b.sira).map((t) => turDto(t, undefined, gorunurDurum ? gorunurDurum(t) : null)),
-    karne: nesne(s.karneJson), siradakiTur: iso(siradakiTur),
+    karne: nesne(s.karneJson), araKarne: s.durum === 'ACIK' ? araKarne : null, siradakiTur: iso(siradakiTur),
     ...(odul ? { odul } : {}),
   });
 }

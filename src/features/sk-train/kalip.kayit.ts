@@ -43,7 +43,7 @@ import {
 } from './kalip/bolge';
 import { gecerliTurYeri, siraninTurYeri } from './tur.atama';
 import { BolgeGorunurDurumSemasi, CagriGorunurDurumSemasi, type BolgeGorunurDurum, type CagriGorunurDurum } from './train.schema';
-import { cagriKalibi, cagriSabitleri, cagriSeferHedefi, cagriTurAcIsle, kopusVoidEdilirMi, type CagriDurumu } from './kalip/cagri';
+import { cagriKalibi, cagriKarnesi, cagriSabitleri, cagriSeferHedefi, cagriTurAcIsle, kopusVoidEdilirMi, type CagriDurumu } from './kalip/cagri';
 import {
   OyuncuTurGovdesiSemasi,
   ayristir,
@@ -58,6 +58,7 @@ import {
 import { p02Ayari, p02Karnesi, sinyalSeferiKalibi, type P02KarneIslemi } from './kalip/sinyal-seferi';
 import { ogrenildiMi, p08AcisKarari, p08BaslangicP1x, p08Baglami, tasfiyeKalibi, type P08Durum } from './kalip/tasfiye';
 import { p01KararKur, p01Karne, p01Onizleme, p05IsaretDersiMi, p05Karne, tpSlGorunurDurum, tpSlIslemKaydiGerekir, tpSlKalibi, type TpSlDurumu, type TpSlKarari } from './kalip/tp-sl-tur';
+import { bolgeCumleSatirlari, p01Cumleleri, p02BitisSatirlari, p02Cumleleri, p03Cumleleri, p05Cumleleri } from './sonuc.cumlesi';
 import { zamanaYaymaKalibi, zamanaYaymaSiradakiOlayMs, type ZamanaYaymaDurumu } from './kalip/zamana-yayma';
 import type { IstemciTurBaglami, IstemciTurEylemi, KalipEki, KayitliKalip, SeferTurOzeti } from './tur.service';
 
@@ -128,8 +129,14 @@ const tpSlEki: KalipEki = {
     return p01Onizleme(b.sabitler, b.sorgu as { tpAtr?: number; slAtr?: number }, mumlar, canli, b.simdiMs);
   },
   karne(s, g) {
-    const k = g.dersId === 'P05' ? p05Karne(s, g.turlar) : p01Karne(g.turlar);
-    return { ...k, puan: null }; // pilotta sayısal puan yok (uydurma yok)
+    // Blok 533 · KARAR 10: cümle (`sonuc.cumlesi.ts`) P05'te NEED girişten sonra (pilot «3. girişten sonra»,
+    // sefer açıkken de), P01'de seri bitince (pilot «10. turdan sonra»); hazır değilse null.
+    if (g.dersId === 'P05') {
+      const k = p05Karne(s, g.turlar);
+      return { ...k, cumle: k.cumleHazir ? p05Cumleleri(k) : null, puan: null };
+    }
+    const k = p01Karne(g.turlar);
+    return { ...k, cumle: g.durum !== 'ACIK' && k.n > 0 ? p01Cumleleri(k) : null, puan: null }; // pilotta sayısal puan yok (uydurma yok)
   },
 };
 
@@ -158,7 +165,12 @@ const p02Eki: KalipEki = {
   async istemciTurAc() {
     throw gecersiz('P02 rounds open from a live signal, not from a request'); // giriş: POST /tur/:id/karar
   },
-  karne: (s, g) => ({ ...p02Karnesi_(s, g), puan: null }),
+  karne(s, g) {
+    const k = p02Karnesi_(s, g);
+    // Blok 533 · KARAR 10: cümle sefer bitince (pilot kare 5 · 2,4 sn sonra); `bitis` = rozet altı neden satırı.
+    const bitti = g.durum !== 'ACIK' && k.n > 0;
+    return { ...k, cumle: bitti ? p02Cumleleri(k, sayiSabiti(s, 'RISK_ARTIS_ORANI')) : null, bitis: p02BitisSatirlari(k, p02Ayari(s).startP1x), puan: null };
+  },
   // T4 (TS-5 · EP3G0FAK): 30 işlemde en derin düşüş ≤ DD_OK — karnenin kendi alanı.
   kosulTuttu: (s, turlar) => p02Karnesi_(s, { dersId: 'P02', durum: 'BITTI', baslangicP1x: 0, turlar, dersTurlari: turlar }).dusukDusus,
 };
@@ -179,6 +191,14 @@ const cagriEki: KalipEki = {
   // TS-1b B4: karar penceresinde canlı veri koptu → VOID offline (pilot :511).
   kopusVoidEdilirMi: (_s, tur, simdi, taze) => !taze && kopusVoidEdilirMi(tur as { durum: typeof tur.durum; durumVerisi: CagriDurumu }, simdi),
   gorunurDurum: (s, tur) => cagriGorunurDurum(s, tur.durumVerisi as CagriDurumu),
+  /** Blok 533 (DENETIM-KAYIP P03 #19/#20/#28/#30): seçime göre karne + cümle (sefer bitince). Pilotta puan yok. */
+  karne(_s, g) {
+    const k = cagriKarnesi(g.turlar);
+    const cumle = g.durum !== 'ACIK' && k.kirilim > 0
+      ? p03Cumleleri({ GIR: k.secimler.GIR, BEKLE: k.secimler.BEKLE, kirilim: k.kirilim, tuttu: k.tuttu, ucretP1x: k.ucretP1x, bekleEngel: k.bekleEngel, birakilan: k.birakilan })
+      : null;
+    return { ...k, cumle, puan: null };
+  },
 };
 
 /**
@@ -261,9 +281,11 @@ const bolgeEki: KalipEki = {
     const sabit = bolgeSabitleri(s);
     const zs = (t: SeferTurOzeti) => (Array.isArray(t.sonuc?.bolgeKayitlari) ? (t.sonuc!.bolgeKayitlari as Bolge[]) : []);
     // KARAR 39: ana cümle oyuncunun BÜTÜN P04 bölgelerinden; eşik 3 sınanmış bölge (pilot `hazir`).
+    const ders = bolgeSeferKarnesi(sabit, g.dersTurlari.flatMap(zs));
     return {
       tur: bolgeTurKarnesi(g.turlar.flatMap(zs)),
-      ders: bolgeSeferKarnesi(sabit, g.dersTurlari.flatMap(zs)),
+      // Blok 533: dalın şablon satırları (p04.json anahtarları); 3 sınanmış bölgeden önce null (pilot `hazir`).
+      ders: { ...ders, cumle: ders.hazir ? bolgeCumleSatirlari(ders.cumleler) : null },
       puan: null,
     };
   },

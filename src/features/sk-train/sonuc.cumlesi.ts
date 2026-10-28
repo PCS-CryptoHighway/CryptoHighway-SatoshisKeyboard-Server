@@ -1,0 +1,233 @@
+/**
+ * TRAIN · SONUÇ CÜMLESİ KURUCUSU (Blok 533, 2026-10-28) — DERSLER KARAR 10
+ * («cümle oyuncunun kendi sayılarıyla, sonuçtan SONRA») · TRAIN-MIMARI-NOTU D2.
+ *
+ * Ders JSON'undaki `metin.<dil>.sonucCumleleri` şablonlarının HANGİSİNİN hangi
+ * sırayla geleceği ve `{{yer}}` tutucularının DEĞERİ burada, sunucuda seçilir
+ * (pilotların `sentence`/`cumle` dalları birebir). İstemci yalnız şablonu
+ * (`DersDetayDto.sonucCumleleri`, isteğin dilinde) alır, `{{ad}}` yerine değeri
+ * `tur` kuralıyla BİÇİMLER — hesap yapmaz, dal seçmez (§3.11).
+ *
+ * Değer türleri (biçim istemcinin rol kuralı; sayı sunucunun):
+ *   sayi           tamsayı adet                     ("3")
+ *   para           P1X, işaretli (+/−)              ("+$12.40" · "-$3.10")
+ *   tutar          P1X, işaretsiz                   ("$10,000.00")
+ *   fiyat          dolar fiyatı                     ("$84,400")
+ *   yuzde          yüzde değeri (×100 yapılmış)     ("2.5%")
+ *   yuzdeIsaretli  yüzde, her zaman işaretli        ("-18.2%" · "+22.3%")
+ *   kat            ATR katı                         ("0.8")
+ *   r              R katı                           ("-0.53")
+ *   sure           milisaniye → mm:ss / s:dd:ss
+ * `ondalik` pilotun basamağıdır; `deger: null` → istemci «—» yazar (uydurma yok).
+ */
+
+export const CUMLE_DEGER_TURLERI = ['sayi', 'para', 'tutar', 'fiyat', 'yuzde', 'yuzdeIsaretli', 'kat', 'r', 'sure'] as const;
+export type CumleDegerTuru = (typeof CUMLE_DEGER_TURLERI)[number];
+
+export interface CumleDegeri {
+  tur: CumleDegerTuru;
+  deger: number | null;
+  ondalik: number;
+}
+
+/** Bir cümle satırı: `anahtar` = ders JSON'u `sonucCumleleri` anahtarı (iki dilde aynı). */
+export interface CumleSatiri {
+  anahtar: string;
+  degerler: Record<string, CumleDegeri>;
+}
+
+const sonlu = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+const d = (tur: CumleDegerTuru, deger: unknown, ondalik: number): CumleDegeri => ({ tur, deger: sonlu(deger), ondalik });
+export const sayi = (v: unknown) => d('sayi', v, 0);
+export const para = (v: unknown) => d('para', v, 2);
+export const tutar = (v: unknown) => d('tutar', v, 2);
+const satir = (anahtar: string, degerler: Record<string, CumleDegeri> = {}): CumleSatiri => ({ anahtar, degerler });
+
+// ─── P01 (pilot `sentence(s)` P01:548-566) ─────────────────────────────────
+
+export interface P01CumleGirdisi {
+  n: number; w: number; l: number; tp: number;
+  netP1x: number; ucretP1x: number;
+  aw: number | null; al: number | null; be: number | null; beNo: boolean; hr: number | null;
+}
+
+/** İki cümle: (a) kazanılan/kaybedilen + net toplam · (b) başa baş isabeti ya da tek yönlü seri. */
+export function p01Cumleleri(s: P01CumleGirdisi): CumleSatiri[] {
+  const out: CumleSatiri[] = [];
+  const n = sayi(s.n);
+  if (s.w === 0) out.push(satir('hicKazanc', { n }));
+  else if (s.l === 0) out.push(satir('hepsiKazanc', { n }));
+  else if (s.w > s.l && s.netP1x < 0) out.push(satir('cogunKazancToplamEksi', { w: sayi(s.w), n }));
+  else if (s.w < s.l && s.netP1x > 0) out.push(satir('cogunKayipToplamArti', { l: sayi(s.l), n }));
+  else out.push(satir('karisik', { w: sayi(s.w), n }));
+  // Pilot `sg(-fee)`: ücret toplamı eksi işaretle yazılır.
+  out.push(satir('netToplam', { net: para(s.netP1x), fee: para(-s.ucretP1x) }));
+  // Pilot `pcTxt`: oran × 100, tamsayıya yuvarlanır.
+  const oran = (v: number | null) => d('yuzde', v === null ? null : v * 100, 0);
+  if (s.aw !== null && s.al !== null) {
+    if (!s.beNo) {
+      out.push(satir('ortalamalar', { aw: para(s.aw), al: para(s.al) }), satir('basaBasGerekli', { be: oran(s.be) }), satir('seninIsabetin', { hr: oran(s.hr) }));
+    } else {
+      out.push(satir('tpBileEksi', { aw: para(s.aw) }), satir('basaBasYok'), satir('tpSayisi', { tp: sayi(s.tp), n }));
+    }
+  } else if (s.al !== null) out.push(satir('hepsiSl', { al: para(s.al) }), satir('tpHicGelmedi'));
+  else if (s.aw !== null) out.push(satir('hepsiTp', { aw: para(s.aw) }), satir('slHicGelmedi'));
+  return out;
+}
+
+// ─── P02 (pilot `sentence(s,status)` P02:415-442 + bitiş satırı) ───────────
+
+export interface P02CumleGirdisi {
+  durum: string;
+  n: number;
+  sabitRisk: boolean;
+  riskMin: number | null;
+  riskOrt: number | null;
+  kayipSerisi: number;
+  kayipSerisiBaslangicP1x: number;
+  dususDipP1x: number;
+  enDerinDususYuzde: number;
+  geriCikisYuzde: number;
+  simdiGeriCikisYuzde: number;
+  ucretP1x: number;
+  ikiKayipSonrasiN: number;
+  ikiKayipSonrasiRisk: number | null;
+  digerRisk: number | null;
+}
+
+/** Pilot `pf(n,1)`: yüzde tek basamak. `riskArtisOrani` = ders sabiti RISK_ARTIS_ORANI (pilot `*1.2`). */
+export function p02Cumleleri(s: P02CumleGirdisi, riskArtisOrani: number): CumleSatiri[] {
+  const out: CumleSatiri[] = [];
+  const y = (v: number | null) => d('yuzde', v, 1);
+  const yi = (v: number | null) => d('yuzdeIsaretli', v, 1);
+  if (s.durum === 'IFLAS') {
+    out.push(s.sabitRisk ? satir('riskHerIslem', { r: y(s.riskMin) }) : satir('riskOrtalama', { r: y(s.riskOrt) }));
+    if (s.kayipSerisi >= 2) out.push(satir('kayipSerisi', { run: sayi(s.kayipSerisi), from: tutar(s.kayipSerisiBaslangicP1x), low: tutar(s.dususDipP1x) }));
+    else out.push(satir('dusus', { dd: yi(-s.enDerinDususYuzde) }));
+    out.push(satir('tepeyeDonus', { need: yi(s.geriCikisYuzde) })); // pilot `s.need` (dipten tepeye)
+  } else {
+    out.push(satir(s.sabitRisk ? 'tamamSabitRisk' : 'tamamOrtalamaRisk', { n: sayi(s.n), r: y(s.riskOrt) }));
+    out.push(satir('enDerinDusus', { dd: yi(-s.enDerinDususYuzde) }), satir('geriCikis', { need: yi(s.geriCikisYuzde) }));
+    // Pilot `needNow <= 0.0001` (needNow yüzde birimindedir; aynı eşik).
+    if (s.simdiGeriCikisYuzde <= 0.0001) out.push(satir('geriCiktin'));
+  }
+  if (s.ucretP1x > 0) out.push(satir('ucretler', { fee: tutar(s.ucretP1x) }));
+  if (s.ikiKayipSonrasiN > 0 && s.digerRisk !== null && s.ikiKayipSonrasiRisk !== null && s.ikiKayipSonrasiRisk > s.digerRisk * riskArtisOrani) {
+    out.push(satir('kayipSonrasiRisk', { ra: y(s.ikiKayipSonrasiRisk) }), satir('digerIslemler', { ro: y(s.digerRisk) }));
+  }
+  return out;
+}
+
+/**
+ * P02 bitiş ekranının neden satırı (pilot kare 5 rozet altı): iflas → yarı eşiği + «burada durur»;
+ * 30 işlem → düşük düşüşle mi bitti. `baslangicP1x` = START.
+ */
+export function p02BitisSatirlari(s: { durum: string; dusukDusus: boolean }, baslangicP1x: number): CumleSatiri[] {
+  if (s.durum === 'IFLAS') return [satir('seferIflas', { start: tutar(baslangicP1x) }), satir('seferBurada')];
+  if (s.durum === 'BITTI') return [satir(s.dusukDusus ? 'seferTamamIcinde' : 'seferTamam')];
+  return [];
+}
+
+// ─── P03 (pilot `sentence(list)` P03:810-823) ──────────────────────────────
+
+export interface P03SecimOzeti { n: number; tuttu: number; geriDondu: number; islem: number; netP1x: number | null; ucretP1x: number }
+export interface P03CumleGirdisi {
+  GIR: P03SecimOzeti;
+  BEKLE: P03SecimOzeti;
+  kirilim: number;
+  tuttu: number;
+  ucretP1x: number;
+  bekleEngel: { n: number; geriDondu: number };
+  birakilan: { n: number; tuttu: number; karsiOlguNetP1x: number };
+}
+
+export function p03Cumleleri(s: P03CumleGirdisi): CumleSatiri[] {
+  const out: CumleSatiri[] = [];
+  if (s.GIR.n >= 2) {
+    out.push(
+      satir('hemenGirdin', { n: sayi(s.GIR.n) }), satir('hemenGeriDondu', { b: sayi(s.GIR.geriDondu) }),
+      satir('hemenNet', { net: para(s.GIR.netP1x), fee: tutar(s.GIR.ucretP1x) }),
+    );
+  } else if (s.BEKLE.n >= 2) {
+    out.push(satir('bekledin', { n: sayi(s.BEKLE.n) }), satir('sartGecirdi', { t: sayi(s.BEKLE.islem) }), satir('sartGecenNet', { net: para(s.BEKLE.netP1x) }));
+    out.push(satir('sartDurdurdu', { s: sayi(s.bekleEngel.n) }), satir('durdurulanGeriDondu', { f: sayi(s.bekleEngel.geriDondu) }));
+  } else {
+    out.push(
+      satir('biraktin', { o: sayi(s.birakilan.n) }), satir('birakilanTuttu', { h: sayi(s.birakilan.tuttu) }),
+      satir('girseydin', { c: para(s.birakilan.karsiOlguNetP1x) }),
+    );
+  }
+  out.push(satir('turTuttu', { h: sayi(s.tuttu), d: sayi(s.kirilim) }), satir('odenenUcret', { fs: tutar(s.ucretP1x) }));
+  return out;
+}
+
+// ─── P04 (pilot `sentence(zs)` P04:694-707 — dal `bolgeCumleleri`'nde) ─────
+
+export type BolgeCumlesiGirdisi =
+  | { tip: 'ince'; sayi: number; tutmayan: number }
+  | { tip: 'uzak'; sayi: number }
+  | { tip: 'kalin'; sayi: number; tutan: number }
+  | { tip: 'donus'; tutanDonuslu: number; donuslu: number; tutanBos: number; bos: number }
+  | { tip: 'ozet'; tutan: number; sinanan: number; cizilen: number };
+
+/** P04 dalı → şablon satırları (p04.json anahtarları; eşik sayıları şablonda yazılı). */
+export function bolgeCumleSatirlari(cumleler: readonly BolgeCumlesiGirdisi[]): CumleSatiri[] {
+  return cumleler.flatMap((c): CumleSatiri[] => {
+    switch (c.tip) {
+      case 'ince':
+        return [satir('ince', { thin: sayi(c.sayi) }), satir('inceTutmadi', { thinFail: sayi(c.tutmayan) }), satir('alandaDoner')];
+      case 'uzak':
+        return [satir('uzak', { far: sayi(c.sayi) }), satir('uzakGelmedi'), satir('sinanincaPuan')];
+      case 'kalin':
+        return [satir('kalin', { wide: sayi(c.sayi) }), satir('kalinKolay'), satir('kalinKenar'), satir('kalinBasardi', { wideHeld: sayi(c.tutan) })];
+      case 'donus':
+        return [
+          satir('donuslu', { ha: sayi(c.tutanDonuslu), na: sayi(c.donuslu) }),
+          satir('bosAlan', { hb: sayi(c.tutanBos), nb: sayi(c.bos) }),
+        ];
+      case 'ozet':
+        return [satir('tutanSinanan', { held: sayi(c.tutan), tested: sayi(c.sinanan) }), satir('cizilenUlasilan', { drawn: sayi(c.cizilen), tested: sayi(c.sinanan) })];
+    }
+  });
+}
+
+// ─── P05 (pilot `cumle(s)` P05:461-476) ────────────────────────────────────
+
+interface P05Grubu { n: number; win: number; R: number | null; stop: number | null }
+export interface P05CumleGirdisi {
+  n: number;
+  past: number | null;
+  delay: number | null;
+  ucretP1x: number;
+  feeR: number | null;
+  early: P05Grubu;
+  late: P05Grubu;
+}
+
+/** Pilot: gecikme `mmss(delay×1000)` · ATR `f1` · R `f2` · ücret payı `toFixed(2)`. */
+export function p05Cumleleri(s: P05CumleGirdisi): CumleSatiri[] {
+  const kat = (v: number | null) => d('kat', v, 1);
+  const r = (v: number | null) => d('r', v, 2);
+  const out: CumleSatiri[] = [
+    satir('gecikme', { n: sayi(s.n), d: d('sure', s.delay === null ? null : Math.round(s.delay * 1000), 0) }),
+    satir('isaretOtesi', { x: kat(s.past) }),
+  ];
+  const E = s.early;
+  const L = s.late;
+  if (E.n && L.n) {
+    out.push(
+      satir('yakinYesil', { yw: sayi(E.win), yn: sayi(E.n) }), satir('yakinR', { yr: r(E.R), ys: kat(E.stop) }),
+      satir('kovalamaYesil', { kw: sayi(L.win), kn: sayi(L.n) }), satir('kovalamaR', { kr: r(L.R), ks: kat(L.stop) }),
+    );
+  } else {
+    const G = E.n ? E : L;
+    out.push(satir(E.n ? 'hepsiYakin' : 'hepsiKovalama', { n: sayi(G.n) }), satir('tekGrupYesil', { w: sayi(G.win), n: sayi(G.n) }), satir('tekGrupR', { r: r(G.R), s: kat(G.stop) }));
+  }
+  out.push(satir('ucret', { fee: tutar(s.ucretP1x), fr: r(s.feeR) }));
+  return out;
+}
+
+/** Şablondaki `{{ad}}` tutucuları (nöbet: her satırın değer anahtarı şablonun tutucularıyla birebir). */
+export function sablonTutuculari(sablon: string): string[] {
+  return [...sablon.matchAll(/\{\{([a-zA-Z0-9]+)\}\}/g)].map((m) => m[1]!).sort();
+}
