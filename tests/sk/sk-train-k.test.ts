@@ -44,8 +44,8 @@ import type { MumKaynagi } from '../../src/features/sk-train/mum.service';
 import { TurServisi, kaliplariYukle, motorOku, type TurOrtami } from '../../src/features/sk-train/tur.service';
 import { sinyalBul } from '../../src/features/sk-train/kalip/sinyal-seferi';
 import { ATR_GECMISI } from '../../src/features/sk-train/atr';
-import { acikSinyaller, type TrainSinyalBildirimi } from '../../src/features/sk-train/sinyal.service';
-import { TrainSunucuIsleri, sinyalPushMetni } from '../../src/features/sk-train/sunucu.isleri';
+import { acikSinyaller, type TrainSinyalBildirimi, type TrainTurOlayiBildirimi } from '../../src/features/sk-train/sinyal.service';
+import { TrainSunucuIsleri, sinyalPushMetni, turOlayiPushMetni } from '../../src/features/sk-train/sunucu.isleri';
 import { kalipSuresi, seferSonu, trainHome, trainIlerleme } from '../../src/features/sk-train/ilerleme.service';
 import { resetDatabase } from '../utils/resetDatabase';
 import express from 'express';
@@ -368,6 +368,8 @@ const perpKaynagi: PerpKaynagi = {
   markMumlari: { getir: async (sembol, aralik, bas, limit) => (seriler[`${sembol}|mark-${aralik}`] ?? []).filter((m) => m.openTime >= bas).slice(0, limit) },
   fundingKayitlari: async (_s, bas, son) => (fundingKayitlari === null ? null : fundingKayitlari.filter((f) => f.kayitMs >= bas && f.kayitMs <= son)),
 };
+/** Blok 533: `pushIptal` çağrıları (KARAR 138 · 14c «oyuncu harekete geçince bekleyen push iptal»). */
+const pushIptaller: Array<[string, string]> = [];
 const ortam = (): TurOrtami => ({
   db: prisma,
   saat: () => simdi,
@@ -376,7 +378,7 @@ const ortam = (): TurOrtami => ({
   kaliplar: trainKalipKaydi,
   icerik: () => ICERIK,
   bildir: async (b) => void zil.push(b),
-  pushIptal: async () => undefined,
+  pushIptal: async (u, o) => void pushIptaller.push([u, o]),
   yayinla: async () => undefined,
   kancalar: { kaynak: 'test', turKapanisi: async () => undefined, seferSonu: async () => undefined },
   islemKaydi: { getir: async () => null },
@@ -749,12 +751,13 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
 
 describe('W · sunucu işleri: oyuncu yokken turu açan olaylar (P02 · P05 · P03)', () => {
   const bildirimler: TrainSinyalBildirimi[] = [];
+  const olaylar: TrainTurOlayiBildirimi[] = [];
   const isler = () =>
     new TrainSunucuIsleri({
       db: prisma, servis: svc, icerik: () => ICERIK, mumlar: mumKaynagi, canli: { son: async (x) => canli[x] ?? null }, tazeMs: TAZE_MS,
-      bildirici: { sinyalPenceresiAcildi: async (b) => void bildirimler.push(b) },
+      bildirici: { sinyalPenceresiAcildi: async (b) => void bildirimler.push(b), turOlayiAcildi: async (b) => void olaylar.push(b) },
     });
-  beforeEach(() => void (bildirimler.length = 0));
+  beforeEach(() => void ((bildirimler.length = 0), (olaylar.length = 0)));
 
   it('P02: 15m kapanışında (+5 sn) sinyal + BEKLIYOR teklif (iç durumlu → hat yürütür) + tek bildirim; aynı kapanış ikinci tikte no-op', async () => {
     const V = VEKTOR('p02.json');
@@ -800,7 +803,10 @@ describe('W · sunucu işleri: oyuncu yokken turu açan olaylar (P02 · P05 · P
     expect([tur.durum, tur.oyuncuKarari, tur.sembol]).toEqual(['BEKLIYOR', false, ilk.sembol]);
     expect({ s: k.isaret.sembol, d: k.isaret.dir, o: k.isaret.origin, ot: k.isaret.originT, ft: k.isaret.flagT, fp: k.isaret.flagP }).toEqual({ s: ilk.sembol, d: ilk.dir, o: ilk.origin, ot: ilk.originT, ft: ilk.flagT, fp: ilk.flagP });
     expect(k.isaret.atr).toBeCloseTo(ilk.atr, 6);
+    // Blok 533 · KARAR 138: işaret = tek bildirim; son süre = flagT + FLAG_MS (görünür durumun pencere sonu).
+    expect(olaylar).toEqual([{ userId: UID, turId: tur.id, dersId: 'P05', tur: 'isaret', yon: ilk.dir > 0 ? 'LONG' : 'SHORT', sembol: ilk.sembol, bitis: new Date(ilk.flagT + 900_000) }]);
     expect((await w.tikle(new Date(simdi + 1_000))).p05).toBe(0);
+    expect(olaylar).toHaveLength(1); // aynı işaret iki kez bildirilmez
     expect(await prisma.skTrainTur.count({ where: { seferId: sefer.id } })).toBe(1);
   });
 
@@ -863,6 +869,8 @@ describe('W · sunucu işleri: oyuncu yokken turu açan olaylar (P02 · P05 · P
     const olay = sc.pilot.olay;
     expect([tur.durum, tur.oyuncuKarari, k.yon, k.seviye, k.kirilimMumMs]).toEqual(['BEKLIYOR', false, olay.dir, olay.level, olay.candleT]);
     expect(motorOku(tur.sonucJson).acilisAniMs).toBe(olay.t); // pilotun olay anı = kırılımı gösteren ilk canlı saniye
+    // Blok 533 · KARAR 138: çağrı = tek bildirim; yön kırılımın yönü, son süre = çağrının son karar anı.
+    expect(olaylar).toEqual([{ userId: UID, turId: tur.id, dersId: 'P03', tur: 'cagri', yon: olay.dir > 0 ? 'LONG' : 'SHORT', sembol: sc.sembol, bitis: new Date((motorOku(tur.sonucJson).durumVerisi as Herhangi).sonKararMs) }]);
   });
 
   it('Blok 532 · P03 turYeri uçtan uca: açılan çağrıda null; oyuncu seçince {1,1} (sefer DTO\'sunda da)', async () => {
@@ -888,7 +896,9 @@ describe('W · sunucu işleri: oyuncu yokken turu açan olaylar (P02 · P05 · P
     expect(CagriGorunurDurumSemasi.parse(acik.gorunurDurum)).toMatchObject({ secim: null, turYeri: null });
     simdi = son![0] + 1_000;
     canli = { [sc.sembol]: { sembol: sc.sembol, fiyat: son![1], zamanMs: simdi - 200 } };
+    pushIptaller.length = 0;
     const t = await svc.kararVer(UID, acik.id, { karar: { secim: 'GIR' } });
+    expect(pushIptaller).toEqual([[UID, `olay:${acik.id}`]]); // Blok 533 · KARAR 138: oyuncu seçti → çağrı push'u iptal
     expect(CagriGorunurDurumSemasi.parse(t.gorunurDurum)).toMatchObject({ secim: 'GIR', turYeri: { turNo: 1, yer: 1 } });
     expect(CagriGorunurDurumSemasi.parse((await svc.sefer(UID, sefer.id)).turlar[0]!.gorunurDurum).turYeri).toEqual({ turNo: 1, yer: 1 });
   });

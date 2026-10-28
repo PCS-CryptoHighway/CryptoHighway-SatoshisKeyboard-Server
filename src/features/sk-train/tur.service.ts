@@ -66,7 +66,7 @@ import { TAZE_MS } from '../sk-onboarding/strike.fiyat';
 import { derinlikAl } from './derinlik';
 import type { DerinlikSonucu } from './kalip/likidite';
 import { SK_WS_KARE_TURU, SK_YAYIN_KANALI } from '../sk/sk.yayin';
-import { TRAIN_VARISI, bekleyenPushuIptalEt, bildir, type TrainBildirimi, type TrainBildirimMetni, type TrainDil } from './bildirim';
+import { TRAIN_VARISI, bekleyenPushuIptalEt, bildir, turOlayiAnahtari, type TrainBildirimi, type TrainBildirimMetni, type TrainDil } from './bildirim';
 import { redisCanliFiyat, sembolTabani, type CanliFiyatKaynagi } from './canli.fiyat';
 import { binancePerpKaynagi, markAraligi, perpGirdisi, type PerpKaynagi } from './perp.kaynak';
 import { trainIcerigi, type TrainIcerigi } from './icerik.yukleyici';
@@ -1034,6 +1034,8 @@ export class TurServisi implements HatServisi {
       return r;
     });
     if (ayar.oyuncu && t0.sinyalId) await this.o.pushIptal(t0.userId, `sinyal:${t0.sinyalId}`); // 14c: oyuncu harekete geçti
+    // Blok 533 · KARAR 138: sunucunun açtığı P03 çağrısı / P05 işareti — aynı iptal.
+    else if (ayar.oyuncu && !t0.oyuncuKarari) await this.o.pushIptal(t0.userId, turOlayiAnahtari(t0.id));
     await this.sonrasi(sonuc, simdi);
     if (ayar.oyuncu && kalip.kararSonrasi && !sonuc.terminal) {
       const t2 = await this.o.db.skTrainTur.findUniqueOrThrow({ where: { id: turId } });

@@ -16,7 +16,8 @@
  * KURALLAR
  *  · Olay başına TEK satır (gelen kutusunda tek kayıt): `dedupeKey =
  *    train:<uid>:<olay>` — aynı olay iki kez bildirilmez (14c).
- *  · Push yalnız AKSİYON isteyen olaya (P02 sinyal penceresi açıldı);
+ *  · Push yalnız AKSİYON isteyen olaya (P02 sinyal penceresi açıldı; Blok 533 · KARAR 138:
+ *    P03 kırılım çağrısı ve P05 işaret de — aynı günlük bütçeyi paylaşır);
  *    tur sonucu ve VOID push ALMAZ → yalnız zil (D6).
  *  · Günlük bütçe kullanıcı başına 1 push (UTC gün; 14c "ilk varsayılan en
  *    temkinli"). Bütçe sayımı + yazım kullanıcı başına danışma kilidiyle
@@ -85,6 +86,8 @@ export interface BildirimSonucu {
 type Db = PrismaClient | Prisma.TransactionClient;
 
 export const zilAnahtari = (userId: string, olay: string) => `${TRAIN_BILDIRIM_ONEKI}${userId}:${olay}`;
+/** Blok 533 · KARAR 138: P03/P05 olay anahtarı — oyuncu karar verince bekleyen push bu anahtarla iptal (14c). */
+export const turOlayiAnahtari = (turId: string) => `olay:${turId}`;
 
 /** UTC günün [başı, sonu). */
 export function utcGunu(an: Date): { bas: Date; son: Date; gun: string } {

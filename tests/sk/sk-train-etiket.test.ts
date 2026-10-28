@@ -19,7 +19,7 @@ import prisma from '../../src/core/config/db';
 import redisClient from '../../src/core/config/redis';
 import { TRAIN_VARISI } from '../../src/features/sk-train/bildirim';
 import { BOLGE_RET_NEDENLERI } from '../../src/features/sk-train/train.schema';
-import { trainSinyalBildirici } from '../../src/features/sk-train/sunucu.isleri';
+import { trainSinyalBildirici, turOlayiPushMetni } from '../../src/features/sk-train/sunucu.isleri';
 import { turZilBildirimi } from '../../src/features/sk-train/tur.service';
 import { resetDatabase } from '../utils/resetDatabase';
 
@@ -217,6 +217,20 @@ describe('L · Train bildirimleri /train varışı taşır (S-train-link)', () =
     });
     const r = await prisma.notificationDelivery.findFirstOrThrow({ where: { userId: UID, dedupeKey: { endsWith: ':sinyal:sg1' } } });
     expect([r.deepLink, r.deviceTokenId]).toEqual(['/train', null]);
+  });
+
+  it('Blok 533 · KARAR 138: P03 çağrısı / P05 işareti zil satırı (olay:<turId>, deepLink "/train"; cihaz yok → push yok); metin olgu + gerçek son süre', async () => {
+    const b = trainSinyalBildirici();
+    await b.turOlayiAcildi!({ userId: UID, turId: 'tc1', dersId: 'P03', tur: 'cagri', yon: 'SHORT', sembol: 'ETHUSDT', bitis: new Date('2026-10-08T10:15:42Z') });
+    await b.turOlayiAcildi!({ userId: UID, turId: 'ti1', dersId: 'P05', tur: 'isaret', yon: 'LONG', sembol: 'SOLUSDT', bitis: new Date('2026-10-08T10:30:00Z') });
+    await b.turOlayiAcildi!({ userId: UID, turId: 'ti1', dersId: 'P05', tur: 'isaret', yon: 'LONG', sembol: 'SOLUSDT', bitis: new Date('2026-10-08T10:30:00Z') });
+    const r = await prisma.notificationDelivery.findMany({ where: { userId: UID, dedupeKey: { contains: ':olay:' } }, orderBy: { dedupeKey: 'asc' } });
+    expect(r.map((x) => [x.dedupeKey!.split(':').slice(-2).join(':'), x.deepLink, x.deviceTokenId, x.title, x.body])).toEqual([
+      ['olay:tc1', '/train', null, 'Train · range break', 'P03 · SHORT ETHUSDT · until 10:15:42 UTC'],
+      ['olay:ti1', '/train', null, 'Train · move flagged', 'P05 · LONG SOLUSDT · until 10:30 UTC'],
+    ]);
+    expect(turOlayiPushMetni('cagri', 'P03', 'LONG', 'BTCUSDT', new Date('2026-10-08T10:15:42Z')).tr).toEqual({ baslik: 'Train · kırılım', govde: "P03 · LONG BTCUSDT · 10:15:42 UTC'ye kadar" });
+    expect(turOlayiPushMetni('isaret', 'P05', 'SHORT', 'BTCUSDT', new Date('2026-10-08T10:15:42Z')).tr).toEqual({ baslik: 'Train · hareket işaretlendi', govde: "P05 · SHORT BTCUSDT · 10:15 UTC'ye kadar" });
   });
 
   it('tur sonucu / VOID zili deepLink "/train" taşır (aksiyon değil → push yok)', () => {

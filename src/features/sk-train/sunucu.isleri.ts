@@ -28,7 +28,7 @@ import { NotificationTopic, type PrismaClient } from '@prisma/client';
 import logger from '../../core/config/logger';
 import type { Mum } from '../market/klines.service';
 import { ATR_GECMISI } from './atr';
-import { TRAIN_VARISI, bildir } from './bildirim';
+import { TRAIN_VARISI, bildir, turOlayiAnahtari } from './bildirim';
 import type { CanliFiyatKaynagi } from './canli.fiyat';
 import type { TrainIcerigi } from './icerik.yukleyici';
 import { TERMINAL_TUR_DURUMLARI, TrainHatasi, canliTazeMi, type DersSabitleri } from './kalip.arayuz';
@@ -47,6 +47,7 @@ import { p05BeklemeBitisi, p05IsaretAra, p05IsaretDersiMi, type P05Kurulum } fro
 import { sonHazirMumMs, sonKapanmisMumlar, type MumKaynagi } from './mum.service';
 import { p02KapanistaIsle, type TrainSinyalBildirici } from './sinyal.service';
 import { motorOku, type TurServisi } from './tur.service';
+import type { TurDto } from './train.schema';
 
 export interface SunucuIsleriOrtami {
   db: PrismaClient;
@@ -76,9 +77,30 @@ export function sinyalPushMetni(dersId: string, yon: 'LONG' | 'SHORT', sembol: s
   };
 }
 
+/**
+ * Blok 533 · KARAR 138: P03 kırılım çağrısı / P05 işaret push metni — P02 ile aynı biçim (olgu: yön · sembol ·
+ * gerçek son süre; vaat ve uydurma aciliyet yok). P03 penceresi 60 sn → saniyeli saat.
+ */
+export function turOlayiPushMetni(tur: 'cagri' | 'isaret', dersId: string, yon: 'LONG' | 'SHORT', sembol: string, bitis: Date) {
+  const saat = bitis.toISOString().slice(11, tur === 'cagri' ? 19 : 16);
+  const baslik = tur === 'cagri' ? { en: 'Train · range break', tr: 'Train · kırılım' } : { en: 'Train · move flagged', tr: 'Train · hareket işaretlendi' };
+  return {
+    en: { baslik: baslik.en, govde: `${dersId} · ${yon} ${sembol} · until ${saat} UTC` },
+    tr: { baslik: baslik.tr, govde: `${dersId} · ${yon} ${sembol} · ${saat} UTC'ye kadar` },
+  };
+}
+
 /** Üretim bildiricisi: TS-1 `bildir` (olay başına tek satır, günde 1 push, konu SIGNAL). */
 export function trainSinyalBildirici(): TrainSinyalBildirici {
   return {
+    async turOlayiAcildi(b) {
+      await bildir({
+        userId: b.userId, olay: turOlayiAnahtari(b.turId), aksiyon: true, konu: NotificationTopic.SIGNAL,
+        metin: turOlayiPushMetni(b.tur, b.dersId, b.yon, b.sembol, b.bitis),
+        veri: { turId: b.turId, dersId: b.dersId },
+        ...TRAIN_VARISI,
+      });
+    },
     async sinyalPenceresiAcildi(b) {
       const ders = b.dersId;
       await bildir({
@@ -108,6 +130,24 @@ export class TrainSunucuIsleri {
   private readonly p03Aralik = new Map<string, { hazirMs: number; mumlar: Mum[]; aralik: CagriAraligi | null }>();
 
   constructor(private readonly o: SunucuIsleriOrtami) {}
+
+  /**
+   * Blok 533 · KARAR 138: yeni açılan, oyuncunun kararını bekleyen tur için tek bildirim (zil + günde 1 push
+   * ortak bütçe). Yön, sembol ve gerçek son süre turun görünür durumundan (P03 `sonKararMs`, P05
+   * `pencereBitisMs`); bildirim düşerse tur açılmış kalır (bildirim defter değildir).
+   */
+  private async olayBildir(userId: string, dersId: string, tur: 'cagri' | 'isaret', t: TurDto): Promise<void> {
+    if (!this.o.bildirici.turOlayiAcildi) return;
+    try {
+      const g = (t.gorunurDurum ?? {}) as { sonKararMs?: unknown; pencereBitisMs?: unknown; yon?: unknown };
+      const bitis = tur === 'cagri' ? g.sonKararMs : g.pencereBitisMs;
+      if (typeof bitis !== 'number') throw new RangeError('son süre yok');
+      const yon = tur === 'cagri' ? (Number((t.karar as { yon?: unknown }).yon) > 0 ? 'LONG' : 'SHORT') : g.yon === 'SHORT' ? 'SHORT' : 'LONG';
+      await this.o.bildirici.turOlayiAcildi({ userId, turId: t.id, dersId, tur, yon, sembol: t.sembol, bitis: new Date(bitis) });
+    } catch (error) {
+      logger.warn('sk.train.olay_bildirim_failed', { turId: t.id, olay: turOlayiAnahtari(t.id), error: String((error as Error)?.message ?? error) });
+    }
+  }
 
   /** Kalıbı `kalip` olan, oynanabilir ve AÇIK seferi olan dersler. */
   private async dersler(kalip: string): Promise<Array<{ id: string; sabitler: DersSabitleri; seferler: Array<{ id: string; userId: string }> }>> {
@@ -182,7 +222,10 @@ export class TrainSunucuIsleri {
         const i = r.isaret;
         try {
           const a = await this.o.servis.turAcSunucu({ seferId: s.id, karar: { ders: 'P05', isaret: i }, idemKey: `p05:${s.id}:${i.sembol}:${i.flagT}` });
-          if (a.yeni) sonuc.p05 += 1;
+          if (a.yeni) {
+            sonuc.p05 += 1;
+            await this.olayBildir(s.userId, d.id, 'isaret', a.tur);
+          }
         } catch (error) {
           if (!(error instanceof TrainHatasi)) throw error;
           logger.warn('sk.train.p05_isaret_acilamadi', { seferId: s.id, kod: error.kod }); // MARKET_OFFLINE · CAMPAIGN_CLOSED
@@ -223,7 +266,11 @@ export class TrainSunucuIsleri {
               { turAc: (g) => this.o.servis.turAcSunucu({ seferId: g.seferId, karar: g.karar, idemKey: g.idemKey }) },
               { seferId: s.id, sabitler: d.sabitler, kapanmisMumlar: ar.mumlar, yon: adim.yon, canli: fiyat!, turlar },
             );
-            if (a && (await a).yeni) sonuc.p03 += 1;
+            const acilan = a ? await a : null;
+            if (acilan?.yeni) {
+              sonuc.p03 += 1;
+              await this.olayBildir(s.userId, d.id, 'cagri', acilan.tur);
+            }
           } catch (error) {
             if (!(error instanceof TrainHatasi)) throw error;
             logger.warn('sk.train.p03_cagri_acilamadi', { seferId: s.id, kod: error.kod });

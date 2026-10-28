@@ -94,8 +94,25 @@ export interface TrainSinyalBildirimi {
 }
 
 export interface TrainSinyalBildirici {
-  /** Aksiyon gerektiren tek olay: sinyal penceresi açıldı. */
+  /** Aksiyon gerektiren olay: P02 sinyal penceresi açıldı. */
   sinyalPenceresiAcildi(b: TrainSinyalBildirimi): Promise<void>;
+  /**
+   * Blok 533 · KARAR 138: sunucunun açtığı, oyuncunun kararını bekleyen tur (P03 kırılım çağrısı · P05 işaret) —
+   * P02 sinyaliyle aynı kural (14c: olay başına tek satır, günde 1 push ortak bütçe, gerçek son süre).
+   */
+  turOlayiAcildi?(b: TrainTurOlayiBildirimi): Promise<void>;
+}
+
+/** Blok 533: P03/P05 olay bildirimi girdisi (sayılar turun kendi görünür durumundan). */
+export interface TrainTurOlayiBildirimi {
+  userId: string;
+  turId: string;
+  dersId: string;
+  tur: 'cagri' | 'isaret';
+  yon: 'LONG' | 'SHORT';
+  sembol: string;
+  /** Kararın gerçek son anı (P03 `sonKararMs` · P05 `pencereBitisMs`). */
+  bitis: Date;
 }
 
 // ─── (3) Oyuncunun kişisel süresi + kesmesi ─────────────────────────────────
