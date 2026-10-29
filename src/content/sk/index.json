@@ -29,7 +29,7 @@
   "serverDogumlu": [
    "train"
   ],
-  "anahtar": 1078,
+  "anahtar": 1090,
   "grup": {
    "bar": 9,
    "deneme": 22,
@@ -58,13 +58,26 @@
    "caravan": 7,
    "ors": 88,
    "paket": 63,
-   "train": 97
+   "train": 109
   },
   "bekleyen": {
    "tr": []
   },
   "onaysiz": {
-   "tr": []
+   "tr": [
+    "train:etiket.canliSonuc",
+    "train:p01.rr",
+    "train:p01.rrNet",
+    "train:p04.tutmaEsigi",
+    "train:p04.kirilmaKapanisi",
+    "train:p04.uzaklik",
+    "train:p04.degdi",
+    "train:p04.uzaklasma",
+    "train:p05.gecikme",
+    "train:p05.stopIsarette",
+    "train:p05.stopSimdi",
+    "train:p05.riskSimdi"
+   ]
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",

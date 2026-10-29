@@ -92,7 +92,24 @@ const BEKLENEN: Record<string, number> = {
   'yol.rozet.bekliyor': 0,
   'yol.rozet.dipnot': 0,
   'yol.rozet.a11y': 1,
+  // Blok 534-c · iOS canlı görünür-durum (madde 4): pilot `data-en/data-tr` baytları birebir
+  // (P01-T024:96/101/133 · P04-T013:595/597/606/607/611 · P05-T030:116/608).
+  'etiket.canliSonuc': 0,
+  'p01.rr': 0,
+  'p01.rrNet': 0,
+  'p04.tutmaEsigi': 0,
+  'p04.kirilmaKapanisi': 0,
+  'p04.uzaklik': 0,
+  'p04.degdi': 0,
+  'p04.uzaklasma': 0,
+  'p05.gecikme': 0,
+  'p05.stopIsarette': 0,
+  'p05.stopSimdi': 0,
+  'p05.riskSimdi': 0,
 };
+
+/** Pilotta TR = EN olan terim satırı (çeviri değil, terim): `R:R · NET` (P01-T024:101 `data-tr="R:R · NET"`). */
+const TERIM_AYNI = new Set(['p01.rrNet']);
 
 /**
  * Blok 530 · Onay 155 (`DENETIM-TR-ONAY-155-2026-10-27.md`, başka göz): 15 ONAY + 2 DÜZELT (p03.puan «PUANLANIYOR»,
@@ -168,7 +185,7 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
   });
 
   it('TR çeviridir: etiketler EN kopyası değil; KARAR 49 terimleri (fonlama · patika)', () => {
-    const kopya = Object.keys(BEKLENEN).filter((k) => TR[k] === EN[k]);
+    const kopya = Object.keys(BEKLENEN).filter((k) => TR[k] === EN[k] && !TERIM_AYNI.has(k));
     expect(kopya).toEqual([]);
     expect(TR['etiket.funding']).toBe('FONLAMA');
     expect(EN['etiket.funding']).toBe('FUNDING');
