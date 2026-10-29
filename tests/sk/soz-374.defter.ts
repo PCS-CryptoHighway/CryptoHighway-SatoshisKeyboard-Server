@@ -74,4 +74,5 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // «{{p1}} HIT»/«{{p1}} GELDİ» (P01-T024:667) → defterde, Onay 166.
 // Onay 166 (`DENETIM-TR-ONAY-166-2026-10-29.md`, başka göz): 3/3 ONAY, 0 DÜZELT → mühür `sk-train-etiket` ONAY_166; defter yine boş.
 // Blok 534-d6 Ek: P01 açık tur bileti rozeti LOCKED/KİLİTLİ (P01-T024:666) → defterde, Onay 167.
-export const SOZ_374_I18N_ONAYSIZ: string[] = ['train:p01.kilitli'];
+// Onay 167 (`DENETIM-TR-ONAY-167-2026-10-29.md`, başka göz): 1/1 ONAY, 0 DÜZELT → mühür `sk-train-etiket` ONAY_167; defter yine boş.
+export const SOZ_374_I18N_ONAYSIZ: string[] = [];
