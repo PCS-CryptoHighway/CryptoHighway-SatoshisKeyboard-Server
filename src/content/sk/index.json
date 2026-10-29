@@ -29,7 +29,7 @@
   "serverDogumlu": [
    "train"
   ],
-  "anahtar": 1130,
+  "anahtar": 1134,
   "grup": {
    "bar": 9,
    "deneme": 22,
@@ -58,7 +58,7 @@
    "caravan": 7,
    "ors": 88,
    "paket": 63,
-   "train": 149
+   "train": 153
   },
   "bekleyen": {
    "tr": []
@@ -66,7 +66,11 @@
   "onaysiz": {
    "tr": [
     "train:p05.mum_one",
-    "train:p05.mum_other"
+    "train:p05.mum_other",
+    "train:p01.sure",
+    "train:p05.sebep.stop",
+    "train:p05.sebep.target",
+    "train:p05.sebep.time"
    ]
   },
   "cogul": {
@@ -1264,6 +1268,14 @@
     ]
    },
    "train:yol.rozet.a11y": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p05.sebep.time": {
     "en": [
      "%@"
     ],

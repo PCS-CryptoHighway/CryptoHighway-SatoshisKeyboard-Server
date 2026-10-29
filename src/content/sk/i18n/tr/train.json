@@ -147,5 +147,9 @@
  "p05.son": "son",
  "p05.isaretOtesi": "İŞARET ÖTESİ",
  "p05.mum_one": "{{p1}} mum",
- "p05.mum_other": "{{p1}} mum"
+ "p05.mum_other": "{{p1}} mum",
+ "p01.sure": "SÜRE",
+ "p05.sebep.stop": "stop · başa döndü",
+ "p05.sebep.target": "hedef 1:1",
+ "p05.sebep.time": "süre {{p1}}"
 }

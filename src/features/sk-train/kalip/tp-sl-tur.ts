@@ -808,6 +808,8 @@ function pozisyonKapat(s: DersSabitleri, tur: TurGorunumu<TpSlKarari, TpSlDurumu
         ...ortak, ders: 'P01', res: c.neden, entry: d.giris, atr: d.atr, a: pl.a, b: pl.b, tp: d.tp, sl: d.sl, qty: d.adet,
         brutP1x: netP1x + girisUcreti + cikisDolumu.ucretP1x, ucretP1x: girisUcreti + cikisDolumu.ucretP1x,
         nTpP1x: isaretliP1x(pl.nTp), nSlP1x: isaretliP1x(pl.nSl), rrG: pl.rrG, rrN: pl.rrN, basaBas: be, t0: d.girisMs, t1: c.zamanMs,
+        // Blok 534-d3 (K2): pilot defter SÜRE sütunu `mmss(r.t1-r.t0)` (P01-T024:697) — fark sunucuda, istemci çıkarmaz.
+        sureS: (c.zamanMs - d.girisMs) / 1000,
       },
     }
   }

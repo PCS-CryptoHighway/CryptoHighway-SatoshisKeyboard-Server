@@ -147,5 +147,9 @@
  "p05.son": "end",
  "p05.isaretOtesi": "PAST FLAG",
  "p05.mum_one": "{{p1}} candle",
- "p05.mum_other": "{{p1}} candles"
+ "p05.mum_other": "{{p1}} candles",
+ "p01.sure": "TIME",
+ "p05.sebep.stop": "stop · back at start",
+ "p05.sebep.target": "target 1:1",
+ "p05.sebep.time": "time {{p1}}"
 }

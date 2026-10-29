@@ -156,6 +156,13 @@ const BEKLENEN: Record<string, number> = {
   // `index.json › i18n.cogul` `train:p05.mum: p1`); sayı anahtarın içinde (`{{p1}}`), TR one = other «{{p1}} mum».
   'p05.mum_one': 1,
   'p05.mum_other': 1,
+  // Blok 534-d3 · orkestra K2 (tur başına görünüm pilotun tur başına çizdiği alanı çizer): P01 defter SÜRE sütunu
+  // (P01-T024:694 `CK.t('TIME','SÜRE')`) + P05 kapanış kartı neden etiketi (P05-T030:625 `sebep(r)`, :635 kart başı;
+  // `time` sayısı ders sabiti ROUND_MS, pilot `mmss`).
+  'p01.sure': 0,
+  'p05.sebep.stop': 0,
+  'p05.sebep.target': 0,
+  'p05.sebep.time': 1,
 };
 
 /** Pilotta TR = EN olan terim satırı (çeviri değil, terim): `R:R · NET` (P01-T024:101 `data-tr="R:R · NET"`) · `NET` (P05-T030:689 `T('NET','NET')`). */

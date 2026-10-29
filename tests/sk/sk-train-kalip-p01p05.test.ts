@@ -245,6 +245,7 @@ describe('P · P01 vakaları (pilot plan/settle, ilk gerçek örnek)', () => {
       expect(t.sonuc!.nTpP1x).toBe(cent(pl.nTp))
       expect(t.sonuc!.nSlP1x).toBe(cent(pl.nSl))
       yakin(t.sonuc!.rrN as number, pl.rrN)
+      expect(t.sonuc!.sureS).toBe(((t.sonuc!.t1 as number) - (t.sonuc!.t0 as number)) / 1000) // Blok 534-d3 · P01-T024:697 SÜRE
       const be = t.sonuc!.basaBas as { d: number; x: number }
       yakin(be.d, v.beklenen.basaBas.d)
       yakin(be.x, v.beklenen.basaBas.x)
