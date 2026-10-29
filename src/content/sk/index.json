@@ -29,7 +29,7 @@
   "serverDogumlu": [
    "train"
   ],
-  "anahtar": 1118,
+  "anahtar": 1122,
   "grup": {
    "bar": 9,
    "deneme": 22,
@@ -58,13 +58,18 @@
    "caravan": 7,
    "ors": 88,
    "paket": 63,
-   "train": 137
+   "train": 141
   },
   "bekleyen": {
    "tr": []
   },
   "onaysiz": {
-   "tr": []
+   "tr": [
+    "train:p03.almadiginDefter",
+    "train:etiket.brutKisa",
+    "train:etiket.netKisa",
+    "train:p05.birak"
+   ]
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",

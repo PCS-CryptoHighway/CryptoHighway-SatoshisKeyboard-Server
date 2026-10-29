@@ -135,5 +135,9 @@
  "p03.brutNet": "GROSS → NET",
  "p03.bekleEngel": "WAIT CHECK BLOCKED",
  "p03.bekleEngelGeri": "…OF THOSE, FELL BACK",
- "p03.gecenGirseydin": "PASSED, IF ENTERED · NET"
+ "p03.gecenGirseydin": "PASSED, IF ENTERED · NET",
+ "p03.almadiginDefter": "Choices you did not take",
+ "etiket.brutKisa": "GROSS",
+ "etiket.netKisa": "NET",
+ "p05.birak": "PASS"
 }

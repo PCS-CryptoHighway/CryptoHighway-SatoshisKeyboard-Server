@@ -136,10 +136,16 @@ const BEKLENEN: Record<string, number> = {
   'p03.bekleEngel': 0,
   'p03.bekleEngelGeri': 0,
   'p03.gecenGirseydin': 0,
+  // Blok 534-e · Onay 160 orkestra kararı (rol kuralı: farklı rol ayrı anahtar): P03:187 kart başlığı (EN pilot baytı,
+  // TR KARAR 49 + Onay 155 «Seçmediklerin») · kısa sütun GROSS/NET (P05-T030:687/689/706/708) · P05 BIRAK çizgisi (P05-T030:493/504).
+  'p03.almadiginDefter': 0,
+  'etiket.brutKisa': 0,
+  'etiket.netKisa': 0,
+  'p05.birak': 0,
 };
 
-/** Pilotta TR = EN olan terim satırı (çeviri değil, terim): `R:R · NET` (P01-T024:101 `data-tr="R:R · NET"`). */
-const TERIM_AYNI = new Set(['p01.rrNet']);
+/** Pilotta TR = EN olan terim satırı (çeviri değil, terim): `R:R · NET` (P01-T024:101 `data-tr="R:R · NET"`) · `NET` (P05-T030:689 `T('NET','NET')`). */
+const TERIM_AYNI = new Set(['p01.rrNet', 'etiket.netKisa']);
 
 /**
  * Blok 530 · Onay 155 (`DENETIM-TR-ONAY-155-2026-10-27.md`, başka göz): 15 ONAY + 2 DÜZELT (p03.puan «PUANLANIYOR»,
