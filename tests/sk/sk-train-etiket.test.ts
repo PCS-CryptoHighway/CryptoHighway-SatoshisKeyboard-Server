@@ -486,7 +486,11 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
   });
 
   it('yasak sözcük yok: LOCKED/QUIZ/TRAIN STREAK (KARAR 60/61) · simulated/stale/bayat (canlı dil)', () => {
-    const tum = Object.keys(BEKLENEN).flatMap((k) => [EN[k]!, TR[k]!]).join('\n');
+    // Blok 534-d6 Ek · ADLI İSTİSNA (orkestra 534-d5 b): `p01.kilitli` P01 AÇIK TUR BİLETİNİN rozeti (P01-T024:666
+    // `CK.t('LOCKED','KİLİTLİ')`, `rozet veri`) — KARAR 60/61'in «Not yet:» DERS kilidi değil; yalnız bu anahtar dışarıda.
+    const BILET_KILIDI = new Set(['p01.kilitli']);
+    expect(EN['p01.kilitli']).toBe('LOCKED');
+    const tum = Object.keys(BEKLENEN).filter((k) => !BILET_KILIDI.has(k)).flatMap((k) => [EN[k]!, TR[k]!]).join('\n');
     expect(tum).not.toMatch(/\bLOCKED\b|\bQUIZ\b|TRAIN STREAK|simulat|\bstale\b|bayat|kilitli/i);
   });
 
