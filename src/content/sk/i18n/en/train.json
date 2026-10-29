@@ -151,5 +151,7 @@
  "p01.sure": "TIME",
  "p05.sebep.stop": "stop · back at start",
  "p05.sebep.target": "target 1:1",
- "p05.sebep.time": "time {{p1}}"
+ "p05.sebep.time": "time {{p1}}",
+ "p05.sebep.back": "back at start",
+ "p05.sebep.expired": "no decision in {{p1}}"
 }

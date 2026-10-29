@@ -163,6 +163,10 @@ const BEKLENEN: Record<string, number> = {
   'p05.sebep.stop': 0,
   'p05.sebep.target': 0,
   'p05.sebep.time': 1,
+  // Blok 534-d4 · orkestra K2-1 (DENETIM-INIS-534-d3 K2-1): kaçırılan turun nedeni de kapanış kartı başında
+  // (P05-T030:625 `back` / `expired`, :635; `close('missed', …)` :391-392); `expired` sayısı ders sabiti FLAG_MS, pilot `mmss`.
+  'p05.sebep.back': 0,
+  'p05.sebep.expired': 1,
 };
 
 /** Pilotta TR = EN olan terim satırı (çeviri değil, terim): `R:R · NET` (P01-T024:101 `data-tr="R:R · NET"`) · `NET` (P05-T030:689 `T('NET','NET')`). */
