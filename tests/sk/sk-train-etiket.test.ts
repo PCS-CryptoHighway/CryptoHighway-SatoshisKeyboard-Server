@@ -149,6 +149,10 @@ const BEKLENEN: Record<string, number> = {
   'p05.birakSonrasi': 0,
   'p05.enCok': 0,
   'p05.son': 0,
+  // Blok 534-d2 · yeniden iniş denetimi D3′: P05 defter satırında İŞARET ÖTESİ (`pastATR`; pilot karne P05-T030:703
+  // «AVG PAST FLAG / ORT. İŞARET ÖTESİ»nin tekil hâli) + mum sayısı (`delayC`; P05-T030:647 `T('candles','mum')`).
+  'p05.isaretOtesi': 0,
+  'p05.mum': 0,
 };
 
 /** Pilotta TR = EN olan terim satırı (çeviri değil, terim): `R:R · NET` (P01-T024:101 `data-tr="R:R · NET"`) · `NET` (P05-T030:689 `T('NET','NET')`). */
