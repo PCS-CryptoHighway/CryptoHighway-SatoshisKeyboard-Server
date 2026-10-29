@@ -143,7 +143,7 @@ const BEKLENEN: Record<string, number> = {
   'etiket.netKisa': 0,
   'p05.birak': 0,
   // Blok 534-d1 · iniş denetimi D1/D2: P05 defter satırı GECİK. · bıraktın (P05-T030:663-664) + BIRAKTIKTAN SONRA
-  // en çok · son (P05-T030:653; canlı `birakSonrasiAtr` satırı aynı söz).
+  // en çok · son (P05-T030:652; canlı `birakSonrasiAtr` satırı aynı söz).
   'p05.gecikmeKisa': 0,
   'p05.biraktin': 0,
   'p05.birakSonrasi': 0,
