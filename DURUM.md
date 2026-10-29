@@ -1,5 +1,9 @@
 # DURUM — Server
 
+## 2026-10-29 · Blok 534-c/d · Onay 159 — 12 canlı görünür-durum `train:` TR satırı onaylandı · dal `sk-534c-metin` · orkestra local_10ab5e56 · **iniş orkestranın**
+- fa793d06 12 anahtarı pilot baytıyla yazdı (`onaysiz.tr` 12 satır). `DENETIM-TR-ONAY-159-2026-10-29.md` (başka göz, Fable): 12/12 ONAY, 0 DÜZELT → 223e056c: `sk-train-etiket` ONAY_159 sha256[:12] mührü + ters kural; `onaysiz.tr` yine boş; `soz-374.defter.ts` notu.
+- Test (Server-533, `.env.test` orada; detached 223e056c → geri bba0dcc1): `sk-train-etiket` + `soz-374` + `rol-366` **114/114**. Mutant 2/2 kırmızı: TR baytı değişti (`DEĞDİ`→`DEĞDI`) · satır deftere döndü (`train:p01.rr`).
+
 ## 2026-10-29 · Blok 534 · Onay 158 — `train:durum.yeniSeferAcilis` TR satırı onaylandı · dal `sk-534-metin` · orkestra local_e5bc54a4 · **iniş orkestranın**
 - 4c8d2667 yeni anahtarı yazdı (EN «A new campaign opens {{p1}} UTC.» · TR «Yeni sefer {{p1}} UTC'de açılır.»); o commit satırı `i18n.onaysiz.tr`ye eklemeyi atlamıştı (ölçüldü: defter 4c8d2667'de de boş) → çıkarılacak satır yoktu.
 - `DENETIM-TR-ONAY-158-2026-10-29.md` (başka göz): 1/1 ONAY, 0 DÜZELT → `sk-train-etiket` ONAY_158 sha256[:12] `8b452c47c166` mührü + ters kural (defterde değil) + BEKLENEN'e `durum.yeniSeferAcilis: 1`; `soz-374.defter.ts` notu; defter boş.
