@@ -139,5 +139,10 @@
  "p03.almadiginDefter": "Choices you did not take",
  "etiket.brutKisa": "GROSS",
  "etiket.netKisa": "NET",
- "p05.birak": "PASS"
+ "p05.birak": "PASS",
+ "p05.gecikmeKisa": "DELAY",
+ "p05.biraktin": "let go",
+ "p05.birakSonrasi": "AFTER YOU LET GO",
+ "p05.enCok": "max",
+ "p05.son": "end"
 }

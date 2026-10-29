@@ -139,5 +139,10 @@
  "p03.almadiginDefter": "Seçmediklerin",
  "etiket.brutKisa": "BRÜT",
  "etiket.netKisa": "NET",
- "p05.birak": "BIRAK"
+ "p05.birak": "BIRAK",
+ "p05.gecikmeKisa": "GECİK.",
+ "p05.biraktin": "bıraktın",
+ "p05.birakSonrasi": "BIRAKTIKTAN SONRA",
+ "p05.enCok": "en çok",
+ "p05.son": "son"
 }

@@ -142,6 +142,13 @@ const BEKLENEN: Record<string, number> = {
   'etiket.brutKisa': 0,
   'etiket.netKisa': 0,
   'p05.birak': 0,
+  // Blok 534-d1 · iniş denetimi D1/D2: P05 defter satırı GECİK. · bıraktın (P05-T030:663-664) + BIRAKTIKTAN SONRA
+  // en çok · son (P05-T030:653; canlı `birakSonrasiAtr` satırı aynı söz).
+  'p05.gecikmeKisa': 0,
+  'p05.biraktin': 0,
+  'p05.birakSonrasi': 0,
+  'p05.enCok': 0,
+  'p05.son': 0,
 };
 
 /** Pilotta TR = EN olan terim satırı (çeviri değil, terim): `R:R · NET` (P01-T024:101 `data-tr="R:R · NET"`) · `NET` (P05-T030:689 `T('NET','NET')`). */
