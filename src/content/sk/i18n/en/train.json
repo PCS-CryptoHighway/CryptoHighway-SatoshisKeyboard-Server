@@ -156,5 +156,6 @@
  "p05.sebep.expired": "no decision in {{p1}}",
  "p05.kirmizi": "RED",
  "p05.kararYok": "NO DECISION",
- "p01.vurdu": "{{p1}} HIT"
+ "p01.vurdu": "{{p1}} HIT",
+ "p01.kilitli": "LOCKED"
 }

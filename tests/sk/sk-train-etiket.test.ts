@@ -173,6 +173,8 @@ const BEKLENEN: Record<string, number> = {
   'p05.kirmizi': 0,
   'p05.kararYok': 0,
   'p01.vurdu': 1,
+  // Blok 534-d6 Ek (orkestra 534-d5 b): P01 AÇIK tur bileti rozeti LOCKED/KİLİTLİ (P01-T024:666 `rozet veri`) — defter başlığı.
+  'p01.kilitli': 0,
 };
 
 /** Pilotta TR = EN olan terim satırı (çeviri değil, terim): `R:R · NET` (P01-T024:101 `data-tr="R:R · NET"`) · `NET` (P05-T030:689 `T('NET','NET')`). */
