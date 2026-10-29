@@ -507,8 +507,13 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     // `CK.t('LOCKED','KİLİTLİ')`, `rozet veri`) — KARAR 60/61'in «Not yet:» DERS kilidi değil; yalnız bu anahtar dışarıda.
     const BILET_KILIDI = new Set(['p01.kilitli']);
     expect(EN['p01.kilitli']).toBe('LOCKED');
+    expect(TR['p01.kilitli']).toBe('KİLİTLİ');
     const tum = Object.keys(BEKLENEN).filter((k) => !BILET_KILIDI.has(k)).flatMap((k) => [EN[k]!, TR[k]!]).join('\n');
-    expect(tum).not.toMatch(/\bLOCKED\b|\bQUIZ\b|TRAIN STREAK|simulat|\bstale\b|bayat|kilitli/i);
+    const YASAK = /\bLOCKED\b|\bQUIZ\b|TRAIN STREAK|simulat|\bstale\b|bayat|kilitli/i;
+    expect(tum).not.toMatch(YASAK);
+    // Blok 534-d7 (İ, Onay 167 NOT 3): JS `/i` noktalı İ'yi (U+0130) katlamaz — `/kilitli/i.test('KİLİTLİ')` false.
+    // Aynı metin TR küçük harfe de çevrilip taranır (KİLİTLİ → kilitli, BAYAT → bayat); ilk tarama noktasız I'yı kapsar.
+    expect(tum.toLocaleLowerCase('tr')).not.toMatch(YASAK);
   });
 
   it('P04 ret anahtarları = Server BOLGE_RET_NEDENLERI (her neden bir satır, fazla yok)', () => {
