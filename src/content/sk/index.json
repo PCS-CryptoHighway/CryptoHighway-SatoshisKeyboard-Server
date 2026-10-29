@@ -64,12 +64,7 @@
    "tr": []
   },
   "onaysiz": {
-   "tr": [
-    "train:p03.almadiginDefter",
-    "train:etiket.brutKisa",
-    "train:etiket.netKisa",
-    "train:p05.birak"
-   ]
+   "tr": []
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",
