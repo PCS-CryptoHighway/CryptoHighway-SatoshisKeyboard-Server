@@ -64,20 +64,7 @@
    "tr": []
   },
   "onaysiz": {
-   "tr": [
-    "train:etiket.canliSonuc",
-    "train:p01.rr",
-    "train:p01.rrNet",
-    "train:p04.tutmaEsigi",
-    "train:p04.kirilmaKapanisi",
-    "train:p04.uzaklik",
-    "train:p04.degdi",
-    "train:p04.uzaklasma",
-    "train:p05.gecikme",
-    "train:p05.stopIsarette",
-    "train:p05.stopSimdi",
-    "train:p05.riskSimdi"
-   ]
+   "tr": []
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",

@@ -54,4 +54,6 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // Blok 534 (iOS R2 ERTESI_GUN, KARAR 139): `train:durum.yeniSeferAcilis` 1 TR satırı yazıldı (sk-534-metin 4c8d2667; o commit
 // `onaysiz.tr`ye eklemeyi atlamıştı). Onay 158 (`DENETIM-TR-ONAY-158-2026-10-29.md`, başka göz): 1/1 ONAY, 0 DÜZELT → mühür
 // `sk-train-etiket` ONAY_158 (onaylı bayt sha); defter yine boş.
+// Blok 534-c (iOS R2 canlı görünür durum): 12 `train:` TR satırı yazıldı (sk-534c-metin fa793d06, defterde). Onay 159
+// (`DENETIM-TR-ONAY-159-2026-10-29.md`, başka göz): 12/12 ONAY, 0 DÜZELT → mühür `sk-train-etiket` ONAY_159; defter yine boş.
 export const SOZ_374_I18N_ONAYSIZ: string[] = [];
