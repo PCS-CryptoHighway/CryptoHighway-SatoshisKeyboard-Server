@@ -252,6 +252,17 @@ const ONAY_161: Record<string, string> = {
 };
 
 /**
+ * Blok 534-d6 · Onay 166 (`DENETIM-TR-ONAY-166-2026-10-29.md`, başka göz): 3/3 ONAY, 0 DÜZELT → orkestra Z'nin defter tur
+ * rozeti ×3 (pilot P05-T030:635 RED/KIRMIZI · NO DECISION/KARAR YOK, P01-T024:667 `{{p1}} HIT`/`{{p1}} GELDİ`)
+ * `index.json › i18n.onaysiz.tr`den çıktı; onaylı TR baytı sha256[:12] ile mühürlü (ters kural; okuyucuyla aynı, yeniden hesaplandı).
+ */
+const ONAY_166: Record<string, string> = {
+  'p05.kirmizi': 'e8689e528095',
+  'p05.kararYok': '10717d46f91e',
+  'p01.vurdu': '66b2b3141c20',
+};
+
+/**
  * Blok 534-d5 · Onay 165 (`DENETIM-TR-ONAY-165-2026-10-29.md`, başka göz): 2/2 ONAY, 0 DÜZELT → orkestra K2-1'in P05
  * kaçırılan tur nedeni ×2 (pilot P05-T030:625 `back` / `expired` baytı) `index.json › i18n.onaysiz.tr`den çıktı; onaylı TR
  * baytı sha256[:12] ile mühürlü (ters kural; okuyucuyla aynı, yeniden hesaplandı).
@@ -388,6 +399,14 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     const p05 = turOlayiPushMetni('isaret', 'P05', 'LONG', 'BTCUSDT', an);
     expect({ 'push.baslik.p03.cagri': sha(p03.tr.baslik), 'push.baslik.p05.isaret': sha(p05.tr.baslik) }).toEqual(ONAY_157);
     expect([p03.en.baslik, p05.en.baslik]).toEqual(['Train · range break', 'Train · move flagged']);
+  });
+
+  it('onay 166: defter tur rozeti ×3 (p05.kirmizi · p05.kararYok · p01.vurdu) TR satırı onaylı baytta (sha256[:12]) ve onaysız defterde değil', () => {
+    const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
+    expect(Object.fromEntries(Object.keys(ONAY_166).map((k) => [k, sha(TR[k] ?? '')]))).toEqual(ONAY_166);
+    const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
+    const defter: string[] = manifest.i18n.onaysiz.tr;
+    expect(Object.keys(ONAY_166).filter((k) => defter.includes(`train:${k}`))).toEqual([]);
   });
 
   it('onay 165: P05 kaçırılan tur nedeni ×2 (back · expired) TR satırı onaylı baytta (sha256[:12]) ve onaysız defterde değil', () => {

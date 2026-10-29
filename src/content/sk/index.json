@@ -64,11 +64,7 @@
    "tr": []
   },
   "onaysiz": {
-   "tr": [
-    "train:p05.kirmizi",
-    "train:p05.kararYok",
-    "train:p01.vurdu"
-   ]
+   "tr": []
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",
