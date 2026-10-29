@@ -146,5 +146,6 @@
  "p05.enCok": "en çok",
  "p05.son": "son",
  "p05.isaretOtesi": "İŞARET ÖTESİ",
- "p05.mum": "mum"
+ "p05.mum_one": "{{p1}} mum",
+ "p05.mum_other": "{{p1}} mum"
 }

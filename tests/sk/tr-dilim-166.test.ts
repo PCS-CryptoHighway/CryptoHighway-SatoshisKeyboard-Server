@@ -161,12 +161,14 @@ const COGUL_BEKLENEN: Record<string, string> = {
   'ors:adalet.tutmuyor': 'p2',
   'ors:merdiven.seviye': 'p1',
   'train:p02.olcum': 'p1',
+  // Blok 534-d3 · Onay 163 DÜZELT: P05 defter satırı mum sayısı (`delayC`, P05-T030:647).
+  'train:p05.mum': 'p1',
 };
 
 describe('Blok 166 · C — çoğul', () => {
   const man = JSON.parse(fs.readFileSync(path.join(SK, 'index.json'), 'utf8')).i18n;
 
-  it('C1 manifest cogul = 8 anahtar + sayı yer tutucusu; bicim.cogul açıklaması', () => {
+  it('C1 manifest cogul = 9 anahtar + sayı yer tutucusu; bicim.cogul açıklaması', () => {
     expect(man.cogul).toEqual(COGUL_BEKLENEN);
     expect(man.bicim.cogul).toMatch(/_one/);
     expect(man.bicim.cogul).toMatch(/stringsdict/);
@@ -190,6 +192,8 @@ describe('Blok 166 · C — çoğul', () => {
       ['ors:merdiven.seviye', { p1: 7, count: 7 }, '7 levels'],
       ['train:p02.olcum', { p1: 1, p2: 0, p3: 1, count: 1 }, 'Opens after 1 trade · now 0/1'],
       ['train:p02.olcum', { p1: 5, p2: 2, p3: 5, count: 5 }, 'Opens after 5 trades · now 2/5'],
+      ['train:p05.mum', { p1: 1, count: 1 }, '1 candle'],
+      ['train:p05.mum', { p1: 0, count: 0 }, '0 candles'],
     ];
     expect(tablo.map(([k, o]) => t('en', k, o))).toEqual(tablo.map(([, , b]) => b));
   });
@@ -206,6 +210,8 @@ describe('Blok 166 · C — çoğul', () => {
       ['ors:merdiven.seviye', { p1: 1, count: 1 }, '1 seviye'],
       ['train:p02.olcum', { p1: 1, p2: 0, p3: 1, count: 1 }, '1 işlemde açılır · şu an 0/1'],
       ['train:p02.olcum', { p1: 5, p2: 2, p3: 5, count: 5 }, '5 işlemde açılır · şu an 2/5'],
+      ['train:p05.mum', { p1: 1, count: 1 }, '1 mum'],
+      ['train:p05.mum', { p1: 0, count: 0 }, '0 mum'],
     ];
     expect(tablo.map(([k, o]) => t('tr', k, o))).toEqual(tablo.map(([, , b]) => b));
   });
@@ -214,10 +220,14 @@ describe('Blok 166 · C — çoğul', () => {
     // 166'da yazanın satırıydı (KARAR 81) → defterdeydi; taze okuma `DENETIM-TR-ONAY-4-2026-10-12` §E.
     // Blok 506 (KUYRUK 4): ORS tutuyor/tutmuyor TR'si yeni baytta («açıklanan atış»); onay 152 (7/7) satırları defterden
     // çıkardı → B506 adlı istisnası kaldırıldı (`ors-soz-506` D1 onaylı bayt mührü).
+    // Blok 534-d3: `train:p05.mum` yeni doğdu (Onay 163 EN DÜZELT); `_one` + `_other` TR'si yeni bayt («{{p1}} mum», eski
+    // çıplak «mum»la aynı değil) → ikisi de Onay 164'e kadar defterde. Onay 164 gelince bu istisna kalkar.
+    const ONAY_164_BEKLER = new Set(['train:p05.mum']);
     const d: string[] = man.onaysiz.tr;
-    const bir = Object.keys(COGUL_BEKLENEN).map((gk) => `${gk}_one`);
-    expect(bir.filter((b) => d.includes(b))).toEqual([]);
-    expect(Object.keys(COGUL_BEKLENEN).map((gk) => `${gk}_other`).filter((b) => d.includes(b))).toEqual([]);
+    const okunmus = Object.keys(COGUL_BEKLENEN).filter((gk) => !ONAY_164_BEKLER.has(gk));
+    expect(okunmus.map((gk) => `${gk}_one`).filter((b) => d.includes(b))).toEqual([]);
+    expect(okunmus.map((gk) => `${gk}_other`).filter((b) => d.includes(b))).toEqual([]);
+    expect([...ONAY_164_BEKLER].flatMap((gk) => [`${gk}_one`, `${gk}_other`]).filter((b) => !d.includes(b))).toEqual([]);
   });
 
   it('C6 Blok 166 (TR onay okuması 3 §C3 R1) secici.trial\'ı okudu → defterden çıktı; defterde yalnız yazılmamış/okunmamış satır', () => {

@@ -146,5 +146,6 @@
  "p05.enCok": "max",
  "p05.son": "end",
  "p05.isaretOtesi": "PAST FLAG",
- "p05.mum": "candles"
+ "p05.mum_one": "{{p1}} candle",
+ "p05.mum_other": "{{p1}} candles"
 }

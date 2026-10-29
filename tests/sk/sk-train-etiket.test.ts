@@ -152,7 +152,10 @@ const BEKLENEN: Record<string, number> = {
   // Blok 534-d2 · yeniden iniş denetimi D3′: P05 defter satırında İŞARET ÖTESİ (`pastATR`; pilot karne P05-T030:703
   // «AVG PAST FLAG / ORT. İŞARET ÖTESİ»nin tekil hâli) + mum sayısı (`delayC`; P05-T030:647 `T('candles','mum')`).
   'p05.isaretOtesi': 0,
-  'p05.mum': 0,
+  // Blok 534-d3 · Onay 163 DÜZELT (EN «1 candles»): `p05.mum` → i18next v4 çoğul `_one/_other` (`p02.olcum` emsali,
+  // `index.json › i18n.cogul` `train:p05.mum: p1`); sayı anahtarın içinde (`{{p1}}`), TR one = other «{{p1}} mum».
+  'p05.mum_one': 1,
+  'p05.mum_other': 1,
 };
 
 /** Pilotta TR = EN olan terim satırı (çeviri değil, terim): `R:R · NET` (P01-T024:101 `data-tr="R:R · NET"`) · `NET` (P05-T030:689 `T('NET','NET')`). */
@@ -238,7 +241,8 @@ const ONAY_161: Record<string, string> = {
  */
 const ONAY_163: Record<string, string> = {
   'p05.isaretOtesi': '2d12be9c3265',
-  'p05.mum': 'f2d758f9e379',
+  // Blok 534-d3 · orkestra K1: `p05.mum` (TR «mum», mühür f2d758f9e379) çıktı — anahtar EN çoğul DÜZELT'iyle
+  // `p05.mum_one/_other`a bölündü; onaylı TR baytı «mum» iki yeni satırın içinde («{{p1}} mum») yaşar, onlar Onay 164'ü bekler.
 };
 
 /**
