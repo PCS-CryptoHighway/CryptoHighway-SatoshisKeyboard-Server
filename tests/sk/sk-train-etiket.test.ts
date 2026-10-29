@@ -167,6 +167,12 @@ const BEKLENEN: Record<string, number> = {
   // (P05-T030:625 `back` / `expired`, :635; `close('missed', …)` :391-392); `expired` sayısı ders sabiti FLAG_MS, pilot `mmss`.
   'p05.sebep.back': 0,
   'p05.sebep.expired': 1,
+  // Blok 534-d5 · orkestra Z: defter tur başlığı rozeti her dersin kendi pilot baytı. P05 kapanış kartı başı rozeti
+  // (P05-T030:635: enter → GREEN/YEŞİL `p05.yesil` · RED/KIRMIZI, pass → LET GO/BIRAKTIN `p05.biraktin` büyük harf,
+  // missed → NO DECISION/KARAR YOK) · P01 tur bileti rozeti (P01-T024:667 `CK.t(tk.res+' HIT', tk.res+' GELDİ')`, {{p1}} = TP/SL).
+  'p05.kirmizi': 0,
+  'p05.kararYok': 0,
+  'p01.vurdu': 1,
 };
 
 /** Pilotta TR = EN olan terim satırı (çeviri değil, terim): `R:R · NET` (P01-T024:101 `data-tr="R:R · NET"`) · `NET` (P05-T030:689 `T('NET','NET')`). */

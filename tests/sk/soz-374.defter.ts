@@ -70,4 +70,6 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // Onay 164 (`DENETIM-TR-ONAY-164-2026-10-29.md`, başka göz): 6/6 ONAY, 0 DÜZELT → mühür `sk-train-etiket` ONAY_164; defter yine boş.
 // Blok 534-d4 (orkestra K2-1): P05 kaçırılan tur nedeni ×2 (`back` · `expired`, pilot baytı P05-T030:625) → defterde, Onay 165.
 // Onay 165 (`DENETIM-TR-ONAY-165-2026-10-29.md`, başka göz): 2/2 ONAY, 0 DÜZELT → mühür `sk-train-etiket` ONAY_165; defter yine boş.
-export const SOZ_374_I18N_ONAYSIZ: string[] = [];
+// Blok 534-d5 (orkestra Z): defter tur rozeti pilot baytı — P05 RED/KIRMIZI · NO DECISION/KARAR YOK (P05-T030:635) + P01
+// «{{p1}} HIT»/«{{p1}} GELDİ» (P01-T024:667) → defterde, Onay 166.
+export const SOZ_374_I18N_ONAYSIZ: string[] = ['train:p05.kirmizi', 'train:p05.kararYok', 'train:p01.vurdu'];

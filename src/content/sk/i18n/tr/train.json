@@ -153,5 +153,8 @@
  "p05.sebep.target": "hedef 1:1",
  "p05.sebep.time": "süre {{p1}}",
  "p05.sebep.back": "başa döndü",
- "p05.sebep.expired": "{{p1}} içinde karar yok"
+ "p05.sebep.expired": "{{p1}} içinde karar yok",
+ "p05.kirmizi": "KIRMIZI",
+ "p05.kararYok": "KARAR YOK",
+ "p01.vurdu": "{{p1}} GELDİ"
 }
