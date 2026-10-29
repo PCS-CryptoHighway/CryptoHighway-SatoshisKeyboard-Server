@@ -62,4 +62,6 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // (`DENETIM-TR-ONAY-161-2026-10-29.md`, başka göz): 4/4 ONAY, 0 DÜZELT → mühür `sk-train-etiket` ONAY_161; defter yine boş.
 // Blok 534-d1 (iniş denetimi D1/D2): 5 `train:` TR satırı yazıldı (sk-534c-metin 22763cd9, defterde). Onay 162
 // (`DENETIM-TR-ONAY-162-2026-10-29.md`, başka göz): 5/5 ONAY, 0 DÜZELT → mühür `sk-train-etiket` ONAY_162; defter yine boş.
+// Blok 534-d2 (yeniden iniş denetimi D3′): 2 `train:` TR satırı yazıldı (sk-534c-metin 6e78967d, defterde). Onay 163
+// (`DENETIM-TR-ONAY-163-2026-10-29.md`, başka göz): TR 2/2 ONAY (EN çoğul DÜZELT ayrı) → mühür `sk-train-etiket` ONAY_163; defter yine boş.
 export const SOZ_374_I18N_ONAYSIZ: string[] = [];

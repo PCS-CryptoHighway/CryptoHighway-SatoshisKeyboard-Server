@@ -232,6 +232,16 @@ const ONAY_161: Record<string, string> = {
 };
 
 /**
+ * Blok 534-d2 · Onay 163 (`DENETIM-TR-ONAY-163-2026-10-29.md`, başka göz): TR 2/2 ONAY (EN `p05.mum` çoğul DÜZELT ayrı
+ * commit) → yeniden iniş denetimi D3′'nün P05 İŞARET ÖTESİ + mum etiketi `index.json › i18n.onaysiz.tr`den çıktı; onaylı TR
+ * baytı sha256[:12] ile mühürlü (ters kural).
+ */
+const ONAY_163: Record<string, string> = {
+  'p05.isaretOtesi': '2d12be9c3265',
+  'p05.mum': 'f2d758f9e379',
+};
+
+/**
  * Blok 534-d1 · Onay 162 (`DENETIM-TR-ONAY-162-2026-10-29.md`, başka göz): 5/5 ONAY, 0 DÜZELT → iniş denetimi D1/D2'nin
  * 5 P05 defter/bırakış etiketi (pilot P05-T030 baytı) `index.json › i18n.onaysiz.tr`den çıktı; onaylı bayt sha256[:12]
  * ile mühürlü (ters kural).
@@ -333,6 +343,14 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     const p05 = turOlayiPushMetni('isaret', 'P05', 'LONG', 'BTCUSDT', an);
     expect({ 'push.baslik.p03.cagri': sha(p03.tr.baslik), 'push.baslik.p05.isaret': sha(p05.tr.baslik) }).toEqual(ONAY_157);
     expect([p03.en.baslik, p05.en.baslik]).toEqual(['Train · range break', 'Train · move flagged']);
+  });
+
+  it('onay 163: P05 İŞARET ÖTESİ + mum TR satırı onaylı baytta (sha256[:12]) ve onaysız defterde değil', () => {
+    const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
+    expect(Object.fromEntries(Object.keys(ONAY_163).map((k) => [k, sha(TR[k] ?? '')]))).toEqual(ONAY_163);
+    const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
+    const defter: string[] = manifest.i18n.onaysiz.tr;
+    expect(Object.keys(ONAY_163).filter((k) => defter.includes(`train:${k}`))).toEqual([]);
   });
 
   it('onay 162: 5 P05 defter/bırakış TR satırı onaylı baytta (sha256[:12]) ve onaysız defterde değil', () => {
