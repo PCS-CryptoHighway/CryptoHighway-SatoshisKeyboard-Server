@@ -64,36 +64,7 @@
    "tr": []
   },
   "onaysiz": {
-   "tr": [
-    "train:p01.defter",
-    "train:p01.kazanilanTur",
-    "train:etiket.basaBasOrt",
-    "train:p01.basaBasAtr",
-    "train:p01.girisAtrOrt",
-    "train:p01.tpOrt",
-    "train:p01.slOrt",
-    "train:p01.rrOrt",
-    "train:p05.sayilar",
-    "train:p05.giris",
-    "train:p05.isaretOtesiOrt",
-    "train:p05.gecikmeOrt",
-    "train:p05.stopOrt",
-    "train:p05.yakin",
-    "train:p05.kovalama",
-    "train:p05.yesil",
-    "train:p05.netROrt",
-    "train:p05.stopAtrOrt",
-    "train:p03.defter",
-    "train:p03.tablo.secim",
-    "train:p03.tablo.tuttu",
-    "train:p03.tablo.geriDondu",
-    "train:p03.tablo.net",
-    "train:p03.secilmedi",
-    "train:p03.brutNet",
-    "train:p03.bekleEngel",
-    "train:p03.bekleEngelGeri",
-    "train:p03.gecenGirseydin"
-   ]
+   "tr": []
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",

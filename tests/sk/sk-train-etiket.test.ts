@@ -203,6 +203,41 @@ const ONAY_159: Record<string, string> = {
 };
 
 /**
+ * Blok 534-e · Onay 160 (`DENETIM-TR-ONAY-160-2026-10-29.md`, başka göz): 28/28 ONAY, 0 DÜZELT → 28 karne/defter
+ * etiketi (pilot P01/P03/P05 baytı) `index.json › i18n.onaysiz.tr`den çıktı; onaylı bayt sha256[:12] ile mühürlü (ters kural).
+ */
+const ONAY_160: Record<string, string> = {
+  'p01.defter': '6139cc07890d',
+  'p01.kazanilanTur': 'c2524e33a865',
+  'etiket.basaBasOrt': '00172197579f',
+  'p01.basaBasAtr': '7552991247c4',
+  'p01.girisAtrOrt': 'de01ab2565b4',
+  'p01.tpOrt': 'f226c5d96a25',
+  'p01.slOrt': '30fb9ccf1d77',
+  'p01.rrOrt': 'be7b327f24de',
+  'p05.sayilar': 'fad2cb26e775',
+  'p05.giris': 'b760dca5d48a',
+  'p05.isaretOtesiOrt': 'c29370b1fe5e',
+  'p05.gecikmeOrt': '4cd336a0bab9',
+  'p05.stopOrt': '048de8520987',
+  'p05.yakin': '9f199618c8e3',
+  'p05.kovalama': '191f99ba9fde',
+  'p05.yesil': '3f5d4ff837a5',
+  'p05.netROrt': '82ddfee4289f',
+  'p05.stopAtrOrt': 'fc6d1935c526',
+  'p03.defter': '259c4d98be6a',
+  'p03.tablo.secim': 'ee37d9c40b69',
+  'p03.tablo.tuttu': '500ecd68b47f',
+  'p03.tablo.geriDondu': 'de50a89a40a0',
+  'p03.tablo.net': '57433c318b48',
+  'p03.secilmedi': '1a1b34e4bdcb',
+  'p03.brutNet': '40bec050bc49',
+  'p03.bekleEngel': '0baf4feffc1f',
+  'p03.bekleEngelGeri': '6f9890da3d4f',
+  'p03.gecenGirseydin': '0666c2077698',
+};
+
+/**
  * Blok 531 · Onay 156 (`DENETIM-TR-ONAY-156-2026-10-28.md`, başka göz): 16/16 ONAY, 0 DÜZELT → 16 P04 satırı
  * `index.json › i18n.onaysiz.tr`den çıktı; onaylı bayt sha256[:12] ile mühürlü (ters kural).
  */
@@ -256,6 +291,14 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     const p05 = turOlayiPushMetni('isaret', 'P05', 'LONG', 'BTCUSDT', an);
     expect({ 'push.baslik.p03.cagri': sha(p03.tr.baslik), 'push.baslik.p05.isaret': sha(p05.tr.baslik) }).toEqual(ONAY_157);
     expect([p03.en.baslik, p05.en.baslik]).toEqual(['Train · range break', 'Train · move flagged']);
+  });
+
+  it('onay 160: 28 karne/defter TR satırı onaylı baytta (sha256[:12]) ve onaysız defterde değil', () => {
+    const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
+    expect(Object.fromEntries(Object.keys(ONAY_160).map((k) => [k, sha(TR[k] ?? '')]))).toEqual(ONAY_160);
+    const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
+    const defter: string[] = manifest.i18n.onaysiz.tr;
+    expect(Object.keys(ONAY_160).filter((k) => defter.includes(`train:${k}`))).toEqual([]);
   });
 
   it('onay 159: 12 canlı görünür-durum TR satırı onaylı baytta (sha256[:12]) ve onaysız defterde değil', () => {

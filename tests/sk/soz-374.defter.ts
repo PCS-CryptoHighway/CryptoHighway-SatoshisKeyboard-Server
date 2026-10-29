@@ -56,4 +56,6 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // `sk-train-etiket` ONAY_158 (onaylı bayt sha); defter yine boş.
 // Blok 534-c (iOS R2 canlı görünür durum): 12 `train:` TR satırı yazıldı (sk-534c-metin fa793d06, defterde). Onay 159
 // (`DENETIM-TR-ONAY-159-2026-10-29.md`, başka göz): 12/12 ONAY, 0 DÜZELT → mühür `sk-train-etiket` ONAY_159; defter yine boş.
+// Blok 534-e (iOS R2 karne/defter): 28 `train:` TR satırı yazıldı (sk-534c-metin 3230228c, defterde). Onay 160
+// (`DENETIM-TR-ONAY-160-2026-10-29.md`, başka göz): 28/28 ONAY, 0 DÜZELT → mühür `sk-train-etiket` ONAY_160; defter yine boş.
 export const SOZ_374_I18N_ONAYSIZ: string[] = [];
