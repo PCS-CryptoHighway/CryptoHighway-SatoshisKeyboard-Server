@@ -64,14 +64,7 @@
    "tr": []
   },
   "onaysiz": {
-   "tr": [
-    "train:p05.mum_one",
-    "train:p05.mum_other",
-    "train:p01.sure",
-    "train:p05.sebep.stop",
-    "train:p05.sebep.target",
-    "train:p05.sebep.time"
-   ]
+   "tr": []
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",

@@ -220,14 +220,12 @@ describe('Blok 166 · C — çoğul', () => {
     // 166'da yazanın satırıydı (KARAR 81) → defterdeydi; taze okuma `DENETIM-TR-ONAY-4-2026-10-12` §E.
     // Blok 506 (KUYRUK 4): ORS tutuyor/tutmuyor TR'si yeni baytta («açıklanan atış»); onay 152 (7/7) satırları defterden
     // çıkardı → B506 adlı istisnası kaldırıldı (`ors-soz-506` D1 onaylı bayt mührü).
-    // Blok 534-d3: `train:p05.mum` yeni doğdu (Onay 163 EN DÜZELT); `_one` + `_other` TR'si yeni bayt («{{p1}} mum», eski
-    // çıplak «mum»la aynı değil) → ikisi de Onay 164'e kadar defterde. Onay 164 gelince bu istisna kalkar.
-    const ONAY_164_BEKLER = new Set(['train:p05.mum']);
+    // Blok 534-d3: `train:p05.mum` yeni doğdu (Onay 163 EN DÜZELT); `_one` + `_other` TR'si yeni bayttı → Onay 164'e kadar
+    // defterdeydi (adlı istisna). Blok 534-d4: Onay 164 6/6 ONAY → satırlar defterden çıktı, istisna kalktı.
     const d: string[] = man.onaysiz.tr;
-    const okunmus = Object.keys(COGUL_BEKLENEN).filter((gk) => !ONAY_164_BEKLER.has(gk));
+    const okunmus = Object.keys(COGUL_BEKLENEN);
     expect(okunmus.map((gk) => `${gk}_one`).filter((b) => d.includes(b))).toEqual([]);
     expect(okunmus.map((gk) => `${gk}_other`).filter((b) => d.includes(b))).toEqual([]);
-    expect([...ONAY_164_BEKLER].flatMap((gk) => [`${gk}_one`, `${gk}_other`]).filter((b) => !d.includes(b))).toEqual([]);
   });
 
   it('C6 Blok 166 (TR onay okuması 3 §C3 R1) secici.trial\'ı okudu → defterden çıktı; defterde yalnız yazılmamış/okunmamış satır', () => {

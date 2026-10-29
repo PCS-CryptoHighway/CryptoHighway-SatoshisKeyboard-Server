@@ -67,6 +67,5 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // Blok 534-d3 (Onay 163 EN çoğul DÜZELT, orkestra K1): `p05.mum` → `p05.mum_one/_other` (TR «{{p1}} mum» ×2, yeni satır,
 // defterde) → Onay 164 bekliyor; ONAY_163'ten `p05.mum` mührü gerekçeli notla çıktı.
 // Blok 534-d3 (orkestra K2): P01 SÜRE + P05 neden ×3 (pilot baytı) → defterde, Onay 164.
-export const SOZ_374_I18N_ONAYSIZ: string[] = [
-  'train:p05.mum_one', 'train:p05.mum_other', 'train:p01.sure', 'train:p05.sebep.stop', 'train:p05.sebep.target', 'train:p05.sebep.time',
-];
+// Onay 164 (`DENETIM-TR-ONAY-164-2026-10-29.md`, başka göz): 6/6 ONAY, 0 DÜZELT → mühür `sk-train-etiket` ONAY_164; defter yine boş.
+export const SOZ_374_I18N_ONAYSIZ: string[] = [];

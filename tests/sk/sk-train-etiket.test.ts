@@ -242,6 +242,20 @@ const ONAY_161: Record<string, string> = {
 };
 
 /**
+ * Blok 534-d4 · Onay 164 (`DENETIM-TR-ONAY-164-2026-10-29.md`, başka göz): 6/6 ONAY, 0 DÜZELT → Onay 163 EN çoğul
+ * DÜZELT'inin `p05.mum_one/_other` satırı + orkestra K2'nin P01 SÜRE ve P05 neden ×3 etiketi (pilot P01-T024 / P05-T030
+ * baytı) `index.json › i18n.onaysiz.tr`den çıktı; onaylı TR baytı sha256[:12] ile mühürlü (ters kural; okuyucuyla aynı).
+ */
+const ONAY_164: Record<string, string> = {
+  'p05.mum_one': 'b06e475c2f81',
+  'p05.mum_other': 'b06e475c2f81',
+  'p01.sure': 'a0bc5aadc22e',
+  'p05.sebep.stop': '6c29ea098de6',
+  'p05.sebep.target': '3cc1efcf0e72',
+  'p05.sebep.time': 'fde9de3364ea',
+};
+
+/**
  * Blok 534-d2 · Onay 163 (`DENETIM-TR-ONAY-163-2026-10-29.md`, başka göz): TR 2/2 ONAY (EN `p05.mum` çoğul DÜZELT ayrı
  * commit) → yeniden iniş denetimi D3′'nün P05 İŞARET ÖTESİ + mum etiketi `index.json › i18n.onaysiz.tr`den çıktı; onaylı TR
  * baytı sha256[:12] ile mühürlü (ters kural).
@@ -356,7 +370,16 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     expect([p03.en.baslik, p05.en.baslik]).toEqual(['Train · range break', 'Train · move flagged']);
   });
 
-  it('onay 163: P05 İŞARET ÖTESİ + mum TR satırı onaylı baytta (sha256[:12]) ve onaysız defterde değil', () => {
+  it('onay 164: P05 mum çoğulu + P01 SÜRE + P05 neden ×3 TR satırı onaylı baytta (sha256[:12]) ve onaysız defterde değil', () => {
+    const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
+    expect(Object.fromEntries(Object.keys(ONAY_164).map((k) => [k, sha(TR[k] ?? '')]))).toEqual(ONAY_164);
+    const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
+    const defter: string[] = manifest.i18n.onaysiz.tr;
+    expect(Object.keys(ONAY_164).filter((k) => defter.includes(`train:${k}`))).toEqual([]);
+  });
+
+  // Onay 164 NOT 4: başlık eskiden «+ mum» diyordu; `p05.mum` 534-d3'te `_one/_other`a bölündü, mührü ONAY_164'te.
+  it('onay 163: P05 İŞARET ÖTESİ TR satırı onaylı baytta (sha256[:12]) ve onaysız defterde değil', () => {
     const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
     expect(Object.fromEntries(Object.keys(ONAY_163).map((k) => [k, sha(TR[k] ?? '')]))).toEqual(ONAY_163);
     const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
