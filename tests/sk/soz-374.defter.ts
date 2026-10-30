@@ -35,7 +35,8 @@
 // Blok 536 d2 (orkestra, KARAR 140): ⓘ `train.ders.p04.nasil[5]` VOID koşulunu aldı → defterde, Onay 170.
 // Onay 170 (`DENETIM-TR-ONAY-170-2026-10-30.md`, başka göz): ⓘ nasil[5] DÜZELT — ürün P04'te yalnız mum-gelmedi
 // hâlinde VOID basar, «değme anının işlem kaydı» koşulu çıktı (okuyucunun baytı, `8650268e56e2`) → defterde, Onay 171.
-export const SOZ_374_INFO_ONAYSIZ: string[] = ['train:train.ders.p04.nasil[5]'];
+// Onay 171 (`DENETIM-TR-ONAY-171-2026-10-30.md`, başka göz): 3/3 ONAY → ⓘ nasil[5] `8650268e56e2` listeden çıktı; defter yine boş.
+export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // Blok 481 (KARAR 57 eki, onay 120 Y-1): `paket` roll = «atış» — üç TR satırı yazıldı (yazan onaylamaz, KARAR 81 c);
 // onay okuması satırları buradan ve `index.json › i18n.onaysiz.tr`den aynı commit'te çıkarır (`paket-zar-481` D1).
 // Onay 124 (`DENETIM-TR-ONAY-124-SERVER-WEB-481-ZAR-2026-10-26.md`, başka göz): 9/9 ONAY, 0 DÜZELT → üç satır listeden
