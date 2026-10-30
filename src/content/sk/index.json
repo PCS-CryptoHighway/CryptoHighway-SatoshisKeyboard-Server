@@ -4,10 +4,10 @@
   "nobet": "tools/nobet/sk_i18n_parite_guard.py",
   "kaynak": "IOS/CryptoHighway/Localization/{en,tr}.lproj/Localizable.strings › sk.*",
   "kaynakIzi": {
-   "commit": "fd8e1f2cca67942eb24253e51d476f872c0b28a4",
-   "dal": "sk-534-kayip-r2",
+   "commit": "4286ae9fc299ca22279d01cdcc62b8ac8d22cc7e",
+   "dal": "sk",
    "kirli": false,
-   "tarih": "2026-10-29"
+   "tarih": "2026-10-30"
   },
   "yon": "tohum iOS → Server (bir kez); sonra Server → iOS (I-A1 ayna.py --i18n) · sk-core · RN",
   "bicim": {
@@ -1248,6 +1248,26 @@
      "%@"
     ]
    },
+   "train:p04.olay.degdi": {
+    "en": [
+     "%1$@",
+     "%2$@",
+     "%3$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@",
+     "%3$@"
+    ]
+   },
+   "train:p04.olay.void": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
    "train:yol.rozet.a11y": {
     "en": [
      "%@"
@@ -1289,26 +1309,6 @@
     ]
    },
    "train:p01.vurdu": {
-    "en": [
-     "%@"
-    ],
-    "tr": [
-     "%@"
-    ]
-   },
-   "train:p04.olay.degdi": {
-    "en": [
-     "%1$@",
-     "%2$@",
-     "%3$@"
-    ],
-    "tr": [
-     "%1$@",
-     "%2$@",
-     "%3$@"
-    ]
-   },
-   "train:p04.olay.void": {
     "en": [
      "%@"
     ],
