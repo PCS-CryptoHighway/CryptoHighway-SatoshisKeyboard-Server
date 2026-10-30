@@ -175,6 +175,11 @@ const BEKLENEN: Record<string, number> = {
   'p01.vurdu': 1,
   // Blok 534-d6 Ek (orkestra 534-d5 b): P01 AÇIK tur bileti rozeti LOCKED/KİLİTLİ (P01-T024:666 `rozet veri`) — defter başlığı.
   'p01.kilitli': 0,
+  // Blok 536 · KARAR 140: P04 bölge VOID durumu (P04-T013:266 `stTxt` void) + olay cümleleri (P04-T013:561 `toast` eval ·
+  // :566 void); `bolgeOlayCumlesi` `train:` anahtarı döner — {{p1}} bölge · {{p2}} değme fiyatı · {{p3}} puan mumu K.
+  'p04.durum.void': 0,
+  'p04.olay.degdi': 3,
+  'p04.olay.void': 1,
 };
 
 /** Pilotta TR = EN olan terim satırı (çeviri değil, terim): `R:R · NET` (P01-T024:101 `data-tr="R:R · NET"`) · `NET` (P05-T030:689 `T('NET','NET')`). */

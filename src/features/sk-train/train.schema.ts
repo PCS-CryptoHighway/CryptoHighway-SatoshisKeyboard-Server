@@ -454,7 +454,8 @@ export type TpSlGorunurDurum = z.infer<typeof TpSlGorunurDurumSemasi>;
  */
 export const CumleSatiriSemasi = z
   .object({
-    anahtar: z.string().regex(/^[a-z][a-zA-Z0-9-]*$/),
+    // Ders JSON `sonucCumleleri` anahtarı ya da (KARAR 140, P04 olay cümlesi) `train:` i18n anahtarı.
+    anahtar: z.string().regex(/^(?:[a-z][a-zA-Z0-9-]*|train:[a-z][a-zA-Z0-9.]*)$/),
     degerler: z.record(
       z.object({ tur: z.enum(CUMLE_DEGER_TURLERI), deger: z.union([z.number().finite(), z.string().min(1)]).nullable(), ondalik: z.number().int().min(0).max(4) }).strict(),
     ),
@@ -506,8 +507,11 @@ export const CagriGorunurDurumSemasi = z
   .strict();
 export type CagriGorunurDurum = z.infer<typeof CagriGorunurDurumSemasi>;
 
-/** P04 bölge durumları (pilot kodları): wait BEKLİYOR · eval PUANLANIYOR · held TUTTU · broken KIRILDI · flat TEPKİSİZ · expired SINANMADI. */
-export const BOLGE_DURUMLARI = ['wait', 'eval', 'held', 'broken', 'flat', 'expired'] as const;
+/**
+ * P04 bölge durumları (pilot kodları): wait BEKLİYOR · eval PUANLANIYOR · held TUTTU · broken KIRILDI · flat TEPKİSİZ · expired SINANMADI ·
+ * void VOID · VERİ YOK (KARAR 140: yalnız kaydı alınamayan dakikaya uzanan bölge; `resT` = o dakikanın sonu).
+ */
+export const BOLGE_DURUMLARI = ['wait', 'eval', 'held', 'broken', 'flat', 'expired', 'void'] as const;
 
 /**
  * `TurDto.gorunurDurum` — kalıp `bolge` (P04). Alan adları kalıbın iç kaydı `Bolge`nin adlarıdır
@@ -547,7 +551,10 @@ export const BolgeGorunurDurumSemasi = z
           puanMumu: z.number().int().min(1),
           /** Bekleyen bölgede canlı fiyata uzaklık (taze fiyat yoksa ya da bölge beklemiyorsa null). */
           uzaklik: z.object({ fiyat: z.number().finite().min(0), atr: z.number().finite().min(0) }).strict().nullable(),
-          /** Sonuçlanan bölgenin cümlesi (p04.json: tuttu · kirildi · tepkisiz · sinanmadi); bekleyen/puanlanan bölgede null. */
+          /**
+           * Bölgenin olay cümlesi: sonuçlanan bölgede p04.json (tuttu · kirildi · tepkisiz · sinanmadi); KARAR 140 · pilot
+           * `toast` — puanlanan bölgede `train:p04.olay.degdi`, VOID bölgede `train:p04.olay.void` (i18n kataloğu); bekleyende null.
+           */
           olay: CumleSatiriSemasi.nullable(),
         })
         .strict(),

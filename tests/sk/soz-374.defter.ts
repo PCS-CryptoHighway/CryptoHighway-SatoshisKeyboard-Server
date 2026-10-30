@@ -75,4 +75,6 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // Onay 166 (`DENETIM-TR-ONAY-166-2026-10-29.md`, başka göz): 3/3 ONAY, 0 DÜZELT → mühür `sk-train-etiket` ONAY_166; defter yine boş.
 // Blok 534-d6 Ek: P01 açık tur bileti rozeti LOCKED/KİLİTLİ (P01-T024:666) → defterde, Onay 167.
 // Onay 167 (`DENETIM-TR-ONAY-167-2026-10-29.md`, başka göz): 1/1 ONAY, 0 DÜZELT → mühür `sk-train-etiket` ONAY_167; defter yine boş.
-export const SOZ_374_I18N_ONAYSIZ: string[] = [];
+// Blok 536 (KARAR 140): P04 bölge VOID durumu + «değdi» / «VOID» olay cümlesi (pilot baytı P04-T013:266 · :561 · :566)
+// → defterde, onay okuması bekliyor (yazan onaylamaz — KARAR 81 c); onay satırı buradan ve `index.json`dan aynı commit'te çıkarır.
+export const SOZ_374_I18N_ONAYSIZ: string[] = ['train:p04.durum.void', 'train:p04.olay.degdi', 'train:p04.olay.void'];

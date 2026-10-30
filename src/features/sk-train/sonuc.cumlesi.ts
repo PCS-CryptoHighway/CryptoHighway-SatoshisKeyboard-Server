@@ -32,7 +32,10 @@ export interface CumleDegeri {
   ondalik: number;
 }
 
-/** Bir cümle satırı: `anahtar` = ders JSON'u `sonucCumleleri` anahtarı (iki dilde aynı). */
+/**
+ * Bir cümle satırı: `anahtar` = ders JSON'u `sonucCumleleri` anahtarı (iki dilde aynı). Blok 536 · KARAR 140:
+ * P04 bölge olay cümlesinin (değdi · VOID) anahtarı `train:` ile başlar = i18n kataloğu (`train.json`), ders JSON'u değil.
+ */
 export interface CumleSatiri {
   anahtar: string;
   degerler: Record<string, CumleDegeri>;

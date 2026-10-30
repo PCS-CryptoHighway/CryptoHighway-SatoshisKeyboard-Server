@@ -112,8 +112,11 @@ export const BOLGE_KAYNAK_IZLERI = {
 // ─── Tipler ──────────────────────────────────────────────────────────────────
 
 export type BolgeTarafi = 'S' | 'R'
-/** Pilotun durum kodları: wait BEKLİYOR · eval PUANLANIYOR · held TUTTU · broken KIRILDI · flat TEPKİSİZ · expired SINANMADI. */
-export type BolgeDurumu = 'wait' | 'eval' | 'held' | 'broken' | 'flat' | 'expired'
+/**
+ * Pilotun durum kodları: wait BEKLİYOR · eval PUANLANIYOR · held TUTTU · broken KIRILDI · flat TEPKİSİZ · expired SINANMADI ·
+ * void VOID · VERİ YOK (pilot :266; KARAR 140 — yalnız kaydı eksik bölge, `bolgeKismiVoid`).
+ */
+export type BolgeDurumu = 'wait' | 'eval' | 'held' | 'broken' | 'flat' | 'expired' | 'void'
 
 /** Bölge kaydı — alanlar pilotun `lockDraft`/`onPrice`/`onClose` alanları. */
 export interface Bolge {
@@ -136,6 +139,9 @@ export interface Bolge {
   closes?: number
   best?: number
   resT?: number
+  /** KARAR 140: VOID nedeni (motorun `neden`i) ve kaydı alınamayan 1m mumun açılışı; yalnız `void`te. */
+  voidNeden?: string
+  voidMs?: number
 }
 
 export interface BolgeTurDurumu {
@@ -301,6 +307,7 @@ export function bolgeYargisi(s: BolgeSabitDegerleri, atr: number, fiyatAn: numbe
 }
 
 const aktifMi = (z: Bolge) => z.st === 'wait' || z.st === 'eval'
+/** VOID sınanmış sayılmaz (oranlara girmez, pilot :188 «Puan yok, oranlara girmez»); bitmiş sayılır (`aktifMi` değil). */
 const sinandiMi = (z: Bolge) => z.st === 'held' || z.st === 'broken' || z.st === 'flat'
 const tutmadiMi = (z: Bolge) => z.st === 'broken' || z.st === 'flat'
 const araBul = (z: Bolge, p: number) => (z.side === 'S' ? p - z.y1 : z.y0 - p)
@@ -511,6 +518,38 @@ export function bolgeSeferKarnesi(s: BolgeSabitDegerleri, zs: readonly Bolge[]):
   }
 }
 
+// ─── Veri boşluğu: bölge başına VOID (KARAR 140) ──────────────────────────────
+
+/**
+ * KARAR 140 · pilot :356 / :392-393 (KARAR 42 b): `g` açılışlı 1m mumun kaydı alınamadı. O dakikanın
+ * fiyat olaylarından (`BOLGE_YOL_KURALI.ofsetMs`) en az biri kilidinden SONRA olan aktif bölge:
+ *  · `wait` ve dakikanın kilitten sonraki ilk olayında süresi zaten dolmuş → `expired` (`fiyatOlayi`
+ *    o olayda fiyata bakmadan aynısını yazardı: süre denetimi değmeden önce) — VOID değil;
+ *  · öteki (`wait` · `eval`) → `void` + `voidNeden` + `voidMs`, `resT` = dakikanın sonu (pilot :356).
+ * Sonuçlanmış bölgeye ve dakikadan sonra kilitlenmiş bölgeye dokunulmaz; tahmini sonuç yazılmaz.
+ * Bölgeleri yerinde günceller; değişen var mı döner.
+ */
+export function bolgeKismiVoid(s: BolgeSabitDegerleri, bolgeler: Bolge[], g: number, neden: string): boolean {
+  const { ofsetMs, aralikMs } = BOLGE_YOL_KURALI
+  let degisti = false
+  for (const z of bolgeler) {
+    if (!aktifMi(z)) continue
+    const ilk = ofsetMs.map((o) => g + o).find((tm) => tm > z.lockT)
+    if (ilk === undefined) continue
+    degisti = true
+    if (z.st === 'wait' && ilk - z.lockT > s.EXPIRE) {
+      z.st = 'expired'
+      z.resT = z.lockT + s.EXPIRE
+      continue
+    }
+    z.st = 'void'
+    z.resT = g + aralikMs - 1
+    z.voidNeden = neden
+    z.voidMs = g
+  }
+  return degisti
+}
+
 // ─── Kalıp ───────────────────────────────────────────────────────────────────
 
 function kararHatasi(mesaj: string, ayrinti?: Record<string, unknown>): TrainHatasi {
@@ -633,6 +672,35 @@ export const bolgeKalibi: TrainKalibi<BolgeKarari, BolgeTurDurumu> = {
     const karne = bolgeTurKarnesi(d.bolgeler)
     if (karne.kapandi) return { durum: 'KAPANDI', dolumlar: [], durumVerisi: d, netP1x: 0, sonuc: { ...karne, bolgeKayitlari: d.bolgeler } }
     return { durum: tur.durum, dolumlar: [], durumVerisi: d }
+  },
+
+  /**
+   * KARAR 140: mum hattı `eksikMumMs` dakikasının kaydını alamadı → yalnız o dakikaya uzanan aktif
+   * bölgeler VOID (`bolgeKismiVoid`), imleç o dakikayı geçer (sonraki mum `ilerlet` sürekliliğini
+   * bozmaz). Tur 3 bölgeyle doluysa ve aktif bölge kalmadıysa: üçü de VOID → tur VOID, değilse
+   * KAPANDI (net 0, `ilerlet` ile aynı sonuç). Dakika turun sıradaki mumu değilse (imleç geride ya
+   * da ileride) ya da ayrıntı mum boşluğu değilse null → motor bütün turu VOID eder (önceki yol).
+   */
+  kismiVoid(sabitler, tur, neden, ayrinti) {
+    const g = ayrinti.eksikMumMs
+    const ms = BOLGE_YOL_KURALI.aralikMs
+    if (typeof g !== 'number' || !Number.isSafeInteger(g) || g % ms !== 0) return null
+    if (tur.sonIslenenMumMs !== null) {
+      if (g !== tur.sonIslenenMumMs + ms) return null
+    } else {
+      const enErken = Math.min(...tur.durumVerisi.bolgeler.map((z) => z.lockT))
+      if (g > Math.floor(enErken / ms) * ms) return null // kilit dakikasının mumu işlenmeden ilerisi atlanamaz
+    }
+    const s = bolgeSabitleri(sabitler)
+    const d = durumKopyasi(tur.durumVerisi)
+    bolgeKismiVoid(s, d.bolgeler, g, neden)
+    const karne = bolgeTurKarnesi(d.bolgeler)
+    const sonuc = { ...karne, bolgeKayitlari: d.bolgeler }
+    if (!karne.kapandi) return { adim: { durum: tur.durum, dolumlar: [], durumVerisi: d }, sonIslenenMumMs: g }
+    if (d.bolgeler.every((z) => z.st === 'void')) {
+      return { adim: { durum: 'VOID', dolumlar: [], durumVerisi: d, sonuc: { void: neden, ...ayrinti, ...sonuc } }, sonIslenenMumMs: g }
+    }
+    return { adim: { durum: 'KAPANDI', dolumlar: [], durumVerisi: d, netP1x: 0, sonuc }, sonIslenenMumMs: g }
   },
 }
 

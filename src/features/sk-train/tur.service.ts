@@ -1288,7 +1288,11 @@ export class TurServisi implements HatServisi {
     });
   }
 
-  /** Gerçek veri alınamadı (§3.7 · KARAR 33): VOID, kayıt kalır, bakiye/seri/ödül yok; zil. Terminal tur no-op. */
+  /**
+   * Gerçek veri alınamadı (§3.7 · KARAR 33): VOID, kayıt kalır, bakiye/seri/ödül yok; zil. Terminal tur no-op.
+   * KARAR 140: kalıbın `kismiVoid`i önce sorulur — yalnız kaydı eksik parça VOID, imleç boşluğu geçer
+   * (bellek ikizi `BellekTurMotoru.voidEt` ile aynı yol); null ise bütün tur VOID.
+   */
   async voidEt(turId: string, neden: string, ayrinti: Record<string, unknown>, an: Date): Promise<SkTrainTur> {
     const simdi = an.getTime();
     const t0 = await this.o.db.skTrainTur.findUniqueOrThrow({ where: { id: turId } });
@@ -1299,7 +1303,9 @@ export class TurServisi implements HatServisi {
       if (TERMINAL_TUR_DURUMLARI.has(t.durum)) return null;
       const m = motorOku(t.sonucJson);
       const b = birikimBaslat(t, m);
-      adimEkle(b, { durum: 'VOID', dolumlar: [], durumVerisi: m.durumVerisi, sonuc: { void: neden, ...ayrinti } });
+      const k = this.kalip(t.kalip)?.kismiVoid?.(m.sabitler, this.gorunum(t, m), neden, ayrinti) ?? null;
+      if (k) adimEkle(b, k.adim, k.sonIslenenMumMs);
+      else adimEkle(b, { durum: 'VOID', dolumlar: [], durumVerisi: m.durumVerisi, sonuc: { void: neden, ...ayrinti } });
       return this.yaz(tx, t, b, 'SUNUCU', simdi);
     });
     if (sonuc) await this.sonrasi(sonuc, simdi);

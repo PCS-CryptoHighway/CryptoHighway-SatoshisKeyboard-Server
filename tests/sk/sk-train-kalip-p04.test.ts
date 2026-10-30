@@ -15,6 +15,7 @@
  *  T · tur (3 bölge, aralarda sayfa kapalı) + 2. tur + MAXZ sefer geneli
  *  C · sonuç cümlesi + sefer karnesi (renderF5)
  *  G · gövde, tazelik, idempotency, mum boşluğu, ücret yok
+ *  K · KARAR 140: veri boşluğunda VOID bölge başına (iki motor aynı kanca: `kismiVoid`)
  */
 import fs from 'fs';
 import path from 'path';
@@ -37,6 +38,7 @@ import {
   bolgeCiz,
   bolgeCumleleri,
   bolgeKalibi,
+  bolgeKismiVoid,
   bolgeleriYurut,
   bolgeSabitleri,
   bolgeSeferKarnesi,
@@ -507,5 +509,179 @@ describe('G · gövde, tazelik, idempotency, mum bütünlüğü, ücret yok', ()
   it('ders sabiti eksikse kalıp uydurmaz', () => {
     const { NK: _nk, ...eksik } = BOLGE_SABITLERI;
     expect(() => bolgeSabitleri(eksik)).toThrow(RangeError);
+  });
+});
+
+describe('K · KARAR 140 · veri boşluğu: VOID bölge başına (pilot :356/:392-393 · KARAR 42 b)', () => {
+  const DK = BOLGE_YOL_KURALI.aralikMs;
+  const NEDEN = 'veri yok';
+  const kz = (n: number, st: Bolge['st'], lockT: number, ek: Partial<Bolge> = {}): Bolge => ({
+    id: `k${n}`, n, round: 1, y0: 100, y1: 101, side: 'S', atr: 2, lockT, lockP: 102, wAtr: 0.5, dAtr: 0.5, turns: 0, st, ...ek,
+  });
+  const gorunum = (bolgeler: Bolge[], sonIslenenMumMs: number | null) => ({
+    kalip: 'bolge' as const, durum: 'ACIK' as const, sembol: 'BTCUSDT', aralik: '1m', karar: {} as never,
+    durumVerisi: { bolgeler }, acilisMumMs: sonIslenenMumMs, sonIslenenMumMs, dolumlar: [], oyuncuKarari: true,
+  });
+  const hook = (bolgeler: Bolge[], son: number | null, ayrinti: Record<string, unknown>) =>
+    bolgeKalibi.kismiVoid!(BOLGE_SABITLERI, gorunum(bolgeler, son), NEDEN, ayrinti);
+
+  it('yalnız boşluk dakikasına uzanan aktif bölge VOID; sonuçlanmış ve dakikadan sonra kilitlenen dokunulmaz', () => {
+    const g = 100 * DK;
+    const zs = [
+      kz(1, 'held', 10 * DK, { touchT: 11 * DK, resT: 12 * DK }),
+      kz(2, 'wait', 50 * DK),
+      kz(3, 'eval', 60 * DK, { touchT: 99 * DK, touchP: 101, touchOpen: 95 * DK, closes: 1, best: 0.2 }),
+      kz(4, 'wait', g + BOLGE_YOL_KURALI.ofsetMs[3]! - 1), // son olay (g + 59 998) kilitten sonra → uzanır
+      kz(5, 'wait', g + BOLGE_YOL_KURALI.ofsetMs[3]!), // dakikanın her olayı kilitte/öncesinde → uzanmaz
+      kz(6, 'expired', 1, { resT: 1 + S.EXPIRE }),
+    ];
+    const once = zs.map((z) => ({ ...z }));
+    expect(bolgeKismiVoid(S, zs, g, NEDEN)).toBe(true);
+    expect(zs.map((z) => z.st)).toEqual(['held', 'void', 'void', 'void', 'wait', 'expired']);
+    for (const i of [0, 4, 5]) expect(zs[i]).toEqual(once[i]);
+    for (const i of [1, 2, 3]) expect(zs[i]).toEqual({ ...once[i], st: 'void', resT: g + DK - 1, voidNeden: NEDEN, voidMs: g });
+    expect(bolgeKismiVoid(S, zs, g + DK, NEDEN)).toBe(true); // ileri dakika: kalan aktif (k5) artık uzanır
+    expect(zs[4]!.st).toBe('void');
+    expect(bolgeKismiVoid(S, zs, g + 2 * DK, NEDEN)).toBe(false); // aktif bölge kalmadı
+  });
+
+  it('süresi boşluğun ilk olayında zaten dolmuş wait → expired (VOID değil); sınırda (tam EXPIRE) → void', () => {
+    const g = 2000 * DK;
+    const ilk = g + BOLGE_YOL_KURALI.ofsetMs[0]!;
+    const dolmus = kz(1, 'wait', ilk - S.EXPIRE - 1); // ilk − lockT = EXPIRE + 1 > EXPIRE
+    const sinir = kz(2, 'wait', ilk - S.EXPIRE); // ilk − lockT = EXPIRE → o olayda değebilir
+    const evalEski = kz(3, 'eval', ilk - S.EXPIRE - 5 * DK, { touchT: g - DK, touchP: 101, touchOpen: g - 5 * DK, closes: 0, best: 0 }); // eval süreyle bitmez
+    const zs = [dolmus, sinir, evalEski];
+    bolgeKismiVoid(S, zs, g, NEDEN);
+    expect(zs.map((z) => [z.st, z.resT])).toEqual([['expired', dolmus.lockT + S.EXPIRE], ['void', g + DK - 1], ['void', g + DK - 1]]);
+    expect(dolmus.voidNeden).toBeUndefined();
+    // aynı bölgeyi gerçek fiyat yoluyla yürüt: fiyatı ne olursa olsun ilk olayda expired, aynı resT (`fiyatOlayi`)
+    const gercek = [kz(1, 'wait', ilk - S.EXPIRE - 1)];
+    bolgeleriYurut(S, gercek, [{ openTime: g, open: 100.5, high: 100.5, low: 100.5, close: 100.5, volume: 0, closeTime: g + DK - 1 }]);
+    expect(gercek[0]).toEqual(zs[0]);
+  });
+
+  it('kanca: imleç boşluk dakikasında değilse ya da ayrıntı mum boşluğu değilse null (motor bütün turu VOID eder)', () => {
+    const g = 100 * DK;
+    const zs = () => [kz(1, 'wait', 50 * DK)];
+    expect(hook(zs(), g - DK, { eksikMumMs: g })).not.toBeNull();
+    expect(hook(zs(), g - 2 * DK, { eksikMumMs: g })).toBeNull(); // imleç geride: araya işlenmemiş dakika
+    expect(hook(zs(), g, { eksikMumMs: g })).toBeNull(); // dakika zaten işlendi
+    expect(hook(zs(), g - DK, {})).toBeNull();
+    expect(hook(zs(), g - DK, { eksikMs: g, eksikSonMs: g + 5 })).toBeNull(); // örnek akışı ayrıntısı
+    expect(hook(zs(), g - DK, { eksikMumMs: g + 1 })).toBeNull(); // dakika başı değil
+    expect(hook(zs(), g - DK, { eksikMumMs: String(g) })).toBeNull();
+    // ilk mum (imleç yok): boşluk kilit dakikasında ya da öncesinde olabilir; sonrası atlanamaz
+    expect(hook(zs(), null, { eksikMumMs: 50 * DK })).not.toBeNull();
+    expect(hook(zs(), null, { eksikMumMs: 49 * DK })).not.toBeNull();
+    expect(hook(zs(), null, { eksikMumMs: 51 * DK })).toBeNull();
+  });
+
+  it('kanca sonucu: tur dolmadıysa ACIK + imleç boşluğu geçer; 3 bölge, aktif yok → biri gerçekse KAPANDI (net 0), üçü VOID ise tur VOID', () => {
+    const g = 100 * DK;
+    const acik = hook([kz(1, 'held', 10 * DK, { resT: 20 * DK }), kz(2, 'wait', 50 * DK)], g - DK, { eksikMumMs: g })!;
+    expect(acik.sonIslenenMumMs).toBe(g);
+    expect(acik.adim.durum).toBe('ACIK');
+    expect((acik.adim.durumVerisi as BolgeTurDurumu).bolgeler.map((z) => z.st)).toEqual(['held', 'void']);
+
+    const karisik = hook([kz(1, 'held', 10 * DK, { resT: 20 * DK }), kz(2, 'wait', 50 * DK), kz(3, 'flat', 30 * DK, { resT: 40 * DK })], g - DK, { eksikMumMs: g })!;
+    expect([karisik.adim.durum, karisik.adim.netP1x, karisik.sonIslenenMumMs]).toEqual(['KAPANDI', 0, g]);
+    const k = karisik.adim.sonuc as unknown as BolgeTurKarnesi & { bolgeKayitlari: Bolge[] };
+    // VOID sınanmış sayılmaz (oranlara girmez), puanlanmış (bitmiş) sayılır
+    expect([k.cizilen, k.puanlanan, k.ulasilan, k.tutan, k.tutanSinananYuzde, k.kapandi]).toEqual([3, 3, 2, 1, 50, true]);
+    expect(k.bolgeKayitlari.map((z) => z.st)).toEqual(['held', 'void', 'flat']);
+
+    const ayrinti = { sembol: 'BTCUSDT', aralik: '1m', eksikMumMs: g, deneme: 3 };
+    const hepsi = hook([kz(1, 'wait', 50 * DK), kz(2, 'eval', 60 * DK, { touchT: 70 * DK, touchP: 101, touchOpen: 70 * DK, closes: 0, best: 0 }), kz(3, 'wait', 80 * DK)], g - DK, ayrinti)!;
+    expect(hepsi.adim.durum).toBe('VOID');
+    expect(hepsi.adim.sonuc).toMatchObject({ void: NEDEN, ...ayrinti, kapandi: true, ulasilan: 0 });
+    expect((hepsi.adim.sonuc!.bolgeKayitlari as Bolge[]).map((z) => z.st)).toEqual(['void', 'void', 'void']);
+    // iki VOID + bir expired: tur KAPANDI (VOID değil — expired gerçek sonuçtur)
+    const iki = hook([kz(1, 'wait', 50 * DK), kz(2, 'wait', 60 * DK), kz(3, 'wait', g - S.EXPIRE - 10)], g - DK, { eksikMumMs: g })!;
+    expect([iki.adim.durum, (iki.adim.durumVerisi as BolgeTurDurumu).bolgeler.map((z) => z.st)]).toEqual(['KAPANDI', ['void', 'void', 'expired']]);
+  });
+
+  it('karne: VOID bölge sefer karnesinde sınanmış ve «hiç ulaşılmadı» sayılmaz; tur karnesi VOID\'i bitmiş sayar', () => {
+    const zs = [kz(1, 'held', 1, { resT: 2 }), kz(2, 'void', 3, { resT: 4 }), kz(3, 'expired', 5, { resT: 6 })];
+    const k = bolgeSeferKarnesi(S, zs);
+    expect([k.sinanan, k.tutan, k.hicUlasilmadi]).toEqual([1, 1, 1]);
+    expect(bolgeCumleleri(S, zs)).toEqual([{ tip: 'ozet', tutan: 1, sinanan: 1, cizilen: 3 }]);
+  });
+
+  it('bellek motoru, gerçek vektör: S2 beklerken boşluk → yalnız S2 VOID; S1 TUTTU kalır, imleç geçer, S3 boşluksuz yürür; tur KAPANDI', () => {
+    const T = V.tur;
+    const [L1, L2, L3] = T.adimlar.map((a) => a.kilitMs);
+    const g = Math.floor(L2! / DK) * DK + DK; // S2 kilidinden sonraki ilk tam dakika
+    const M1g = M1.filter((m) => m.openTime !== g); // kaynak o dakikayı hiç vermez
+    const simdi = { t: L1! };
+    const { motor, sefer } = kur(simdi);
+    const ciz = (i: number) => {
+      const a = T.adimlar[i]!;
+      simdi.t = a.kilitMs;
+      return bolgeCiz(motor, {
+        seferId: sefer.id, govde: govde(a.cizim), canli: canli(a.kilitFiyat, a.kilitMs), mumlar5m: M5,
+        mumlar1m: M1g.filter((m) => m.closeTime < a.kilitMs), idemKey: `tur-${i + 1}`,
+      });
+    };
+    const r1 = ciz(0);
+    ciz(1);
+    const tur = r1.tur;
+    simdi.t = g; // g'den önceki her dakika kapandı ve işlendi
+    motor.mumlariIsle(tur.id, M1g, 'SUNUCU');
+    expect(tur.sonIslenenMumMs).toBe(g - DK);
+    expect(motor.mumlariIsle(tur.id, M1g.filter((m) => m.openTime > g), 'SUNUCU').sonIslenenMumMs).toBe(g - DK); // boşluk sessiz geçilmez
+    const once = (tur.durumVerisi as BolgeTurDurumu).bolgeler.map((z) => ({ ...z }));
+    expect(once.map((z) => z.st)).toEqual(['held', 'wait']);
+
+    motor.voidEt(tur.id, NEDEN, { sembol: 'BTCUSDT', aralik: '1m', eksikMumMs: g, deneme: 3 });
+    expect(tur.durum).toBe('ACIK'); // tur 3 bölgeye dolmadı
+    expect(tur.sonIslenenMumMs).toBe(g);
+    const sonra = (tur.durumVerisi as BolgeTurDurumu).bolgeler;
+    expect(sonra[0]).toEqual(once[0]);
+    expect(sonra[1]).toEqual({ ...once[1], st: 'void', resT: g + DK - 1, voidNeden: NEDEN, voidMs: g });
+    expect(tur.gecisler).toEqual([]);
+
+    // S3: boşluktan sonra çizilir; motor kalan mumları boşluğu atlayarak sürekli işler (RangeError yok)
+    const r3 = ciz(2);
+    expect(r3.tur.id).toBe(tur.id);
+    expect(r3.bolge.n).toBe(3);
+    isle(motor, simdi, tur.id, T.simdiMs, 3600e3);
+    const son = (tur.durumVerisi as BolgeTurDurumu).bolgeler;
+    expect(son.map((z) => z.st)).toEqual(['held', 'void', 'flat']);
+    expect(idsiz(son[0]!)).toEqual(idsiz(T.beklenen.son[0]!)); // gerçek sonuç korunur
+    expect(idsiz(son[2]!)).toEqual(idsiz(T.beklenen.son[2]!)); // boşluktan sonra yürüyen bölge pilotla birebir
+    expect([tur.durum, tur.netP1x, tur.kapatan, sefer.bitenTur]).toEqual(['KAPANDI', 0, 'SUNUCU', 1]);
+    expect((tur.sonuc as unknown as BolgeTurKarnesi).ulasilan).toBe(2);
+  });
+
+  it('bellek motoru: 24 saat sınırı gerçek vektörle — süre boşluk dakikasının içinde dolarsa VOID (ilk olayda değebilirdi); bir dakika sonra zaten SINANMADI', () => {
+    const c = V.cizimler.find((x) => x.id === 'sinir-yirmi-dort-saatten-sonra-ulasti')!;
+    expect(c.beklenen.son!.st).toBe('expired');
+    const sinir = Math.floor((c.kilitMs + S.EXPIRE) / DK) * DK; // süre bu dakikanın içinde dolar (ilk olay − kilit = tam EXPIRE)
+    expect(sinir + BOLGE_YOL_KURALI.ofsetMs[0]! - c.kilitMs).toBe(S.EXPIRE);
+    for (const [g, st] of [[sinir - DK, 'void'], [sinir, 'void'], [sinir + DK, 'expired']] as const) {
+      const simdi = { t: c.kilitMs };
+      const { motor, sefer } = kur(simdi);
+      const r = bolgeCiz(motor, { seferId: sefer.id, govde: govde(c.cizim), canli: canli(c.kilitFiyat, c.kilitMs), mumlar5m: M5, idemKey: 'k24' });
+      isle(motor, simdi, r.tur.id, g, 3600e3);
+      expect(r.tur.sonIslenenMumMs).toBe(g - DK);
+      motor.voidEt(r.tur.id, NEDEN, { eksikMumMs: g });
+      const z = (r.tur.durumVerisi as BolgeTurDurumu).bolgeler[0]!;
+      expect([g, z.st]).toEqual([g, st]);
+      // sınırdan sonra: bölge g−1 dakikasında gerçek yolla zaten SINANMADI olmuştu — boşluk ona dokunmaz, pilotla birebir
+      if (st === 'expired') expect(idsiz(z)).toEqual(idsiz(c.beklenen.son!));
+      expect(r.tur.durum).toBe('ACIK'); // tek bölge: tur dolmadı
+      expect(r.tur.sonIslenenMumMs).toBe(g);
+    }
+  });
+
+  it('öteki kalıplar ve kancasız yol: bütün tur VOID, sonuç {void, ...ayrıntı} (davranış değişmedi)', () => {
+    const c = V.cizimler.find((x) => x.id === 'tuttu-destek')!;
+    const simdi = { t: c.kilitMs };
+    const { motor, sefer } = kur(simdi);
+    const r = bolgeCiz(motor, { seferId: sefer.id, govde: govde(c.cizim), canli: canli(c.kilitFiyat, c.kilitMs), mumlar5m: M5, idemKey: 'kv' });
+    const t = motor.voidEt(r.tur.id, 'offline', { canliTaze: false }); // mum boşluğu değil → kanca null
+    expect([t.durum, t.sonuc]).toEqual(['VOID', { void: 'offline', canliTaze: false }]);
+    expect((t.durumVerisi as BolgeTurDurumu).bolgeler[0]!.st).toBe('wait');
   });
 });

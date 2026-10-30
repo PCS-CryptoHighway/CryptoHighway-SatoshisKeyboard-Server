@@ -249,6 +249,19 @@ export interface TrainKalibi<K, S> {
    * Turlar: aynı seferin aynı kalıptaki turları, sıra sırasıyla, geçiş sonrası hâl.
    */
   seferTamamMi?(turlar: readonly { durum: TrainTurDurumu; durumVerisi: S }[], sabitler: DersSabitleri): boolean
+  /**
+   * KARAR 140 (DEVIR-533 madde 1): gerçek veri alınamadı — motor turu bütünüyle VOID etmeden
+   * önce sorar. Kalıp yalnız kaydı eksik parçayı işaretleyebiliyorsa adımı ve imlecin yeni
+   * yerini (`sonIslenenMumMs`: boşluk tüketildi, süreklilik bozulmaz) döner; null = bütün tur
+   * VOID (önceki davranış). Saf; iki motor (bellek · DB) aynı kancayı sorar.
+   */
+  kismiVoid?(sabitler: DersSabitleri, tur: TurGorunumu<unknown, S>, neden: string, ayrinti: Record<string, unknown>): KismiVoid<S> | null
+}
+
+/** `kismiVoid` sonucu: uygulanacak adım + boşluğun ötesindeki imleç. */
+export interface KismiVoid<S> {
+  adim: KalipAdimi<S>
+  sonIslenenMumMs: number
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -478,11 +491,23 @@ export class BellekTurMotoru {
     return sonra
   }
 
-  /** Gerçek veri alınamadı (§3.7): tur VOID, kayıt kalır, bakiye/seri/ödül yok. */
-  voidEt(turId: string, neden: string): BellekTur {
+  /**
+   * Gerçek veri alınamadı (§3.7): tur VOID, kayıt kalır, bakiye/seri/ödül yok.
+   * KARAR 140: kalıbın `kismiVoid`i önce sorulur (DB `TurServisi.voidEt` ile aynı yol).
+   */
+  voidEt(turId: string, neden: string, ayrinti: Record<string, unknown> = {}): BellekTur {
     const tur = this.turlar.get(turId)
     if (!tur) throw new RangeError(`train: tur yok: ${turId}`)
     if (TERMINAL_TUR_DURUMLARI.has(tur.durum)) return tur
-    return this.uygula(tur, { durum: 'VOID', dolumlar: [], durumVerisi: tur.durumVerisi, sonuc: { void: neden } }, 'SUNUCU')
+    const sefer = this.seferler.get(tur.seferId)!
+    const k = this.kalip(tur.kalip).kismiVoid?.(sefer.sabitler, this.gorunum(tur), neden, ayrinti) ?? null
+    if (k) {
+      tur.acilisMumMs ??= k.sonIslenenMumMs
+      tur.sonIslenenMumMs = k.sonIslenenMumMs
+      const sonra = this.uygula(tur, k.adim, 'SUNUCU')
+      if (TERMINAL_TUR_DURUMLARI.has(sonra.durum)) sonra.kapanisMumMs = sonra.sonIslenenMumMs
+      return sonra
+    }
+    return this.uygula(tur, { durum: 'VOID', dolumlar: [], durumVerisi: tur.durumVerisi, sonuc: { void: neden, ...ayrinti } }, 'SUNUCU')
   }
 }

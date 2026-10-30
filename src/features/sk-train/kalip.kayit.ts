@@ -251,7 +251,7 @@ export function bolgeGorunurDurum(s: DersSabitleri, d: BolgeTurDurumu, canli?: C
         kirilmaKapanisi: z.side === 'S' ? z.y0 : z.y1,
         puanMumu: sb.K,
         uzaklik: ara === null ? null : { fiyat: Math.max(0, ara), atr: Math.max(0, ara) / z.atr },
-        olay: bolgeOlayCumlesi(z),
+        olay: bolgeOlayCumlesi(z, sb.K),
       };
     }),
     turYeri: son ? siraninTurYeri(son.n, boyu) : null,
@@ -261,11 +261,18 @@ export function bolgeGorunurDurum(s: DersSabitleri, d: BolgeTurDurumu, canli?: C
 
 /**
  * Blok 533 (DENETIM-KAYIP P04 #23, pilot `toast(z)` :560-567): sonuçlanan bölgenin cümlesi (p04.json anahtarı);
- * bekleyen ve puanlanan bölgede null. Pilotun «değdi» ve «VOID» tostu p04.json'da yok (yeni TR baytı + onay → DURUM).
+ * bekleyen bölgede null. Blok 536 · KARAR 140: pilotun «değdi» (eval) ve «VOID» tostu ders JSON'unda değil
+ * i18n `train:` kataloğunda (ders JSON TR'sinde anahtar başına onay kapısı yok) — `{{p1}}` bölge · `{{p2}}`
+ * değme fiyatı · `{{p3}}` puan mumu `K` (pilot `f0(z.touchP)` · `K`).
  */
-export function bolgeOlayCumlesi(z: Pick<Bolge, 'side' | 'n' | 'st'>): CumleSatiri | null {
+export function bolgeOlayCumlesi(z: Pick<Bolge, 'side' | 'n' | 'st' | 'touchP'>, puanMumu: number): CumleSatiri | null {
   const zone = { tur: 'metin' as const, deger: `${z.side}${z.n}`, ondalik: 0 };
   switch (z.st) {
+    case 'eval': return {
+      anahtar: 'train:p04.olay.degdi',
+      degerler: { p1: zone, p2: { tur: 'fiyat', deger: z.touchP ?? null, ondalik: 0 }, p3: { tur: 'sayi', deger: puanMumu, ondalik: 0 } },
+    };
+    case 'void': return { anahtar: 'train:p04.olay.void', degerler: { p1: zone } };
     case 'held': return { anahtar: 'tuttu', degerler: { zone } };
     case 'broken': return { anahtar: 'kirildi', degerler: { zone } };
     case 'flat': return { anahtar: 'tepkisiz', degerler: { zone } };

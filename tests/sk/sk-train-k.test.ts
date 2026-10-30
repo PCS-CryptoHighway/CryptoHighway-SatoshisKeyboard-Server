@@ -83,6 +83,9 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     }
     expect(KALIP_BAGLARI.map(([k]) => k)).toEqual(expect.arrayContaining([tpSlKalibi, cagriKalibi, likiditeKalibi, tasfiyeKalibi]));
   });
+  it('Blok 536 · KARAR 140: kısmi VOID kancası yalnız P04 `bolge`da; öteki kalıplarda veri boşluğu bütün turu VOID eder (davranış değişmedi)', () => {
+    expect(trainKalipKaydi().filter((k) => typeof k.kismiVoid === 'function').map((k) => k.id)).toEqual(['bolge']);
+  });
 });
 
 // ═══ E · kalıp ekleri (TS-1b bağları) ════════════════════════════════════
@@ -144,7 +147,9 @@ describe('E · KalipEki bağları (TS-1b B2/B4/B8 · B9 · T4)', () => {
         },
         {
           id: 'b5', n: 5, round: 2, y0: 105, y1: 106, side: 'S', st: 'eval', turns: 4, lockT: 5_000, bitisMs: null, touchT: 5_500, resT: null, closes: 2,
-          lockP: 99, touchP: 1, atr: 2, wAtr: 0.5, dAtr: 0.3, best: 0.4, bestAtr: 0.2, tutmaEsigi: 108, kirilmaKapanisi: 105, puanMumu: 6, uzaklik: null, olay: null,
+          lockP: 99, touchP: 1, atr: 2, wAtr: 0.5, dAtr: 0.3, best: 0.4, bestAtr: 0.2, tutmaEsigi: 108, kirilmaKapanisi: 105, puanMumu: 6, uzaklik: null,
+          // Blok 536 · KARAR 140: puanlanan bölgenin «değdi» cümlesi (pilot toast eval) — i18n `train:` anahtarı
+          olay: { anahtar: 'train:p04.olay.degdi', degerler: { p1: { tur: 'metin', deger: 'S5', ondalik: 0 }, p2: { tur: 'fiyat', deger: 1, ondalik: 0 }, p3: { tur: 'sayi', deger: 6, ondalik: 0 } } },
         },
       ],
       turYeri: { turNo: 2, yer: 2 },
@@ -160,6 +165,13 @@ describe('E · KalipEki bağları (TS-1b B2/B4/B8 · B9 · T4)', () => {
       { anahtar: 'sinanmadi', degerler: { zone: { tur: 'metin', deger: 'R6', ondalik: 0 } } },
     ]);
     for (const b of bitti.bolgeler) for (const dil of ['en', 'tr'] as const) expect(b.olay!.anahtar in DERSLER.P04.metin[dil].sonucCumleleri).toBe(true);
+    // Blok 536 · KARAR 140: VOID bölge (yeni durum) şemadan geçer; cümlesi `train:p04.olay.void`, anahtarlar i18n kataloğunda (iki dil)
+    const vd = BolgeGorunurDurumSemasi.parse(ek('bolge').gorunurDurum!(sabitler('P04'), gor('ACIK', { bolgeler: [z(7, 'void', { resT: 7_999, voidNeden: 'veri yok', voidMs: 7_000 })] })));
+    expect(vd.bolgeler.map((b) => [b.st, b.resT, b.bitisMs, b.olay])).toEqual([['void', 7_999, null, { anahtar: 'train:p04.olay.void', degerler: { p1: { tur: 'metin', deger: 'S7', ondalik: 0 } } }]]);
+    for (const dil of ['en', 'tr']) {
+      const kat = JSON.parse(fs.readFileSync(path.join(KOK, `src/content/sk/i18n/${dil}/train.json`), 'utf8'));
+      for (const a of ['p04.olay.degdi', 'p04.olay.void', 'p04.durum.void']) expect([dil, a, typeof kat[a]]).toEqual([dil, a, 'string']);
+    }
     const c = { sembol: 'BTCUSDT', fiyat: 100, zamanMs: 9_000 };
     const canliG = BolgeGorunurDurumSemasi.parse(ek('bolge').gorunurDurum!(sabitler('P04'), gor('ACIK', { bolgeler: [z(4, 'wait'), z(5, 'wait')] }), c));
     expect(canliG.canli).toEqual({ fiyat: 100, zamanMs: 9_000 });
@@ -572,6 +584,38 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     a_.use(errorMiddleware);
     const r = await request(a_).get('/p');
     expect([r.status, r.body.code, r.body.details?.neden]).toEqual([400, 'INVALID_DECISION', 'FIYATI_KAPSIYOR']);
+  });
+
+  it('Blok 536 · KARAR 140 (DB motoru): mum boşluğu yalnız uzanan bölgeyi VOID eder, imleç boşluğu geçer, sonraki mum süreklidir; kancasız ayrıntıda bütün tur VOID', async () => {
+    const V = VEKTOR('p04.json');
+    const c = V.cizimler.find((x: Herhangi) => x.id === 'yarim-dakika-kilit');
+    seriler = { 'BTCUSDT|5m': V.mumlar5m.map(mum) };
+    simdi = c.kilitMs;
+    canli = { BTCUSDT: { sembol: 'BTCUSDT', fiyat: c.kilitFiyat, zamanMs: c.kilitMs } };
+    const { sefer } = await svc.seferAc(UID, 'P04', 'en');
+    const { tur } = await svc.turAc(UID, sefer.id, { kalip: 'bolge', karar: { cizim: c.cizim } }, 'k140-1');
+    const g = Math.floor(c.kilitMs / 60_000) * 60_000; // kilit dakikası: imleç henüz yok
+    const oku = async () => prisma.skTrainTur.findUniqueOrThrow({ where: { id: tur.id } });
+    simdi = g + 5 * 60_000;
+    const v = await svc.voidEt(tur.id, 'veri yok', { sembol: 'BTCUSDT', aralik: '1m', eksikMumMs: g, deneme: 3 }, new Date(simdi));
+    expect([v.durum, v.kapandi, v.acilisMumMs === null ? null : Number(v.acilisMumMs)]).toEqual(['ACIK', null, g]);
+    const m = motorOku((await oku()).sonucJson);
+    expect(m.sonIslenenMumMs).toBe(g);
+    expect((m.durumVerisi as Herhangi).bolgeler.map((z: Herhangi) => [z.st, z.resT, z.voidNeden, z.voidMs])).toEqual([['void', g + 59_999, 'veri yok', g]]);
+    // görünür durum: VOID bölge şemadan geçer, olay cümlesi `train:p04.olay.void`
+    const gd = BolgeGorunurDurumSemasi.parse((await svc.sefer(UID, sefer.id)).turlar[0]!.gorunurDurum);
+    expect(gd.bolgeler.map((z) => [z.st, z.olay?.anahtar])).toEqual([['void', 'train:p04.olay.void']]);
+    // sonraki mum (g + 1 dk) süreklilikle işlenir — RangeError yok, imleç ilerler
+    const sonraki = V.mumlar1m.map(mum).find((x: Mum) => x.openTime === g + 60_000);
+    await svc.mumlariIsle(tur.id, [sonraki], new Date(simdi));
+    expect(motorOku((await oku()).sonucJson).sonIslenenMumMs).toBe(g + 60_000);
+    // imleçle uyuşmayan boşluk (araya işlenmemiş dakika) → kanca null → bütün tur VOID (önceki yol, ayrıntı aynen)
+    const ayrinti = { sembol: 'BTCUSDT', aralik: '1m', eksikMumMs: g + 3 * 60_000, deneme: 3 };
+    const w = await svc.voidEt(tur.id, 'veri yok', ayrinti, new Date(simdi));
+    expect(w.durum).toBe('VOID');
+    const sw = motorOku((await oku()).sonucJson);
+    expect(sw.sonIslenenMumMs).toBe(g + 60_000);
+    expect((await oku()).sonucJson).toMatchObject({ void: 'veri yok', ...ayrinti });
   });
 
   it('Blok 531-d1 · P04: açık tur 3 bölgeyle dolu + hedef tur 1 → 4. çizim 400 INVALID_DECISION TUR_DOLU (409 «sefer bitti» değil); tekrar no-op; sefer kapanınca 409 aynen', async () => {
