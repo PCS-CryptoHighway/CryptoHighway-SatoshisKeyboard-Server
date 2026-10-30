@@ -32,7 +32,9 @@
 // Onay okuması (orkestra açar) satırı buradan VE `info-tr-onay.json › onaysiz.tr`den aynı commit'te çıkarır.
 // Onay 116 (`DENETIM-TR-ONAY-116-SERVER-466-SOZ-2026-10-24.md`, başka göz): 16/16 ONAY, 0 DÜZELT → 10 ⓘ alanı listeden
 // çıktı; ek391 satırları `ek391_onayli.txt`ye taşındı; EN + `KAYIP_BEYANI.tr` `SOZ_466_ONAYLI`de; defter yine boş.
-export const SOZ_374_INFO_ONAYSIZ: string[] = [];
+// Blok 536 d2 (orkestra, KARAR 140): ⓘ `train.ders.p04.nasil[5]` VOID koşulunu aldı (pilot P04-T013:718 ONAY baytı
+// `a7530be3d0ba` ile aynı TR; ders `p04.json` nasilCalisir aynı satır) → defterde, Onay 170.
+export const SOZ_374_INFO_ONAYSIZ: string[] = ['train:train.ders.p04.nasil[5]'];
 // Blok 481 (KARAR 57 eki, onay 120 Y-1): `paket` roll = «atış» — üç TR satırı yazıldı (yazan onaylamaz, KARAR 81 c);
 // onay okuması satırları buradan ve `index.json › i18n.onaysiz.tr`den aynı commit'te çıkarır (`paket-zar-481` D1).
 // Onay 124 (`DENETIM-TR-ONAY-124-SERVER-WEB-481-ZAR-2026-10-26.md`, başka göz): 9/9 ONAY, 0 DÜZELT → üç satır listeden
@@ -79,4 +81,5 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // → defterde, onay okuması bekliyor (yazan onaylamaz — KARAR 81 c); onay satırı buradan ve `index.json`dan aynı commit'te çıkarır.
 // Onay 168 (`DENETIM-TR-ONAY-168-2026-10-30.md`, başka göz): 2/3 ONAY, 1 DÜZELT → `p04.durum.void` + `p04.olay.degdi` mühür
 // `sk-train-etiket` ONAY_168; `p04.olay.void` yeni bayt («bir dakikanın fiyat kaydı yok», orkestra d1 · KARAR 61) → defterde, Onay 169.
-export const SOZ_374_I18N_ONAYSIZ: string[] = ['train:p04.olay.void'];
+// Onay 169 (`DENETIM-TR-ONAY-169-2026-10-30.md`, başka göz): `p04.olay.void` ONAY → mühür `sk-train-etiket` ONAY_169; defter yine boş.
+export const SOZ_374_I18N_ONAYSIZ: string[] = [];

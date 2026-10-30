@@ -175,7 +175,7 @@
     "Lock it. From then on it cannot move.",
     "Unit: ATR(14), the Wilder-smoothed average true range, set once when you lock.",
     "First touch starts the score. HELD: price moves 1 ATR away within 6 candles. BROKEN: a candle closes past the far edge first. NO REACTION: neither.",
-    "Not reached within 24 hours: NOT TESTED, no points."
+    "Not reached within 24 hours: NOT TESTED, no points. If the trade record for a touch or the price record for a minute is missing: VOID, no points."
    ],
    "prototip": "Education · VIRTUAL $ · not investment advice.",
    "dengeler": [

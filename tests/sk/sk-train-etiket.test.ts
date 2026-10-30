@@ -259,6 +259,15 @@ const ONAY_161: Record<string, string> = {
 };
 
 /**
+ * Blok 536 d2 · Onay 169 (`DENETIM-TR-ONAY-169-2026-10-30.md`, başka göz): P04 bölge VOID olay cümlesi (KARAR 140, yalnız
+ * 1m mum gelmeyince; pilot P04-T013:566 mumYok dalı) `index.json › i18n.onaysiz.tr`den çıktı; onaylı TR baytı sha256[:12]
+ * ile mühürlü (okuyucuyla aynı, yeniden hesaplandı). EN «no points» (orkestra d2: ⓘ ve ders sözüyle tek söz).
+ */
+const ONAY_169: Record<string, string> = {
+  'p04.olay.void': '6a39afa98e1a',
+};
+
+/**
  * Blok 536 d1 · Onay 168 (`DENETIM-TR-ONAY-168-2026-10-30.md`, başka göz): 2/3 ONAY, 1 DÜZELT → P04 bölge VOID rozeti
  * (pilot P04-T013:266) ve «değdi» olay cümlesi (:561) `index.json › i18n.onaysiz.tr`den çıktı; onaylı TR baytı sha256[:12]
  * ile mühürlü (okuyucuyla aynı, yeniden hesaplandı). DÜZELT olan `p04.olay.void` yeni baytla defterde kalır (Onay 169).
@@ -425,6 +434,15 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     const p05 = turOlayiPushMetni('isaret', 'P05', 'LONG', 'BTCUSDT', an);
     expect({ 'push.baslik.p03.cagri': sha(p03.tr.baslik), 'push.baslik.p05.isaret': sha(p05.tr.baslik) }).toEqual(ONAY_157);
     expect([p03.en.baslik, p05.en.baslik]).toEqual(['Train · range break', 'Train · move flagged']);
+  });
+
+  it('onay 169: P04 bölge VOID olay cümlesi TR satırı onaylı baytta (sha256[:12]) ve onaysız defterde değil', () => {
+    const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
+    expect(Object.fromEntries(Object.keys(ONAY_169).map((k) => [k, sha(TR[k] ?? '')]))).toEqual(ONAY_169);
+    expect(EN['p04.olay.void']).toBe('{{p1}}: no price record for one minute. VOID, no points.');
+    const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
+    const defter: string[] = manifest.i18n.onaysiz.tr;
+    expect(Object.keys(ONAY_169).filter((k) => defter.includes(`train:${k}`))).toEqual([]);
   });
 
   it('onay 168: P04 bölge VOID rozeti + değdi cümlesi TR satırı onaylı baytta (sha256[:12]) ve onaysız defterde değil', () => {

@@ -101,7 +101,7 @@
  "p04.degdi": "TOUCHED",
  "p04.uzaklasma": "MOVE AWAY FROM THE EDGE",
  "p04.olay.degdi": "{{p1}} touched at {{p2}}. Scoring over the next {{p3}} candles.",
- "p04.olay.void": "{{p1}}: no price record for one minute. VOID, no score.",
+ "p04.olay.void": "{{p1}}: no price record for one minute. VOID, no points.",
  "p05.gecikme": "ENTRY DELAY",
  "p05.stopIsarette": "STOP AT FLAG",
  "p05.stopSimdi": "STOP NOW",

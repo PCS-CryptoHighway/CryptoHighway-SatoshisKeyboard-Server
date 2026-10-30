@@ -155,7 +155,7 @@
     "Kilitle. Ondan sonra yeri değişmez.",
     "Birim: ATR(14), Wilder yumuşatmalı ortalama gerçek aralık; kilitlediğin an bir kez belirlenir.",
     "İlk değme puanı başlatır. TUTTU: 6 mum içinde fiyat 1 ATR uzaklaşır. KIRILDI: önce bir mum uzak kenarın ötesinde kapanır. TEPKİSİZ: ikisi de olmaz.",
-    "24 saatte ulaşılmazsa: SINANMADI, puan yok."
+    "24 saatte ulaşılmazsa: SINANMADI, puan yok. Değme anının işlem kaydı ya da bir dakikanın fiyat kaydı yoksa: VOID, puan yok."
    ],
    "prototip": "Eğitim · SANAL $ · yatırım tavsiyesi değil.",
    "dengeler": [
