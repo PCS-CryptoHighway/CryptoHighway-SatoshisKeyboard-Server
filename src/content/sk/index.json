@@ -65,8 +65,6 @@
   },
   "onaysiz": {
    "tr": [
-    "train:p04.durum.void",
-    "train:p04.olay.degdi",
     "train:p04.olay.void"
    ]
   },

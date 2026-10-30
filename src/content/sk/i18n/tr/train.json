@@ -101,7 +101,7 @@
  "p04.degdi": "DEĞDİ",
  "p04.uzaklasma": "KENARDAN UZAKLAŞMA",
  "p04.olay.degdi": "{{p1}} {{p2}} seviyesinde değdi. Sonraki {{p3}} mumda puanlanıyor.",
- "p04.olay.void": "{{p1}}: değme anının işlem kaydı yok. VOID, puan yok.",
+ "p04.olay.void": "{{p1}}: bir dakikanın fiyat kaydı yok. VOID, puan yok.",
  "p05.gecikme": "GİRİŞ GECİKMESİ",
  "p05.stopIsarette": "İŞARETTE STOP",
  "p05.stopSimdi": "ŞİMDİ STOP",
