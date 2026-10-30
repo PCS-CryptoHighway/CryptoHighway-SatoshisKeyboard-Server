@@ -16,15 +16,15 @@ K = ['tests/sk/sk-train-k.test.ts']
 
 MUTANTLAR = [
     # (ad, dosya, çapa, mutant, hedef testler)
-    ('m01-bellek-kanca-yok', KA, 'const k = this.kalip(tur.kalip).kismiVoid?.(', "const k = (undefined as unknown as HerhangiKalip['kismiVoid'])?.(", P04),
-    ('m02-db-kanca-yok', TS, 'const k = this.kalip(t.kalip)?.kismiVoid?.(', "const k = (undefined as unknown as KayitliKalip['kismiVoid'])?.(", K),
+    ('m01-bellek-kanca-yok', KA, 'if (k) {\n      tur.acilisMumMs', 'if (k && k.sonIslenenMumMs < 0) {\n      tur.acilisMumMs', P04),
+    ('m02-db-kanca-yok', TS, 'if (k) adimEkle(b, k.adim, k.sonIslenenMumMs);', 'if (k && k.sonIslenenMumMs < 0) adimEkle(b, k.adim, k.sonIslenenMumMs);', K),
     ('m03-sure-sinir-gte', B, 'ilk - z.lockT > s.EXPIRE', 'ilk - z.lockT >= s.EXPIRE', P04),
-    ('m04-expired-dali-yok', B, "if (z.st === 'wait' && ilk - z.lockT > s.EXPIRE)", "if (z.st === 'wait' && ilk - z.lockT > s.EXPIRE && z.n < 0)", P04),
+    ('m04-expired-dali-yok', B, "if (z.st === 'wait' && ilk - z.lockT > s.EXPIRE)", "if (z.st === 'wait' && ilk - z.lockT > s.EXPIRE && z.lockT < 0)", P04),
     ('m05-sonuclanmisa-dokun', B, "    if (!aktifMi(z)) continue\n    const ilk", "    if (!aktifMi(z) && false) continue\n    const ilk", P04),
     ('m06-kilit-siniri-gte', B, '.find((tm) => tm > z.lockT)', '.find((tm) => tm >= z.lockT)', P04),
     ('m07-imlec-ilerlemez', B, "return { adim: { durum: tur.durum, dolumlar: [], durumVerisi: d }, sonIslenenMumMs: g }", "return { adim: { durum: tur.durum, dolumlar: [], durumVerisi: d }, sonIslenenMumMs: g - ms }", P04),
     ('m08-hepsi-void-some', B, "d.bolgeler.every((z) => z.st === 'void')", "d.bolgeler.some((z) => z.st === 'void')", P04),
-    ('m09-tur-void-dali-yok', B, "if (d.bolgeler.every((z) => z.st === 'void')) {", "if (d.bolgeler.every((z) => z.st === 'void') && d.bolgeler.length < 0) {", P04),
+    ('m09-tur-void-dali-yok', B, "if (d.bolgeler.every((z) => z.st === 'void')) {", "if (d.bolgeler.every((z) => z.st === 'void') && d.bolgeler.length > 3) {", P04),
     ('m10-imlec-uyusmazligi-gecer', B, 'if (g !== tur.sonIslenenMumMs + ms) return null', 'if (g !== tur.sonIslenenMumMs + ms && false) return null', P04),
     ('m11-ilk-mum-siniri-gecer', B, 'if (g > Math.floor(enErken / ms) * ms) return null', 'if (g > Math.floor(enErken / ms) * ms && false) return null', P04),
     ('m12-void-sinandi-sayilir', B, "const sinandiMi = (z: Bolge) => z.st === 'held'", "const sinandiMi = (z: Bolge) => z.st === 'void' || z.st === 'held'", P04),

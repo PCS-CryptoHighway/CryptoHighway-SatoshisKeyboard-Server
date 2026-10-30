@@ -1,9 +1,13 @@
 ---
+m01-bellek-kanca-yok	ÖLDÜ
+m02-db-kanca-yok	ÖLDÜ
 m03-sure-sinir-gte	ÖLDÜ
+m04-expired-dali-yok	ÖLDÜ
 m05-sonuclanmisa-dokun	ÖLDÜ
 m06-kilit-siniri-gte	ÖLDÜ
 m07-imlec-ilerlemez	ÖLDÜ
 m08-hepsi-void-some	ÖLDÜ
+m09-tur-void-dali-yok	ÖLDÜ
 m10-imlec-uyusmazligi-gecer	ÖLDÜ
 m11-ilk-mum-siniri-gecer	ÖLDÜ
 m12-void-sinandi-sayilir	ÖLDÜ
@@ -14,8 +18,7 @@ m16-db-imlec-ilerlemez	ÖLDÜ
 m17-bellek-imlec-ilerlemez	ÖLDÜ
 m18-void-ayrinti-dusmez	ÖLDÜ
 m19-degdi-cumlesi-null	ÖLDÜ
-m01-bellek-kanca-yok	ÖLDÜ (2. koşu, derlenen eşdeğer)
-m02-db-kanca-yok	ÖLDÜ (2. koşu)
-m04-expired-dali-yok	ÖLDÜ (2. koşu)
-m09-tur-void-dali-yok	ÖLDÜ (2. koşu)
-toplam 19/19 öldü · 2026-10-30 · Blok 536
+öldü 19 / 19
+
+[exited with code 0]
+toplam 19/19 öldü · tek koşu, betikteki çapalarla (hepsi tsc ile derlendi) · 2026-10-30 · Blok 536 d1 (DENETIM-INIS-536 DÜZELT 2)
