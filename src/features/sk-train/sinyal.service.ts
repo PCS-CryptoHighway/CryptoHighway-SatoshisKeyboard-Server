@@ -53,14 +53,13 @@ import {
   sinyalSeferiKalibi,
   teklifKarari,
   teklifUygunMu,
-  utcGun,
+  utcGunAraligi,
   type P02OyuncuDurumu,
 } from './kalip/sinyal-seferi';
 import { KisiselSureDtoSemasi, SinyalDtoSemasi, TurDtoSemasi, guvenliSayi, sinyalDto } from './train.schema';
 import { motorBaslangicSonucu, turDtoTemiz } from './tur.service';
 
 export const P02_KALIP = 'sinyal-seferi';
-const GUN_MS = 86_400_000;
 
 type Db = PrismaClient | Prisma.TransactionClient;
 
@@ -179,13 +178,13 @@ export async function p02KapanistaIsle(g: {
   // :311 canlı değilse teklif yok (sinyal yine gerçek bir mum olgusu olarak kayıtlı).
   if (!canliTazeMi(g.canli, g.simdiMs, g.tazeMs ?? TAZE_MS)) return { sinyal, teklifler: [], atlanan: { ...atlanan, canliYok: true } };
 
-  const gunBas = Date.parse(`${utcGun(g.simdiMs)}T00:00:00.000Z`);
+  const gun = utcGunAraligi(g.simdiMs);
   const seferler = await db.skTrainSefer.findMany({ where: { dersId: g.dersId, durum: 'ACIK' }, select: { id: true, userId: true, bakiyeP1x: true, durum: true } });
   const teklifler: P02KapanisSonucu['teklifler'] = [];
   for (const sefer of seferler) {
     const [acikVeyaBekleyen, bugunGirilen, turSayisi] = await Promise.all([
       db.skTrainTur.count({ where: { seferId: sefer.id, durum: { in: ['BEKLIYOR', 'ACIK'] } } }),
-      db.skTrainTur.count({ where: { seferId: sefer.id, kararAni: { gte: new Date(gunBas), lt: new Date(gunBas + GUN_MS) } } }),
+      db.skTrainTur.count({ where: { seferId: sefer.id, kararAni: { gte: new Date(gun.basMs), lt: new Date(gun.bitisMs) } } }),
       db.skTrainTur.count({ where: { seferId: sefer.id } }),
     ]);
     if (!teklifUygunMu(g.sabitler, { seferDurumu: sefer.durum, acikVeyaBekleyenTur: acikVeyaBekleyen > 0, bugunGirilen })) {

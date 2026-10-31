@@ -164,7 +164,9 @@ function p02Karnesi_(s: DersSabitleri, g: Parameters<NonNullable<KalipEki['karne
   });
   const kacirmalar = g.turlar.flatMap((t) => (t.durum === 'KACIRILDI_GECERLI' || t.durum === 'KACIRILDI_HATA' ? [t.durum] : []));
   const lags = g.turlar.filter(kapandi).map((t) => Number(t.sonuc!.gecikmeMs)).filter((x) => Number.isFinite(x));
-  return p02Karnesi(s, { durum: g.durum, islemler, kacirmalar, lags });
+  // Blok 542-b: `bugun` = seferin turlarının karar anları (sunucunun teklif sayımı da sefer başına, durumdan bağımsız).
+  const bugun = g.simdiMs === undefined ? undefined : { kararAnlari: g.turlar.map((t) => t.kararAniMs ?? null), simdiMs: g.simdiMs };
+  return p02Karnesi(s, { durum: g.durum, islemler, kacirmalar, lags, ...(bugun ? { bugun } : {}) });
 }
 
 const p02Eki: KalipEki = {

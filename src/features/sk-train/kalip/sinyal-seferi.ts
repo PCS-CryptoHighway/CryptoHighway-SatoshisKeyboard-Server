@@ -231,6 +231,18 @@ export function utcGun(ms: number): string {
   return new Date(ms).toISOString().slice(0, 10);
 }
 
+/** :311 bugünün (UTC) [başı, sonu) — teklif sayımı (`sinyal.service`) ve açık karnenin `bugun` alanı aynı sınırdan. */
+export function utcGunAraligi(simdiMs: number): { basMs: number; bitisMs: number } {
+  const basMs = Date.parse(`${utcGun(simdiMs)}T00:00:00.000Z`);
+  return { basMs, bitisMs: basMs + 86_400_000 };
+}
+
+/** :311 bugün (UTC) girilen işlem = karar anı bugünün aralığında olan tur (sunucunun teklif sayımıyla birebir). */
+export function bugunGirilenSay(kararAnlari: readonly (number | null)[], simdiMs: number): number {
+  const { basMs, bitisMs } = utcGunAraligi(simdiMs);
+  return kararAnlari.filter((k) => k !== null && k >= basMs && k < bitisMs).length;
+}
+
 // ─── Kural (global sinyal) ──────────────────────────────────────────────────
 
 export interface P02Sinyali {
@@ -710,7 +722,11 @@ export interface P02KarneIslemi {
  */
 export function p02Karnesi(
   sabitler: DersSabitleri,
-  g: { durum: TrainSeferDurumu; islemler: readonly P02KarneIslemi[]; kacirmalar: readonly ('KACIRILDI_GECERLI' | 'KACIRILDI_HATA')[]; lags: readonly number[] },
+  g: {
+    durum: TrainSeferDurumu; islemler: readonly P02KarneIslemi[]; kacirmalar: readonly ('KACIRILDI_GECERLI' | 'KACIRILDI_HATA')[]; lags: readonly number[];
+    /** Blok 542-b: seferin turlarının karar anları + şimdi (yalnız açık karne; sefer bitince `bugun` null). */
+    bugun?: { kararAnlari: readonly (number | null)[]; simdiMs: number };
+  },
 ) {
   const a = p02Ayari(sabitler);
   const start = a.startP1x;
@@ -740,6 +756,10 @@ export function p02Karnesi(
     // R3-PLAN (g) · KARAR 146: bakiye ÷ başlangıç − 1 (mini kart %); başlangıç 0 → null (KARAR 39, bölme yok).
     degisimYuzde: start > 0 ? (cur / start - 1) * 100 : null,
     tepeP1x: peak,
+    // Blok 542-b · KARAR 146: iflas eşiği = başlangıç × BUST (kapanıştaki `seferSonu: 'IFLAS'` sınırıyla aynı hesap).
+    iflasEsigiP1x: start * a.bust,
+    // Blok 542-b · KARAR 146: bugün (UTC) girilen işlem / günlük sınır (PER_DAY) — teklif sayımıyla aynı kural.
+    bugun: g.durum === 'ACIK' && g.bugun ? { girilen: bugunGirilenSay(g.bugun.kararAnlari, g.bugun.simdiMs), sinir: a.perDay } : null,
     kazanc: trades.filter((x) => x.netP1x > 0).length,
     kayip: trades.filter((x) => x.netP1x < 0).length,
     enDerinDususYuzde: maxDD * 100,

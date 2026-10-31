@@ -36,6 +36,8 @@ import {
   teklifKarari,
   teklifUygunMu,
   utcGun,
+  utcGunAraligi,
+  bugunGirilenSay,
   yeniSeferAcilabilirMi,
   type P02KarneIslemi,
   type P02Teklifi,
@@ -462,5 +464,61 @@ describe('Z · uç işleyicisi (karar Zod) + hata kodları + yeni sefer', () => 
       yeniSeferAcilabilirMi({ durum: 'ACIK', bittiMs: null }, Date.UTC(2026, 9, 1)),
       yeniSeferAcilabilirMi(null, 0),
     ]).toEqual([V.canNew.ayniGun, V.canNew.ertesi, V.canNew.aktif, true]);
+  });
+});
+
+describe('R3 · Blok 542-b · karne `iflasEsigiP1x` + açık karne `bugun` (KARAR 146) — gerçek vektör', () => {
+  const karne = (r: ReturnType<typeof karsilastir>, durum: 'ACIK' | 'BITTI' | 'IFLAS', bugun?: { kararAnlari: (number | null)[]; simdiMs: number }) => {
+    const islemler: P02KarneIslemi[] = r.turlar.filter((t) => t.durum === 'KAPANDI').map((t) => {
+      const s = t.sonuc as Record<string, number | string>;
+      return { riskYuzde: s.riskYuzde as number, netP1x: t.netP1x!, bakiyeSonrasiP1x: s.bakiyeSonrasiP1x as number, ucretP1x: t.ucretP1x, brutP1x: s.brutP1x as number, neden: s.neden as 'SL' };
+    });
+    return p02Karnesi(P02_SABITLERI, { durum, islemler, lags: [], kacirmalar: [], ...(bugun ? { bugun } : {}) });
+  };
+
+  it('iflasEsigiP1x = pilot START × BUST (cent); w2 (bust) son işlemde eşiğin altına iner → IFLAS, öncekiler eşikte/üstünde; w1 (done) hiç inmez', () => {
+    const esik = (V.sabitlerPilot.START as number) * (V.sabitlerPilot.BUST as number) * 100;
+    for (const adi of ['w1', 'w2'] as const) {
+      const r = karsilastir(adi);
+      const kn = karne(r, BEKLENEN_DURUM[r.k.status]);
+      expect(kn.iflasEsigiP1x).toBe(esik);
+      expect(kn.iflasEsigiP1x).toBe(A.startP1x * A.bust);
+      const altinda = kn.egri.slice(1).map((e) => e.bakiyeP1x < kn.iflasEsigiP1x);
+      expect([adi, r.sefer.durum, altinda.indexOf(true)]).toEqual(adi === 'w2' ? [adi, 'IFLAS', altinda.length - 1] : [adi, 'BITTI', -1]);
+      // Pilot bakiyesiyle aynı taraf (eşiğe yakın float/cent farkı yok).
+      expect(r.k.trades.map((t) => t.bal * 100 < esik)).toEqual(altinda);
+    }
+  });
+
+  it('bugun: her girişte (karar anı) o UTC günün giriş sayısı = pilotun aynı gündeki giriş sayısı; sınır PER_DAY; vektör sınıra varır', () => {
+    let enCok = 0;
+    for (const adi of ['w1', 'w2'] as const) {
+      const r = karsilastir(adi);
+      const anlar = r.turlar.map((t) => t.kararAniMs);
+      const pilot = r.k.olaylar.filter((e) => e.tip === 'giris').map((e) => e.t0!);
+      expect(anlar.filter((x) => x !== null)).toEqual(pilot);
+      pilot.forEach((t0, j) => {
+        const gecmis = anlar.filter((x) => x !== null && x <= t0);
+        const kn = karne(r, 'ACIK', { kararAnlari: [...gecmis, null], simdiMs: t0 });
+        const beklenen = pilot.slice(0, j + 1).filter((x) => new Date(x).toISOString().slice(0, 10) === new Date(t0).toISOString().slice(0, 10)).length;
+        expect([adi, j, kn.bugun]).toEqual([adi, j, { girilen: beklenen, sinir: V.sabitlerPilot.PER_DAY }]);
+        enCok = Math.max(enCok, beklenen);
+      });
+    }
+    expect(enCok).toBe(V.sabitlerPilot.PER_DAY);
+  });
+
+  it('bugun sınırları: [00:00, ertesi 00:00) UTC; null karar sayılmaz; sefer bitince ya da girdi yoksa null', () => {
+    const r = karsilastir('w1');
+    const simdiMs = Date.parse('2026-10-01T12:00:00.000Z');
+    const g = utcGunAraligi(simdiMs);
+    expect(g).toEqual({ basMs: Date.parse('2026-10-01T00:00:00.000Z'), bitisMs: Date.parse('2026-10-02T00:00:00.000Z') });
+    expect(utcGunAraligi(g.bitisMs - 1)).toEqual(g);
+    expect(utcGunAraligi(g.basMs)).toEqual(g);
+    expect(bugunGirilenSay([g.basMs - 1, g.basMs, g.bitisMs - 1, g.bitisMs, null], simdiMs)).toBe(2);
+    expect(karne(r, 'ACIK', { kararAnlari: [g.basMs, simdiMs, g.bitisMs - 1], simdiMs }).bugun).toEqual({ girilen: 3, sinir: 5 });
+    expect(karne(r, 'BITTI', { kararAnlari: [simdiMs], simdiMs }).bugun).toBeNull();
+    expect(karne(r, 'IFLAS', { kararAnlari: [simdiMs], simdiMs }).bugun).toBeNull();
+    expect(karne(r, 'ACIK').bugun).toBeNull();
   });
 });

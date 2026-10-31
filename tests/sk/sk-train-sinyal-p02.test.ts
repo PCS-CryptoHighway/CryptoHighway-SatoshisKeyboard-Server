@@ -29,11 +29,13 @@ import { SK_KAPI_BAYRAGI } from '../../src/features/sk/sk.service';
 import type { CanliFiyat } from '../../src/features/sk-train/kalip.arayuz';
 import {
   P02_SABITLERI,
+  bugunGirilenSay,
   girisOnizlemesi,
   p02Ayari,
   sinyalBul,
   sinyalSeferiKalibi,
   teklifKarari,
+  utcGunAraligi,
   type P02Teklifi,
 } from '../../src/features/sk-train/kalip/sinyal-seferi';
 import {
@@ -251,6 +253,22 @@ describe('TS-2b · P02 sinyal servisi (DB)', () => {
         await bayrak(SK_TRAIN_BAYRAGI, false);
       }
     });
+  });
+
+  it('Blok 542-b · günde 5 sınırı UTC gün aralığı [00:00, ertesi 00:00): dünün son ms\'i ve yarının 00:00\'ı sayılmaz, bugünün 00:00\'ı sayılır (açık karne `bugun` aynı fonksiyondan)', async () => {
+    const gun = utcGunAraligi(SIMDI);
+    const sinir = { dort: 'p02_u7_sinir4', bes: 'p02_u8_sinir5' };
+    for (const id of Object.values(sinir)) await kullanici(id);
+    const dort = (await seferAc(sinir.dort)).id;
+    const bes = (await seferAc(sinir.bes)).id;
+    const anlar = (ek: number) => [gun.basMs + 60_000, gun.basMs + 120_000, gun.basMs + 180_000, gun.basMs + 240_000, ek];
+    for (const [k, an] of [...anlar(gun.basMs - 1), gun.bitisMs].entries()) await gecmisGiris(sinir.dort, dort, k + 1, 0, { riskYuzde: 2, kesme: null }, new Date(an));
+    for (const [k, an] of anlar(gun.basMs).entries()) await gecmisGiris(sinir.bes, bes, k + 1, 0, { riskYuzde: 2, kesme: null }, new Date(an));
+    expect(bugunGirilenSay([...anlar(gun.basMs - 1), gun.bitisMs], SIMDI)).toBe(4);
+    expect(bugunGirilenSay(anlar(gun.basMs), SIMDI)).toBe(5);
+    const r = await isle(S0.t, taze(S0.t));
+    expect(r.teklifler.map((t) => t.userId)).toEqual([sinir.dort]);
+    expect(await prisma.skTrainTur.count({ where: { seferId: bes, durum: 'BEKLIYOR' } })).toBe(0);
   });
 });
 

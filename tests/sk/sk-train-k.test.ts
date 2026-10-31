@@ -41,8 +41,9 @@ import type { FundingKaydi, PerpKaynagi } from '../../src/features/sk-train/perp
 import { P01_SABITLERI, P05_SABITLERI, tpSlKalibi } from '../../src/features/sk-train/kalip/tp-sl-tur';
 import { P06_SABITLERI } from '../../src/features/sk-train/kalip/zamana-yayma';
 import type { MumKaynagi } from '../../src/features/sk-train/mum.service';
-import { TurServisi, kaliplariYukle, motorOku, type TurOrtami } from '../../src/features/sk-train/tur.service';
-import { sinyalBul } from '../../src/features/sk-train/kalip/sinyal-seferi';
+import { TurServisi, kaliplariYukle, motorBaslangicSonucu, motorOku, type TurOrtami } from '../../src/features/sk-train/tur.service';
+import type { Prisma } from '@prisma/client';
+import { sinyalBul, teklifUygunMu, utcGunAraligi } from '../../src/features/sk-train/kalip/sinyal-seferi';
 import { ATR_GECMISI } from '../../src/features/sk-train/atr';
 import { acikSinyaller, type TrainSinyalBildirimi, type TrainTurOlayiBildirimi } from '../../src/features/sk-train/sinyal.service';
 import { TrainSunucuIsleri, sinyalPushMetni, turOlayiPushMetni } from '../../src/features/sk-train/sunucu.isleri';
@@ -1094,5 +1095,37 @@ describe('R3 · Blok 542 · GET /sefer/:id bekleme alanları (KARAR 146; kalıp 
     canli = { BTCUSDT: { sembol: 'BTCUSDT', fiyat: 84000, zamanMs: simdi - 500 } };
     const { sefer } = await svc.seferAc(UID, 'P02', 'en');
     expect([sefer.p05Olcer, sefer.p03Izleme]).toEqual([null, null]);
+  });
+
+  it('Blok 542-b · P02 araKarne: `bugun` = UTC gün aralığında karar anı olan tur (sunucunun teklif sayımıyla aynı sorgu) / PER_DAY; `iflasEsigiP1x` = START × BUST; sefer bitince araKarne null', async () => {
+    simdi = Date.parse('2026-10-01T12:00:10Z');
+    canli = { BTCUSDT: { sembol: 'BTCUSDT', fiyat: 84000, zamanMs: simdi - 500 } };
+    const { sefer } = await svc.seferAc(UID, 'P02', 'en');
+    const ilk = await svc.sefer(UID, sefer.id);
+    expect(ilk.araKarne).toMatchObject({ bugun: { girilen: 0, sinir: 5 }, iflasEsigiP1x: 500_000 });
+    const gun = utcGunAraligi(simdi);
+    // Sınırlar: dünün son ms'i (dışarıda) · bugün 00:00 (içeride) · bugün son ms (içeride) · yarın 00:00 (dışarıda) · karar yok (sayılmaz) · 3 tur bugün.
+    const anlar = [gun.basMs - 1, gun.basMs, gun.bitisMs - 1, gun.bitisMs, null, simdi - 3_000, simdi - 2_000, simdi - 1_000];
+    for (const [i, an] of anlar.entries()) {
+      await prisma.skTrainTur.create({
+        data: {
+          seferId: sefer.id, userId: UID, sira: i + 1, kalip: 'sinyal-seferi', durum: 'VOID', sembol: 'BTCUSDT', aralik: '15m', kararJson: {},
+          sonucJson: motorBaslangicSonucu(null, simdi, sabitler('P02')) as Prisma.InputJsonValue, oyuncuKarari: an !== null,
+          kararAni: an === null ? null : new Date(an), idemKey: `542b:${sefer.id}:${i}`,
+        },
+      });
+    }
+    // Sunucunun teklif sayımı (`sinyal.service` p02KapanisiIsle) ile birebir aynı sorgu.
+    const sunucuSayimi = await prisma.skTrainTur.count({ where: { seferId: sefer.id, kararAni: { gte: new Date(gun.basMs), lt: new Date(gun.bitisMs) } } });
+    expect(sunucuSayimi).toBe(5);
+    const s = await svc.sefer(UID, sefer.id);
+    expect(s.araKarne).toMatchObject({ bugun: { girilen: sunucuSayimi, sinir: 5 }, iflasEsigiP1x: 500_000 });
+    expect(teklifUygunMu(sabitler('P02'), { seferDurumu: 'ACIK', acikVeyaBekleyenTur: false, bugunGirilen: (s.araKarne!.bugun as { girilen: number }).girilen })).toBe(false);
+    // Ertesi gün: dünün turları düşer, yarın 00:00 olan tur bugüne girer.
+    simdi = gun.bitisMs + 60_000;
+    canli = { BTCUSDT: { sembol: 'BTCUSDT', fiyat: 84000, zamanMs: simdi - 500 } };
+    expect((await svc.sefer(UID, sefer.id)).araKarne).toMatchObject({ bugun: { girilen: 1, sinir: 5 } });
+    await prisma.skTrainSefer.update({ where: { id: sefer.id }, data: { durum: 'IFLAS', bitti: new Date(simdi) } });
+    expect((await svc.sefer(UID, sefer.id)).araKarne).toBeNull();
   });
 });
