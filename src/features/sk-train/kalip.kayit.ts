@@ -299,7 +299,9 @@ const bolgeEki: KalipEki = {
   /**
    * R3-PLAN (c): her bölge geçişi (değdi · tuttu · kırıldı · tepkisiz · sınanmadı · VOID) zile bir kayıt;
    * cümle görünür durumun `olay`ı ile aynı (`bolgeOlayCumlesi`). Tekillik `bolge:<id>:<durum>`; an = değme `touchT` ·
-   * sonuç `resT` (zil sırası olay sırası, geri dolumda da).
+   * sonuç `resT`. Gelen kutusu `sentAt desc, createdAt desc` sıralar (`delivery.config.ts`; `queuedAt` görünmez,
+   * bir partinin `sentAt`ı aynı) → sıra = yazım sırası: olaylar bölge sırasıyla değil ANA göre (kararlı) döner,
+   * çok bölgeli geri dolumda da `createdAt` sırası = olay sırası.
    */
   olayZilleri(s, onceki, sonraki) {
     const K = bolgeSabitleri(s).K;
@@ -307,7 +309,7 @@ const bolgeEki: KalipEki = {
       const cumle = bolgeOlayCumlesi({ ...z, st }, K);
       const anMs = st === 'eval' ? z.touchT : z.resT;
       return cumle ? [{ olay: `bolge:${z.id}:${st}`, cumle, ...(anMs === undefined ? {} : { anMs }), veri: { bolgeId: z.id, bolgeDurumu: st } }] : [];
-    });
+    }).sort((a, b) => (a.anMs ?? 0) - (b.anMs ?? 0));
   },
   /**
    * Oyuncu bir bölge çizer; sunucu turu seçer (açık tur 3 bölgeden azsa ona

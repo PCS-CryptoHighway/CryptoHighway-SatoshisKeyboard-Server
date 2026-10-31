@@ -27,6 +27,8 @@ MUTANTLAR = [
     ('m06-yalniz-terminalde', TS, "    // R3-PLAN (c): olay zilleri (terminal olmayan", "    if (!s.terminal) return;\n    // R3-PLAN (c): olay zilleri (terminal olmayan", T),
     ('m07-olay-ani-yok', TS, "await this.o.bildir(b, new Date(Math.min(o.anMs ?? simdi, simdi)));", "await this.o.bildir(b, an);", T),
     ('m08-eksik-metin-yazilir', ZM, "  return eksik ? null : metin;", "  return metin;", T),
+    # d1 · K1: gelen kutusu yazım sırası = olay anı sırası (bölge sırası değil)
+    ('m13-sira-bolge-sirasi', KY, "    }).sort((a, b) => (a.anMs ?? 0) - (b.anMs ?? 0));", "    });", T),
     # startTime
     ('m09-anahtar-startsiz', KV, "${q.startTime === undefined ? '' : `:s${q.startTime}`}", "", T),
     ('m10-param-gitmez', KV, "...(q.startTime === undefined ? {} : { startTime: q.startTime }) }", "}", T),

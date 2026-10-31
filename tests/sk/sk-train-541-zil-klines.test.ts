@@ -133,6 +133,8 @@ const mumKaynagi: MumKaynagi = {
 };
 /** Push yolunun bütün kapıları açık (tercih var, cihaz var): push 0 yalnız «aksiyon değil»den gelmeli. */
 const tercihSorulan: string[] = [];
+/** Yazım sırası (`bildir` çağrı sırası = `createdAt` sırası = gelen kutusu sırası, K1). */
+const yazimSirasi: string[] = [];
 const ortam = (): TurOrtami => ({
   db: prisma,
   saat: () => simdi,
@@ -140,7 +142,7 @@ const ortam = (): TurOrtami => ({
   canli: { son: async (s) => canli[s] ?? null },
   kaliplar: trainKalipKaydi,
   icerik: () => ICERIK,
-  bildir: (b, an) => bildir(b, an, {
+  bildir: (b, an) => (yazimSirasi.push(b.olay), bildir)(b, an, {
     tercih: async (u) => {
       tercihSorulan.push(u);
       return true;
@@ -200,6 +202,7 @@ beforeEach(async () => {
   await prisma.skTrainTur.deleteMany({});
   await prisma.skTrainSefer.deleteMany({});
   tercihSorulan.length = 0;
+  yazimSirasi.length = 0;
 });
 
 describe('C · P04 bölge olayı → zil (gerçek bildir, NotificationDelivery)', () => {
@@ -257,6 +260,26 @@ describe('C · P04 bölge olayı → zil (gerçek bildir, NotificationDelivery)'
       expect(await prisma.notificationDelivery.count({ where: { userId: UID } })).toBe(st.length);
     }
   }, 120_000);
+
+  it('K1 · iki bölgeli geri dolum: zil yazım sırası (gelen kutusu `createdAt`) = olay anı sırası, bölge sırası değil', async () => {
+    // R1 (kirildi-direnc) önce çizilir ama saatler sonra değer; S2 (tuttu-destek) dakikalar içinde değip tutar.
+    const { c, tur, seferId } = await ciz('kirildi-direnc');
+    const c2 = cizim('tuttu-destek');
+    expect(c2.kilitMs).toBe(c.kilitMs);
+    await svc.turAc(UID, seferId, { kalip: 'bolge', karar: { cizim: c2.cizim } }, 'tuttu-destek');
+    const ilk = Math.floor(c.kilitMs / 60_000) * 60_000;
+    const girdi = M1.filter((x) => x.openTime >= ilk && x.openTime <= c.beklenen.son.resT);
+    simdi = girdi[girdi.length - 1]!.closeTime + 1;
+    await svc.mumlariIsle(tur.id, girdi, new Date(simdi)); // tek çağrı: dört olay tek yazımda
+    const zs = await bolgeleri(tur.id);
+    expect(zs.map((x) => [x.id, x.side + x.n, x.st])).toEqual([['kirildi-direnc', 'R1', 'broken'], ['tuttu-destek', 'S2', 'held']]);
+    const beklenen = ['tuttu-destek:eval', 'tuttu-destek:held', 'kirildi-direnc:eval', 'kirildi-direnc:broken'].map((x) => `tur:${tur.id}:bolge:${x}`);
+    expect(yazimSirasi).toEqual(beklenen);
+    const r = await prisma.notificationDelivery.findMany({ where: { userId: UID }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] });
+    expect(r.map((x) => (x.dataJson as Herhangi).trainOlay)).toEqual(beklenen);
+    const an = r.map((x) => x.queuedAt.getTime());
+    expect(an).toEqual([...an].sort((a, b) => a - b));
+  }, 60_000);
 
   it('VOID (KARAR 140 kısmi): void satırı; yeniden deneme (aynı olay bildir) 0 ek satır', async () => {
     const { c, tur, seferId } = await ciz('yarim-dakika-kilit');

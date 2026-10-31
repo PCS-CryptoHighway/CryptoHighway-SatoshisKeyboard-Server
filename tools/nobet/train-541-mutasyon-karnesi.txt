@@ -12,4 +12,5 @@ m09-anahtar-startsiz	ÖLDÜ
 m10-param-gitmez	ÖLDÜ
 m11-coerce-bos-0	ÖLDÜ
 m12-negatif-kabul	ilk koşu SAĞ KALDI (eşdeğer: yalnız regex gevşedi, .min(0) -1'i reddetti) → iki koruma birden kaldırıldı → ÖLDÜ
-öldü 12 / 12 (derlenmeyen 0)
+m13-sira-bolge-sirasi	ÖLDÜ (d1 · K1, taban d1 çalışma ağacı)
+öldü 13 / 13 (derlenmeyen 0)

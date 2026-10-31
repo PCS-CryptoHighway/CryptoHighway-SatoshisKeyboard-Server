@@ -267,7 +267,10 @@ export interface KalipEki {
 export interface KalipZilOlayi {
   olay: string;
   cumle: CumleSatiri;
-  /** Olayın kendi anı (ms; P04 değme `touchT` · sonuç `resT`) → satırın `queuedAt`i: geri dolumda da zil sırası olay sırası. */
+  /**
+   * Olayın kendi anı (ms; P04 değme `touchT` · sonuç `resT`) → satırın `queuedAt`i (kayıt; gelen kutusu onu sıralamaz).
+   * Kutudaki sıra yazım sırasıdır (`createdAt`) → kalıp olayları ana göre sıralı döndürür.
+   */
   anMs?: number;
   veri?: Record<string, string>;
 }
