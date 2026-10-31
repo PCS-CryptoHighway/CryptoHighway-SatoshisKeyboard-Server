@@ -26,6 +26,8 @@
  *  · Tek dokunuş = tek cihaz: push en son görülen cihaza (`lastSeenAt`
  *    sırası, `device.service.ts`); her cihaza ayrı satır gelen kutusunu
  *    çoğaltırdı.
+ *  · Satır oyuncunun dilinde (541-b): dil her satırda en son görülen
+ *    cihazın `locale`ından — push almayan zil satırı da; cihaz yoksa EN.
  *  · Push'u oyuncunun tercihi keser (`checkUserNotificationPreference`:
  *    ana anahtar + konu); zil kaydı yine yazılır (olay defteri, kesinti değil).
  *  · Oyuncu harekete geçince bekleyen push iptal (14c): `bekleyenPushuIptalEt`
@@ -134,7 +136,14 @@ export async function bildir(b: TrainBildirimi, an: Date = new Date(), bag: Part
     const anahtar = zilAnahtari(b.userId, b.olay);
     // Push için gereken dış okumalar işlem DIŞINDA (tercih okuyucusu eksik satırı kendisi yazar).
     const tercihVar = b.aksiyon ? await d.tercih(b.userId, b.konu) : false;
-    const cihaz = b.aksiyon && tercihVar ? (await d.cihazlar(b.userId))[0] ?? null : null;
+    // 541-b: dil her satırda en son görülen cihazdan (`notification.service.ts` ile aynı kaynak) —
+    // aksiyonsuz/tercihi kapalı satır da oyuncunun dilinde. Okuma hatası satırı düşürmez: dil bilinmez → EN.
+    // Tercih `locale`ı kaynak DEĞİL: kayıt yoksa sunucu kendisi uyduruyor (`preference.service.ts`).
+    const dilCihazi = await d.cihazlar(b.userId).then((c) => c[0] ?? null, (error) => {
+      logger.warn('sk.train.bildirim_dil_failed', { olay: b.olay, error: String((error as Error)?.message ?? error) });
+      return null;
+    });
+    const cihaz = b.aksiyon && tercihVar ? dilCihazi : null;
 
     return await d.db.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${`train-bildirim:${b.userId}`}))::text`;
@@ -149,15 +158,15 @@ export async function bildir(b: TrainBildirimi, an: Date = new Date(), bag: Part
       else if ((await bugunkuPushSayisi(tx, b.userId, an)) >= d.gunlukButce) neden = 'butce';
       else push = true;
 
-      const dil = dilOf(cihaz?.locale);
+      const dil = dilOf(dilCihazi?.locale);
       const m = b.metin[dil];
       await tx.notificationDelivery.create({
         data: {
           userId: b.userId,
           deviceTokenId: push ? cihaz!.id : null,
           topic: b.konu,
-          locale: cihaz?.locale ?? (dil === 'tr' ? 'tr-TR' : 'en-US'),
-          timezone: cihaz?.timezone ?? 'Etc/UTC',
+          locale: dilCihazi?.locale ?? (dil === 'tr' ? 'tr-TR' : 'en-US'),
+          timezone: dilCihazi?.timezone ?? 'Etc/UTC',
           title: m.baslik,
           body: m.govde,
           dataJson: { ...(b.veri ?? {}), trainOlay: b.olay, ...(push ? { [PUSH_ISARETI]: '1' } : {}) },

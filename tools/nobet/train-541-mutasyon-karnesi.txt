@@ -14,3 +14,13 @@ m11-coerce-bos-0	ÖLDÜ
 m12-negatif-kabul	ilk koşu SAĞ KALDI (eşdeğer: yalnız regex gevşedi, .min(0) -1'i reddetti) → iki koruma birden kaldırıldı → ÖLDÜ
 m13-sira-bolge-sirasi	ÖLDÜ (d1 · K1, taban d1 çalışma ağacı)
 öldü 13 / 13 (derlenmeyen 0)
+
+--- Blok 541-b (zil dili, 2026-10-31) — hedef: tests/sk/sk-train-541-zil-klines.test.ts (E grubu)
+b01-dil-push-cihazindan	ÖLDÜ
+b02-dil-hep-en	ÖLDÜ
+b03-dil-ilk-yerine-son-cihaz	ÖLDÜ
+b04-okuma-hatasi-satiri-duser	ÖLDÜ
+b05-aksiyonsuz-push	ÖLDÜ
+b06-saat-dilimi-push-cihazindan	ÖLDÜ
+öldü 6 / 6
+(ilk koşu: b05-push-dil-cihazina + b06-locale-push-cihazindan SAĞ KALDI = eşdeğer mutant; gerekçe betikte, ikame edildi)

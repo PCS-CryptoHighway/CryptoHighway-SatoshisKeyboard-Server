@@ -22,14 +22,14 @@ import { validator } from '../../src/core/middlewares/validator';
 import { klinesIstekSemasi, klinesSorguSemasi } from '../../src/features/market/klines.schema';
 import { getKlines, klinesOnbellekAnahtari, type Mum } from '../../src/features/market/klines.service';
 import { TAZE_MS } from '../../src/features/sk-onboarding/strike.fiyat';
-import { PUSH_ISARETI, bildir } from '../../src/features/sk-train/bildirim';
+import { PUSH_ISARETI, bildir, type TrainBildirimi } from '../../src/features/sk-train/bildirim';
 import { trainIcerigiOku, trainSemaJson, type TrainIcerigi } from '../../src/features/sk-train/icerik.yukleyici';
 import type { CanliFiyat } from '../../src/features/sk-train/kalip.arayuz';
 import { bolgeOlayCumlesi, trainKalipKaydi } from '../../src/features/sk-train/kalip.kayit';
 import { bolgeGecisleri, type Bolge } from '../../src/features/sk-train/kalip/bolge';
 import { MUM_GECIKME_MS, type MumKaynagi } from '../../src/features/sk-train/mum.service';
-import { TurServisi, motorOku, olayZilBildirimi, type TurOrtami } from '../../src/features/sk-train/tur.service';
-import { cumleMetni } from '../../src/features/sk-train/zil.metni';
+import { TurServisi, motorOku, olayZilBildirimi, turZilBildirimi, type TurOrtami } from '../../src/features/sk-train/tur.service';
+import { cumleMetni, zilMetni } from '../../src/features/sk-train/zil.metni';
 import { resetDatabase } from '../utils/resetDatabase';
 
 const KOK = path.join(__dirname, '../..');
@@ -147,7 +147,8 @@ const ortam = (): TurOrtami => ({
       tercihSorulan.push(u);
       return true;
     },
-    cihazlar: async () => [{ id: 'cihaz-541', locale: 'tr-TR', timezone: 'Europe/Istanbul' }],
+    // 541-b: satır dili bu cihazdan çözülür; C grubu EN metni ölçer → en-US cihaz (TR yolu E grubunda, gerçek cihaz tablosuyla).
+    cihazlar: async () => [{ id: 'cihaz-541', locale: 'en-US', timezone: 'Etc/UTC' }],
   }),
   pushIptal: async () => false,
   yayinla: async () => undefined,
@@ -293,6 +294,96 @@ describe('C · P04 bölge olayı → zil (gerçek bildir, NotificationDelivery)'
     expect(await bildir(b, new Date(simdi))).toEqual({ zil: false, push: false, neden: 'tekrar' });
     expect(await prisma.notificationDelivery.count({ where: { userId: UID } })).toBe(1);
   }, 60_000);
+});
+
+// ═══ E · 541-b: zil satırı oyuncunun dilinde (gerçek cihaz tablosu, gerçek `bildir` varsayılanları) ═══
+
+describe('E · zil dili = en son görülen cihazın dili; cihaz yoksa EN; push 0', () => {
+  /** Üretim bağımlılıklarıyla `bildir` (bag yok): cihaz `getActiveDeviceTokensByUserId`, tercih `checkUserNotificationPreference`. */
+  const svcUretim = new TurServisi({ ...ortam(), bildir: (b, an) => (yazimSirasi.push(b.olay), bildir)(b, an) });
+  async function cihazEkle(id: string, locale: string, lastSeenAt = new Date()) {
+    await prisma.deviceToken.create({ data: { id, userId: UID, token: `tok-541b-${id}`, platform: 'IOS', locale, timezone: 'Europe/Istanbul', lastSeenAt } });
+  }
+  beforeEach(async () => {
+    await prisma.deviceToken.deleteMany({ where: { userId: UID } });
+    await prisma.userNotificationPreference.deleteMany({ where: { userId: UID } });
+  });
+  afterAll(async () => {
+    await prisma.deviceToken.deleteMany({ where: { userId: UID } });
+  });
+  /** `ciz` + dakika dakika TUTTU, üretim `bildir` ile. */
+  async function tuttu() {
+    const c = cizim('tuttu-destek');
+    simdi = Math.max(c.kilitMs, Math.floor(c.kilitMs / 300_000) * 300_000 + MUM_GECIKME_MS);
+    canli = { BTCUSDT: { sembol: 'BTCUSDT', fiyat: c.kilitFiyat, zamanMs: simdi } };
+    const { sefer } = await svcUretim.seferAc(UID, 'P04', 'en');
+    const { tur } = await svcUretim.turAc(UID, sefer.id, { kalip: 'bolge', karar: { cizim: c.cizim } }, 'tuttu-destek');
+    for (const m of M1.filter((x) => x.openTime >= Math.floor(c.kilitMs / 60_000) * 60_000 && x.openTime <= c.beklenen.son.resT)) {
+      simdi = m.closeTime + 1;
+      await svcUretim.mumlariIsle(tur.id, [m], new Date(simdi));
+    }
+    const gd = (await svcUretim.sefer(UID, sefer.id)).turlar[0]!.gorunurDurum as Herhangi;
+    return { tur, seferId: sefer.id, olay: gd.bolgeler[0].olay };
+  }
+
+  it('TR cihazlı oyuncu: P04 bölge olayları TR gövdeyle yazılır; satır locale tr-TR; push 0, tercih okunmaz', async () => {
+    await cihazEkle('eski-en', 'en-US', new Date('2026-09-01T00:00:00Z'));
+    await cihazEkle('yeni-tr', 'tr-TR', new Date('2026-10-30T00:00:00Z')); // en son görülen → dil bu
+    const { olay } = await tuttu();
+    const r = await ziller();
+    expect(r.map((x) => (x.dataJson as Herhangi).bolgeDurumu)).toEqual(['eval', 'held']);
+    expect(r[0]!.body).toBe('S1 $83.484 seviyesinde değdi. Sonraki 6 mumda puanlanıyor.');
+    const held = cumleMetni(olay, DERS_CUMLELERI.tr, 'tr');
+    expect(held).not.toBeNull();
+    expect(held).not.toBe(cumleMetni(olay, DERS_CUMLELERI.en, 'en'));
+    expect(r[1]!.body).toBe(held);
+    expect(r.every((x) => x.title === 'Train · P04' && x.locale === 'tr-TR' && x.timezone === 'Europe/Istanbul')).toBe(true);
+    expect(r.every((x) => x.deviceTokenId === null && (x.dataJson as Herhangi)[PUSH_ISARETI] === undefined)).toBe(true);
+    expect(await prisma.userNotificationPreference.count({ where: { userId: UID } })).toBe(0); // aksiyon yok → tercih kapısına gidilmedi
+  }, 60_000);
+
+  it('cihazsız oyuncu: aynı olaylar EN gövde, locale en-US; push 0', async () => {
+    await tuttu();
+    const r = await ziller();
+    expect(r.map((x) => [x.body, x.locale, x.timezone, x.deviceTokenId])).toEqual([
+      ['S1 touched at $83,484. Scoring over the next 6 candles.', 'en-US', 'Etc/UTC', null],
+      ['S1 held: price moved 1 ATR away.', 'en-US', 'Etc/UTC', null],
+    ]);
+  }, 60_000);
+
+  it('tur zili (KAPANDI + VOID): TR cihaz → TR, cihaz yok → EN; push 0', async () => {
+    const tur = { id: 'tur-541b', userId: UID, seferId: 'sefer-541b', durum: 'KAPANDI' as const, sira: 3, netP1x: -123_450_000n };
+    const an = new Date('2026-10-31T10:00:00Z');
+    await cihazEkle('tr', 'tr-TR');
+    expect(await bildir(turZilBildirimi(tur, 'P04'), an)).toEqual({ zil: true, push: false, neden: 'aksiyon-degil' });
+    await prisma.deviceToken.deleteMany({ where: { userId: UID } });
+    expect(await bildir(turZilBildirimi({ ...tur, id: 'tur-541b-v', durum: 'VOID' }, 'P04'), new Date(an.getTime() + 60_000))).toEqual({ zil: true, push: false, neden: 'aksiyon-degil' });
+    const r = await ziller();
+    const tr = zilMetni(tur, 'P04', 'KAPANDI').tr;
+    const en = zilMetni(tur, 'P04', 'VOID').en;
+    expect(r.map((x) => [x.title, x.body, x.locale, x.deviceTokenId])).toEqual([
+      [tr.baslik, tr.govde, 'tr-TR', null],
+      [en.baslik, en.govde, 'en-US', null],
+    ]);
+    expect(tr.baslik).toBe('Train · tur kapandı');
+  });
+
+  it('aksiyon olayı tercih kapalıyken: push yok, gövde yine cihazın dilinde (TR)', async () => {
+    await cihazEkle('tr', 'tr-TR');
+    await prisma.userNotificationPreference.create({ data: { userId: UID, pushEnabled: false } });
+    const b: TrainBildirimi = { userId: UID, olay: 'sinyal:541b', aksiyon: true, konu: 'SIGNAL', metin: { en: { baslik: 'Signal', govde: 'EN' }, tr: { baslik: 'Sinyal', govde: 'TR' } } };
+    expect(await bildir(b, new Date())).toEqual({ zil: true, push: false, neden: 'tercih' });
+    const [x] = await ziller();
+    expect([x!.title, x!.body, x!.deviceTokenId]).toEqual(['Sinyal', 'TR', null]);
+  });
+
+  it('cihaz okuma hatası satırı düşürmez: EN yazılır, push 0', async () => {
+    const b: TrainBildirimi = { userId: UID, olay: 'tur:x541b:sonuc', aksiyon: false, konu: 'TRADE', metin: { en: { baslik: 'E', govde: 'EN' }, tr: { baslik: 'T', govde: 'TR' } } };
+    const sonuc = await bildir(b, new Date(), { cihazlar: async () => { throw new Error('db kapalı'); } });
+    expect(sonuc).toEqual({ zil: true, push: false, neden: 'aksiyon-degil' });
+    const [x] = await ziller();
+    expect([x!.body, x!.locale, x!.deviceTokenId]).toEqual(['EN', 'en-US', null]);
+  });
 });
 
 // ═══ D · /market/klines startTime (R3-PLAN (g)) ════════════════════════════

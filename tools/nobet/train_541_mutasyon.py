@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Blok 541 · R3-PLAN (c)+(g) elle mutasyon (536 kalıbı): her mutant tek tek uygulanır, hedef test koşar, dosya geri yazılır.
+Blok 541-b (zil dili) mutantları `b`-önekli; yalnız onlar: `... b01-dil-push-cihazindan b02 ...`.
 Kullanım: python3 tools/nobet/train_541_mutasyon.py <Server-541 kökü> [mutant-adı ...]
 Öldü = hedef test kırmızı (tsc derleme hatası ayrıca sayılır: 'DERLENMEDİ', öldü sayılmaz).
 Koşarken ağaç düzenlenmez (betik okuduğu hâli geri yazar)."""
@@ -11,6 +12,7 @@ B = 'src/features/sk-train/kalip/bolge.ts'
 TS = 'src/features/sk-train/tur.service.ts'
 KY = 'src/features/sk-train/kalip.kayit.ts'
 ZM = 'src/features/sk-train/zil.metni.ts'
+BL = 'src/features/sk-train/bildirim.ts'
 KS = 'src/features/market/klines.schema.ts'
 KV = 'src/features/market/klines.service.ts'
 T = ['tests/sk/sk-train-541-zil-klines.test.ts']
@@ -29,6 +31,15 @@ MUTANTLAR = [
     ('m08-eksik-metin-yazilir', ZM, "  return eksik ? null : metin;", "  return metin;", T),
     # d1 · K1: gelen kutusu yazım sırası = olay anı sırası (bölge sırası değil)
     ('m13-sira-bolge-sirasi', KY, "    }).sort((a, b) => (a.anMs ?? 0) - (b.anMs ?? 0));", "    });", T),
+    # 541-b: zil dili = en son görülen cihazın dili (aksiyonsuz satır da); push kapısı aynen
+    ('b01-dil-push-cihazindan', BL, "      const dil = dilOf(dilCihazi?.locale);", "      const dil = dilOf(cihaz?.locale);", T),
+    ('b02-dil-hep-en', BL, "const dilOf = (locale: string | null | undefined): TrainDil => (locale?.toLowerCase().startsWith('tr') ? 'tr' : 'en');", "const dilOf = (_locale: string | null | undefined): TrainDil => 'en';", T),
+    ('b03-dil-ilk-yerine-son-cihaz', BL, "then((c) => c[0] ?? null,", "then((c) => c[c.length - 1] ?? null,", T),
+    ('b04-okuma-hatasi-satiri-duser', BL, "    const dilCihazi = await d.cihazlar(b.userId).then((c) => c[0] ?? null, (error) => {", "    const dilCihazi = await d.cihazlar(b.userId).then((c) => c[0] ?? null, (error) => {\n      throw error;", T),
+    # b05/b06 ilk koşuda SAĞ KALDI = eşdeğer: `cihaz = dilCihazi` push'u açmaz (karar zinciri `!b.aksiyon`/`!tercihVar` ile keser);
+    # `locale: cihaz?.locale ?? …` TR cihazda yedekle aynı `tr-TR`yi verir. Gerçek davranışı vuran ikame:
+    ('b05-aksiyonsuz-push', BL, "      if (!b.aksiyon) neden = 'aksiyon-degil';\n      else if", "      if", T),
+    ('b06-saat-dilimi-push-cihazindan', BL, "          timezone: dilCihazi?.timezone ?? 'Etc/UTC',", "          timezone: cihaz?.timezone ?? 'Etc/UTC',", T),
     # startTime
     ('m09-anahtar-startsiz', KV, "${q.startTime === undefined ? '' : `:s${q.startTime}`}", "", T),
     ('m10-param-gitmez', KV, "...(q.startTime === undefined ? {} : { startTime: q.startTime }) }", "}", T),
