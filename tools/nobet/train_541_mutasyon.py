@@ -36,10 +36,12 @@ MUTANTLAR = [
     ('b02-dil-hep-en', BL, "const dilOf = (locale: string | null | undefined): TrainDil => (locale?.toLowerCase().startsWith('tr') ? 'tr' : 'en');", "const dilOf = (_locale: string | null | undefined): TrainDil => 'en';", T),
     ('b03-dil-ilk-yerine-son-cihaz', BL, "then((c) => c[0] ?? null,", "then((c) => c[c.length - 1] ?? null,", T),
     ('b04-okuma-hatasi-satiri-duser', BL, "    const dilCihazi = await d.cihazlar(b.userId).then((c) => c[0] ?? null, (error) => {", "    const dilCihazi = await d.cihazlar(b.userId).then((c) => c[0] ?? null, (error) => {\n      throw error;", T),
-    # b05/b06 ilk koşuda SAĞ KALDI = eşdeğer: `cihaz = dilCihazi` push'u açmaz (karar zinciri `!b.aksiyon`/`!tercihVar` ile keser);
+    # b05/b06 ilk koşuda SAĞ KALDI (b05 eşdeğer; b06 eşdeğer DEĞİLDİ — d1 K1, b07): `cihaz = dilCihazi` push'u açmaz (karar zinciri `!b.aksiyon`/`!tercihVar` ile keser);
     # `locale: cihaz?.locale ?? …` TR cihazda yedekle aynı `tr-TR`yi verir. Gerçek davranışı vuran ikame:
     ('b05-aksiyonsuz-push', BL, "      if (!b.aksiyon) neden = 'aksiyon-degil';\n      else if", "      if", T),
     ('b06-saat-dilimi-push-cihazindan', BL, "          timezone: dilCihazi?.timezone ?? 'Etc/UTC',", "          timezone: cihaz?.timezone ?? 'Etc/UTC',", T),
+    # d1 K1 (denetim): b06'nın özgün hâli eşdeğer DEĞİLDİ — fikstür tr-TR olduğundan yedek (`tr-TR`) aynı çıkıyordu; en-GB cihaz testi eklendi, geri kondu:
+    ('b07-locale-push-cihazindan', BL, "          locale: dilCihazi?.locale ?? (dil === 'tr' ? 'tr-TR' : 'en-US'),", "          locale: cihaz?.locale ?? (dil === 'tr' ? 'tr-TR' : 'en-US'),", T),
     # startTime
     ('m09-anahtar-startsiz', KV, "${q.startTime === undefined ? '' : `:s${q.startTime}`}", "", T),
     ('m10-param-gitmez', KV, "...(q.startTime === undefined ? {} : { startTime: q.startTime }) }", "}", T),

@@ -22,5 +22,6 @@ b03-dil-ilk-yerine-son-cihaz	ÖLDÜ
 b04-okuma-hatasi-satiri-duser	ÖLDÜ
 b05-aksiyonsuz-push	ÖLDÜ
 b06-saat-dilimi-push-cihazindan	ÖLDÜ
-öldü 6 / 6
-(ilk koşu: b05-push-dil-cihazina + b06-locale-push-cihazindan SAĞ KALDI = eşdeğer mutant; gerekçe betikte, ikame edildi)
+b07-locale-push-cihazindan	ÖLDÜ
+öldü 7 / 7
+(ilk koşu: b05-push-dil-cihazina SAĞ KALDI = eşdeğer, ikame edildi. b06-locale-push-cihazindan da sağ kalmıştı ama eşdeğer DEĞİLDİ — fikstür tr-TR; d1 K1: en-GB cihaz testi eklendi, özgün mutant b07 olarak geri kondu, öldü)

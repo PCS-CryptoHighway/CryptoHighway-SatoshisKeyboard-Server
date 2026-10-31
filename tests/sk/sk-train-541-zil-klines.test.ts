@@ -377,6 +377,14 @@ describe('E · zil dili = en son görülen cihazın dili; cihaz yoksa EN; push 0
     expect([x!.title, x!.body, x!.deviceTokenId]).toEqual(['Sinyal', 'TR', null]);
   });
 
+  it('d1 K1 · en-GB cihaz: aksiyonsuz satır EN gövde, satır locale/timezone cihazın kendisi (yedek en-US değil); push 0', async () => {
+    await prisma.deviceToken.create({ data: { id: 'gb', userId: UID, token: 'tok-541b-gb', platform: 'IOS', locale: 'en-GB', timezone: 'Europe/London', lastSeenAt: new Date('2026-09-02T00:00:00Z') } });
+    const b: TrainBildirimi = { userId: UID, olay: 'tur:gb541b:sonuc', aksiyon: false, konu: 'TRADE', metin: { en: { baslik: 'E', govde: 'EN' }, tr: { baslik: 'T', govde: 'TR' } } };
+    expect(await bildir(b, new Date('2026-09-29T10:00:00Z'))).toEqual({ zil: true, push: false, neden: 'aksiyon-degil' });
+    const [x] = await ziller();
+    expect([x!.body, x!.locale, x!.timezone, x!.deviceTokenId]).toEqual(['EN', 'en-GB', 'Europe/London', null]);
+  });
+
   it('cihaz okuma hatası satırı düşürmez: EN yazılır, push 0', async () => {
     const b: TrainBildirimi = { userId: UID, olay: 'tur:x541b:sonuc', aksiyon: false, konu: 'TRADE', metin: { en: { baslik: 'E', govde: 'EN' }, tr: { baslik: 'T', govde: 'TR' } } };
     const sonuc = await bildir(b, new Date(), { cihazlar: async () => { throw new Error('db kapalı'); } });
