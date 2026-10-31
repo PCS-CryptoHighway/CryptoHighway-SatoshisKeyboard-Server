@@ -328,7 +328,7 @@ describe('E · zil dili = en son görülen cihazın dili; cihaz yoksa EN; push 0
 
   it('TR cihazlı oyuncu: P04 bölge olayları TR gövdeyle yazılır; satır locale tr-TR; push 0, tercih okunmaz', async () => {
     await cihazEkle('eski-en', 'en-US', new Date('2026-09-01T00:00:00Z'));
-    await cihazEkle('yeni-tr', 'tr-TR', new Date('2026-10-30T00:00:00Z')); // en son görülen → dil bu
+    await cihazEkle('yeni-tr', 'tr-TR', new Date('2026-09-02T00:00:00Z')); // en son görülen → dil bu
     const { olay } = await tuttu();
     const r = await ziller();
     expect(r.map((x) => (x.dataJson as Herhangi).bolgeDurumu)).toEqual(['eval', 'held']);
@@ -353,7 +353,7 @@ describe('E · zil dili = en son görülen cihazın dili; cihaz yoksa EN; push 0
 
   it('tur zili (KAPANDI + VOID): TR cihaz → TR, cihaz yok → EN; push 0', async () => {
     const tur = { id: 'tur-541b', userId: UID, seferId: 'sefer-541b', durum: 'KAPANDI' as const, sira: 3, netP1x: -123_450_000n };
-    const an = new Date('2026-10-31T10:00:00Z');
+    const an = new Date('2026-09-29T10:00:00Z'); // geçmiş sabit an (sk-saat-test S6: ileri tarih yok)
     await cihazEkle('tr', 'tr-TR');
     expect(await bildir(turZilBildirimi(tur, 'P04'), an)).toEqual({ zil: true, push: false, neden: 'aksiyon-degil' });
     await prisma.deviceToken.deleteMany({ where: { userId: UID } });
