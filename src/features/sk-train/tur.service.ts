@@ -72,7 +72,8 @@ import { binancePerpKaynagi, markAraligi, perpGirdisi, type PerpKaynagi } from '
 import { trainIcerigi, type TrainIcerigi } from './icerik.yukleyici';
 import { ustalikDurumu } from './ilerleme.service';
 import { sunucuAcarMi, trainKalipKaydi } from './kalip.kayit';
-import { zilMetni } from './zil.metni';
+import type { CumleSatiri } from './sonuc.cumlesi';
+import { olayZilMetni, zilMetni } from './zil.metni';
 import { turYeriAta } from './tur.atama';
 import {
   TERMINAL_TUR_DURUMLARI,
@@ -254,6 +255,21 @@ export interface KalipEki {
    * Veri yoksa alan null (409 değil); geçersiz sorgu 400. Yoksa uç 404 `PREVIEW_NOT_FOUND`.
    */
   onizleme?(b: OnizlemeBaglami): Promise<Record<string, unknown>>;
+  /**
+   * R3-PLAN (c): bir yazımın iç durum geçişindeki olaylar (P04 bölge değdi · tuttu · kırıldı · tepkisiz ·
+   * sınanmadı · VOID). Her olay zile TEK kayıt (`tur:<turId>:<olay>` tekil), aksiyon değil → push yok.
+   * Oyuncu ekranda olmasa da yazılır (worker yolu). Hata geçişi geri almaz (loglanır, olay yok sayılır).
+   */
+  olayZilleri?(sabitler: DersSabitleri, onceki: unknown, sonraki: unknown): readonly KalipZilOlayi[];
+}
+
+/** Kalıbın zil olayı: `olay` tur içinde tekil parça; metin `cumle`den (`zil.metni.ts` › `olayZilMetni`). */
+export interface KalipZilOlayi {
+  olay: string;
+  cumle: CumleSatiri;
+  /** Olayın kendi anı (ms; P04 değme `touchT` · sonuç `resT`) → satırın `queuedAt`i: geri dolumda da zil sırası olay sırası. */
+  anMs?: number;
+  veri?: Record<string, string>;
 }
 
 /** Önizleme bağlamı (sunucu ölçer). `canli` yalnız TAZE fiyatı verir, yoksa null. */
@@ -521,6 +537,28 @@ export function varsayilanOrtam(): TurOrtami {
     derinlik: (sembol, limit, secenek) => derinlikAl(sembol, limit, secenek),
     uyu: (ms) => new Promise((r) => setTimeout(r, ms)),
     rastgele: Math.random,
+  };
+}
+
+/**
+ * R3-PLAN (c): kalıp olayının zil kaydı — aksiyon değil → push yok (`bildir` tercih kapısı aynen); tekillik
+ * `tur:<turId>:<olay>`. Cümle metni çözülmezse null (satır yazılmaz). `cumle` istemci kendi dilinde basabilsin
+ * diye `dataJson`da da taşınır (FCM `data` dize ister → JSON dizesi).
+ */
+export function olayZilBildirimi(
+  tur: { id: string; userId: string; seferId: string }, dersId: string, o: KalipZilOlayi,
+  dersCumleleri: Readonly<Record<TrainDil, Readonly<Record<string, string>>>> | undefined,
+): TrainBildirimi | null {
+  const metin = olayZilMetni(o.cumle, dersId, dersCumleleri);
+  if (!metin) return null;
+  return {
+    userId: tur.userId,
+    olay: `tur:${tur.id}:${o.olay}`,
+    aksiyon: false, // olay eylem istemez → push yok (R3-PLAN (c) · §9 D6)
+    konu: NotificationTopic.TRADE,
+    metin,
+    veri: { ...(o.veri ?? {}), turId: tur.id, seferId: tur.seferId, cumle: JSON.stringify(o.cumle) },
+    ...TRAIN_VARISI,
   };
 }
 
@@ -1399,7 +1437,20 @@ export class TurServisi implements HatServisi {
       }
     }
     const tur = await tx.skTrainTur.findUniqueOrThrow({ where: { id: t.id } });
-    return { tur, dersId: sefer.dersId, terminal: b.terminal, turKapandi: b.terminal && b.durum === 'KAPANDI', seferSonu };
+    return { tur, dersId: sefer.dersId, terminal: b.terminal, turKapandi: b.terminal && b.durum === 'KAPANDI', seferSonu, olaylar: this.olaylar(t, b) };
+  }
+
+  /** R3-PLAN (c): kalıbın bu yazımdaki olayları (önceki iç durum → `b`); kanca yoksa ya da hata atarsa boş. */
+  private olaylar(t: SkTrainTur, b: Birikim): readonly KalipZilOlayi[] {
+    const kanca = this.kalip(t.kalip)?.olayZilleri;
+    if (!kanca) return [];
+    try {
+      const m = motorOku(t.sonucJson);
+      return kanca(m.sabitler, m.durumVerisi, b.motor.durumVerisi);
+    } catch (error) {
+      logger.error('sk.train.olay_failed', { turId: t.id, error: String((error as Error)?.message ?? error) });
+      return [];
+    }
   }
 
   /** Blok 517 A3: kalıbın sefer-tamam kancası; turlar bu işlemin geçişinden SONRAKİ hâl (aynı tx). */
@@ -1470,9 +1521,25 @@ export class TurServisi implements HatServisi {
 
   /** İşlem SONRASI (commit'ten sonra; en iyi çaba): WS karesi + zil + TS-5 kancaları. */
   private async sonrasi(s: Yazim, simdi: number): Promise<void> {
-    if (!s.terminal) return;
     const { tur } = s;
     const an = new Date(simdi);
+    // R3-PLAN (c): olay zilleri (terminal olmayan yazımda da), olay sırasıyla, tur zilinden önce.
+    if (s.olaylar.length) {
+      const dersCumleleri = (() => {
+        const d = this.o.icerik().dersler.get(s.dersId);
+        return d ? { en: d.metin.en.sonucCumleleri, tr: d.metin.tr.sonucCumleleri } : undefined;
+      })();
+      for (const o of s.olaylar) {
+        try {
+          const b = olayZilBildirimi(tur, s.dersId, o, dersCumleleri);
+          if (b) await this.o.bildir(b, new Date(Math.min(o.anMs ?? simdi, simdi))); // gelecek anlı satır yok
+          else logger.error('sk.train.olay_metni_yok', { turId: tur.id, olay: o.olay, anahtar: o.cumle.anahtar });
+        } catch (error) {
+          logger.error('sk.train.olay_zil_failed', { turId: tur.id, olay: o.olay, error: String((error as Error)?.message ?? error) });
+        }
+      }
+    }
+    if (!s.terminal) return;
     await this.o.yayinla(tur.userId, { turId: tur.id, seferId: tur.seferId, durum: tur.durum }, an);
     const zil = tur.kapatan === 'SUNUCU' && tur.oyuncuKarari && (tur.durum === 'KAPANDI' || tur.durum === 'VOID');
     if (zil) {
@@ -1499,6 +1566,8 @@ interface Yazim {
   turKapandi: boolean;
   /** Bu işlem seferi ACIK → BITTI|IFLAS'a geçirdi → `seferSonu` bir kez. */
   seferSonu: { seferId: string; durum: 'BITTI' | 'IFLAS'; kosulTuttu?: boolean } | null;
+  /** R3-PLAN (c): bu yazımın kalıp olayları → işlem sonrası zile (`sonrasi`). */
+  olaylar: readonly KalipZilOlayi[];
 }
 
 /** B4 kopuş VOID nedeni. */

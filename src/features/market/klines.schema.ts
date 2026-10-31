@@ -47,6 +47,14 @@ export const klinesSorguSemasi = z.object({
   // Aralık BÜYÜK/KÜÇÜK HARF DUYARLIDIR ('1m' dakika, '1M' ay) — normalize yok.
   interval: z.enum(ARALIKLAR).default('1m'),
   limit: z.coerce.number().int().min(1).max(KLINE_LIMIT_UST).default(KLINE_LIMIT_VARSAYILAN),
+  // R3-PLAN (g): isteğe bağlı başlangıç (ms, Binance'in kendi `startTime`ı; P05 tur tekrarı). Yalnız
+  // ondalık rakam dizisi: `z.coerce` boş dizeyi 0'a çevirirdi (`?startTime=` sessizce 1970) — burada 400.
+  startTime: z
+    .string()
+    .regex(/^\d{1,16}$/)
+    .transform(Number)
+    .pipe(z.number().int().min(0).max(Number.MAX_SAFE_INTEGER))
+    .optional(),
 });
 
 export type KlinesSorgusu = z.infer<typeof klinesSorguSemasi>;

@@ -550,6 +550,34 @@ export function bolgeKismiVoid(s: BolgeSabitDegerleri, bolgeler: Bolge[], g: num
   return degisti
 }
 
+// ─── Olay farkı: zil kaydı (R3-PLAN (c)) ─────────────────────────────────────
+
+/** Bir bölgenin bir durum geçişi: `st` geçişin VARDIĞI durum (`eval` = değdi). */
+export interface BolgeGecisi {
+  bolge: Bolge
+  st: Exclude<BolgeDurumu, 'wait'>
+}
+
+/**
+ * R3-PLAN (c): iki iç durum arasındaki bölge geçişleri, olay sırasıyla. Bir işlem birden çok mum
+ * işleyebilir (geri dolum) → `wait`ten doğrudan sonuca varan bölge değdiyse (`touchT` yalnız
+ * `fiyatOlayi`nin `wait → eval` adımında yazılır, silinmez) önce `eval` (değdi), sonra sonucu
+ * verir; `wait → expired` ve değmeden `void` tek geçiştir. Öncekinde olmayan bölge `wait` sayılır
+ * (`kararVer` bölgeyi `wait` ekler). Aynı durumda kalan bölge geçiş vermez.
+ */
+export function bolgeGecisleri(onceki: readonly Bolge[], sonraki: readonly Bolge[]): BolgeGecisi[] {
+  const eski = new Map(onceki.map((z) => [z.id, z]))
+  const out: BolgeGecisi[] = []
+  for (const z of sonraki) {
+    const o = eski.get(z.id)
+    const oSt = o?.st ?? 'wait'
+    if (z.st === oSt) continue
+    if (oSt === 'wait' && z.touchT !== undefined) out.push({ bolge: z, st: 'eval' })
+    if (z.st !== 'wait' && z.st !== 'eval') out.push({ bolge: z, st: z.st })
+  }
+  return out
+}
+
 // ─── Kalıp ───────────────────────────────────────────────────────────────────
 
 function kararHatasi(mesaj: string, ayrinti?: Record<string, unknown>): TrainHatasi {

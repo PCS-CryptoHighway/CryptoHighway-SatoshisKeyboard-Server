@@ -1,5 +1,5 @@
 /**
- * `GET /market/klines?symbol&interval&limit` — `app.ts`te `/market`
+ * `GET /market/klines?symbol&interval&limit[&startTime]` — `app.ts`te `/market`
  * altında, `marketRouter`ın hemen ardından mount edilir (kimlik öncesi,
  * `/market/chart` gibi). SK şemsiyesi (`SK_BOOTSTRAP_ENABLED`) kapalıyken
  * **404**: kapalı 2.0 yüzeyi var olmaz (sk.service). 1.3 yolları değişmez.
@@ -23,9 +23,10 @@ const router = Router();
  *       - { in: query, name: symbol, required: true, schema: { type: string, example: BTC } }
  *       - { in: query, name: interval, schema: { type: string, default: 1m } }
  *       - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 1000, default: 500 } }
+ *       - { in: query, name: startTime, description: "İsteğe bağlı başlangıç (ms, Binance startTime; önbellek anahtarına girer)", schema: { type: integer, minimum: 0 } }
  *     responses:
  *       200: { description: "{ data: { symbol, interval, source, candles[] } }" }
- *       400: { description: Geçersiz sorgu (kapsam dışı sembol, bilinmeyen aralık, limit) }
+ *       400: { description: Geçersiz sorgu (kapsam dışı sembol, bilinmeyen aralık, limit, startTime) }
  *       404: { description: SK_BOOTSTRAP_ENABLED kapalı (kapalı doğar) }
  *       503: { description: KLINES_OFFLINE — kaynak cevap vermedi; veri uydurulmaz }
  */

@@ -32,6 +32,7 @@ import {
   BOLGE_KURAL_LITERALLERI,
   BolgeGovdesiSemasi,
   bolgeAktifMi,
+  bolgeGecisleri,
   bolgeKalibi,
   bolgeSabitleri,
   bolgeSeferKarnesi,
@@ -295,6 +296,19 @@ const bolgeEki: KalipEki = {
   /** Blok 532: turdaki bölgeler + yer (iç durumdan; istemci hesaplamaz). Blok 533: + değme anı + canlı uzaklık. */
   gorunurDurum: (s, tur, canli) => bolgeGorunurDurum(s, tur.durumVerisi as BolgeTurDurumu, canli),
   canliGorunur: true,
+  /**
+   * R3-PLAN (c): her bölge geçişi (değdi · tuttu · kırıldı · tepkisiz · sınanmadı · VOID) zile bir kayıt;
+   * cümle görünür durumun `olay`ı ile aynı (`bolgeOlayCumlesi`). Tekillik `bolge:<id>:<durum>`; an = değme `touchT` ·
+   * sonuç `resT` (zil sırası olay sırası, geri dolumda da).
+   */
+  olayZilleri(s, onceki, sonraki) {
+    const K = bolgeSabitleri(s).K;
+    return bolgeGecisleri(bolgeleri(onceki), bolgeleri(sonraki)).flatMap(({ bolge: z, st }) => {
+      const cumle = bolgeOlayCumlesi({ ...z, st }, K);
+      const anMs = st === 'eval' ? z.touchT : z.resT;
+      return cumle ? [{ olay: `bolge:${z.id}:${st}`, cumle, ...(anMs === undefined ? {} : { anMs }), veri: { bolgeId: z.id, bolgeDurumu: st } }] : [];
+    });
+  },
   /**
    * Oyuncu bir bölge çizer; sunucu turu seçer (açık tur 3 bölgeden azsa ona
    * eklenir, değilse yeni tur) — istemci tur hesabı yapmaz (§3.11). ATR ve

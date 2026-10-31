@@ -41,8 +41,9 @@ export interface KlinesCevabi {
   candles: Mum[];
 }
 
+/** `startTime` yokken anahtar eskisiyle birebir; varken ayrı anahtar (aynı limit, farklı pencere karışmaz). */
 export const klinesOnbellekAnahtari = (q: KlinesSorgusu) =>
-  `market:klines:${q.symbol}:${q.interval}:${q.limit}`;
+  `market:klines:${q.symbol}:${q.interval}:${q.limit}${q.startTime === undefined ? '' : `:s${q.startTime}`}`;
 
 /** Redis TTL (saniye) = aralık / 2, en az 1. */
 export const klinesTtlSaniye = (interval: KlinesSorgusu['interval']) =>
@@ -77,7 +78,7 @@ export async function getKlines(q: KlinesSorgusu): Promise<KlinesCevabi | null> 
   let govde: unknown;
   try {
     const { data } = await axios.get(KLINES_KAYNAK_URL, {
-      params: { symbol: `${q.symbol}USDT`, interval: q.interval, limit: q.limit },
+      params: { symbol: `${q.symbol}USDT`, interval: q.interval, limit: q.limit, ...(q.startTime === undefined ? {} : { startTime: q.startTime }) },
       headers: { 'User-Agent': 'CryptoHighway-Server/Proxy' },
       timeout: 10_000,
     });

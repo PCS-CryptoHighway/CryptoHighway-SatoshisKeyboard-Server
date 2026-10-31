@@ -1,6 +1,10 @@
+import trainEn from '../../content/sk/i18n/en/train.json';
+import trainTr from '../../content/sk/i18n/tr/train.json';
 import { sanalDolarMetni } from '../sk-cekirdek/para.rules';
+import { sayiMetni } from '../sk-cekirdek/sayi.rules';
 import type { TrainBildirimMetni, TrainDil } from './bildirim';
 import type { TrainTurDurumu } from './kalip.arayuz';
+import type { CumleDegeri, CumleSatiri } from './sonuc.cumlesi';
 
 // ─── Metin (zil satırları; ders metni değil — i18n `train.json` TS-3'te) ────
 
@@ -37,4 +41,52 @@ export function zilMetni(tur: { sira: number; netP1x: bigint | null }, dersId: s
     en: { baslik: 'Train · round closed', govde: `${dersId} · round ${tur.sira}${net('en')}` },
     tr: { baslik: 'Train · tur kapandı', govde: `${dersId} · tur ${tur.sira}${net('tr')}` },
   };
+}
+
+// ─── Olay zili (R3-PLAN (c): P04 bölge olayı) ───────────────────────────────
+
+/** i18n `train` kataloğu (düz anahtar → metin); `train:` önekli cümle anahtarı buradan çözülür. */
+const TRAIN_KATALOGU: Record<TrainDil, Readonly<Record<string, string>>> = { en: trainEn, tr: trainTr };
+const TRAIN_ONEKI = 'train:';
+
+/** Değer türünün oyuncunun dilindeki metni; bu yolun biçimlemediği tür null (uydurma biçim yok). */
+function degerMetni(d: CumleDegeri, dil: TrainDil): string | null {
+  if (d.deger === null) return '—';
+  const hane = { min: d.ondalik, max: d.ondalik };
+  switch (d.tur) {
+    case 'metin': return String(d.deger);
+    case 'sayi': return typeof d.deger === 'number' ? sayiMetni(d.deger, dil, hane) : null;
+    case 'fiyat': return typeof d.deger === 'number' ? `$${sayiMetni(d.deger, dil, hane)}` : null;
+    default: return null;
+  }
+}
+
+/**
+ * Cümle satırının metni (`{{ad}}` → değer): `train:` anahtarı i18n kataloğundan, öteki ders JSON'u
+ * `sonucCumleleri`nden. Şablon ya da değer eksikse null — satır uydurma metinle yazılmaz.
+ */
+export function cumleMetni(c: CumleSatiri, dersCumleleri: Readonly<Record<string, string>> | undefined, dil: TrainDil): string | null {
+  const sablon = c.anahtar.startsWith(TRAIN_ONEKI) ? TRAIN_KATALOGU[dil][c.anahtar.slice(TRAIN_ONEKI.length)] : dersCumleleri?.[c.anahtar];
+  if (!sablon) return null;
+  let eksik = false;
+  const metin = sablon.replace(/\{\{(\w+)\}\}/g, (_, ad: string) => {
+    const d = c.degerler[ad];
+    const m = d ? degerMetni(d, dil) : null;
+    if (m === null) eksik = true;
+    return m ?? '';
+  });
+  return eksik ? null : metin;
+}
+
+/**
+ * Olay zili: başlık `Train · <ders>` (tur zilinin önekiyle aynı; yeni bayt yok), gövde olayın cümlesi.
+ * İki dilden biri çözülmezse null.
+ */
+export function olayZilMetni(
+  cumle: CumleSatiri, dersId: string, dersCumleleri: Readonly<Record<TrainDil, Readonly<Record<string, string>>>> | undefined,
+): Record<TrainDil, TrainBildirimMetni> | null {
+  const en = cumleMetni(cumle, dersCumleleri?.en, 'en');
+  const tr = cumleMetni(cumle, dersCumleleri?.tr, 'tr');
+  if (en === null || tr === null) return null;
+  return { en: { baslik: `Train · ${dersId}`, govde: en }, tr: { baslik: `Train · ${dersId}`, govde: tr } };
 }
