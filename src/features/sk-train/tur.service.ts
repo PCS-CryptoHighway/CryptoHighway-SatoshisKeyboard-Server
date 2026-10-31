@@ -261,6 +261,11 @@ export interface KalipEki {
    * Oyuncu ekranda olmasa da yazılır (worker yolu). Hata geçişi geri almaz (loglanır, olay yok sayılır).
    */
   olayZilleri?(sabitler: DersSabitleri, onceki: unknown, sonraki: unknown): readonly KalipZilOlayi[];
+  /**
+   * R3-PLAN (g) · KARAR 146: açık seferin bekleme/izleme görünür durumu (P05 ölçer · P03 izleme) — algılayıcının
+   * kendi saf hesabı, worker'ın okuduğu mumlarla. GET /sefer/:id okur; veri yoksa alan null (OFFLINE).
+   */
+  bekleme?(b: BeklemeBaglami): Promise<Partial<SeferBeklemesi>>;
 }
 
 /** Kalıbın zil olayı: `olay` tur içinde tekil parça; metin `cumle`den (`zil.metni.ts` › `olayZilMetni`). */
@@ -273,6 +278,13 @@ export interface KalipZilOlayi {
    */
   anMs?: number;
   veri?: Record<string, string>;
+}
+
+export type SeferBeklemesi = { p05Olcer: SeferDto['p05Olcer']; p03Izleme: SeferDto['p03Izleme'] };
+/** Bekleme bağlamı: önizlemeninki + seferin turları (iç durum; yalnız sunucu okur) + tazelik eşiği. */
+export interface BeklemeBaglami extends Omit<OnizlemeBaglami, 'sorgu'> {
+  tazeMs: number;
+  turlar: readonly TurGorunumu<unknown, unknown>[];
 }
 
 /** Önizleme bağlamı (sunucu ölçer). `canli` yalnız TAZE fiyatı verir, yoksa null. */
@@ -447,7 +459,8 @@ export const seferDtoTemiz = (
   odul?: OdulDto,
   gorunurDurum?: (t: SkTrainTur) => Record<string, unknown> | null,
   araKarne: Record<string, unknown> | null = null,
-): SeferDto => seferDto({ ...s, turlar: s.turlar.map(turSatiriniTemizle) }, siradakiTur, odul, gorunurDurum ? (t) => gorunurDurum(s.turlar.find((x) => x.id === t.id) ?? t) : undefined, araKarne);
+  bekleme?: SeferBeklemesi,
+): SeferDto => seferDto({ ...s, turlar: s.turlar.map(turSatiriniTemizle) }, siradakiTur, odul, gorunurDurum ? (t) => gorunurDurum(s.turlar.find((x) => x.id === t.id) ?? t) : undefined, araKarne, bekleme);
 
 // ─── Ortam ──────────────────────────────────────────────────────────────────
 
@@ -747,7 +760,27 @@ export class TurServisi implements HatServisi {
   private async seferDtosu(seferId: string): Promise<SeferDto> {
     const s = await this.o.db.skTrainSefer.findUniqueOrThrow({ where: { id: seferId }, include: { turlar: { include: { dolumlar: true } } } });
     const canli = await this.canliHaritasi(s.turlar);
-    return seferDtoTemiz(s, this.siradakiDegerlendirme(s), undefined, (t) => this.gorunurDurum(t, canli.get(t.id)), await this.araKarne(s));
+    return seferDtoTemiz(s, this.siradakiDegerlendirme(s), undefined, (t) => this.gorunurDurum(t, canli.get(t.id)), await this.araKarne(s), await this.bekleme(s));
+  }
+
+  /** R3-PLAN (g) · KARAR 146: açık seferin bekleme/izleme alanları (kalıp kancası); hata seferi düşürmez (null, loglanır). */
+  private async bekleme(s: SkTrainSefer & { turlar: SkTrainTur[] }): Promise<SeferBeklemesi> {
+    const bos: SeferBeklemesi = { p05Olcer: null, p03Izleme: null };
+    const o = s.durum === 'ACIK' ? this.oynanabilir(s.dersId) : null;
+    if (!o?.kalip.bekleme) return bos;
+    const simdi = this.o.saat();
+    const kaynak = this.o.mumlar ?? binanceMumKaynagi();
+    try {
+      return { ...bos, ...(await o.kalip.bekleme({
+        dersId: o.ders.id, sabitler: o.ders.sabitler, simdiMs: simdi, tazeMs: this.o.tazeMs,
+        turlar: s.turlar.map((t) => this.gorunum({ ...t, dolumlar: [] }, motorOku(t.sonucJson))),
+        kapanmisMumlar: (sembol, aralik, n) => this.onizlemeMumlari(sembol, aralik, n, simdi, kaynak),
+        canli: (sembol) => this.canliVarsa(sembol, simdi),
+      })) };
+    } catch (error) {
+      logger.error('sk.train.bekleme_failed', { seferId: s.id, error: String((error as Error)?.message ?? error) });
+      return bos;
+    }
   }
 
   /** Blok 533: `canliGorunur` kalıbının açık turları → son taze fiyat (taze değilse null; okunamazsa null). */

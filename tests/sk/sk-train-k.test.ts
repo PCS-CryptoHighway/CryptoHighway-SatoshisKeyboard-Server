@@ -1033,3 +1033,66 @@ describe('W · sunucu işleri: oyuncu yokken turu açan olaylar (P02 · P05 · P
     expect((await svc.ders(UID, 'P03', 'en')).sonucCumleleri.turTuttu).toBe(DERSLER.P03.metin.en.sonucCumleleri.turTuttu);
   });
 });
+
+describe('R3 · Blok 542 · GET /sefer/:id bekleme alanları (KARAR 146; kalıp kancası `bekleme`)', () => {
+  const isler = () =>
+    new TrainSunucuIsleri({
+      db: prisma, servis: svc, icerik: () => ICERIK, mumlar: mumKaynagi, canli: { son: async (x) => canli[x] ?? null }, tazeMs: TAZE_MS,
+      bildirici: { sinyalPenceresiAcildi: async () => undefined, turOlayiAcildi: async () => undefined },
+    });
+  const taze = (syms: readonly string[], fiyat: number, t: number) => Object.fromEntries(syms.map((x) => [x, { sembol: x, fiyat, zamanMs: t }]));
+
+  it('P05: ölçer işaret kapanışında işaretli sembolü eşikte + üstte verir (tur yokken de, varken de); bir sembol bayat → null; P03 alanı null', async () => {
+    const V = VEKTOR('p05.json');
+    const ilk = V.tarama.wilder[0];
+    const SYMS = String(sabitler('P05').SYMS!.deger).split(',');
+    seriler = Object.fromEntries(Object.entries(V.degerlendirme.mumlar15m as Record<string, Satir[]>).map(([sym, a]) => [`${sym}|15m`, a.map(mum)]));
+    simdi = ilk.flagT + 5_001;
+    canli = taze(SYMS, ilk.flagP, simdi - 500);
+    const { sefer } = await svc.seferAc(UID, 'P05', 'en');
+    expect(sefer.p03Izleme).toBeNull();
+    const satir = (o: typeof sefer.p05Olcer) => o!.find((x) => x.sembol === ilk.sembol)!;
+    expect(sefer.p05Olcer!.map((x) => x.sembol)).toEqual(SYMS);
+    expect([satir(sefer.p05Olcer).esikteMi, satir(sefer.p05Olcer).ust, satir(sefer.p05Olcer).yon]).toEqual([true, true, ilk.dir > 0 ? 'LONG' : 'SHORT']);
+    expect(satir(sefer.p05Olcer).hareketAtr).toBeCloseTo(satir(sefer.p05Olcer).oran * Number(sabitler('P05').TH!.deger), 12);
+    expect((await isler().tikle(new Date(simdi))).p05).toBe(1); // worker aynı ölçümle işaret açtı
+    const s = await svc.sefer(UID, sefer.id);
+    expect(s.turlar).toHaveLength(1);
+    expect(s.p05Olcer).toEqual(sefer.p05Olcer);
+    canli = { ...canli, [SYMS[2]!]: { sembol: SYMS[2]!, fiyat: ilk.flagP, zamanMs: simdi - TAZE_MS - 1 } };
+    expect((await svc.sefer(UID, sefer.id)).p05Olcer).toBeNull(); // OFFLINE
+  });
+
+  it('P03: izleme ızgarası 3 sembol; kırılımda çağrının sembolü BREAK + olayMumuMs = karar.kirilimMumMs; bir sembol bayat → null; P05 alanı null', async () => {
+    const V = VEKTOR('p03.json');
+    const sc = V.senaryolar.find((x: Herhangi) => x.id === 'v01-gir-yukari-tuttu');
+    const SYMS = String(sabitler('P03').SYMS!.deger).split(',');
+    seriler = Object.fromEntries(SYMS.map((x) => [`${x}|15m`, sc.mumlar.map(mum)]));
+    simdi = sc.kirilimMumMs + 10_000;
+    canli = taze(SYMS, sc.saniyeler[0][1], simdi - 500);
+    const { sefer } = await svc.seferAc(UID, 'P03', 'en');
+    expect(sefer.p05Olcer).toBeNull();
+    expect(sefer.p03Izleme!.map((x) => [x.sembol, x.ust, x.alt])).toEqual(SYMS.map((x) => [x, sc.pilot.aralik.hi, sc.pilot.aralik.lo]));
+    const w = isler();
+    for (const [t, p] of sc.saniyeler as Array<[number, number]>) {
+      if (t < sc.kirilimMumMs + 6_000) continue;
+      simdi = t;
+      canli = taze(SYMS, p, t);
+      if ((await w.tikle(new Date(t))).p03) break;
+    }
+    const s = await svc.sefer(UID, sefer.id);
+    expect(s.turlar).toHaveLength(1);
+    const tur = s.turlar[0]!;
+    const r = s.p03Izleme!.find((x) => x.sembol === tur.sembol)!;
+    expect([r.hal, r.olayMumuMs, r.puanlanan]).toEqual(['kirilim', (tur.karar as Herhangi).kirilimMumMs, null]);
+    canli = { ...canli, [SYMS[1]!]: null };
+    expect((await svc.sefer(UID, sefer.id)).p03Izleme).toBeNull(); // OFFLINE
+  });
+
+  it('P02 (kancasız kalıp): iki alan da null', async () => {
+    simdi = Date.parse('2026-10-01T12:00:10Z');
+    canli = { BTCUSDT: { sembol: 'BTCUSDT', fiyat: 84000, zamanMs: simdi - 500 } };
+    const { sefer } = await svc.seferAc(UID, 'P02', 'en');
+    expect([sefer.p05Olcer, sefer.p03Izleme]).toEqual([null, null]);
+  });
+});

@@ -44,7 +44,7 @@ import {
 } from './kalip/bolge';
 import { gecerliTurYeri, siraninTurYeri } from './tur.atama';
 import { BolgeGorunurDurumSemasi, CagriGorunurDurumSemasi, P02GorunurDurumSemasi, type BolgeGorunurDurum, type CagriGorunurDurum } from './train.schema';
-import { cagriKalibi, cagriKarnesi, cagriSabitleri, cagriSeferHedefi, cagriTurAcIsle, kopusVoidEdilirMi, type CagriDurumu } from './kalip/cagri';
+import { cagriAraligi, cagriKalibi, cagriKarnesi, cagriSabitleri, cagriSeferHedefi, cagriTurAcIsle, kopusVoidEdilirMi, p03Izleme, type CagriAcilisi, type CagriDurumu } from './kalip/cagri';
 import {
   OyuncuTurGovdesiSemasi,
   ayristir,
@@ -58,7 +58,7 @@ import {
 } from './kalip/likidite';
 import { p02Ayari, p02GorunurDurum, p02Karnesi, sinyalSeferiKalibi, yeniSeferAcilisMs, type P02Durumu, type P02KarneIslemi, type P02Teklifi } from './kalip/sinyal-seferi';
 import { ogrenildiMi, p08AcisKarari, p08BaslangicP1x, p08Baglami, tasfiyeKalibi, type P08Durum } from './kalip/tasfiye';
-import { p01KararKur, p01Karne, p01Onizleme, p05IsaretDersiMi, p05Karne, tpSlGorunurDurum, tpSlIslemKaydiGerekir, tpSlKalibi, type TpSlDurumu, type TpSlKarari } from './kalip/tp-sl-tur';
+import { p01KararKur, p01Karne, p01Onizleme, p05IsaretDersiMi, p05Karne, p05Olcer, tpSlGorunurDurum, tpSlIslemKaydiGerekir, tpSlKalibi, type TpSlDurumu, type TpSlKarari } from './kalip/tp-sl-tur';
 import { bolgeCumleSatirlari, type CumleSatiri, p01Cumleleri, p02BitisSatirlari, p02Cumleleri, p03Cumleleri, p05Cumleleri } from './sonuc.cumlesi';
 import { zamanaYaymaKalibi, zamanaYaymaSiradakiOlayMs, type ZamanaYaymaDurumu } from './kalip/zamana-yayma';
 import type { IstemciTurBaglami, IstemciTurEylemi, KalipEki, KayitliKalip, SeferTurOzeti } from './tur.service';
@@ -130,6 +130,14 @@ const tpSlEki: KalipEki = {
     const sembol = metin(b.sabitler, 'SEMBOL');
     const [mumlar, canli] = await Promise.all([b.kapanmisMumlar(sembol, metin(b.sabitler, 'IV'), ATR_GECMISI), b.canli(sembol)]);
     return p01Onizleme(b.sabitler, b.sorgu as { tpAtr?: number; slAtr?: number }, mumlar, canli, b.simdiMs);
+  },
+  /** R3-PLAN (g) · KARAR 146: P05 bekleme ölçeri — worker'ın işaret aramasıyla aynı mumlar (IV · ATR_GECMISI) ve `p05Olc`. */
+  async bekleme(b) {
+    if (!p05IsaretDersiMi(b.sabitler)) return {};
+    const syms = metin(b.sabitler, 'SYMS').split(',');
+    const iv = metin(b.sabitler, 'IV');
+    const [mumlar, canli] = await Promise.all([Promise.all(syms.map((x) => b.kapanmisMumlar(x, iv, ATR_GECMISI))), Promise.all(syms.map((x) => b.canli(x)))]);
+    return { p05Olcer: p05Olcer(b.sabitler, { mumlar: Object.fromEntries(syms.map((x, i) => [x, mumlar[i]!])), canliTaze: canli.every((c) => c !== null) }) };
   },
   karne(s, g) {
     // Blok 533 · KARAR 10: cümle (`sonuc.cumlesi.ts`) P05'te NEED girişten sonra (pilot «3. girişten sonra»,
@@ -203,6 +211,21 @@ const cagriEki: KalipEki = {
   // TS-1b B4: karar penceresinde canlı veri koptu → VOID offline (pilot :511).
   kopusVoidEdilirMi: (_s, tur, simdi, taze) => !taze && kopusVoidEdilirMi(tur as { durum: typeof tur.durum; durumVerisi: CagriDurumu }, simdi),
   gorunurDurum: (s, tur) => cagriGorunurDurum(s, tur.durumVerisi as CagriDurumu),
+  /** R3-PLAN (g) · KARAR 146: P03 izleme ızgarası — worker'ın kırılım dedektörüyle aynı aralık (`cagriAraligi`, N kapanmış mum). */
+  async bekleme(b) {
+    const c = cagriSabitleri(b.sabitler);
+    const [mumlar, canli] = await Promise.all([Promise.all(c.semboller.map((x) => b.kapanmisMumlar(x, c.aralik, c.n))), Promise.all(c.semboller.map((x) => b.canli(x)))]);
+    return {
+      p03Izleme: p03Izleme(b.sabitler, {
+        araliklar: Object.fromEntries(c.semboller.map((x, i) => [x, mumlar[i] ? cagriAraligi(b.sabitler, mumlar[i]!) : null])),
+        canli: Object.fromEntries(c.semboller.map((x, i) => [x, canli[i]!])),
+        turlar: b.turlar.filter((t) => t.kalip === 'cagri').map((t) => ({
+          sembol: t.sembol, durum: t.durum, durumVerisi: t.durumVerisi as CagriDurumu, kirilimMumMs: (t.karar as CagriAcilisi).kirilimMumMs,
+        })),
+        simdiMs: b.simdiMs, tazeMs: b.tazeMs,
+      }),
+    };
+  },
   /** Blok 533 (DENETIM-KAYIP P03 #19/#20/#28/#30): seçime göre karne + cümle (sefer bitince). Pilotta puan yok. */
   karne(_s, g) {
     const k = cagriKarnesi(g.turlar);

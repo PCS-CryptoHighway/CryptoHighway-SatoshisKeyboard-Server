@@ -247,6 +247,13 @@ describe('Ş · SeferDto bekleme alanları', () => {
     expect(SeferDtoSemasi.safeParse(eksik).success).toBe(false);
     expect(SeferDtoSemasi.safeParse({ ...d, p05Olcer: [{ ...olcer[0], fazla: 1 }] }).success).toBe(false);
     expect(SeferDtoSemasi.safeParse({ ...d, p03Izleme: [{ sembol: 'X' }] }).success).toBe(false);
+    const izleme = {
+      sembol: 'BTCUSDT', ust: 110, alt: 90, fiyat: 100, yukariUzaklik: { yuzde: 10, fiyat: 10 }, asagiUzaklik: { yuzde: 10, fiyat: 10 },
+      hal: 'izliyor', disariYon: null, puanlanan: null, puanMumu: 5, olayMumuMs: null,
+    };
+    expect(SeferDtoSemasi.safeParse({ ...d, p03Izleme: [izleme] }).success).toBe(true);
+    expect(SeferDtoSemasi.safeParse({ ...d, p03Izleme: [{ ...izleme, fazla: 1 }] }).success).toBe(false);
+    expect(SeferDtoSemasi.safeParse({ ...d, p03Izleme: [{ ...izleme, hal: 'BREAK' }] }).success).toBe(false);
     expect(SeferDtoSemasi.safeParse({ ...d, p05Olcer: null, p03Izleme: null }).success).toBe(true);
   });
 });
