@@ -418,11 +418,7 @@ export function p05IsaretAra(
     if (d && d.ratio < TH * YK) kurulum[sym] = true
   }
   if (g.acikTurVar || g.simdiMs < g.beklemeBitisMs) return { isaret: null, kurulum, olcumler }
-  let ust: P05Olcum | null = null
-  for (const sym of SYMS) {
-    const d = olcumler[sym]
-    if (d && (!ust || d.ratio > ust.ratio)) ust = d
-  }
+  const ust = p05UstOlcum(SYMS, olcumler)
   if (!ust || !(ust.ratio >= TH) || !kurulum[ust.sembol]) return { isaret: null, kurulum, olcumler }
   kurulum[ust.sembol] = false
   return {
@@ -430,6 +426,53 @@ export function p05IsaretAra(
     kurulum,
     olcumler,
   }
+}
+
+/** Pilot `topSym`: en yüksek oranlı ölçüm (eşitlikte SYMS sırası). İşaret ve ölçer aynı seçimi okur. */
+function p05UstOlcum(SYMS: readonly string[], olcumler: Readonly<Record<string, P05Olcum | null>>): P05Olcum | null {
+  let ust: P05Olcum | null = null
+  for (const sym of SYMS) {
+    const d = olcumler[sym]
+    if (d && (!ust || d.ratio > ust.ratio)) ust = d
+  }
+  return ust
+}
+
+/**
+ * R3-PLAN (g) · KARAR 146 — P05 bekleme ölçeri (pilot P05-T030:550-552 `f2olcer`). Sembol başına
+ * algılayıcının KENDİ ölçümü (`p05Olc`, işaretin okuduğu kapanmış mumlarla): `hareketAtr` = pilot
+ * `ratio` (pencere hareketi ÷ ATR) · `oran` = hareketAtr ÷ TH (1 = eşik; pilot çubuğu oran/1,5, eşik
+ * işareti %66,7) · `esikteMi` = ratio ≥ TH · `ust` = işaretin seçeceği sembol (`p05UstOlcum`).
+ * Bir sembolün mumu eksikse ya da canlı fiyat taze değilse null (OFFLINE; worker da o tikte aramaz).
+ */
+export interface P05OlcerSatiri {
+  sembol: string
+  hareketAtr: number
+  oran: number
+  yon: 'LONG' | 'SHORT'
+  esikteMi: boolean
+  ust: boolean
+}
+export function p05Olcer(
+  s: DersSabitleri,
+  g: { mumlar: Readonly<Record<string, readonly Mum[] | null>>; canliTaze: boolean },
+): P05OlcerSatiri[] | null {
+  if (!g.canliTaze) return null
+  const SYMS = metinSabiti(s, 'SYMS').split(',')
+  const TH = sayiSabiti(s, 'TH')
+  const olcumler: Record<string, P05Olcum | null> = {}
+  for (const sym of SYMS) {
+    const m = g.mumlar[sym]
+    if (!m) return null
+    const d = p05Olc(s, sym, m)
+    if (!d) return null
+    olcumler[sym] = d
+  }
+  const ust = p05UstOlcum(SYMS, olcumler)
+  return SYMS.map((sym) => {
+    const d = olcumler[sym]!
+    return { sembol: sym, hareketAtr: d.ratio, oran: d.ratio / TH, yon: d.dir > 0 ? 'LONG' : 'SHORT', esikteMi: d.ratio >= TH, ust: d === ust }
+  })
 }
 
 /** Pilot `close()` sonrası `coolUntil = kapanış + COOL`. */

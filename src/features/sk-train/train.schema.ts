@@ -268,6 +268,39 @@ export const TurDtoSemasi = z
   })
   .strict();
 
+/** R3-PLAN (g) · P03 izleme hali (pilot sekmesi: — · BREAK · SCORING · OUTSIDE). */
+export const P03_IZLEME_HALLERI = ['izliyor', 'kirilim', 'puanlaniyor', 'disarida'] as const;
+
+/** R3-PLAN (g) · `kalip/tp-sl-tur.ts` › `p05Olcer` satırı (pilot P05-T030:550-552). */
+export const P05OlcerSatiriSemasi = z
+  .object({
+    sembol: z.string(),
+    hareketAtr: z.number().finite().nonnegative(),
+    oran: z.number().finite().nonnegative(),
+    yon: z.enum(['LONG', 'SHORT']),
+    esikteMi: z.boolean(),
+    ust: z.boolean(),
+  })
+  .strict();
+
+const p03Uzaklik = z.object({ yuzde: z.number().finite(), fiyat: z.number().finite() }).strict();
+/** R3-PLAN (g) · `kalip/cagri.ts` › `p03Izleme` satırı (pilot P03-T014:633-636 · :701-732). */
+export const P03IzlemeSatiriSemasi = z
+  .object({
+    sembol: z.string(),
+    ust: z.number().finite().positive(),
+    alt: z.number().finite().positive(),
+    fiyat: z.number().finite().positive(),
+    yukariUzaklik: p03Uzaklik,
+    asagiUzaklik: p03Uzaklik,
+    hal: z.enum(P03_IZLEME_HALLERI),
+    disariYon: z.union([z.literal(1), z.literal(-1)]).nullable(),
+    puanlanan: z.number().int().min(0).nullable(),
+    puanMumu: z.number().int().min(1),
+    olayMumuMs: z.number().int().nonnegative().nullable(),
+  })
+  .strict();
+
 export const SeferDtoSemasi = z
   .object({
     id: z.string(),
@@ -290,6 +323,13 @@ export const SeferDtoSemasi = z
     araKarne: z.record(z.unknown()).nullable(),
     /** Sıradaki tur ne zaman (sunucunun mum takvimi); bilinmiyorsa null. */
     siradakiTur: zaman.nullable(),
+    /**
+     * R3-PLAN (g) · KARAR 146: P05 bekleme ölçeri (açık P05 seferinde, tur olsa da olmasa da). Öteki dersler,
+     * biten sefer ya da taze fiyat/mum yok → null (OFFLINE). Sayılar algılayıcının kendi ölçümü; istemci hesaplamaz.
+     */
+    p05Olcer: z.array(P05OlcerSatiriSemasi).nullable(),
+    /** R3-PLAN (g) · KARAR 146: P03 izleme ızgarası (sembol başına aralık · uzaklık · hal). Aynı null kuralı. */
+    p03Izleme: z.array(P03IzlemeSatiriSemasi).nullable(),
     odul: OdulDtoSemasi.optional(),
   })
   .strict();
@@ -673,12 +713,14 @@ export function seferDto(
   odul?: OdulDto,
   gorunurDurum?: (t: SkTrainTur) => Record<string, unknown> | null,
   araKarne: Record<string, unknown> | null = null,
+  bekleme: { p05Olcer: SeferDto['p05Olcer']; p03Izleme: SeferDto['p03Izleme'] } = { p05Olcer: null, p03Izleme: null },
 ): SeferDto {
   return SeferDtoSemasi.parse({
     id: s.id, dersId: s.dersId, durum: s.durum, baslangicP1x: guvenliSayi(s.baslangicP1x), bakiyeP1x: guvenliSayi(s.bakiyeP1x),
     hedefTur: s.hedefTur, bitenTur: s.bitenTur, acildi: s.acildi.toISOString(), bitti: iso(s.bitti),
     turlar: [...s.turlar].sort((a, b) => a.sira - b.sira).map((t) => turDto(t, undefined, gorunurDurum ? gorunurDurum(t) : null)),
     karne: nesne(s.karneJson), araKarne: s.durum === 'ACIK' ? araKarne : null, siradakiTur: iso(siradakiTur),
+    p05Olcer: s.durum === 'ACIK' ? bekleme.p05Olcer : null, p03Izleme: s.durum === 'ACIK' ? bekleme.p03Izleme : null,
     ...(odul ? { odul } : {}),
   });
 }

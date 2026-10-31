@@ -46,6 +46,7 @@ import { KLINE_ARALIK_MS } from '../../market/klines.schema'
 import {
   TERMINAL_TUR_DURUMLARI,
   TrainHatasi,
+  canliTazeMi,
   dolumUcretiP1x,
   sayiSabiti,
   type BellekTurMotoru,
@@ -57,7 +58,7 @@ import {
   type TrainTurDurumu,
   type TurGorunumu,
 } from '../kalip.arayuz'
-import { KararGovdesiSemasi } from '../train.schema'
+import { KararGovdesiSemasi, P03_IZLEME_HALLERI } from '../train.schema'
 import { gecerliTurYeri, turTamamMi, yerleriCoz, type TurYeri } from '../tur.atama'
 
 // ─── Ders sabitleri (pilot :395 · :402-403 · :399; kaynak izi `kaynak-izi/kayit.json`) ──
@@ -539,6 +540,69 @@ export function cagriAcilabilirMi(sabitler: DersSabitleri, turlar: readonly Cagr
   const mesgul = turlar.some((t) => t.sembol === sembol && !TERMINAL_TUR_DURUMLARI.has(t.durum))
   const karar = turlar.filter((t) => gecerliTurYeri(t.durumVerisi.turYeri) !== null || cagriSayildiMi(t.durumVerisi)).length
   return !aktif && !mesgul && karar < c.tur
+}
+
+export type P03IzlemeHali = (typeof P03_IZLEME_HALLERI)[number]
+
+/** Uzaklık: işaretli (fiyat sınırın ötesindeyse eksi). `yuzde` = fark ÷ fiyat × 100 (pilot `dist`). */
+export interface P03Uzaklik { yuzde: number; fiyat: number }
+export interface P03IzlemeSatiri {
+  sembol: string
+  ust: number
+  alt: number
+  fiyat: number
+  yukariUzaklik: P03Uzaklik
+  asagiUzaklik: P03Uzaklik
+  hal: P03IzlemeHali
+  /** `disarida`: hangi sınırın ötesinde; öteki hallerde null. */
+  disariYon: CagriYonu | null
+  /** `puanlaniyor`: puanlanan kapanmış mum (pilot `e.after`); öteki hallerde null. */
+  puanlanan: number | null
+  puanMumu: number
+  /** `kirilim` · `puanlaniyor`: çağrının kırılım (olay) mumunun açılışı; öteki hallerde null. */
+  olayMumuMs: number | null
+}
+
+/**
+ * R3-PLAN (g) · KARAR 146 — P03 izleme ızgarası (pilot P03-T014:633-636 `dist` · :701-732 sembol sekmesi +
+ * izleme). Aralık algılayıcının kendi `cagriAraligi`ndan, taze kapısı worker'ınkiyle aynı (`canliTazeMi` +
+ * `aralikTazeMi`); hal önceliği pilot sırası: karar bekleyen çağrı (BREAK) › puanlanan çağrı (SCORING) ›
+ * fiyat aralık dışında (OUTSIDE) › izliyor. Bir sembolün taze fiyatı ya da aralığı yoksa null (OFFLINE).
+ */
+export function p03Izleme(
+  sabitler: DersSabitleri,
+  g: {
+    araliklar: Readonly<Record<string, CagriAraligi | null>>
+    canli: Readonly<Record<string, CanliFiyat | null>>
+    turlar: readonly (CagriTurOzeti & { kirilimMumMs: number })[]
+    simdiMs: number
+    tazeMs: number
+  },
+): P03IzlemeSatiri[] | null {
+  const c = cagriSabitleri(sabitler)
+  const satirlar: P03IzlemeSatiri[] = []
+  for (const sym of c.semboller) {
+    const a = g.araliklar[sym] ?? null
+    const f = g.canli[sym] ?? null
+    if (!f || f.sembol !== sym || !canliTazeMi(f, g.simdiMs, g.tazeMs) || !a || !aralikTazeMi(sabitler, a, f.zamanMs)) return null
+    const p = f.fiyat
+    const bekleyen = g.turlar.find((t) => t.sembol === sym && kopusVoidEdilirMi(t, g.simdiMs))
+    const puanlanan = bekleyen ? undefined : g.turlar.find((t) => t.sembol === sym && !TERMINAL_TUR_DURUMLARI.has(t.durum))
+    const disari: CagriYonu | null = p > a.ust ? 1 : p < a.alt ? -1 : null
+    const hal: P03IzlemeHali = bekleyen ? 'kirilim' : puanlanan ? 'puanlaniyor' : disari !== null ? 'disarida' : 'izliyor'
+    const olay = bekleyen ?? puanlanan
+    satirlar.push({
+      sembol: sym, ust: a.ust, alt: a.alt, fiyat: p,
+      yukariUzaklik: { yuzde: ((a.ust - p) / p) * 100, fiyat: a.ust - p },
+      asagiUzaklik: { yuzde: ((p - a.alt) / p) * 100, fiyat: p - a.alt },
+      hal,
+      disariYon: hal === 'disarida' ? disari : null,
+      puanlanan: puanlanan ? puanlanan.durumVerisi.sonraki : null,
+      puanMumu: c.m,
+      olayMumuMs: olay ? olay.kirilimMumMs : null,
+    })
+  }
+  return satirlar
 }
 
 /**

@@ -737,7 +737,8 @@ export function p02Karnesi(
     durum: g.durum,
     n,
     bakiyeP1x: cur,
-    degisimYuzde: (cur / start - 1) * 100,
+    // R3-PLAN (g) · KARAR 146: bakiye ÷ başlangıç − 1 (mini kart %); başlangıç 0 → null (KARAR 39, bölme yok).
+    degisimYuzde: start > 0 ? (cur / start - 1) * 100 : null,
     tepeP1x: peak,
     kazanc: trades.filter((x) => x.netP1x > 0).length,
     kayip: trades.filter((x) => x.netP1x < 0).length,

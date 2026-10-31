@@ -301,7 +301,7 @@ describe.each(['w1', 'w2'] as const)('M · %s seferi motorda (Wilder) — pilotl
     expect([kn.riskMin, kn.riskMax, kn.riskOrt, kn.riskSd, kn.ikiKayipSonrasiRisk, kn.digerRisk]).toEqual([p.rmin, p.rmax, p.avg, p.sd, p.after, p.other]);
     yakin(kn.enDerinDususYuzde, p.maxDD, 1e-3);
     yakin(kn.geriCikisYuzde, p.need, 1e-3);
-    yakin(kn.degisimYuzde, p.chg, 1e-3);
+    yakin(kn.degisimYuzde!, p.chg, 1e-3);
     yakin(kn.tepeP1x, p.peak * 100, 1.5 * p.n);
     yakin(kn.ucretP1x, p.fees * 100, p.n);
     yakin(kn.brutP1x, p.gross * 100, p.n);
