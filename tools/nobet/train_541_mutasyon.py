@@ -31,7 +31,8 @@ MUTANTLAR = [
     ('m09-anahtar-startsiz', KV, "${q.startTime === undefined ? '' : `:s${q.startTime}`}", "", T),
     ('m10-param-gitmez', KV, "...(q.startTime === undefined ? {} : { startTime: q.startTime }) }", "}", T),
     ('m11-coerce-bos-0', KS, "startTime: z\n    .string()\n    .regex(/^\\d{1,16}$/)\n    .transform(Number)\n    .pipe(z.number().int().min(0).max(Number.MAX_SAFE_INTEGER))", "startTime: z.coerce.number().int().min(0)", T),
-    ('m12-negatif-kabul', KS, ".regex(/^\\d{1,16}$/)", ".regex(/^-?\\d{1,16}$/)", T),
+    # m12 ilk koşuda SAĞ KALDI = eşdeğer mutant (yalnız regex gevşetildi; `.min(0)` -1'i yine reddetti). İki koruma birden:
+    ('m12-negatif-kabul', KS, ".regex(/^\\d{1,16}$/)\n    .transform(Number)\n    .pipe(z.number().int().min(0)", ".regex(/^-?\\d{1,16}$/)\n    .transform(Number)\n    .pipe(z.number().int()", T),
 ]
 
 

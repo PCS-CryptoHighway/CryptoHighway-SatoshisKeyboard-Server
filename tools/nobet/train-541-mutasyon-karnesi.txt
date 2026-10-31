@@ -1,0 +1,15 @@
+Blok 541 · R3-PLAN (c)+(g) mutasyon karnesi — tools/nobet/train_541_mutasyon.py · hedef tests/sk/sk-train-541-zil-klines.test.ts (izole DB)
+2026-10-31 · taban 5b3cccb5
+m01-tekillik-durumsuz	ÖLDÜ
+m02-tekillik-tursuz	ÖLDÜ
+m03-ayni-durum-gecis-verir	ÖLDÜ
+m04-degdi-atlanir	ÖLDÜ
+m05-aksiyon-true	ÖLDÜ
+m06-yalniz-terminalde	ÖLDÜ
+m07-olay-ani-yok	ÖLDÜ
+m08-eksik-metin-yazilir	ÖLDÜ
+m09-anahtar-startsiz	ÖLDÜ
+m10-param-gitmez	ÖLDÜ
+m11-coerce-bos-0	ÖLDÜ
+m12-negatif-kabul	ilk koşu SAĞ KALDI (eşdeğer: yalnız regex gevşedi, .min(0) -1'i reddetti) → iki koruma birden kaldırıldı → ÖLDÜ
+öldü 12 / 12 (derlenmeyen 0)
