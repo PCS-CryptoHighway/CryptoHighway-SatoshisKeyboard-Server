@@ -121,7 +121,7 @@ const tpSlEki: KalipEki = {
     return { eylem: 'ac', karar: p01KararKur(b.sabitler, b.karar, mumlar, b.simdiMs) };
   },
   /** Blok 528: çizilecek giriş/TP/SL + saatler (iç durumdan; §3.11 istemci hesaplamaz). */
-  gorunurDurum: (s, tur, canli) => tpSlGorunurDurum(s, tur.durumVerisi as TpSlDurumu, tur.karar as TpSlKarari, canli),
+  gorunurDurum: (s, tur, canli) => tpSlGorunurDurum(s, tur.durumVerisi as TpSlDurumu, tur.karar as TpSlKarari, canli, tur.durum === 'BEKLIYOR' || tur.durum === 'ACIK'),
   // Blok 533: açık K/Z (P01/P05) ve P05 ENTRY DELAY son taze fiyatla (DENETIM-KAYIP P01 #25 · P05 #17).
   canliGorunur: true,
   /** Blok 528: P01 tur açılmadan TP/SL fiyatı + ATR (canlı veriden; yoksa null). P05 turu sunucu açar → önizleme yok. */

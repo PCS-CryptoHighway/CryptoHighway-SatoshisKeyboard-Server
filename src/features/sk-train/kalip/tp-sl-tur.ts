@@ -603,6 +603,8 @@ export interface PozisyonDurumu extends Ortak {
   bitisMs: number | null
   /** P05 izleme: işaretten beri yön ucu (zirve) — P01'de giriş fiyatı. */
   zirve: number
+  /** Blok 542-c: P05 iz ucu (pilot `hiP/loP` → `bestSoFar`; `IsaretDurumu.izUc`). */
+  izUc?: number
   p05?: P05Izi
 }
 export interface BirakDurumu extends Ortak {
@@ -613,13 +615,21 @@ export interface BirakDurumu extends Ortak {
   /** Karardan beri lehteki en iyi fiyat (pilot `best`). */
   enIyi: number
   zirve: number
+  izUc?: number
   p05: P05Izi
 }
 export interface IsaretDurumu extends Ortak {
   faz: 'isaret'
   isaret: P05Isareti
   zirve: number
+  /**
+   * Blok 542-c · KARAR 146: işaret ANINDAN beri işaret yönündeki en iyi fiyat (pilot `hiP/loP` işaret
+   * fiyatından başlar → `bestSoFar`). `zirve`den farkı: işaret öncesi mumların ucu girmez. Eski kayıtta yok.
+   */
+  izUc?: number
 }
+/** Yön ucu: LONG en yüksek, SHORT en düşük; iz ucu olmayan eski kayıt öyle kalır. */
+const izUcuKat = (y: Yon, uc: number | undefined, f: number): number | undefined => (uc === undefined ? undefined : y > 0 ? Math.max(uc, f) : Math.min(uc, f))
 /** P05 kayıt izi (pilot `close()` girdileri). */
 export interface P05Izi { isaret: P05Isareti; decT: number; decP: number }
 export type TpSlDurumu = PozisyonDurumu | BirakDurumu | IsaretDurumu
@@ -628,11 +638,18 @@ export type TpSlDurumu = PozisyonDurumu | BirakDurumu | IsaretDurumu
  * Blok 528 · `TurDto.gorunurDurum` (B9): istemcinin çizeceği TP/SL/giriş + saatler, turun KENDİ iç
  * durumundan (sunucunun hesabı; istemci a·ATR hesaplamaz §3.11). Null kuralı `TpSlGorunurDurumSemasi`.
  */
-export function tpSlGorunurDurum(s: DersSabitleri, d: TpSlDurumu, karar?: TpSlKarari | null, canli?: CanliFiyat | null): TpSlGorunurDurum {
+export function tpSlGorunurDurum(
+  s: DersSabitleri, d: TpSlDurumu, karar?: TpSlKarari | null, canli?: CanliFiyat | null,
+  /** Blok 542-c: tur açık mı (BEKLIYOR · ACIK); bitmiş turda `iz.enIyiP` null. */
+  acik = false,
+): TpSlGorunurDurum {
   // Blok 533 (DENETIM-KAYIP P05 #17 iz): START → FLAG (→ karar) noktaları; NOW = `canli`. P01'de null.
   const i5 = d.ders === 'P05' ? (d.faz === 'isaret' ? d.isaret : d.p05!.isaret) : null
   const kararIzi = d.ders === 'P05' && d.faz !== 'isaret' ? d.p05! : null
-  const iz = i5 ? { originT: i5.originT, origin: i5.origin, flagT: i5.flagT, flagP: i5.flagP, decT: kararIzi?.decT ?? null, decP: kararIzi?.decP ?? null } : null
+  // Blok 542-c (pilot izHTML `bestSoFar` = hiP/loP ∪ şimdiki fiyat): saklı iz ucu + son taze fiyat; bitmiş tur / eski kayıt null.
+  const izUc = d.ders === 'P05' && acik && d.izUc !== undefined ? d.izUc : null
+  const enIyiP = izUc === null ? null : canli && canli.sembol === d.sembol && canli.fiyat > 0 ? izUcuKat(d.yon, izUc, canli.fiyat)! : izUc
+  const iz = i5 ? { originT: i5.originT, origin: i5.origin, flagT: i5.flagT, flagP: i5.flagP, decT: kararIzi?.decT ?? null, decP: kararIzi?.decP ?? null, enIyiP } : null
   const ortak = {
     ders: d.ders, faz: d.faz, sembol: d.sembol, yon: d.yon > 0 ? 'LONG' : 'SHORT', atr: d.atr, iz,
     plan: d.faz === 'pozisyon' ? tpSlPlani(s, d, karar ?? null) : null,
@@ -714,7 +731,7 @@ type CikisNedeni = 'TP' | 'SL' | 'SURE'
  */
 type CikisKurali = 'ornek' | 'acilis' | 'seviye'
 interface Cikis { neden: CikisNedeni; fiyat: number; zamanMs: number; kanit: Mum; kural: CikisKurali }
-interface Yurutme { cikis: Cikis | null; voidNeden?: string; voidKanit?: Mum; zirve: number; yaklasik: boolean }
+interface Yurutme { cikis: Cikis | null; voidNeden?: string; voidKanit?: Mum; zirve: number; izUc?: number; yaklasik: boolean }
 
 /** Seviye testi: `yonu` yönünde seviyeye vardı ya da geçti. */
 const otesinde = (f: number, seviye: number, yonu: Yon) => yonu * (f - seviye) >= 0
@@ -729,8 +746,9 @@ function pozisyonuYurut(d: PozisyonDurumu, kanit: readonly Mum[]): Yurutme {
   const tpOtesi = (f: number) => otesinde(f, d.tp, y)
   const zirveBasMs = d.p05 ? d.p05.isaret.flagT : d.girisMs
   let zirve = d.zirve
+  let izUc = d.izUc
   let yaklasik = d.yaklasik
-  const kat = (f: number) => { zirve = y > 0 ? Math.max(zirve, f) : Math.min(zirve, f) }
+  const kat = (f: number) => { zirve = y > 0 ? Math.max(zirve, f) : Math.min(zirve, f); izUc = izUcuKat(y, izUc, f) }
   const tamUc = (m: Mum) => kat(y > 0 ? m.high : m.low)
   const bitti = (neden: CikisNedeni, fiyat: number, k: Mum, kural: CikisKurali, zamanMs: number): Yurutme => ({ cikis: { neden, fiyat, zamanMs, kanit: k, kural }, zirve, yaklasik })
   const bos = (neden: string, k: Mum): Yurutme => ({ cikis: null, voidNeden: neden, voidKanit: k, zirve, yaklasik })
@@ -773,7 +791,7 @@ function pozisyonuYurut(d: PozisyonDurumu, kanit: readonly Mum[]): Yurutme {
     if (slDegdi || tpDegdi) return bos('seviyeye-degen-mum', m)
     tamUc(m)
   }
-  return { cikis: null, zirve, yaklasik }
+  return { cikis: null, zirve, izUc, yaklasik }
 }
 
 /**
@@ -896,7 +914,7 @@ export const tpSlKalibi: TrainKalibi<TpSlKarari, TpSlDurumu> = {
       const i = karar.isaret
       return {
         durum: 'BEKLIYOR', sembol: i.sembol, aralik: TP_SL_IZLEME_ARALIGI, dolumlar: [],
-        durumVerisi: { faz: 'isaret', ders: 'P05', sembol: i.sembol, yon: i.dir, atr: i.atr, yaklasik: false, isaret: i, zirve: i.zirve },
+        durumVerisi: { faz: 'isaret', ders: 'P05', sembol: i.sembol, yon: i.dir, atr: i.atr, yaklasik: false, isaret: i, zirve: i.zirve, izUc: i.flagP },
       }
     }
     const sembol = metinSabiti(s, 'SEMBOL')
@@ -914,7 +932,7 @@ export const tpSlKalibi: TrainKalibi<TpSlKarari, TpSlDurumu> = {
     if (d.faz === 'pozisyon') {
       const r = pozisyonuYurut(d, kanit)
       if (r.voidNeden) return voidAdimi(d, r.zirve, r.yaklasik, r.voidNeden, r.voidKanit!)
-      if (!r.cikis) return { durum: 'ACIK', dolumlar: [], durumVerisi: { ...d, zirve: r.zirve, yaklasik: r.yaklasik } }
+      if (!r.cikis) return { durum: 'ACIK', dolumlar: [], durumVerisi: { ...d, zirve: r.zirve, izUc: r.izUc, yaklasik: r.yaklasik } }
       return pozisyonKapat(s, tur, d, r.cikis, r.zirve, r.yaklasik)
     }
     if (d.faz === 'birak') {
@@ -923,8 +941,9 @@ export const tpSlKalibi: TrainKalibi<TpSlKarari, TpSlDurumu> = {
       const y = d.yon
       let enIyi = d.enIyi
       let zirve = d.zirve
+      let izUc = d.izUc
       let yaklasik = d.yaklasik
-      const zirveyeKat = (f: number) => { zirve = y > 0 ? Math.max(zirve, f) : Math.min(zirve, f) }
+      const zirveyeKat = (f: number) => { zirve = y > 0 ? Math.max(zirve, f) : Math.min(zirve, f); izUc = izUcuKat(y, izUc, f) }
       const enIyiyeKat = (f: number) => { enIyi = y > 0 ? Math.max(enIyi, f) : Math.min(enIyi, f) }
       const kapat = (fiyat: number, k: Mum, zamanMs: number): KalipAdimi<TpSlDurumu> => ({
         durum: 'KAPANDI', dolumlar: [], netP1x: 0, durumVerisi: { ...d, enIyi, zirve, yaklasik },
@@ -959,7 +978,7 @@ export const tpSlKalibi: TrainKalibi<TpSlKarari, TpSlDurumu> = {
         }
         enIyiyeKat(uc)
       }
-      return { durum: 'ACIK', dolumlar: [], durumVerisi: { ...d, enIyi, zirve, yaklasik } }
+      return { durum: 'ACIK', dolumlar: [], durumVerisi: { ...d, enIyi, zirve, izUc, yaklasik } }
     }
     // işaret: karar penceresi (oyuncu yoksa karar yok → KACIRILDI_GECERLI, seriye sayılmaz)
     const i = d.isaret
@@ -967,8 +986,9 @@ export const tpSlKalibi: TrainKalibi<TpSlKarari, TpSlDurumu> = {
     const y = i.dir
     const geriMi = (f: number) => otesinde(f, i.origin, (-y) as Yon)
     let zirve = d.zirve
+    let izUc = d.izUc
     let yaklasik = d.yaklasik
-    const zirveyeKat = (f: number) => { zirve = y > 0 ? Math.max(zirve, f) : Math.min(zirve, f) }
+    const zirveyeKat = (f: number) => { zirve = y > 0 ? Math.max(zirve, f) : Math.min(zirve, f); izUc = izUcuKat(y, izUc, f) }
     // KARAR 42 d: pencere içinde görüldüyse HATA, görülmediyse GEÇERLİ (P02 `kacirmaTuru` kalıbı).
     const goruldu = (tur.karar as P05Karari).gorulduMs
     const kacirmaTuru = goruldu != null && goruldu < sonMs ? 'KACIRILDI_HATA' : 'KACIRILDI_GECERLI'
@@ -1004,7 +1024,7 @@ export const tpSlKalibi: TrainKalibi<TpSlKarari, TpSlDurumu> = {
       if (degdi) return voidAdimi(d, zirve, yaklasik, 'seviyeye-degen-mum', m) // KARAR 42 b: "geri" kanıtı yalnız işlem kaydı
       if (m.closeTime >= sonMs - 1) return kacirildi('expired', sonMs, null, null, null)
     }
-    return { durum: 'BEKLIYOR', dolumlar: [], durumVerisi: { ...d, zirve, yaklasik } }
+    return { durum: 'BEKLIYOR', dolumlar: [], durumVerisi: { ...d, zirve, izUc, yaklasik } }
   },
 
   kararVer(s, tur, karar, canli, simdiMs): KalipAdimi<TpSlDurumu> {
@@ -1020,9 +1040,10 @@ export const tpSlKalibi: TrainKalibi<TpSlKarari, TpSlDurumu> = {
     if (i.dir * (p - i.origin) <= 0) throw new TrainHatasi('WINDOW_CLOSED', 'Price is back at the start of the move', { neden: 'back' })
     const iz: P05Izi = { isaret: i, decT: simdiMs, decP: p }
     const zirve = i.dir > 0 ? Math.max(d.zirve, p) : Math.min(d.zirve, p)
+    const izUc = izUcuKat(i.dir, d.izUc, p)
     const bitisMs = simdiMs + sayiSabiti(s, 'ROUND_MS')
     if (k.data.secim === 'birak') {
-      return { durum: 'ACIK', dolumlar: [], durumVerisi: { faz: 'birak', ders: 'P05', sembol: i.sembol, yon: i.dir, atr: i.atr, yaklasik: d.yaklasik, girisMs: canli.zamanMs, giris: p, bitisMs, enIyi: p, zirve, p05: iz } }
+      return { durum: 'ACIK', dolumlar: [], durumVerisi: { faz: 'birak', ders: 'P05', sembol: i.sembol, yon: i.dir, atr: i.atr, yaklasik: d.yaklasik, girisMs: canli.zamanMs, giris: p, bitisMs, enIyi: p, zirve, izUc, p05: iz } }
     }
     // Hedef = giriş ± HEDEF_ORAN × |giriş − başlangıç| (ders sabiti, 1:1 — EP5KAEQE; TS-K: koda gömülü değil)
     const dist = Math.abs(p - i.origin) * sayiSabiti(s, 'HEDEF_ORAN')
@@ -1030,7 +1051,7 @@ export const tpSlKalibi: TrainKalibi<TpSlKarari, TpSlDurumu> = {
     return {
       durum: 'ACIK',
       dolumlar: [dolum(canli.zamanMs, p, qty, i.dir > 0, sayiSabiti(s, 'FEE'), 'canli-1s')],
-      durumVerisi: { faz: 'pozisyon', ders: 'P05', sembol: i.sembol, yon: i.dir, atr: i.atr, yaklasik: d.yaklasik, girisMs: canli.zamanMs, giris: p, tp: p + i.dir * dist, sl: i.origin, adet: qty, bitisMs, zirve, p05: iz },
+      durumVerisi: { faz: 'pozisyon', ders: 'P05', sembol: i.sembol, yon: i.dir, atr: i.atr, yaklasik: d.yaklasik, girisMs: canli.zamanMs, giris: p, tp: p + i.dir * dist, sl: i.origin, adet: qty, bitisMs, zirve, izUc, p05: iz },
     }
   },
 }

@@ -451,9 +451,13 @@ export const TpSlGorunurDurumSemasi = z
     bitisMs: ms.nullable(),
     pencereBitisMs: ms.nullable(),
     baslangic: fiyat.nullable(),
-    /** Blok 533: P05 izinin noktaları — hareketin başı (START) · işaret (FLAG) · karar (girildi/bırakıldı; işarette null). P01 null. */
+    /**
+     * Blok 533: P05 izinin noktaları — hareketin başı (START) · işaret (FLAG) · karar (girildi/bırakıldı; işarette null). P01 null.
+     * Blok 542-c · KARAR 146: `enIyiP` = işaret anından beri işaret yönündeki en iyi fiyat (LONG en yüksek, SHORT en düşük;
+     * pilot `bestSoFar`, son taze fiyat dahil) — iz ölçeğinin tepesi. Bitmiş turda ve eski kayıtta null.
+     */
     iz: z
-      .object({ originT: ms, origin: fiyat, flagT: ms, flagP: fiyat, decT: ms.nullable(), decP: fiyat.nullable() })
+      .object({ originT: ms, origin: fiyat, flagT: ms, flagP: fiyat, decT: ms.nullable(), decP: fiyat.nullable(), enIyiP: fiyat.nullable() })
       .strict()
       .nullable(),
     /** Blok 533: açık pozisyonun kilitli planı (yalnız `pozisyon`; öteki fazlarda null). */

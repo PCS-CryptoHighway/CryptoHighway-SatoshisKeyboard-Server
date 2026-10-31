@@ -90,7 +90,7 @@ describe('G · tp-sl-tur gorunurDurum (sunucunun sayıları; istemci hesaplamaz)
     expect(g).toEqual({
       ders: 'P05', faz: 'isaret', sembol: v.isaret.sembol, yon: v.isaret.dir > 0 ? 'LONG' : 'SHORT', atr: v.isaret.atr,
       giris: null, girisMs: null, tp: null, sl: null, bitisMs: null, pencereBitisMs: v.isaret.flagT + 15 * 60_000, baslangic: v.isaret.origin, plan: null, canli: null,
-      iz: { originT: v.isaret.originT, origin: v.isaret.origin, flagT: v.isaret.flagT, flagP: v.isaret.flagP, decT: null, decP: null },
+      iz: { originT: v.isaret.originT, origin: v.isaret.origin, flagT: v.isaret.flagT, flagP: v.isaret.flagP, decT: null, decP: null, enIyiP: v.isaret.flagP }, // 542-c: yeni açılmış işaret → iz ucu = işaret fiyatı
     });
   });
 
@@ -114,7 +114,7 @@ describe('G · tp-sl-tur gorunurDurum (sunucunun sayıları; istemci hesaplamaz)
     expect(ek('tp-sl-tur').gorunurDurum!(s, gor(adim.durumVerisi))).toEqual({
       ders: 'P05', faz: 'birak', sembol: v.isaret.sembol, yon: 'SHORT', atr: v.isaret.atr, giris: v.karar.decP, girisMs: v.karar.decT,
       tp: null, sl: null, bitisMs: v.karar.decT + 120 * 60_000, pencereBitisMs: null, baslangic: v.isaret.origin, plan: null, canli: null,
-      iz: { originT: v.isaret.originT, origin: v.isaret.origin, flagT: v.isaret.flagT, flagP: v.isaret.flagP, decT: v.karar.decT, decP: v.karar.decP },
+      iz: { originT: v.isaret.originT, origin: v.isaret.origin, flagT: v.isaret.flagT, flagP: v.isaret.flagP, decT: v.karar.decT, decP: v.karar.decP, enIyiP: Math.min(v.isaret.flagP, v.karar.decP) }, // 542-c: SHORT → en düşük
     });
   });
 
