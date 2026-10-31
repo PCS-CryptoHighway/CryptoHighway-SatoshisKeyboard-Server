@@ -9,6 +9,7 @@
 - **Örnek (gerçek veri, 2026-10-31 11:41Z):** Binance kapanmış 15m mumlar + yerel Redis 6380 `market:ticks:*:1s` (salt okuma), ders sabitleri içerikten: P05 BTC hareketAtr 0,50 · oran 0,20 · ETH 0,49 · SOL 0,72 (`ust`) — hiçbiri eşikte değil; P03 BTC izliyor (↑ %0,046 · ↓ %0,32) · ETH disarida ↑ (−1,02 $) · SOL izliyor.
 - **İstemci etkisi:** iOS `SKTrainSeferDTO` Decodable (bilinmeyen anahtar yok sayılır) · RN `tipler.ts` yalnız TS tipi · web kullanmıyor → decode kırılmaz. İstemci çizimi 546 (P05) · 549 (P03) · 548 (P02 %).
 - **Lint notu:** `tp-sl-tur.ts` `let yaklasik` ×2 prefer-const hatası origin/sk'de zaten var (bu dilim dokunmadı).
+- **Tam süit** (69dc7669, kilit `server-tam-suit.lock` 15:33 alındı, 5 dk yük < 30 15:42, 15:42–16:00, `--runInBand` yok, izole DB): 742 süit · `Tests: 17 failed, 1 skipped, 9421 passed, 9439 total` = yalnız Apple ×3 (worktree'de `secrets/apple-root-ca` yok — bilinen ortam, 536/541 ile aynı).
 - **Rebase (c510f51b, 541 indi):** `tur.service.ts` `KalipEki` çakışması — 541'in `olayZilleri?` ve bu dilimin `bekleme?` kancası ikisi de kaldı; `DURUM.md` sıralandı.
 
 ## 2026-10-31 · Blok 541 · R3-PLAN (c)+(g) — P04 bölge olayı zil kaydı + `/market/klines` `startTime` · dal `sk-541-p04-zil-klines` ← origin/sk 8e4a0981 · worktree `../Server-541` · Opus 5.5 · orkestra local_938ef051 · **iniş orkestranın**
