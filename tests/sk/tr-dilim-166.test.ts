@@ -11,6 +11,7 @@
  *      Y1 tarama: TR i18n + ⓘ TR + içerik modüllerinin TR alanlarında "slot" 0
  *      Y2 sabit: Sefer yuva adları ve iki cümle bayt bayt
  */
+import { createHash } from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { SEFER_SLOTLARI, SEFER_METINLERI, SEFER_COGUL } from '../../src/features/sefer/sefer.icerik';
@@ -245,6 +246,12 @@ describe('Blok 166 · C — çoğul', () => {
       ['events:acikSayisi', { p1: 12, count: 12 }, '12 AÇIK PİYASA'],
     ];
     expect(tablo.map(([k, o]) => t('tr', k, o))).toEqual(tablo.map(([, , b]) => b));
+  });
+
+  it('onay 200: Events açık piyasa sayısı EN tekil satırı (events:acikSayisi_one «OPEN MARKET») onaylı baytta (sha256[:12]); TR tek biçim', () => {
+    const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
+    expect(sha(katalog('en', 'events')['acikSayisi_one']!)).toBe('8cd6b252dfef');
+    expect(katalog('tr', 'events')['acikSayisi_one']).toBe(katalog('tr', 'events')['acikSayisi_other']);
   });
 
   it('C4 TR `_one` satırları Blok 204 okudu (§E 8/8 ONAY), Blok 206 defterden çıkardı; `_other` hiç defterde değil', () => {
