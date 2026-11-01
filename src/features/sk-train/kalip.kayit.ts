@@ -54,8 +54,10 @@ import {
   type BolgeGorunurDurum,
   type CagriGorunurDurum,
   type KOSU_GRAFIGI_ARALIKLARI,
+  type YaymaAraligi,
   type ZamanaYaymaGorunurDurum,
   type ZamanaYaymaOnizlemeDto,
+  YAYMA_ARALIKLARI,
 } from './train.schema';
 import { cagriAraligi, cagriKalibi, cagriKarnesi, cagriSabitleri, cagriSeferHedefi, cagriTurAcIsle, kopusVoidEdilirMi, p03Izleme, type CagriAcilisi, type CagriDurumu } from './kalip/cagri';
 import {
@@ -505,6 +507,8 @@ export function zamanaYaymaOlayZilleri(onceki: unknown, sonraki: unknown): Kalip
 
 const zamanaYaymaEki: KalipEki = {
   seferTanimi: () => ({ baslangicP1x: 0, hedefTur: 1, aralik: '-' }),
+  // P06 kapanış Z1: kart süresi varsayılan plandan (pilot kare 1 «7 DAYS · 1 SLICE A DAY» = CFG_N × CFG_IV).
+  kartYayma: (s) => ({ parca: tamsayi(s, 'CFG_N'), aralik: metin(s, 'CFG_IV') }),
   // TS-1b: bırakma canlı fiyat istemez (409 değil); başlatma ister.
   kararCanliFiyatGerekir: (k) => (k as { eylem?: unknown } | null)?.eylem !== 'birak',
   siradakiOlayMs: (_s, dv) => zamanaYaymaSiradakiOlayMs(dv as ZamanaYaymaDurumu),
@@ -608,6 +612,17 @@ export const KALIP_BAGLARI: ReadonlyArray<readonly [HerhangiKalip, KalipEki]> = 
  */
 export function sunucuAcarMi(kalip: Pick<KalipEki, 'sunucuAcar'> | null | undefined, sabitler: DersSabitleri): boolean {
   return kalip?.sunucuAcar?.(sabitler) === true;
+}
+
+/**
+ * P06 kapanış Z1: ders kartının `yayma`sı — kalıp ekinin `kartYayma(sabitler)`ı; tanımlı değilse null.
+ * Aralık kartın anahtar kümesinde değilse (`YAYMA_ARALIKLARI`) hata: uydurma ya da anahtarsız süre yok.
+ */
+export function kartYaymasi(kalip: Pick<KalipEki, 'kartYayma'> | null | undefined, sabitler: DersSabitleri): { parca: number; aralik: YaymaAraligi } | null {
+  const y = kalip?.kartYayma?.(sabitler);
+  if (!y) return null;
+  if (!(YAYMA_ARALIKLARI as readonly string[]).includes(y.aralik)) throw new RangeError(`train: kart yayma aralığı ${y.aralik}`);
+  return { parca: y.parca, aralik: y.aralik as YaymaAraligi };
 }
 
 let kayit: readonly KayitliKalip[] | null = null;

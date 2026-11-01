@@ -890,7 +890,7 @@ describe('U · /sk/train uçları', () => {
     expect(r.body.data.map((d: { id: string }) => d.id)).toEqual(['X01', 'X02', 'X04', 'X06']);
     expect(r.body.data[0]).toEqual({
       id: 'X01', baslik: 'Test lesson X01', vaat: 'Two rounds on BTC, 15m candles', kalip: 'tp-sl-tur', tur: 'KARAR', yol: 'deneme-yolu',
-      sure: { aralik: '15m', tur: 2 }, kaynakIzleri: ['BK69CW0G', 'EPPPYHXV', 'MAVJMJWV', 'UCT88WB1'], oyuncuDurumu: 'acik', kosul: null, sunucuAcar: false, yeniSeferAcilis: null,
+      sure: { aralik: '15m', tur: 2 }, yayma: null, kaynakIzleri: ['BK69CW0G', 'EPPPYHXV', 'MAVJMJWV', 'UCT88WB1'], oyuncuDurumu: 'acik', kosul: null, sunucuAcar: false, yeniSeferAcilis: null,
     });
     expect(r.body.data[2]).toMatchObject({ id: 'X04', oyuncuDurumu: 'kilitli', kosul: 'Finish “Test lesson X01” in Test path to open — a loss counts too' });
     const tr = await request(app).get('/sk/train/dersler?yol=deneme-yolu').set('Authorization', tok).set('Accept-Language', 'tr-TR');
@@ -1793,6 +1793,26 @@ describe('A · olay saatli kalıp (P06): olaydan sonraki ilk gerçek fiyat örne
   });
 });
 
+// ═══ Z1 · P06 kapanış — parçalı kalıbın kart süresi `yayma` (KARAR 39 emsali: `sure` null) ═══════
+
+describe('Z1 · kart süresi kalıbın `kartYayma`sından', () => {
+  const yaymali = (aralik: string): KayitliKalip => ({ ...denemeKalibi(), kartYayma: (s) => ({ parca: sayiSabiti(s, 'N'), aralik }) }); // deneme sabiti N = 2
+
+  it('kartYayma tanımlı → sure null, yayma {parca, aralik} (dersler + detay aynı); seferTanimi süresi karta sızmaz', async () => {
+    kaliplar = [yaymali('4h'), cagriKalibi()];
+    const kart = (await svc.dersler(UID, 'en')).find((d) => d.id === 'X01')!;
+    expect(kart.sure).toBeNull();
+    expect(kart.yayma).toEqual({ parca: 2, aralik: '4h' });
+    const detay = await svc.ders(UID, 'X01', 'en');
+    expect([detay.sure, detay.yayma]).toEqual([null, { parca: 2, aralik: '4h' }]);
+  });
+
+  it('anahtarı olmayan aralık (`train:kart.yayma.<aralik>` yok) → kart kurulmaz (uydurma süre yok)', async () => {
+    kaliplar = [yaymali('15m'), cagriKalibi()];
+    await expect(svc.dersler(UID, 'en')).rejects.toThrow(/kart yayma aralığı 15m/);
+  });
+});
+
 // ═══ Z · TS-K · KARAR 39 — başlangıç 0 (kararlaşmış sıfır) · hedefTur null (kalıp bitirir) ══════
 
 describe('Z · TS-K · KARAR 39 sefer değerleri (DB + ikiz aynı kural)', () => {
@@ -1806,6 +1826,7 @@ describe('Z · TS-K · KARAR 39 sefer değerleri (DB + ikiz aynı kural)', () =>
     kaliplar = [sifirNull(), cagriKalibi()];
     const kart = (await svc.dersler(UID, 'en')).find((d) => d.id === 'X06')!;
     expect(kart.sure).toBeNull();
+    expect(kart.yayma).toBeNull(); // Z1: `kartYayma` tanımsız kalıpta yayma yok
     const { sefer } = await svc.seferAc(UID, 'X06', 'en');
     expect(sefer).toMatchObject({ baslangicP1x: 0, bakiyeP1x: 0, hedefTur: null, durum: 'ACIK' });
     expect((await seferSatiri(sefer.id)).hedefTur).toBeNull();

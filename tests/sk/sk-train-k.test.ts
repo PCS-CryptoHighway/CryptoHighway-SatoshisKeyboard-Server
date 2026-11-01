@@ -47,7 +47,7 @@ import { sinyalBul, teklifUygunMu, utcGunAraligi } from '../../src/features/sk-t
 import { ATR_GECMISI } from '../../src/features/sk-train/atr';
 import { acikSinyaller, type TrainSinyalBildirimi, type TrainTurOlayiBildirimi } from '../../src/features/sk-train/sinyal.service';
 import { TrainSunucuIsleri, sinyalPushMetni, turOlayiPushMetni } from '../../src/features/sk-train/sunucu.isleri';
-import { kalipSuresi, seferSonu, trainHome, trainIlerleme } from '../../src/features/sk-train/ilerleme.service';
+import { dersKarti, kalipSuresi, seferSonu, trainHome, trainIlerleme } from '../../src/features/sk-train/ilerleme.service';
 import { resetDatabase } from '../utils/resetDatabase';
 import express from 'express';
 import request from 'supertest';
@@ -465,8 +465,11 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     const kart = Object.fromEntries((await svc.dersler(UID, 'en')).map((d) => [d.id, d.sure]));
     expect(kart).toEqual({
       P01: { aralik: '15m', tur: 10 }, P02: { aralik: '15m', tur: 30 }, P03: { aralik: '15m', tur: 5 }, P04: { aralik: '5m', tur: 1 },
-      P05: { aralik: '15m', tur: 5 }, P06: { aralik: '-', tur: 1 }, P07: { aralik: '-', tur: 3 }, P08: null,
+      P05: { aralik: '15m', tur: 5 }, P06: null, P07: { aralik: '-', tur: 3 }, P08: null,
     });
+    // P06 kapanış Z1: parçalı kalıbın süresi `yayma`da (pilot kare 1 «7 DAYS · 1 SLICE A DAY» = CFG_N × CFG_IV); öteki dersler null.
+    const yayma = Object.fromEntries((await svc.dersler(UID, 'en')).map((d) => [d.id, d.yayma]));
+    expect(yayma).toEqual({ P01: null, P02: null, P03: null, P04: null, P05: null, P06: { parca: 7, aralik: '1d' }, P07: null, P08: null });
     const deger: Record<string, [number, number | null]> = {};
     for (const id of Object.keys(kart)) {
       const { sefer } = await svc.seferAc(UID, id, 'en');
@@ -698,6 +701,10 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     expect(h.bugununDersi).toMatchObject({ id: 'P01', sure: { aralik: '15m', tur: 10 }, oyuncuDurumu: 'acik' });
     expect(kalipSuresi(ICERIK.dersler.get('P08')!)).toBeNull();
     expect(kalipSuresi(ICERIK.dersler.get('P04')!)).toEqual({ aralik: '5m', tur: 1 });
+    // P06 kapanış Z1: Home kartı da (bugünün dersi) aynı kural — süre `yayma`da, `sure` null.
+    const p06 = ICERIK.dersler.get('P06')!;
+    expect(kalipSuresi(p06)).toBeNull();
+    expect(dersKarti(p06, 'en', 'acik', null, kalipSuresi(p06))).toMatchObject({ id: 'P06', sure: null, yayma: { parca: 7, aralik: '1d' } });
   });
 
   /** P08-perp vektör ortamı: mark 1m (yalnız kapanmış — açık dakikanın kısmi uçları kayıtta yok) · mark 1h (kapanmış + oluşan saatin o anki hâli) · funding kaydı. */

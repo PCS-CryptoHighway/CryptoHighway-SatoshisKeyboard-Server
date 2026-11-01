@@ -18,7 +18,7 @@ import path from 'path';
 import prisma from '../../src/core/config/db';
 import redisClient from '../../src/core/config/redis';
 import { TRAIN_VARISI } from '../../src/features/sk-train/bildirim';
-import { BOLGE_RET_NEDENLERI } from '../../src/features/sk-train/train.schema';
+import { BOLGE_RET_NEDENLERI, YAYMA_ARALIKLARI } from '../../src/features/sk-train/train.schema';
 import { trainSinyalBildirici, turOlayiPushMetni } from '../../src/features/sk-train/sunucu.isleri';
 import { turZilBildirimi } from '../../src/features/sk-train/tur.service';
 import { resetDatabase } from '../utils/resetDatabase';
@@ -159,6 +159,16 @@ const BEKLENEN: Record<string, number> = {
   // R3 kapanış ZAYIF #1 (Onay 193 EN): ders kartı süresi `kart.sure` → i18next çoğul, sayı = p2 (tur; P04'te 1 → «1 ROUND»).
   'kart.sure_one': 2,
   'kart.sure_other': 2,
+  // P06 kapanış Z1 (Onay 196): parçalı kalıbın kart süresi `yayma` — aralık başına çoğul anahtar, sayı = parça (p1;
+  // pilot P06 kare 1 «7 DAYS · 1 SLICE A DAY» / «7 GÜN · GÜNDE 1 PARÇA»).
+  'kart.yayma.1m_one': 1,
+  'kart.yayma.1m_other': 1,
+  'kart.yayma.1h_one': 1,
+  'kart.yayma.1h_other': 1,
+  'kart.yayma.4h_one': 1,
+  'kart.yayma.4h_other': 1,
+  'kart.yayma.1d_one': 1,
+  'kart.yayma.1d_other': 1,
   // Blok 534-d3 · orkestra K2 (tur başına görünüm pilotun tur başına çizdiği alanı çizer): P01 defter SÜRE sütunu
   // (P01-T024:694 `CK.t('TIME','SÜRE')`) + P05 kapanış kartı neden etiketi (P05-T030:625 `sebep(r)`, :635 kart başı;
   // `time` sayısı ders sabiti ROUND_MS, pilot `mmss`).
@@ -462,6 +472,20 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     expect([EN['kart.sure_one'], EN['kart.sure_other']]).toEqual(['{{p1}} CANDLES · {{p2}} ROUND', '{{p1}} CANDLES · {{p2}} ROUNDS']);
     // TR çoğul eki yok: iki satır da önceki onaylı bayt «{{p1}} MUM · {{p2}} TUR» (yeni TR baytı yok)
     expect([TR['kart.sure_one'], TR['kart.sure_other']]).toEqual(['{{p1}} MUM · {{p2}} TUR', '{{p1}} MUM · {{p2}} TUR']);
+  });
+
+  it('P06 Z1: kart.yayma anahtarları = YAYMA_ARALIKLARI × one/other; parçalı kalıbın her aralık seçeneği anahtarlı; pilot baytı 1d', () => {
+    const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8')).i18n;
+    const anahtarlar = (d: Record<string, string>) => Object.keys(d).filter((k) => k.startsWith('kart.yayma.')).sort();
+    const beklenen = YAYMA_ARALIKLARI.flatMap((a) => [`kart.yayma.${a}_one`, `kart.yayma.${a}_other`]).sort();
+    expect([anahtarlar(EN), anahtarlar(TR)]).toEqual([beklenen, beklenen]);
+    for (const a of YAYMA_ARALIKLARI) expect([a, manifest.cogul[`train:kart.yayma.${a}`]]).toEqual([a, 'p1']);
+    // Ders sabiti ARALIKLAR (P06 `1m,1h,4h,1d`) ⊆ anahtar kümesi: kart hangi CFG_IV ile gelirse gelsin anahtarı var.
+    const p06 = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/train/dersler/p06.json'), 'utf8'));
+    expect(String(p06.sabitler.ARALIKLAR.deger).split(',').filter((a: string) => !(YAYMA_ARALIKLARI as readonly string[]).includes(a))).toEqual([]);
+    expect([EN['kart.yayma.1d_other'], TR['kart.yayma.1d_other']]).toEqual(['{{p1}} DAYS · 1 SLICE A DAY', '{{p1}} GÜN · GÜNDE 1 PARÇA']);
+    // TR satırları yazanın; onay okuyanın (KARAR 81) → Onay 196'ya kadar `onaysiz.tr` defterinde.
+    expect(beklenen.filter((k) => !manifest.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
   });
 
   it('onay 193: ders kartı süresi EN tekil satırı (kart.sure_one «ROUND») onaylı baytta (sha256[:12])', () => {

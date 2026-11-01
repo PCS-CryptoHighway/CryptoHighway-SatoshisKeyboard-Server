@@ -29,7 +29,7 @@
   "serverDogumlu": [
    "train"
   ],
-  "anahtar": 1145,
+  "anahtar": 1153,
   "grup": {
    "bar": 9,
    "deneme": 22,
@@ -58,13 +58,22 @@
    "caravan": 7,
    "ors": 88,
    "paket": 63,
-   "train": 164
+   "train": 172
   },
   "bekleyen": {
    "tr": []
   },
   "onaysiz": {
-   "tr": []
+   "tr": [
+    "train:kart.yayma.1m_one",
+    "train:kart.yayma.1m_other",
+    "train:kart.yayma.1h_one",
+    "train:kart.yayma.1h_other",
+    "train:kart.yayma.4h_one",
+    "train:kart.yayma.4h_other",
+    "train:kart.yayma.1d_one",
+    "train:kart.yayma.1d_other"
+   ]
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",
@@ -75,6 +84,10 @@
    "ors:adalet.tutmuyor": "p2",
    "ors:merdiven.seviye": "p1",
    "train:kart.sure": "p2",
+   "train:kart.yayma.1m": "p1",
+   "train:kart.yayma.1h": "p1",
+   "train:kart.yayma.4h": "p1",
+   "train:kart.yayma.1d": "p1",
    "train:p02.olcum": "p1",
    "train:p05.mum": "p1"
   },
@@ -1105,6 +1118,70 @@
     "tr": [
      "%1$@",
      "%2$@"
+    ]
+   },
+   "train:kart.yayma.1m_one": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:kart.yayma.1m_other": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:kart.yayma.1h_one": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:kart.yayma.1h_other": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:kart.yayma.4h_one": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:kart.yayma.4h_other": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:kart.yayma.1d_one": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:kart.yayma.1d_other": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
     ]
    },
    "train:durum.kilitliYol": {

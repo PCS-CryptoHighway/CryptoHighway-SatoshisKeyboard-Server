@@ -183,6 +183,10 @@ export const OdulDtoSemasi = z
   .object({ gold: z.number().int().min(0).nullable(), rozetId: z.string().min(1).nullable(), sezon: z.number().int().min(0).nullable() })
   .strict();
 
+/** Ders kartı `yayma.aralik` değerleri = `train:kart.yayma.<aralik>` anahtarları (P06 kapanış Z1). */
+export const YAYMA_ARALIKLARI = ['1m', '1h', '4h', '1d'] as const;
+export type YaymaAraligi = (typeof YAYMA_ARALIKLARI)[number];
+
 export const OYUNCU_DERS_DURUMLARI = ['bitti', 'devam', 'acik', 'kilitli'] as const;
 
 export const DersKartiDtoSemasi = z
@@ -194,8 +198,17 @@ export const DersKartiDtoSemasi = z
     tur: z.enum(DERS_TURLERI),
     yol: z.string().nullable(),
     /** Süre = gerçek: mum aralığı × tur (uydurma dakika yok). */
-    /** Gerçek süre: mum aralığı × tur. null = sefer kalıpla biter, süre yok (KARAR 39: P08). */
+    /**
+     * Gerçek süre: mum aralığı × tur. null = sefer kalıpla biter, süre yok (KARAR 39: P08) ya da süre mumla
+     * değil parçayla ölçülür (`yayma` dolu; ikisi birlikte dolu gelmez).
+     */
     sure: z.object({ aralik: z.string(), tur: z.number().int().min(1) }).strict().nullable(),
+    /**
+     * P06 kapanış Z1: parçalı alım kalıbının kart süresi — varsayılan plan `parca` × `aralik` (ders sabitleri
+     * `CFG_N` · `CFG_IV`; sefer = parça sayısı kadar aralık). İstemci `train:kart.yayma.<aralik>` anahtarını
+     * `p1 = parca` ile çizer (çoğul `parca`da); hesap yapmaz. Bu kalıp dışında null.
+     */
+    yayma: z.object({ parca: z.number().int().min(1), aralik: z.enum(YAYMA_ARALIKLARI) }).strict().nullable(),
     kaynakIzleri: z.array(z.string()),
     oyuncuDurumu: z.enum(OYUNCU_DERS_DURUMLARI),
     /** Kilitliyse açılma koşulu (tek satır, KARAR 15). */

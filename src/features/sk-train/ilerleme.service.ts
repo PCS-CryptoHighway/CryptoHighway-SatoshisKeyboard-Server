@@ -35,7 +35,8 @@
  * puanı kalıp tanımlar (pilotta puan yoksa `null`, ortalamaya girmez; hiç
  * puan yoksa null, uydurma yok). `enIyiKarne` = en yüksek puanlı karne.
  * Ders kartının `sure`si kalıbın sefer tanımından (KARAR 39; hedef yoksa
- * süre null, kart yine çizilir); kalıp tanımlayamazsa açık seferden.
+ * süre null, kart yine çizilir); kalıp tanımlayamazsa açık seferden. Parçalı
+ * kalıpta (Z1 `kartYayma`) süre `yayma`dadır, `sure` null.
  *
  * Ödül alanı yalnız `odul.ts` bir şey YAZDIYSA döner (KARAR 35 b).
  */
@@ -48,7 +49,7 @@ import type { Dil } from '../sk-ilerleme/ilerleme.metin.tr';
 import { etkinSeri } from '../sk-ilerleme/seri.service';
 import { trainIcerigi, type TrainIcerigi } from './icerik.yukleyici';
 import { bitenDeneyimMi } from './kalip.arayuz';
-import { sunucuAcarMi, trainKalipKaydi } from './kalip.kayit';
+import { kartYaymasi, sunucuAcarMi, trainKalipKaydi } from './kalip.kayit';
 import { P02TeklifSemasi, girisGecikmesiMs, kisiselSureOzeti } from './kalip/sinyal-seferi';
 import { KOSUL_ANAHTARI, ODUL_ANAHTARI, USTALIK_ANAHTARI, YOL_ANAHTARI, odulYaz, rozetKazanildiMi } from './odul';
 import { TRAIN_ODUL_OLAYLARI, odulSatiri, odulTablosu, type OdulTablosu } from './odul.okuyucu';
@@ -271,6 +272,7 @@ export function dersKarti(
     tur: d.tur,
     yol: d.yol,
     sure,
+    yayma: kartYaymasi(trainKalipKaydi().find((k) => k.id === d.kalip), d.sabitler),
     kaynakIzleri: [...new Set(Object.values(d.sabitler).map((s) => s.kaynakIzi))].sort(),
     oyuncuDurumu,
     kosul,
@@ -320,7 +322,8 @@ export function kalipSuresi(d: TrainDersi): { aralik: string; tur: number } | nu
   try {
     const t = k.seferTanimi(d.sabitler, d.id);
     if (!t) return undefined;
-    return t.hedefTur === null ? null : { aralik: t.aralik, tur: t.hedefTur };
+    // Z1: parçalı kalıpta süre `yayma`da (kart `sure` null) — iki yol (dersler · bugünün dersi) aynı kural.
+    return t.hedefTur === null || k.kartYayma ? null : { aralik: t.aralik, tur: t.hedefTur };
   } catch {
     return undefined;
   }

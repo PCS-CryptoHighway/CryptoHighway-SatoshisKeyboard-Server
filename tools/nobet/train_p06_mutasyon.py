@@ -14,6 +14,9 @@ T = ['tests/sk/sk-train-p06-gorunur.test.ts']
 TD = ['tests/sk/sk-train-p06-db.test.ts']
 TR = ['tests/sk/sk-train-tpsl-gorunur.test.ts']
 SCH = SM
+TK = ['tests/sk/sk-train-k.test.ts']
+TT = ['tests/sk/sk-train-tur.test.ts']
+TE = ['tests/sk/sk-train-etiket.test.ts']
 
 MUTANTLAR = [
     # (ad, dosya, çapa, mutant, hedef testler) — cümle (pilot cumle P06:605-635)
@@ -95,6 +98,17 @@ MUTANTLAR = [
     ('d04-db-kapandi-yok', 'src/features/sk-train/tur.service.ts', 'kapandiMs: t.kapandi === null ? null : t.kapandi.getTime(),', 'kapandiMs: null,', TD),
     ('d05-bellek-kapandi-yok', 'src/features/sk-train/kalip.arayuz.ts', '    tur.kapandiMs = this.ayar.saat()\n', '', T),
     ('d06-sema-gevsek', SCH, '    turBitisMs: ms.nullable(),', '    turBitisMs: ms.nullable().optional(),', T),
+    # P06 kapanış Z1: kart süresi `yayma` (CFG_N × CFG_IV), `sure` null — iki kart yolu (dersler · Home)
+    ('z01-sure-yaymada-da', 'src/features/sk-train/tur.service.ts', 'tanim.hedefTur === null || yayma !== null ? null', 'tanim.hedefTur === null ? null', TK),
+    ('z02-yayma-gitmez', 'src/features/sk-train/tur.service.ts', '      yayma,\n', '      yayma: null,\n', TK + TT),
+    ('z03-parca-sabiti', KY, "kartYayma: (s) => ({ parca: tamsayi(s, 'CFG_N'), aralik: metin(s, 'CFG_IV') }),", "kartYayma: (s) => ({ parca: tamsayi(s, 'CFG_N') - 1, aralik: metin(s, 'CFG_IV') }),", TK),
+    ('z04-aralik-sabiti', KY, "kartYayma: (s) => ({ parca: tamsayi(s, 'CFG_N'), aralik: metin(s, 'CFG_IV') }),", "kartYayma: (s) => ({ parca: tamsayi(s, 'CFG_N'), aralik: metin(s, 'KUR_MUM_IV') }),", TK),
+    ('z05-kayit-kancasiz', KY, "  kartYayma: (s) => ({ parca: tamsayi(s, 'CFG_N'), aralik: metin(s, 'CFG_IV') }),\n", '', TK),
+    ('z06-anahtarsiz-aralik-gecer', KY, "  if (!(YAYMA_ARALIKLARI as readonly string[]).includes(y.aralik)) throw new RangeError(`train: kart yayma aralığı ${y.aralik}`);\n", '', TT),
+    ('z07-home-sure-sizar', 'src/features/sk-train/ilerleme.service.ts', 't.hedefTur === null || k.kartYayma ? null', 't.hedefTur === null ? null', TK),
+    ('z08-home-yayma-yok', 'src/features/sk-train/ilerleme.service.ts', '    yayma: kartYaymasi(trainKalipKaydi().find((k) => k.id === d.kalip), d.sabitler),\n', '    yayma: null,\n', TK),
+    ('z09-anahtar-kumesi-eksik', SCH, "export const YAYMA_ARALIKLARI = ['1m', '1h', '4h', '1d'] as const;", "export const YAYMA_ARALIKLARI = ['1m', '1h', '1d'] as const;", TE),
+    ('z10-sema-alansiz', SCH, '    yayma: z.object({ parca: z.number().int().min(1), aralik: z.enum(YAYMA_ARALIKLARI) }).strict().nullable(),\n', '', TT),
     ('o05-bitis-bir-eksik', KY, 'bitisMs: b.simdiMs + plan.parca * aralikMs', 'bitisMs: b.simdiMs + (plan.parca - 1) * aralikMs', T),
     ('o06-canli-sembolsuz', KY, 'c && c.sembol === x && c.fiyat > 0', 'c && c.fiyat > 0', T),
     ('o07-sorgu-gevsek', SCH, "    aralik: z.string().min(1).optional(),\n  })\n  .strict();", "    aralik: z.string().min(1).optional(),\n  })\n  .strip();", T),

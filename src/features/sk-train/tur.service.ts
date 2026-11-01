@@ -71,7 +71,7 @@ import { redisCanliFiyat, sembolTabani, type CanliFiyatKaynagi } from './canli.f
 import { binancePerpKaynagi, markAraligi, perpGirdisi, type PerpKaynagi } from './perp.kaynak';
 import { trainIcerigi, type TrainIcerigi } from './icerik.yukleyici';
 import { ustalikDurumu } from './ilerleme.service';
-import { sunucuAcarMi, trainKalipKaydi } from './kalip.kayit';
+import { kartYaymasi, sunucuAcarMi, trainKalipKaydi } from './kalip.kayit';
 import type { CumleSatiri } from './sonuc.cumlesi';
 import { olayZilMetni, zilMetni } from './zil.metni';
 import { turYeriAta } from './tur.atama';
@@ -239,6 +239,11 @@ export interface KalipEki {
    * Ders kartında `sunucuAcar` olarak gider; istemci tur yokken de sefer ritmini sürdürür.
    */
   sunucuAcar?(sabitler: DersSabitleri): boolean;
+  /**
+   * P06 kapanış Z1: kart süresi mumla değil parçayla ölçülür (varsayılan plan). Tanımlıysa kartın `sure`si
+   * null, `yayma` bu değer; tanımlı değilse `yayma` null.
+   */
+  kartYayma?(sabitler: DersSabitleri): { parca: number; aralik: string };
   /**
    * TS-K · B9: `durumVerisi`nin istemciye görünür kısmı (P03 "puanlanıyor n/5"); yoksa null.
    * Blok 533: `canliGorunur` kalıbında açık tur için son TAZE fiyat (`null` = taze değil, OFFLINE;
@@ -700,6 +705,7 @@ export class TurServisi implements HatServisi {
     const ustalik = this.o.icerik().manifest.ustalik.dersler.includes(ders.id);
     const kilitli = ustalik && kilit.kilitli;
     const s = ozet.get(ders.id);
+    const yayma = kartYaymasi(o.kalip, ders.sabitler);
     return {
       id: ders.id,
       baslik: ders.metin[dil].baslik,
@@ -707,7 +713,9 @@ export class TurServisi implements HatServisi {
       kalip: ders.kalip,
       tur: ders.tur,
       yol: ders.yol,
-      sure: tanim.hedefTur === null ? null : { aralik: tanim.aralik, tur: tanim.hedefTur }, // KARAR 39: null → kart süresi yok
+      // KARAR 39: null → kart süresi yok · Z1: parçalı kalıpta süre `yayma`da
+      sure: tanim.hedefTur === null || yayma !== null ? null : { aralik: tanim.aralik, tur: tanim.hedefTur },
+      yayma,
       kaynakIzleri: [...new Set(Object.values(ders.sabitler).map((x) => x.kaynakIzi))].sort(),
       oyuncuDurumu: kilitli ? 'kilitli' : s?.acik ? 'devam' : s?.biten ? 'bitti' : 'acik',
       kosul: kilitli ? kilit.kosul?.[dil] ?? null : null,
