@@ -16,6 +16,7 @@
 | 7 · +0,5 sn (isabet) | **3** |
 
 - Hedef < 300 ms önbellek isabetinde ✓ (2–3 ms). Iska (açık bağlantı) ≈ 290–370 ms = Binance gidiş-dönüşü (~260 ms) + iş. Kalan tek 2,6 sn: süreç başına İLK bağlantı (tur açılışının seçim depth istekleri önizlemeden önce bağlantıyı ısıtır). Tek oyuncuda 3 sn ritim × 3 sn önbellek ömrü → çoğu istek ıska (önbellek kuralı ders sabiti; değiştirilmedi). Ölçümde QUICKUSDT defteri `BOS` döndü (canlı Binance; bilgi).
+- **Tam süit** (452df131, kilit, başlangıç yükü 30,7 · 45,8 · 44,0; 00:19–00:33): 746 süit · `Tests: 17 failed, 1 skipped, 9526 passed, 9544 total` · kırmızılar Apple ×3 (bilinen) + `tests/leverage/leverage.worker-flow` süit kapanışında «Prisma Engine is not yet connected» (test sayısı düşmedi; bu dilime dokunmuyor) → tek başına **17/17 yeşil**.
 - **Test:** D1 (`derinlik`) ve H (`hacim24`) çağrı ayarında `httpsAgent === BINANCE_AJANI`; ajan keepAlive + 60 sn. Mutasyon b01–b04 (iki çağrıda ajan yok · keepAlive kapalı · ömür 5 sn) **4/4 öldü**; betik 57 mutant.
 
 ## 2026-11-01 · S-P07 d1 — iniş denetimi koşulu D1 + Onay 197 TR DÜZELT + N2 · dal `sk-p07` (aynı) · `DENETIM-INIS-SP07-2026-11-01.md`
