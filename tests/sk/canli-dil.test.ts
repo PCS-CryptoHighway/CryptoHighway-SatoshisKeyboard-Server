@@ -229,7 +229,7 @@ describe('Canlı dil — rol kuralı: slogan kanonik, çip tek biçim', () => {
  *    bu rolde TR'de "Günlük Seri" / "seri" 0. Başka anlamlar kalır: Arcade
  *    "Tur serileri" (round streaks) · "seri numarası" (serial number).
  *    Rol EN eşinden okunur: EN dizesi "streak" diyorsa (round streak hariç) TR
- *    eşi "seri" demez; EN "Daily Streak" diyorsa TR de "Daily Streak" der.
+ *    eşi "seri" demez; EN "Daily Streak" diyorsa TR de "Daily Streak" (ya da büyük harf «DAILY STREAK») der.
  *  · SK eşyalarının TR açıklaması var (ad çevrilmez). */
 const SK_KOK = path.join(KOK, 'content/sk');
 
@@ -293,7 +293,8 @@ describe('Canlı dil — rol kuralı 2: Train çipleri TR · Daily Streak (KARAR
       if (/günlük seri/.test(trKucuk(trd))) bulgu.push([yol, trd]);
       const rol = /streak/i.test(en) && !/round streak/i.test(en);
       if (rol && /\bseri(?!\s*numara)/.test(trKucuk(trd))) bulgu.push([yol, trd]);
-      if (/Daily Streak/.test(en) && !/Daily Streak/.test(trd)) bulgu.push([yol, trd]);
+      // 2026-11-02: TR büyük harf biçimi «DAILY STREAK» de aynı ad (iOS TR yerel büyütmesi «DAİLY» yapmasın; kardeş `purchase.path.dayStreak`)
+      if (/Daily Streak/.test(en) && !/Daily Streak|DAILY STREAK/.test(trd)) bulgu.push([yol, trd]);
     }
     // SK görev başlığı (quest ⓘ'si ile aynı görev) — TS'te duran TR metin.
     const ilerleme = fs.readFileSync(path.join(KOK, 'features/sk-ilerleme/ilerleme.metin.tr.ts'), 'utf8');

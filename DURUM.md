@@ -1,5 +1,9 @@
 # DURUM — Server
 
+## 2026-11-02 · TR `train:etiket.seri` «Daily Streak» → «DAILY STREAK» · dal `sk-tr-etiket-seri` ← origin/sk ef2c65ac · worktree `../Server-p06z1` · Opus 5.5 · orkestra local_938ef051 · **iniş orkestranın (iOS aynasıyla art arda)**
+- **Neden:** iOS `.textCase(.uppercase)` TR yerelinde İngilizce adı «DAİLY STREAK» yapıyordu (KARAR 60: ad İngilizce). TR bayt büyük harfle yazılır; kardeş iOS `purchase.path.dayStreak` TR zaten «DAILY STREAK» (onaylı) → yeni bayt değil. EN «Daily Streak» değişmez.
+- **Test:** `sk-train-icerik` D9 (TR = EN'in `en-US` büyütmesi, noktasız I; mühür `202606c6a95b` = kardeş bayt) · `canli-dil` rol kuralı 2 büyük harf biçimini aynı ad sayar. `tests/sk` 181 süit: yalnız `i18n-tohum-ayna` A4 kırmızı («sk.train.etiket.seri: DAILY STREAK ≠ Daily Streak») — iOS aynası (546) bu dala karşı damgalanınca kapanır; Server ile iOS **art arda** inmeli. Tam süit koşulmadı (yalnız içerik + test).
+
 ## 2026-11-02 · P07 kapanış K1 — ders kartı süresi `turSuresi` (tur başına ~dakika) + `train:kart.birTur` (Onay 205) · dal `sk-p07-k1-kart` ← origin/sk d3aaf736 · worktree `../Server-p07` · Opus 5.5 · orkestra local_938ef051 · **iniş orkestranın**
 - **Neden:** `DENETIM-P07-KAPANIS-2026-11-02.md` K1 — P07 kartı «— CANDLES · 3 ROUNDS» (P06 Z1'in aynısı; `seferTanimi` aralık `-`). Pilot kare 1 (P07:67) «ONE ROUND ~1 MIN» / «BİR TUR ~1 DK».
 - **Değişen:** `DersKartiDtoSemasi.turSuresi: {yaklasikDk: int ≥ 1} | null` (zorunlu); kalıp kancası `KalipEki.kartTurSuresi(sabitler)` (ad kalıbın; P07'ye gömülü değil); likidite `LIKIDITE_KART_TUR_DK = 1` (pilot baytı, ders sabiti değil). Kancalı kalıpta `sure` null — iki kart yolu aynı kural (`tur.service › kart` dersler + detay · `ilerleme.service › kalipSuresi/dersKarti` Home).

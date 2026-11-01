@@ -25,6 +25,7 @@
  *   İ9 nöbetler gerçek depoda yeşil: sk_train_icerik_guard · sk_i18n_parite_guard
  */
 import { spawnSync } from 'child_process';
+import { createHash } from 'crypto';
 import fs from 'fs';
 import path from 'path';
 
@@ -240,8 +241,14 @@ describe('İ6 · i18n train grubu', () => {
   it('D9: tek seri — Daily Streak; kanonik ad iki dilde aynı (KARAR 60)', () => {
     // KARAR 60 (a)(b): rolün adı her yüzeyde Daily Streak, EN = TR. ⓘ `bar.streak` TR başlığı
     // ("Günlük Seri") aynı karara RC2 D2 diliminde çekilir; o gelince bu satır başlıkla da eşlenir.
+    // 2026-11-02 (orkestra): TR bayt büyük harfle yazılır — iOS `.textCase(.uppercase)` TR yerelinde «Daily» → «DAİLY»
+    // yapıyordu (İngilizce ad, KARAR 60). Kardeş iOS `purchase.path.dayStreak` TR zaten «DAILY STREAK» (onaylı bayt;
+    // `Localization/tr.lproj/Localizable.strings`) → yeni bayt değil; mühür kardeşle aynı. Ad iki dilde aynı (harf
+    // büyüklüğü dışında).
     expect(en['etiket.seri']).toBe('Daily Streak');
-    expect(tr['etiket.seri']).toBe('Daily Streak');
+    expect(tr['etiket.seri']).toBe('DAILY STREAK');
+    expect(createHash('sha256').update(tr['etiket.seri']!, 'utf8').digest('hex').slice(0, 12)).toBe('202606c6a95b');
+    expect(tr['etiket.seri']).toBe(en['etiket.seri']!.toLocaleUpperCase('en-US')); // noktasız I: TR yerel büyütmesi değil
     const tum = [...Object.values(en), ...Object.values(tr)].join('\n');
     expect(/TRAIN STREAK|\bQUIZ\b/i.test(tum)).toBe(false);
   });
