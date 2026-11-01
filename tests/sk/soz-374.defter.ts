@@ -95,5 +95,6 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // (`DENETIM-INIS-SP07-2026-11-01.md`, başka göz): EN ONAY · TR DÜZELT («defter» yalın = ledger, KARAR 57 → «emir defteri») →
 // düzeltilmiş bayt mühür `sk-train-etiket` ONAY_197 (+ EN ONAY_197_EN); defter yine boş.
 // P07 kapanış K1: likidite ders kartı süresi `train:kart.birTur` (pilot P07:67 «ONE ROUND ~1 MIN» / «BİR TUR ~1 DK», sayı
-// yer tutucuda) → defterde, Onay 205 bekliyor (yazan onaylamaz — KARAR 81 c).
-export const SOZ_374_I18N_ONAYSIZ: string[] = ['train:kart.birTur'];
+// yer tutucuda) → defterde, Onay 205 bekledi. Onay 205 (orkestra, pilot P07 data-en/data-tr ile birebir): EN + TR ONAY →
+// mühür `sk-train-etiket` ONAY_205 (+ EN ONAY_205_EN); defter yine boş.
+export const SOZ_374_I18N_ONAYSIZ: string[] = [];

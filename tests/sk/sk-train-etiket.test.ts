@@ -169,7 +169,7 @@ const BEKLENEN: Record<string, number> = {
   'kart.yayma.4h_other': 1,
   'kart.yayma.1d_one': 1,
   'kart.yayma.1d_other': 1,
-  // P07 kapanış K1 (Onay 205 bekliyor): tur başına kalıbın kart süresi, p1 = yaklaşık dakika (pilot P07:67).
+  // P07 kapanış K1 (Onay 205 ✅, EN + TR): tur başına kalıbın kart süresi, p1 = yaklaşık dakika (pilot P07:67).
   'kart.birTur': 1,
   // S-P07 · §4 S7 (Onay 197: EN ONAY, TR DÜZELT «emir defteri»): likidite dolum zili — tur puanı / tavan (p1 / p2).
   'likidite.olay.dolum': 2,
@@ -291,6 +291,9 @@ const ONAY_189: Record<string, string> = { 'zamanaYayma.olay.parca': 'd81dead584
 const ONAY_189_EN: Record<string, string> = { 'zamanaYayma.olay.parca': '43b38b241c46' };
 // Onay 196 (`DENETIM-TR-ONAY-196-2026-11-01.md`): P06 Z1 ders kartı süresi `kart.yayma.*` 8/8 TR + 8/8 EN ONAY.
 // Onay 197 (`DENETIM-INIS-SP07-2026-11-01.md`): P07 dolum zili; TR DÜZELT sonrası bayt (KARAR 57: yalın «defter» = ledger).
+// Onay 205 (orkestra 2026-11-02): P07 K1 ders kartı süresi, pilot P07:67 baytları.
+const ONAY_205: Record<string, string> = { 'kart.birTur': '582c357aeea8' };
+const ONAY_205_EN: Record<string, string> = { 'kart.birTur': '0c780a757ea6' };
 const ONAY_197: Record<string, string> = { 'likidite.olay.dolum': '0e26f2c6227d' };
 const ONAY_197_EN: Record<string, string> = { 'likidite.olay.dolum': 'ac60ae17086c' };
 const ONAY_196: Record<string, string> = {
@@ -516,11 +519,13 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     expect(beklenen.filter((k) => manifest.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
   });
 
-  it('P07 K1: kart.birTur = pilot kart satırı (P07:67 «ONE ROUND» + «~1 MIN» / «BİR TUR» + «~1 DK»), sayı p1; TR defterde', () => {
+  it('P07 K1 · onay 205: kart.birTur = pilot kart satırı (P07:67 «ONE ROUND» + «~1 MIN» / «BİR TUR» + «~1 DK»), sayı p1; mühürlü, defterde değil', () => {
+    const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
+    expect([sha(TR['kart.birTur'] ?? ''), sha(EN['kart.birTur'] ?? '')]).toEqual([ONAY_205['kart.birTur'], ONAY_205_EN['kart.birTur']]);
     expect([EN['kart.birTur'], TR['kart.birTur']]).toEqual(['ONE ROUND ~{{p1}} MIN', 'BİR TUR ~{{p1}} DK']);
     // pilot `icerik/pilotlar/P07-A017-likidite.html:67`: `<dt data-en="ONE ROUND" data-tr="BİR TUR">` + `<dd data-en="~1 MIN" data-tr="~1 DK">`
     const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
-    expect(manifest.i18n.onaysiz.tr).toContain('train:kart.birTur');
+    expect(manifest.i18n.onaysiz.tr).not.toContain('train:kart.birTur');
   });
 
   it('onay 197: likidite dolum zili TR (DÜZELT «emir defteri») + EN onaylı baytta (sha256[:12]) ve onaysız defterde değil', () => {
