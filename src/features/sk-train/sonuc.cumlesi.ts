@@ -20,10 +20,15 @@
  *   sure           milisaniye → mm:ss / s:dd:ss
  *   metin          olduğu gibi (P04 bölge adı «S1»; sunucunun adı)
  *   plan           iki planlı kalıbın plan anahtarı (`now` · `spread`); istemci plan etiketine çevirir
+ *   carpan         oran / sapma katı (pilot `CK.kx`)  ("2.3x" · "12x")
  * `ondalik` pilotun basamağıdır; `deger: null` → istemci «—» yazar (uydurma yok).
+ * `sinir` (isteğe bağlı, S-P07): değerin önüne aynen yazılan sınır işareti — `<` gerçek değer daha küçük
+ * («<0.001%»), `>` alt sınır («>12x»), `≥` defter bitti, en az bu kadar («≥-0.84%»). Yoksa işaret yok.
  */
 
-export const CUMLE_DEGER_TURLERI = ['sayi', 'para', 'tutar', 'fiyat', 'yuzde', 'yuzdeIsaretli', 'kat', 'r', 'sure', 'metin', 'plan'] as const;
+export const CUMLE_DEGER_TURLERI = ['sayi', 'para', 'tutar', 'fiyat', 'yuzde', 'yuzdeIsaretli', 'kat', 'r', 'sure', 'metin', 'plan', 'carpan'] as const;
+export const CUMLE_SINIRLARI = ['<', '>', '≥'] as const;
+export type CumleSiniri = (typeof CUMLE_SINIRLARI)[number];
 export type CumleDegerTuru = (typeof CUMLE_DEGER_TURLERI)[number];
 
 export interface CumleDegeri {
@@ -31,6 +36,7 @@ export interface CumleDegeri {
   /** `metin` · `plan` türünde dize (ör. P04 bölge adı «S1» · plan `now`); öteki türlerde sayı. */
   deger: number | string | null;
   ondalik: number;
+  sinir?: CumleSiniri;
 }
 
 /**
@@ -294,6 +300,75 @@ export function zamanaYaymaCumleleri(r: ZamanaYaymaCumleGirdisi): CumleSatiri[] 
 /** Pilot kare 4 «YOUR PICK» altındaki sabit satır (P06:152): karnenin notu, cümle dalı değil. */
 export function zamanaYaymaKarneNotu(): CumleSatiri[] {
   return [satir('piyasaninVerdigi'), satir('genelHukumYok')];
+}
+
+// ─── likidite (P07; pilot `cumle(r)` P07:457-477) ───────────────────────────
+// Adlar kalıbın; dal ve oranlar `kalip/likidite.ts › sonucCumlesi`ten (`sonuc.cumle`), para sayıları tur
+// satırının defter değerlerinden (`*P1x`: kare 3 SLIP · FEE · TOTAL satırıyla aynı cent).
+
+/** Pilot `kay(s, alt)`: kayma büyüklüğü eksi işaretli; < KAYMA_TABAN «<0.001%»; defter bittiyse «≥». */
+function kaymaDegeri(slip: number, out: boolean, taban: number): CumleDegeri {
+  if (slip < taban) return { tur: 'yuzde', deger: taban, ondalik: 3, sinir: '<' };
+  const v: CumleDegeri = d('yuzdeIsaretli', -slip, slip < 0.01 ? 4 : slip < 0.1 ? 3 : 2);
+  return out ? { ...v, sinir: '≥' } : v;
+}
+/** Pilot `gstr(g)`: tahmin eksi işaretli, basamak büyüklüğe göre. */
+const tahminDegeri = (g: number): CumleDegeri => d('yuzdeIsaretli', -g, g < 0.01 ? 3 : g < 0.1 ? 2 : g < 1 ? 1 : 0);
+/** Pilot `CK.kx(k ≥ 10 ? round : toFixed(1))`; alt sınırsa «>». */
+function carpanDegeri(v: number, altSinir: boolean): CumleDegeri {
+  const c = d('carpan', v, v >= 10 ? 0 : 1);
+  return altSinir ? { ...c, sinir: '>' } : c;
+}
+const metinDegeri = (v: string): CumleDegeri => ({ tur: 'metin', deger: v, ondalik: 0 });
+
+/** Bir likidite turunun cümleye giren alanları (`LikiditeTurSonucu` · `kalip/likidite.ts`). */
+export interface LikiditeCumleGirdisi {
+  semboller: readonly { sym: string; g: number; slip: number; out: boolean; toplamP1x: number; ucretP1x: number }[];
+  cumle: { anahtar: 'ikiKatIcinde' | 'kaymaFazla' | 'kaymaAz'; ince: string; kalin: string; kotu: string; oran: number; kalinKipirdamadi: boolean; kat: number; katAltSinir: boolean; kalinAyri: boolean };
+}
+
+/** Üç blok: en kötü sapma (ya da üçü de 2× içinde) · derin paritenin kayması · çıkışın bedeli (ücret dahil). */
+export function likiditeCumleleri(r: LikiditeCumleGirdisi, kaymaTaban: number): CumleSatiri[] {
+  const c = r.cumle;
+  const p = (sym: string) => {
+    const x = r.semboller.find((v) => v.sym === sym);
+    if (!x) throw new RangeError(`train: cümle paritesi yok: ${sym}`);
+    return x;
+  };
+  const ince = p(c.ince);
+  const kalin = p(c.kalin);
+  const kotu = p(c.kotu);
+  const out: CumleSatiri[] = [];
+  if (c.anahtar === 'ikiKatIcinde') {
+    out.push(
+      satir('ikiKatIcinde'),
+      satir('ikiKatIcinde-2', { ince: metinDegeri(ince.sym), kayma: kaymaDegeri(ince.slip, ince.out, kaymaTaban) }),
+      satir('ikiKatIcinde-3', { oran: carpanDegeri(c.oran, c.kalinKipirdamadi) }),
+    );
+  } else if (c.anahtar === 'kaymaFazla') {
+    out.push(
+      satir('kaymaFazla', { tahmin: tahminDegeri(kotu.g), kotu: metinDegeri(kotu.sym) }),
+      satir('kaymaFazla-2', { kayma: kaymaDegeri(kotu.slip, kotu.out, kaymaTaban), kat: carpanDegeri(c.kat, c.katAltSinir) }),
+      satir('kaymaFazla-3', { toplam: tutar(kotu.toplamP1x) }),
+      satir('kaymaFazla-4'),
+    );
+  } else {
+    out.push(
+      satir('kaymaAz', { tahmin: tahminDegeri(kotu.g), kotu: metinDegeri(kotu.sym) }),
+      satir('kaymaAz-2', { kayma: kaymaDegeri(kotu.slip, kotu.out, kaymaTaban) }),
+      satir('kaymaAz-3', { kat: carpanDegeri(c.kat, c.katAltSinir) }),
+    );
+  }
+  if (c.kalinAyri) {
+    // Pilot `kalinS`: kalın paritenin kayması (defter bitti işareti yok — `kay(kalin.slip)`).
+    out.push(
+      c.kalinKipirdamadi
+        ? satir('kalinKipirdamadi', { kalin: metinDegeri(kalin.sym) })
+        : satir('kalinKayma', { kalin: metinDegeri(kalin.sym), kalinKayma: kaymaDegeri(kalin.slip, false, kaymaTaban) }),
+    );
+  }
+  out.push(satir('ucret', { cikis: tutar(kalin.toplamP1x) }), satir('ucret-2', { ucret: tutar(kalin.ucretP1x) }));
+  return out;
 }
 
 /** Şablondaki `{{ad}}` tutucuları (nöbet: her satırın değer anahtarı şablonun tutucularıyla birebir). */

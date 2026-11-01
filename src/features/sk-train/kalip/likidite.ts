@@ -487,6 +487,8 @@ export interface LikiditeDurumu {
   sira: string[]
   tahminler?: Record<string, number>
   kilitMs?: number
+  /** S-P07 · S7: puanlı dolumda (KAPANDI) dolum anı + tur puanı — zil satırı (VOID'de ve eski satırlarda yok). */
+  dolum?: { ms: number; puan: number; puanTavani: number }
 }
 
 const ayniKume = (a: readonly string[], b: readonly string[]) => a.length === b.length && [...a].sort().join() === [...b].sort().join()
@@ -509,7 +511,8 @@ export const likiditeKalibi: TrainKalibi<LikiditeAcilisKarari, LikiditeDurumu> =
   ac(sabitler: DersSabitleri, karar: LikiditeAcilisKarari, _canli: CanliFiyat | null): KalipAcilisi<LikiditeDurumu> {
     const s = likiditeSabitleri(sabitler)
     const semboller = pariteSec(s.grup, karar.secim, s.secimMinAlis)
-    return { durum: 'BEKLIYOR', sembol: semboller.join(','), aralik: '-', dolumlar: [], durumVerisi: { asama: 'tahmin', semboller, sira: [...karar.sira] } }
+    // S-P07 (a): tur satırının sembolü GÖSTERİM sırasıyla (grup sırası — derin → sığ — cevabı sızdırırdı).
+    return { durum: 'BEKLIYOR', sembol: karar.sira.join(','), aralik: '-', dolumlar: [], durumVerisi: { asama: 'tahmin', semboller, sira: [...karar.sira] } }
   },
 
   ilerlet(_sabitler: DersSabitleri, tur: TurGorunumu<LikiditeAcilisKarari, LikiditeDurumu>, _mumlar: readonly Mum[]): KalipAdimi<LikiditeDurumu> {
@@ -573,7 +576,7 @@ export const likiditeKalibi: TrainKalibi<LikiditeAcilisKarari, LikiditeDurumu> =
     return {
       durum: 'KAPANDI',
       dolumlar,
-      durumVerisi: bitti,
+      durumVerisi: { ...bitti, dolum: { ms: sonuc.dolumMs, puan: sonuc.puan, puanTavani: sonuc.puanTavani } },
       netP1x: -(sonuc.kaymaP1x + sonuc.ucretP1x),
       sonuc: sonuc as unknown as Record<string, unknown>,
     }

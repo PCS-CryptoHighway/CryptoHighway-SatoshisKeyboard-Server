@@ -90,4 +90,6 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // P06 kapanış Z1: parçalı kalıbın kart süresi `train:kart.yayma.<aralik>` (pilot P06 kare 1 «7 GÜN · GÜNDE 1 PARÇA»; 1m/1h/4h
 // yazanın) → defterde, Onay 196 bekledi. Onay 196 (`DENETIM-TR-ONAY-196-2026-11-01.md`, başka göz): 8/8 ONAY, 0 DÜZELT → mühür
 // `sk-train-etiket` ONAY_196 (+ EN ONAY_196_EN); defter yine boş.
-export const SOZ_374_I18N_ONAYSIZ: string[] = [];
+// S-P07 · P07-PLAN §4 S7: likidite dolum zili (`train:likidite.olay.dolum`; pilotta zil yok, söz pilotun kare 3 «ROUND
+// SCORE / TUR PUANI» ve «fill from the book / defterden» sözleriyle) → defterde, Onay 197 bekliyor (yazan onaylamaz — KARAR 81 c).
+export const SOZ_374_I18N_ONAYSIZ: string[] = ['train:likidite.olay.dolum'];

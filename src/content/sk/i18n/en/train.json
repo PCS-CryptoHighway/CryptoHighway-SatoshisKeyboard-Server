@@ -170,5 +170,6 @@
  "p05.kararYok": "NO DECISION",
  "p01.vurdu": "{{p1}} HIT",
  "p01.kilitli": "LOCKED",
- "zamanaYayma.olay.parca": "Slice {{p1}} / {{p2}} bought at {{p3}}."
+ "zamanaYayma.olay.parca": "Slice {{p1}} / {{p2}} bought at {{p3}}.",
+ "likidite.olay.dolum": "Your exits filled from the live book. Round score {{p1}}/{{p2}}."
 }

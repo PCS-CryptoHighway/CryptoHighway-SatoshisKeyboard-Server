@@ -54,6 +54,10 @@ import {
   type BolgeGorunurDurum,
   type CagriGorunurDurum,
   type KOSU_GRAFIGI_ARALIKLARI,
+  LikiditeGorunurDurumSemasi,
+  LikiditeOnizlemeDtoSemasi,
+  type LikiditeGorunurDurum,
+  type LikiditeOnizlemeDto,
   type YaymaAraligi,
   type ZamanaYaymaGorunurDurum,
   type ZamanaYaymaOnizlemeDto,
@@ -69,7 +73,9 @@ import {
   likiditeKilitKarari,
   likiditeSabitleri,
   likiditeSeferAyari,
+  type DefterGirdisi,
   type LikiditeDurumu,
+  type LikiditeTurSonucu,
 } from './kalip/likidite';
 import { p02Ayari, p02GorunurDurum, p02Karnesi, sinyalSeferiKalibi, yeniSeferAcilisMs, type P02Durumu, type P02KarneIslemi, type P02Teklifi } from './kalip/sinyal-seferi';
 import { ogrenildiMi, p08AcisKarari, p08BaslangicP1x, p08Baglami, tasfiyeKalibi, type P08Durum } from './kalip/tasfiye';
@@ -77,6 +83,7 @@ import { p01KararKur, p01Karne, p01Onizleme, p05IsaretDersiMi, p05Karne, p05Olce
 import {
   bolgeCumleSatirlari,
   type CumleSatiri,
+  likiditeCumleleri,
   p01Cumleleri,
   p02BitisSatirlari,
   p02Cumleleri,
@@ -528,6 +535,130 @@ const zamanaYaymaEki: KalipEki = {
 
 // ─── P07 (likidite) ─────────────────────────────────────────────────────────
 
+/**
+ * S-P07 · pilot kare 2 merdiveninin ölçeği (P07:324-330 `LX0=-3, LX1=1, YMAX=20000`; eksen etiketleri `.01 · .1 · 1%`):
+ * log x 0,001 %–10 %, doğrusal y 0–20.000 $. Ders sabiti değil, çizimin parçası (pilot birebir).
+ */
+export const LIKIDITE_MERDIVEN_OLCEGI = { xMinYuzde: 0.001, xMaxYuzde: 10, yMaxUsd: 20000, etiketler: [0.01, 0.1, 1] } as const;
+
+const merdivenX = (d: number) => {
+  const { xMinYuzde: a, xMaxYuzde: b } = LIKIDITE_MERDIVEN_OLCEGI;
+  return Math.min(1, (Math.log10(Math.max(d, a)) - Math.log10(a)) / (Math.log10(b) - Math.log10(a)));
+};
+const merdivenY = (usd: number) => Math.min(usd, LIKIDITE_MERDIVEN_OLCEGI.yMaxUsd) / LIKIDITE_MERDIVEN_OLCEGI.yMaxUsd;
+
+/**
+ * Pilot `mini()` (P07:327-339) merdiveni: orta fiyatın altındaki alışlar üstten; mesafe > ölçek ucu → dur (uç dahil);
+ * her kademede çizgi önce yatay (önceki kümülatif) sonra dikey (bu kademe dahil); kümülatif y tavanını geçince dur.
+ */
+export function likiditeMerdiveni(b: DefterGirdisi): { kademeler: { mesafeYuzde: number; kumulatifUsd: number }[]; cizgi: { x: number; y: number }[] } {
+  const mid = (b.bids[0]![0] + b.asks[0]![0]) / 2;
+  const kademeler: { mesafeYuzde: number; kumulatifUsd: number }[] = [];
+  const cizgi = [{ x: 0, y: 0 }];
+  let cum = 0;
+  for (const [p, q] of b.bids) {
+    const d = (1 - p / mid) * 100;
+    if (d > LIKIDITE_MERDIVEN_OLCEGI.xMaxYuzde) break;
+    const x = merdivenX(d);
+    cizgi.push({ x, y: merdivenY(cum) });
+    cum += p * q;
+    cizgi.push({ x, y: merdivenY(cum) });
+    kademeler.push({ mesafeYuzde: d, kumulatifUsd: cum });
+    if (cum > LIKIDITE_MERDIVEN_OLCEGI.yMaxUsd) break;
+  }
+  return { kademeler, cizgi };
+}
+
+/** S-P07 (a): tur görünür durumu — gösterim sırası; tahminler gösterim sırasıyla (anahtar sırası grup sırasını sızdırmaz). */
+export function likiditeGorunurDurum(s: DersSabitleri, dv: LikiditeDurumu): LikiditeGorunurDurum {
+  const ls = likiditeSabitleri(s);
+  const t = dv.tahminler;
+  return LikiditeGorunurDurumSemasi.parse({
+    asama: dv.asama,
+    sira: dv.sira,
+    tahminler: t ? Object.fromEntries(dv.sira.map((sym) => [sym, t[sym]])) : null,
+    kilitMs: dv.kilitMs ?? null,
+    dolumEnErkenMs: dv.kilitMs === undefined ? null : dv.kilitMs + ls.kilitMs,
+    merdiven: ls.merdiven,
+  });
+}
+
+/**
+ * S-P07 (b) · §4 S1: tahmin önizlemesi (sorgusuz; yalnız tahmin aşamasındaki açık turda). Pariteler gösterim
+ * sırasında; defter depth-SECIM_LIMIT, YENILEME_TUR_MS'den eski defter kullanılmaz; 24 saat özeti HACIM_YENILEME_MS
+ * önbellekli. Alınamayan defter/özet null (+ neden); uydurma ya da eski sayı yok.
+ */
+export async function likiditeOnizlemesi(b: OnizlemeBaglami): Promise<LikiditeOnizlemeDto> {
+  if (Object.keys(b.sorgu).length) throw gecersiz('query: none', { alanlar: Object.keys(b.sorgu) });
+  if (!b.acikTur || !b.derinlik || !b.hacim24) throw new RangeError('train: likidite önizlemesi defter bağlamı ister');
+  const tur = await b.acikTur();
+  const dv = tur?.durumVerisi as LikiditeDurumu | undefined;
+  if (!tur || tur.durum !== 'BEKLIYOR' || dv?.asama !== 'tahmin') throw new TrainHatasi('WINDOW_CLOSED', 'No round is waiting for guesses');
+  const ls = likiditeSabitleri(b.sabitler);
+  const yenilemeMs = tamsayi(b.sabitler, 'YENILEME_TUR_MS');
+  const hacimMs = tamsayi(b.sabitler, 'HACIM_YENILEME_MS');
+  const { derinlik, hacim24 } = b;
+  const pariteler = await Promise.all(
+    dv.sira.map(async (sembol) => {
+      const [r, h] = await Promise.all([derinlik(sembol, ls.secimLimit, { enErkenMs: b.simdiMs - yenilemeMs }), hacim24(sembol, hacimMs)]);
+      const hacim = h.durum === 'VAR' ? { hacimUsd: h.hacim.hacimUsd, degisimYuzde: h.hacim.degisimYuzde, alindiMs: h.hacim.alindiMs } : null;
+      if (r.durum !== 'VAR') return { sembol, defter: null, defterYok: r.durum, hacim };
+      const d = r.defter;
+      if (!d.bids.length || !d.asks.length) return { sembol, defter: null, defterYok: 'BOS' as const, hacim };
+      const alis = d.bids[0]![0];
+      const satis = d.asks[0]![0];
+      return {
+        sembol,
+        defter: {
+          orta: (alis + satis) / 2, enIyiAlis: alis, enIyiSatis: satis, makasYuzde: (satis / alis - 1) * 100,
+          alisKademe: d.bids.length, satisKademe: d.asks.length, ...likiditeMerdiveni(d), alindiMs: d.alindiMs,
+        },
+        defterYok: null,
+        hacim,
+      };
+    }),
+  );
+  const O = LIKIDITE_MERDIVEN_OLCEGI;
+  return LikiditeOnizlemeDtoSemasi.parse({
+    kalip: 'likidite',
+    tutar: ls.tutar,
+    yenilemeMs,
+    olcek: {
+      xMinYuzde: O.xMinYuzde, xMaxYuzde: O.xMaxYuzde, yMaxUsd: O.yMaxUsd, tutarY: merdivenY(ls.tutar),
+      etiketler: O.etiketler.map((yuzde) => ({ yuzde, x: merdivenX(yuzde) })),
+      basamaklar: ls.merdiven.map((yuzde) => ({ yuzde, x: merdivenX(yuzde) })),
+    },
+    pariteler,
+  });
+}
+
+/**
+ * S-P07 · §4 S7: dolum zili — kilitli tahminler gerçek defterle doldu (oyuncu ekranda olmasa da kayıt; push yok,
+ * aksiyon değil). Yalnız `dolum-bekliyor → bitti` ve puanlı (KAPANDI) geçişte; VOID'de zil yok.
+ */
+export function likiditeOlayZilleri(onceki: unknown, sonraki: unknown): KalipZilOlayi[] {
+  const o = onceki as LikiditeDurumu | null;
+  const s = sonraki as LikiditeDurumu | null;
+  const d = s?.asama === 'bitti' ? s.dolum : undefined;
+  if (o?.asama !== 'dolum-bekliyor' || !d) return [];
+  return [
+    {
+      olay: 'dolum',
+      anMs: d.ms,
+      cumle: { anahtar: 'train:likidite.olay.dolum', degerler: { p1: sayi(d.puan), p2: sayi(d.puanTavani) } },
+      veri: { puan: String(d.puan), puanTavani: String(d.puanTavani) },
+    },
+  ];
+}
+
+/** S-P07 (c): karnenin cümlesi = son kapanan turun cümlesi; bir tur sürerken (terminal değil) null. */
+export function likiditeKarneCumlesi(s: DersSabitleri, turlar: readonly SeferTurOzeti[]): CumleSatiri[] | null {
+  if (turlar.some((t) => !TERMINAL_TUR_DURUMLARI.has(t.durum))) return null;
+  const son = [...turlar].reverse().find(kapandi);
+  if (!son) return null;
+  return likiditeCumleleri(son.sonuc as unknown as LikiditeTurSonucu, likiditeSabitleri(s).kaymaTaban);
+}
+
 const likiditeEki: KalipEki = {
   seferTanimi(s) {
     const a = likiditeSeferAyari(s);
@@ -550,13 +681,19 @@ const likiditeEki: KalipEki = {
     const dv = tur.durumVerisi as LikiditeDurumu;
     return dv.asama === 'dolum-bekliyor' && dv.kilitMs !== undefined && simdi > dv.kilitMs + likiditeSabitleri(s).kilitMs + LIKIDITE_ASKI_PAYI_MS;
   },
-  karne(_s, g) {
+  gorunurDurum: (s, tur) => likiditeGorunurDurum(s, tur.durumVerisi as LikiditeDurumu),
+  onizleme: likiditeOnizlemesi,
+  olayZilleri: (_s, onceki, sonraki) => likiditeOlayZilleri(onceki, sonraki),
+  karne(s, g) {
     const t = g.turlar.filter(kapandi);
     if (!t.length) return null;
     const puan = t.reduce((a, x) => a + Number(x.sonuc!.puan), 0);
     const tavan = t.reduce((a, x) => a + Number(x.sonuc!.puanTavani), 0);
     // Pilotun kendi puanı (PUAN_TAVAN · EP3NEJB4); karne puanı = toplam ÷ tavan × 100.
-    return { tur: t.length, puanToplam: puan, puanTavani: tavan, netP1x: t.reduce((a, x) => a + x.netP1x!, 0), puan: tavan > 0 ? (100 * puan) / tavan : null };
+    return {
+      tur: t.length, puanToplam: puan, puanTavani: tavan, netP1x: t.reduce((a, x) => a + x.netP1x!, 0), puan: tavan > 0 ? (100 * puan) / tavan : null,
+      cumle: likiditeKarneCumlesi(s, g.turlar),
+    };
   },
 };
 

@@ -23,7 +23,7 @@ import { z } from 'zod';
 
 import { KLINE_ARALIK_MS } from '../market/klines.schema';
 import { TRAIN_HATA_HTTP, TRAIN_KALIPLARI } from './kalip.arayuz';
-import { CUMLE_DEGER_TURLERI } from './sonuc.cumlesi';
+import { CUMLE_DEGER_TURLERI, CUMLE_SINIRLARI } from './sonuc.cumlesi';
 
 // ─── Ortak desenler ─────────────────────────────────────────────────────────
 
@@ -514,7 +514,15 @@ export const CumleSatiriSemasi = z
     // Ders JSON `sonucCumleleri` anahtarı ya da (KARAR 140, P04 olay cümlesi) `train:` i18n anahtarı.
     anahtar: z.string().regex(/^(?:[a-z][a-zA-Z0-9-]*|train:[a-z][a-zA-Z0-9.]*)$/),
     degerler: z.record(
-      z.object({ tur: z.enum(CUMLE_DEGER_TURLERI), deger: z.union([z.number().finite(), z.string().min(1)]).nullable(), ondalik: z.number().int().min(0).max(4) }).strict(),
+      z
+        .object({
+          tur: z.enum(CUMLE_DEGER_TURLERI),
+          deger: z.union([z.number().finite(), z.string().min(1)]).nullable(),
+          ondalik: z.number().int().min(0).max(4),
+          /** S-P07: değerin önüne aynen yazılan sınır işareti (`<` · `>` · `≥`); yoksa alan yok. */
+          sinir: z.enum(CUMLE_SINIRLARI).optional(),
+        })
+        .strict(),
     ),
   })
   .strict();
@@ -767,6 +775,88 @@ export const ZamanaYaymaOnizlemeDtoSemasi = z
   })
   .strict();
 export type ZamanaYaymaOnizlemeDto = z.infer<typeof ZamanaYaymaOnizlemeDtoSemasi>;
+
+/**
+ * S-P07 · `TurDto.gorunurDurum` — kalıp `likidite` (pilot kare 2 tanıma turu). `sira` = karışık GÖSTERİM sırası
+ * (sütunlar bu sırayla; grup sırası — derin → sığ — istemciye gitmez, cevabı sızdırırdı). Kilitten önce
+ * `tahminler`, `kilitMs`, `dolumEnErkenMs` null; kilitten sonra dolu: `dolumEnErkenMs` = kilit + KILIT_SN, dolum
+ * defteri bu andan önce alınamaz (sayaç 3 → 0 sunucu saatiyle; 0'da sonuç yoksa ara hâl). `merdiven` = tahmin
+ * basamakları (ders sabiti MERDIVEN, %; oyuncu yalnız bunlardan seçer).
+ */
+export const LikiditeGorunurDurumSemasi = z
+  .object({
+    asama: z.enum(['tahmin', 'dolum-bekliyor', 'bitti']),
+    sira: z.array(z.string().min(1)).min(1),
+    tahminler: z.record(z.number().finite().positive()).nullable(),
+    kilitMs: ms.nullable(),
+    dolumEnErkenMs: ms.nullable(),
+    merdiven: z.array(z.number().finite().positive()).min(1),
+  })
+  .strict();
+export type LikiditeGorunurDurum = z.infer<typeof LikiditeGorunurDurumSemasi>;
+
+/** Log x / doğrusal y konumu, [0, 1] (ölçek sunucunun; istemci yalnız çizer). */
+const konum = z.number().finite().min(0).max(1);
+const MerdivenNoktasiSemasi = z.object({ x: konum, y: konum }).strict();
+
+/**
+ * Bir paritenin önizleme defteri (depth-SECIM_LIMIT, pilot kare 2 `mini()`): orta = (en iyi alış + en iyi satış) / 2,
+ * makas % = satış ÷ alış − 1. `kademeler` orta fiyatın altındaki alışlar, üstten: `mesafeYuzde` = (1 − fiyat ÷ orta) × 100,
+ * `kumulatifUsd` = o kademe DAHİL Σ fiyat × adet; pilotun kesim kuralı: mesafe > ölçek ucu → dur (uç dahil), kümülatif
+ * y tavanını geçen kademe yazılır, sonrası yazılmaz. `cizgi` = pilotun çizgisi (sol alttan başlar, her kademede önce
+ * yatay sonra dikey), ölçeğe yerleşmiş.
+ */
+const LikiditeOnizlemeDefteriSemasi = z
+  .object({
+    orta: fiyat,
+    enIyiAlis: fiyat,
+    enIyiSatis: fiyat,
+    makasYuzde: z.number().finite().nonnegative(),
+    alisKademe: z.number().int().nonnegative(),
+    satisKademe: z.number().int().nonnegative(),
+    kademeler: z.array(z.object({ mesafeYuzde: z.number().finite().nonnegative(), kumulatifUsd: z.number().finite().positive() }).strict()),
+    cizgi: z.array(MerdivenNoktasiSemasi).min(1),
+    alindiMs: ms,
+  })
+  .strict();
+
+/**
+ * S-P07 · `GET /sefer/:id/onizleme` cevabı (kalıp `likidite`, sorgusuz; yalnız tahmin aşamasındaki açık turda — değilse
+ * 409 WINDOW_CLOSED). Pariteler GÖSTERİM sırasında (`gorunurDurum.sira`). Defter alınamazsa `defter` null + `defterYok`
+ * neden (eski defter dönmez); 24 saat özeti alınamazsa `hacim` null. `olcek` pilot kare 2 merdiveninin ölçeği (log x
+ * 0,001 %–10 %, y 0–20.000 $): eksen etiketleri, `TUTAR` kesik çizgisi ve tahmin basamaklarının x konumu (dokunuş en yakın
+ * basamağa — istemci log hesabı yapmaz). `yenilemeMs` = ders sabiti YENILEME_TUR_MS.
+ */
+export const LikiditeOnizlemeDtoSemasi = z
+  .object({
+    kalip: z.literal('likidite'),
+    tutar: z.number().finite().positive(),
+    yenilemeMs: z.number().int().positive(),
+    olcek: z
+      .object({
+        xMinYuzde: z.number().finite().positive(),
+        xMaxYuzde: z.number().finite().positive(),
+        yMaxUsd: z.number().finite().positive(),
+        tutarY: konum,
+        etiketler: z.array(z.object({ yuzde: z.number().finite().positive(), x: konum }).strict()),
+        basamaklar: z.array(z.object({ yuzde: z.number().finite().positive(), x: konum }).strict()).min(1),
+      })
+      .strict(),
+    pariteler: z
+      .array(
+        z
+          .object({
+            sembol: z.string().min(1),
+            defter: LikiditeOnizlemeDefteriSemasi.nullable(),
+            defterYok: z.enum(['OFFLINE', 'SEMBOL_YOK', 'BOS']).nullable(),
+            hacim: z.object({ hacimUsd: z.number().finite().nonnegative(), degisimYuzde: z.number().finite(), alindiMs: ms }).strict().nullable(),
+          })
+          .strict(),
+      )
+      .min(1),
+  })
+  .strict();
+export type LikiditeOnizlemeDto = z.infer<typeof LikiditeOnizlemeDtoSemasi>;
 
 /** `{ data }` zarfı. */
 export const zarf = <T extends z.ZodTypeAny>(s: T) => z.object({ data: s }).strict();

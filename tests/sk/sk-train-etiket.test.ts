@@ -169,6 +169,8 @@ const BEKLENEN: Record<string, number> = {
   'kart.yayma.4h_other': 1,
   'kart.yayma.1d_one': 1,
   'kart.yayma.1d_other': 1,
+  // S-P07 · §4 S7 (Onay 197 bekliyor): likidite dolum zili — tur puanı / tavan (p1 / p2).
+  'likidite.olay.dolum': 2,
   // Blok 534-d3 · orkestra K2 (tur başına görünüm pilotun tur başına çizdiği alanı çizer): P01 defter SÜRE sütunu
   // (P01-T024:694 `CK.t('TIME','SÜRE')`) + P05 kapanış kartı neden etiketi (P05-T030:625 `sebep(r)`, :635 kart başı;
   // `time` sayısı ders sabiti ROUND_MS, pilot `mmss`).

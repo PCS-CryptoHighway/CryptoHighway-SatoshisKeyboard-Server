@@ -64,6 +64,7 @@ import { HttpError } from '../../core/types/error';
 import type { Mum } from '../market/klines.service';
 import { TAZE_MS } from '../sk-onboarding/strike.fiyat';
 import { derinlikAl } from './derinlik';
+import { hacim24Al, type Hacim24Sonucu } from './hacim24';
 import type { DerinlikSonucu } from './kalip/likidite';
 import { SK_WS_KARE_TURU, SK_YAYIN_KANALI } from '../sk/sk.yayin';
 import { TRAIN_VARISI, bekleyenPushuIptalEt, bildir, turOlayiAnahtari, type TrainBildirimi, type TrainBildirimMetni, type TrainDil } from './bildirim';
@@ -302,6 +303,12 @@ export interface OnizlemeBaglami {
   simdiMs: number;
   kapanmisMumlar(sembol: string, aralik: string, n: number): Promise<Mum[] | null>;
   canli(sembol: string): Promise<CanliFiyat | null>;
+  /** S-P07: seferin açık (terminal olmayan) son turu — iç durum, yalnız sunucu okur; yoksa null. */
+  acikTur?(): Promise<{ durum: TrainTurDurumu; durumVerisi: unknown } | null>;
+  /** S-P07: gerçek defter (`derinlik.ts`); `enErkenMs`ten önce alınmış önbellek defteri kullanılmaz. */
+  derinlik?(sembol: string, limit: number, secenek: { enErkenMs?: number }): Promise<DerinlikSonucu>;
+  /** S-P07: 24 saat özeti (`hacim24.ts`), önbellek ömrü `omurMs`. */
+  hacim24?(sembol: string, omurMs: number): Promise<Hacim24Sonucu>;
 }
 
 /** Karne girdisi (sefer sonu; Blok 533: `ACIK` = sefer sürerken `araKarne`). */
@@ -496,6 +503,8 @@ export interface TurOrtami {
   perp?: PerpKaynagi;
   /** TS-K · P07 defteri (varsayılan `derinlik.ts › derinlikAl`). */
   derinlik?: (sembol: string, limit: number, secenek: { enErkenMs?: number }) => Promise<DerinlikSonucu>;
+  /** S-P07 · P07 24 saat özeti (varsayılan `hacim24.ts › hacim24Al`). */
+  hacim24?: (sembol: string, omurMs: number) => Promise<Hacim24Sonucu>;
   uyu?: (ms: number) => Promise<void>;
   rastgele?: () => number;
 }
@@ -900,6 +909,13 @@ export class TurServisi implements HatServisi {
       dersId: o.ders.id, sabitler: o.ders.sabitler, sorgu, simdiMs: simdi,
       kapanmisMumlar: (sembol, aralik, n) => this.onizlemeMumlari(sembol, aralik, n, simdi, kaynak),
       canli: (sembol) => this.canliVarsa(sembol, simdi),
+      // S-P07: açık turun iç durumu (P07 gösterim sırası) + defter ve 24 saat özeti (kalıp sorar; öteki kalıplar okumaz).
+      acikTur: async () => {
+        const t = await this.o.db.skTrainTur.findFirst({ where: { seferId: sefer.id, durum: { notIn: [...TERMINAL_TUR_DURUMLARI] } }, orderBy: { sira: 'desc' } });
+        return t ? { durum: t.durum, durumVerisi: motorOku(t.sonucJson).durumVerisi } : null;
+      },
+      derinlik: this.o.derinlik ?? ((sembol, limit, sc) => derinlikAl(sembol, limit, { ...sc, saat: this.o.saat })),
+      hacim24: this.o.hacim24 ?? ((sembol, omurMs) => hacim24Al(sembol, omurMs, { saat: this.o.saat })),
     });
   }
 

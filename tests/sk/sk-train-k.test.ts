@@ -417,6 +417,7 @@ const ortam = (): TurOrtami => ({
   mumlar: mumKaynagi,
   perp: perpKaynagi,
   derinlik: (s, l, o) => derinlik(s, l, o),
+  hacim24: async (s, omurMs) => ({ durum: 'VAR', hacim: { sembol: s, hacimUsd: omurMs, degisimYuzde: 1.5, alindiMs: simdi } }),
   uyu: async (ms) => {
     simdi += ms;
   },
@@ -687,13 +688,53 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     expect([s.durum, s.bitenTur]).toEqual(['BITTI', 3]);
     expect(s.bakiyeP1x).toBe(s.turlar.reduce((x, t) => x + t.netP1x!, 0)); // başlangıç 0 → NET
     expect(s.karne).toMatchObject({ tur: 3, puanToplam: puanToplami, puanTavani: 900, puan: (100 * puanToplami) / 900 });
-    expect(zil).toEqual([]); // oyuncu yanıtı bu istekte gördü → zil satırı yok
+    // Tur zili yok (oyuncu yanıtı bu istekte gördü); S-P07 · §4 S7: her puanlı dolum TEK olay kaydı (aksiyon değil,
+    // push yok; P06 parça zili emsali) — oyuncu kilitten sonra ekrandan çıktıysa sonucu gelen kutusunda bulur.
+    expect((zil as Herhangi[]).map((z) => [z.olay.endsWith(':dolum'), z.aksiyon, z.metin.en.govde])).toEqual(
+      turlar.map((t: Herhangi) => [true, false, `Your exits filled from the live book. Round score ${t.beklenen.puan}/300.`]),
+    );
+    expect((zil as Herhangi[])[0].metin.tr.govde).toBe(`Çıkışların canlı defterden doldu. Tur puanı ${turlar[0].beklenen.puan}/300.`);
     // /home: karne ortalaması = kalıbın puanı; en iyi karne ilerlemede (TS-5 kancası seferSonu)
     await seferSonu(sefer.id, {}, ICERIK);
     const h = await trainHome(UID, 'en', new Date(simdi), ICERIK);
     expect(h.sayaclar.karneOrtalamasi).toBeCloseTo((100 * puanToplami) / 900, 9);
     const il = await trainIlerleme(UID);
     expect(il.dersler.find((d) => d.dersId === 'P07')!.enIyiKarne).toMatchObject({ puan: (100 * puanToplami) / 900, seferId: sefer.id });
+  });
+
+  it('S-P07: GET /sefer gorunurDurum (gösterim sırası) · önizleme yalnız tahmin bekleyen turda, defterler gösterim sırasıyla · ara karne cümlesi = son kapanan tur', async () => {
+    const V = VEKTOR('p07.json');
+    const a = V.anliklar.find((x: Herhangi) => x.id === 'A1');
+    const t = V.turlar.find((x: Herhangi) => x.anlik === 'A1');
+    const sorulan: Array<[string, number, number | undefined]> = [];
+    derinlik = async (s, l, o) => {
+      sorulan.push([s, l, o.enErkenMs]);
+      const y = (l === 500 ? a.dolum : a.secim).find((x: Herhangi) => x.sembol === s);
+      if (!y) return { durum: 'SEMBOL_YOK', http: 400 };
+      simdi = Math.max(simdi, y.alindiMs);
+      return { durum: 'VAR', defter: { sembol: y.sembol, limit: y.limit, alindiMs: y.alindiMs, kaynak: 'data-api.binance.vision', ...hamDefterCevir(y.govde)! } };
+    };
+    simdi = a.secim[0].alindiMs - 1000;
+    const { sefer } = await svc.seferAc(UID, 'P07', 'en');
+    expect(await hata(() => svc.onizleme(UID, sefer.id, {}))).toMatchObject({ kod: 'WINDOW_CLOSED' }); // tur yok
+    const ac = await svc.turAc(UID, sefer.id, { kalip: 'likidite', karar: {} });
+    const g = (await svc.sefer(UID, sefer.id)).turlar[0]!.gorunurDurum as Herhangi;
+    expect(g).toMatchObject({ asama: 'tahmin', tahminler: null, kilitMs: null, dolumEnErkenMs: null });
+    expect(ac.tur.sembol).toBe(g.sira.join(','));
+    expect([...g.sira].sort()).toEqual([...a.pilotSecimi].sort());
+    sorulan.length = 0;
+    const o = (await svc.onizleme(UID, sefer.id, {})) as Herhangi;
+    expect(o.pariteler.map((p: Herhangi) => p.sembol)).toEqual(g.sira);
+    expect(o.pariteler.every((p: Herhangi) => p.defter !== null && p.hacim.hacimUsd === 60_000)).toBe(true);
+    expect(sorulan.map(([s, l]) => [s, l])).toEqual(g.sira.map((s: string) => [s, 100]));
+    simdi = a.kilitMs;
+    await svc.kararVer(UID, ac.tur.id, { karar: { tahminler: t.tahmin } });
+    expect(await hata(() => svc.onizleme(UID, sefer.id, {}))).toMatchObject({ kod: 'WINDOW_CLOSED' }); // kapandı → tahmin turu yok
+    const s = await svc.sefer(UID, sefer.id);
+    expect(s.turlar[0]!.gorunurDurum).toMatchObject({ asama: 'bitti', kilitMs: a.kilitMs, dolumEnErkenMs: a.kilitMs + 3000 });
+    expect(Object.keys((s.turlar[0]!.gorunurDurum as Herhangi).tahminler)).toEqual(g.sira);
+    const cumle = (s.araKarne as Herhangi)?.cumle;
+    expect(cumle?.[0]?.anahtar).toBe(/^All three within/.test(t.beklenen.cumle) ? 'ikiKatIcinde' : /The book gave only/.test(t.beklenen.cumle) ? 'kaymaAz' : 'kaymaFazla');
   });
 
   it('/home bugünün dersi: açık sefer olmadan da kart (süre kalıptan, KARAR 39); P08 kartı süresiz', async () => {

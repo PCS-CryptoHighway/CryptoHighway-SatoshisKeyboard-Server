@@ -179,7 +179,9 @@ describe('V · P07 vektörleri (pilotun kendi hesabı, gerçek Binance defteri)'
     const acik = await likiditeTurAc(motor, { seferId: sefer.id, govde: {}, idemKey: `t:${t.ad}` }, dep)
     expect(acik.durum).toBe('BEKLIYOR')
     expect(acik.oyuncuKarari).toBe(false)
-    expect(acik.sembol).toBe(a.pilotSecimi.join(','))
+    // S-P07 (a): tur satırının sembolü GÖSTERİM sırasıyla (grup sırası istemciye gitmez); küme pilotun seçimi
+    expect(acik.sembol).toBe((acik.durumVerisi as { sira: string[] }).sira.join(','))
+    expect(acik.sembol.split(',').sort()).toEqual([...a.pilotSecimi].sort())
     expect(acik.aralik).toBe('-')
 
     saat.ms = a.kilitMs
@@ -264,7 +266,7 @@ describe('K · kurallar ve sınırlar', () => {
     }
     const { tur } = await acikTur(saat, derinlik)
     expect(sorulan).toEqual(['BTCUSDT:100', 'ATOMUSDT:100', 'ALGOUSDT:100', 'XTZUSDT:100', 'QUICKUSDT:100', 'GTCUSDT:100'])
-    expect(tur.sembol).toBe('BTCUSDT,XTZUSDT,GTCUSDT')
+    expect(tur.sembol).toBe((tur.durumVerisi as { sira: string[] }).sira.join(',')) // S-P07 (a): gösterim sırası
     expect([...(tur.durumVerisi as { sira: string[] }).sira].sort()).toEqual(['BTCUSDT', 'GTCUSDT', 'XTZUSDT'])
   })
 

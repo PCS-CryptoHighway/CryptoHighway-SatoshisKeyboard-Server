@@ -25,6 +25,7 @@ import { authenticatedKeyGenerator, createRateLimiter } from '../../core/middlew
 import { ErrorCode, HttpError } from '../../core/types/error';
 import { AuthRequest } from '../../core/types/request';
 import { dilOf } from '../sk-ilerleme/ilerleme.metin.tr';
+import { trainIcerigi } from './icerik.yukleyici';
 import { trainHome, trainIlerleme, trainYollar } from './ilerleme.service';
 
 import { dersHandler, derslerHandler, kararHandler, onizlemeHandler, seferAcHandler, seferHandler, turAcHandler } from './tur.controller';
@@ -90,14 +91,14 @@ router.get('/sefer/:id', seferHandler);
  * @openapi
  * /sk/train/sefer/{id}/onizleme:
  *   get:
- *     summary: Tur açılmadan kararın sunucu sayıları (Blok 528 · P01 TP/SL fiyatı + ATR · S-P06 zamana-yayma kurulum özeti)
- *     description: 'Sorguyu dersin kalıbı doğrular. P01 `?tpAtr=&slAtr=` kaydırıcı ızgarasında (yoksa ders sabiti TP_SL_VARSAYILAN); canlı fiyat bayat ya da ATR ölçülemezse alan null (409 değil). Zamana-yayma `?sembol=&tutar=&parca=&aralik=` ders seçeneklerinden (yoksa CFG_*): tutarlar, plan başına ücret, bitiş anı, sembol başına canlı fiyat.'
+ *     summary: Tur açılmadan kararın sunucu sayıları (Blok 528 · P01 TP/SL fiyatı + ATR · S-P06 zamana-yayma kurulum özeti · S-P07 likidite tahmin defterleri)
+ *     description: 'Sorguyu dersin kalıbı doğrular. P01 `?tpAtr=&slAtr=` kaydırıcı ızgarasında (yoksa ders sabiti TP_SL_VARSAYILAN); canlı fiyat bayat ya da ATR ölçülemezse alan null (409 değil). Zamana-yayma `?sembol=&tutar=&parca=&aralik=` ders seçeneklerinden (yoksa CFG_*): tutarlar, plan başına ücret, bitiş anı, sembol başına canlı fiyat. Likidite sorgusuz, yalnız tahmin bekleyen açık turda: gösterim sırasıyla parite defteri (orta · makas · merdiven noktaları) + 24 saat hacmi; alınamayan null.'
  *     tags: [SK]
  *     responses:
- *       200: { description: '{ data: P01OnizlemeDto | ZamanaYaymaOnizlemeDto }' }
+ *       200: { description: '{ data: P01OnizlemeDto | ZamanaYaymaOnizlemeDto | LikiditeOnizlemeDto }' }
  *       400: { description: INVALID_DECISION (ızgara/seçenek dışı ya da bozuk sorgu) }
  *       404: { description: 'CAMPAIGN_NOT_FOUND · PREVIEW_NOT_FOUND (ders önizleme vermiyor)' }
- *       409: { description: CAMPAIGN_CLOSED }
+ *       409: { description: 'CAMPAIGN_CLOSED · WINDOW_CLOSED (likidite: tahmin bekleyen tur yok)' }
  */
 /**
  * 528-d1 · uca özel sınır: önizleme Binance klines'a gider (memo aynı mum sınırında tekler). Oyuncu başına
@@ -105,6 +106,23 @@ router.get('/sefer/:id', seferHandler);
  * diğer sınırlar gibi 10.000; davranış `tests/sk/sk-train-onizleme-siniri.test.ts`te küçük tavanla.
  */
 export const ONIZLEME_DAKIKA_SINIRI = 20;
+/**
+ * S-P07 · P07-PLAN §4 S1: ritmi ders sabitinden gelen önizleme (P07 tahmin defterleri `YENILEME_TUR_MS`'de bir) taban
+ * sınırı aşarsa tavan dersin ritminden kurulur: ⌈60 000 ÷ ritim⌉ + `ONIZLEME_PAYI` (ekrana dönüşte ve ağ hatasında
+ * yeniden okuma). Kova oyuncu başınadır; Binance yükü depth önbelleği sembol başına ortak olduğundan oyuncu sayısından
+ * bağımsız kalır.
+ */
+export const ONIZLEME_PAYI = 10;
+export function onizlemeDakikaSiniri(dersler: Iterable<{ sabitler: Record<string, { deger: unknown }> }>): number {
+  let tavan = ONIZLEME_DAKIKA_SINIRI;
+  for (const d of dersler) {
+    const ritim = d.sabitler.YENILEME_TUR_MS?.deger;
+    if (typeof ritim === 'number' && ritim > 0) tavan = Math.max(tavan, Math.ceil(60_000 / ritim) + ONIZLEME_PAYI);
+  }
+  return tavan;
+}
+/** Ürün tavanı: yayındaki içeriğin en sık önizleme ritmi (P07 3000 ms → 20 + 10 = 30). */
+export const ONIZLEME_URUN_SINIRI = onizlemeDakikaSiniri(trainIcerigi().dersler.values());
 export const onizlemeSiniriKur = (limit: number) =>
   createRateLimiter({
     windowMs: 60_000,
@@ -113,7 +131,7 @@ export const onizlemeSiniriKur = (limit: number) =>
     code: ErrorCode.RATE_LIMITED_USER,
     message: 'Too many preview requests. Please try again in a minute.',
   });
-export const onizlemeSiniri = onizlemeSiniriKur(process.env.NODE_ENV === 'test' ? 10_000 : ONIZLEME_DAKIKA_SINIRI);
+export const onizlemeSiniri = onizlemeSiniriKur(process.env.NODE_ENV === 'test' ? 10_000 : ONIZLEME_URUN_SINIRI);
 router.get('/sefer/:id/onizleme', onizlemeSiniri, onizlemeHandler);
 
 /**

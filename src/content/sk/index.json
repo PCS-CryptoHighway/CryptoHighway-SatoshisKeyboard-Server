@@ -29,7 +29,7 @@
   "serverDogumlu": [
    "train"
   ],
-  "anahtar": 1153,
+  "anahtar": 1154,
   "grup": {
    "bar": 9,
    "deneme": 22,
@@ -58,13 +58,15 @@
    "caravan": 7,
    "ors": 88,
    "paket": 63,
-   "train": 172
+   "train": 173
   },
   "bekleyen": {
    "tr": []
   },
   "onaysiz": {
-   "tr": []
+   "tr": [
+    "train:likidite.olay.dolum"
+   ]
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",
@@ -1401,6 +1403,16 @@
      "%1$@",
      "%2$@",
      "%3$@"
+    ]
+   },
+   "train:likidite.olay.dolum": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
     ]
    }
   }
