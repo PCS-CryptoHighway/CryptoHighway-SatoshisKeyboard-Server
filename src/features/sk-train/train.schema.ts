@@ -721,7 +721,7 @@ const ZamanaYaymaPlanSecimiSemasi = z
 /**
  * `GET /sefer/:id/onizleme` cevabı (zamana-yayma; pilot kare 2 kurulum özeti, tur açılmadan). Tutarlar ve ücretler
  * kalıbın kendi dolum hesabıyla (fiyattan bağımsız: hepsi şimdi tutarın tamamı, parçalı n eşit parça, son parça kalanı;
- * ücret dolum başına tutar × FEE). `bitisMs` = şimdi + n × aralık (tur açılınca START anından yeniden kurulur).
+ * ücret dolum başına tutar × FEE, sente yuvarlı — S-P06 d1). `bitisMs` = şimdi + n × aralık (tur açılınca START anından yeniden kurulur).
  * `canli` ders sembolleri başına son taze fiyat (bayat → null = OFFLINE; START kilitli).
  */
 export const ZamanaYaymaOnizlemeDtoSemasi = z

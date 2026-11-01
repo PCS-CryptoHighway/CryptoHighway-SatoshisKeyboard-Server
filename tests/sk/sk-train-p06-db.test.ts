@@ -133,6 +133,7 @@ describe('S-P06 · DB: GET /sefer gorunurDurum + karne cümlesi (gerçek P06 vek
     const k = s.karne as Herhangi;
     const sonuc = (s.turlar[0]!.sonuc ?? k.plan) as unknown as ZamanaYaymaSonucu;
     expect(k.plan.fark).toBe(V.pilot.karne.d); // aritmetik bit bit aynı (DB gidiş-dönüşü dahil)
+    expect(k.defterFarki).toEqual({ farkP1x: V.p1x.spread.net - V.p1x.now.net, onde: null }); // S-P06 d1: başlık defterden
     expect(k.cumle).toEqual(zamanaYaymaCumleleri(sonuc));
     expect(k.cumle.map((x: Herhangi) => x.anahtar).slice(0, 2)).toEqual(['berabere', 'yumusatti']); // S6: pilot kaz null · yumusak
     expect(k.not).toEqual(zamanaYaymaKarneNotu());
@@ -151,7 +152,7 @@ describe('S-P06 · DB: GET /sefer gorunurDurum + karne cümlesi (gerçek P06 vek
     const s = (await svc.seferAc(UID, 'P06', 'en')).sefer;
     const q = { sembol: V.karar.sembol, tutar: String(V.karar.tutar), parca: String(V.karar.parca), aralik: V.karar.aralik };
     const o = ZamanaYaymaOnizlemeDtoSemasi.parse(await svc.onizleme(UID, s.id, q));
-    expect([o.ucret.now, o.ucret.spread, o.parcaUsd]).toEqual([V.pilot.A.fee, V.pilot.B.fee, V.pilot.slice]);
+    expect([o.ucret.now, o.ucret.spread, o.parcaUsd]).toEqual([V.p1x.now.ucret / 100, V.p1x.spread.ucret / 100, V.pilot.slice]);
     expect(o.bitisMs).toBe(simdi + V.karar.parca * 60_000);
     expect(o.canli[V.karar.sembol]).toEqual({ fiyat: canli!.fiyat, zamanMs: canli!.zamanMs });
     await expect(svc.onizleme(UID, s.id, { tutar: '7' })).rejects.toMatchObject({ kod: 'INVALID_DECISION' });

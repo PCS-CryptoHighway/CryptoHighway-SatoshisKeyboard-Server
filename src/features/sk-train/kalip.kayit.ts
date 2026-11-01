@@ -82,6 +82,7 @@ import {
   p05Cumleleri,
   sayi,
   zamanaYaymaCumleleri,
+  zamanaYaymaDefterFarki,
   zamanaYaymaKarneNotu,
 } from './sonuc.cumlesi';
 import { ARALIK_MS, zamanaYaymaAnlik, zamanaYaymaKalibi, zamanaYaymaSiradakiOlayMs, type ParcaDolumu, type ZamanaYaymaDurumu, type ZamanaYaymaSonucu } from './kalip/zamana-yayma';
@@ -456,11 +457,13 @@ export async function zamanaYaymaOnizlemesi(b: OnizlemeBaglami): Promise<ZamanaY
   // Pilot `parcaAl`: son parça kalanı alır; ücret her dolumda tutar × FEE, aynı birikim sırası.
   const slice = plan.tutar / plan.parca;
   let spent = 0;
-  let spreadUcret = 0;
+  // S-P06 d1 (N6): ücret sente yuvarlı, dolum başına (defterin `dolumUcretiP1x` kuralı) — kayan nokta artığı yok.
+  const ucretP1x = (usd: number) => Math.round(usd * fee * 100);
+  let spreadUcretP1x = 0;
   for (let k = 0; k < plan.parca; k += 1) {
     const usd = k === plan.parca - 1 ? plan.tutar - spent : slice;
     spent += usd;
-    spreadUcret += usd * fee;
+    spreadUcretP1x += ucretP1x(usd);
   }
   const liste = (ad: string) => metin(s, ad).split(',').map((x) => x.trim());
   const semboller = liste('SEMBOLLER');
@@ -469,7 +472,7 @@ export async function zamanaYaymaOnizlemesi(b: OnizlemeBaglami): Promise<ZamanaY
   return ZamanaYaymaOnizlemeDtoSemasi.parse({
     kalip: 'zamana-yayma', plan, varsayilan,
     secenekler: { semboller, tutarlar: liste('TUTARLAR').map(Number), parcalar: liste('PARCALAR').map(Number), araliklar: liste('ARALIKLAR') },
-    hepsiSimdiUsd: plan.tutar, parcaUsd: slice, ucret: { now: plan.tutar * fee, spread: spreadUcret }, ucretOrani: fee,
+    hepsiSimdiUsd: plan.tutar, parcaUsd: slice, ucret: { now: ucretP1x(plan.tutar) / 100, spread: spreadUcretP1x / 100 }, ucretOrani: fee,
     aralikMs, bitisMs: b.simdiMs + plan.parca * aralikMs,
     canli: Object.fromEntries(semboller.map((x, i) => {
       const c = canli[i];
@@ -512,7 +515,9 @@ const zamanaYaymaEki: KalipEki = {
     const plan = g.turlar.find(kapandi);
     if (!plan) return null;
     // S-P06 · KARAR 10: cümle plan bitince (pilot kare 5), iki planın gerçek dolumlarından; not = kare 4 sabit satırı.
-    return { plan: plan.sonuc, netP1x: plan.netP1x, cumle: zamanaYaymaCumleleri(plan.sonuc as unknown as ZamanaYaymaSonucu), not: zamanaYaymaKarneNotu(), puan: null };
+    // S-P06 d1: başlık farkı + önde olan defterden (`defterFarki`, NET satırlarıyla aynı cent); `plan.fark/onde` pilot kaydı.
+    const sonuc = plan.sonuc as unknown as ZamanaYaymaSonucu;
+    return { plan: plan.sonuc, netP1x: plan.netP1x, defterFarki: zamanaYaymaDefterFarki(sonuc), cumle: zamanaYaymaCumleleri(sonuc), not: zamanaYaymaKarneNotu(), puan: null };
   },
 };
 

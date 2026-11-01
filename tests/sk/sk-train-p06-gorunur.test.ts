@@ -28,6 +28,7 @@ import {
   CUMLE_DEGER_TURLERI,
   sablonTutuculari,
   zamanaYaymaCumleleri,
+  zamanaYaymaDefterFarki,
   zamanaYaymaKarneNotu,
   type CumleSatiri,
   type ZamanaYaymaCumleGirdisi,
@@ -94,9 +95,16 @@ function pilotDali(kaz: 'now' | 'spread' | null, yumusak: boolean, feeAyni: bool
   return out;
 }
 
-describe('S-P06 · sonuç cümlesi = pilot cumle() dalları (gerçek P06 vektörü)', () => {
+/** S-P06 d1: vektörün defter (P1x) farkı ve önde olanı — karne tablosunun NET satırları, berabere eşiği cent'te. */
+function defterFarki(v: Herhangi): { farkP1x: number; onde: 'now' | 'spread' | null } {
+  const farkP1x = v.p1x.spread.net - v.p1x.now.net;
+  const esik = Math.round(v.pilot.karne.tie * 100);
+  return { farkP1x, onde: Math.abs(farkP1x) <= esik ? null : farkP1x > 0 ? 'spread' : 'now' };
+}
+
+describe('S-P06 · sonuç cümlesi = pilot cumle() dalları, para sayıları defterden (gerçek P06 vektörü)', () => {
   for (const v of V) {
-    it(`${v.ad.slice(0, 2)}: kapanan planın karnesi → pilot dalı + pilot sayıları`, () => {
+    it(`${v.ad.slice(0, 2)}: kapanan planın karnesi → pilot dalı + defter (P1x) sayıları`, () => {
       const tur = oyna(v);
       expect(tur.durum).toBe('KAPANDI');
       const s = tur.sonuc as unknown as ZamanaYaymaSonucu;
@@ -104,12 +112,15 @@ describe('S-P06 · sonuç cümlesi = pilot cumle() dalları (gerçek P06 vektör
       expect(k.plan).toBe(tur.sonuc);
       expect(k.not).toEqual(zamanaYaymaKarneNotu());
       const p = v.pilot;
+      const df = defterFarki(v);
+      expect(df.onde).toBe(p.karne.kaz); // 7 vektörde defter dalı pilot dalıyla aynı (yalnız sayılar cent'e oturur)
+      expect(k.defterFarki).toEqual(df);
       const c: CumleSatiri[] = k.cumle;
-      expect(anahtarlar(c)).toEqual(pilotDali(p.karne.kaz, p.karne.yumusak, Math.abs(p.A.fee - p.B.fee) < 0.005, v.karar.secim));
+      expect(anahtarlar(c)).toEqual(pilotDali(df.onde, p.karne.yumusak, v.p1x.now.ucret === v.p1x.spread.ucret, v.karar.secim));
       sozlesme(c);
       const deger = (anahtar: string, ad: string) => c.find((x) => x.anahtar === anahtar)?.degerler[ad];
-      const gapAnahtari = p.karne.kaz === 'spread' ? 'parcaliOnde' : p.karne.kaz === 'now' ? 'hepsiOnde' : 'berabere';
-      expect(deger(gapAnahtari, 'gap')).toEqual({ tur: 'tutar', deger: Math.round(Math.abs(p.karne.d) * 100), ondalik: 2 });
+      const gapAnahtari = df.onde === 'spread' ? 'parcaliOnde' : df.onde === 'now' ? 'hepsiOnde' : 'berabere';
+      expect(deger(gapAnahtari, 'gap')).toEqual({ tur: 'tutar', deger: Math.abs(df.farkP1x), ondalik: 2 });
       if (p.karne.kaz) {
         expect(deger('ortParcali', 'aS')).toEqual({ tur: 'fiyat', deger: p.ozet.B.avg, ondalik: 2 });
         expect(deger('ortHepsi', 'aA')).toEqual({ tur: 'fiyat', deger: p.ozet.A.avg, ondalik: 2 });
@@ -120,25 +131,45 @@ describe('S-P06 · sonuç cümlesi = pilot cumle() dalları (gerçek P06 vektör
         expect(deger('enKotuParcali', 'wS')).toEqual({ tur: 'para', deger: Math.round(p.ozet.B.worst * 100), ondalik: 2 });
         expect(deger('enKotuHepsi', 'wA')).toEqual({ tur: 'para', deger: Math.round(p.ozet.A.worst * 100), ondalik: 2 });
       }
-      expect(deger('ucretHepsi', 'fA')).toEqual({ tur: 'para', deger: -Math.round(p.A.fee * 100), ondalik: 2 });
-      expect(deger('ucretParcali', 'fS')).toEqual({ tur: 'para', deger: -Math.round(p.B.fee * 100), ondalik: 2 });
+      expect(deger('ucretHepsi', 'fA')).toEqual({ tur: 'para', deger: -v.p1x.now.ucret, ondalik: 2 });
+      expect(deger('ucretParcali', 'fS')).toEqual({ tur: 'para', deger: -v.p1x.spread.ucret, ondalik: 2 });
       expect(deger('ucretParcali', 'n')).toEqual({ tur: 'sayi', deger: p.B.fills.length, ondalik: 0 });
       expect(deger('secimin', 'pick')).toEqual({ tur: 'plan', deger: v.karar.secim, ondalik: 0 });
       if (p.karne.kaz && p.karne.kaz !== v.karar.secim) expect(deger('piyasaLehine', 'fav')).toEqual({ tur: 'plan', deger: p.karne.kaz, ondalik: 0 });
       // karnenin plan alanları cümleye birebir giren sayılar (ayrı bir hesap yok)
       expect(s.planlar.spread.dolumSayisi).toBe(p.B.fills.length);
+      // D1: aynı kartta tek sayı — cümlenin farkı/ücretleri karne tablosunun NET/FEE satırlarıyla birebir
+      expect(Math.abs(df.farkP1x)).toBe(Math.abs(s.planlar.spread.netP1x - s.planlar.now.netP1x));
+      expect([deger('ucretHepsi', 'fA')!.deger, deger('ucretParcali', 'fS')!.deger]).toEqual([-s.planlar.now.ucretP1x, -s.planlar.spread.ucretP1x]);
+      expect(c.some((x) => x.anahtar === 'ucretAyni')).toBe(s.planlar.now.ucretP1x === s.planlar.spread.ucretP1x);
     });
   }
+
+  it('D1 (DENETIM-INIS-P06b): S3 kartında çelişki yok — fark $14.39 (NET farkı, pilot $14.33 değil) · ücret −$9.94 (aynı ücret satırı yok)', () => {
+    const v = V[2];
+    const k = kayit().karne!(SABITLER, { dersId: 'P06', durum: 'BITTI', baslangicP1x: 0, turlar: [{ durum: 'KAPANDI', sonuc: oyna(v).sonuc, netP1x: 0 }], dersTurlari: [] } as Herhangi) as Herhangi;
+    const s = k.plan as ZamanaYaymaSonucu;
+    expect([s.planlar.now.netP1x, s.planlar.spread.netP1x, s.planlar.now.ucretP1x, s.planlar.spread.ucretP1x]).toEqual([-4278, -2839, 1000, 994]);
+    expect(Math.round(s.fark * 100)).toBe(1433); // pilot kaydı değişmez (vektör)
+    expect(k.defterFarki).toEqual({ farkP1x: 1439, onde: 'spread' });
+    const c: CumleSatiri[] = k.cumle;
+    expect(c[0]).toEqual({ anahtar: 'parcaliOnde', degerler: { gap: { tur: 'tutar', deger: 1439, ondalik: 2 } } });
+    expect(c.find((x) => x.anahtar === 'ucretParcali')!.degerler.fS).toEqual({ tur: 'para', deger: -994, ondalik: 2 });
+    expect(anahtarlar(c)).not.toContain('ucretAyni');
+  });
 
   it('vektör dalları: önde iki yön + berabere · seçim önde / öbürü / yok · yumuşattı / yumuşatmadı (berabere)', () => {
     const daliler = V.map((v) => `${v.pilot.karne.kaz}|${v.pilot.karne.kaz === null ? 'yok' : v.pilot.karne.kaz === v.karar.secim}|${v.pilot.karne.yumusak}`);
     expect(new Set(daliler)).toEqual(new Set(['spread|true|true', 'now|true|true', 'spread|false|true', 'now|false|true', 'null|yok|true', 'null|yok|false']));
   });
 
+  // berabere eşiği $1 = 100 cent; fark = spread.netP1x − now.netP1x (now.netP1x = 0)
   const TABAN: ZamanaYaymaCumleGirdisi = {
-    plan: { tutar: 1000, secim: 'spread' }, fark: -12.345, onde: 'now', yumusatti: false,
-    planlar: { now: { ort: 100.5, ucret: 1, enKotu: -7.891, dolumSayisi: 1 }, spread: { ort: 101.25, ucret: 1, enKotu: -9.004, dolumSayisi: 4 } },
+    plan: { tutar: 1000, secim: 'spread' }, berabereEsigi: 1, yumusatti: false,
+    planlar: { now: { ort: 100.5, ucretP1x: 100, netP1x: 0, enKotu: -7.891, dolumSayisi: 1 }, spread: { ort: 101.25, ucretP1x: 100, netP1x: -1235, enKotu: -9.004, dolumSayisi: 4 } },
   };
+  const NET: Record<'now' | 'spread' | 'yok', number> = { now: -1235, spread: 300, yok: -40 };
+  const farkla = (netP1x: number, g: Partial<ZamanaYaymaCumleGirdisi> = {}): ZamanaYaymaCumleGirdisi => ({ ...TABAN, ...g, planlar: { ...TABAN.planlar, spread: { ...TABAN.planlar.spread, netP1x } } });
   it('hepsi şimdi önde + yumuşatmadı da (gerçek vektörde çıkmayan dal): pilot sırası', () => {
     const c = zamanaYaymaCumleleri(TABAN);
     expect(anahtarlar(c)).toEqual(pilotDali('now', false, true, 'spread'));
@@ -148,30 +179,41 @@ describe('S-P06 · sonuç cümlesi = pilot cumle() dalları (gerçek P06 vektör
   it('hepsi şimdi önde + yine yumuşattı', () => {
     expect(anahtarlar(zamanaYaymaCumleleri({ ...TABAN, yumusatti: true }))).toEqual(pilotDali('now', true, true, 'spread'));
   });
-  it('ücret farklı (yarım centten çok): ucretAyni/ucretBuyumedi yok; eşik pilotun < 0,005', () => {
-    const fark = (u: number) => zamanaYaymaCumleleri({ ...TABAN, planlar: { ...TABAN.planlar, spread: { ...TABAN.planlar.spread, ucret: u } } });
-    expect(anahtarlar(fark(1.006))).toEqual(pilotDali('now', false, false, 'spread'));
-    expect(anahtarlar(fark(1.0051))).toEqual(pilotDali('now', false, false, 'spread')); // eşiğin hemen üstü
-    expect(anahtarlar(fark(1.0049))).toEqual(pilotDali('now', false, true, 'spread')); // eşiğin hemen altı
-    expect(anahtarlar(fark(0.9949))).toEqual(pilotDali('now', false, false, 'spread')); // mutlak fark (aşağı yön)
-    expect(anahtarlar(fark(0.9951))).toEqual(pilotDali('now', false, true, 'spread'));
-    expect(fark(1.006).find((x) => x.anahtar === 'ucretParcali')!.degerler.fS).toEqual({ tur: 'para', deger: -101, ondalik: 2 });
+  it('ücret: «aynı ücret» yalnız iki FEE satırı (cent) birebir eşitse; değerler defter centi', () => {
+    const fark = (u: number) => zamanaYaymaCumleleri({ ...TABAN, planlar: { ...TABAN.planlar, spread: { ...TABAN.planlar.spread, ucretP1x: u } } });
+    expect(anahtarlar(fark(101))).toEqual(pilotDali('now', false, false, 'spread')); // bir cent fazla
+    expect(anahtarlar(fark(99))).toEqual(pilotDali('now', false, false, 'spread')); // bir cent eksik (mutlak)
+    expect(anahtarlar(fark(100))).toEqual(pilotDali('now', false, true, 'spread'));
+    expect(fark(101).find((x) => x.anahtar === 'ucretParcali')!.degerler.fS).toEqual({ tur: 'para', deger: -101, ondalik: 2 });
+    expect(fark(101).find((x) => x.anahtar === 'ucretHepsi')!.degerler.fA).toEqual({ tur: 'para', deger: -100, ondalik: 2 });
+  });
+  it('defter farkı: NET satırları farkı; berabere eşiği cent\'te dahil (≤), işaret önde olanı seçer', () => {
+    const df = (netP1x: number) => zamanaYaymaDefterFarki(farkla(netP1x));
+    expect([df(100), df(-100), df(101), df(-101), df(0)]).toEqual([
+      { farkP1x: 100, onde: null }, { farkP1x: -100, onde: null }, { farkP1x: 101, onde: 'spread' }, { farkP1x: -101, onde: 'now' }, { farkP1x: 0, onde: null },
+    ]);
+    // fark iki NET'in farkı (yalnız biri değil); eşik tutardan bağımsız, berabereEsigi'nden
+    expect(zamanaYaymaDefterFarki({ berabereEsigi: 0.5, planlar: { now: { ...TABAN.planlar.now, netP1x: 40 }, spread: { ...TABAN.planlar.spread, netP1x: 100 } } })).toEqual({ farkP1x: 60, onde: 'spread' });
+    expect(anahtarlar(zamanaYaymaCumleleri(farkla(101)))[0]).toBe('parcaliOnde');
+    expect(anahtarlar(zamanaYaymaCumleleri(farkla(100)))[0]).toBe('berabere');
+    expect(anahtarlar(zamanaYaymaCumleleri(farkla(-101)))[0]).toBe('hepsiOnde');
   });
   it('parçalı önde: ortalamalar, en kötü an satırı yok; seçim öbürüyse `fav` = önde olan plan', () => {
-    const c = zamanaYaymaCumleleri({ ...TABAN, onde: 'spread', fark: 3, plan: { tutar: 1000, secim: 'now' } });
+    const c = zamanaYaymaCumleleri(farkla(NET.spread, { plan: { tutar: 1000, secim: 'now' } }));
     expect(anahtarlar(c)).toEqual(pilotDali('spread', false, true, 'now'));
     expect(c.find((x) => x.anahtar === 'piyasaLehine')!.degerler.fav).toEqual({ tur: 'plan', deger: 'spread', ondalik: 0 });
     expect(c.find((x) => x.anahtar === 'parcaliOnde')!.degerler.gap).toEqual({ tur: 'tutar', deger: 300, ondalik: 2 });
   });
   it('berabere: tutar ondalıksız, fark mutlak değer; yumuşattı dalı', () => {
-    const c = zamanaYaymaCumleleri({ ...TABAN, onde: null, fark: -0.4, yumusatti: true });
+    const c = zamanaYaymaCumleleri(farkla(NET.yok, { yumusatti: true }));
     expect(anahtarlar(c)).toEqual(pilotDali(null, true, true, 'spread'));
     expect(c[0]!.degerler).toEqual({ gap: { tur: 'tutar', deger: 40, ondalik: 2 }, amt: { tur: 'tutar', deger: 100_000, ondalik: 0 } });
   });
   it('p06.json sonucCumleleri: kurucu + karne notu her anahtarı kullanır (ölü şablon yok)', () => {
     const kullanilan = new Set<string>(zamanaYaymaKarneNotu().map((x) => x.anahtar));
-    for (const onde of ['now', 'spread', null] as const) for (const y of [true, false]) for (const secim of PLANLAR) for (const u of [1, 2]) {
-      const c = zamanaYaymaCumleleri({ ...TABAN, onde, yumusatti: y, plan: { tutar: 1000, secim }, planlar: { ...TABAN.planlar, spread: { ...TABAN.planlar.spread, ucret: u } } });
+    for (const onde of ['now', 'spread', 'yok'] as const) for (const y of [true, false]) for (const secim of PLANLAR) for (const u of [100, 200]) {
+      const g = farkla(NET[onde], { yumusatti: y, plan: { tutar: 1000, secim } });
+      const c = zamanaYaymaCumleleri({ ...g, planlar: { ...g.planlar, spread: { ...g.planlar.spread, ucretP1x: u } } });
       sozlesme(c);
       c.forEach((x) => kullanilan.add(x.anahtar));
     }
@@ -339,6 +381,9 @@ describe('S-P06 · kurulum önizlemesi (pilot kare 2 özeti; istemci para/ücret
     expect(o.varsayilan).toEqual(o.plan);
     expect(o.secenekler).toEqual({ semboller: ['BTCUSDT', 'ETHUSDT', 'SOLUSDT'], tutarlar: [1000, 5000, 10000], parcalar: [4, 7, 10, 14], araliklar: ['1m', '1h', '4h', '1d'] });
     expect([o.hepsiSimdiUsd, o.parcaUsd, o.ucretOrani, o.aralikMs, o.bitisMs]).toEqual([5000, 5000 / 7, 0.001, 864e5, SIMDI + 7 * 864e5]);
+    expect(o.ucret).toEqual({ now: 5, spread: 4.97 }); // N6: 7 × 71 cent (kayan nokta 4.999999999999999 değil)
+    // dolum başına yuvarlama yukarı da gider: 10000/7 × 0,001 = 1,4286 $ → 143 cent × 7 = 10,01 $ (defter de böyle yazar)
+    expect((await onizle({ tutar: '10000', parca: '7' })).ucret).toEqual({ now: 10, spread: 10.01 });
     expect(o.canli).toEqual({ BTCUSDT: { fiyat: 70_000.5, zamanMs: SIMDI - 900 }, ETHUSDT: null, SOLUSDT: { fiyat: 150.25, zamanMs: SIMDI - 100 } });
     const y = ZamanaYaymaOnizlemeDtoSemasi.parse(
       await kayit().onizleme!({ dersId: 'P06', sabitler: SAB, sorgu: {}, simdiMs: SIMDI, kapanmisMumlar: async () => null, canli: async (x) => yanlis[x] ?? null }),
@@ -346,11 +391,12 @@ describe('S-P06 · kurulum önizlemesi (pilot kare 2 özeti; istemci para/ücret
     expect(y.canli.ETHUSDT).toBeNull();
   });
 
-  it('her gerçek vektör planı: ücret = kalıbın gerçek dolum ücreti bit bit (hepsi şimdi A.fee · parçalı B.fee), parça = slice', async () => {
+  it('her gerçek vektör planı: ücret = defterin dolum başına cent ücreti (karne FEE satırı), sente yuvarlı; parça = slice', async () => {
     for (const x of V) {
       const { sembol, tutar, parca, aralik } = x.karar;
       const o = await onizle({ sembol, tutar: String(tutar), parca: String(parca), aralik }); // sorgu dizesi (Express)
-      expect([x.ad.slice(0, 2), o.ucret.now, o.ucret.spread, o.parcaUsd, o.hepsiSimdiUsd]).toEqual([x.ad.slice(0, 2), x.pilot.A.fee, x.pilot.B.fee, x.pilot.slice, tutar]);
+      expect([x.ad.slice(0, 2), o.ucret.now, o.ucret.spread, o.parcaUsd, o.hepsiSimdiUsd]).toEqual([x.ad.slice(0, 2), x.p1x.now.ucret / 100, x.p1x.spread.ucret / 100, x.pilot.slice, tutar]);
+      for (const u of [o.ucret.now, o.ucret.spread]) expect(Math.round(u * 100) / 100).toBe(u);
       expect(o.bitisMs - SIMDI).toBe(x.pilot.endAt - x.pilot.startAt);
     }
   });

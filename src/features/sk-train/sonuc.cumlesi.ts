@@ -236,14 +236,27 @@ export function p05Cumleleri(s: P05CumleGirdisi): CumleSatiri[] {
 // ─── zamana-yayma (P06; pilot `cumle(r,d,tie,kaz)` P06:605-635) ─────────────
 // Adlar kalıbın (P14 aynı kalıba bağlı); şablon anahtarları dersin JSON'undan.
 
-interface IkiPlanOzeti { ort: number; ucret: number; enKotu: number; dolumSayisi: number }
-/** `ZamanaYaymaSonucu`nun cümleye giren alanları (sefer karnesi `plan`). */
+interface IkiPlanOzeti { ort: number; enKotu: number; dolumSayisi: number; ucretP1x: number; netP1x: number }
+/**
+ * `ZamanaYaymaSonucu`nun cümleye giren alanları (sefer karnesi `plan`). S-P06 d1: para sayıları (fark, ücretler)
+ * karne tablosunun defter değerlerinden (`*P1x`: dolum başına cent ücret); pilotun kayan nokta `fark`/`onde`/`ucret`i
+ * cümleye girmez — aynı kartta GROSS/FEE/NET ile çelişmesin.
+ */
 export interface ZamanaYaymaCumleGirdisi {
   plan: { tutar: number; secim: 'now' | 'spread' };
-  fark: number;
-  onde: 'now' | 'spread' | null;
+  berabereEsigi: number;
   yumusatti: boolean;
   planlar: { now: IkiPlanOzeti; spread: IkiPlanOzeti };
+}
+
+/**
+ * S-P06 d1 · karne başlığı ve cümle farkı defterden: `farkP1x` = parçalı NET − hepsi-şimdi NET (karne tablosunun
+ * NET satırları, cent); |farkP1x| ≤ berabere eşiği (cent) → önde yok (pilotun `≤ tie` kuralı, defter birimiyle).
+ */
+export function zamanaYaymaDefterFarki(r: Pick<ZamanaYaymaCumleGirdisi, 'berabereEsigi' | 'planlar'>): { farkP1x: number; onde: 'now' | 'spread' | null } {
+  const farkP1x = r.planlar.spread.netP1x - r.planlar.now.netP1x;
+  const onde = Math.abs(farkP1x) <= Math.round(r.berabereEsigi * 100) ? null : farkP1x > 0 ? 'spread' : 'now';
+  return { farkP1x, onde };
 }
 
 /** Pilot `CK.usd`/`sgn`/`eksi` dolar → P1X (cent); `pxf` fiyat. */
@@ -254,26 +267,27 @@ const planDegeri = (p: 'now' | 'spread'): CumleDegeri => ({ tur: 'plan', deger: 
 export function zamanaYaymaCumleleri(r: ZamanaYaymaCumleGirdisi): CumleSatiri[] {
   const A = r.planlar.now;
   const B = r.planlar.spread;
-  const gap = d('tutar', usdP1x(Math.abs(r.fark)), 2);
+  const { farkP1x, onde } = zamanaYaymaDefterFarki(r);
+  const gap = d('tutar', Math.abs(farkP1x), 2);
   const ortalar = [satir('ortParcali', { aS: d('fiyat', B.ort, 2) }), satir('ortHepsi', { aA: d('fiyat', A.ort, 2) })];
   const enKotuler = [satir('enKotuParcali', { wS: para(usdP1x(B.enKotu)) }), satir('enKotuHepsi', { wA: para(usdP1x(A.enKotu)) })];
   const out: CumleSatiri[] = [];
-  if (r.onde === 'spread') {
+  if (onde === 'spread') {
     out.push(satir('parcaliOnde', { gap }), satir('fiyatGeriledi'), satir('sonrakilerUcuz'), ...ortalar, satir('piyasaVerdi'), satir('duzYukseliste'));
-  } else if (r.onde === 'now') {
+  } else if (onde === 'now') {
     out.push(satir('hepsiOnde', { gap }), satir('fiyatYukseldi'), satir('sonrakilerPahali'), ...ortalar, satir('yontemDegil'));
     out.push(satir(r.yumusatti ? 'yineYumusatti' : 'yumusatmadiDa'), ...enKotuler);
   } else {
     out.push(satir('berabere', { gap, amt: d('tutar', r.plan.tutar * 100, 0) }), satir(r.yumusatti ? 'yumusatti' : 'yumusatmadi'), ...enKotuler);
   }
-  // Pilot: yüzde ücrette aynı toplam aynı ücreti öder (yarım cent içinde eşit = pilotun `< 0.005`'i).
-  out.push(satir('ucretHepsi', { fA: para(-usdP1x(A.ucret)) }), satir('ucretParcali', { fS: para(-usdP1x(B.ucret)), n: sayi(B.dolumSayisi) }));
-  if (Math.abs(A.ucret - B.ucret) < 0.005) out.push(satir('ucretAyni'), satir('ucretBuyumedi'));
+  // Ücretler karnenin FEE satırı (defter cent'i); «aynı ücret» yalnız iki FEE birebir eşitse (pilotun `< 0.005`'i cent'te).
+  out.push(satir('ucretHepsi', { fA: para(-A.ucretP1x) }), satir('ucretParcali', { fS: para(-B.ucretP1x), n: sayi(B.dolumSayisi) }));
+  if (A.ucretP1x === B.ucretP1x) out.push(satir('ucretAyni'), satir('ucretBuyumedi'));
   out.push(satir('ucretSonrasi'));
   out.push(satir('secimin', { pick: planDegeri(r.plan.secim) }));
-  if (r.onde === null) out.push(satir('netOndeYok'), satir('dersYol'));
-  else if (r.plan.secim === r.onde) out.push(satir('secimOnde'), satir('tekSefer'));
-  else out.push(satir('piyasaLehine', { fav: planDegeri(r.onde) }), satir('hukumDegil'));
+  if (onde === null) out.push(satir('netOndeYok'), satir('dersYol'));
+  else if (r.plan.secim === onde) out.push(satir('secimOnde'), satir('tekSefer'));
+  else out.push(satir('piyasaLehine', { fav: planDegeri(onde) }), satir('hukumDegil'));
   return out;
 }
 
