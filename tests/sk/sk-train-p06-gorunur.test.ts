@@ -303,6 +303,27 @@ describe('S-P06 · görünür durum = zamanaYaymaAnlik (pilot kare 3; istemci he
     expect(zamanaYaymaGorunurDurum(d, canli(a.fiyat))).toEqual(zamanaYaymaGorunurDurum(d, null)); // varsayılan: açık sayılmaz
   });
 
+  it('d2 · turBitisMs: açık turda null (plan saati bitse de); kapanınca turun gerçek kapanış anı ≠ planBitisMs', () => {
+    const acik = acikTur();
+    const da = acik.durumVerisi as ZamanaYaymaDurumu;
+    expect(gorunur('ACIK', da, canli(a.fiyat)).turBitisMs).toBeNull();
+    // açık tura kapanış anı verilse de (tutarsız çağrı) null: kapanış yalnız terminal turda
+    expect(kayit().gorunurDurum!(SABITLER, { durum: 'ACIK', durumVerisi: da, kapandiMs: 123 } as Herhangi, canli(a.fiyat))).toMatchObject({ turBitisMs: null });
+    const tur = oyna(v);
+    expect(tur.durum).toBe('KAPANDI');
+    expect(tur.kapandiMs).not.toBeNull();
+    const d = tur.durumVerisi as ZamanaYaymaDurumu;
+    const g = kayit().gorunurDurum!(SABITLER, { durum: 'KAPANDI', durumVerisi: d, kapandiMs: tur.kapandiMs } as Herhangi, null) as Herhangi;
+    expect([g.planBitisMs, g.turBitisMs]).toEqual([v.pilot.endAt, tur.kapandiMs]);
+    expect(g.turBitisMs).toBeGreaterThan(g.planBitisMs); // tur plan saatinden SONRA kapanır (ilk gerçek fiyat + worker)
+    // planBitisMs = son parça + bir aralık (son parça anı değil)
+    expect(g.planBitisMs - g.dolumlar.spread[g.dolumlar.spread.length - 1].zamanMs).toBeGreaterThan(0);
+    expect(g.planBitisMs).toBe(v.pilot.startAt + v.karar.parca * ARALIK_MS[v.karar.aralik]!);
+    // eski çağıran (kapanış anı vermeyen) → null, uydurma an yok
+    expect(gorunur('KAPANDI', d, null).turBitisMs).toBeNull();
+    expect(ZamanaYaymaGorunurDurumSemasi.safeParse({ ...g, turBitisMs: undefined }).success).toBe(false); // alan zorunlu, null serbest
+  });
+
   it('S1 koşu grafiği: plan aralığından (1m → 1m · 1h → 5m · 4h → 15m · 1d → 1h), başlangıç = START', () => {
     expect(KOSU_GRAFIGI_ARALIGI).toEqual({ '1m': '1m', '1h': '5m', '4h': '15m', '1d': '1h' });
     expect(Object.keys(KOSU_GRAFIGI_ARALIGI).sort()).toEqual(Object.keys(ARALIK_MS).sort());

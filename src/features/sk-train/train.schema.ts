@@ -640,7 +640,14 @@ export const ZamanaYaymaGorunurDurumSemasi = z
     parca: z.number().int().nonnegative(),
     toplamParca: z.number().int().positive(),
     baslangicMs: ms,
+    /**
+     * Plan saati bitişi = START + n × aralık (son parça bir aralık ÖNCE, `dolumlar.spread` son anı). Tur bu anda
+     * değil, bu andan sonraki ilk gerçek fiyat örneği işlenince kapanır (worker, saniyeler) → geri sayım 0'a
+     * vardığında tur hâlâ açık olabilir: «kapanıyor» hâli `turBitisMs` dolana dek sürer.
+     */
     planBitisMs: ms,
+    /** S-P06 d2: turun gerçek kapanış anı (worker'ın terminal geçişi, DB `kapandi`); tur açıkken null. */
+    turBitisMs: ms.nullable(),
     siradakiParcaMs: ms.nullable(),
     dip: fiyat,
     tepe: fiyat,

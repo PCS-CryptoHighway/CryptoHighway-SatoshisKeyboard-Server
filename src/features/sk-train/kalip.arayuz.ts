@@ -197,6 +197,8 @@ export interface TurGorunumu<K, S> {
   sonIslenenMumMs: number | null
   dolumlar: readonly KalipDolumu[]
   oyuncuKarari: boolean
+  /** S-P06 d2: turun gerçekten kapandığı an (worker'ın terminal geçişi; DB `kapandi`); açık turda null. Eski çağıran vermeyebilir. */
+  kapandiMs?: number | null
 }
 
 /** Turun açılışı. */
@@ -313,6 +315,8 @@ export interface BellekTur {
   oyuncuKarari: boolean
   kararAniMs: number | null
   kapatan: TrainKapatan | null
+  /** Terminal geçişin anı (DB `kapandi` ikizi); açıkken null. */
+  kapandiMs: number | null
   sinyalId: string | null
   idemKey: string
   dolumlar: KalipDolumu[]
@@ -367,6 +371,7 @@ export class BellekTurMotoru {
     return {
       kalip: t.kalip, durum: t.durum, sembol: t.sembol, aralik: t.aralik, karar: t.karar, durumVerisi: t.durumVerisi,
       acilisMumMs: t.acilisMumMs, sonIslenenMumMs: t.sonIslenenMumMs, dolumlar: [...t.dolumlar], oyuncuKarari: t.oyuncuKarari,
+      kapandiMs: t.kapandiMs,
     }
   }
 
@@ -396,7 +401,7 @@ export class BellekTurMotoru {
       sembol: acilis.sembol, aralik: acilis.aralik, acilisMumMs: null, kapanisMumMs: null, sonIslenenMumMs: null,
       karar, durumVerisi: acilis.durumVerisi, sonuc: null, netP1x: null,
       ucretP1x: acilis.dolumlar.reduce((a, d) => a + d.ucretP1x, 0), oyuncuKarari: g.oyuncuKarari,
-      kararAniMs: g.oyuncuKarari ? simdi : null, kapatan: null, sinyalId: g.sinyalId ?? null, idemKey: g.idemKey,
+      kararAniMs: g.oyuncuKarari ? simdi : null, kapatan: null, kapandiMs: null, sinyalId: g.sinyalId ?? null, idemKey: g.idemKey,
       dolumlar: [...acilis.dolumlar], gecisler: [],
     }
     this.turlar.set(tur.id, tur)
@@ -421,6 +426,7 @@ export class BellekTurMotoru {
     tur.durum = adim.durum
     if (!TERMINAL_TUR_DURUMLARI.has(adim.durum)) return tur
     tur.kapatan = kapatan
+    tur.kapandiMs = this.ayar.saat()
     tur.sonuc = adim.sonuc ?? null
     const sefer = this.seferler.get(tur.seferId)!
     const tamamMi = this.kalip(tur.kalip).seferTamamMi

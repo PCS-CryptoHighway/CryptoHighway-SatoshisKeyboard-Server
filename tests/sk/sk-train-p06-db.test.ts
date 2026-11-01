@@ -117,6 +117,7 @@ describe('S-P06 · DB: GET /sefer gorunurDurum + karne cümlesi (gerçek P06 vek
     expect(g.canli).toEqual({ fiyat: canli.fiyat, zamanMs: canli.zamanMs });
     expect([g.parca, g.siradakiParcaMs]).toEqual([2, V.pilot.startAt + 2 * 60_000]);
     expect(g.fark).not.toBeNull();
+    expect(g.turBitisMs).toBeNull(); // S-P06 d2: tur açık
 
     canli = { ...canli, zamanMs: simdi - TAZE_MS - 1 }; // bayat
     const b = ZamanaYaymaGorunurDurumSemasi.parse((await svc.sefer(UID, seferId)).turlar[0]!.gorunurDurum);
@@ -139,6 +140,10 @@ describe('S-P06 · DB: GET /sefer gorunurDurum + karne cümlesi (gerçek P06 vek
     expect(k.not).toEqual(zamanaYaymaKarneNotu());
     const g = ZamanaYaymaGorunurDurumSemasi.parse(s.turlar[0]!.gorunurDurum);
     expect([g.canli, g.fark, g.siradakiParcaMs, g.parca]).toEqual([null, null, null, V.karar.parca]);
+    // S-P06 d2: turBitisMs = worker'ın turu kapattığı an (DB `kapandi`), plan saatinden sonra
+    const satir = await prisma.skTrainTur.findUniqueOrThrow({ where: { id: turId } });
+    expect(g.turBitisMs).toBe(satir.kapandi!.getTime());
+    expect(g.turBitisMs).toBeGreaterThan(g.planBitisMs);
     // S4: worker'ın aldığı her parça zile tek kayıt (aksiyon değil → push yok), parça sırasıyla; tur zili ayrı
     const parcaZilleri = ziller.filter((z) => z.olay.startsWith(`tur:${turId}:parca:`));
     expect(parcaZilleri.map((z) => z.olay)).toEqual(V.pilot.B.fills.slice(1).map((_: unknown, i: number) => `tur:${turId}:parca:${i + 2}`));

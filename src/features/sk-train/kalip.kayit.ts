@@ -422,7 +422,7 @@ const parcaAni = (f: ParcaDolumu) => ({ zamanMs: f.t, fiyat: f.p, usd: f.usd, ad
  * ücret · en kötü · dip/tepe) aynı tablodan, son dolumun fiyatıyla okunur — o fiyat yola zaten işlenmiştir
  * (`parcaAl` ardından `isaretle`), durum değişmez.
  */
-export function zamanaYaymaGorunurDurum(d: ZamanaYaymaDurumu, canli?: CanliFiyat | null, acik = false): ZamanaYaymaGorunurDurum {
+export function zamanaYaymaGorunurDurum(d: ZamanaYaymaDurumu, canli?: CanliFiyat | null, acik = false, kapandiMs: number | null = null): ZamanaYaymaGorunurDurum {
   const c = acik && canli && canli.sembol === d.sym && canli.fiyat > 0 ? canli : null;
   const a = zamanaYaymaAnlik(d, c ? c.fiyat : d.B.fills[d.B.fills.length - 1]!.p);
   const grafik = KOSU_GRAFIGI_ARALIGI[d.iv];
@@ -431,6 +431,7 @@ export function zamanaYaymaGorunurDurum(d: ZamanaYaymaDurumu, canli?: CanliFiyat
   return ZamanaYaymaGorunurDurumSemasi.parse({
     plan: { sembol: d.sym, tutar: d.amount, parca: d.n, aralik: d.iv, secim: d.pick },
     parca: a.parca, toplamParca: a.toplamParca, baslangicMs: d.startAt, planBitisMs: a.planBitisMs, siradakiParcaMs: a.siradakiParcaMs,
+    turBitisMs: acik ? null : kapandiMs,
     dip: c ? Math.min(d.low, c.fiyat) : d.low,
     tepe: c ? Math.max(d.high, c.fiyat) : d.high,
     planlar: { now: satir(a.planlar.now), spread: satir(a.planlar.spread) },
@@ -507,7 +508,7 @@ const zamanaYaymaEki: KalipEki = {
   // TS-1b: bırakma canlı fiyat istemez (409 değil); başlatma ister.
   kararCanliFiyatGerekir: (k) => (k as { eylem?: unknown } | null)?.eylem !== 'birak',
   siradakiOlayMs: (_s, dv) => zamanaYaymaSiradakiOlayMs(dv as ZamanaYaymaDurumu),
-  gorunurDurum: (_s, tur, canli) => zamanaYaymaGorunurDurum(tur.durumVerisi as ZamanaYaymaDurumu, canli, tur.durum === 'ACIK'),
+  gorunurDurum: (_s, tur, canli) => zamanaYaymaGorunurDurum(tur.durumVerisi as ZamanaYaymaDurumu, canli, tur.durum === 'ACIK', tur.kapandiMs ?? null),
   canliGorunur: true,
   onizleme: zamanaYaymaOnizlemesi,
   olayZilleri: (_s, onceki, sonraki) => zamanaYaymaOlayZilleri(onceki, sonraki),

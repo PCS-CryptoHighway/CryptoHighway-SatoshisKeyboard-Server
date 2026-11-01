@@ -992,7 +992,7 @@ export class TurServisi implements HatServisi {
       dolumlar: [...t.dolumlar]
         .sort((a, b) => a.zaman.getTime() - b.zaman.getTime())
         .map((d) => ({ zamanMs: d.zaman.getTime(), fiyat: Number(d.fiyat), adet: Number(d.adet), yon: d.yon as KalipDolumu['yon'], ucretP1x: Number(d.ucretP1x), kaynak: d.kaynak })),
-      oyuncuKarari: t.oyuncuKarari,
+      oyuncuKarari: t.oyuncuKarari, kapandiMs: t.kapandi === null ? null : t.kapandi.getTime(),
     };
   }
 
