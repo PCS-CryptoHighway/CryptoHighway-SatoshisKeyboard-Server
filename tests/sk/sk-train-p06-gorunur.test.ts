@@ -303,6 +303,11 @@ describe('S-P06 · S4 parça zili (her dolum zile tek kalıcı kayıt; push/toas
       veri: { parca: '3', toplamParca: String(tam.n) },
     });
     o.forEach((x) => CumleSatiriSemasi.parse(x.cumle));
+    // plan ortasında da {{p2}} planın toplam parçasıdır, alınan dolum sayısı değil (z04: tam planda ikisi eşit)
+    const ucuncu = { ...tam, B: { ...tam.B, fills: tam.B.fills.slice(0, 3) } };
+    const orta = kayit().olayZilleri!(SABITLER, yarim, ucuncu);
+    expect(orta.map((x) => [x.olay, x.cumle.degerler.p2!.deger, x.veri!.toplamParca])).toEqual([['parca:3', tam.n, String(tam.n)]]);
+    expect(tam.n).toBeGreaterThan(3);
     // metin i18n `train:` kataloğundan iki dilde çözülür (uydurma metin yok)
     const m = olayZilMetni(o[0]!.cumle, 'P06', undefined)!;
     expect(m.en.govde).toMatch(new RegExp(`^Slice 3 / ${tam.n} bought at \\$[0-9,.]+\\.$`));

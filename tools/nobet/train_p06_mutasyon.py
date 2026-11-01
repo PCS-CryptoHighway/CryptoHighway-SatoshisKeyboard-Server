@@ -65,6 +65,7 @@ MUTANTLAR = [
     ('z01-parca-no-kayar', KY, 'const k = once + i + 1;', 'const k = once + i;', T),
     ('z02-an-yok', KY, "olay: `parca:${k}`,\n      anMs: f.t,", "olay: `parca:${k}`,", T),
     ('z03-fiyat-hanesi', KY, "p3: { tur: 'fiyat', deger: f.p, ondalik: 2 }", "p3: { tur: 'fiyat', deger: f.p, ondalik: 0 }", T),
+    # z04 ilk koşuda sağ kaldı (test yalnız tam planı sınıyordu: dolum sayısı = toplam) → plan ortası beklentisi eklendi.
     ('z04-toplam-yanlis', KY, 'p2: sayi(s.n)', 'p2: sayi(s.B.fills.length)', T),
     ('z05-onceki-yok-1', KY, '?.B?.fills.length ?? 0;', '?.B?.fills.length ?? 1;', T),
     ('z06-kanca-yok', KY, '  olayZilleri: (_s, onceki, sonraki) => zamanaYaymaOlayZilleri(onceki, sonraki),\n', '', T + TD),
