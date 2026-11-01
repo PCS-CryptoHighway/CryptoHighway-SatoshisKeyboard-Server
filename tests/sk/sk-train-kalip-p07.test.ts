@@ -37,6 +37,7 @@ import {
   derinlikOnbellekAnahtari,
   hamDefterCevir,
 } from '../../src/features/sk-train/derinlik'
+import { BINANCE_AJANI } from '../../src/features/sk-train/binance.ajani'
 import { BellekTurMotoru, TrainHatasi, bitenDeneyimMi, type DersSabitleri } from '../../src/features/sk-train/kalip.arayuz'
 import {
   type DerinlikSonucu,
@@ -453,6 +454,8 @@ describe('D · derinlik.ts (Binance depth REST)', () => {
     expect(url).toBe(DERINLIK_KAYNAKLARI[0])
     expect(ayar.params).toEqual({ symbol: 'BTCUSDT', limit: 500 })
     expect(JSON.stringify(ayar.headers)).not.toMatch(/X-MBX-APIKEY/i)
+    // S-P07 B3: ortak açık bağlantı ajanı (yeni TLS ≈ 2,3 sn; varsayılan ajan boş soketi 5 sn'de kapatır)
+    expect(ayar.httpsAgent).toBe(BINANCE_AJANI)
   })
 
   test('D2 · önbellek: ömür = pilotun yenileme aralığı; ikinci istek kaynağa gitmez; enErkenMs sonrası eski defter kullanılmaz', async () => {

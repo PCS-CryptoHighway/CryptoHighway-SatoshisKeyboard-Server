@@ -1,5 +1,23 @@
 # DURUM — Server
 
+## 2026-11-02 · S-P07 B3 — P07 tahmin önizlemesi 2,3–2,5 sn → açık bağlantı ajanı · dal `sk-p07-b3-onizleme-hizi` ← origin/sk a235edbb · worktree `../Server-p07` · Opus 5.5 · orkestra local_938ef051 · **iniş orkestranın**
+- **Ölçüm (yerel API logu `api-orkestra-1101-2320-ws.log`, 91 önizleme):** p50 326 ms · p90 2444 ms · en çok 2502 ms; iki tepe: istekler ~3 sn arayla → ~300 ms, aralık ≥ 5 sn (ilk istek, sekme dönüşü) → ~2,4 sn.
+- **Parça parça (bu makine, gerçek Binance + Redis 6380):** ham `depth` data-api YENİ bağlantı **2337 ms**, açık bağlantıda ~260 ms; ticker/24hr ~259 ms; Redis okuması 0 ms; önbellek isabetinde 3 × (depth + hacim) paralel **0–1 ms**; derinlik ve hacim zaten paralel (`Promise.all`), sıralı değil. Kök neden: Node 24 varsayılan ajanı boş soketi **5 sn** sonra kapatır → 5 sn'yi aşan her boşlukta DNS + TLS el sıkışması yeniden (varsayılan ajan: 6 sn sonra 2340 ms, 20 sn sonra 2349 ms; keep-alive ajan: 267 / 364 ms).
+- **Düzeltme:** yeni `binance.ajani.ts` — ortak `https.Agent({ keepAlive: true, maxSockets: 16, timeout: 60 000 })`; `derinlik.ts` ve `hacim24.ts` axios çağrıları bunu kullanır (iki kaynak aynı). Önbellek kuralı değişmedi (defter ≤ YENILEME_TUR_MS).
+
+| `likiditeOnizlemesi` (gerçek yol, sonra) | ms |
+|---|---|
+| 1 · soğuk (yeni bağlantı, önbellek boş) | 2615 |
+| 2 · +0,5 sn (önbellek isabeti) | **2** |
+| 3 · +3,3 sn (derinlik ıska, bağlantı açık) | 301 |
+| 4 · +3,3 sn | 372 |
+| 5 · +6 sn (önce ≈ 2400) | **288** |
+| 6 · +20 sn | 286 |
+| 7 · +0,5 sn (isabet) | **3** |
+
+- Hedef < 300 ms önbellek isabetinde ✓ (2–3 ms). Iska (açık bağlantı) ≈ 290–370 ms = Binance gidiş-dönüşü (~260 ms) + iş. Kalan tek 2,6 sn: süreç başına İLK bağlantı (tur açılışının seçim depth istekleri önizlemeden önce bağlantıyı ısıtır). Tek oyuncuda 3 sn ritim × 3 sn önbellek ömrü → çoğu istek ıska (önbellek kuralı ders sabiti; değiştirilmedi). Ölçümde QUICKUSDT defteri `BOS` döndü (canlı Binance; bilgi).
+- **Test:** D1 (`derinlik`) ve H (`hacim24`) çağrı ayarında `httpsAgent === BINANCE_AJANI`; ajan keepAlive + 60 sn. Mutasyon b01–b04 (iki çağrıda ajan yok · keepAlive kapalı · ömür 5 sn) **4/4 öldü**; betik 57 mutant.
+
 ## 2026-11-01 · S-P07 d1 — iniş denetimi koşulu D1 + Onay 197 TR DÜZELT + N2 · dal `sk-p07` (aynı) · `DENETIM-INIS-SP07-2026-11-01.md`
 - **D1 (kapandı):** tur DTO `karar` P07'de `likiditeAcisKarari` çıktısını (`secim` adayları GRUP sırasıyla) taşıyordu → cevaptan grup sırası okunabiliyordu. Yeni kalıp kancası `KalipEki.kararGorunur(karar)` (tanımsızsa karar aynen); tek temizleyici `turSatiriniTemizle` (bütün DTO yolları: `turDtoTemiz` · `seferDtoTemiz` · sinyal) uygular. Likidite: `{ sira }`. DB `kararJson` değişmez (seçim kanıtı kalır). Test: `Object.keys(tur.karar)` = `['sira']` (POST /tur ve GET /sefer), DB satırı `['secim','sira']`.
 - **Onay 197:** EN ONAY; TR DÜZELT → «Çıkışların canlı emir defterinden doldu. Tur puanı {{p1}}/{{p2}}.» (KARAR 57: yalın «defter» = ledger). Mühür `sk-train-etiket` ONAY_197 `0e26f2c6227d` · ONAY_197_EN `ac60ae17086c`; `onaysiz.tr` + soz-374 defteri boş.

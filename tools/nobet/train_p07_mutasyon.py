@@ -46,6 +46,11 @@ MUTANTLAR = [
     ('d01-karar-grup-sirasi', KY, '  kararGorunur: (k) => ({ sira: k.sira }),\n', '', TK),
     ('d02-karar-temizlenmez', TS, 'return { ...t, kararJson: karar, sonucJson:', 'return { ...t, sonucJson:', TK),
     ('d03-bozuk-defter', KY, "      if (defterBiciminiDenetle(d)) return { sembol, defter: null, defterYok: 'BOZUK' as const, hacim };\n", '', T),
+    # S-P07 B3: açık bağlantı ajanı
+    ('b01-derinlik-ajansiz', 'src/features/sk-train/derinlik.ts', '        httpsAgent: BINANCE_AJANI, // S-P07 B3: açık bağlantı (yeni TLS ≈ 2,3 sn)\n', '', TP),
+    ('b02-hacim-ajansiz', HC, '        httpsAgent: BINANCE_AJANI, // S-P07 B3: açık bağlantı (yeni TLS ≈ 2,3 sn)\n', '', T),
+    ('b03-keepalive-kapali', 'src/features/sk-train/binance.ajani.ts', 'new https.Agent({ keepAlive: true,', 'new https.Agent({ keepAlive: false,', T),
+    ('b04-soket-omru-kisa', 'src/features/sk-train/binance.ajani.ts', 'export const BINANCE_SOKET_OMRU_MS = 60_000', 'export const BINANCE_SOKET_OMRU_MS = 5_000', T),
     ('o14-acik-tur-durumsuz', TS, 'durumVerisi: motorOku(t.sonucJson).durumVerisi } : null;', 'durumVerisi: null } : null;', TK),
     # (c) cümle
     ('c01-defter-bitti-isareti', SC, "  return out ? { ...v, sinir: '≥' } : v;", '  return v;', T),

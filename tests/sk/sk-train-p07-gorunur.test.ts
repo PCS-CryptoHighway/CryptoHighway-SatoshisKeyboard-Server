@@ -24,6 +24,7 @@ import axios from 'axios'
 
 import redisClient from '../../src/core/config/redis'
 import { TAZE_MS } from '../../src/features/sk-onboarding/strike.fiyat'
+import { BINANCE_AJANI, BINANCE_SOKET_OMRU_MS } from '../../src/features/sk-train/binance.ajani'
 import { hamDefterCevir } from '../../src/features/sk-train/derinlik'
 import { HACIM24_KAYNAKLARI, hacim24Al, hacim24HizDurumunuSifirla, hacim24OnbellekAnahtari, hamHacimCevir } from '../../src/features/sk-train/hacim24'
 import { BellekTurMotoru, TrainHatasi, type DersSabitleri } from '../../src/features/sk-train/kalip.arayuz'
@@ -450,6 +451,12 @@ describe('H · hacim24.ts (ticker/24hr)', () => {
     await redisClient.quit()
   })
 
+  it('B3 · ortak ajan açık bağlantı tutar (keepAlive, boş soket 60 sn; Node varsayılanı 5 sn)', () => {
+    const a = BINANCE_AJANI as unknown as { keepAlive: boolean; options: { timeout?: number; keepAlive?: boolean } }
+    expect([a.keepAlive, a.options.keepAlive, a.options.timeout]).toEqual([true, true, BINANCE_SOKET_OMRU_MS])
+    expect(BINANCE_SOKET_OMRU_MS).toBeGreaterThanOrEqual(60_000)
+  })
+
   it('ayrıştırma: quoteVolume + priceChangePercent; sembol eşleşmez ya da sayı değilse null', () => {
     expect(hamHacimCevir(T24, 'ATOMUSDT')).toEqual({ hacimUsd: 1801439.6567, degisimYuzde: -3.036 })
     expect(hamHacimCevir(T24, 'BTCUSDT')).toBeNull()
@@ -462,6 +469,7 @@ describe('H · hacim24.ts (ticker/24hr)', () => {
     const r = await hacim24Al('ATOMUSDT', 60_000, { saat: () => 1_000 })
     expect(r).toEqual({ durum: 'VAR', hacim: { sembol: 'ATOMUSDT', hacimUsd: 1801439.6567, degisimYuzde: -3.036, alindiMs: 1_000 } })
     expect(get.mock.calls[0]![0]).toBe(HACIM24_KAYNAKLARI[0])
+    expect(get.mock.calls[0]![1].httpsAgent).toBe(BINANCE_AJANI) // S-P07 B3: derinlikle aynı açık bağlantı
     expect(await hacim24Al('ATOMUSDT', 60_000)).toEqual(r)
     expect(get).toHaveBeenCalledTimes(1)
     const ttl = await redisClient.pTTL(hacim24OnbellekAnahtari('ATOMUSDT'))

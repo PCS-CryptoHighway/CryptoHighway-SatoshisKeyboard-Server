@@ -20,6 +20,7 @@ import axios from 'axios'
 
 import logger from '../../core/config/logger'
 import redisClient from '../../core/config/redis'
+import { BINANCE_AJANI } from './binance.ajani'
 import { SEMBOL_DESENI } from './kalip/likidite'
 
 export const HACIM24_KAYNAKLARI = [
@@ -106,6 +107,7 @@ export async function hacim24Al(sembol: string, omurMs: number, secenek: { saat?
       cevap = await axios.get(url, {
         params: { symbol: sembol },
         headers: { 'User-Agent': 'CryptoHighway-Server/Proxy' },
+        httpsAgent: BINANCE_AJANI, // S-P07 B3: açık bağlantı (yeni TLS ≈ 2,3 sn)
         timeout: HACIM24_ZAMAN_ASIMI_MS,
         validateStatus: () => true,
       })

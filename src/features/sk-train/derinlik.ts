@@ -36,6 +36,7 @@ import axios from 'axios'
 
 import logger from '../../core/config/logger'
 import redisClient from '../../core/config/redis'
+import { BINANCE_AJANI } from './binance.ajani'
 import type { CanliDefter, DerinlikSonucu, Kademe } from './kalip/likidite'
 import { SEMBOL_DESENI, defterBiciminiDenetle } from './kalip/likidite'
 
@@ -142,6 +143,7 @@ export async function derinlikAl(
       cevap = await axios.get(url, {
         params: { symbol: sembol, limit },
         headers: { 'User-Agent': 'CryptoHighway-Server/Proxy' },
+        httpsAgent: BINANCE_AJANI, // S-P07 B3: açık bağlantı (yeni TLS ≈ 2,3 sn)
         timeout: DERINLIK_ZAMAN_ASIMI_MS,
         validateStatus: () => true,
       })
