@@ -1,5 +1,6 @@
 {
- "acikSayisi": "{{p1}} OPEN MARKETS",
+ "acikSayisi_one": "{{p1}} OPEN MARKET",
+ "acikSayisi_other": "{{p1}} OPEN MARKETS",
  "piyasa.bos": "EMPTY · NO MARKETS TODAY",
  "kategori": "CRYPTO · RESOLVES WITH THE BINANCE PRICE",
  "kapanis": "closes in {{p1}}",

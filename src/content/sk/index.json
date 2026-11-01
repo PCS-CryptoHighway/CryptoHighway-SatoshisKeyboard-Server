@@ -29,7 +29,7 @@
   "serverDogumlu": [
    "train"
   ],
-  "anahtar": 1154,
+  "anahtar": 1155,
   "grup": {
    "bar": 9,
    "deneme": 22,
@@ -46,7 +46,7 @@
    "bolum": 16,
    "m3": 142,
    "arcade": 49,
-   "events": 23,
+   "events": 24,
    "rozet": 6,
    "terminal": 131,
    "klavye": 1,
@@ -70,6 +70,7 @@
    "arcade:tahta.oyuncu": "p1",
    "arcade:tahta.tur": "p1",
    "boards:puan": "p1",
+   "events:acikSayisi": "p1",
    "ors:adalet.atis": "p1",
    "ors:adalet.tutuyor": "p2",
    "ors:adalet.tutmuyor": "p2",
@@ -291,7 +292,15 @@
      "%@"
     ]
    },
-   "events:acikSayisi": {
+   "events:acikSayisi_one": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "events:acikSayisi_other": {
     "en": [
      "%@"
     ],

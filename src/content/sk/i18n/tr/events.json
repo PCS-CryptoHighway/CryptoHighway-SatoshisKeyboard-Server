@@ -1,5 +1,6 @@
 {
- "acikSayisi": "{{p1}} AÇIK PİYASA",
+ "acikSayisi_one": "{{p1}} AÇIK PİYASA",
+ "acikSayisi_other": "{{p1}} AÇIK PİYASA",
  "piyasa.bos": "BOŞ · BUGÜN PİYASA YOK",
  "kategori": "KRİPTO · BINANCE FİYATIYLA ÇÖZÜLÜR",
  "kapanis": "kapanış {{p1}}",

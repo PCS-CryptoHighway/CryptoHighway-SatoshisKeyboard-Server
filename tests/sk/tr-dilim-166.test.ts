@@ -170,12 +170,14 @@ const COGUL_BEKLENEN: Record<string, string> = {
   'train:kart.yayma.1h': 'p1',
   'train:kart.yayma.4h': 'p1',
   'train:kart.yayma.1d': 'p1',
+  // KUYRUK (Onay 200, yalnız EN tekil): Events başlığı açık piyasa sayısı; «1 OPEN MARKETS» → «1 OPEN MARKET».
+  'events:acikSayisi': 'p1',
 };
 
 describe('Blok 166 · C — çoğul', () => {
   const man = JSON.parse(fs.readFileSync(path.join(SK, 'index.json'), 'utf8')).i18n;
 
-  it('C1 manifest cogul = 14 anahtar + sayı yer tutucusu; bicim.cogul açıklaması', () => {
+  it('C1 manifest cogul = 15 anahtar + sayı yer tutucusu; bicim.cogul açıklaması', () => {
     expect(man.cogul).toEqual(COGUL_BEKLENEN);
     expect(man.bicim.cogul).toMatch(/_one/);
     expect(man.bicim.cogul).toMatch(/stringsdict/);
@@ -211,6 +213,8 @@ describe('Blok 166 · C — çoğul', () => {
       ['train:kart.yayma.4h', { p1: 14, count: 14 }, '14 SLICES · 1 EVERY 4 HOURS'],
       ['train:kart.yayma.1d', { p1: 1, count: 1 }, '1 DAY · 1 SLICE A DAY'],
       ['train:kart.yayma.1d', { p1: 7, count: 7 }, '7 DAYS · 1 SLICE A DAY'],
+      ['events:acikSayisi', { p1: 1, count: 1 }, '1 OPEN MARKET'],
+      ['events:acikSayisi', { p1: 12, count: 12 }, '12 OPEN MARKETS'],
     ];
     expect(tablo.map(([k, o]) => t('en', k, o))).toEqual(tablo.map(([, , b]) => b));
   });
@@ -237,6 +241,8 @@ describe('Blok 166 · C — çoğul', () => {
       ['train:kart.yayma.4h', { p1: 14, count: 14 }, '14 PARÇA · 4 SAATTE 1'],
       ['train:kart.yayma.1d', { p1: 1, count: 1 }, '1 GÜN · GÜNDE 1 PARÇA'],
       ['train:kart.yayma.1d', { p1: 7, count: 7 }, '7 GÜN · GÜNDE 1 PARÇA'],
+      ['events:acikSayisi', { p1: 1, count: 1 }, '1 AÇIK PİYASA'],
+      ['events:acikSayisi', { p1: 12, count: 12 }, '12 AÇIK PİYASA'],
     ];
     expect(tablo.map(([k, o]) => t('tr', k, o))).toEqual(tablo.map(([, , b]) => b));
   });
