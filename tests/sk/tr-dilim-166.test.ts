@@ -165,7 +165,7 @@ const COGUL_BEKLENEN: Record<string, string> = {
   'train:p05.mum': 'p1',
   // R3 kapanış ZAYIF #1 (Onay 193 EN): ders kartı süresi, sayı tur (p2); P04'te 1 → «1 ROUND».
   'train:kart.sure': 'p2',
-  // P06 kapanış Z1 (Onay 196): parçalı kalıbın kart süresi, aralık başına anahtar; sayı parça (p1).
+  // P06 kapanış Z1 (TR + EN Onay 196): parçalı kalıbın kart süresi, aralık başına anahtar; sayı parça (p1).
   'train:kart.yayma.1m': 'p1',
   'train:kart.yayma.1h': 'p1',
   'train:kart.yayma.4h': 'p1',
@@ -247,11 +247,10 @@ describe('Blok 166 · C — çoğul', () => {
     // çıkardı → B506 adlı istisnası kaldırıldı (`ors-soz-506` D1 onaylı bayt mührü).
     // Blok 534-d3: `train:p05.mum` yeni doğdu (Onay 163 EN DÜZELT); `_one` + `_other` TR'si yeni bayttı → Onay 164'e kadar
     // defterdeydi (adlı istisna). Blok 534-d4: Onay 164 6/6 ONAY → satırlar defterden çıktı, istisna kalktı.
-    // P06 kapanış Z1: `train:kart.yayma.*` TR'si yeni bayt (yazan onaylamaz) → Onay 196'ya kadar defterde (adlı istisna).
+    // P06 kapanış Z1: `train:kart.yayma.*` TR'si yeni bayttı → Onay 196'ya kadar defterdeydi (adlı istisna). Onay 196 8/8 ONAY
+    // → satırlar defterden çıktı, istisna kalktı.
     const d: string[] = man.onaysiz.tr;
-    const Z1 = ['1m', '1h', '4h', '1d'].map((a) => `train:kart.yayma.${a}`);
-    expect(Z1.flatMap((gk) => [`${gk}_one`, `${gk}_other`]).filter((b) => !d.includes(b))).toEqual([]);
-    const okunmus = Object.keys(COGUL_BEKLENEN).filter((gk) => !Z1.includes(gk));
+    const okunmus = Object.keys(COGUL_BEKLENEN);
     expect(okunmus.map((gk) => `${gk}_one`).filter((b) => d.includes(b))).toEqual([]);
     expect(okunmus.map((gk) => `${gk}_other`).filter((b) => d.includes(b))).toEqual([]);
   });

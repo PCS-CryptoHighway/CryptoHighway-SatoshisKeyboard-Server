@@ -159,7 +159,7 @@ const BEKLENEN: Record<string, number> = {
   // R3 kapanış ZAYIF #1 (Onay 193 EN): ders kartı süresi `kart.sure` → i18next çoğul, sayı = p2 (tur; P04'te 1 → «1 ROUND»).
   'kart.sure_one': 2,
   'kart.sure_other': 2,
-  // P06 kapanış Z1 (Onay 196): parçalı kalıbın kart süresi `yayma` — aralık başına çoğul anahtar, sayı = parça (p1;
+  // P06 kapanış Z1 (TR + EN Onay 196, 8/8 ONAY): parçalı kalıbın kart süresi `yayma` — aralık başına çoğul anahtar, sayı = parça (p1;
   // pilot P06 kare 1 «7 DAYS · 1 SLICE A DAY» / «7 GÜN · GÜNDE 1 PARÇA»).
   'kart.yayma.1m_one': 1,
   'kart.yayma.1m_other': 1,
@@ -285,6 +285,27 @@ const ONAY_161: Record<string, string> = {
  */
 const ONAY_189: Record<string, string> = { 'zamanaYayma.olay.parca': 'd81dead5842f' };
 const ONAY_189_EN: Record<string, string> = { 'zamanaYayma.olay.parca': '43b38b241c46' };
+// Onay 196 (`DENETIM-TR-ONAY-196-2026-11-01.md`): P06 Z1 ders kartı süresi `kart.yayma.*` 8/8 TR + 8/8 EN ONAY.
+const ONAY_196: Record<string, string> = {
+  'kart.yayma.1m_one': 'd9a90f1e47ba',
+  'kart.yayma.1m_other': 'd9a90f1e47ba',
+  'kart.yayma.1h_one': 'de52dee18538',
+  'kart.yayma.1h_other': 'de52dee18538',
+  'kart.yayma.4h_one': '32c1bccf52b1',
+  'kart.yayma.4h_other': '32c1bccf52b1',
+  'kart.yayma.1d_one': 'd2cfe373a043',
+  'kart.yayma.1d_other': 'd2cfe373a043',
+};
+const ONAY_196_EN: Record<string, string> = {
+  'kart.yayma.1m_one': '166856cd23f2',
+  'kart.yayma.1m_other': '3c2c78d6ef27',
+  'kart.yayma.1h_one': '2786077f2610',
+  'kart.yayma.1h_other': '7affd75c2264',
+  'kart.yayma.4h_one': 'c038fae356f7',
+  'kart.yayma.4h_other': '1ec1bba5a260',
+  'kart.yayma.1d_one': '6fc2610a1515',
+  'kart.yayma.1d_other': '71cd732b9070',
+};
 
 /**
  * R3 kapanış ZAYIF #1 · Onay 193 (orkestra, yalnız EN tekil «ROUND»; TR baytı yok, kardeş «ROUNDS» önceden onaylı):
@@ -484,8 +505,14 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     const p06 = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/train/dersler/p06.json'), 'utf8'));
     expect(String(p06.sabitler.ARALIKLAR.deger).split(',').filter((a: string) => !(YAYMA_ARALIKLARI as readonly string[]).includes(a))).toEqual([]);
     expect([EN['kart.yayma.1d_other'], TR['kart.yayma.1d_other']]).toEqual(['{{p1}} DAYS · 1 SLICE A DAY', '{{p1}} GÜN · GÜNDE 1 PARÇA']);
-    // TR satırları yazanın; onay okuyanın (KARAR 81) → Onay 196'ya kadar `onaysiz.tr` defterinde.
-    expect(beklenen.filter((k) => !manifest.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
+    // TR satırları yazanındı; Onay 196 (okuyan) 8/8 ONAY → defterde değil (KARAR 81).
+    expect(beklenen.filter((k) => manifest.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
+  });
+
+  it('onay 196: kart.yayma TR + EN satırları onaylı baytta (sha256[:12])', () => {
+    const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
+    expect(Object.fromEntries(Object.keys(ONAY_196).map((k) => [k, sha(TR[k] ?? '')]))).toEqual(ONAY_196);
+    expect(Object.fromEntries(Object.keys(ONAY_196_EN).map((k) => [k, sha(EN[k] ?? '')]))).toEqual(ONAY_196_EN);
   });
 
   it('onay 193: ders kartı süresi EN tekil satırı (kart.sure_one «ROUND») onaylı baytta (sha256[:12])', () => {

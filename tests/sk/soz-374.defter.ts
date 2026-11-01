@@ -88,14 +88,6 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // orkestra Onay 189 numarası) → defterde, onay okuması bekliyor (yazan onaylamaz — KARAR 81 c).
 // Onay 189 (`DENETIM-TR-ONAY-189-2026-11-01.md`, başka göz): 1/1 ONAY, 0 DÜZELT → mühür `sk-train-etiket` ONAY_189; defter yine boş.
 // P06 kapanış Z1: parçalı kalıbın kart süresi `train:kart.yayma.<aralik>` (pilot P06 kare 1 «7 GÜN · GÜNDE 1 PARÇA»; 1m/1h/4h
-// yazanın) → defterde, Onay 196 bekliyor (yazan onaylamaz — KARAR 81 c); onay satırı buradan ve `index.json`dan aynı commit'te çıkarır.
-export const SOZ_374_I18N_ONAYSIZ: string[] = [
-  'train:kart.yayma.1m_one',
-  'train:kart.yayma.1m_other',
-  'train:kart.yayma.1h_one',
-  'train:kart.yayma.1h_other',
-  'train:kart.yayma.4h_one',
-  'train:kart.yayma.4h_other',
-  'train:kart.yayma.1d_one',
-  'train:kart.yayma.1d_other',
-];
+// yazanın) → defterde, Onay 196 bekledi. Onay 196 (`DENETIM-TR-ONAY-196-2026-11-01.md`, başka göz): 8/8 ONAY, 0 DÜZELT → mühür
+// `sk-train-etiket` ONAY_196 (+ EN ONAY_196_EN); defter yine boş.
+export const SOZ_374_I18N_ONAYSIZ: string[] = [];
