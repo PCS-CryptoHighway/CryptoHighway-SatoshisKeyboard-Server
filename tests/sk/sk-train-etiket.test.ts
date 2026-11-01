@@ -265,6 +265,14 @@ const ONAY_161: Record<string, string> = {
  * 1m mum gelmeyince; pilot P04-T013:566 mumYok dalı) `index.json › i18n.onaysiz.tr`den çıktı; onaylı TR baytı sha256[:12]
  * ile mühürlü (okuyucuyla aynı, yeniden hesaplandı). EN «no points» (orkestra d2: ⓘ ve ders sözüyle tek söz).
  */
+/**
+ * S-P06 · Onay 189 (`DENETIM-TR-ONAY-189-2026-11-01.md`, başka göz): 1/1 ONAY, 0 DÜZELT → zamana-yayma parça dolumu zil
+ * cümlesi (P06-PLAN §4 S4; pilotta yok, rozet «SLICE n / N»/«PARÇA n / N» sözü) `index.json › i18n.onaysiz.tr`den çıktı;
+ * onaylı TR ve EN baytı sha256[:12] ile mühürlü (orkestranın verdiği değerlerle aynı, yeniden hesaplandı).
+ */
+const ONAY_189: Record<string, string> = { 'zamanaYayma.olay.parca': 'd81dead5842f' };
+const ONAY_189_EN: Record<string, string> = { 'zamanaYayma.olay.parca': '43b38b241c46' };
+
 const ONAY_169: Record<string, string> = {
   'p04.olay.void': '6a39afa98e1a',
 };
@@ -436,6 +444,15 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     const p05 = turOlayiPushMetni('isaret', 'P05', 'LONG', 'BTCUSDT', an);
     expect({ 'push.baslik.p03.cagri': sha(p03.tr.baslik), 'push.baslik.p05.isaret': sha(p05.tr.baslik) }).toEqual(ONAY_157);
     expect([p03.en.baslik, p05.en.baslik]).toEqual(['Train · range break', 'Train · move flagged']);
+  });
+
+  it('onay 189: zamana-yayma parça zili TR + EN satırı onaylı baytta (sha256[:12]) ve onaysız defterde değil', () => {
+    const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
+    expect(Object.fromEntries(Object.keys(ONAY_189).map((k) => [k, sha(TR[k] ?? '')]))).toEqual(ONAY_189);
+    expect(Object.fromEntries(Object.keys(ONAY_189_EN).map((k) => [k, sha(EN[k] ?? '')]))).toEqual(ONAY_189_EN);
+    const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
+    const defter: string[] = manifest.i18n.onaysiz.tr;
+    expect(Object.keys(ONAY_189).filter((k) => defter.includes(`train:${k}`))).toEqual([]);
   });
 
   it('onay 169: P04 bölge VOID olay cümlesi TR satırı onaylı baytta (sha256[:12]) ve onaysız defterde değil', () => {
