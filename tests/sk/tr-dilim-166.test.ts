@@ -163,6 +163,8 @@ const COGUL_BEKLENEN: Record<string, string> = {
   'train:p02.olcum': 'p1',
   // Blok 534-d3 · Onay 163 DÜZELT: P05 defter satırı mum sayısı (`delayC`, P05-T030:647).
   'train:p05.mum': 'p1',
+  // R3 kapanış ZAYIF #1 (Onay 193 EN): ders kartı süresi, sayı tur (p2); P04'te 1 → «1 ROUND».
+  'train:kart.sure': 'p2',
 };
 
 describe('Blok 166 · C — çoğul', () => {
@@ -194,6 +196,8 @@ describe('Blok 166 · C — çoğul', () => {
       ['train:p02.olcum', { p1: 5, p2: 2, p3: 5, count: 5 }, 'Opens after 5 trades · now 2/5'],
       ['train:p05.mum', { p1: 1, count: 1 }, '1 candle'],
       ['train:p05.mum', { p1: 0, count: 0 }, '0 candles'],
+      ['train:kart.sure', { p1: 96, p2: 1, count: 1 }, '96 CANDLES · 1 ROUND'],
+      ['train:kart.sure', { p1: 60, p2: 30, count: 30 }, '60 CANDLES · 30 ROUNDS'],
     ];
     expect(tablo.map(([k, o]) => t('en', k, o))).toEqual(tablo.map(([, , b]) => b));
   });
@@ -212,6 +216,8 @@ describe('Blok 166 · C — çoğul', () => {
       ['train:p02.olcum', { p1: 5, p2: 2, p3: 5, count: 5 }, '5 işlemde açılır · şu an 2/5'],
       ['train:p05.mum', { p1: 1, count: 1 }, '1 mum'],
       ['train:p05.mum', { p1: 0, count: 0 }, '0 mum'],
+      ['train:kart.sure', { p1: 96, p2: 1, count: 1 }, '96 MUM · 1 TUR'],
+      ['train:kart.sure', { p1: 60, p2: 30, count: 30 }, '60 MUM · 30 TUR'],
     ];
     expect(tablo.map(([k, o]) => t('tr', k, o))).toEqual(tablo.map(([, , b]) => b));
   });

@@ -156,6 +156,9 @@ const BEKLENEN: Record<string, number> = {
   // `index.json › i18n.cogul` `train:p05.mum: p1`); sayı anahtarın içinde (`{{p1}}`), TR one = other «{{p1}} mum».
   'p05.mum_one': 1,
   'p05.mum_other': 1,
+  // R3 kapanış ZAYIF #1 (Onay 193 EN): ders kartı süresi `kart.sure` → i18next çoğul, sayı = p2 (tur; P04'te 1 → «1 ROUND»).
+  'kart.sure_one': 2,
+  'kart.sure_other': 2,
   // Blok 534-d3 · orkestra K2 (tur başına görünüm pilotun tur başına çizdiği alanı çizer): P01 defter SÜRE sütunu
   // (P01-T024:694 `CK.t('TIME','SÜRE')`) + P05 kapanış kartı neden etiketi (P05-T030:625 `sebep(r)`, :635 kart başı;
   // `time` sayısı ders sabiti ROUND_MS, pilot `mmss`).
@@ -444,6 +447,15 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     const p05 = turOlayiPushMetni('isaret', 'P05', 'LONG', 'BTCUSDT', an);
     expect({ 'push.baslik.p03.cagri': sha(p03.tr.baslik), 'push.baslik.p05.isaret': sha(p05.tr.baslik) }).toEqual(ONAY_157);
     expect([p03.en.baslik, p05.en.baslik]).toEqual(['Train · range break', 'Train · move flagged']);
+  });
+
+  it('R3 ZAYIF #1: kart.sure çoğulu tur sayısında (p2); EN one tekil ROUND, TR iki biçimde de onaylı tek bayt', () => {
+    const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8')).i18n;
+    expect(manifest.cogul['train:kart.sure']).toBe('p2');
+    expect('kart.sure' in EN || 'kart.sure' in TR).toBe(false); // taban anahtar katalogda kalmaz (çoğul kökü)
+    expect([EN['kart.sure_one'], EN['kart.sure_other']]).toEqual(['{{p1}} CANDLES · {{p2}} ROUND', '{{p1}} CANDLES · {{p2}} ROUNDS']);
+    // TR çoğul eki yok: iki satır da önceki onaylı bayt «{{p1}} MUM · {{p2}} TUR» (yeni TR baytı yok)
+    expect([TR['kart.sure_one'], TR['kart.sure_other']]).toEqual(['{{p1}} MUM · {{p2}} TUR', '{{p1}} MUM · {{p2}} TUR']);
   });
 
   it('onay 189: zamana-yayma parça zili TR + EN satırı onaylı baytta (sha256[:12]) ve onaysız defterde değil', () => {
