@@ -209,6 +209,12 @@ export const DersKartiDtoSemasi = z
      * `p1 = parca` ile çizer (çoğul `parca`da); hesap yapmaz. Bu kalıp dışında null.
      */
     yayma: z.object({ parca: z.number().int().min(1), aralik: z.enum(YAYMA_ARALIKLARI) }).strict().nullable(),
+    /**
+     * P07 kapanış K1: tur başına süren kalıbın kart süresi (mum yok, parça yok) — bir turun yaklaşık dakikası
+     * (pilot kare 1 «ONE ROUND ~1 MIN»). İstemci `train:kart.birTur` anahtarını `p1 = yaklasikDk` ile çizer. Doluysa
+     * `sure` null; bu kalıp dışında null.
+     */
+    turSuresi: z.object({ yaklasikDk: z.number().int().min(1) }).strict().nullable(),
     kaynakIzleri: z.array(z.string()),
     oyuncuDurumu: z.enum(OYUNCU_DERS_DURUMLARI),
     /** Kilitliyse açılma koşulu (tek satır, KARAR 15). */

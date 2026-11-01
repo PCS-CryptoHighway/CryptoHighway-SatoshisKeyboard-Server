@@ -273,6 +273,7 @@ export function dersKarti(
     yol: d.yol,
     sure,
     yayma: kartYaymasi(trainKalipKaydi().find((k) => k.id === d.kalip), d.sabitler),
+    turSuresi: trainKalipKaydi().find((k) => k.id === d.kalip)?.kartTurSuresi?.(d.sabitler) ?? null,
     kaynakIzleri: [...new Set(Object.values(d.sabitler).map((s) => s.kaynakIzi))].sort(),
     oyuncuDurumu,
     kosul,
@@ -323,7 +324,7 @@ export function kalipSuresi(d: TrainDersi): { aralik: string; tur: number } | nu
     const t = k.seferTanimi(d.sabitler, d.id);
     if (!t) return undefined;
     // Z1: parçalı kalıpta süre `yayma`da (kart `sure` null) — iki yol (dersler · bugünün dersi) aynı kural.
-    return t.hedefTur === null || k.kartYayma ? null : { aralik: t.aralik, tur: t.hedefTur };
+    return t.hedefTur === null || k.kartYayma || k.kartTurSuresi ? null : { aralik: t.aralik, tur: t.hedefTur }; // K1: tur başına kalıp da
   } catch {
     return undefined;
   }

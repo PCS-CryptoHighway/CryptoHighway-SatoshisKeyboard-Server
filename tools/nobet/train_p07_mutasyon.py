@@ -51,6 +51,14 @@ MUTANTLAR = [
     ('b02-hacim-ajansiz', HC, '        httpsAgent: BINANCE_AJANI, // S-P07 B3: açık bağlantı (yeni TLS ≈ 2,3 sn)\n', '', T),
     ('b03-keepalive-kapali', 'src/features/sk-train/binance.ajani.ts', 'new https.Agent({ keepAlive: true,', 'new https.Agent({ keepAlive: false,', T),
     ('b04-soket-omru-kisa', 'src/features/sk-train/binance.ajani.ts', 'export const BINANCE_SOKET_OMRU_MS = 60_000', 'export const BINANCE_SOKET_OMRU_MS = 5_000', T),
+    # P07 kapanış K1: kart süresi `turSuresi`
+    ('k1a-kanca-yok', KY, '  kartTurSuresi: () => ({ yaklasikDk: LIKIDITE_KART_TUR_DK }),\n', '', TK),
+    ('k1b-dakika', KY, 'export const LIKIDITE_KART_TUR_DK = 1;', 'export const LIKIDITE_KART_TUR_DK = 2;', TK),
+    ('k1c-sure-sizar', TS, ' || turSuresi !== null ? null', ' ? null', TK),
+    ('k1d-dto-alansiz', TS, '      turSuresi, // P07 K1: tur başına kalıpta süre burada\n', '      turSuresi: null,\n', TK),
+    ('k1e-home-sure-sizar', 'src/features/sk-train/ilerleme.service.ts', ' || k.kartYayma || k.kartTurSuresi ? null', ' || k.kartYayma ? null', TK),
+    ('k1f-home-alansiz', 'src/features/sk-train/ilerleme.service.ts', '    turSuresi: trainKalipKaydi().find((k) => k.id === d.kalip)?.kartTurSuresi?.(d.sabitler) ?? null,\n', '    turSuresi: null,\n', TK),
+    ('k1g-sema-alansiz', SM, '    turSuresi: z.object({ yaklasikDk: z.number().int().min(1) }).strict().nullable(),\n', '', ['tests/sk/sk-train-tur.test.ts']),
     ('o14-acik-tur-durumsuz', TS, 'durumVerisi: motorOku(t.sonucJson).durumVerisi } : null;', 'durumVerisi: null } : null;', TK),
     # (c) cümle
     ('c01-defter-bitti-isareti', SC, "  return out ? { ...v, sinir: '≥' } : v;", '  return v;', T),

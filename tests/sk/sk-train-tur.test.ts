@@ -890,7 +890,7 @@ describe('U · /sk/train uçları', () => {
     expect(r.body.data.map((d: { id: string }) => d.id)).toEqual(['X01', 'X02', 'X04', 'X06']);
     expect(r.body.data[0]).toEqual({
       id: 'X01', baslik: 'Test lesson X01', vaat: 'Two rounds on BTC, 15m candles', kalip: 'tp-sl-tur', tur: 'KARAR', yol: 'deneme-yolu',
-      sure: { aralik: '15m', tur: 2 }, yayma: null, kaynakIzleri: ['BK69CW0G', 'EPPPYHXV', 'MAVJMJWV', 'UCT88WB1'], oyuncuDurumu: 'acik', kosul: null, sunucuAcar: false, yeniSeferAcilis: null,
+      sure: { aralik: '15m', tur: 2 }, yayma: null, turSuresi: null, kaynakIzleri: ['BK69CW0G', 'EPPPYHXV', 'MAVJMJWV', 'UCT88WB1'], oyuncuDurumu: 'acik', kosul: null, sunucuAcar: false, yeniSeferAcilis: null,
     });
     expect(r.body.data[2]).toMatchObject({ id: 'X04', oyuncuDurumu: 'kilitli', kosul: 'Finish “Test lesson X01” in Test path to open — a loss counts too' });
     const tr = await request(app).get('/sk/train/dersler?yol=deneme-yolu').set('Authorization', tok).set('Accept-Language', 'tr-TR');
@@ -1805,6 +1805,16 @@ describe('Z1 · kart süresi kalıbın `kartYayma`sından', () => {
     expect(kart.yayma).toEqual({ parca: 2, aralik: '4h' });
     const detay = await svc.ders(UID, 'X01', 'en');
     expect([detay.sure, detay.yayma]).toEqual([null, { parca: 2, aralik: '4h' }]);
+  });
+
+  it('P07 K1 · kartTurSuresi tanımlı → sure null, turSuresi {yaklasikDk} (dersler + detay); tanımsız kalıpta null', async () => {
+    kaliplar = [{ ...denemeKalibi(), kartTurSuresi: () => ({ yaklasikDk: 4 }) }, cagriKalibi()];
+    const kart = (await svc.dersler(UID, 'en')).find((d) => d.id === 'X01')!;
+    expect([kart.sure, kart.yayma, kart.turSuresi]).toEqual([null, null, { yaklasikDk: 4 }]);
+    const detay = await svc.ders(UID, 'X01', 'en');
+    expect([detay.sure, detay.turSuresi]).toEqual([null, { yaklasikDk: 4 }]);
+    kaliplar = [denemeKalibi(), cagriKalibi()];
+    expect((await svc.dersler(UID, 'en')).find((d) => d.id === 'X01')!.turSuresi).toBeNull();
   });
 
   it('anahtarı olmayan aralık (`train:kart.yayma.<aralik>` yok) → kart kurulmaz (uydurma süre yok)', async () => {

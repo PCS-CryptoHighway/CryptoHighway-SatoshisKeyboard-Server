@@ -250,6 +250,8 @@ export interface KalipEki {
    * null, `yayma` bu değer; tanımlı değilse `yayma` null.
    */
   kartYayma?(sabitler: DersSabitleri): { parca: number; aralik: string };
+  /** P07 kapanış K1: kart süresi tur başına yaklaşık dakika (mumla/parçayla ölçülmez). Tanımlıysa `sure` null. */
+  kartTurSuresi?(sabitler: DersSabitleri): { yaklasikDk: number };
   /**
    * TS-K · B9: `durumVerisi`nin istemciye görünür kısmı (P03 "puanlanıyor n/5"); yoksa null.
    * Blok 533: `canliGorunur` kalıbında açık tur için son TAZE fiyat (`null` = taze değil, OFFLINE;
@@ -723,6 +725,7 @@ export class TurServisi implements HatServisi {
     const kilitli = ustalik && kilit.kilitli;
     const s = ozet.get(ders.id);
     const yayma = kartYaymasi(o.kalip, ders.sabitler);
+    const turSuresi = o.kalip.kartTurSuresi?.(ders.sabitler) ?? null;
     return {
       id: ders.id,
       baslik: ders.metin[dil].baslik,
@@ -731,8 +734,9 @@ export class TurServisi implements HatServisi {
       tur: ders.tur,
       yol: ders.yol,
       // KARAR 39: null → kart süresi yok · Z1: parçalı kalıpta süre `yayma`da
-      sure: tanim.hedefTur === null || yayma !== null ? null : { aralik: tanim.aralik, tur: tanim.hedefTur },
+      sure: tanim.hedefTur === null || yayma !== null || turSuresi !== null ? null : { aralik: tanim.aralik, tur: tanim.hedefTur },
       yayma,
+      turSuresi, // P07 K1: tur başına kalıpta süre burada
       kaynakIzleri: [...new Set(Object.values(ders.sabitler).map((x) => x.kaynakIzi))].sort(),
       oyuncuDurumu: kilitli ? 'kilitli' : s?.acik ? 'devam' : s?.biten ? 'bitti' : 'acik',
       kosul: kilitli ? kilit.kosul?.[dil] ?? null : null,

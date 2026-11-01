@@ -18,6 +18,7 @@
  "kart.yayma.4h_other": "{{p1}} SLICES · 1 EVERY 4 HOURS",
  "kart.yayma.1d_one": "{{p1}} DAY · 1 SLICE A DAY",
  "kart.yayma.1d_other": "{{p1}} DAYS · 1 SLICE A DAY",
+ "kart.birTur": "ONE ROUND ~{{p1}} MIN",
  "kart.tur.KARAR": "DECISION",
  "kart.tur.ALGI": "PERCEPTION",
  "kart.tur.BILGI": "KNOWLEDGE",

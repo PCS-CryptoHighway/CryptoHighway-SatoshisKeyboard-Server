@@ -466,11 +466,14 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     const kart = Object.fromEntries((await svc.dersler(UID, 'en')).map((d) => [d.id, d.sure]));
     expect(kart).toEqual({
       P01: { aralik: '15m', tur: 10 }, P02: { aralik: '15m', tur: 30 }, P03: { aralik: '15m', tur: 5 }, P04: { aralik: '5m', tur: 1 },
-      P05: { aralik: '15m', tur: 5 }, P06: null, P07: { aralik: '-', tur: 3 }, P08: null,
+      P05: { aralik: '15m', tur: 5 }, P06: null, P07: null, P08: null,
     });
     // P06 kapanış Z1: parçalı kalıbın süresi `yayma`da (pilot kare 1 «7 DAYS · 1 SLICE A DAY» = CFG_N × CFG_IV); öteki dersler null.
     const yayma = Object.fromEntries((await svc.dersler(UID, 'en')).map((d) => [d.id, d.yayma]));
     expect(yayma).toEqual({ P01: null, P02: null, P03: null, P04: null, P05: null, P06: { parca: 7, aralik: '1d' }, P07: null, P08: null });
+    // P07 kapanış K1: tur başına kalıbın süresi `turSuresi`de (pilot kare 1 «ONE ROUND ~1 MIN»; «— CANDLES · 3 ROUNDS» değil)
+    const turSuresi = Object.fromEntries((await svc.dersler(UID, 'en')).map((d) => [d.id, d.turSuresi]));
+    expect(turSuresi).toEqual({ P01: null, P02: null, P03: null, P04: null, P05: null, P06: null, P07: { yaklasikDk: 1 }, P08: null });
     const deger: Record<string, [number, number | null]> = {};
     for (const id of Object.keys(kart)) {
       const { sefer } = await svc.seferAc(UID, id, 'en');
@@ -751,7 +754,10 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     // P06 kapanış Z1: Home kartı da (bugünün dersi) aynı kural — süre `yayma`da, `sure` null.
     const p06 = ICERIK.dersler.get('P06')!;
     expect(kalipSuresi(p06)).toBeNull();
-    expect(dersKarti(p06, 'en', 'acik', null, kalipSuresi(p06))).toMatchObject({ id: 'P06', sure: null, yayma: { parca: 7, aralik: '1d' } });
+    expect(dersKarti(p06, 'en', 'acik', null, kalipSuresi(p06))).toMatchObject({ id: 'P06', sure: null, yayma: { parca: 7, aralik: '1d' }, turSuresi: null });
+    const p07 = ICERIK.dersler.get('P07')!;
+    expect(kalipSuresi(p07)).toBeNull(); // K1: Home kartı da
+    expect(dersKarti(p07, 'en', 'acik', null, kalipSuresi(p07))).toMatchObject({ id: 'P07', sure: null, yayma: null, turSuresi: { yaklasikDk: 1 } });
   });
 
   /** P08-perp vektör ortamı: mark 1m (yalnız kapanmış — açık dakikanın kısmi uçları kayıtta yok) · mark 1h (kapanmış + oluşan saatin o anki hâli) · funding kaydı. */

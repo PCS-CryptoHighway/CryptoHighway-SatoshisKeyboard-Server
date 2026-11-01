@@ -169,6 +169,8 @@ const BEKLENEN: Record<string, number> = {
   'kart.yayma.4h_other': 1,
   'kart.yayma.1d_one': 1,
   'kart.yayma.1d_other': 1,
+  // P07 kapanış K1 (Onay 205 bekliyor): tur başına kalıbın kart süresi, p1 = yaklaşık dakika (pilot P07:67).
+  'kart.birTur': 1,
   // S-P07 · §4 S7 (Onay 197: EN ONAY, TR DÜZELT «emir defteri»): likidite dolum zili — tur puanı / tavan (p1 / p2).
   'likidite.olay.dolum': 2,
   // Blok 534-d3 · orkestra K2 (tur başına görünüm pilotun tur başına çizdiği alanı çizer): P01 defter SÜRE sütunu
@@ -512,6 +514,13 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     expect([EN['kart.yayma.1d_other'], TR['kart.yayma.1d_other']]).toEqual(['{{p1}} DAYS · 1 SLICE A DAY', '{{p1}} GÜN · GÜNDE 1 PARÇA']);
     // TR satırları yazanındı; Onay 196 (okuyan) 8/8 ONAY → defterde değil (KARAR 81).
     expect(beklenen.filter((k) => manifest.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
+  });
+
+  it('P07 K1: kart.birTur = pilot kart satırı (P07:67 «ONE ROUND» + «~1 MIN» / «BİR TUR» + «~1 DK»), sayı p1; TR defterde', () => {
+    expect([EN['kart.birTur'], TR['kart.birTur']]).toEqual(['ONE ROUND ~{{p1}} MIN', 'BİR TUR ~{{p1}} DK']);
+    // pilot `icerik/pilotlar/P07-A017-likidite.html:67`: `<dt data-en="ONE ROUND" data-tr="BİR TUR">` + `<dd data-en="~1 MIN" data-tr="~1 DK">`
+    const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
+    expect(manifest.i18n.onaysiz.tr).toContain('train:kart.birTur');
   });
 
   it('onay 197: likidite dolum zili TR (DÜZELT «emir defteri») + EN onaylı baytta (sha256[:12]) ve onaysız defterde değil', () => {

@@ -662,6 +662,9 @@ export function likiditeKarneCumlesi(s: DersSabitleri, turlar: readonly SeferTur
   return likiditeCumleleri(son.sonuc as unknown as LikiditeTurSonucu, likiditeSabitleri(s).kaymaTaban);
 }
 
+/** P07 kapanış K1: bir likidite turunun kart süresi (pilot P07:67 «ONE ROUND ~1 MIN» / «BİR TUR ~1 DK»; ders sabiti değil). */
+export const LIKIDITE_KART_TUR_DK = 1;
+
 const likiditeEki: KalipEki = {
   seferTanimi(s) {
     const a = likiditeSeferAyari(s);
@@ -685,6 +688,7 @@ const likiditeEki: KalipEki = {
     return dv.asama === 'dolum-bekliyor' && dv.kilitMs !== undefined && simdi > dv.kilitMs + likiditeSabitleri(s).kilitMs + LIKIDITE_ASKI_PAYI_MS;
   },
   gorunurDurum: (s, tur) => likiditeGorunurDurum(s, tur.durumVerisi as LikiditeDurumu),
+  kartTurSuresi: () => ({ yaklasikDk: LIKIDITE_KART_TUR_DK }),
   // S-P07 d1: seçim kanıtı (`secim`) adayları GRUP sırasıyla taşır → istemciye yalnız gösterim sırası (`sira`).
   kararGorunur: (k) => ({ sira: k.sira }),
   onizleme: likiditeOnizlemesi,
