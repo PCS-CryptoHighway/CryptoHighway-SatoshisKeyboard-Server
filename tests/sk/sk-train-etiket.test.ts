@@ -276,6 +276,12 @@ const ONAY_161: Record<string, string> = {
 const ONAY_189: Record<string, string> = { 'zamanaYayma.olay.parca': 'd81dead5842f' };
 const ONAY_189_EN: Record<string, string> = { 'zamanaYayma.olay.parca': '43b38b241c46' };
 
+/**
+ * R3 kapanış ZAYIF #1 · Onay 193 (orkestra, yalnız EN tekil «ROUND»; TR baytı yok, kardeş «ROUNDS» önceden onaylı):
+ * ders kartı süresi çoğulunun EN tekil satırı onaylı baytta sha256[:12] ile mühürlü (ters kural).
+ */
+const ONAY_193_EN: Record<string, string> = { 'kart.sure_one': 'fa81e7a9e5c2' };
+
 const ONAY_169: Record<string, string> = {
   'p04.olay.void': '6a39afa98e1a',
 };
@@ -456,6 +462,11 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     expect([EN['kart.sure_one'], EN['kart.sure_other']]).toEqual(['{{p1}} CANDLES · {{p2}} ROUND', '{{p1}} CANDLES · {{p2}} ROUNDS']);
     // TR çoğul eki yok: iki satır da önceki onaylı bayt «{{p1}} MUM · {{p2}} TUR» (yeni TR baytı yok)
     expect([TR['kart.sure_one'], TR['kart.sure_other']]).toEqual(['{{p1}} MUM · {{p2}} TUR', '{{p1}} MUM · {{p2}} TUR']);
+  });
+
+  it('onay 193: ders kartı süresi EN tekil satırı (kart.sure_one «ROUND») onaylı baytta (sha256[:12])', () => {
+    const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
+    expect(Object.fromEntries(Object.keys(ONAY_193_EN).map((k) => [k, sha(EN[k] ?? '')]))).toEqual(ONAY_193_EN);
   });
 
   it('onay 189: zamana-yayma parça zili TR + EN satırı onaylı baytta (sha256[:12]) ve onaysız defterde değil', () => {
