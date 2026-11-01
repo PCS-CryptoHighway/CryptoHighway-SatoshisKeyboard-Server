@@ -19,15 +19,16 @@
  *   r              R katı                           ("-0.53")
  *   sure           milisaniye → mm:ss / s:dd:ss
  *   metin          olduğu gibi (P04 bölge adı «S1»; sunucunun adı)
+ *   plan           iki planlı kalıbın plan anahtarı (`now` · `spread`); istemci plan etiketine çevirir
  * `ondalik` pilotun basamağıdır; `deger: null` → istemci «—» yazar (uydurma yok).
  */
 
-export const CUMLE_DEGER_TURLERI = ['sayi', 'para', 'tutar', 'fiyat', 'yuzde', 'yuzdeIsaretli', 'kat', 'r', 'sure', 'metin'] as const;
+export const CUMLE_DEGER_TURLERI = ['sayi', 'para', 'tutar', 'fiyat', 'yuzde', 'yuzdeIsaretli', 'kat', 'r', 'sure', 'metin', 'plan'] as const;
 export type CumleDegerTuru = (typeof CUMLE_DEGER_TURLERI)[number];
 
 export interface CumleDegeri {
   tur: CumleDegerTuru;
-  /** `metin` türünde dize (ör. P04 bölge adı «S1»); öteki türlerde sayı. */
+  /** `metin` · `plan` türünde dize (ör. P04 bölge adı «S1» · plan `now`); öteki türlerde sayı. */
   deger: number | string | null;
   ondalik: number;
 }
@@ -230,6 +231,55 @@ export function p05Cumleleri(s: P05CumleGirdisi): CumleSatiri[] {
   }
   out.push(satir('ucret', { fee: tutar(s.ucretP1x), fr: r(s.feeR) }));
   return out;
+}
+
+// ─── zamana-yayma (P06; pilot `cumle(r,d,tie,kaz)` P06:605-635) ─────────────
+// Adlar kalıbın (P14 aynı kalıba bağlı); şablon anahtarları dersin JSON'undan.
+
+interface IkiPlanOzeti { ort: number; ucret: number; enKotu: number; dolumSayisi: number }
+/** `ZamanaYaymaSonucu`nun cümleye giren alanları (sefer karnesi `plan`). */
+export interface ZamanaYaymaCumleGirdisi {
+  plan: { tutar: number; secim: 'now' | 'spread' };
+  fark: number;
+  onde: 'now' | 'spread' | null;
+  yumusatti: boolean;
+  planlar: { now: IkiPlanOzeti; spread: IkiPlanOzeti };
+}
+
+/** Pilot `CK.usd`/`sgn`/`eksi` dolar → P1X (cent); `pxf` fiyat. */
+const usdP1x = (v: number) => Math.round(v * 100);
+const planDegeri = (p: 'now' | 'spread'): CumleDegeri => ({ tur: 'plan', deger: p, ondalik: 0 });
+
+/** Üç blok: sonuç (önde olan + ortalama ya da yumuşatma) · ücret · seçim. */
+export function zamanaYaymaCumleleri(r: ZamanaYaymaCumleGirdisi): CumleSatiri[] {
+  const A = r.planlar.now;
+  const B = r.planlar.spread;
+  const gap = d('tutar', usdP1x(Math.abs(r.fark)), 2);
+  const ortalar = [satir('ortParcali', { aS: d('fiyat', B.ort, 2) }), satir('ortHepsi', { aA: d('fiyat', A.ort, 2) })];
+  const enKotuler = [satir('enKotuParcali', { wS: para(usdP1x(B.enKotu)) }), satir('enKotuHepsi', { wA: para(usdP1x(A.enKotu)) })];
+  const out: CumleSatiri[] = [];
+  if (r.onde === 'spread') {
+    out.push(satir('parcaliOnde', { gap }), satir('fiyatGeriledi'), satir('sonrakilerUcuz'), ...ortalar, satir('piyasaVerdi'), satir('duzYukseliste'));
+  } else if (r.onde === 'now') {
+    out.push(satir('hepsiOnde', { gap }), satir('fiyatYukseldi'), satir('sonrakilerPahali'), ...ortalar, satir('yontemDegil'));
+    out.push(satir(r.yumusatti ? 'yineYumusatti' : 'yumusatmadiDa'), ...enKotuler);
+  } else {
+    out.push(satir('berabere', { gap, amt: d('tutar', r.plan.tutar * 100, 0) }), satir(r.yumusatti ? 'yumusatti' : 'yumusatmadi'), ...enKotuler);
+  }
+  // Pilot: yüzde ücrette aynı toplam aynı ücreti öder (yarım cent içinde eşit = pilotun `< 0.005`'i).
+  out.push(satir('ucretHepsi', { fA: para(-usdP1x(A.ucret)) }), satir('ucretParcali', { fS: para(-usdP1x(B.ucret)), n: sayi(B.dolumSayisi) }));
+  if (Math.abs(A.ucret - B.ucret) < 0.005) out.push(satir('ucretAyni'), satir('ucretBuyumedi'));
+  out.push(satir('ucretSonrasi'));
+  out.push(satir('secimin', { pick: planDegeri(r.plan.secim) }));
+  if (r.onde === null) out.push(satir('netOndeYok'), satir('dersYol'));
+  else if (r.plan.secim === r.onde) out.push(satir('secimOnde'), satir('tekSefer'));
+  else out.push(satir('piyasaLehine', { fav: planDegeri(r.onde) }), satir('hukumDegil'));
+  return out;
+}
+
+/** Pilot kare 4 «YOUR PICK» altındaki sabit satır (P06:152): karnenin notu, cümle dalı değil. */
+export function zamanaYaymaKarneNotu(): CumleSatiri[] {
+  return [satir('piyasaninVerdigi'), satir('genelHukumYok')];
 }
 
 /** Şablondaki `{{ad}}` tutucuları (nöbet: her satırın değer anahtarı şablonun tutucularıyla birebir). */

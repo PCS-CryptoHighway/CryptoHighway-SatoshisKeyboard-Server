@@ -609,6 +609,50 @@ export const BolgeGorunurDurumSemasi = z
   .strict();
 export type BolgeGorunurDurum = z.infer<typeof BolgeGorunurDurumSemasi>;
 
+// ─── zamana-yayma (P06; P14 aynı kalıp) görünür durum — S-P06 ───────────────
+
+const dolar = z.number().finite();
+const pozitif = z.number().finite().positive();
+/** Plan anahtarları (`kalip/zamana-yayma.ts` `PLANLAR`; döngüsel içe aktarma yok — test eşitler). */
+export const IKI_PLAN = ['now', 'spread'] as const;
+/** S1: koşu grafiğinin yol aralığı (plan aralığından sunucu seçer; istemci `klines(startTime)` çeker). */
+export const KOSU_GRAFIGI_ARALIKLARI = ['1m', '5m', '15m', '1h'] as const;
+
+const IkiPlanSatiriSemasi = z
+  .object({
+    ort: pozitif, adet: pozitif, nakit: z.number().finite().nonnegative(), ucret: z.number().finite().nonnegative(),
+    deger: dolar.nullable(), net: dolar.nullable(), enKotu: dolar,
+  })
+  .strict();
+const ParcaAniSemasi = z.object({ zamanMs: ms, fiyat, usd: pozitif, adet: pozitif }).strict();
+
+/**
+ * `TurDto.gorunurDurum` — kalıp `zamana-yayma` (pilot kare 3 `seferCiz` + `planTablo`). Sayılar
+ * `zamanaYaymaAnlik`ın (sunucunun canlı fiyatıyla). Null kuralı: canlı fiyat yoksa ya da tur bittiyse
+ * `canli`, `planlar.*.deger`/`net` ve `fark` null (iskelet aynı); ort · adet · nakit · ücret · en kötü ·
+ * dip/tepe dolumlardan ve işlenmiş yoldan (fiyat istemez). `siradakiParcaMs` hepsi alınınca null.
+ */
+export const ZamanaYaymaGorunurDurumSemasi = z
+  .object({
+    plan: z
+      .object({ sembol: z.string().min(1), tutar: z.number().int().positive(), parca: z.number().int().positive(), aralik: z.string().min(1), secim: z.enum(IKI_PLAN) })
+      .strict(),
+    parca: z.number().int().nonnegative(),
+    toplamParca: z.number().int().positive(),
+    baslangicMs: ms,
+    planBitisMs: ms,
+    siradakiParcaMs: ms.nullable(),
+    dip: fiyat,
+    tepe: fiyat,
+    planlar: z.object({ now: IkiPlanSatiriSemasi, spread: IkiPlanSatiriSemasi }).strict(),
+    dolumlar: z.object({ now: z.array(ParcaAniSemasi), spread: z.array(ParcaAniSemasi) }).strict(),
+    fark: dolar.nullable(),
+    grafik: z.object({ aralik: z.enum(KOSU_GRAFIGI_ARALIKLARI), baslangicMs: ms }).strict(),
+    canli: z.object({ fiyat, zamanMs: ms }).strict().nullable(),
+  })
+  .strict();
+export type ZamanaYaymaGorunurDurum = z.infer<typeof ZamanaYaymaGorunurDurumSemasi>;
+
 /**
  * Blok 532 · P04 çizim reddi (`POST /sefer/:id/tur`, 400): mevcut hata zarfı
  * `{status, message, code: 'INVALID_DECISION', details}`; `details.neden` makinece okunur kod.

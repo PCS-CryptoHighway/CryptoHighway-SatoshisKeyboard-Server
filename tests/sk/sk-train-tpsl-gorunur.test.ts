@@ -185,10 +185,10 @@ describe('Ö · p01Onizleme (tur açılmadan; canlı fiyat + kapanmış 15m Wild
 // ═══ K · öteki kalıplar ═══════════════════════════════════════════════════
 
 describe('K · öteki kalıplar davranış değiştirmez', () => {
-  it('gorunurDurum yalnız bolge (Blok 532) · cagri · tasfiye · tp-sl-tur · sinyal-seferi (Blok 533); canlı fiyatlı: bolge · sinyal-seferi · tp-sl-tur; onizleme yalnız tp-sl-tur', () => {
+  it('gorunurDurum yalnız bolge (Blok 532) · cagri · tasfiye · tp-sl-tur · sinyal-seferi (Blok 533) · zamana-yayma (S-P06); canlı fiyatlı: bolge · sinyal-seferi · tp-sl-tur · zamana-yayma; onizleme yalnız tp-sl-tur', () => {
     const kayit = trainKalipKaydi();
-    expect(kayit.filter((k) => k.gorunurDurum).map((k) => k.id).sort()).toEqual(['bolge', 'cagri', 'sinyal-seferi', 'tasfiye', 'tp-sl-tur']);
-    expect(kayit.filter((k) => k.canliGorunur).map((k) => k.id).sort()).toEqual(['bolge', 'sinyal-seferi', 'tp-sl-tur']);
+    expect(kayit.filter((k) => k.gorunurDurum).map((k) => k.id).sort()).toEqual(['bolge', 'cagri', 'sinyal-seferi', 'tasfiye', 'tp-sl-tur', 'zamana-yayma']);
+    expect(kayit.filter((k) => k.canliGorunur).map((k) => k.id).sort()).toEqual(['bolge', 'sinyal-seferi', 'tp-sl-tur', 'zamana-yayma']);
     expect(kayit.filter((k) => k.onizleme).map((k) => k.id)).toEqual(['tp-sl-tur']);
   });
 });

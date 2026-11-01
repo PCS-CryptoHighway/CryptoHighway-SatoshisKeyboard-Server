@@ -43,7 +43,16 @@ import {
   type BolgeTurDurumu,
 } from './kalip/bolge';
 import { gecerliTurYeri, siraninTurYeri } from './tur.atama';
-import { BolgeGorunurDurumSemasi, CagriGorunurDurumSemasi, P02GorunurDurumSemasi, type BolgeGorunurDurum, type CagriGorunurDurum } from './train.schema';
+import {
+  BolgeGorunurDurumSemasi,
+  CagriGorunurDurumSemasi,
+  P02GorunurDurumSemasi,
+  ZamanaYaymaGorunurDurumSemasi,
+  type BolgeGorunurDurum,
+  type CagriGorunurDurum,
+  type KOSU_GRAFIGI_ARALIKLARI,
+  type ZamanaYaymaGorunurDurum,
+} from './train.schema';
 import { cagriAraligi, cagriKalibi, cagriKarnesi, cagriSabitleri, cagriSeferHedefi, cagriTurAcIsle, kopusVoidEdilirMi, p03Izleme, type CagriAcilisi, type CagriDurumu } from './kalip/cagri';
 import {
   OyuncuTurGovdesiSemasi,
@@ -59,8 +68,18 @@ import {
 import { p02Ayari, p02GorunurDurum, p02Karnesi, sinyalSeferiKalibi, yeniSeferAcilisMs, type P02Durumu, type P02KarneIslemi, type P02Teklifi } from './kalip/sinyal-seferi';
 import { ogrenildiMi, p08AcisKarari, p08BaslangicP1x, p08Baglami, tasfiyeKalibi, type P08Durum } from './kalip/tasfiye';
 import { p01KararKur, p01Karne, p01Onizleme, p05IsaretDersiMi, p05Karne, p05Olcer, tpSlGorunurDurum, tpSlIslemKaydiGerekir, tpSlKalibi, type TpSlDurumu, type TpSlKarari } from './kalip/tp-sl-tur';
-import { bolgeCumleSatirlari, type CumleSatiri, p01Cumleleri, p02BitisSatirlari, p02Cumleleri, p03Cumleleri, p05Cumleleri } from './sonuc.cumlesi';
-import { zamanaYaymaKalibi, zamanaYaymaSiradakiOlayMs, type ZamanaYaymaDurumu } from './kalip/zamana-yayma';
+import {
+  bolgeCumleSatirlari,
+  type CumleSatiri,
+  p01Cumleleri,
+  p02BitisSatirlari,
+  p02Cumleleri,
+  p03Cumleleri,
+  p05Cumleleri,
+  zamanaYaymaCumleleri,
+  zamanaYaymaKarneNotu,
+} from './sonuc.cumlesi';
+import { zamanaYaymaAnlik, zamanaYaymaKalibi, zamanaYaymaSiradakiOlayMs, type ParcaDolumu, type ZamanaYaymaDurumu, type ZamanaYaymaSonucu } from './kalip/zamana-yayma';
 import type { IstemciTurBaglami, IstemciTurEylemi, KalipEki, KayitliKalip, SeferTurOzeti } from './tur.service';
 
 // ─── yardımcılar ────────────────────────────────────────────────────────────
@@ -384,14 +403,48 @@ const bolgeEki: KalipEki = {
 
 // ─── P06 (zamana-yayma) ─────────────────────────────────────────────────────
 
+/** S1 (P06-PLAN §4): koşu grafiğinin yol aralığı plan aralığından — 1m → 1m · 1h → 5m · 4h → 15m · 1d → 1h. */
+export const KOSU_GRAFIGI_ARALIGI: Readonly<Record<string, (typeof KOSU_GRAFIGI_ARALIKLARI)[number]>> = { '1m': '1m', '1h': '5m', '4h': '15m', '1d': '1h' };
+
+const parcaAni = (f: ParcaDolumu) => ({ zamanMs: f.t, fiyat: f.p, usd: f.usd, adet: f.q });
+
+/**
+ * S-P06 · KARAR 146: pilot kare 3 tablosu = `zamanaYaymaAnlik` (istemci hesaplamaz). Canlı fiyat yalnız
+ * açık turda ve aynı sembolde; yoksa fiyat isteyen sayılar null. Fiyat istemeyenler (ort · adet · nakit ·
+ * ücret · en kötü · dip/tepe) aynı tablodan, son dolumun fiyatıyla okunur — o fiyat yola zaten işlenmiştir
+ * (`parcaAl` ardından `isaretle`), durum değişmez.
+ */
+export function zamanaYaymaGorunurDurum(d: ZamanaYaymaDurumu, canli?: CanliFiyat | null, acik = false): ZamanaYaymaGorunurDurum {
+  const c = acik && canli && canli.sembol === d.sym && canli.fiyat > 0 ? canli : null;
+  const a = zamanaYaymaAnlik(d, c ? c.fiyat : d.B.fills[d.B.fills.length - 1]!.p);
+  const grafik = KOSU_GRAFIGI_ARALIGI[d.iv];
+  if (!grafik) throw new RangeError(`train: koşu grafiği aralığı yok: ${d.iv}`);
+  const satir = (p: (typeof a.planlar)['now']) => ({ ...p, deger: c ? p.deger : null, net: c ? p.net : null });
+  return ZamanaYaymaGorunurDurumSemasi.parse({
+    plan: { sembol: d.sym, tutar: d.amount, parca: d.n, aralik: d.iv, secim: d.pick },
+    parca: a.parca, toplamParca: a.toplamParca, baslangicMs: d.startAt, planBitisMs: a.planBitisMs, siradakiParcaMs: a.siradakiParcaMs,
+    dip: c ? Math.min(d.low, c.fiyat) : d.low,
+    tepe: c ? Math.max(d.high, c.fiyat) : d.high,
+    planlar: { now: satir(a.planlar.now), spread: satir(a.planlar.spread) },
+    dolumlar: { now: [parcaAni(d.A.fill)], spread: d.B.fills.map(parcaAni) },
+    fark: c ? a.fark : null,
+    grafik: { aralik: grafik, baslangicMs: d.startAt },
+    canli: c ? { fiyat: c.fiyat, zamanMs: c.zamanMs } : null,
+  });
+}
+
 const zamanaYaymaEki: KalipEki = {
   seferTanimi: () => ({ baslangicP1x: 0, hedefTur: 1, aralik: '-' }),
   // TS-1b: bırakma canlı fiyat istemez (409 değil); başlatma ister.
   kararCanliFiyatGerekir: (k) => (k as { eylem?: unknown } | null)?.eylem !== 'birak',
   siradakiOlayMs: (_s, dv) => zamanaYaymaSiradakiOlayMs(dv as ZamanaYaymaDurumu),
+  gorunurDurum: (_s, tur, canli) => zamanaYaymaGorunurDurum(tur.durumVerisi as ZamanaYaymaDurumu, canli, tur.durum === 'ACIK'),
+  canliGorunur: true,
   karne(_s, g) {
     const plan = g.turlar.find(kapandi);
-    return plan ? { plan: plan.sonuc, netP1x: plan.netP1x, puan: null } : null;
+    if (!plan) return null;
+    // S-P06 · KARAR 10: cümle plan bitince (pilot kare 5), iki planın gerçek dolumlarından; not = kare 4 sabit satırı.
+    return { plan: plan.sonuc, netP1x: plan.netP1x, cumle: zamanaYaymaCumleleri(plan.sonuc as unknown as ZamanaYaymaSonucu), not: zamanaYaymaKarneNotu(), puan: null };
   },
 };
 
