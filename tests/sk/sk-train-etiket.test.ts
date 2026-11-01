@@ -180,6 +180,8 @@ const BEKLENEN: Record<string, number> = {
   'p04.durum.void': 0,
   'p04.olay.degdi': 3,
   'p04.olay.void': 1,
+  // S-P06 · P06-PLAN §4 S4: parça dolumu zil cümlesi (`zamanaYaymaOlayZilleri`) — {{p1}} parça no · {{p2}} toplam · {{p3}} dolum fiyatı.
+  'zamanaYayma.olay.parca': 3,
 };
 
 /** Pilotta TR = EN olan terim satırı (çeviri değil, terim): `R:R · NET` (P01-T024:101 `data-tr="R:R · NET"`) · `NET` (P05-T030:689 `T('NET','NET')`). */

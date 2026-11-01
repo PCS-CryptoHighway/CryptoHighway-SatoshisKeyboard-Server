@@ -12,10 +12,13 @@ KY = 'src/features/sk-train/kalip.kayit.ts'
 SM = 'src/features/sk-train/train.schema.ts'
 T = ['tests/sk/sk-train-p06-gorunur.test.ts']
 TD = ['tests/sk/sk-train-p06-db.test.ts']
+TR = ['tests/sk/sk-train-tpsl-gorunur.test.ts']
+SCH = SM
 
 MUTANTLAR = [
     # (ad, dosya, çapa, mutant, hedef testler) — cümle (pilot cumle P06:605-635)
-    ('m01-onde-yonu', SC, "if (r.onde === 'spread') {", "if (r.onde === 'now') {", T),
+    # m01 ilk koşuda DERLENMEDİ (`'now'` dalı tür daralmasıyla ölü kod) → önde kuralı fark işaretine indirilir (berabere farkı > 0).
+    ('m01-onde-yonu', SC, "if (r.onde === 'spread') {", "if (r.fark > 0) {", T),
     ('m02-duz-yukselis-yok', SC, "satir('piyasaVerdi'), satir('duzYukseliste'));", "satir('piyasaVerdi'));", T),
     ('m03-hepsi-yumusatma-ters', SC, "satir(r.yumusatti ? 'yineYumusatti' : 'yumusatmadiDa')", "satir(r.yumusatti ? 'yumusatmadiDa' : 'yineYumusatti')", T),
     ('m04-berabere-yumusatma-ters', SC, "satir(r.yumusatti ? 'yumusatti' : 'yumusatmadi')", "satir(r.yumusatti ? 'yumusatmadi' : 'yumusatti')", T),
@@ -58,6 +61,28 @@ MUTANTLAR = [
     ('s02-fark-istege-bagli', SM, 'fark: dolar.nullable(),', 'fark: dolar.nullable().optional(),', T),
     ('s03-grafik-serbest', SM, 'aralik: z.enum(KOSU_GRAFIGI_ARALIKLARI), baslangicMs: ms', 'aralik: z.string(), baslangicMs: ms', T),
     ('s04-sema-gevsek', SM, '  .strict();\nexport type ZamanaYaymaGorunurDurum ', '  .passthrough();\nexport type ZamanaYaymaGorunurDurum ', T),
+    # S4 parça zili (olayZilleri)
+    ('z01-parca-no-kayar', KY, 'const k = once + i + 1;', 'const k = once + i;', T),
+    ('z02-an-yok', KY, "olay: `parca:${k}`,\n      anMs: f.t,", "olay: `parca:${k}`,", T),
+    ('z03-fiyat-hanesi', KY, "p3: { tur: 'fiyat', deger: f.p, ondalik: 2 }", "p3: { tur: 'fiyat', deger: f.p, ondalik: 0 }", T),
+    ('z04-toplam-yanlis', KY, 'p2: sayi(s.n)', 'p2: sayi(s.B.fills.length)', T),
+    ('z05-onceki-yok-1', KY, '?.B?.fills.length ?? 0;', '?.B?.fills.length ?? 1;', T),
+    ('z06-kanca-yok', KY, '  olayZilleri: (_s, onceki, sonraki) => zamanaYaymaOlayZilleri(onceki, sonraki),\n', '', T + TD),
+    ('z07-hepsi-yeniden', KY, 's.B.fills.slice(once).map', 's.B.fills.slice(0).map', T),
+    ('z08-veri-yok', KY, "veri: { parca: String(k), toplamParca: String(s.n) },", "veri: { parca: String(k) },", T),
+    # kurulum önizlemesi
+    ('o01-varsayilan-ezer', KY, 'const plan = { ...varsayilan, ...q.data };', 'const plan = { ...q.data, ...varsayilan };', T),
+    ('o02-dogrulama-yok', KY, "zamanaYaymaKalibi.dogrula(s, { ...plan, secim: 'spread' });", 'void 0;', T),
+    ('o03-son-parca-kalan-yok', KY, 'const usd = k === plan.parca - 1 ? plan.tutar - spent : slice;', 'const usd = slice;', T),
+    ('o04-hepsi-ucret', KY, 'ucret: { now: plan.tutar * fee, spread: spreadUcret }', 'ucret: { now: spreadUcret, spread: spreadUcret }', T),
+    ('o05-bitis-bir-eksik', KY, 'bitisMs: b.simdiMs + plan.parca * aralikMs', 'bitisMs: b.simdiMs + (plan.parca - 1) * aralikMs', T),
+    ('o06-canli-sembolsuz', KY, 'c && c.sembol === x && c.fiyat > 0', 'c && c.fiyat > 0', T),
+    ('o07-sorgu-gevsek', SCH, "    aralik: z.string().min(1).optional(),\n  })\n  .strict();", "    aralik: z.string().min(1).optional(),\n  })\n  .strip();", T),
+    ('o08-tutar-kesirli', SCH, '    tutar: z.coerce.number().int().positive().optional(),', '    tutar: z.coerce.number().positive().optional(),', T),
+    ('o09-p01-sorgu-dogrulanmaz', KY, 'return p01Onizleme(b.sabitler, q.data, mumlar, canli, b.simdiMs);', 'return p01Onizleme(b.sabitler, b.sorgu as { tpAtr?: number; slAtr?: number }, mumlar, canli, b.simdiMs);', TR),
+    ('o10-ucret-orani', KY, 'ucretOrani: fee,', 'ucretOrani: 0,', T),
+    ('o11-parca-secenekleri', KY, "parcalar: liste('PARCALAR').map(Number)", "parcalar: liste('TUTARLAR').map(Number)", T),
+    ('o12-kayit-onizleme-yok', KY, '  onizleme: zamanaYaymaOnizlemesi,\n', '', T + TD),
 ]
 
 

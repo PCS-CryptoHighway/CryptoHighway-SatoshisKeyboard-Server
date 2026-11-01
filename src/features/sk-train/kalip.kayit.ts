@@ -46,12 +46,16 @@ import { gecerliTurYeri, siraninTurYeri } from './tur.atama';
 import {
   BolgeGorunurDurumSemasi,
   CagriGorunurDurumSemasi,
+  OnizlemeSorgusuSemasi,
   P02GorunurDurumSemasi,
   ZamanaYaymaGorunurDurumSemasi,
+  ZamanaYaymaOnizlemeDtoSemasi,
+  ZamanaYaymaOnizlemeSorgusuSemasi,
   type BolgeGorunurDurum,
   type CagriGorunurDurum,
   type KOSU_GRAFIGI_ARALIKLARI,
   type ZamanaYaymaGorunurDurum,
+  type ZamanaYaymaOnizlemeDto,
 } from './train.schema';
 import { cagriAraligi, cagriKalibi, cagriKarnesi, cagriSabitleri, cagriSeferHedefi, cagriTurAcIsle, kopusVoidEdilirMi, p03Izleme, type CagriAcilisi, type CagriDurumu } from './kalip/cagri';
 import {
@@ -76,11 +80,12 @@ import {
   p02Cumleleri,
   p03Cumleleri,
   p05Cumleleri,
+  sayi,
   zamanaYaymaCumleleri,
   zamanaYaymaKarneNotu,
 } from './sonuc.cumlesi';
-import { zamanaYaymaAnlik, zamanaYaymaKalibi, zamanaYaymaSiradakiOlayMs, type ParcaDolumu, type ZamanaYaymaDurumu, type ZamanaYaymaSonucu } from './kalip/zamana-yayma';
-import type { IstemciTurBaglami, IstemciTurEylemi, KalipEki, KayitliKalip, SeferTurOzeti } from './tur.service';
+import { ARALIK_MS, zamanaYaymaAnlik, zamanaYaymaKalibi, zamanaYaymaSiradakiOlayMs, type ParcaDolumu, type ZamanaYaymaDurumu, type ZamanaYaymaSonucu } from './kalip/zamana-yayma';
+import type { IstemciTurBaglami, IstemciTurEylemi, KalipEki, KalipZilOlayi, KayitliKalip, OnizlemeBaglami, SeferTurOzeti } from './tur.service';
 
 // ─── yardımcılar ────────────────────────────────────────────────────────────
 
@@ -146,9 +151,11 @@ const tpSlEki: KalipEki = {
   /** Blok 528: P01 tur açılmadan TP/SL fiyatı + ATR (canlı veriden; yoksa null). P05 turu sunucu açar → önizleme yok. */
   async onizleme(b) {
     if (b.dersId !== 'P01') throw new HttpError(404, 'Preview not available', undefined, 'PREVIEW_NOT_FOUND');
+    const q = OnizlemeSorgusuSemasi.safeParse(b.sorgu);
+    if (!q.success) throw gecersiz('query: tpAtr, slAtr (numbers) only', { alanlar: q.error.issues.map((i) => i.path.join('.')) });
     const sembol = metin(b.sabitler, 'SEMBOL');
     const [mumlar, canli] = await Promise.all([b.kapanmisMumlar(sembol, metin(b.sabitler, 'IV'), ATR_GECMISI), b.canli(sembol)]);
-    return p01Onizleme(b.sabitler, b.sorgu as { tpAtr?: number; slAtr?: number }, mumlar, canli, b.simdiMs);
+    return p01Onizleme(b.sabitler, q.data, mumlar, canli, b.simdiMs);
   },
   /** R3-PLAN (g) · KARAR 146: P05 bekleme ölçeri — worker'ın işaret aramasıyla aynı mumlar (IV · ATR_GECMISI) ve `p05Olc`. */
   async bekleme(b) {
@@ -433,6 +440,65 @@ export function zamanaYaymaGorunurDurum(d: ZamanaYaymaDurumu, canli?: CanliFiyat
   });
 }
 
+/**
+ * S-P06 · KARAR 61 (sk_train_guard T1): pilot kare 2 kurulum özeti sunucudan — istemci para/ücret hesaplamaz.
+ * Seçim kalıbın `dogrula`sıyla ders sabitlerine karşı (TUTARLAR · PARCALAR · ARALIKLAR · SEMBOLLER); verilmeyen
+ * alan `CFG_*`. Tutar/ücret kalıbın dolum kuralıyla (`yeniSefer` + `parcaAl`, aynı işlem sırası): fiyattan bağımsız.
+ */
+export async function zamanaYaymaOnizlemesi(b: OnizlemeBaglami): Promise<ZamanaYaymaOnizlemeDto> {
+  const q = ZamanaYaymaOnizlemeSorgusuSemasi.safeParse(b.sorgu);
+  if (!q.success) throw gecersiz('query: sembol, tutar, parca, aralik only', { alanlar: q.error.issues.map((i) => i.path.join('.')) });
+  const s = b.sabitler;
+  const varsayilan = { sembol: metin(s, 'CFG_SYM'), tutar: tamsayi(s, 'CFG_AMOUNT'), parca: tamsayi(s, 'CFG_N'), aralik: metin(s, 'CFG_IV') };
+  const plan = { ...varsayilan, ...q.data };
+  zamanaYaymaKalibi.dogrula(s, { ...plan, secim: 'spread' }); // seçenek dışı → 400 INVALID_DECISION (hatalar: alan adları)
+  const fee = sayiSabiti(s, 'FEE');
+  // Pilot `parcaAl`: son parça kalanı alır; ücret her dolumda tutar × FEE, aynı birikim sırası.
+  const slice = plan.tutar / plan.parca;
+  let spent = 0;
+  let spreadUcret = 0;
+  for (let k = 0; k < plan.parca; k += 1) {
+    const usd = k === plan.parca - 1 ? plan.tutar - spent : slice;
+    spent += usd;
+    spreadUcret += usd * fee;
+  }
+  const liste = (ad: string) => metin(s, ad).split(',').map((x) => x.trim());
+  const semboller = liste('SEMBOLLER');
+  const canli = await Promise.all(semboller.map((x) => b.canli(x)));
+  const aralikMs = ARALIK_MS[plan.aralik]!;
+  return ZamanaYaymaOnizlemeDtoSemasi.parse({
+    kalip: 'zamana-yayma', plan, varsayilan,
+    secenekler: { semboller, tutarlar: liste('TUTARLAR').map(Number), parcalar: liste('PARCALAR').map(Number), araliklar: liste('ARALIKLAR') },
+    hepsiSimdiUsd: plan.tutar, parcaUsd: slice, ucret: { now: plan.tutar * fee, spread: spreadUcret }, ucretOrani: fee,
+    aralikMs, bitisMs: b.simdiMs + plan.parca * aralikMs,
+    canli: Object.fromEntries(semboller.map((x, i) => {
+      const c = canli[i];
+      return [x, c && c.sembol === x && c.fiyat > 0 ? { fiyat: c.fiyat, zamanMs: c.zamanMs } : null];
+    })),
+  });
+}
+
+/**
+ * S-P06 · P06-PLAN §4 S4: her parça dolumu zile TEK kalıcı kayıt (push yok, toast yok — «Leave the app: the server
+ * buys every slice» izini oyuncu görür). Olay `parca:<k>` (tur içinde tekil), an = dolum anı, cümle `train:` kataloğu.
+ * START'taki 1. parça oyuncunun kendi dokunuşudur: tur açılışı olay kancasını çağırmaz, zil 2. parçadan başlar
+ * (DB testi ölçer). Önceki durum verilmezse 0 dolum sayılır.
+ */
+export function zamanaYaymaOlayZilleri(onceki: unknown, sonraki: unknown): KalipZilOlayi[] {
+  const s = sonraki as ZamanaYaymaDurumu | null;
+  if (!s?.B) return [];
+  const once = (onceki as ZamanaYaymaDurumu | null)?.B?.fills.length ?? 0;
+  return s.B.fills.slice(once).map((f, i) => {
+    const k = once + i + 1;
+    return {
+      olay: `parca:${k}`,
+      anMs: f.t,
+      cumle: { anahtar: 'train:zamanaYayma.olay.parca', degerler: { p1: sayi(k), p2: sayi(s.n), p3: { tur: 'fiyat', deger: f.p, ondalik: 2 } } },
+      veri: { parca: String(k), toplamParca: String(s.n) },
+    };
+  });
+}
+
 const zamanaYaymaEki: KalipEki = {
   seferTanimi: () => ({ baslangicP1x: 0, hedefTur: 1, aralik: '-' }),
   // TS-1b: bırakma canlı fiyat istemez (409 değil); başlatma ister.
@@ -440,6 +506,8 @@ const zamanaYaymaEki: KalipEki = {
   siradakiOlayMs: (_s, dv) => zamanaYaymaSiradakiOlayMs(dv as ZamanaYaymaDurumu),
   gorunurDurum: (_s, tur, canli) => zamanaYaymaGorunurDurum(tur.durumVerisi as ZamanaYaymaDurumu, canli, tur.durum === 'ACIK'),
   canliGorunur: true,
+  onizleme: zamanaYaymaOnizlemesi,
+  olayZilleri: (_s, onceki, sonraki) => zamanaYaymaOlayZilleri(onceki, sonraki),
   karne(_s, g) {
     const plan = g.turlar.find(kapandi);
     if (!plan) return null;

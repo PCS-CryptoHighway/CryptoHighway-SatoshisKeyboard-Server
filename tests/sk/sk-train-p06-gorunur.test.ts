@@ -10,7 +10,9 @@ import path from 'path';
 import p06 from '../../src/content/sk/train/dersler/p06.json';
 import type { Mum } from '../../src/features/market/klines.service';
 import { BellekTurMotoru, type CanliFiyat, type DersSabitleri } from '../../src/features/sk-train/kalip.arayuz';
-import { KOSU_GRAFIGI_ARALIGI, trainKalipKaydi, zamanaYaymaGorunurDurum } from '../../src/features/sk-train/kalip.kayit';
+import { KOSU_GRAFIGI_ARALIGI, trainKalipKaydi, zamanaYaymaGorunurDurum, zamanaYaymaOlayZilleri } from '../../src/features/sk-train/kalip.kayit';
+import { olayZilMetni } from '../../src/features/sk-train/zil.metni';
+import { TrainHatasi } from '../../src/features/sk-train/kalip.arayuz';
 import {
   ARALIK_MS,
   P06_SABITLERI,
@@ -30,7 +32,7 @@ import {
   type CumleSatiri,
   type ZamanaYaymaCumleGirdisi,
 } from '../../src/features/sk-train/sonuc.cumlesi';
-import { CumleSatiriSemasi, IKI_PLAN, KOSU_GRAFIGI_ARALIKLARI, ZamanaYaymaGorunurDurumSemasi } from '../../src/features/sk-train/train.schema';
+import { CumleSatiriSemasi, IKI_PLAN, KOSU_GRAFIGI_ARALIKLARI, ZamanaYaymaGorunurDurumSemasi, ZamanaYaymaOnizlemeDtoSemasi } from '../../src/features/sk-train/train.schema';
 import { TAZE_MS } from '../../src/features/sk-onboarding/strike.fiyat';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -284,5 +286,85 @@ describe('S-P06 · görünür durum = zamanaYaymaAnlik (pilot kare 3; istemci he
     expect(ZamanaYaymaGorunurDurumSemasi.safeParse({ ...g, fark: undefined }).success).toBe(false); // alan zorunlu, null serbest
     expect(ZamanaYaymaGorunurDurumSemasi.safeParse({ ...g, plan: { ...g.plan, secim: 'x' } }).success).toBe(false);
     expect(ZamanaYaymaGorunurDurumSemasi.safeParse({ ...g, grafik: { ...g.grafik, aralik: '4h' } }).success).toBe(false);
+  });
+});
+
+describe('S-P06 · S4 parça zili (her dolum zile tek kalıcı kayıt; push/toast yok)', () => {
+  const v = V.find((x) => x.anlik)!;
+  it('yeni dolumlar → olay `parca:<k>`, an = dolum anı, cümle {{p1}} parça · {{p2}} toplam · {{p3}} dolum fiyatı', () => {
+    const tam = oyna(v).durumVerisi as ZamanaYaymaDurumu;
+    const yarim = { ...tam, B: { ...tam.B, fills: tam.B.fills.slice(0, 2) } };
+    const o = kayit().olayZilleri!(SABITLER, yarim, tam);
+    expect(o.map((x) => x.olay)).toEqual(tam.B.fills.slice(2).map((_, i) => `parca:${i + 3}`));
+    expect(o.map((x) => x.anMs)).toEqual(tam.B.fills.slice(2).map((f) => f.t));
+    expect(o[0]).toEqual({
+      olay: 'parca:3', anMs: tam.B.fills[2]!.t,
+      cumle: { anahtar: 'train:zamanaYayma.olay.parca', degerler: { p1: { tur: 'sayi', deger: 3, ondalik: 0 }, p2: { tur: 'sayi', deger: tam.n, ondalik: 0 }, p3: { tur: 'fiyat', deger: tam.B.fills[2]!.p, ondalik: 2 } } },
+      veri: { parca: '3', toplamParca: String(tam.n) },
+    });
+    o.forEach((x) => CumleSatiriSemasi.parse(x.cumle));
+    // metin i18n `train:` kataloğundan iki dilde çözülür (uydurma metin yok)
+    const m = olayZilMetni(o[0]!.cumle, 'P06', undefined)!;
+    expect(m.en.govde).toMatch(new RegExp(`^Slice 3 / ${tam.n} bought at \\$[0-9,.]+\\.$`));
+    expect(m.tr.govde).toMatch(new RegExp(`^Parça 3 / ${tam.n} \\$[0-9.,]+ fiyatından alındı\\.$`));
+    expect(m.en.baslik).toBe('Train · P06');
+  });
+  it('değişiklik yoksa olay yok; önceki durum yoksa START parçası da sayılır; bozuk durum boş', () => {
+    const d = oyna(v, v.baslangic.zamanMs).durumVerisi as ZamanaYaymaDurumu;
+    expect(d.B.fills).toHaveLength(1);
+    expect(zamanaYaymaOlayZilleri(d, d)).toEqual([]);
+    expect(zamanaYaymaOlayZilleri(null, d).map((x) => x.olay)).toEqual(['parca:1']);
+    expect(zamanaYaymaOlayZilleri(d, null)).toEqual([]);
+    expect(zamanaYaymaOlayZilleri(d, {})).toEqual([]);
+  });
+});
+
+describe('S-P06 · kurulum önizlemesi (pilot kare 2 özeti; istemci para/ücret hesaplamaz — KARAR 61)', () => {
+  const SAB = (p06 as Herhangi).sabitler as DersSabitleri;
+  const SIMDI = 1_800_000_000_000;
+  const canlilar: Record<string, CanliFiyat | null> = { BTCUSDT: { sembol: 'BTCUSDT', fiyat: 70_000.5, zamanMs: SIMDI - 900 }, ETHUSDT: null, SOLUSDT: { sembol: 'SOLUSDT', fiyat: 150.25, zamanMs: SIMDI - 100 } };
+  // kaynak yanlış sembol dönerse (ör. önbellek karışması) o sembol OFFLINE sayılır — başka coinin fiyatı yazılmaz
+  const yanlis: Record<string, CanliFiyat | null> = { ...canlilar, ETHUSDT: { sembol: 'BTCUSDT', fiyat: 1, zamanMs: SIMDI } };
+  const onizle = (sorgu: Record<string, unknown>) =>
+    kayit().onizleme!({ dersId: 'P06', sabitler: SAB, sorgu, simdiMs: SIMDI, kapanmisMumlar: async () => null, canli: async (x) => canlilar[x] ?? null }) as Promise<Herhangi>;
+
+  it('sorgusuz: ders varsayılanı (CFG_*); seçenekler ders sabitlerinden; sembol başına canlı fiyat (bayat → null)', async () => {
+    const o = ZamanaYaymaOnizlemeDtoSemasi.parse(await onizle({}));
+    expect(o.plan).toEqual({ sembol: 'BTCUSDT', tutar: 5000, parca: 7, aralik: '1d' });
+    expect(o.varsayilan).toEqual(o.plan);
+    expect(o.secenekler).toEqual({ semboller: ['BTCUSDT', 'ETHUSDT', 'SOLUSDT'], tutarlar: [1000, 5000, 10000], parcalar: [4, 7, 10, 14], araliklar: ['1m', '1h', '4h', '1d'] });
+    expect([o.hepsiSimdiUsd, o.parcaUsd, o.ucretOrani, o.aralikMs, o.bitisMs]).toEqual([5000, 5000 / 7, 0.001, 864e5, SIMDI + 7 * 864e5]);
+    expect(o.canli).toEqual({ BTCUSDT: { fiyat: 70_000.5, zamanMs: SIMDI - 900 }, ETHUSDT: null, SOLUSDT: { fiyat: 150.25, zamanMs: SIMDI - 100 } });
+    const y = ZamanaYaymaOnizlemeDtoSemasi.parse(
+      await kayit().onizleme!({ dersId: 'P06', sabitler: SAB, sorgu: {}, simdiMs: SIMDI, kapanmisMumlar: async () => null, canli: async (x) => yanlis[x] ?? null }),
+    );
+    expect(y.canli.ETHUSDT).toBeNull();
+  });
+
+  it('her gerçek vektör planı: ücret = kalıbın gerçek dolum ücreti bit bit (hepsi şimdi A.fee · parçalı B.fee), parça = slice', async () => {
+    for (const x of V) {
+      const { sembol, tutar, parca, aralik } = x.karar;
+      const o = await onizle({ sembol, tutar: String(tutar), parca: String(parca), aralik }); // sorgu dizesi (Express)
+      expect([x.ad.slice(0, 2), o.ucret.now, o.ucret.spread, o.parcaUsd, o.hepsiSimdiUsd]).toEqual([x.ad.slice(0, 2), x.pilot.A.fee, x.pilot.B.fee, x.pilot.slice, tutar]);
+      expect(o.bitisMs - SIMDI).toBe(x.pilot.endAt - x.pilot.startAt);
+    }
+  });
+
+  it('seçenek dışı ya da bozuk sorgu → 400 INVALID_DECISION (alan adlarıyla); tur açılmaz', async () => {
+    const hata = async (q: Record<string, unknown>) => {
+      try {
+        await onizle(q);
+      } catch (e) {
+        expect(e).toBeInstanceOf(TrainHatasi);
+        return [(e as TrainHatasi).kod, (e as Herhangi).ayrinti];
+      }
+      return 'geçti';
+    };
+    expect(await hata({ tutar: '2000' })).toEqual(['INVALID_DECISION', { hatalar: ['tutar'] }]);
+    expect(await hata({ parca: '5', aralik: '2h', sembol: 'DOGEUSDT' })).toEqual(['INVALID_DECISION', { hatalar: ['sembol', 'parca', 'aralik'] }]);
+    expect(await hata({ fazla: '1' })).toEqual(['INVALID_DECISION', { alanlar: [''] }]);
+    expect(await hata({ tutar: 'abc' })).toEqual(['INVALID_DECISION', { alanlar: ['tutar'] }]);
+    expect(await hata({ tutar: ['1000', '5000'] })).toEqual(['INVALID_DECISION', { alanlar: ['tutar'] }]);
+    expect(await hata({ tutar: '1000.5' })).toEqual(['INVALID_DECISION', { alanlar: ['tutar'] }]);
   });
 });

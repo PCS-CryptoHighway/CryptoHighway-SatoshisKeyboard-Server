@@ -16,7 +16,7 @@ import type { CanliFiyat } from '../../src/features/sk-train/kalip.arayuz';
 import { trainKalipKaydi, zamanaYaymaGorunurDurum } from '../../src/features/sk-train/kalip.kayit';
 import { fiyatOrnegi, type ZamanaYaymaDurumu, type ZamanaYaymaSonucu } from '../../src/features/sk-train/kalip/zamana-yayma';
 import { zamanaYaymaCumleleri, zamanaYaymaKarneNotu } from '../../src/features/sk-train/sonuc.cumlesi';
-import { SeferDtoSemasi, ZamanaYaymaGorunurDurumSemasi } from '../../src/features/sk-train/train.schema';
+import { SeferDtoSemasi, ZamanaYaymaGorunurDurumSemasi, ZamanaYaymaOnizlemeDtoSemasi } from '../../src/features/sk-train/train.schema';
 import type { TrainBildirimi } from '../../src/features/sk-train/bildirim';
 import { TurServisi, motorOku, type TurOrtami } from '../../src/features/sk-train/tur.service';
 import { resetDatabase } from '../utils/resetDatabase';
@@ -138,6 +138,24 @@ describe('S-P06 · DB: GET /sefer gorunurDurum + karne cümlesi (gerçek P06 vek
     expect(k.not).toEqual(zamanaYaymaKarneNotu());
     const g = ZamanaYaymaGorunurDurumSemasi.parse(s.turlar[0]!.gorunurDurum);
     expect([g.canli, g.fark, g.siradakiParcaMs, g.parca]).toEqual([null, null, null, V.karar.parca]);
+    // S4: worker'ın aldığı her parça zile tek kayıt (aksiyon değil → push yok), parça sırasıyla; tur zili ayrı
+    const parcaZilleri = ziller.filter((z) => z.olay.startsWith(`tur:${turId}:parca:`));
+    expect(parcaZilleri.map((z) => z.olay)).toEqual(V.pilot.B.fills.slice(1).map((_: unknown, i: number) => `tur:${turId}:parca:${i + 2}`));
+    expect(parcaZilleri.every((z) => z.aksiyon === false)).toBe(true);
+    expect(parcaZilleri[0]!.metin.en.govde).toMatch(new RegExp(`^Slice 2 / ${V.karar.parca} bought at \\$`));
+    expect(parcaZilleri[0]!.metin.tr.govde).toMatch(new RegExp(`^Parça 2 / ${V.karar.parca} \\$`));
+    expect(parcaZilleri[0]!.veri).toMatchObject({ parca: '2', toplamParca: String(V.karar.parca), turId, seferId });
+  });
+
+  it('kurulum önizlemesi (servis): açık seferde seçimin tutar/ücret/bitişi + canlı; kapalı seferde 409', async () => {
+    const s = (await svc.seferAc(UID, 'P06', 'en')).sefer;
+    const q = { sembol: V.karar.sembol, tutar: String(V.karar.tutar), parca: String(V.karar.parca), aralik: V.karar.aralik };
+    const o = ZamanaYaymaOnizlemeDtoSemasi.parse(await svc.onizleme(UID, s.id, q));
+    expect([o.ucret.now, o.ucret.spread, o.parcaUsd]).toEqual([V.pilot.A.fee, V.pilot.B.fee, V.pilot.slice]);
+    expect(o.bitisMs).toBe(simdi + V.karar.parca * 60_000);
+    expect(o.canli[V.karar.sembol]).toEqual({ fiyat: canli!.fiyat, zamanMs: canli!.zamanMs });
+    await expect(svc.onizleme(UID, s.id, { tutar: '7' })).rejects.toMatchObject({ kod: 'INVALID_DECISION' });
+    expect(await prisma.skTrainTur.count()).toBe(0); // önizleme tur açmaz
   });
 
   it('plan bırakıldı (VOID): kayıt kalır, gorunurDurum canlı sayı göstermez; karne yok', async () => {

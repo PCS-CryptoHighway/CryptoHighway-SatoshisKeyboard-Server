@@ -13,7 +13,7 @@ import { HttpError } from '../../core/types/error';
 import { AuthRequest } from '../../core/types/request';
 import type { TrainDil } from './bildirim';
 import { TrainHatasi } from './kalip.arayuz';
-import { DerslerSorgusuSemasi, OnizlemeSorgusuSemasi } from './train.schema';
+import { DerslerSorgusuSemasi } from './train.schema';
 import { turServisi } from './tur.service';
 
 function uidOf(req: AuthRequest): string {
@@ -88,7 +88,6 @@ export const kararHandler = sar(async (req, res) => {
 
 /** GET /sk/train/sefer/:id/onizleme?tpAtr=&slAtr= (Blok 528 · P01) — sorgu katı; sayı olmayan/fazla alan 400. */
 export const onizlemeHandler = sar(async (req, res) => {
-  const q = OnizlemeSorgusuSemasi.safeParse(req.query);
-  if (!q.success) throw new TrainHatasi('INVALID_DECISION', 'query: tpAtr, slAtr (numbers) only', { alanlar: q.error.issues.map((i) => i.path.join('.')) });
-  res.json({ data: await turServisi().onizleme(uidOf(req), kimlik(req), q.data) });
+  // S-P06: sorguyu dersin kalıbı kendi şemasıyla doğrular (P01 kaydırıcı · zamana-yayma kurulum seçimi); bozuksa 400.
+  res.json({ data: await turServisi().onizleme(uidOf(req), kimlik(req), req.query as Record<string, unknown>) });
 });

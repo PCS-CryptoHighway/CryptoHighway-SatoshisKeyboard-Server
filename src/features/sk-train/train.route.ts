@@ -90,12 +90,12 @@ router.get('/sefer/:id', seferHandler);
  * @openapi
  * /sk/train/sefer/{id}/onizleme:
  *   get:
- *     summary: Tur açılmadan kararın sunucu sayıları (Blok 528 · P01 TP/SL fiyatı + ATR, canlı veriden)
- *     description: '`?tpAtr=&slAtr=` kaydırıcı ızgarasında (yoksa ders sabiti TP_SL_VARSAYILAN). Canlı fiyat bayat ya da ATR ölçülemezse alan null (409 değil).'
+ *     summary: Tur açılmadan kararın sunucu sayıları (Blok 528 · P01 TP/SL fiyatı + ATR · S-P06 zamana-yayma kurulum özeti)
+ *     description: 'Sorguyu dersin kalıbı doğrular. P01 `?tpAtr=&slAtr=` kaydırıcı ızgarasında (yoksa ders sabiti TP_SL_VARSAYILAN); canlı fiyat bayat ya da ATR ölçülemezse alan null (409 değil). Zamana-yayma `?sembol=&tutar=&parca=&aralik=` ders seçeneklerinden (yoksa CFG_*): tutarlar, plan başına ücret, bitiş anı, sembol başına canlı fiyat.'
  *     tags: [SK]
  *     responses:
- *       200: { description: '{ data: P01OnizlemeDto }' }
- *       400: { description: INVALID_DECISION (ızgara dışı ya da bozuk sorgu) }
+ *       200: { description: '{ data: P01OnizlemeDto | ZamanaYaymaOnizlemeDto }' }
+ *       400: { description: INVALID_DECISION (ızgara/seçenek dışı ya da bozuk sorgu) }
  *       404: { description: 'CAMPAIGN_NOT_FOUND · PREVIEW_NOT_FOUND (ders önizleme vermiyor)' }
  *       409: { description: CAMPAIGN_CLOSED }
  */

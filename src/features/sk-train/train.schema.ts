@@ -704,6 +704,50 @@ export const P01OnizlemeDtoSemasi = z
   .strict();
 export type P01OnizlemeDto = z.infer<typeof P01OnizlemeDtoSemasi>;
 
+/** `GET /sefer/:id/onizleme` sorgusu (zamana-yayma): kurulum seçimi; verilmeyen alan ders sabiti `CFG_*`. */
+export const ZamanaYaymaOnizlemeSorgusuSemasi = z
+  .object({
+    sembol: z.string().min(1).optional(),
+    tutar: z.coerce.number().int().positive().optional(),
+    parca: z.coerce.number().int().positive().optional(),
+    aralik: z.string().min(1).optional(),
+  })
+  .strict();
+
+const ZamanaYaymaPlanSecimiSemasi = z
+  .object({ sembol: z.string().min(1), tutar: z.number().int().positive(), parca: z.number().int().positive(), aralik: z.string().min(1) })
+  .strict();
+
+/**
+ * `GET /sefer/:id/onizleme` cevabı (zamana-yayma; pilot kare 2 kurulum özeti, tur açılmadan). Tutarlar ve ücretler
+ * kalıbın kendi dolum hesabıyla (fiyattan bağımsız: hepsi şimdi tutarın tamamı, parçalı n eşit parça, son parça kalanı;
+ * ücret dolum başına tutar × FEE). `bitisMs` = şimdi + n × aralık (tur açılınca START anından yeniden kurulur).
+ * `canli` ders sembolleri başına son taze fiyat (bayat → null = OFFLINE; START kilitli).
+ */
+export const ZamanaYaymaOnizlemeDtoSemasi = z
+  .object({
+    kalip: z.literal('zamana-yayma'),
+    plan: ZamanaYaymaPlanSecimiSemasi,
+    varsayilan: ZamanaYaymaPlanSecimiSemasi,
+    secenekler: z
+      .object({
+        semboller: z.array(z.string().min(1)).min(1),
+        tutarlar: z.array(z.number().int().positive()).min(1),
+        parcalar: z.array(z.number().int().positive()).min(1),
+        araliklar: z.array(z.string().min(1)).min(1),
+      })
+      .strict(),
+    hepsiSimdiUsd: pozitif,
+    parcaUsd: pozitif,
+    ucret: z.object({ now: z.number().finite().nonnegative(), spread: z.number().finite().nonnegative() }).strict(),
+    ucretOrani: z.number().finite().nonnegative(),
+    aralikMs: z.number().int().positive(),
+    bitisMs: ms,
+    canli: z.record(z.object({ fiyat, zamanMs: ms }).strict().nullable()),
+  })
+  .strict();
+export type ZamanaYaymaOnizlemeDto = z.infer<typeof ZamanaYaymaOnizlemeDtoSemasi>;
+
 /** `{ data }` zarfı. */
 export const zarf = <T extends z.ZodTypeAny>(s: T) => z.object({ data: s }).strict();
 

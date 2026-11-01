@@ -84,4 +84,6 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // Onay 168 (`DENETIM-TR-ONAY-168-2026-10-30.md`, başka göz): 2/3 ONAY, 1 DÜZELT → `p04.durum.void` + `p04.olay.degdi` mühür
 // `sk-train-etiket` ONAY_168; `p04.olay.void` yeni bayt («bir dakikanın fiyat kaydı yok», orkestra d1 · KARAR 61) → defterde, Onay 169.
 // Onay 169 (`DENETIM-TR-ONAY-169-2026-10-30.md`, başka göz): `p04.olay.void` ONAY → mühür `sk-train-etiket` ONAY_169; defter yine boş.
-export const SOZ_374_I18N_ONAYSIZ: string[] = [];
+// S-P06 · P06-PLAN §4 S4: zamana-yayma parça dolumu zil cümlesi (pilotta yok; rozet «SLICE n / N»/«PARÇA n / N» sözüyle,
+// orkestra Onay 189 numarası) → defterde, onay okuması bekliyor (yazan onaylamaz — KARAR 81 c).
+export const SOZ_374_I18N_ONAYSIZ: string[] = ['train:zamanaYayma.olay.parca'];
