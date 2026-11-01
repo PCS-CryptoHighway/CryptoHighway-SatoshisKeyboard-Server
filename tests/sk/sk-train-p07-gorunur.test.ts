@@ -250,6 +250,23 @@ describe('O · tahmin önizlemesi (b)', () => {
     ])
   })
 
+  it('N2: biçimi bozuk defter (çapraz · sıfır adet) → o parite null + BOZUK (500 değil)', async () => {
+    const a = anlik('A1')
+    const [s0, s1] = DV(a).sira as [string, string, string]
+    const var_ = (sembol: string) => (yanittanSonuc(a.secim.find((y) => y.sembol === sembol)!) as Extract<DerinlikSonucu, { durum: 'VAR' }>).defter
+    const o = await likiditeOnizlemesi(
+      baglam(a, DV(a), {
+        derinlik: async (sembol) => {
+          const d = var_(sembol)
+          if (sembol === s0) return { durum: 'VAR', defter: { ...d, asks: [[d.bids[0]![0] / 2, 1]] } } // çapraz
+          if (sembol === s1) return { durum: 'VAR', defter: { ...d, bids: [[d.bids[0]![0], 0], ...d.bids.slice(1)] } } // sıfır adet
+          return { durum: 'VAR', defter: d }
+        },
+      }),
+    )
+    expect(o.pariteler.map((p) => p.defterYok)).toEqual(['BOZUK', 'BOZUK', null])
+  })
+
   it('yalnız tahmin bekleyen açık turda: tur yok · kilitli · bitti → 409 WINDOW_CLOSED; sorgu verilirse 400', async () => {
     const a = anlik('A1')
     const red = async (b: OnizlemeBaglami) => likiditeOnizlemesi(b).then(() => null, (e: TrainHatasi) => [e.kod, e.http])

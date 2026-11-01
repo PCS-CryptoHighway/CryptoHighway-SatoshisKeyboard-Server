@@ -67,6 +67,7 @@ import { cagriAraligi, cagriKalibi, cagriKarnesi, cagriSabitleri, cagriSeferHede
 import {
   OyuncuTurGovdesiSemasi,
   ayristir,
+  defterBiciminiDenetle,
   likiditeAcisKarari,
   likiditeDolumKarari,
   likiditeKalibi,
@@ -605,6 +606,8 @@ export async function likiditeOnizlemesi(b: OnizlemeBaglami): Promise<LikiditeOn
       if (r.durum !== 'VAR') return { sembol, defter: null, defterYok: r.durum, hacim };
       const d = r.defter;
       if (!d.bids.length || !d.asks.length) return { sembol, defter: null, defterYok: 'BOS' as const, hacim };
+      // S-P07 d1 · N2: dolumla aynı biçim kapısı (çapraz defter / sıfır adet → merdiven tanımsız; 500 değil, null + neden).
+      if (defterBiciminiDenetle(d)) return { sembol, defter: null, defterYok: 'BOZUK' as const, hacim };
       const alis = d.bids[0]![0];
       const satis = d.asks[0]![0];
       return {
@@ -682,6 +685,8 @@ const likiditeEki: KalipEki = {
     return dv.asama === 'dolum-bekliyor' && dv.kilitMs !== undefined && simdi > dv.kilitMs + likiditeSabitleri(s).kilitMs + LIKIDITE_ASKI_PAYI_MS;
   },
   gorunurDurum: (s, tur) => likiditeGorunurDurum(s, tur.durumVerisi as LikiditeDurumu),
+  // S-P07 d1: seçim kanıtı (`secim`) adayları GRUP sırasıyla taşır → istemciye yalnız gösterim sırası (`sira`).
+  kararGorunur: (k) => ({ sira: k.sira }),
   onizleme: likiditeOnizlemesi,
   olayZilleri: (_s, onceki, sonraki) => likiditeOlayZilleri(onceki, sonraki),
   karne(s, g) {

@@ -171,5 +171,5 @@
  "p01.vurdu": "{{p1}} GELDİ",
  "p01.kilitli": "KİLİTLİ",
  "zamanaYayma.olay.parca": "Parça {{p1}} / {{p2}} {{p3}} fiyatından alındı.",
- "likidite.olay.dolum": "Çıkışların canlı defterden doldu. Tur puanı {{p1}}/{{p2}}."
+ "likidite.olay.dolum": "Çıkışların canlı emir defterinden doldu. Tur puanı {{p1}}/{{p2}}."
 }

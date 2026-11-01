@@ -241,6 +241,11 @@ export interface KalipEki {
    */
   sunucuAcar?(sabitler: DersSabitleri): boolean;
   /**
+   * S-P07 d1: tur DTO'sunun `karar`ı — kararın istemciye görünen kısmı (tanımlı değilse karar aynen). DB'deki
+   * `kararJson` değişmez (kanıt kalır); yalnız `turDtoTemiz` / `seferDtoTemiz` çıktısı.
+   */
+  kararGorunur?(karar: Record<string, unknown>): Record<string, unknown>;
+  /**
    * P06 kapanış Z1: kart süresi mumla değil parçayla ölçülür (varsayılan plan). Tanımlıysa kartın `sure`si
    * null, `yayma` bu değer; tanımlı değilse `yayma` null.
    */
@@ -465,7 +470,10 @@ async function jsonbYaz(tx: Tx, turId: string, alanlar: { karar?: unknown; sonuc
 type TurSatiri = SkTrainTur & { dolumlar: SkTrainDolum[] };
 
 export function turSatiriniTemizle<T extends SkTrainTur>(t: T): T {
-  return { ...t, sonucJson: herkeseAcikSonuc(t.sonucJson) as Prisma.JsonValue };
+  // S-P07 d1: kalıbın karar görünümü (P07 seçim kanıtı grup sırasıyla — DB'de kalır, DTO'ya gitmez).
+  const gorunur = trainKalipKaydi().find((k) => k.id === t.kalip)?.kararGorunur;
+  const karar = gorunur && nesneMi(t.kararJson) ? (gorunur(t.kararJson as Record<string, unknown>) as Prisma.JsonValue) : t.kararJson;
+  return { ...t, kararJson: karar, sonucJson: herkeseAcikSonuc(t.sonucJson) as Prisma.JsonValue };
 }
 export const turDtoTemiz = (t: TurSatiri, odul?: OdulDto, gorunurDurum: Record<string, unknown> | null = null): TurDto =>
   turDto(turSatiriniTemizle(t), odul, gorunurDurum);

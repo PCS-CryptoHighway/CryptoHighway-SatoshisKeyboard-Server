@@ -693,7 +693,7 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     expect((zil as Herhangi[]).map((z) => [z.olay.endsWith(':dolum'), z.aksiyon, z.metin.en.govde])).toEqual(
       turlar.map((t: Herhangi) => [true, false, `Your exits filled from the live book. Round score ${t.beklenen.puan}/300.`]),
     );
-    expect((zil as Herhangi[])[0].metin.tr.govde).toBe(`Çıkışların canlı defterden doldu. Tur puanı ${turlar[0].beklenen.puan}/300.`);
+    expect((zil as Herhangi[])[0].metin.tr.govde).toBe(`Çıkışların canlı emir defterinden doldu. Tur puanı ${turlar[0].beklenen.puan}/300.`);
     // /home: karne ortalaması = kalıbın puanı; en iyi karne ilerlemede (TS-5 kancası seferSonu)
     await seferSonu(sefer.id, {}, ICERIK);
     const h = await trainHome(UID, 'en', new Date(simdi), ICERIK);
@@ -721,6 +721,12 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     const g = (await svc.sefer(UID, sefer.id)).turlar[0]!.gorunurDurum as Herhangi;
     expect(g).toMatchObject({ asama: 'tahmin', tahminler: null, kilitMs: null, dolumEnErkenMs: null });
     expect(ac.tur.sembol).toBe(g.sira.join(','));
+    // S-P07 d1: tur DTO `karar` yalnız gösterim sırası; seçim kanıtı (grup sırası) DB'de kalır, cevaba gitmez
+    expect(Object.keys(ac.tur.karar)).toEqual(['sira']);
+    expect(Object.keys((await svc.sefer(UID, sefer.id)).turlar[0]!.karar)).toEqual(['sira']);
+    expect((ac.tur.karar as Herhangi).sira).toEqual(g.sira);
+    const satir = await prisma.skTrainTur.findUniqueOrThrow({ where: { id: ac.tur.id } });
+    expect(Object.keys(satir.kararJson as object).sort()).toEqual(['secim', 'sira']);
     expect([...g.sira].sort()).toEqual([...a.pilotSecimi].sort());
     sorulan.length = 0;
     const o = (await svc.onizleme(UID, sefer.id, {})) as Herhangi;

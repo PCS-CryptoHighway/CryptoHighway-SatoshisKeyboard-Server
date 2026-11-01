@@ -42,6 +42,10 @@ MUTANTLAR = [
     ('o11-sorgu-kabul', KY, "  if (Object.keys(b.sorgu).length) throw gecersiz('query: none', { alanlar: Object.keys(b.sorgu) });\n", '', T),
     ('o12-makas-oran', KY, 'makasYuzde: (satis / alis - 1) * 100,', 'makasYuzde: (satis / alis - 1),', T),
     ('o13-log-taban', KY, 'Math.log10(Math.max(d, a))', 'Math.log10(Math.max(d, a / 10))', T),
+    # S-P07 d1
+    ('d01-karar-grup-sirasi', KY, '  kararGorunur: (k) => ({ sira: k.sira }),\n', '', TK),
+    ('d02-karar-temizlenmez', TS, 'return { ...t, kararJson: karar, sonucJson:', 'return { ...t, sonucJson:', TK),
+    ('d03-bozuk-defter', KY, "      if (defterBiciminiDenetle(d)) return { sembol, defter: null, defterYok: 'BOZUK' as const, hacim };\n", '', T),
     ('o14-acik-tur-durumsuz', TS, 'durumVerisi: motorOku(t.sonucJson).durumVerisi } : null;', 'durumVerisi: null } : null;', TK),
     # (c) cümle
     ('c01-defter-bitti-isareti', SC, "  return out ? { ...v, sinir: '≥' } : v;", '  return v;', T),

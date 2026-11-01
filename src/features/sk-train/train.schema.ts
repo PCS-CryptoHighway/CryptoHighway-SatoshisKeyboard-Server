@@ -823,7 +823,7 @@ const LikiditeOnizlemeDefteriSemasi = z
 /**
  * S-P07 · `GET /sefer/:id/onizleme` cevabı (kalıp `likidite`, sorgusuz; yalnız tahmin aşamasındaki açık turda — değilse
  * 409 WINDOW_CLOSED). Pariteler GÖSTERİM sırasında (`gorunurDurum.sira`). Defter alınamazsa `defter` null + `defterYok`
- * neden (eski defter dönmez); 24 saat özeti alınamazsa `hacim` null. `olcek` pilot kare 2 merdiveninin ölçeği (log x
+ * neden (eski defter dönmez; biçimi bozuk — çapraz ya da sıfır adetli kademe — `BOZUK`); 24 saat özeti alınamazsa `hacim` null. `olcek` pilot kare 2 merdiveninin ölçeği (log x
  * 0,001 %–10 %, y 0–20.000 $): eksen etiketleri, `TUTAR` kesik çizgisi ve tahmin basamaklarının x konumu (dokunuş en yakın
  * basamağa — istemci log hesabı yapmaz). `yenilemeMs` = ders sabiti YENILEME_TUR_MS.
  */
@@ -848,7 +848,7 @@ export const LikiditeOnizlemeDtoSemasi = z
           .object({
             sembol: z.string().min(1),
             defter: LikiditeOnizlemeDefteriSemasi.nullable(),
-            defterYok: z.enum(['OFFLINE', 'SEMBOL_YOK', 'BOS']).nullable(),
+            defterYok: z.enum(['OFFLINE', 'SEMBOL_YOK', 'BOS', 'BOZUK']).nullable(),
             hacim: z.object({ hacimUsd: z.number().finite().nonnegative(), degisimYuzde: z.number().finite(), alindiMs: ms }).strict().nullable(),
           })
           .strict(),

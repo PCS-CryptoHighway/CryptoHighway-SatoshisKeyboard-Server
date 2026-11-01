@@ -91,5 +91,7 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // yazanın) → defterde, Onay 196 bekledi. Onay 196 (`DENETIM-TR-ONAY-196-2026-11-01.md`, başka göz): 8/8 ONAY, 0 DÜZELT → mühür
 // `sk-train-etiket` ONAY_196 (+ EN ONAY_196_EN); defter yine boş.
 // S-P07 · P07-PLAN §4 S7: likidite dolum zili (`train:likidite.olay.dolum`; pilotta zil yok, söz pilotun kare 3 «ROUND
-// SCORE / TUR PUANI» ve «fill from the book / defterden» sözleriyle) → defterde, Onay 197 bekliyor (yazan onaylamaz — KARAR 81 c).
-export const SOZ_374_I18N_ONAYSIZ: string[] = ['train:likidite.olay.dolum'];
+// SCORE / TUR PUANI» ve «fill from the book / defterden» sözleriyle) → defterde, Onay 197 bekledi. Onay 197
+// (`DENETIM-INIS-SP07-2026-11-01.md`, başka göz): EN ONAY · TR DÜZELT («defter» yalın = ledger, KARAR 57 → «emir defteri») →
+// düzeltilmiş bayt mühür `sk-train-etiket` ONAY_197 (+ EN ONAY_197_EN); defter yine boş.
+export const SOZ_374_I18N_ONAYSIZ: string[] = [];

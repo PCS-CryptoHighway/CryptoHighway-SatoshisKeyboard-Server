@@ -169,7 +169,7 @@ const BEKLENEN: Record<string, number> = {
   'kart.yayma.4h_other': 1,
   'kart.yayma.1d_one': 1,
   'kart.yayma.1d_other': 1,
-  // S-P07 · §4 S7 (Onay 197 bekliyor): likidite dolum zili — tur puanı / tavan (p1 / p2).
+  // S-P07 · §4 S7 (Onay 197: EN ONAY, TR DÜZELT «emir defteri»): likidite dolum zili — tur puanı / tavan (p1 / p2).
   'likidite.olay.dolum': 2,
   // Blok 534-d3 · orkestra K2 (tur başına görünüm pilotun tur başına çizdiği alanı çizer): P01 defter SÜRE sütunu
   // (P01-T024:694 `CK.t('TIME','SÜRE')`) + P05 kapanış kartı neden etiketi (P05-T030:625 `sebep(r)`, :635 kart başı;
@@ -288,6 +288,9 @@ const ONAY_161: Record<string, string> = {
 const ONAY_189: Record<string, string> = { 'zamanaYayma.olay.parca': 'd81dead5842f' };
 const ONAY_189_EN: Record<string, string> = { 'zamanaYayma.olay.parca': '43b38b241c46' };
 // Onay 196 (`DENETIM-TR-ONAY-196-2026-11-01.md`): P06 Z1 ders kartı süresi `kart.yayma.*` 8/8 TR + 8/8 EN ONAY.
+// Onay 197 (`DENETIM-INIS-SP07-2026-11-01.md`): P07 dolum zili; TR DÜZELT sonrası bayt (KARAR 57: yalın «defter» = ledger).
+const ONAY_197: Record<string, string> = { 'likidite.olay.dolum': '0e26f2c6227d' };
+const ONAY_197_EN: Record<string, string> = { 'likidite.olay.dolum': 'ac60ae17086c' };
 const ONAY_196: Record<string, string> = {
   'kart.yayma.1m_one': 'd9a90f1e47ba',
   'kart.yayma.1m_other': 'd9a90f1e47ba',
@@ -509,6 +512,15 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     expect([EN['kart.yayma.1d_other'], TR['kart.yayma.1d_other']]).toEqual(['{{p1}} DAYS · 1 SLICE A DAY', '{{p1}} GÜN · GÜNDE 1 PARÇA']);
     // TR satırları yazanındı; Onay 196 (okuyan) 8/8 ONAY → defterde değil (KARAR 81).
     expect(beklenen.filter((k) => manifest.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
+  });
+
+  it('onay 197: likidite dolum zili TR (DÜZELT «emir defteri») + EN onaylı baytta (sha256[:12]) ve onaysız defterde değil', () => {
+    const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
+    expect(Object.fromEntries(Object.keys(ONAY_197).map((k) => [k, sha(TR[k] ?? '')]))).toEqual(ONAY_197);
+    expect(Object.fromEntries(Object.keys(ONAY_197_EN).map((k) => [k, sha(EN[k] ?? '')]))).toEqual(ONAY_197_EN);
+    expect(TR['likidite.olay.dolum']).toContain('emir defterinden'); // yalın «defter» değil
+    const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
+    expect(manifest.i18n.onaysiz.tr).not.toContain('train:likidite.olay.dolum');
   });
 
   it('onay 196: kart.yayma TR + EN satırları onaylı baytta (sha256[:12])', () => {
