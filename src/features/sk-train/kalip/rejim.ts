@@ -243,13 +243,15 @@ export interface RejimKapisi {
 }
 
 /**
- * Pilot `judge` (:425-432) — sıra: MAXO (açık okuma) · TUR_DOLU (sefer = 1 tur = MAXO okuma) · SPACE (son kilitten
- * sonra kapanmış mum, pilot `since`) · HAZIR_DEGIL (kutu ya da ATR yok). `kapanmis` = sunucunun son kapanmış mumları.
+ * Pilot `judge` (:425-432) — sıra: TUR_DOLU (sefer = 1 tur = MAXO okuma; üçü kilitliyse yer açılmaz — pilotun MAXO
+ * cümlesi «biri puanlanınca yer açılır» bu modelde yanlış olurdu, DENETIM-INIS-SP09 D1) · MAXO (açık okuma; tur boyu =
+ * MAXO olduğu sürece TUR_DOLU'dan sonra erişilmez, sözleşme nedeni kalır) · SPACE (son kilitten sonra kapanmış mum,
+ * pilot `since`) · HAZIR_DEGIL (kutu ya da ATR yok). `kapanmis` = sunucunun son kapanmış mumları.
  */
 export function rejimKapisi(s: RejimSabitDegerleri, okumalar: readonly Okuma[], kapanmis: readonly Mum[]): RejimKapisi {
   const bos = { kalanMum: null, sonrakiKilitMs: null }
-  if (okumalar.filter(rejimAcikMi).length >= s.MAXO) return { neden: 'MAXO', ...bos }
   if (okumalar.length >= s.MAXO) return { neden: 'TUR_DOLU', ...bos }
+  if (okumalar.filter(rejimAcikMi).length >= s.MAXO) return { neden: 'MAXO', ...bos }
   if (okumalar.length) {
     const sonKilit = Math.max(...okumalar.map((z) => z.lockT))
     const since = kapanmis.filter((c) => c.openTime >= sonKilit).length
@@ -280,7 +282,7 @@ const kutuDegisti = (neden: 'KAPANIS' | 'OTURUYOR', kutuSonMumMs: number) =>
   new TrainHatasi('BOX_CHANGED', neden === 'OTURUYOR' ? 'The 15m candle is settling' : 'The box changed', { neden, kutuSonMumMs })
 
 /**
- * Okumayı kilitle (pilot `lock`). Sıra: kapı (MAXO · TUR_DOLU) → kayıt beklenen mumu taşımıyor (409 OTURUYOR) →
+ * Okumayı kilitle (pilot `lock`). Sıra: kapı (TUR_DOLU · MAXO) → kayıt beklenen mumu taşımıyor (409 OTURUYOR) →
  * SPACE → istemcinin kutusu ≠ beklenen (409 KAPANIS) → hazırlık (HAZIR_DEGIL). Kutu ve ATR kilitte dondurulur.
  */
 function rejimKilitle(s: RejimSabitDegerleri, k: RejimKarariIc, okumalar: readonly Okuma[], canli: CanliFiyat | null, kilitMs: number): Okuma {
@@ -288,7 +290,7 @@ function rejimKilitle(s: RejimSabitDegerleri, k: RejimKarariIc, okumalar: readon
   const beklenen = beklenenKutuSonMumMs(s, kilitMs)
   const kapanmis = k.baglam.mumlar.filter((m) => m.openTime <= beklenen)
   const on = rejimKapisi(s, okumalar, kapanmis)
-  if (on.neden === 'MAXO' || on.neden === 'TUR_DOLU') throw rejimReddi(on)
+  if (on.neden === 'TUR_DOLU' || on.neden === 'MAXO') throw rejimReddi(on)
   if (kapanmis[kapanmis.length - 1]?.openTime !== beklenen) throw kutuDegisti('OTURUYOR', beklenen)
   if (on.neden === 'SPACE') throw rejimReddi(on)
   if (k.kutuSonMumMs !== beklenen) throw kutuDegisti('KAPANIS', beklenen)

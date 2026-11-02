@@ -34,8 +34,8 @@ MUTANTLAR = [
     ('r11-atr-nk-siz', RJ, '  return wilderAtr(kapanmis.slice(-s.NK), s.ATRN)\n', '  return wilderAtr(kapanmis, s.ATRN)\n', T),
     ('r12-dogru-ters', RJ, "  return (z.rejim === 'TREND') === (z.st === 'trend')", "  return (z.rejim === 'TREND') !== (z.st === 'trend')", T),
     # kapı + BOX_CHANGED
-    ('k01-maxo-yok', RJ, "  if (okumalar.filter(rejimAcikMi).length >= s.MAXO) return { neden: 'MAXO', ...bos }\n", '', T),
-    ('k02-tur-dolu-yok', RJ, "  if (okumalar.length >= s.MAXO) return { neden: 'TUR_DOLU', ...bos }\n", '', T),
+    # k01 (MAXO yok) kaldırıldı: D1 sonrası TUR_DOLU önce, MAXO tur boyu = MAXO iken erişilmez.
+    ('k02-tur-dolu-yok', RJ, "  if (okumalar.length >= s.MAXO) return { neden: 'TUR_DOLU', ...bos }\n", '', TD),
     ('k03-space-kilit-mumu-sayar', RJ, '    const since = kapanmis.filter((c) => c.openTime >= sonKilit).length', '    const since = kapanmis.filter((c) => c.closeTime >= sonKilit).length', T),
     ('k04-space-an', RJ, 'sonrakiKilitMs: ilk + s.SPACE * s.IVMS }', 'sonrakiKilitMs: ilk + (s.SPACE - 1) * s.IVMS }', T),
     ('k05-oturuyor-yok', RJ, "  if (kapanmis[kapanmis.length - 1]?.openTime !== beklenen) throw kutuDegisti('OTURUYOR', beklenen)\n", '', T),

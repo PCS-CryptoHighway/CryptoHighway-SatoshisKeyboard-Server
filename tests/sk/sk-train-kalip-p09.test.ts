@@ -38,7 +38,7 @@ import {
   type RejimKarariIc,
   type RejimTurDurumu,
 } from '../../src/features/sk-train/kalip/rejim';
-import { MumHatti, type MumKaynagi } from '../../src/features/sk-train/mum.service';
+import { MUM_GECIKME_MS, MumHatti, type MumKaynagi } from '../../src/features/sk-train/mum.service';
 import { rejimCumleleri, sablonTutuculari, type CumleSatiri } from '../../src/features/sk-train/sonuc.cumlesi';
 import { RejimGorunurDurumSemasi, RejimOnizlemeDtoSemasi } from '../../src/features/sk-train/train.schema';
 import { TurServisi, motorOku, olayZilBildirimi, type OnizlemeBaglami, type TurOrtami } from '../../src/features/sk-train/tur.service';
@@ -102,6 +102,9 @@ describe('A · saf kalıp, sabitler ders JSON ile birebir', () => {
     const { TRY_MAX: _t, RETRY_MS: _r, TRY_MS: _m, ...pilot } = V.sabitler;
     // ATRN: pilot `watr(a, n = 14)` varsayılanı (sabit satırında yok; ders JSON'unda KARAR 34 kodlu)
     expect({ ...Object.fromEntries(Object.entries(pilot).map(([k, v]) => [k, (v as Herhangi).deger ?? v])), ATRN: 14 }).toEqual(REJIM_SABITLERI);
+  });
+  it('u03 eşdeğerlik koşulu: canlı tazelik ≤ mum gecikmesi (kilit mumundan sonraki mum kayıtta görünürken tik bayattır)', () => {
+    expect(TAZE_MS).toBeLessThanOrEqual(MUM_GECIKME_MS);
   });
   it('ders sabiti eksikse kalıp uydurmaz', () => {
     const { WIN: _w, ...eksik } = S;
@@ -193,8 +196,8 @@ describe('K · kilit kapısı · BOX_CHANGED · dondurma · no-op', () => {
     expect(d.okumalar.map((z) => [z.id, z.n, z.st])).toEqual([['o1', 1, 'run'], ['o2', 1, 'run'], ['o3', 1, 'run']]);
     const L5 = L4 + 5 * IVMS;
     h = await hata(() => rejimKalibi.kararVer!(S, gor(d), karar('o4', 'TREND', L5), canliAn(L5), L5));
-    expect(h.ayrinti).toEqual({ neden: 'MAXO' });
-    // biri sonuçlandı ama sefer 3 okumayla dolu → TUR_DOLU (MAXO cümlesi yanlış olurdu)
+    expect(h.ayrinti).toEqual({ neden: 'TUR_DOLU' }); // üçü açık da olsa sefer = 1 tur (DENETIM-INIS-SP09 D1)
+    // biri sonuçlandı, sefer yine 3 okumayla dolu → TUR_DOLU (MAXO «yer açılır» cümlesi yanlış olurdu)
     const dolu = { okumalar: d.okumalar.map((z, i) => (i === 0 ? { ...z, st: 'range' as const } : z)) };
     h = await hata(() => rejimKalibi.kararVer!(S, gor(dolu), karar('o4', 'TREND', L5), canliAn(L5), L5));
     expect(h.ayrinti).toEqual({ neden: 'TUR_DOLU' });
@@ -505,12 +508,12 @@ describe('D · DB uçtan uca (TurServisi + MumHatti, gerçek vektör mumları)',
     expect(zs.map((z) => [z.id, z.n, z.rejim, z.ust, z.alt, z.atr])).toEqual([
       ['p09-1', 1, 'YATAY', v1.kutu.ust, v1.kutu.alt, v1.beklenen.atr], ['p09-2', 2, 'TREND', v2.kutu.ust, v2.kutu.alt, v2.beklenen.atr], ['p09-3', 3, 'YATAY', v3.kutu.ust, v3.kutu.alt, v3.beklenen.atr],
     ]);
-    // dördüncü: hemen ardından MAXO (3 açık); k1 penceresi bitince (karar öncesi mumlar işlendi) TUR_DOLU
+    // dördüncü: hemen ardından da, k1 penceresi bitince de (karar öncesi mumlar işlendi) TUR_DOLU
     const dorduncu = async (ms: number) => {
       an(ms);
       return ((await hata(async () => svc.turAc(UID, sefer.id, { kalip: 'rejim', karar: { rejim: 'TREND', kutuSonMumMs: beklenenKutuSonMumMs(SB, ms) } }, 'p09-4'))).ayrinti as Herhangi).neden;
     };
-    expect(await dorduncu(v3.kilitMs + 60_000)).toBe('MAXO');
+    expect(await dorduncu(v3.kilitMs + 60_000)).toBe('TUR_DOLU'); // üçü açık (D1: önce TUR_DOLU)
     expect(await dorduncu(v1.winEnd + 60_000)).toBe('TUR_DOLU');
     expect((await dv()).okumalar[0]!.st).toBe(v1.beklenen.st);
     // oyuncu yok: hat her kapanmış 15m mumu işler (KARAR 5); son pencere bitince tur KAPANDI → sefer BITTI

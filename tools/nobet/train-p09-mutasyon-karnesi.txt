@@ -16,7 +16,6 @@ r09-ilk-kapanista-hukum	ÖLDÜ
 r10-resT-acilis	ÖLDÜ
 r11-atr-nk-siz	ÖLDÜ
 r12-dogru-ters	ÖLDÜ
-k01-maxo-yok	ÖLDÜ
 k02-tur-dolu-yok	ÖLDÜ
 k03-space-kilit-mumu-sayar	ÖLDÜ
 k04-space-an	ÖLDÜ
@@ -60,4 +59,7 @@ b04-kart-saat-kesirli	ÖLDÜ
 u05-tur-ucu-acik	ÖLDÜ
 u06-sunucu-kurdu-suzulur	ÖLDÜ
 h01-box-changed-400	ÖLDÜ
-öldü 55 / 56 · eşdeğer 1 · sağ 0
+öldü 54 / 55 · eşdeğer 1 · sağ 0
+# d1 (DENETIM-INIS-SP09 D1, 2026-11-02): kapı sırası TUR_DOLU → MAXO. k01 (MAXO yok) kaldırıldı — tur boyu = MAXO iken
+#   MAXO TUR_DOLU'dan sonra erişilmez. Kapı/uç mutantları yeniden koştu: k02–k09 · o02 · u02 10/10 öldü.
+#   u03 eşdeğerlik koşulu testte sabit: TAZE_MS ≤ MUM_GECIKME_MS.
