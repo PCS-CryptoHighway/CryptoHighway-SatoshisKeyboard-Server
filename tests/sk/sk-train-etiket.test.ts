@@ -567,6 +567,21 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     expect(Object.keys(ONAY_207).filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
   });
 
+  it('onay 210: P09 `train:` 86 satır (hata.BOX_CHANGED · kart.okuma_* · p09.*) TR (DÜZELT kart.okuma_one · p09.kilitli «KİLİTLİ»; TR one = other, Blok 166 I8) + EN mühürlü; onaysız defterde değil', () => {
+    // `DENETIM-TR-ONAY-210-2026-11-02.md`: i18n 86 → 84 ONAY · 2 DÜZELT (düzeltilmiş bayt mühürde). Mühür = sha256[:12] of
+    // JSON [[anahtar, değer], …] anahtar sırasıyla; satır eklenir/değişirse kırmızı (yeni Onay gerekir).
+    const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
+    const p09 = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p09.') || k.startsWith('kart.okuma') || k === 'hata.BOX_CHANGED').sort();
+    expect(p09(TR)).toEqual(p09(EN));
+    expect(p09(TR)).toHaveLength(86);
+    const muhur = (j: Record<string, string>) => sha(JSON.stringify(p09(j).map((k) => [k, j[k]])));
+    expect([muhur(TR), muhur(EN)]).toEqual(['47b54396d33a', '662161e806e1']);
+    // TR one = other (Türkçede sayıdan sonra ad tekil; nöbet I8 · A7): DÜZELT baytı iki biçimde de, «HER BİRİ» düşer.
+    expect([TR['kart.okuma_one'], TR['kart.okuma_other'], TR['p09.kilitli']]).toEqual(['{{p1}} OKUMA · KİLİTTEN ~{{p2}} SA SONRA PUANLANIR', '{{p1}} OKUMA · KİLİTTEN ~{{p2}} SA SONRA PUANLANIR', 'KİLİTLİ']);
+    const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
+    expect(p09(TR).filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
+  });
+
   it('onay 197: likidite dolum zili TR (DÜZELT «emir defteri») + EN onaylı baytta (sha256[:12]) ve onaysız defterde değil', () => {
     const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
     expect(Object.fromEntries(Object.keys(ONAY_197).map((k) => [k, sha(TR[k] ?? '')]))).toEqual(ONAY_197);
