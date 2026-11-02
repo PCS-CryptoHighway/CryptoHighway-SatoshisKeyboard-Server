@@ -19,6 +19,7 @@
  "kart.yayma.1d_one": "{{p1}} GÜN · GÜNDE 1 PARÇA",
  "kart.yayma.1d_other": "{{p1}} GÜN · GÜNDE 1 PARÇA",
  "kart.birTur": "BİR TUR ~{{p1}} DK",
+ "kart.bitis.pozisyon": "KALDIRAÇ DEĞİŞTİRDİĞİN BİR POZİSYONU KAPATINCA BİTER",
  "kart.tur.KARAR": "KARAR",
  "kart.tur.ALGI": "ALGI",
  "kart.tur.BILGI": "BİLGİ",
@@ -172,5 +173,12 @@
  "p01.vurdu": "{{p1}} GELDİ",
  "p01.kilitli": "KİLİTLİ",
  "zamanaYayma.olay.parca": "Parça {{p1}} / {{p2}} {{p3}} fiyatından alındı.",
- "likidite.olay.dolum": "Çıkışların canlı emir defterinden doldu. Tur puanı {{p1}}/{{p2}}."
+ "likidite.olay.dolum": "Çıkışların canlı emir defterinden doldu. Tur puanı {{p1}}/{{p2}}.",
+ "tasfiye.tasfiyeEdiliyor": "TASFİYE EDİLİYOR…",
+ "tasfiye.fundingBekliyor": "Fonlama kaydı bekleniyor.",
+ "tasfiye.saatOturuyor": "Saatlik mum oturuyor. Birkaç saniye içinde açılır.",
+ "tasfiye.uyari": "Tasfiyeye bir saatlik aralıktan az kaldı.",
+ "tasfiye.kisildi": "Daha aşağısı için sanal $ yetmiyor.",
+ "tasfiye.red": "Bu kaldıraç seni hemen tasfiye eder.",
+ "tasfiye.olay.funding": "Fonlama işlendi: {{p1}}."
 }

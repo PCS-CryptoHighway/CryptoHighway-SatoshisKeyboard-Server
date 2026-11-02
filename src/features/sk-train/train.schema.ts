@@ -183,6 +183,10 @@ export const OdulDtoSemasi = z
   .object({ gold: z.number().int().min(0).nullable(), rozetId: z.string().min(1).nullable(), sezon: z.number().int().min(0).nullable() })
   .strict();
 
+/** S-P08: ders kartı `bitis` değerleri = `train:kart.bitis.<bitis>` anahtarları. */
+export const KART_BITISLERI = ['pozisyon'] as const;
+export type KartBitisi = (typeof KART_BITISLERI)[number];
+
 /** Ders kartı `yayma.aralik` değerleri = `train:kart.yayma.<aralik>` anahtarları (P06 kapanış Z1). */
 export const YAYMA_ARALIKLARI = ['1m', '1h', '4h', '1d'] as const;
 export type YaymaAraligi = (typeof YAYMA_ARALIKLARI)[number];
@@ -215,6 +219,11 @@ export const DersKartiDtoSemasi = z
      * `sure` null; bu kalıp dışında null.
      */
     turSuresi: z.object({ yaklasikDk: z.number().int().min(1) }).strict().nullable(),
+    /**
+     * S-P08 · §4 S2: sefer tur/mum sayısıyla değil bir koşulla biter (P08: canlı açılmış ve açıkken kaldıracı
+     * değişmiş pozisyon kapanınca, KARAR 39). İstemci `train:kart.bitis.<bitis>` anahtarını çizer. Bu kalıplar dışında null.
+     */
+    bitis: z.enum(KART_BITISLERI).nullable(),
     kaynakIzleri: z.array(z.string()),
     oyuncuDurumu: z.enum(OYUNCU_DERS_DURUMLARI),
     /** Kilitliyse açılma koşulu (tek satır, KARAR 15). */
@@ -863,6 +872,108 @@ export const LikiditeOnizlemeDtoSemasi = z
   })
   .strict();
 export type LikiditeOnizlemeDto = z.infer<typeof LikiditeOnizlemeDtoSemasi>;
+
+// ─── S-P08 · tasfiye (P08) ─────────────────────────────────────────────────
+
+const P08_YONLERI = ['long', 'short'] as const;
+const mesafeDto = z.object({ yuzde: z.number().finite(), atr: z.number().finite().nullable() }).strict();
+const FundingSatiriSemasi = z
+  .object({ anMs: ms, kayitMs: ms, oran: z.number().finite(), markPrice: fiyat, tutarP1x: p1x, teminattanP1x: p1x.nonnegative(), kaynak: z.string().min(1) })
+  .strict();
+
+/**
+ * S-P08 (a) · `TurDto.gorunurDurum` — kalıp `tasfiye` (pilot kare 1–3 pozisyon satırı). Sabit alanlar durumdan (çizgi,
+ * kaldıraç, teminat, büyüklük, funding defteri, ATR); canlı alanlar sunucunun perp son işlem + mark fiyatından (KARAR 40):
+ * `mesafe` mark'tan çizgiye (% · ATR), `bant` gösterge rengi (≥ `esikAtr.veri` → veri · ≥ `esikAtr.uyari` → amber ·
+ * altı → zarar; ATR yoksa null), `olcekAtr` gösterge ucu, `uyari` şu an < 1 ATR, `kzNetP1x` şimdi kapatsan (son işlemle
+ * çıkış: brüt − açılış − çıkış ücreti ± funding; kapanışla aynı cent kuralı), `ucretP1x` açılış + bu fiyatla çıkış,
+ * `tasfiyeBekliyor` mark çizgiyi geçti, kapanış işleyicide (ara hâl). Canlı fiyat taze değilse canlı alanlar null (iskelet aynı).
+ */
+export const TasfiyeGorunurDurumSemasi = z
+  .object({
+    yon: z.enum(P08_YONLERI),
+    giris: fiyat,
+    adet: z.number().finite().positive(),
+    buyuklukP1x: p1x.positive(),
+    tasfiyeFiyati: z.number().finite().nonnegative(),
+    kaldirac: z.number().int().positive(),
+    teminatP1x: p1x,
+    markAcilis: fiyat,
+    uyarildi: z.boolean(),
+    enYakinAtr: z.number().finite().nullable(),
+    ogrenildi: z.boolean(),
+    funding: z.object({ netP1x: p1x, teminattanP1x: p1x.nonnegative(), satirlar: z.array(FundingSatiriSemasi), sonrakiMs: ms }).strict(),
+    atr: z.object({ deger: fiyat, kesik: z.boolean() }).strict(),
+    olcekAtr: z.number().finite().positive(),
+    esikAtr: z.object({ uyari: z.number().finite().positive(), veri: z.number().finite().positive() }).strict(),
+    markFiyat: fiyat.nullable(),
+    sonIslem: fiyat.nullable(),
+    mesafe: mesafeDto.nullable(),
+    bant: z.enum(['veri', 'amber', 'zarar']).nullable(),
+    uyari: z.boolean().nullable(),
+    kzNetP1x: p1x.nullable(),
+    ucretP1x: p1x.nonnegative().nullable(),
+    tasfiyeBekliyor: z.boolean().nullable(),
+  })
+  .strict();
+export type TasfiyeGorunurDurum = z.infer<typeof TasfiyeGorunurDurumSemasi>;
+
+/** `GET /sefer/:id/onizleme` sorgusu (tasfiye). Açık pozisyon yokken açılış dalı (yon · kaldirac · teminat), varken yalnız `kaldirac`. */
+export const TasfiyeOnizlemeSorgusuSemasi = z
+  .object({ yon: z.enum(P08_YONLERI).optional(), kaldirac: z.coerce.number().int().optional(), teminat: z.coerce.number().positive().optional() })
+  .strict();
+
+const P08CanliOzeti = z.object({ sonIslem: fiyat, mark: fiyat }).strict();
+
+/**
+ * S-P08 (b) · `GET /sefer/:id/onizleme` cevabı (kalıp `tasfiye`). Sayılar kalıbın kendi fonksiyonlarından
+ * (`tasfiyeFiyati` · `mesafe` · `kaldiracDegisimiHesapla`); istemci formül taşımaz (T1).
+ * `acilis` dalı: seçimin tasfiye fiyatı, büyüklük, açılış ücreti, mark'tan mesafe, bakiye yeter mi, `red` (mark şimdiden
+ * çizginin ötesinde → açılmaz). Perp canlı (son işlem + mark) ya da ATR yoksa ilgili alanlar null.
+ * `kaldirac` dalı (açık pozisyon): istenen kaldıraçta yeni çizgi, yeni teminat, `ekTeminatP1x` (+ bakiyeden çekilir,
+ * − bakiyeye döner), `kisildi` + gerçek `kaldirac`, `red` (yeni çizgi şimdiki mark'ı geçiyor; mark yoksa null).
+ */
+export const TasfiyeOnizlemeDtoSemasi = z.discriminatedUnion('dal', [
+  z
+    .object({
+      kalip: z.literal('tasfiye'),
+      dal: z.literal('acilis'),
+      secim: z.object({ yon: z.enum(P08_YONLERI), kaldirac: z.number().int().positive(), teminat: z.number().finite().positive() }).strict(),
+      varsayilan: z.object({ yon: z.enum(P08_YONLERI), kaldirac: z.number().int().positive(), teminat: z.number().finite().positive() }).strict(),
+      secenekler: z
+        .object({ kaldiracMin: z.number().int().positive(), kaldiracMax: z.number().int().positive(), kaldiracAdim: z.number().int().positive(), teminatlar: z.array(z.number().finite().positive()).min(1) })
+        .strict(),
+      bakiyeP1x: p1x,
+      buyuklukP1x: p1x.positive(),
+      canli: P08CanliOzeti.nullable(),
+      atr: fiyat.nullable(),
+      giris: fiyat.nullable(),
+      adet: z.number().finite().positive().nullable(),
+      tasfiyeFiyati: z.number().finite().nonnegative().nullable(),
+      acilisUcretiP1x: p1x.nonnegative().nullable(),
+      mesafe: mesafeDto.nullable(),
+      bakiyeYeter: z.boolean().nullable(),
+      red: z.boolean().nullable(),
+    })
+    .strict(),
+  z
+    .object({
+      kalip: z.literal('tasfiye'),
+      dal: z.literal('kaldirac'),
+      mevcut: z.object({ kaldirac: z.number().int().positive(), teminatP1x: p1x, tasfiyeFiyati: z.number().finite().nonnegative() }).strict(),
+      istenen: z.number().int().positive(),
+      kaldirac: z.number().int().positive(),
+      kisildi: z.boolean(),
+      teminatP1x: p1x,
+      ekTeminatP1x: p1x,
+      tasfiyeFiyati: z.number().finite().nonnegative(),
+      canli: P08CanliOzeti.nullable(),
+      mesafe: mesafeDto.nullable(),
+      red: z.boolean().nullable(),
+    })
+    .strict(),
+]);
+export type TasfiyeOnizlemeDto = z.infer<typeof TasfiyeOnizlemeDtoSemasi>;
 
 /** `{ data }` zarfı. */
 export const zarf = <T extends z.ZodTypeAny>(s: T) => z.object({ data: s }).strict();

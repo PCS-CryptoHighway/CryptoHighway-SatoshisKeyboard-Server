@@ -371,6 +371,49 @@ export function likiditeCumleleri(r: LikiditeCumleGirdisi, kaymaTaban: number): 
   return out;
 }
 
+// ─── tasfiye (P08; pilot `resultHTML` kapanış satırı + `.karakter` cümlesi, P08:267-289) ──────────────────
+// Adlar kalıbın; sayılar pozisyonun kapanış `sonuc`undan (kalıp `kapanisAdimi`), para defter cent'i (`netP1x`).
+
+/** Bir tasfiye pozisyonunun cümleye giren alanları (`kalip/tasfiye.ts › kapanisAdimi` sonucu). */
+export interface TasfiyeCumleGirdisi {
+  kapanis: 'tasfiye' | 'oyuncu';
+  cikis: number;
+  netP1x: number;
+  acilisMesafesi: { pct: number; atr: number | null };
+  enYakinAtr: number | null;
+  sureMs: number;
+  cikisKaynagi: string;
+  kaldiracDegisti: boolean;
+  erken: boolean;
+}
+
+/** Pilot `atrN`: ≥ 100 tamsayı, altı tek basamak; yoksa «—». */
+const atrDegeri = (a: number | null): CumleDegeri => d('kat', a, a !== null && a >= 100 ? 0 : 1);
+
+/**
+ * Dallar (pilot sırası): kapanış satırı (borsa kapattı · sen kapattın) → tasfiyede açılış mesafesi (% · ATR) + fiyat
+ * geçti (süre yalnız fiyatın geçtiği gerçek tasfiyede — mark kaynaklı; funding'in teminattan düşüp çizgiyi kaydırdığı
+ * kapanışta süre yazılmaz) · oyuncu kapanışında net + en yakın ATR → kaldıraç değiştiyse «büyüklük aynı, çizgi oynadı» →
+ * uyarıdan sonra davrandıysa (erken) son satır.
+ */
+export function tasfiyeCumleleri(r: TasfiyeCumleGirdisi): CumleSatiri[] {
+  const out: CumleSatiri[] = [];
+  const exit = d('fiyat', r.cikis, 2);
+  if (r.kapanis === 'tasfiye') {
+    out.push(
+      satir('borsaKapatti', { exit }),
+      satir('acilisMesafesi', { pct: d('yuzde', r.acilisMesafesi.pct, 2) }),
+      satir('acilisAtr', { atr: atrDegeri(r.acilisMesafesi.atr) }),
+      r.cikisKaynagi.startsWith('mark') ? satir('fiyatGectiSure', { dur: d('sure', r.sureMs, 0) }) : satir('fiyatGecti'),
+    );
+  } else {
+    out.push(satir('senKapattin', { exit }), satir('kapanisNet', { pnl: para(r.netP1x) }), satir('enYakin', { atr: atrDegeri(r.enYakinAtr) }));
+  }
+  if (r.kaldiracDegisti) out.push(satir('kaldiracDegisti'));
+  if (r.erken) out.push(satir('uyaridanSonra'));
+  return out;
+}
+
 /** Şablondaki `{{ad}}` tutucuları (nöbet: her satırın değer anahtarı şablonun tutucularıyla birebir). */
 export function sablonTutuculari(sablon: string): string[] {
   return [...sablon.matchAll(/\{\{([a-zA-Z0-9]+)\}\}/g)].map((m) => m[1]!).sort();

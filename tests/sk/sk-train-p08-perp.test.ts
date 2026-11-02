@@ -227,12 +227,17 @@ describe('K · P08 kayıt bağı', () => {
     expect(k.siradakiOlayMs!({}, { sonrakiFundingMs: 1790985600000 })).toBe(1790985600000)
     for (const id of ['tp-sl-tur', 'sinyal-seferi', 'cagri', 'bolge', 'zamana-yayma', 'likidite']) expect([id, trainKalipKaydi().find((x) => x.id === id)!.piyasa]).toEqual([id, undefined])
     const dv = {
+      yon: 'long', giris: 84000, adet: 0.0594642857, buyukluk: 4995,
       tasfiye: 80000.5, kaldirac: 20, teminat: 249.75, markAcilis: 84000, uyarildi: false, enYakinAtr: 3.2, acilisKaynagi: 'perp-son-islem:9', kaldiracDegisimleri: [],
       fundingNetP1x: -35, fundingTeminattanP1x: 25, fundingSatirlari: [{ anMs: 1, kayitMs: 1, oran: 0.0001, markPrice: 1, tutarP1x: -35, teminattanP1x: 25, kaynak: 'funding:1' }], sonrakiFundingMs: 9,
+      atr: 950, atrKesik: false,
     }
-    expect(k.gorunurDurum!({}, { durumVerisi: dv } as never)).toEqual({
+    const sabitler = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/train/dersler/p08.json'), 'utf8')).sabitler
+    // S-P08 (a): canlı yoksa canlı alanlar null, iskelet aynı (ayrıntı `sk-train-p08-gorunur`)
+    expect(k.gorunurDurum!(sabitler, { durumVerisi: dv } as never, null)).toMatchObject({
       tasfiyeFiyati: 80000.5, kaldirac: 20, teminatP1x: 24975, markAcilis: 84000, uyarildi: false, enYakinAtr: 3.2, ogrenildi: false,
       funding: { netP1x: -35, teminattanP1x: 25, satirlar: dv.fundingSatirlari, sonrakiMs: 9 },
+      markFiyat: null, sonIslem: null, mesafe: null, bant: null, uyari: null, kzNetP1x: null, ucretP1x: null, tasfiyeBekliyor: null,
     })
   })
 })

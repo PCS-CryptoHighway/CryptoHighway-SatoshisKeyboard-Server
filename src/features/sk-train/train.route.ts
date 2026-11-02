@@ -26,6 +26,8 @@ import { ErrorCode, HttpError } from '../../core/types/error';
 import { AuthRequest } from '../../core/types/request';
 import { dilOf } from '../sk-ilerleme/ilerleme.metin.tr';
 import { trainIcerigi } from './icerik.yukleyici';
+import type { DersSabitleri } from './kalip.arayuz';
+import { trainKalipKaydi } from './kalip.kayit';
 import { trainHome, trainIlerleme, trainYollar } from './ilerleme.service';
 
 import { dersHandler, derslerHandler, kararHandler, onizlemeHandler, seferAcHandler, seferHandler, turAcHandler } from './tur.controller';
@@ -113,16 +115,24 @@ export const ONIZLEME_DAKIKA_SINIRI = 20;
  * bağımsız kalır.
  */
 export const ONIZLEME_PAYI = 10;
-export function onizlemeDakikaSiniri(dersler: Iterable<{ sabitler: Record<string, { deger: unknown }> }>): number {
+export function onizlemeDakikaSiniri(
+  dersler: Iterable<{ kalip?: string; sabitler: Record<string, { deger: unknown }> }>,
+  kalipTavani: (kalip: string, sabitler: Record<string, { deger: unknown }>) => number | undefined = () => undefined,
+): number {
   let tavan = ONIZLEME_DAKIKA_SINIRI;
   for (const d of dersler) {
     const ritim = d.sabitler.YENILEME_TUR_MS?.deger;
     if (typeof ritim === 'number' && ritim > 0) tavan = Math.max(tavan, Math.ceil(60_000 / ritim) + ONIZLEME_PAYI);
+    // S-P08 · §4 S4: kalıbın kendi önizleme tavanı (P08 kaldıraç kaydırıcısı 4/sn → 240/dk) + pay.
+    const k = d.kalip ? kalipTavani(d.kalip, d.sabitler) : undefined;
+    if (k !== undefined) tavan = Math.max(tavan, k + ONIZLEME_PAYI);
   }
   return tavan;
 }
-/** Ürün tavanı: yayındaki içeriğin en sık önizleme ritmi (P07 3000 ms → 20 + 10 = 30). */
-export const ONIZLEME_URUN_SINIRI = onizlemeDakikaSiniri(trainIcerigi().dersler.values());
+/** Ürün tavanı: içeriğin en sık önizleme ritmi (P07 3000 ms → 30; P08 kaydırıcı 240 → 250). */
+export const ONIZLEME_URUN_SINIRI = onizlemeDakikaSiniri(trainIcerigi().dersler.values(), (kalip, sabitler) =>
+  trainKalipKaydi().find((k) => k.id === kalip)?.onizlemeDakikaTavani?.(sabitler as DersSabitleri),
+);
 export const onizlemeSiniriKur = (limit: number) =>
   createRateLimiter({
     windowMs: 60_000,

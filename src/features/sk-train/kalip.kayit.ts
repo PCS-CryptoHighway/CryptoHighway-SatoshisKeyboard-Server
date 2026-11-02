@@ -25,9 +25,9 @@ import { HttpError } from '../../core/types/error';
 
 import type { Mum } from '../market/klines.service';
 import { dolardanP1x } from '../sk-cekirdek/para.rules';
-import { ATR_GECMISI } from './atr';
+import { ATR_GECMISI, wilderAtr } from './atr';
 import { DERINLIK_ZAMAN_ASIMI_MS } from './derinlik';
-import { TERMINAL_TUR_DURUMLARI, TrainHatasi, sayiSabiti, type CanliFiyat, type DersSabitleri, type HerhangiKalip } from './kalip.arayuz';
+import { TERMINAL_TUR_DURUMLARI, TrainHatasi, dolumUcretiP1x, sayiSabiti, type CanliFiyat, type DersSabitleri, type HerhangiKalip } from './kalip.arayuz';
 import {
   BOLGE_KURAL_LITERALLERI,
   BolgeGovdesiSemasi,
@@ -55,6 +55,11 @@ import {
   type CagriGorunurDurum,
   type KOSU_GRAFIGI_ARALIKLARI,
   LikiditeGorunurDurumSemasi,
+  TasfiyeGorunurDurumSemasi,
+  TasfiyeOnizlemeDtoSemasi,
+  TasfiyeOnizlemeSorgusuSemasi,
+  type TasfiyeGorunurDurum,
+  type TasfiyeOnizlemeDto,
   LikiditeOnizlemeDtoSemasi,
   type LikiditeGorunurDurum,
   type LikiditeOnizlemeDto,
@@ -79,12 +84,30 @@ import {
   type LikiditeTurSonucu,
 } from './kalip/likidite';
 import { p02Ayari, p02GorunurDurum, p02Karnesi, sinyalSeferiKalibi, yeniSeferAcilisMs, type P02Durumu, type P02KarneIslemi, type P02Teklifi } from './kalip/sinyal-seferi';
-import { ogrenildiMi, p08AcisKarari, p08BaslangicP1x, p08Baglami, tasfiyeKalibi, type P08Durum } from './kalip/tasfiye';
+import {
+  brutKz,
+  canliAcilisMi,
+  cizgiyeDegdi,
+  isaretliP1x,
+  kaldiracDegisimiHesapla,
+  mesafe,
+  ogrenildiMi,
+  p08AcisKarari,
+  p08BaslangicP1x,
+  p08Baglami,
+  tasfiyeFiyati,
+  tasfiyeKalibi,
+  teminatSecenekleri,
+  type P08Durum,
+} from './kalip/tasfiye';
 import { p01KararKur, p01Karne, p01Onizleme, p05IsaretDersiMi, p05Karne, p05Olcer, tpSlGorunurDurum, tpSlIslemKaydiGerekir, tpSlKalibi, type TpSlDurumu, type TpSlKarari } from './kalip/tp-sl-tur';
 import {
   bolgeCumleSatirlari,
   type CumleSatiri,
   likiditeCumleleri,
+  para,
+  tasfiyeCumleleri,
+  type TasfiyeCumleGirdisi,
   p01Cumleleri,
   p02BitisSatirlari,
   p02Cumleleri,
@@ -96,7 +119,7 @@ import {
   zamanaYaymaKarneNotu,
 } from './sonuc.cumlesi';
 import { ARALIK_MS, zamanaYaymaAnlik, zamanaYaymaKalibi, zamanaYaymaSiradakiOlayMs, type ParcaDolumu, type ZamanaYaymaDurumu, type ZamanaYaymaSonucu } from './kalip/zamana-yayma';
-import type { IstemciTurBaglami, IstemciTurEylemi, KalipEki, KalipZilOlayi, KayitliKalip, OnizlemeBaglami, SeferTurOzeti } from './tur.service';
+import type { IstemciTurBaglami, IstemciTurEylemi, KalipEki, KalipZilOlayi, KarneGirdisi, KayitliKalip, OnizlemeBaglami, SeferTurOzeti } from './tur.service';
 
 // ─── yardımcılar ────────────────────────────────────────────────────────────
 
@@ -708,6 +731,128 @@ const likiditeEki: KalipEki = {
 
 // ─── P08 (tasfiye) ──────────────────────────────────────────────────────────
 
+/** S-P08 · §4 S4: kaldıraç kaydırıcısı sürüklenirken önizleme en çok saniyede 4 (önizleme sınırı bunu taşır). */
+export const TASFIYE_ONIZLEME_SANIYEDE = 4;
+/** Pilot ilk yön (P08:193 `S.side:'long'`; ders sabiti değil). */
+export const TASFIYE_VARSAYILAN_YON = 'long' as const;
+
+/**
+ * S-P08 (a): açık pozisyonun görünür durumu. Sabit alanlar durumdan; canlı alanlar sunucunun perp son işlem + mark
+ * fiyatından (KARAR 40) — mesafe/bant/uyarı/ara hâl MARK'tan (tetiği ölçen sayı), «şimdi kapatsan» SON İŞLEM'den
+ * (oyuncunun kapanış dolumu); ücret ve net kapanışla aynı cent kuralı (`dolumUcretiP1x`, `isaretliP1x`). Canlı yoksa null.
+ */
+export function tasfiyeGorunurDurum(s: DersSabitleri, d: P08Durum, canli?: CanliFiyat | null): TasfiyeGorunurDurum {
+  const c = canli && canli.fiyat > 0 && canli.mark && canli.mark.fiyat > 0 ? { islem: canli.fiyat, mark: canli.mark.fiyat } : null;
+  const uyariAtr = sayiSabiti(s, 'UYARI_ATR');
+  const veriAtr = sayiSabiti(s, 'MINT_ATR');
+  const m = c ? mesafe(d.yon, c.mark, d.tasfiye, d.atr) : null;
+  const cikisUcretiP1x = c ? dolumUcretiP1x(c.islem, d.adet, sayiSabiti(s, 'FEE')) : null;
+  return TasfiyeGorunurDurumSemasi.parse({
+    yon: d.yon, giris: d.giris, adet: d.adet, buyuklukP1x: dolardanP1x(d.buyukluk),
+    tasfiyeFiyati: d.tasfiye, kaldirac: d.kaldirac, teminatP1x: dolardanP1x(d.teminat), markAcilis: d.markAcilis,
+    uyarildi: d.uyarildi, enYakinAtr: d.enYakinAtr, ogrenildi: ogrenildiMi(d),
+    funding: { netP1x: d.fundingNetP1x, teminattanP1x: d.fundingTeminattanP1x, satirlar: d.fundingSatirlari, sonrakiMs: d.sonrakiFundingMs },
+    atr: { deger: d.atr, kesik: d.atrKesik },
+    olcekAtr: sayiSabiti(s, 'SCALE'),
+    esikAtr: { uyari: uyariAtr, veri: veriAtr },
+    markFiyat: c ? c.mark : null,
+    sonIslem: c ? c.islem : null,
+    mesafe: m ? { yuzde: m.pct, atr: m.atr } : null,
+    bant: m?.atr == null ? null : m.atr < uyariAtr ? 'zarar' : m.atr < veriAtr ? 'amber' : 'veri',
+    uyari: m?.atr == null ? null : m.atr < uyariAtr,
+    kzNetP1x: c ? isaretliP1x(brutKz(d.yon, d.giris, d.adet, c.islem)) - d.acilisUcretiP1x - cikisUcretiP1x! + d.fundingNetP1x : null,
+    ucretP1x: c ? d.acilisUcretiP1x + cikisUcretiP1x! : null,
+    tasfiyeBekliyor: c ? cizgiyeDegdi(d.yon, d.tasfiye, c.mark) : null,
+  });
+}
+
+/**
+ * S-P08 (b): önizleme. Açık pozisyon yokken AÇILIŞ dalı (`?yon&kaldirac&teminat`; verilmeyen ders varsayılanı), varken
+ * KALDIRAÇ dalı (`?kaldirac`; kalıbın `kaldiracDegisimiHesapla`sı — kararla aynı fonksiyon). Perp canlı (son işlem +
+ * mark) ve ATR (kapanmış MARK saatlik mumları, açılış bağlamıyla aynı) yoksa ilgili alanlar null; uydurma yok.
+ */
+export async function tasfiyeOnizlemesi(b: OnizlemeBaglami): Promise<TasfiyeOnizlemeDto> {
+  const q = TasfiyeOnizlemeSorgusuSemasi.safeParse(b.sorgu);
+  if (!q.success) throw gecersiz('query: yon, kaldirac, teminat only', { alanlar: q.error.issues.map((i) => i.path.join('.')) });
+  if (!b.acikTur || !b.perpCanli || b.bakiyeP1x === undefined) throw new RangeError('train: tasfiye önizlemesi perp + tur bağlamı ister');
+  const s = b.sabitler;
+  const sym = metin(s, 'SYM');
+  const [tur, c] = await Promise.all([b.acikTur(), b.perpCanli(sym)]);
+  const canli = c && c.fiyat > 0 && c.mark && c.mark.fiyat > 0 ? { sonIslem: c.fiyat, mark: c.mark.fiyat } : null;
+  if (tur) {
+    if (q.data.yon !== undefined || q.data.teminat !== undefined || q.data.kaldirac === undefined) {
+      throw gecersiz('query: kaldirac only while a position is open', { alanlar: Object.keys(q.data) });
+    }
+    const d = tur.durumVerisi as P08Durum;
+    const h = kaldiracDegisimiHesapla(s, d, q.data.kaldirac, canli ? canli.mark : null);
+    return TasfiyeOnizlemeDtoSemasi.parse({
+      kalip: 'tasfiye', dal: 'kaldirac',
+      mevcut: { kaldirac: d.kaldirac, teminatP1x: dolardanP1x(d.teminat), tasfiyeFiyati: d.tasfiye },
+      istenen: q.data.kaldirac, kaldirac: h.kaldirac, kisildi: h.kisildi, teminatP1x: dolardanP1x(h.teminat), ekTeminatP1x: isaretliP1x(h.ekTeminat),
+      tasfiyeFiyati: h.tasfiye, canli, mesafe: h.mesafe ? { yuzde: h.mesafe.pct, atr: h.mesafe.atr } : null, red: h.red,
+    });
+  }
+  const varsayilan = { yon: TASFIYE_VARSAYILAN_YON, kaldirac: tamsayi(s, 'KALDIRAC_VARSAYILAN'), teminat: sayiSabiti(s, 'TEMINAT_VARSAYILAN') };
+  const secim = { ...varsayilan, ...q.data };
+  tasfiyeKalibi.dogrula(s, { ...secim, baglam: { bakiyeP1x: 0, atrMumlari: [], saatMumu: null } }); // aralık · teminat seçeneği → 400
+  const mumlar = await b.kapanmisMumlar(sym, metin(s, 'ATR_ARALIK'), tamsayi(s, 'ATR_LIMIT') - 1);
+  let atr: number | null = null;
+  try {
+    atr = mumlar ? wilderAtr(mumlar, tamsayi(s, 'ATR_N')) : null;
+  } catch {
+    atr = null;
+  }
+  const N = secim.teminat * secim.kaldirac;
+  const E = canli?.sonIslem ?? null;
+  const adet = E === null ? null : N / E;
+  const tasfiye = E === null ? null : tasfiyeFiyati(secim.yon, E, secim.kaldirac, sayiSabiti(s, 'MMR'));
+  const ucret = E === null ? null : dolumUcretiP1x(E, adet!, sayiSabiti(s, 'FEE'));
+  const m = canli && tasfiye !== null ? mesafe(secim.yon, canli.mark, tasfiye, atr) : null;
+  return TasfiyeOnizlemeDtoSemasi.parse({
+    kalip: 'tasfiye', dal: 'acilis', secim, varsayilan,
+    secenekler: { kaldiracMin: tamsayi(s, 'KALDIRAC_MIN'), kaldiracMax: tamsayi(s, 'KALDIRAC_MAX'), kaldiracAdim: tamsayi(s, 'KALDIRAC_ADIM'), teminatlar: teminatSecenekleri(s) },
+    bakiyeP1x: b.bakiyeP1x, buyuklukP1x: dolardanP1x(N), canli, atr,
+    giris: E, adet, tasfiyeFiyati: tasfiye, acilisUcretiP1x: ucret,
+    mesafe: m ? { yuzde: m.pct, atr: m.atr } : null,
+    bakiyeYeter: ucret === null ? null : b.bakiyeP1x >= dolardanP1x(secim.teminat) + ucret,
+    red: canli && tasfiye !== null ? cizgiyeDegdi(secim.yon, tasfiye, canli.mark) : null,
+  });
+}
+
+/** S-P08 · §4 S6: funding anı işlendi → zil kaydı (aksiyon değil, push yok); oyuncunun etkisi işaretli (+ aldı, − ödedi). */
+export function tasfiyeOlayZilleri(onceki: unknown, sonraki: unknown): KalipZilOlayi[] {
+  const o = onceki as P08Durum | null;
+  const s = sonraki as P08Durum | null;
+  if (!o?.fundingSatirlari || !s?.fundingSatirlari) return [];
+  return s.fundingSatirlari.slice(o.fundingSatirlari.length).map((f) => ({
+    olay: `funding:${f.anMs}`,
+    anMs: f.anMs,
+    cumle: { anahtar: 'train:tasfiye.olay.funding', degerler: { p1: para(f.tutarP1x) } },
+    veri: { anMs: String(f.anMs), tutarP1x: String(f.tutarP1x) },
+  }));
+}
+
+/**
+ * S-P08 (c): sefer karnesi — kapanan pozisyonlar (VOID sayılmaz), Σ net, bakiye, sefer sonu, öğrenildi (canlı açılış ∧
+ * kaldıraç değişti), erken (uyarıdan sonra davrandı), son pozisyonun sonucu; cümle son kapanıştan, pozisyon açıkken null.
+ */
+export function tasfiyeKarnesi(g: Pick<KarneGirdisi, 'baslangicP1x' | 'turlar'>): Record<string, unknown> | null {
+  const kapanan = g.turlar.filter(kapandi);
+  if (!kapanan.length) return null;
+  const sonuclar = kapanan.map((t) => t.sonuc as Record<string, unknown>);
+  const son = sonuclar[sonuclar.length - 1]!;
+  const netP1x = kapanan.reduce((a, t) => a + t.netP1x!, 0);
+  const acik = g.turlar.some((t) => !TERMINAL_TUR_DURUMLARI.has(t.durum));
+  return {
+    pozisyon: kapanan.length, netP1x, bakiyeP1x: g.baslangicP1x + netP1x, seferSonu: son.seferSonu ?? null,
+    ogrenildi: sonuclar.some((x) => x.kaldiracDegisti === true && canliAcilisMi(String(x.acilisKaynagi))),
+    erken: sonuclar.some((x) => x.erken === true),
+    son,
+    cumle: acik ? null : tasfiyeCumleleri(son as unknown as TasfiyeCumleGirdisi),
+    puan: null,
+  };
+}
+
 const tasfiyeEki: KalipEki = {
   // KARAR 39: hedefTur null — sefer kalıpla biter (IFLAS · BITTI = canlı açılış ∧ açıkken kaldıraç değişti ∧ kapandı).
   seferTanimi: (s) => ({ baslangicP1x: p08BaslangicP1x(s), hedefTur: null, aralik: metin(s, 'MUM_ARALIK'), sembol: metin(s, 'SYM') }),
@@ -728,15 +873,18 @@ const tasfiyeEki: KalipEki = {
   // KARAR 40/41: USDⓈ-M perp (dolum son işlem, tetik mark, funding gerçek kayıt).
   piyasa: 'usdm-perp',
   siradakiOlayMs: (_s, dv) => (dv as P08Durum).sonrakiFundingMs,
-  /** Açık pozisyonun oyuncuya görünen hâli (§3.11: istemci hesaplamaz): çizgi, kaldıraç, teminat, funding defteri. */
-  gorunurDurum(_s, tur) {
-    const d = tur.durumVerisi as P08Durum;
-    return {
-      tasfiyeFiyati: d.tasfiye, kaldirac: d.kaldirac, teminatP1x: dolardanP1x(d.teminat), markAcilis: d.markAcilis,
-      uyarildi: d.uyarildi, enYakinAtr: d.enYakinAtr, ogrenildi: ogrenildiMi(d),
-      funding: { netP1x: d.fundingNetP1x, teminattanP1x: d.fundingTeminattanP1x, satirlar: d.fundingSatirlari, sonrakiMs: d.sonrakiFundingMs },
-    };
-  },
+  /** Açık pozisyonun oyuncuya görünen hâli (§3.11: istemci hesaplamaz) — S-P08 (a): canlı perp alanlarıyla. */
+  gorunurDurum: (s, tur, canli) => tasfiyeGorunurDurum(s, tur.durumVerisi as P08Durum, canli),
+  canliGorunur: true,
+  onizleme: tasfiyeOnizlemesi,
+  onizlemeDakikaTavani: () => TASFIYE_ONIZLEME_SANIYEDE * 60,
+  karne: (_s, g) => tasfiyeKarnesi(g),
+  // S-P08 (d): istemciye yalnız oyuncunun seçimi (sunucu bağlamı — bakiye, ATR mumları — DB'de denetim izi olarak kalır).
+  kararGorunur: (k) => ({ yon: k.yon, kaldirac: k.kaldirac, teminat: k.teminat }),
+  kartBitis: () => 'pozisyon',
+  // §4 S6: pozisyonu borsa kapattıysa (tasfiye) zil + push; funding yalnız zil (olay).
+  turZiliAksiyon: (sonuc) => sonuc?.kapanis === 'tasfiye',
+  olayZilleri: (_s, onceki, sonraki) => tasfiyeOlayZilleri(onceki, sonraki),
 };
 
 // ─── KAYIT ──────────────────────────────────────────────────────────────────

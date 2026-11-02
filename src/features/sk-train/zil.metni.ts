@@ -57,6 +57,8 @@ function degerMetni(d: CumleDegeri, dil: TrainDil): string | null {
     case 'metin': return String(d.deger);
     case 'sayi': return typeof d.deger === 'number' ? sayiMetni(d.deger, dil, hane) : null;
     case 'fiyat': return typeof d.deger === 'number' ? `$${sayiMetni(d.deger, dil, hane)}` : null;
+    // S-P08 · funding zili: işaretli P1X (tur zilinin net biçimi, KARAR 52 `isaretli`)
+    case 'para': return typeof d.deger === 'number' ? isaretliSanalDolar(d.deger, dil) : null;
     default: return null;
   }
 }

@@ -29,7 +29,7 @@
   "serverDogumlu": [
    "train"
   ],
-  "anahtar": 1156,
+  "anahtar": 1164,
   "grup": {
    "bar": 9,
    "deneme": 22,
@@ -58,13 +58,22 @@
    "caravan": 7,
    "ors": 88,
    "paket": 63,
-   "train": 174
+   "train": 182
   },
   "bekleyen": {
    "tr": []
   },
   "onaysiz": {
-   "tr": []
+   "tr": [
+    "train:kart.bitis.pozisyon",
+    "train:tasfiye.tasfiyeEdiliyor",
+    "train:tasfiye.fundingBekliyor",
+    "train:tasfiye.saatOturuyor",
+    "train:tasfiye.uyari",
+    "train:tasfiye.kisildi",
+    "train:tasfiye.red",
+    "train:tasfiye.olay.funding"
+   ]
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",
@@ -1428,6 +1437,14 @@
     "tr": [
      "%1$@",
      "%2$@"
+    ]
+   },
+   "train:tasfiye.olay.funding": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
     ]
    }
   }

@@ -125,6 +125,7 @@ import {
   type SeferDto,
   type TrainDersi,
   type TurDto,
+  type KartBitisi,
 } from './train.schema';
 
 // ─── Kalıp eki + kayıt ──────────────────────────────────────────────────────
@@ -252,6 +253,15 @@ export interface KalipEki {
   kartYayma?(sabitler: DersSabitleri): { parca: number; aralik: string };
   /** P07 kapanış K1: kart süresi tur başına yaklaşık dakika (mumla/parçayla ölçülmez). Tanımlıysa `sure` null. */
   kartTurSuresi?(sabitler: DersSabitleri): { yaklasikDk: number };
+  /** S-P08 · §4 S2: sefer bir koşulla biter (tur/mum sayısı yok) → kart `bitis` (`train:kart.bitis.<bitis>`). */
+  kartBitis?(sabitler: DersSabitleri): KartBitisi;
+  /**
+   * S-P08 · §4 S6: sunucunun kapattığı turun zili push da taşısın mı (aksiyon; P08 tasfiye — pozisyonu borsa kapattı).
+   * Tanımlı değilse false (§9 D6: tur sonucu push istemez). Girdi turun herkese açık `sonuc`u.
+   */
+  turZiliAksiyon?(sonuc: Record<string, unknown> | null): boolean;
+  /** S-P08 · §4 S4: önizlemenin dakikalık tavanı (kaydırıcı ritmi); `train.route › onizlemeDakikaSiniri` okur. */
+  onizlemeDakikaTavani?(sabitler: DersSabitleri): number;
   /**
    * TS-K · B9: `durumVerisi`nin istemciye görünür kısmı (P03 "puanlanıyor n/5"); yoksa null.
    * Blok 533: `canliGorunur` kalıbında açık tur için son TAZE fiyat (`null` = taze değil, OFFLINE;
@@ -316,7 +326,14 @@ export interface OnizlemeBaglami {
   derinlik?(sembol: string, limit: number, secenek: { enErkenMs?: number }): Promise<DerinlikSonucu>;
   /** S-P07: 24 saat özeti (`hacim24.ts`), önbellek ömrü `omurMs`. */
   hacim24?(sembol: string, omurMs: number): Promise<Hacim24Sonucu>;
+  /** S-P08: kalıbın piyasası perp ise (KARAR 40) taze perp son işlem + mark; taze değilse null. */
+  perpCanli?(sembol: string): Promise<CanliFiyat | null>;
+  /** S-P08: seferin şu anki bakiyesi (P1X). */
+  bakiyeP1x?: number;
 }
+
+/** S-P08: önizleme perp canlısının sembol başına paylaşım süresi (ms; `TAZE_MS`ten kısa). */
+export const PERP_ONIZLEME_MEMO_MS = 1000;
 
 /** Karne girdisi (sefer sonu; Blok 533: `ACIK` = sefer sürerken `araKarne`). */
 export interface KarneGirdisi {
@@ -610,11 +627,13 @@ export function olayZilBildirimi(
 export function turZilBildirimi(
   tur: { id: string; userId: string; seferId: string; durum: TrainTurDurumu; sira: number; netP1x: bigint | null },
   dersId: string,
+  aksiyon = false,
 ): TrainBildirimi {
   return {
     userId: tur.userId,
     olay: `tur:${tur.id}:${tur.durum === 'VOID' ? 'void' : 'sonuc'}`,
-    aksiyon: false, // tur sonucu eylem istemez → push yok (§9 D6)
+    aksiyon, // tur sonucu eylem istemez → push yok (§9 D6); S-P08: kalıp söylerse (P08 tasfiye) push da
+
     konu: NotificationTopic.TRADE,
     metin: zilMetni(tur, dersId, tur.durum),
     veri: { turId: tur.id, seferId: tur.seferId },
@@ -726,6 +745,7 @@ export class TurServisi implements HatServisi {
     const s = ozet.get(ders.id);
     const yayma = kartYaymasi(o.kalip, ders.sabitler);
     const turSuresi = o.kalip.kartTurSuresi?.(ders.sabitler) ?? null;
+    const bitis = o.kalip.kartBitis?.(ders.sabitler) ?? null;
     return {
       id: ders.id,
       baslik: ders.metin[dil].baslik,
@@ -737,6 +757,7 @@ export class TurServisi implements HatServisi {
       sure: tanim.hedefTur === null || yayma !== null || turSuresi !== null ? null : { aralik: tanim.aralik, tur: tanim.hedefTur },
       yayma,
       turSuresi, // P07 K1: tur başına kalıpta süre burada
+      bitis, // S-P08: koşulla biten sefer (KARAR 39)
       kaynakIzleri: [...new Set(Object.values(ders.sabitler).map((x) => x.kaynakIzi))].sort(),
       oyuncuDurumu: kilitli ? 'kilitli' : s?.acik ? 'devam' : s?.biten ? 'bitti' : 'acik',
       kosul: kilitli ? kilit.kosul?.[dil] ?? null : null,
@@ -821,8 +842,14 @@ export class TurServisi implements HatServisi {
     const out = new Map<string, CanliFiyat | null>();
     const simdi = this.o.saat();
     for (const t of turlar) {
-      if (!ACIK_DURUMLAR.includes(t.durum) || !this.kalip(t.kalip)?.canliGorunur) continue;
+      const kalip = this.kalip(t.kalip);
+      if (!ACIK_DURUMLAR.includes(t.durum) || !kalip?.canliGorunur) continue;
       try {
+        // S-P08: perp kalıbının canlısı perp son işlem + mark (KARAR 40); spot fiyat görünür duruma giremez.
+        if (kalip.piyasa === 'usdm-perp') {
+          out.set(t.id, await this.perpCanliTaze(t.sembol, simdi, null));
+          continue;
+        }
         const c = await this.o.canli.son(t.sembol, simdi);
         out.set(t.id, canliTazeMi(c, simdi, this.o.tazeMs) ? c : null);
       } catch {
@@ -916,10 +943,13 @@ export class TurServisi implements HatServisi {
     const o = this.oynanabilir(sefer.dersId);
     if (!o?.kalip.onizleme) throw new HttpError(404, 'Preview not available', undefined, 'PREVIEW_NOT_FOUND');
     const simdi = this.o.saat();
-    const kaynak = this.o.mumlar ?? binanceMumKaynagi();
+    // S-P08: perp kalıbında ATR mumları da MARK mumu (açılış bağlamıyla aynı kaynak; memo anahtarı kaynağı taşır).
+    const perpMi = o.kalip.piyasa === 'usdm-perp';
+    const kaynak = perpMi ? this.perp().markMumlari : (this.o.mumlar ?? binanceMumKaynagi());
     return o.kalip.onizleme({
-      dersId: o.ders.id, sabitler: o.ders.sabitler, sorgu, simdiMs: simdi,
-      kapanmisMumlar: (sembol, aralik, n) => this.onizlemeMumlari(sembol, aralik, n, simdi, kaynak),
+      dersId: o.ders.id, sabitler: o.ders.sabitler, sorgu, simdiMs: simdi, bakiyeP1x: Number(sefer.bakiyeP1x),
+      kapanmisMumlar: (sembol, aralik, n) => this.onizlemeMumlari(sembol, aralik, n, simdi, kaynak, perpMi ? 'mark' : 'spot'),
+      perpCanli: (sembol) => this.onizlemePerpCanli(sembol, simdi),
       canli: (sembol) => this.canliVarsa(sembol, simdi),
       // S-P07: açık turun iç durumu (P07 gösterim sırası) + defter ve 24 saat özeti (kalıp sorar; öteki kalıplar okumaz).
       acikTur: async () => {
@@ -938,10 +968,10 @@ export class TurServisi implements HatServisi {
    * atılır. Eksik veri (null) ya da hata memoda KALMAZ — sonraki istek yeniden dener (bayat/sahte yok).
    */
   private readonly onizlemeMemo = new Map<string, { son: number; p: Promise<Mum[] | null> }>();
-  private onizlemeMumlari(sembol: string, aralik: string, n: number, simdi: number, kaynak: MumKaynagi): Promise<Mum[] | null> {
+  private onizlemeMumlari(sembol: string, aralik: string, n: number, simdi: number, kaynak: MumKaynagi, tur: 'spot' | 'mark' = 'spot'): Promise<Mum[] | null> {
     const son = sonHazirMumMs(aralik, simdi);
     for (const [k, v] of this.onizlemeMemo) if (v.son !== son) this.onizlemeMemo.delete(k);
-    const anahtar = `${sembol}|${aralik}|${n}|${son}`;
+    const anahtar = `${tur}|${sembol}|${aralik}|${n}|${son}`;
     const var_ = this.onizlemeMemo.get(anahtar);
     if (var_) return var_.p;
     const p = sonKapanmisMumlar(sembol, aralik, n, simdi, kaynak);
@@ -950,6 +980,21 @@ export class TurServisi implements HatServisi {
       if (this.onizlemeMemo.get(anahtar)?.p === p) this.onizlemeMemo.delete(anahtar);
     };
     p.then((m) => (m === null ? birak() : undefined), birak);
+    return p;
+  }
+
+  /**
+   * S-P08 · §4 S4: önizlemenin perp canlısı (son işlem + mark) sembol başına `PERP_ONIZLEME_MEMO_MS` paylaşılır —
+   * kaydırıcı saniyede 4 önizleme ister; Binance'e oyuncu sayısından bağımsız en çok saniyede bir istek. Taze değilse
+   * ya da okunamazsa null (OFFLINE; hata memoda kalmaz). Tazelik yine `TAZE_MS` (memo ondan kısa).
+   */
+  private readonly perpOnizlemeMemo = new Map<string, { ms: number; p: Promise<CanliFiyat | null> }>();
+  private onizlemePerpCanli(sembol: string, simdi: number): Promise<CanliFiyat | null> {
+    const v = this.perpOnizlemeMemo.get(sembol);
+    if (v && simdi - v.ms < PERP_ONIZLEME_MEMO_MS && simdi >= v.ms) return v.p;
+    const p = this.perpCanliTaze(sembol, simdi, null).catch(() => null);
+    this.perpOnizlemeMemo.set(sembol, { ms: simdi, p });
+    p.then((c) => (c === null && this.perpOnizlemeMemo.get(sembol)?.p === p ? this.perpOnizlemeMemo.delete(sembol) : undefined));
     return p;
   }
 
@@ -1624,7 +1669,8 @@ export class TurServisi implements HatServisi {
     const zil = tur.kapatan === 'SUNUCU' && tur.oyuncuKarari && (tur.durum === 'KAPANDI' || tur.durum === 'VOID');
     if (zil) {
       try {
-        await this.o.bildir(turZilBildirimi(tur, s.dersId), an);
+        const aksiyon = this.kalip(tur.kalip)?.turZiliAksiyon?.(herkeseAcikSonuc(tur.sonucJson) as Record<string, unknown> | null) === true;
+        await this.o.bildir(turZilBildirimi(tur, s.dersId, aksiyon), an);
       } catch (error) {
         logger.error('sk.train.zil_failed', { turId: tur.id, error: String((error as Error)?.message ?? error) });
       }

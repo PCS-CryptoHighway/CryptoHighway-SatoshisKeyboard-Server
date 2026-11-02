@@ -97,4 +97,15 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // P07 kapanış K1: likidite ders kartı süresi `train:kart.birTur` (pilot P07:67 «ONE ROUND ~1 MIN» / «BİR TUR ~1 DK», sayı
 // yer tutucuda) → defterde, Onay 205 bekledi. Onay 205 (orkestra, pilot P07 data-en/data-tr ile birebir): EN + TR ONAY →
 // mühür `sk-train-etiket` ONAY_205 (+ EN ONAY_205_EN); defter yine boş.
-export const SOZ_374_I18N_ONAYSIZ: string[] = [];
+// S-P08 (P08-PLAN §3 · §4 S2/S6): ders kartı bitiş satırı + pozisyon ara hâlleri/uyarı/kısıldı/RED (pilot P08 baytları
+// :225 · :374-376) + funding zili → defterde, Onay 207 bekliyor (yazan onaylamaz — KARAR 81 c).
+export const SOZ_374_I18N_ONAYSIZ: string[] = [
+  'train:kart.bitis.pozisyon',
+  'train:tasfiye.tasfiyeEdiliyor',
+  'train:tasfiye.fundingBekliyor',
+  'train:tasfiye.saatOturuyor',
+  'train:tasfiye.uyari',
+  'train:tasfiye.kisildi',
+  'train:tasfiye.red',
+  'train:tasfiye.olay.funding',
+];

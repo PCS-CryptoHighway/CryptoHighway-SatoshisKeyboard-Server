@@ -423,11 +423,14 @@ describe('K · pilot kanıt tablosu (2026-09-24 19:00:20, depth-500, 10.000 VIRT
 // ═══ S — önizleme sınırı (§4 S1) ═════════════════════════════════════════════
 
 describe('S · önizleme sınırı ders sabitinden (§4 S1)', () => {
-  it('⌈60 000 ÷ YENILEME_TUR_MS⌉ + pay; taban 20 korunur; ürün içeriğiyle 30', () => {
+  it('⌈60 000 ÷ YENILEME_TUR_MS⌉ + pay; taban 20 korunur; kalıp tavanı (S-P08 kaydırıcı 240) + pay; ürün içeriğiyle 250', () => {
     expect(onizlemeDakikaSiniri([{ sabitler: { YENILEME_TUR_MS: { deger: 3000 } } }])).toBe(20 + ONIZLEME_PAYI)
     expect(onizlemeDakikaSiniri([{ sabitler: { YENILEME_TUR_MS: { deger: 7000 } } }])).toBe(ONIZLEME_DAKIKA_SINIRI)
     expect(onizlemeDakikaSiniri([{ sabitler: {} }])).toBe(ONIZLEME_DAKIKA_SINIRI)
-    expect(ONIZLEME_URUN_SINIRI).toBe(Math.ceil(60_000 / (SABITLER.YENILEME_TUR_MS!.deger as number)) + ONIZLEME_PAYI)
+    expect(onizlemeDakikaSiniri([{ kalip: 'x', sabitler: {} }], () => 240)).toBe(240 + ONIZLEME_PAYI)
+    expect(onizlemeDakikaSiniri([{ kalip: 'x', sabitler: { YENILEME_TUR_MS: { deger: 3000 } } }], () => undefined)).toBe(20 + ONIZLEME_PAYI)
+    // P07 30/dk · P08 kaldıraç kaydırıcısı 4/sn (S-P08 §4 S4) → en sık ritim kazanır
+    expect(ONIZLEME_URUN_SINIRI).toBe(Math.max(Math.ceil(60_000 / (SABITLER.YENILEME_TUR_MS!.deger as number)), 4 * 60) + ONIZLEME_PAYI)
   })
 })
 

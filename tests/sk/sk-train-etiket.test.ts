@@ -171,6 +171,15 @@ const BEKLENEN: Record<string, number> = {
   'kart.yayma.1d_other': 1,
   // P07 kapanış K1 (Onay 205 ✅, EN + TR): tur başına kalıbın kart süresi, p1 = yaklaşık dakika (pilot P07:67).
   'kart.birTur': 1,
+  // S-P08 (Onay 207 bekliyor): kart bitişi + pozisyon ara hâlleri + funding zili (p1 = işaretli tutar).
+  'kart.bitis.pozisyon': 0,
+  'tasfiye.tasfiyeEdiliyor': 0,
+  'tasfiye.fundingBekliyor': 0,
+  'tasfiye.saatOturuyor': 0,
+  'tasfiye.uyari': 0,
+  'tasfiye.kisildi': 0,
+  'tasfiye.red': 0,
+  'tasfiye.olay.funding': 1,
   // S-P07 · §4 S7 (Onay 197: EN ONAY, TR DÜZELT «emir defteri»): likidite dolum zili — tur puanı / tavan (p1 / p2).
   'likidite.olay.dolum': 2,
   // Blok 534-d3 · orkestra K2 (tur başına görünüm pilotun tur başına çizdiği alanı çizer): P01 defter SÜRE sütunu

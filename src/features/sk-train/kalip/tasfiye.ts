@@ -221,7 +221,7 @@ export function isaretliP1x(usd: number): number {
 }
 
 /** Fiyat çizgiye değdi mi (LONG ≤, SHORT ≥; çizgi 0 ise asla). */
-function cizgiyeDegdi(yon: P08Yon, tasfiye: number, enKotu: number): boolean {
+export function cizgiyeDegdi(yon: P08Yon, tasfiye: number, enKotu: number): boolean {
   if (yon === 'long') return tasfiye > 0 && enKotu <= tasfiye
   return enKotu >= tasfiye
 }
@@ -497,6 +497,35 @@ function perpCanli(canli: CanliFiyat | null): CanliFiyat & { kaynak: string; mar
   return canli as CanliFiyat & { kaynak: string; mark: NonNullable<CanliFiyat['mark']> }
 }
 
+/**
+ * pilot `changeLev` (saf; karar ve S-P08 önizlemesi AYNI fonksiyon): büyüklük sabit, M' = N/L'; ek teminat
+ * kullanılabilir bakiyeden, yetmezse L' = ⌈N / (M + serbest)⌉ (kısılır). `red` = yeni çizgi şimdiki mark'ı geçiyor
+ * ("seni hemen tasfiye eder"); mark bilinmiyorsa null. Ek teminat > 0 bakiyeden çekilir, < 0 bakiyeye döner.
+ */
+export function kaldiracDegisimiHesapla(
+  sabitler: DersSabitleri,
+  d: Pick<P08Durum, 'yon' | 'giris' | 'buyukluk' | 'teminat' | 'kaldirac' | 'tasfiye' | 'atr' | 'seferBakiyeP1x' | 'acilisUcretiP1x' | 'fundingNetP1x'>,
+  istenen: number,
+  markFiyat: number | null,
+): { kaldirac: number; teminat: number; kisildi: boolean; tasfiye: number; ekTeminat: number; red: boolean | null; mesafe: Mesafe | null } {
+  kaldiracAraligi(sabitler, istenen)
+  const serbest = serbestP1x(d as P08Durum) / 100
+  let L = istenen
+  let M = d.buyukluk / L
+  let kisildi = false
+  if (M - d.teminat > serbest) {
+    L = Math.ceil(d.buyukluk / (d.teminat + serbest))
+    M = d.buyukluk / L
+    kisildi = true
+  }
+  const yeni = tasfiyeFiyati(d.yon, d.giris, L, sayiSabiti(sabitler, 'MMR'))
+  return {
+    kaldirac: L, teminat: M, kisildi, tasfiye: yeni, ekTeminat: M - d.teminat,
+    red: markFiyat === null ? null : cizgiyeDegdi(d.yon, yeni, markFiyat),
+    mesafe: markFiyat === null ? null : mesafe(d.yon, markFiyat, yeni, d.atr),
+  }
+}
+
 // ─── KALIP ──────────────────────────────────────────────────────────────────
 
 export const tasfiyeKalibi: TrainKalibi<P08AcisKarari, P08Durum> = {
@@ -610,21 +639,13 @@ export const tasfiyeKalibi: TrainKalibi<P08AcisKarari, P08Durum> = {
     if (k.data.islem === 'kapat') {
       return kapanisAdimi(sabitler, tur.karar, d, { tasfiye: false, cikis: c.fiyat, zamanMs: c.zamanMs, kaynak: c.kaynak })
     }
-    // pilot `changeLev`
+    // pilot `changeLev` (S-P08: önizlemeyle aynı saf fonksiyon)
     const istenen = k.data.kaldirac
     kaldiracAraligi(sabitler, istenen)
     if (istenen === d.kaldirac) return { durum: 'ACIK', dolumlar: [], durumVerisi: d }
-    const serbest = serbestP1x(d) / 100
-    let L = istenen
-    let M = d.buyukluk / L
-    let kisildi = false
-    if (M - d.teminat > serbest) {
-      L = Math.ceil(d.buyukluk / (d.teminat + serbest))
-      M = d.buyukluk / L
-      kisildi = true
-    }
-    const yeniTasfiye = tasfiyeFiyati(d.yon, d.giris, L, sayiSabiti(sabitler, 'MMR'))
-    if (cizgiyeDegdi(d.yon, yeniTasfiye, mark.fiyat)) {
+    const h = kaldiracDegisimiHesapla(sabitler, d, istenen, mark.fiyat)
+    const { kaldirac: L, teminat: M, kisildi, tasfiye: yeniTasfiye } = h
+    if (h.red) {
       throw gecersiz('That leverage would liquidate you now', { kaldirac: L, tasfiyeFiyati: yeniTasfiye })
     }
     if (L === d.kaldirac) return { durum: 'ACIK', dolumlar: [], durumVerisi: d }

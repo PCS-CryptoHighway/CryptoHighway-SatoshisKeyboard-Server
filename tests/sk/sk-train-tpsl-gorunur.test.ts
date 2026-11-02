@@ -188,8 +188,8 @@ describe('K · öteki kalıplar davranış değiştirmez', () => {
   it('gorunurDurum yalnız bolge (Blok 532) · cagri · tasfiye · tp-sl-tur · sinyal-seferi (Blok 533) · zamana-yayma (S-P06) · likidite (S-P07); canlı fiyatlı: bolge · sinyal-seferi · tp-sl-tur · zamana-yayma; onizleme tp-sl-tur · zamana-yayma (S-P06) · likidite (S-P07)', () => {
     const kayit = trainKalipKaydi();
     expect(kayit.filter((k) => k.gorunurDurum).map((k) => k.id).sort()).toEqual(['bolge', 'cagri', 'likidite', 'sinyal-seferi', 'tasfiye', 'tp-sl-tur', 'zamana-yayma']);
-    expect(kayit.filter((k) => k.canliGorunur).map((k) => k.id).sort()).toEqual(['bolge', 'sinyal-seferi', 'tp-sl-tur', 'zamana-yayma']);
-    expect(kayit.filter((k) => k.onizleme).map((k) => k.id)).toEqual(['tp-sl-tur', 'zamana-yayma', 'likidite']);
+    expect(kayit.filter((k) => k.canliGorunur).map((k) => k.id).sort()).toEqual(['bolge', 'sinyal-seferi', 'tasfiye', 'tp-sl-tur', 'zamana-yayma']); // S-P08: tasfiye perp canlı
+    expect(kayit.filter((k) => k.onizleme).map((k) => k.id)).toEqual(['tp-sl-tur', 'zamana-yayma', 'likidite', 'tasfiye']);
   });
 });
 

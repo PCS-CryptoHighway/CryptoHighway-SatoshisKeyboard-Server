@@ -274,6 +274,7 @@ export function dersKarti(
     sure,
     yayma: kartYaymasi(trainKalipKaydi().find((k) => k.id === d.kalip), d.sabitler),
     turSuresi: trainKalipKaydi().find((k) => k.id === d.kalip)?.kartTurSuresi?.(d.sabitler) ?? null,
+    bitis: trainKalipKaydi().find((k) => k.id === d.kalip)?.kartBitis?.(d.sabitler) ?? null,
     kaynakIzleri: [...new Set(Object.values(d.sabitler).map((s) => s.kaynakIzi))].sort(),
     oyuncuDurumu,
     kosul,

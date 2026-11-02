@@ -29,6 +29,7 @@ import redisClient from '../../src/core/config/redis';
 import type { Mum } from '../../src/features/market/klines.service';
 import { TAZE_MS } from '../../src/features/sk-onboarding/strike.fiyat';
 import { hamDefterCevir } from '../../src/features/sk-train/derinlik';
+import { isaretliSanalDolar } from '../../src/features/sk-train/zil.metni';
 import { trainIcerigiOku, trainSemaJson, type TrainIcerigi } from '../../src/features/sk-train/icerik.yukleyici';
 import { BellekTurMotoru, TrainHatasi, type CanliFiyat, type DersSabitleri } from '../../src/features/sk-train/kalip.arayuz';
 import { KALIP_BAGLARI, trainKalipKaydi } from '../../src/features/sk-train/kalip.kayit';
@@ -41,7 +42,7 @@ import type { FundingKaydi, PerpKaynagi } from '../../src/features/sk-train/perp
 import { P01_SABITLERI, P05_SABITLERI, tpSlKalibi } from '../../src/features/sk-train/kalip/tp-sl-tur';
 import { P06_SABITLERI } from '../../src/features/sk-train/kalip/zamana-yayma';
 import type { MumKaynagi } from '../../src/features/sk-train/mum.service';
-import { TurServisi, kaliplariYukle, motorBaslangicSonucu, motorOku, type TurOrtami } from '../../src/features/sk-train/tur.service';
+import { PERP_ONIZLEME_MEMO_MS, TurServisi, kaliplariYukle, motorBaslangicSonucu, motorOku, type TurOrtami } from '../../src/features/sk-train/tur.service';
 import type { Prisma } from '@prisma/client';
 import { sinyalBul, teklifUygunMu, utcGunAraligi } from '../../src/features/sk-train/kalip/sinyal-seferi';
 import { ATR_GECMISI } from '../../src/features/sk-train/atr';
@@ -390,12 +391,14 @@ const mumKaynagi: MumKaynagi = {
 };
 /** P08-perp sahte kaynağı (gerçek vektör verisiyle beslenir): son işlem + mark + mark mumları (`mark|<aralık>`) + funding kaydı. */
 let perpIslem: { fiyat: number; zamanMs: number; kimlik: number } | null = null;
+/** S-P08: perp son işlem okuma sayısı (önizleme memosu ölçülür). */
+let perpIslemSayisi = 0;
 let perpMark: { fiyat: number; zamanMs: number; sonrakiFundingMs: number } | null = null;
 let fundingKayitlari: FundingKaydi[] | null = [];
 /** Borsanın `nextFundingTime`ı sorulduğu ANA göredir: kayıt listesinde şimdiden sonraki ilk an (yoksa açılıştaki değer). */
 const perpSonrakiFunding = () => fundingKayitlari?.find((f) => f.anMs > simdi)?.anMs;
 const perpKaynagi: PerpKaynagi = {
-  sonIslem: async () => perpIslem,
+  sonIslem: async () => (perpIslemSayisi++, perpIslem),
   mark: async () => (perpMark ? { ...perpMark, sonrakiFundingMs: perpSonrakiFunding() ?? perpMark.sonrakiFundingMs } : null),
   markMumlari: { getir: async (sembol, aralik, bas, limit) => (seriler[`${sembol}|mark-${aralik}`] ?? []).filter((m) => m.openTime >= bas).slice(0, limit) },
   fundingKayitlari: async (_s, bas, son) => (fundingKayitlari === null ? null : fundingKayitlari.filter((f) => f.kayitMs >= bas && f.kayitMs <= son)),
@@ -474,6 +477,9 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     // P07 kapanış K1: tur başına kalıbın süresi `turSuresi`de (pilot kare 1 «ONE ROUND ~1 MIN»; «— CANDLES · 3 ROUNDS» değil)
     const turSuresi = Object.fromEntries((await svc.dersler(UID, 'en')).map((d) => [d.id, d.turSuresi]));
     expect(turSuresi).toEqual({ P01: null, P02: null, P03: null, P04: null, P05: null, P06: null, P07: { yaklasikDk: 1 }, P08: null });
+    // S-P08 · §4 S2: koşulla biten sefer kartı (KARAR 39) — «— CANDLES» ya da boş satır yok
+    const bitis = Object.fromEntries((await svc.dersler(UID, 'en')).map((d) => [d.id, d.bitis]));
+    expect(bitis).toEqual({ P01: null, P02: null, P03: null, P04: null, P05: null, P06: null, P07: null, P08: 'pozisyon' });
     const deger: Record<string, [number, number | null]> = {};
     for (const id of Object.keys(kart)) {
       const { sefer } = await svc.seferAc(UID, id, 'en');
@@ -758,6 +764,8 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     const p07 = ICERIK.dersler.get('P07')!;
     expect(kalipSuresi(p07)).toBeNull(); // K1: Home kartı da
     expect(dersKarti(p07, 'en', 'acik', null, kalipSuresi(p07))).toMatchObject({ id: 'P07', sure: null, yayma: null, turSuresi: { yaklasikDk: 1 } });
+    const p08 = ICERIK.dersler.get('P08')!;
+    expect(dersKarti(p08, 'en', 'acik', null, kalipSuresi(p08))).toMatchObject({ id: 'P08', sure: null, bitis: 'pozisyon' }); // S-P08: Home kartı da
   });
 
   /** P08-perp vektör ortamı: mark 1m (yalnız kapanmış — açık dakikanın kısmi uçları kayıtta yok) · mark 1h (kapanmış + oluşan saatin o anki hâli) · funding kaydı. */
@@ -787,13 +795,36 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     expect(Number((await prisma.skTrainSefer.findUniqueOrThrow({ where: { id: sefer.id } })).bakiyeP1x)).toBe(100_000);
     await prisma.skTrainSefer.update({ where: { id: sefer.id }, data: { bakiyeP1x: BigInt(g.bakiyeP1x) } }); // kâhinin sefer bakiyesi (kullanılabilir bakiye 10 P1X)
     const karar = { yon: g.yon, kaldirac: g.kaldirac, teminat: g.teminat };
+    // S-P08 (b): pozisyon yokken açılış önizlemesi — ATR açılışla aynı kaynaktan (kapanmış MARK saatlik mumları), bakiye seferin
+    const onAcilis = (await svc.onizleme(UID, sefer.id, { yon: g.yon, kaldirac: String(g.kaldirac), teminat: String(g.teminat) })) as Herhangi;
+    expect(onAcilis).toMatchObject({ kalip: 'tasfiye', dal: 'acilis', bakiyeP1x: g.bakiyeP1x, giris: perpIslem!.fiyat });
     expect((await hata(() => svc.turAc(UID, sefer.id, { kalip: 'tasfiye', karar: { ...karar, baglam: {} } }))).kod).toBe('INVALID_DECISION');
     const { tur } = await svc.turAc(UID, sefer.id, { kalip: 'tasfiye', karar });
     expect(tur.durum).toBe('ACIK');
-    expect(tur.karar.baglam).toMatchObject({ bakiyeP1x: g.bakiyeP1x });
-    expect((tur.karar.baglam as Herhangi).atrMumlari).toHaveLength(59);
+    // S-P08 (d): istemciye yalnız seçim (`kararGorunur`); sunucu bağlamı DB'de denetim izi
+    expect(Object.keys(tur.karar)).toEqual(['yon', 'kaldirac', 'teminat']);
+    expect(tur.karar).toEqual(karar);
+    const kararJson = (await prisma.skTrainTur.findUniqueOrThrow({ where: { id: tur.id } })).kararJson as Herhangi;
+    expect(kararJson.baglam).toMatchObject({ bakiyeP1x: g.bakiyeP1x });
+    expect(kararJson.baglam.atrMumlari).toHaveLength(59);
     expect([Number(tur.dolumlar[0]!.fiyat), tur.dolumlar[0]!.kaynak]).toEqual([perpIslem!.fiyat, `perp-son-islem:${perpIslem!.kimlik}`]);
     expect(tur.gorunurDurum).toMatchObject({ kaldirac: g.kaldirac, ogrenildi: false, funding: { netP1x: 0, sonrakiMs: perpMark!.sonrakiFundingMs } });
+    expect(onAcilis.atr).toBe((tur.gorunurDurum as Herhangi).atr.deger); // açılış ATR'si = önizlemenin ATR'si (mark 1h)
+    expect(onAcilis.tasfiyeFiyati).toBe((tur.gorunurDurum as Herhangi).tasfiyeFiyati);
+    // S-P08 (a): GET /sefer görünür durumu perp canlıyla (son işlem + mark — spot değil); (b) açık pozisyonda kaldıraç önizlemesi
+    const gd = (await svc.sefer(UID, sefer.id)).turlar[0]!.gorunurDurum as Herhangi;
+    expect([gd.sonIslem, gd.markFiyat, typeof gd.kzNetP1x, gd.tasfiyeBekliyor]).toEqual([perpIslem!.fiyat, perpMark!.fiyat, 'number', false]);
+    const on = (await svc.onizleme(UID, sefer.id, { kaldirac: String(g.kaldirac + 1) })) as Herhangi;
+    expect(on).toMatchObject({ kalip: 'tasfiye', dal: 'kaldirac', istenen: g.kaldirac + 1, canli: { sonIslem: perpIslem!.fiyat, mark: perpMark!.fiyat } });
+    expect((await hata(() => svc.onizleme(UID, sefer.id, { yon: 'long' }))).kod).toBe('INVALID_DECISION'); // açıkken açılış dalı yok
+    // §4 S4: kaydırıcı ritmi — perp canlısı sembol başına PERP_ONIZLEME_MEMO_MS paylaşılır (Binance'e oyuncudan bağımsız ≤ 1/sn)
+    const sayac0 = perpIslemSayisi;
+    for (let i = 0; i < 4; i++) await svc.onizleme(UID, sefer.id, { kaldirac: String(g.kaldirac + 1) });
+    expect(perpIslemSayisi - sayac0).toBe(0); // az önceki önizlemenin memosu (aynı an)
+    simdi += PERP_ONIZLEME_MEMO_MS;
+    await svc.onizleme(UID, sefer.id, { kaldirac: String(g.kaldirac + 1) });
+    expect(perpIslemSayisi - sayac0).toBe(1);
+    simdi -= PERP_ONIZLEME_MEMO_MS;
     expect((await hata(() => svc.turAc(UID, sefer.id, { kalip: 'tasfiye', karar }))).kod).toBe('INVALID_DECISION'); // pozisyon açık
     // hat: P08 turu perp yoluna gider (mark mumu + funding olayı), olay anı = sıradaki funding
     expect((await svc.acikTurlar()).find((x) => x.id === tur.id)).toMatchObject({ piyasa: 'usdm-perp', aralik: '1m', olayMs: perpMark!.sonrakiFundingMs });
@@ -831,6 +862,13 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     expect((t.sonucJson as Herhangi).kapanis).toBe('tasfiye');
     expect((t.sonucJson as Herhangi).funding).toEqual(v.beklenen.funding);
     expect(v.beklenen.funding.satirlar.length).toBeGreaterThanOrEqual(2);
+    // S-P08 · §4 S6: borsa kapattı → tur zili push taşır (aksiyon); her funding anı ayrı zil olayı (aksiyon değil)
+    const z = (zil as Herhangi[]).filter((b) => b.olay.startsWith(`tur:${tur.id}:`));
+    expect(z.find((b) => b.olay === `tur:${tur.id}:sonuc`)?.aksiyon).toBe(true);
+    const fz = z.filter((b) => b.olay.startsWith(`tur:${tur.id}:funding:`));
+    expect([fz.length, fz.every((b) => b.aksiyon === false)]).toEqual([v.beklenen.funding.satirlar.length, true]);
+    const ilkFunding = v.beklenen.funding.satirlar[0];
+    expect(fz[0]!.metin.en.govde).toBe(`Funding settled: ${isaretliSanalDolar(ilkFunding.tutarP1x, 'en')}.`);
     // funding anı geçti, kaydı yok → karar verilmez (KARAR 33 bekle); mark mumu yok → 409
     await prisma.skTrainSefer.updateMany({ where: { id: sefer.id }, data: { durum: 'VOID' } });
     p08An(V, g, g.girisMs);
