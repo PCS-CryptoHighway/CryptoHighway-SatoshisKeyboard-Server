@@ -370,6 +370,8 @@
  "p08.karne.acilisUcreti": "OPEN FEE",
  "p08.karne.acilistaAtr": "ATR AT OPEN · {{p1}}",
  "p08.karne.pozisyon": "POSITIONS",
+ "p08.simdiAcarsan": "IF YOU OPEN NOW",
+ "p08.seninki": "YOURS",
  "hata.BOX_CHANGED": "The box changed. Check it and lock again.",
  "kart.okuma_one": "{{p1}} READ · SCORED ~{{p2}}H AFTER YOU LOCK",
  "kart.okuma_other": "{{p1}} READS · EACH SCORED ~{{p2}}H AFTER YOU LOCK",

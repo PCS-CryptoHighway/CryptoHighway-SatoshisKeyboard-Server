@@ -370,6 +370,8 @@
  "p08.karne.acilisUcreti": "AÇILIŞ ÜCRETİ",
  "p08.karne.acilistaAtr": "AÇILIŞTA ATR · {{p1}}",
  "p08.karne.pozisyon": "POZİSYON",
+ "p08.simdiAcarsan": "ŞİMDİ AÇARSAN",
+ "p08.seninki": "SENİNKİ",
  "hata.BOX_CHANGED": "Kutu değişti. Bak ve yeniden kilitle.",
  "kart.okuma_one": "{{p1}} OKUMA · KİLİTTEN ~{{p2}} SA SONRA PUANLANIR",
  "kart.okuma_other": "{{p1}} OKUMA · KİLİTTEN ~{{p2}} SA SONRA PUANLANIR",

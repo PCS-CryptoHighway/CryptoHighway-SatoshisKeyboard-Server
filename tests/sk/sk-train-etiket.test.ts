@@ -344,6 +344,8 @@ const ONAY_212_EN: Record<string, string> = {
   'p09.sure.kapandi': '420a420b1f3b',
   'p09.seriYok': 'ac5fbae02336',
 };
+/** I-P08c (548): Onay 213 bekleyen `train:` anahtarları (onay inince mühüre geçer, listeden çıkar). */
+const ONAY_213_BEKLER: string[] = ['p08.seninki', 'p08.simdiAcarsan'];
 const ONAY_197: Record<string, string> = { 'likidite.olay.dolum': '0e26f2c6227d' };
 const ONAY_197_EN: Record<string, string> = { 'likidite.olay.dolum': 'ac60ae17086c' };
 const ONAY_196: Record<string, string> = {
@@ -627,6 +629,15 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     ]);
     const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
     expect(Object.keys(ONAY_212).filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
+  });
+
+  it('onay 213 bekliyor: P08 ⓘ ikinci katman başlıkları (I-P08c) — EN + TR aday pilot P08-T004 sheetHTML :296 · :305 baytı; onaysız defterde', () => {
+    expect(ONAY_213_BEKLER.map((k) => [k, EN[k], TR[k]])).toEqual([
+      ['p08.seninki', 'YOURS', 'SENİNKİ'],
+      ['p08.simdiAcarsan', 'IF YOU OPEN NOW', 'ŞİMDİ AÇARSAN'],
+    ]);
+    const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
+    expect(ONAY_213_BEKLER.filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual(ONAY_213_BEKLER);
   });
 
   it('onay 197: likidite dolum zili TR (DÜZELT «emir defteri») + EN onaylı baytta (sha256[:12]) ve onaysız defterde değil', () => {

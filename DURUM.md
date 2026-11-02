@@ -1,5 +1,9 @@
 # DURUM — Server
 
+## 2026-11-02 · 542 · I-P08c anahtarları `train:p08.simdiAcarsan` · `train:p08.seninki` · dal `sk-p08-zod` (ayrı commit) · **TR Onay 213 bekliyor**
+- **Değişen:** EN «IF YOU OPEN NOW» / TR «ŞİMDİ AÇARSAN» (pilot P08-T004 sheetHTML :296) · EN «YOURS» / TR «SENİNKİ» (pilot **:305** — brifteki :309 değil; bayt aynen) — 548 I-P08c ⓘ ikinci katman başlıkları (P08 KUYRUK #2). Manifest 1442 → 1444 (train 460 → 462; f11aacf5 üstüne rebase); onaysız defter `index.json` + `soz-374.defter.ts` iki anahtar; `sk-train-etiket` «onay 213 bekliyor» testi pilot baytını sabitler. Yazan onaylamaz (KARAR 81 c) — onay satırı mühüre geçirir, defterden çıkarır.
+- **Kanıt:** `sk-train-etiket` + i18n/soz-374 süitleri 221/221 · `tests/sk` TAM bu iki anahtar dahil koştu (yukarıdaki satır) · pre-push DB'siz 862/862 · ad taraması 0.
+
 ## 2026-11-02 · 542 · P08 KUYRUK #4 — P08 `sonuc`/`karne` Zod sözleşmesi · dal `sk-p08-zod` ← sk-inis-p09-sonrasi 30504759 · Opus 5.5 · orkestra local_938ef051 · **iniş pencere 2 sonrası**
 - **Neden:** `TurDto.sonuc` / `SeferDto.karne` P08 için `z.record(z.unknown())` idi; iOS nöbeti (`sk_p08_karne_guard.py` R yasası) Server TS literalini dize eşleşmesiyle okuyordu (DENETIM-INIS-IP08b Z3).
 - **Yeni:** `train.schema.ts` › `TasfiyeSonucSemasi` (31 alan, `.strict()`; funding satırı, başa baş, açılış mesafesi, ATR, 8 kural izi iç nesneleri de katı) + `TasfiyeKarnesiSemasi` (9 alan; `son` = aynı sonuç şeması, `cumle` süren seferde null, `puan` null) + `sozlesmeyle(sema, govde)`: doğrular, VERİLEN nesneyi döndürür (Zod çıktısı anahtar sırasını şemaya çevirirdi → ham değer değişmesin). Bağ: `tasfiye.ts › kapanisAdimi` sonucu ve `kalip.kayit.ts › tasfiyeKarnesi` bu şemalardan geçer — davranış ve ham değer aynı; kayma artık sessiz yazılmaz (hata).

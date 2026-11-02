@@ -111,4 +111,6 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // 554 4xx-3 (iOS 9dd01596): m3 kök durum ailesinin dürüst 4xx satırı `durum.istekReddi` · `piyasa.hata.istekReddi` (iOS'ta doğar,
 // Server aynası `i18n-tohum --ref 9dd01596`) → defterde, onay okuması bekledi. Onay 213 (`DENETIM-TR-ONAY-213-2026-11-02.md`,
 // başka göz): 2/2 ONAY, bayt aynen → mühür `tr-onay-213-m3` ONAY_213_M3 (+ EN); defter yine boş.
-export const SOZ_374_I18N_ONAYSIZ: string[] = [];
+// I-P08c (548, P08 KUYRUK #2): ⓘ ikinci katman başlıkları `train:p08.simdiAcarsan` · `train:p08.seninki` (pilot P08-T004 sheetHTML
+// :296 · :305 EN/TR baytı) → defterde, Onay 213 bekliyor (yazan onaylamaz — KARAR 81 c); onay satırı buradan ve `index.json`dan çıkarır.
+export const SOZ_374_I18N_ONAYSIZ: string[] = ['train:p08.seninki', 'train:p08.simdiAcarsan'];
