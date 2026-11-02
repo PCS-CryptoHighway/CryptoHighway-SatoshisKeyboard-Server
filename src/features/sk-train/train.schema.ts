@@ -996,6 +996,7 @@ export const REJIM_DURUMLARI = ['run', 'range', 'trend', 'mixed', 'void'] as con
 /**
  * Kilit kapalı sebebi (ara hâl 2): 400 `INVALID_DECISION` `details.neden` ile aynı dördü + OFFLINE (yalnız önizleme).
  * TUR_DOLU (S-P09-1 d1): sefer = 1 tur = MAXO okuma; üçü kilitli ama hepsi açık değilken MAXO cümlesi yanlış olurdu.
+ * Ad P04 `BOLGE_RET_NEDENLERI` TUR_DOLU ile AYNI anlamda (tur dolu, yeni okuma/bölge yok); istemci kalıba göre çözer — başka anlamda kullanılmaz.
  */
 export const REJIM_KILIT_NEDENLERI = ['MAXO', 'SPACE', 'HAZIR_DEGIL', 'TUR_DOLU', 'OFFLINE'] as const;
 /** 409 `BOX_CHANGED` `details.neden`: KAPANIS (kutu yeni kapanışla değişti) · OTURUYOR (15m kapanışı henüz yayımlanmadı). */

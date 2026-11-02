@@ -414,6 +414,52 @@ export function tasfiyeCumleleri(r: TasfiyeCumleGirdisi): CumleSatiri[] {
   return out;
 }
 
+// ─── P09 rejim (pilot `sentence(zs)` P09:614-633) ───────────────────────────
+
+/** Kalıbın (`kalip/rejim.ts` › `rejimCumleGirdisi`) puanlanan okumalardan ölçtüğü sayılar. */
+export interface RejimCumleSatirGirdisi {
+  ok: number;
+  scored: number;
+  trendOk: number;
+  trendN: number;
+  rangeOk: number;
+  rangeN: number;
+  inBox: number;
+  outBox: number;
+  dal: 'dar' | 'yonlu' | 'sahte' | null;
+  esik: number | null;
+  a: number | null;
+  b: number | null;
+  c: number | null;
+  d: number | null;
+  fakeIn: number | null;
+  fakeOut: number | null;
+}
+
+/**
+ * Pilot `sentence`: önce isabet + bitiş (pilot 1. cümle, p09.json `isabet` · `isabetTrend` · `isabetYatay` · `bitis`),
+ * sonra TEK dal (pilot 2. cümle; sıra dar → yönlü → sahte, hiçbiri tutmazsa yalnız isabet). Ortalama sahte kırılım
+ * pilot `CK.fmt(…, 1)` gibi tek ondalık.
+ */
+export function rejimCumleleri(r: RejimCumleSatirGirdisi): CumleSatiri[] {
+  const out: CumleSatiri[] = [
+    satir('isabet', { ok: sayi(r.ok), scored: sayi(r.scored) }),
+    satir('isabetTrend', { trendOk: sayi(r.trendOk), trendN: sayi(r.trendN) }),
+    satir('isabetYatay', { rangeOk: sayi(r.rangeOk), rangeN: sayi(r.rangeN) }),
+    satir('bitis', { inBox: sayi(r.inBox), outBox: sayi(r.outBox) }),
+  ];
+  switch (r.dal) {
+    case 'dar':
+      return [...out, satir('dar', { narrow: sayi(r.esik), a: sayi(r.a), b: sayi(r.b) }), satir('genis', { c: sayi(r.c), d: sayi(r.d) })];
+    case 'yonlu':
+      return [...out, satir('yonlu', { diry: sayi(r.esik), a: sayi(r.a), b: sayi(r.b) }), satir('yanal', { c: sayi(r.c), d: sayi(r.d) })];
+    case 'sahte':
+      return [...out, satir('sahteYatay', { fakeIn: d('sayi', r.fakeIn, 1) }), satir('sahteTrend', { fakeOut: d('sayi', r.fakeOut, 1) })];
+    default:
+      return out;
+  }
+}
+
 /** Şablondaki `{{ad}}` tutucuları (nöbet: her satırın değer anahtarı şablonun tutucularıyla birebir). */
 export function sablonTutuculari(sablon: string): string[] {
   return [...sablon.matchAll(/\{\{([a-zA-Z0-9]+)\}\}/g)].map((m) => m[1]!).sort();

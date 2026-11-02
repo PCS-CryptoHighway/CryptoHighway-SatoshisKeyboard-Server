@@ -56,6 +56,10 @@ import {
   type CagriGorunurDurum,
   type KOSU_GRAFIGI_ARALIKLARI,
   LikiditeGorunurDurumSemasi,
+  RejimGorunurDurumSemasi,
+  RejimOnizlemeDtoSemasi,
+  type RejimGorunurDurum,
+  type RejimOnizlemeDto,
   TasfiyeGorunurDurumSemasi,
   TasfiyeOnizlemeDtoSemasi,
   TasfiyeOnizlemeSorgusuSemasi,
@@ -84,7 +88,22 @@ import {
   type LikiditeDurumu,
   type LikiditeTurSonucu,
 } from './kalip/likidite';
-import { rejimKalibi } from './kalip/rejim';
+import {
+  RejimGovdesiSemasi,
+  rejimAcikMi,
+  rejimDersKarnesi,
+  rejimDogruMu,
+  rejimKalibi,
+  rejimKapisi,
+  rejimKonumu,
+  rejimKutusu,
+  rejimPuanlandiMi,
+  rejimSabitleri,
+  rejimTurKarnesi,
+  type Okuma,
+  type RejimTurDurumu,
+} from './kalip/rejim';
+import { MUM_GECIKME_MS } from './mum.service';
 import { p02Ayari, p02GorunurDurum, p02Karnesi, sinyalSeferiKalibi, yeniSeferAcilisMs, type P02Durumu, type P02KarneIslemi, type P02Teklifi } from './kalip/sinyal-seferi';
 import {
   brutKz,
@@ -106,6 +125,7 @@ import { p01KararKur, p01Karne, p01Onizleme, p05IsaretDersiMi, p05Karne, p05Olce
 import {
   bolgeCumleSatirlari,
   type CumleSatiri,
+  rejimCumleleri,
   likiditeCumleleri,
   para,
   tasfiyeCumleleri,
@@ -896,13 +916,157 @@ const tasfiyeEki: KalipEki = {
   olayZilleri: (_s, onceki, sonraki) => tasfiyeOlayZilleri(onceki, sonraki),
 };
 
-// ─── P09 · rejim (S-P09-0 iskelet) ──────────────────────────────────────────
+// ─── P09 · rejim (S-P09-2) ──────────────────────────────────────────────────
 
-/** P09-PLAN §3 Dalga 0: yalnız ad. `seferTanimi` null → ders HAZIR DEĞİL (listede yok); bağlar S-P09-2'de. */
+const okumalari = (dv: unknown): Okuma[] => (dv as RejimTurDurumu | null)?.okumalar ?? [];
+
+/**
+ * P09 olay cümlesi (pilot `toast(z)` :537-543): sonuçlanan okumada `train:p09.olay.<st>[.dogru|.yanlis]`
+ * (TREND/YATAY durum satırı + okumanın doğru/yanlış kuyruğu tek cümlede), `{{p1}}` okuma sırası; sürende null.
+ */
+export function rejimOlayCumlesi(z: Pick<Okuma, 'n' | 'st' | 'rejim'>): CumleSatiri | null {
+  const degerler = { p1: sayi(z.n) };
+  if (z.st === 'trend' || z.st === 'range') return { anahtar: `train:p09.olay.${z.st}.${rejimDogruMu(z) ? 'dogru' : 'yanlis'}`, degerler };
+  if (z.st === 'mixed' || z.st === 'void') return { anahtar: `train:p09.olay.${z.st}`, degerler };
+  return null;
+}
+
+/**
+ * S-P09-2 (e) · `TurDto.gorunurDurum` (pilot kare 1–3): ölçüler kilitte dondurulmuş kayıttan; `konum` yalnız süren okumada
+ * ve taze canlı fiyat varken (kaçan aralık dolarken yok: pilot «—»); `sonKonum` yalnız sonuçlanan okumada (`endClose`).
+ * `bekliyor` sunucunun saatinden (taze canlı tik): pencere bitti ama son mumu işlenmedi → PUANLANIYOR; kapanmış ≥ 2 mum
+ * işlenmedi ve süren okumanın penceresine uzanıyor → KAYIT_BEKLENIYOR. Canlı yoksa saat yok → null.
+ */
+export function rejimGorunurDurum(sb: ReturnType<typeof rejimSabitleri>, tur: { durumVerisi: unknown; sonIslenenMumMs: number | null }, canli?: CanliFiyat | null): RejimGorunurDurum {
+  const zs = [...okumalari(tur.durumVerisi)].sort((a, b) => a.n - b.n);
+  const c = canli && canli.sembol === sb.SYM && canli.fiyat > 0 ? canli : null;
+  let bekliyor: RejimGorunurDurum['bekliyor'] = null;
+  const acik = zs.filter(rejimAcikMi);
+  if (c && acik.length) {
+    const sonKapanmis = Math.floor(c.zamanMs / sb.IVMS) * sb.IVMS - sb.IVMS;
+    const islenen = tur.sonIslenenMumMs ?? Math.min(...acik.map((z) => z.winStart)) - sb.IVMS;
+    if (sonKapanmis - islenen >= 2 * sb.IVMS && acik.some((z) => z.winEnd > islenen + sb.IVMS)) bekliyor = 'KAYIT_BEKLENIYOR';
+    else if (acik.some((z) => z.winEnd <= c.zamanMs)) bekliyor = 'PUANLANIYOR';
+  }
+  const baslangic = (ms: number) => ({ '15m': Math.floor(ms / sb.IVMS) * sb.IVMS, '1h': Math.floor(ms / sb.IVMS1) * sb.IVMS1 });
+  return RejimGorunurDurumSemasi.parse({
+    okumalar: zs.map((z) => ({
+      id: z.id, n: z.n, rejim: z.rejim, st: z.st, lockT: z.lockT, lockP: z.lockP, ust: z.ust, alt: z.alt, baslangic: baslangic(z.ilkMumMs), atr: z.atr,
+      trendUst: z.ust + sb.AWAY * z.atr, trendAlt: z.alt - sb.AWAY * z.atr, winStart: z.winStart, winEnd: z.winEnd, k: z.k, pencereMum: sb.WIN,
+      konum: rejimAcikMi(z) && c && bekliyor !== 'KAYIT_BEKLENIYOR' ? rejimKonumu(z, c.fiyat) : null,
+      sonKonum: z.endClose !== undefined && !rejimAcikMi(z) ? rejimKonumu(z, z.endClose) : null,
+      sonKapanis: z.sonKapanis ?? null, yukseklikAtr: z.yukseklikAtr, yonPayi: z.yonPayi, sahte: z.sahte,
+      resT: z.resT ?? null, endClose: z.endClose ?? null, olay: rejimOlayCumlesi(z),
+    })),
+    sayac: { acik: acik.length, puanlanan: zs.filter(rejimPuanlandiMi).length, dogru: zs.filter((z) => rejimDogruMu(z) === true).length },
+    turYeri: zs.length ? siraninTurYeri(zs[zs.length - 1]!.n, sb.MAXO) : null,
+    bekliyor,
+    canli: c ? { fiyat: c.fiyat, zamanMs: c.zamanMs } : null,
+  });
+}
+
+/**
+ * S-P09-2 (d) · önizleme: kilitten önce YALNIZ kutunun kenarları, ATR ve zaman (§4 S9 — yükseklik, yön payı, ilk açılış,
+ * sahte kırılım yok). Kutu sunucunun son kapanmış mumlarından (tur açılışıyla aynı `sonKapanmisMumlar`); kapı seferin açık
+ * turundan. `sonrakiKapanisMs` = sıradaki 15m sınırı + `MUM_GECIKME_MS` (kapanmış mum o an okunur; istemci bir kez tazeler).
+ */
+export async function rejimOnizlemesi(b: OnizlemeBaglami): Promise<RejimOnizlemeDto> {
+  const sb = rejimSabitleri(b.sabitler);
+  const [mumlar, canli, acikTur] = await Promise.all([b.kapanmisMumlar(sb.SYM, sb.IV, sb.NK), b.canli(sb.SYM), b.acikTur ? b.acikTur() : Promise.resolve(null)]);
+  let gecerli: Mum[] | null = null;
+  try {
+    if (mumlar) gecerli = rejimKalibi.dogrula(b.sabitler, { id: 'onizleme', rejim: 'TREND', kutuSonMumMs: 0, baglam: { mumlar, n: 1 } }).baglam.mumlar;
+  } catch (e) {
+    if (!(e instanceof TrainHatasi)) throw e; // bozuk/boşluklu kayıt → kutu yok, OFFLINE (uydurma kutu yok)
+  }
+  const kutu = gecerli ? rejimKutusu(sb, gecerli) : null;
+  const atr = gecerli ? wilderAtr(gecerli.slice(-sb.NK), sb.ATRN) : null;
+  const kapi = gecerli ? rejimKapisi(sb, okumalari(acikTur?.durumVerisi), gecerli) : null;
+  const neden = !canli || !gecerli ? 'OFFLINE' : kapi!.neden;
+  const baslangic = (ms: number) => ({ '15m': Math.floor(ms / sb.IVMS) * sb.IVMS, '1h': Math.floor(ms / sb.IVMS1) * sb.IVMS1 });
+  return RejimOnizlemeDtoSemasi.parse({
+    kalip: 'rejim',
+    kutu: kutu ? { ust: kutu.ust, alt: kutu.alt, ilkMumMs: kutu.ilkMumMs, sonMumMs: kutu.sonMumMs, baslangic: baslangic(kutu.ilkMumMs) } : null,
+    atr: atr !== null && atr > 0 ? atr : null,
+    kilitAcik: neden === null,
+    neden,
+    kalanMum: neden === 'SPACE' ? kapi!.kalanMum : null,
+    sonrakiKilitMs: neden === 'SPACE' ? kapi!.sonrakiKilitMs : null,
+    sonrakiKapanisMs: Math.floor(b.simdiMs / sb.IVMS) * sb.IVMS + sb.IVMS + MUM_GECIKME_MS,
+    canli: canli ? { fiyat: canli.fiyat, zamanMs: canli.zamanMs } : null,
+  });
+}
+
+/** Bir yazımın okuma geçişleri (süren → sonuç): her sonuç zile TEK kayıt `rejim:<id>:<st>`; an = sonuç `resT`. */
+function rejimGecisleri(onceki: readonly Okuma[], sonraki: readonly Okuma[]): Okuma[] {
+  const eski = new Map(onceki.map((z) => [z.id, z.st]));
+  return sonraki.filter((z) => z.st !== 'run' && (eski.get(z.id) ?? 'run') !== z.st);
+}
+
 const rejimEki: KalipEki = {
-  seferTanimi: () => null,
+  /** KARAR 39: P09 0 · 1 · IV (15m) — tur = sefer, MAXO okuma; başlangıç bakiyesi yok (dolum yok). */
+  seferTanimi(s) {
+    return { baslangicP1x: 0, hedefTur: 1, aralik: metin(s, 'IV'), sembol: metin(s, 'SYM') };
+  },
   /** §4 S4: `MAXO` okuma · pencere `WIN` × `IVMS` (pilot: 16 × 15 dk = 4 sa). */
   kartOkuma: (s) => ({ sayi: tamsayi(s, 'MAXO'), pencereSaat: (tamsayi(s, 'WIN') * tamsayi(s, 'IVMS')) / 3_600_000 }),
+  gorunurDurum: (s, tur, canli) => rejimGorunurDurum(rejimSabitleri(s), tur, canli),
+  canliGorunur: true,
+  onizleme: rejimOnizlemesi,
+  /** Kilitten önce turun kapanmış mumları işlenir: açık okuma sayısı (MAXO) ve pencereler güncel (pilot `ready`). */
+  kararOncesiMumlar: true,
+  /**
+   * Oyuncu TREND/YATAY der + ekranda gördüğü kutunun son mumu; sunucu turu seçer (açık tur varsa ona eklenir, yoksa
+   * yeni tur — hedefTur 1). Son NK kapanmış 15m mum sunucudan (istemci bağlam gönderemez: strict); okuma kimliği =
+   * istemcinin tekrar anahtarı (aynı anahtar no-op).
+   */
+  async istemciTurAc(b) {
+    const g = RejimGovdesiSemasi.safeParse(b.karar);
+    if (!g.success) throw gecersiz('Invalid read body', { sorunlar: g.error.issues.map((i) => i.path.join('.')) });
+    const sb = rejimSabitleri(b.sabitler);
+    const turlar = await b.turlar();
+    const id = b.anahtar ?? randomUUID();
+    const mumlar = await mumlarYaDaKapali(b, sb.SYM, sb.IV, sb.NK + 1);
+    const tumu = turlar.flatMap((t) => okumalari(t.durumVerisi));
+    const karar = { id, rejim: g.data.rejim, kutuSonMumMs: g.data.kutuSonMumMs, baglam: { mumlar, n: tumu.length + 1 } };
+    const tekrar = turlar.find((t) => okumalari(t.durumVerisi).some((z) => z.id === id));
+    if (tekrar) return { eylem: 'karar', turId: tekrar.id, karar }; // aynı okuma: kalıp no-op
+    const son = turlar[turlar.length - 1];
+    if (son && !TERMINAL_TUR_DURUMLARI.has(son.durum)) return { eylem: 'karar', turId: son.id, karar };
+    return { eylem: 'ac', karar, idemKey: `rejim:${b.seferId}:${id}` };
+  },
+  /**
+   * `POST /tur/:id/karar` oyuncuya kapalı: iç karar sunucu bağlamı (mumlar) taşır, istemci veremez (§3.11). Okuma yalnız
+   * `POST /sefer/:id/tur`dan (`istemciTurAc` → sunucunun kurduğu karar; o yol bu süzgeçten geçmez, `icKarar`).
+   */
+  istemciKarari: () => {
+    throw gecersiz('Reads lock through the campaign round endpoint');
+  },
+  /** (f): istemciye yalnız oyuncunun seçimi; kutu ve ölçüler `gorunurDurum`da (bağlam mumları DB'de kanıt). */
+  kararGorunur: (k) => ({ rejim: k.rejim }),
+  /** (g): ders cümlesi oyuncunun BÜTÜN P09 okumalarından (pilot `S.calls`). */
+  dersTurlariGerekir: true,
+  karne(s, g) {
+    const sb = rejimSabitleri(s);
+    const zs = (t: SeferTurOzeti) => okumalari(t.durumVerisi);
+    const ders = rejimDersKarnesi(sb, g.dersTurlari.flatMap(zs), g.dersTurlari.filter((t) => zs(t).length).length);
+    const tur = rejimTurKarnesi(sb, g.turlar.flatMap(zs));
+    return {
+      // Tur numarası = oyuncunun okumalı P09 turları (sefer = 1 tur; açık/bu tur en son açılan).
+      tur: { yer: ders.tum.tur, ...tur },
+      ders: { ...ders, cumle: ders.cumle ? rejimCumleleri(ders.cumle) : null },
+      puan: null,
+    };
+  },
+  /** (i): her sonuç (doğru · yanlış · KARARSIZ · VOID) zile bir kayıt, push yok (KARAR 138); cümle görünür durumun `olay`ı. */
+  olayZilleri(_s, onceki, sonraki) {
+    return rejimGecisleri(okumalari(onceki), okumalari(sonraki))
+      .sort((a, b) => (a.resT ?? 0) - (b.resT ?? 0) || a.n - b.n)
+      .flatMap((z) => {
+        const cumle = rejimOlayCumlesi(z);
+        return cumle ? [{ olay: `rejim:${z.id}:${z.st}`, cumle, ...(z.resT === undefined ? {} : { anMs: z.resT }), veri: { okumaId: z.id, okumaDurumu: z.st } }] : [];
+      });
+  },
 };
 
 // ─── KAYIT ──────────────────────────────────────────────────────────────────

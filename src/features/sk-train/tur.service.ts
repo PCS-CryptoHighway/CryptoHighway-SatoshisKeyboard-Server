@@ -157,6 +157,11 @@ export interface SeferTurOzeti {
   ucretP1x?: number;
   /** Blok 542-b: oyuncunun karar anı (P02 açık karne `bugun` sayımı); yalnız karne girdisinde dolu. */
   kararAniMs?: number | null;
+  /**
+   * S-P09-2: turun iç durumu (`_motor.durumVerisi`; açık turda da) — P09 tur karnesi süren turda da okumaları gösterir
+   * (pilot kare 4 «AÇIK»), açık turun `sonuc`u boştur. Yalnız karne girdisinde dolu; iç durum okunamazsa yok.
+   */
+  durumVerisi?: unknown;
 }
 
 export interface KalipEki {
@@ -462,6 +467,15 @@ export function motorOku(sonucJson: Prisma.JsonValue | null): MotorDurumu {
   const m = nesneMi(sonucJson) ? sonucJson[MOTOR] : undefined;
   if (!nesneMi(m) || !nesneMi(m.sabitler) || typeof m.acilisAniMs !== 'number') throw new RangeError('train: tur iç durumu yok (_motor)');
   return m as unknown as MotorDurumu;
+}
+
+/** S-P09-2: karne girdisinin iç durumu (`SeferTurOzeti.durumVerisi`); `_motor` yoksa alan yok. */
+function icDurum(sonucJson: Prisma.JsonValue | null): { durumVerisi?: unknown } {
+  try {
+    return { durumVerisi: motorOku(sonucJson).durumVerisi };
+  } catch {
+    return {};
+  }
 }
 
 /** Oyuncuya giden sonuç: `_motor` sökülür; geriye bir şey kalmazsa null. */
@@ -1640,6 +1654,7 @@ export class TurServisi implements HatServisi {
       const ozet = (x: { durum: TrainTurDurumu; oyuncuKarari: boolean; netP1x: bigint | null; ucretP1x: bigint; sonucJson: Prisma.JsonValue; kararAni: Date | null }): SeferTurOzeti => ({
         durum: x.durum, oyuncuKarari: x.oyuncuKarari, netP1x: x.netP1x === null ? null : Number(x.netP1x), ucretP1x: Number(x.ucretP1x), sonuc: herkeseAcikSonuc(x.sonucJson),
         kararAniMs: x.kararAni ? x.kararAni.getTime() : null,
+        ...icDurum(x.sonucJson),
       });
       const sec = { durum: true, oyuncuKarari: true, netP1x: true, ucretP1x: true, sonucJson: true, kararAni: true } as const;
       const turlar = yukluTurlar ? [...yukluTurlar].sort((a, b) => a.sira - b.sira) : await db.skTrainTur.findMany({ where: { seferId: sefer.id }, orderBy: { sira: 'asc' }, select: sec });
