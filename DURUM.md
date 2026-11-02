@@ -1,5 +1,13 @@
 # DURUM — Server
 
+## 2026-11-02 · 552 · S-P09-3 hazırlık — `p09.json` `durum: yayinda` · dal `sk-p09-server` (serbest üstü, sk 0424917d; ilk taban d5302fc7) · **ayrı commit, iniş orkestranın (canlı pencereden önce, I-P09a iniş denetiminden sonra — P09-PLAN §4 S1)**
+- **Değişen:** `p09.json` `"durum": "denetimli"` → `"yayinda"` ve `"durumTr": "pending"` → `"onayli"` (içerik değişmez, KARAR 10). TR dayanağı Onay 210 (DENETIM-TR-ONAY-210: 130 ONAY · 4 DÜZELT); düzeltmeler C-P09 d1 a61f144a (`nasilCalisir[15]`, `kararsizNeden` — baytlar denetimin önerdiğiyle birebir ölçüldü) + S-P09-1 d2 (`kart.okuma_one`, `p09.kilitli`). Denetim :201 «`durumTr` onaylıya çevrilmesi orkestranın» — bu commit o kararı hazırlar, orkestra düşürebilir (o zaman yayın kapısı P09'u reddeder; `durum` tek başına çevrilemez).
+- **Test:** `sk-train-icerik` İ1 (9 ders yayında, oyuncu listesi 9) · P09 `durumTr` onaylı · İ9 nöbet satırı «denetimli 0 · yayinda 9». P09 D testi artık GERÇEK depoyu okur (eski ezme `durum/durumTr/telif` kaldırıldı): yükleyicinin yayın kapısı gerçek dosyada geçer, `GET /dersler` (`svc.dersler`) listesinde P09 `acik`, koşulsuz, yolsuz. `sk_train_icerik_guard.py` yeşil: «ders 9 (taslak 0 · denetimli 0 · yayinda 9)».
+- **Kanıt:** tsc 0 · hedefli 51 süit 1417/1417 (sk-train* · details-acik · i18n · söz · onay · tr · rol) · pre-push DB'siz nöbetler 36 süit 1010/1010. Tam süit koşulmadı (orkestra: gerek yok).
+- **Rebase (orkestra, 542 saat kayması d5302fc7 indi):** iki commit d5302fc7 üstüne; tek çakışma DURUM üst satırları (ikisi de korundu). Yeniden: tsc 0 · hedefli 51 süit 1418/1418 · DB'siz nöbetler 36 süit 1010/1010 · `kalip.arayuz.ts` değiştiği için m03 yeniden koştu, öldü.
+- **Rebase 2 (542 S-P08 mark 0424917d indi; serbest commit'i d2 ile bunun arasına girdi):** tsc 0 · hedefli 51 süit 1420/1420 · DB'siz nöbetler 36 süit 1010/1010 (yük 108 — ölçüm yükte koştu, süre ölçümü yok).
+- **Ölçülemedi:** HTTP `GET /sk/train/dersler` uygulama örneğiyle gerçek içerikte (tur süiti fikstür içerikle koşar); ölçülen servis katmanı + yükleyici.
+
 ## 2026-11-02 · 552 · S-P09 serbest — `gorunurDurum.sayac.serbest` (I-P09a iniş denetimi D1, 553 isteği) · dal `sk-p09-server` (d2 üstü; sk 0424917d) · sıra d2 → serbest → S-P09-3
 - **Alan:** `RejimGorunurDurumSemasi.sayac.serbest: int ≥ 0` (zorunlu) = MAXO − turdaki BÜTÜN okumalar (kilitli + sonuçlanmış; sonuç yer açmaz — sefer = 1 tur, TUR_DOLU modeli) → üç okumada 0. Pilot :501 «x OF 3 FREE». Sunucuda hesaplanır (KARAR 61); iOS isteğe bağlı okur.
 - **Test:** G (e): [] 3 · 1 süren 2 · 1 biten 2 · biten+süren 1 · 3 okuma (biri KARARSIZ) 0 · üçü açık 0 · `serbest`siz sayaç şemadan geçmez. P09 + K 225/225.
@@ -11,6 +19,7 @@
 - **Eklenen:** `RejimKilitReddiSemasi` (`train.schema.ts`; SPACE → `kalanMum` tamsayı ≥ 1 + `sonrakiKilitMs`; MAXO · TUR_DOLU · HAZIR_DEGIL → yalnız `neden`, katı). K: atılan her red şemadan geçer + şema 8 bozuk gövdeyi reddeder. D: gerçek SPACE reddi `TurServisi.turAc` → `errorMiddleware` → gövde `400 · INVALID_DECISION · details {neden: SPACE, kalanMum: 3, sonrakiKilitMs}`; tur değişmez. Rota `sar` → `next(error)`; arada yeniden saran yok (tur.service catch'leri yalnız P2002 / log).
 - **Mutasyon:** m01–m06 6/6 öldü (kalanMum düşer · an düşer · TrainHatasi gövdeye kapalı · şemada kalanMum isteğe bağlı · 0 mum · öteki nedenlerde sayı sızar). m03 yalnız D'nin gövde ölçüsüyle ölür. Karne 60/61 + 1 eşdeğer.
 - **Kanıt:** tsc 0 · P09 + K + details-acik 3 süit 265/265.
+
 ## 2026-11-02 · 542 · S-P08 mark — dakika başında 409 `MARK_MUMU_YOK` · dal `sk-p08-mark` ← d5302fc7 · Opus 5.5 · orkestra local_938ef051 · **iniş orkestranın**
 - **Bulgu (548, log `api-orkestra-1102-0824-ws`):** 08:32:07 kaldıraç, 08:34:07 ve 09:09:13 kapat → 409 `MARK_MUMU_YOK`, `basMs` = o dakikanın başı; yeniden denemede 200.
 - **Kök (ölçüldü):** `markAraligi` (`perp.kaynak.ts`) aralığın ilk mumunu şart koşuyordu. Hat önceki dakikayı +5 sn'de (MUM_GECIKME_MS) işleyince `basMs` = şimdiki AÇIK dakika olur; Binance `markPriceKlines` açık mumu dakika başından sonra geç veriyor — 1 sn arayla BTCUSDT: +0.7…+8.5 sn yok, +10.1'den var, +16.4'te bir kez daha yok; önceki kapanmış mum her örnekte vardı.

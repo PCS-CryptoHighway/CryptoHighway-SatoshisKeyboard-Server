@@ -14,7 +14,6 @@
  */
 import type { Request, Response } from 'express';
 import fs from 'fs';
-import os from 'os';
 import path from 'path';
 
 import prisma from '../../src/core/config/db';
@@ -22,7 +21,7 @@ import errorMiddleware from '../../src/core/middlewares/error';
 import redisClient from '../../src/core/config/redis';
 import type { Mum } from '../../src/features/market/klines.service';
 import { TAZE_MS } from '../../src/features/sk-onboarding/strike.fiyat';
-import { trainIcerigiOku, trainSemaJson, type TrainIcerigi } from '../../src/features/sk-train/icerik.yukleyici';
+import { trainIcerigiOku } from '../../src/features/sk-train/icerik.yukleyici';
 import { TrainHatasi, type CanliFiyat, type DersSabitleri, type TurGorunumu } from '../../src/features/sk-train/kalip.arayuz';
 import { rejimGorunurDurum, rejimOlayCumlesi, rejimOnizlemesi, trainKalipKaydi } from '../../src/features/sk-train/kalip.kayit';
 import {
@@ -458,19 +457,10 @@ describe('G · görünür durum · önizleme · karar görünümü · karne · z
 
 // ═══ D · DB uçtan uca ═══════════════════════════════════════════════════════
 
-function yayindaIcerik(): TrainIcerigi {
-  const kok = fs.mkdtempSync(path.join(os.tmpdir(), 'sk-train-p09-'));
-  fs.mkdirSync(path.join(kok, 'dersler'));
-  fs.writeFileSync(path.join(kok, 'sema.json'), JSON.stringify(trainSemaJson()));
-  fs.copyFileSync(path.join(KOK, 'src/content/sk/train/index.json'), path.join(kok, 'index.json'));
-  const ev = path.join(KOK, 'src/content/sk/train/dersler');
-  for (const f of fs.readdirSync(ev).filter((x) => x.endsWith('.json'))) fs.copyFileSync(path.join(ev, f), path.join(kok, 'dersler', f));
-  fs.writeFileSync(path.join(kok, 'dersler', 'p09.json'), JSON.stringify({ ...DERS, durum: 'yayinda', durumTr: 'onayli', telif: { skor: 0, bayrakli: 0, adIsabeti: 0, olcumTarihi: '2026-10-02' } }));
-  return trainIcerigiOku(kok);
-}
+/** S-P09-3: gerçek içerik deposu (P09 `yayinda` · `durumTr: onayli`, Onay 210) — ezme yok; yükleyicinin yayın kapısı geçer. */
+const ICERIK = trainIcerigiOku();
 
 const UID = 'sk_train_p09_oyuncu_01';
-const ICERIK = yayindaIcerik();
 let simdi = 0;
 let canli: CanliFiyat | null = null;
 const zil: Herhangi[] = [];
@@ -511,7 +501,11 @@ describe('D · DB uçtan uca (TurServisi + MumHatti, gerçek vektör mumları)',
     const [v1, v2, v3] = ['k2', 'k3', 'k4'].map(OKUMA); // k1'den önce kayıtta yalnız NK mum var; sunucu NK + 1 ister
     const an = (ms: number) => { simdi = ms + 200; canli = canliAn(ms, MUMLAR.filter((m) => m.closeTime < ms).slice(-1)[0]!.close); };
     an(v1.kilitMs);
-    const kart = (await svc.dersler(UID, 'en')).find((d) => d.id === 'P09')!;
+    // GET /dersler (S-P09-3): gerçek depoda P09 oyuncu listesinde, yolsuz (LESSONS'ta serbest)
+    const liste = await svc.dersler(UID, 'en');
+    expect(liste.map((d) => d.id)).toContain('P09');
+    const kart = liste.find((d) => d.id === 'P09')!;
+    expect([kart.oyuncuDurumu, kart.kosul]).toEqual(['acik', null]);
     expect([kart.okuma, kart.sure, kart.kalip, kart.yol]).toEqual([{ sayi: 3, pencereSaat: 4 }, null, 'rejim', null]);
     const { sefer } = await svc.seferAc(UID, 'P09', 'en');
     const o = RejimOnizlemeDtoSemasi.parse(await svc.onizleme(UID, sefer.id, {}));

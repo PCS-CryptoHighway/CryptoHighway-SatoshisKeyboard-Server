@@ -71,12 +71,12 @@ function metinler(d: TrainDersi): Array<[string, string]> {
 }
 
 describe('İ1 · gerçek depo: yükleyici · sayaçlar · durum', () => {
-  it('9 ders (P01…P09); P01–P08 yayında (S-P08 son adım) · C-P09: P09 denetimli (P09-PLAN §4 S1) → oyuncu listesi 8', () => {
+  it('9 ders (P01…P09); P01–P08 yayında (S-P08 son adım) · S-P09-3: P09 de yayında (P09-PLAN §4 S1, I-P09a iniş denetiminden sonra) → oyuncu listesi 9', () => {
     expect(DERSLER.map((d) => d.id).sort()).toEqual(['P01', 'P02', 'P03', 'P04', 'P05', 'P06', 'P07', 'P08', 'P09']);
-    expect(ic.sayaclar.durumlar).toEqual({ taslak: 0, denetimli: 1, yayinda: 8 });
-    expect(yayindakiDersler(ic).map((d) => d.id).sort()).toEqual(['P01', 'P02', 'P03', 'P04', 'P05', 'P06', 'P07', 'P08']);
+    expect(ic.sayaclar.durumlar).toEqual({ taslak: 0, denetimli: 0, yayinda: 9 });
+    expect(yayindakiDersler(ic).map((d) => d.id).sort()).toEqual(['P01', 'P02', 'P03', 'P04', 'P05', 'P06', 'P07', 'P08', 'P09']);
     expect(ic.dersler.get('P08')!.durum).toBe('yayinda');
-    expect(ic.dersler.get('P09')!.durum).toBe('denetimli');
+    expect(ic.dersler.get('P09')!.durum).toBe('yayinda');
   });
 
   it('telif TT tek koşuyla ölçüldü (2026-10-02), TR onaylanmadı (yazan onaylamaz)', () => {
@@ -92,12 +92,12 @@ describe('İ1 · gerçek depo: yükleyici · sayaçlar · durum', () => {
       P07: { skor: 0.0649, bayrakli: 0, adIsabeti: 0 },
       P08: { skor: 0, bayrakli: 0, adIsabeti: 0 },
     };
-    // C-P09 (2026-11-02): P09 tek koşuyla ölçüldü; TR onayı bekliyor (yazan onaylamaz, Onay N).
+    // C-P09 (2026-11-02): P09 tek koşuyla ölçüldü; TR Onay 210 (130 ONAY · 4 DÜZELT, düzeltmeler C-P09 d1 + S-P09-1 d2) → onaylı.
     const P09_OLCUM = { skor: 0.0036, bayrakli: 0, adIsabeti: 0, olcumTarihi: '2026-11-02' };
     for (const d of DERSLER) {
       if (d.id === 'P09') {
         expect(d.telif).toEqual(P09_OLCUM);
-        expect(d.durumTr).toBe('pending');
+        expect(d.durumTr).toBe('onayli');
         expect(d.pilotKaynagi).toBe('icerik/pilotlar/P09-T012-trend-yatay.html');
         continue;
       }
@@ -365,6 +365,6 @@ describe('İ9 · nöbetler gerçek depoda yeşil', () => {
 
   it('train nöbeti 9 dersi gerçekten denetledi (ders 0 yeşili değil)', () => {
     const r = spawnSync('python3', [path.join(KOK, 'tools/nobet/sk_train_icerik_guard.py')], { encoding: 'utf8' });
-    expect(r.stdout).toContain('ders 9 (taslak 0 · denetimli 1 · yayinda 8) · yol 3');
+    expect(r.stdout).toContain('ders 9 (taslak 0 · denetimli 0 · yayinda 9) · yol 3');
   });
 });

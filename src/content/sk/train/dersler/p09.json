@@ -4,8 +4,8 @@
  "tur": "ALGI",
  "kalip": "rejim",
  "yol": null,
- "durum": "denetimli",
- "durumTr": "pending",
+ "durum": "yayinda",
+ "durumTr": "onayli",
  "icerikSurumu": 1,
  "sabitler": {
   "SYM": { "deger": "BTCUSDT", "kaynakIzi": "FKM9T2E7" },
