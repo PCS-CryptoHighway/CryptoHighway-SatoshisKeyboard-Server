@@ -207,7 +207,7 @@ export interface KalipEki {
    * yeni tur mu açık tura ekleme mi seçer (`eylem: 'karar'`). Yoksa gövde aynen.
    */
   istemciTurAc?(b: IstemciTurBaglami): Promise<IstemciTurEylemi>;
-  /** TS-K · POST /tur/:id/karar: oyuncunun verebileceği kararı iç karara çevirir (P07 `kilit`; `dolum` yalnız sunucunun). */
+  /** TS-K · POST /tur/:id/karar: oyuncunun verebileceği kararı iç karara çevirir (P07 `kilit`; `dolum` yalnız sunucunun; P04 hep 400 — 541-c). */
   istemciKarari?(karar: unknown): unknown;
   /** TS-K · Oyuncu kararından SONRA aynı istekte sunucunun işi (P07: KILIT_SN bekle → gerçek defterle doldur ya da VOID). */
   kararSonrasi?(b: KararSonrasiBaglami): Promise<void>;
@@ -1095,7 +1095,8 @@ export class TurServisi implements HatServisi {
       if (onceki) return { tur: this.dto(onceki), yeni: false };
       const e = await o.kalip.istemciTurAc(this.istemciBaglami(o, sefer, g.data.karar, istemciAnahtari ?? null));
       if (e.eylem === 'karar') {
-        const tur = await this.kararVerIc(userId, e.turId, e.karar, { oyuncu: true });
+        // Blok 541-c: `e.karar` sunucunun kurduğu iç karardır (bağlam ölçüldü) → `istemciKarari` süzgeci uygulanmaz.
+        const tur = await this.kararVerIc(userId, e.turId, e.karar, { oyuncu: true, icKarar: true });
         return { tur, yeni: false };
       }
       return this.turAcIc({ sefer, kalipId: g.data.kalip, karar: e.karar, idemKey: e.idemKey ?? idemKey, oyuncuKarari: e.oyuncuKarari ?? true, sinyalId: null });
@@ -1205,14 +1206,16 @@ export class TurServisi implements HatServisi {
    * aynı isteğin SUNUCU devamı (P07 dolumu: oyuncu kilitledi, sunucu gerçek
    * defterle doldurur) — süzgeç/bayrak/sonrası yok; kapatan yine OYUNCU
    * (oyuncu yanıtı bu istekte görür → zil satırı yazılmaz, ikizle aynı).
+   * `icKarar`: gövde istemciden değil `istemciTurAc`ın kurduğu iç karardan gelir
+   * (P04 açık tura bölge ekler) — süzgeç atlanır, öteki oyuncu adımları aynen.
    */
-  private async kararVerIc(userId: string | null, turId: string, kararGovdesi: unknown, ayar: { oyuncu: boolean }): Promise<TurDto> {
+  private async kararVerIc(userId: string | null, turId: string, kararGovdesi: unknown, ayar: { oyuncu: boolean; icKarar?: true }): Promise<TurDto> {
     const t0 = await this.o.db.skTrainTur.findFirst({ where: userId === null ? { id: turId } : { id: turId, userId } });
     if (!t0) throw new HttpError(404, 'Round not found', undefined, 'ROUND_NOT_FOUND');
     if (TERMINAL_TUR_DURUMLARI.has(t0.durum)) throw new TrainHatasi('ROUND_CLOSED', 'Round is closed', { durum: t0.durum });
     const kalip = this.kalip(t0.kalip);
     if (!kalip?.kararVer) throw new TrainHatasi('INVALID_DECISION', 'This round takes no in-round decision');
-    const karar = ayar.oyuncu && kalip.istemciKarari ? kalip.istemciKarari(kararGovdesi) : kararGovdesi;
+    const karar = ayar.oyuncu && !ayar.icKarar && kalip.istemciKarari ? kalip.istemciKarari(kararGovdesi) : kararGovdesi;
     let araBasMs: number | null = null;
     if (ayar.oyuncu && kalip.kararOncesiMumlar) {
       await this.kararOncesiIsle(t0, kalip);

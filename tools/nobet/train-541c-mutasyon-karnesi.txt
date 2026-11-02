@@ -1,0 +1,6 @@
+---
+c1-suzgec-yok	ÖLDÜ
+c2-suzgec-gecirir	ÖLDÜ
+c3-ic-karar-suzulur	ÖLDÜ
+c4-tur-ac-ic-karar-demez	ÖLDÜ
+öldü 4 / 4

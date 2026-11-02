@@ -426,6 +426,13 @@ const bolgeEki: KalipEki = {
     }
     return { eylem: 'ac', karar, idemKey: `bolge:${b.seferId}:${id}` };
   },
+  /**
+   * Blok 541-c: oyuncu `POST /tur/:id/karar` ile bölge kararı veremez — iç karar sunucu bağlamı (5m mumlar,
+   * sayım) taşır ve yalnız `istemciTurAc` kurar (§3.11); gövdeden gelen mum oyuncunun puanını uydururdu.
+   */
+  istemciKarari: () => {
+    throw gecersiz('Zones are drawn via POST /sefer/:id/tur; this round takes no client decision');
+  },
   // Blok 533: ana cümle oyuncunun BÜTÜN P04 bölgelerinden → karne ders geneli turları ister.
   dersTurlariGerekir: true,
   karne(s, g) {

@@ -567,6 +567,10 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     expect(z1.map((z: Herhangi) => z.id)).toEqual(['bolge-anahtar-1', 'bolge-anahtar-2']);
     // istemci bağlam gönderemez
     expect((await hata(() => svc.turAc(UID, sefer.id, { kalip: 'bolge', karar: { cizim: c.cizim, baglam: { mumlar5m: [] } } }))).kod).toBe('INVALID_DECISION');
+    // Blok 541-c: POST /tur/:id/karar da bağlam taşıyamaz — iç kararın biçiminde uydurma mumlar (kapanmış mumlar, fitiller ±%1 → ATR şişer) 400, tur değişmez
+    const sahte = { id: 'sahte-bolge', cizim: c2.cizim, baglam: { mumlar5m: V.mumlar5m.map(mum).filter((x: Mum) => x.closeTime < simdi).map((x: Mum) => ({ ...x, high: x.high * 1.01, low: x.low * 0.99 })), aktif: 2, n: 3 } };
+    expect((await hata(() => svc.kararVer(UID, a.tur.id, { karar: sahte }))).kod).toBe('INVALID_DECISION');
+    expect((motorOku((await prisma.skTrainTur.findUniqueOrThrow({ where: { id: a.tur.id } })).sonucJson).durumVerisi as Herhangi).bolgeler.map((z: Herhangi) => z.id)).toEqual(['bolge-anahtar-1', 'bolge-anahtar-2']);
     // Blok 532: turun görünür durumu = iki bölge, iç kayıttan; yer = en son bölge (1. tur, 2. yer)
     const g = BolgeGorunurDurumSemasi.parse(b.tur.gorunurDurum);
     expect(g.bolgeler.map((z) => [z.id, z.n, z.round, z.y0, z.y1, z.side, z.st, z.lockT, z.bitisMs])).toEqual(
