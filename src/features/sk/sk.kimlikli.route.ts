@@ -292,7 +292,7 @@ router.get('/onboarding/strike/:id', strikeDurumuHandler);
  *     responses:
  *       200: { description: "{ pnlNet, pnlPct, won, gold, gross, costs, movePct, breakEvenMovePct, field } — field gerçek oyunculardan ya da boş (strikers 0)" }
  *       404: { description: STRIKE_NOT_FOUND · bayrak kapalı }
- *       409: { description: PRICE_OFFLINE — strike açık kalır, süre dolunca sunucu kapatır }
+ *       409: { description: "PRICE_OFFLINE — strike açık kalır, süre dolunca sunucu kapatır" }
  */
 router.post('/onboarding/strike/:id/close', strikeKapatHandler);
 
@@ -421,7 +421,7 @@ router.get('/forge/preview/:keyboardId', validator(forgeOnizlemeSchema), forgeOn
  *               materialId: { type: string, nullable: true, description: "S2-k: copy=false iken aynı-eşya kopyası" }
  *     responses:
  *       201: { description: "{ success, roll: {nonce, clientSeed, bps, seedHash, serverSeed|null}, item: SkKeyboardDTO, log: SkForgeLogDTO, seed: {hash, rotated}, streak: {currentStreak}|null }" }
- *       200: { description: Aynı strikeId — ilk cevabın aynısı, ikinci bedel yok }
+ *       200: { description: "Aynı strikeId — ilk cevabın aynısı, ikinci bedel yok" }
  *       400: { description: Gövde geçersiz · INVALID_STRIKE_ID }
  *       402: { description: "NO_GOLD · NO_FUNDS — hiçbir şey yazılmadı; details {blocker, en, tr} (message = details.en; DERSLER KARAR 85)" }
  *       404: { description: KEYBOARD_NOT_FOUND · bayrak kapalı }
@@ -541,7 +541,7 @@ router.get('/packs', paketListesiHandler);
  *               gift: { type: boolean, description: "S2-k: cüzdan başına bir kez ücretsiz Cosmetic Pack; currency gerekmez (gold kaydedilir); keys de geçerli para" }
  *     responses:
  *       201: { description: "{opening, balances} — açıldı" }
- *       200: { description: Aynı openingId — aynı açılış, ikinci ücret yok }
+ *       200: { description: "Aynı openingId — aynı açılış, ikinci ücret yok" }
  *       400: { description: Gövde geçersiz }
  *       404: { description: Bayrak kapalı }
  *       409: { description: "INSUFFICIENT_GOLD · INSUFFICIENT_H2O · INSUFFICIENT_KEYS · PACK_CURRENCY_CLOSED (details {currency, en, tr}; message = details.en; DERSLER KARAR 85) · GIFT_PACK_USED · ACCOUNT_REQUIRED" }
@@ -557,7 +557,7 @@ router.post('/packs/open', validator(paketAcSchema), paketAcHandler);
  *     parameters:
  *       - { in: query, name: cursor, schema: { type: string } }
  *     responses:
- *       200: { description: Çıplak dizi, 20'lik sayfa }
+ *       200: { description: "Çıplak dizi, 20'lik sayfa" }
  *       400: { description: INVALID_CURSOR }
  *       404: { description: Bayrak kapalı }
  */

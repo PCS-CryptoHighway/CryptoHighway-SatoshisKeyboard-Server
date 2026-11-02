@@ -38,7 +38,7 @@ const skKapisi = async (_req: Request, res: Response, next: NextFunction) => {
  *       - { in: query, name: startTime, description: "İsteğe bağlı başlangıç (ms, Binance startTime; önbellek anahtarına girer)", schema: { type: integer, minimum: 0 } }
  *     responses:
  *       200: { description: "{ data: { symbol, interval, source, candles[] } }" }
- *       400: { description: Geçersiz sorgu (kapsam dışı sembol, bilinmeyen aralık, limit, startTime) }
+ *       400: { description: "Geçersiz sorgu (kapsam dışı sembol, bilinmeyen aralık, limit, startTime)" }
  *       404: { description: SK_BOOTSTRAP_ENABLED kapalı (kapalı doğar) }
  *       503: { description: KLINES_OFFLINE — kaynak cevap vermedi; veri uydurulmaz }
  */
@@ -73,8 +73,8 @@ router.get(
  *       - { in: query, name: interval, schema: { type: string, default: 1h } }
  *       - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 1000, default: 60 } }
  *     responses:
- *       200: { description: "{ data: { symbol, interval, source: 'binance-usdm-mark', candles[] (volume 0) } }" }
- *       400: { description: Geçersiz sorgu (perp kapsamı dışı sembol, bilinmeyen aralık, limit) }
+ *       200: { description: "{ data: { symbol, interval, source: 'binance-usdm-mark', candles[] (volume 0) } }. Son mum süren saattir (closeTime gelecekte): kapanmış değildir, close'u canlı fiyat sayılmaz — canlı nokta gorunurDurum.markFiyat'tan; önbellek isabetinde ≤ aralık/2 eski olabilir." }
+ *       400: { description: "Geçersiz sorgu (perp kapsamı dışı sembol, bilinmeyen aralık, limit)" }
  *       404: { description: SK_BOOTSTRAP_ENABLED kapalı (kapalı doğar) }
  *       503: { description: "MARK_KLINES_OFFLINE — kaynak cevap vermedi, ağırlık bütçesi dolu ya da borsa beklemesi (Retry-After); veri uydurulmaz" }
  */

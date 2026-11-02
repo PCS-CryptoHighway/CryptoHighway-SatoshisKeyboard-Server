@@ -64,7 +64,7 @@ router.get('/', listBartersHandler);
  *                     userItemId: { type: string }
  *                     quantity: { type: integer, minimum: 1 }
  *     responses:
- *       200: { description: Masa güncellendi, iki kilit düştü }
+ *       200: { description: "Masa güncellendi, iki kilit düştü" }
  *       400: { description: BARTER_CURRENCY · BARTER_DUPLICATE_ITEM · BARTER_BAD_QUANTITY }
  *       403: { description: BARTER_NOT_PARTY · BARTER_NOT_OWNER }
  */

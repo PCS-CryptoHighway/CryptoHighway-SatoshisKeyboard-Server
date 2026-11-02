@@ -1,5 +1,12 @@
 # DURUM — Server
 
+## 2026-11-02 · S-P08g-z · denetim Z1 + Z2 — OpenAPI tırnaksız virgüllü açıklamalar + «son mum süren saat» · dal `sk-p08g-z-openapi` ← origin/sk e50e83cf · worktree `../Server-p08g-z` · Opus 5.5 · orkestra local_938ef051 · **iniş orkestranın**
+- **Ölçüm:** üretilen spec'te `paths` altında **10 null anahtar / 7 cevap** — tırnaksız virgüllü akış eşlemi (`{ description: a, b }`) YAML'da `b: null` doğuruyor, açıklama ilk virgülde kesiliyor: `/market/klines` 400 · `/market/mark-klines` 400 · `/barters/{id}/items` 200 · `/sk/onboarding/strike/{id}/close` 409 · `/sk/forge/strike` 200 · `/sk/packs/open` 200 · `/sk/packs/openings` 200. Kaynakta 7 satır (`klines.route.ts` ×2, `barter.route.ts` ×1, `sk.kimlikli.route.ts` ×4).
+- **Düzeltme:** 7 satır çift tırnağa alındı (yalnız `@openapi` yorumu, çalışan kod yok); yeniden üretilen spec'te null **0**, açıklamalar tam. **Z2:** `/market/mark-klines` 200 açıklaması + `markKlinesCevapSemasi.candles` yorumu: son mum süren saattir (closeTime gelecekte), close canlı fiyat değil, canlı nokta `gorunurDurum.markFiyat`; önbellek isabetinde ≤ aralık/2 eski olabilir.
+- **Nöbet:** `openapi-yaz` O6 (spec'te null değer yok + kaynakta `* … { description: <tırnaksız> …, …` satırı yok + iki 400 açıklaması tam metin) · O7 (Z2 cümlesi) → **7/7**; tsc 0.
+- **Mutasyon:** `tools/nobet/p08g_z_mutasyon.py` **4/4 öldü** (barter / mark 400 / sk sayfa satırı tırnaksız geri · Z2 cümlesi silindi).
+- **Tam süit:** koşulmadı — değişiklik yalnız OpenAPI yorum blokları + bir şema yorumu + `openapi-yaz` testi (çalışan kod değişmedi). Hedefli: `openapi-yaz` + `mark-klines` + `klines` = **3 süit 59/59**.
+
 ## 2026-11-02 · S-P08g · P08-PLAN §4 S3 — `GET /market/mark-klines` (perp mark mumu, P08 grafiği) · dal `sk-p08g-mark-klines` ← origin/sk ef2c65ac · worktree `../Server-p08g` · Opus 5.5 · orkestra local_938ef051 · **iniş orkestranın**
 - **Neden:** P08 grafiği mark fiyatıyla çizilir (KARAR 40: tasfiye tetiği mark); spot `/market/klines` üstüne çizilen LIQ çizgisi başka birimde kalırdı. Sunucu içi hat (`perp.kaynak.ts` › `markMumlari`) istemciye açık değildi.
 - **Ölçüm (2026-11-01 23:42Z, kamu ucu):** `fapi/v1/markPriceKlines` satırı spot klines biçimi (12 alan, [5] = "0"); `x-mbx-used-weight-1m` IP geneli (bu makinenin öteki çağrıları dahil); kademe limit 1→1 · 499→2 · 1000→5 · 1500→10 (Binance tablosuyla uyumlu).

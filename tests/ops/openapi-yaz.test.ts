@@ -8,6 +8,10 @@
  *   O3 Android'in ilk gün tükettiği açık uçlar spec'te: /sk/time · /sk/bootstrap · /app-info/{platform}
  *   O4 üretilen dosya git'e girmez (tools/openapi/.gitignore)
  *   O5 M4 SK yolları belgede
+ *   O6 spec'te null değer yok: tırnaksız virgüllü akış eşlemi (`{ description: a, b }`) YAML'da
+ *      `b: null` anahtarı doğurur ve açıklamayı ilk virgülde keser (S-P08g denetim Z1, 2026-11-02 —
+ *      7 cevapta 10 kırık anahtar); kaynakta da bu kalıp yasak (spec'e girmeyen blok da kaçmasın)
+ *   O7 `/market/mark-klines` 200 açıklaması son mumun süren saat olduğunu söyler (Z2)
  * Tam ağaç derleme kapısı da budur (eski `tests/configuration/openapi-derleme.test.ts`,
  * M4 · S5-f, 2026-09-29, `sk-birikim`de buraya indirildi): betik `swagger.ts` › `options`
  * kalıbını `failOnErrors` ile derler; tek bir bozuk `@openapi` bloğu (ör. tırnaksız `{id}`
@@ -82,6 +86,33 @@ describe('S-A1 · npm run openapi', () => {
   it('O4 üretilen tools/openapi/openapi.json git’e girmez', () => {
     const yoksay = fs.readFileSync(path.join(KOK, 'tools/openapi/.gitignore'), 'utf8');
     expect(yoksay.split('\n')).toContain('openapi.json');
+  });
+
+  it('O6 spec’te null değer yok; kaynakta tırnaksız virgüllü akış eşlemi açıklaması yok', () => {
+    const nullar: string[] = [];
+    const gez = (o: unknown, yol: string) => {
+      if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) v === null ? nullar.push(`${yol} › ${k}`) : gez(v, `${yol}/${k}`);
+    };
+    gez(spec, '');
+    expect(nullar).toEqual([]);
+    const dosyalar = (fs as unknown as { globSync(k: string, o: { cwd: string }): string[] }).globSync('src/features/**/*.ts', { cwd: KOK });
+    const kirik = dosyalar.flatMap((d) =>
+      fs
+        .readFileSync(path.join(KOK, d), 'utf8')
+        .split('\n')
+        .map((satir, i) => [satir, i + 1] as const)
+        .filter(([satir]) => /^\s*\*.*\{\s*description:\s*[^"'\s][^}]*,/.test(satir))
+        .map(([, n]) => `${d}:${n}`),
+    );
+    expect(kirik).toEqual([]);
+    expect(spec.paths['/market/mark-klines'].get.responses['400'].description).toBe('Geçersiz sorgu (perp kapsamı dışı sembol, bilinmeyen aralık, limit)');
+    expect(spec.paths['/market/klines'].get.responses['400'].description).toBe('Geçersiz sorgu (kapsam dışı sembol, bilinmeyen aralık, limit, startTime)');
+  });
+
+  it('O7 mark-klines 200: son mum süren saat, close canlı fiyat değil', () => {
+    const d: string = spec.paths['/market/mark-klines'].get.responses['200'].description;
+    expect(d).toContain('Son mum süren saattir');
+    expect(d).toContain('gorunurDurum.markFiyat');
   });
 
   it('O5 M4 SK yolları belgede', () => {

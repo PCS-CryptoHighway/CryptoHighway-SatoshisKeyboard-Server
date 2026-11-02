@@ -1,0 +1,6 @@
+--- S-P08g-z (2026-11-02) — hedef: tests/ops/openapi-yaz.test.ts (O6/O7)
+z1-barter-tirnaksiz	ÖLDÜ
+z2-mark-400-tirnaksiz	ÖLDÜ
+z3-sk-sayfa-tirnaksiz	ÖLDÜ
+z4-son-mum-cumlesi-yok	ÖLDÜ
+öldü 4 / 4

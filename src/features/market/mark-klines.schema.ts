@@ -38,6 +38,7 @@ export const markKlinesCevapSemasi = z
     symbol: z.enum(PERP_MARK_KAPSAMI),
     interval: z.enum(ARALIKLAR),
     source: z.literal('binance-usdm-mark'),
+    /** Eskiden yeniye; SON mum süren saattir (closeTime gelecekte) — close'u canlı fiyat değildir, canlı nokta `gorunurDurum.markFiyat`. */
     candles: z
       .array(
         z
