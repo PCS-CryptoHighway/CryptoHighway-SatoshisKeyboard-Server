@@ -85,6 +85,13 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     }
     expect(KALIP_BAGLARI.map(([k]) => k)).toEqual(expect.arrayContaining([tpSlKalibi, cagriKalibi, likiditeKalibi, tasfiyeKalibi]));
   });
+  it('S-P09-0 · `rejim` iskeleti: kayıtta, ders hazır değil (`seferTanimi` null), her bağ 400 INVALID_DECISION', () => {
+    const k = trainKalipKaydi().find((x) => x.id === 'rejim')!;
+    expect(k.seferTanimi!({}, 'P09')).toBeNull();
+    for (const bag of [() => k.dogrula({}, {}), () => k.ac({}, undefined as never, null), () => k.ilerlet({}, undefined as never, [])]) {
+      expect(bag).toThrow(expect.objectContaining({ kod: 'INVALID_DECISION', http: 400 }));
+    }
+  });
   it('Blok 536 · KARAR 140: kısmi VOID kancası yalnız P04 `bolge`da; öteki kalıplarda veri boşluğu bütün turu VOID eder (davranış değişmedi)', () => {
     expect(trainKalipKaydi().filter((k) => typeof k.kismiVoid === 'function').map((k) => k.id)).toEqual(['bolge']);
   });

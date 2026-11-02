@@ -30,7 +30,7 @@ import fs from 'fs';
 import path from 'path';
 
 import kayitDosyasi from '../../src/content/sk/kaynak-izi/kayit.json';
-import { TRAIN_HATA_HTTP } from '../../src/features/sk-train/kalip.arayuz';
+import { TRAIN_HATA_HTTP, TRAIN_KALIPLARI } from '../../src/features/sk-train/kalip.arayuz';
 import { trainIcerigiOku, yayindakiDersler } from '../../src/features/sk-train/icerik.yukleyici';
 import { DERS_TURLERI, type TrainDersi } from '../../src/features/sk-train/train.schema';
 
@@ -119,6 +119,11 @@ describe('İ2 · kalıp ve tür', () => {
     P01: ['T024', 'KARAR'], P02: ['T022', 'KARAR'], P03: ['T014', 'KARAR'], P04: ['T013', 'ALGI'],
     P05: ['T030', 'KARAR'], P06: ['Y012', 'KARAR'], P07: ['A017', 'ALGI'], P08: ['T004', 'BILGI'],
   };
+
+  it('S-P09-0 · kalıp adları: tablodaki kalıplar + `rejim` (P09; dersi C-P09 ile doğar) = TRAIN_KALIPLARI (iOS T7 kaynağı)', () => {
+    expect([...new Set([...Object.values(KALIP), 'rejim'])].sort()).toEqual([...TRAIN_KALIPLARI].sort());
+    expect(DERSLER.filter((d) => d.kalip === 'rejim').map((d) => d.id)).toEqual(DERSLER.some((d) => d.id === 'P09') ? ['P09'] : []);
+  });
 
   it.each(Object.keys(KALIP))('%s: kalıp §3.6 tablosundaki · kavram ve tür defterdeki', (id) => {
     const d = ders(id);
