@@ -64,11 +64,7 @@
    "tr": []
   },
   "onaysiz": {
-   "tr": [
-    "train:durum.suresiDoldu",
-    "train:p09.sure.hatirlat",
-    "train:p09.sure.kapandi"
-   ]
+   "tr": []
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",

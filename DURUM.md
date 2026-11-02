@@ -1,5 +1,23 @@
 # DURUM — Server
 
+## 2026-11-02 · 552 · Onay 212 — onaylı baytlar + mühürler + «yatay» kararı · dal `sk-p09-4` (ffad49b0 üstü) · **`tests/sk` 185/185 · 0 kırmızı**
+- **Hüküm** (`DENETIM-TR-ONAY-212-2026-11-02.md`): 3 ONAY · 2 DÜZELT · KARAR.
+- **Baytlar:**
+  - `durum.suresiDoldu` SÜRESİ DOLDU · `p09.sure.hatirlat`: ONAY, bayt aynen.
+  - `p09.sure.kapandi` TR DÜZELT «…{{p2}} gündür yeni okuma yok. Daily Streak vermez.»
+  - `p09.seriYok` TR DÜZELT «Bir okumanın mum kaydı eksikti. Bu tur Daily Streak vermez.» (KARAR 60; EN aynen).
+  - `p09.seriSatiri` TR «Gold · Günlük Görevler ve sezona yazıldı.» · EN «Gold · counts for Daily Quests and the season.» (KARAR 65 c).
+- **Mühürler** (`sk-train-etiket`):
+  - ONAY_212 TR+EN: 4 anahtar.
+  - ONAY_211 yeniden bağlandı (ab383b34a5ad / 9b6bc0ca980a).
+  - ONAY_210 kümesi 86 → 85, `p09.seriYok` Onay 212'ye geçti. Mühür yeniden hesaplandı: 78ea4140ca3a / 99e849954eb8; eski 47b54396d33a / 662161e806e1.
+  - P09 toplamı 89 = 85 + 1 + 3.
+- **Defterler boş:** `index.json` `onaysiz.tr` = [] (üreticiyle, onaysız 0) · `SOZ_374_I18N_ONAYSIZ` = [].
+- **KARAR (KARAR 16, Onay 212 §C):** P09 «YATAY» kalır. `tr-dilim-166` D2: küme `YONSUZ_PIYASA` (ajan eğilimi 3 + P09 7). Kalıcı kural eklendi: EN eşi «flat» olan ya da `strike.*` sayfasındaki TR'de «yatay» 0; her «yatay» satırının EN eşi bulundu (vakum denetimi). Yorum KARAR 89'un gerçek metniyle düzeltildi.
+- **Kanıt:**
+  - `tests/sk/` tam koşusu (kilit, 14:31–, yük başta 167): **185/185 süit · 3743 geçti · 1 atlandı · 0 kırmızı.**
+  - Önce etkilenen 6 süit 269/269.
+
 ## 2026-11-02 · 552 · KURAL (orkestra): Server inişinden önce kanıt = `tests/sk` TAM koşusu · f58becbf ölçümü
 - **Kural:** Server dalı inmeden önce `bash scripts/test-izole.sh tests/sk/` tam koşusu, `~/sk-data/log/server-tam-suit.lock` kilidi altında (aynı anda tek). Hedefli küme kanıt sayılmaz: 4a/seri/4b raporlarımın hedefli kümesi `canli-dil` · `tr-dilim-166` · `sk-saat-test`i kaçırdı, sk'deki 4 kırmızı görünmedi. Rapor kırmızı sayısını ve her birinin adını taşır.
 - **f58becbf (paket 30504759 + 4b fc57d46f + test düzeltmesi):** 185 süit · 2 kırmızı süit / **3 kırmızı test** · 3739 geçti · 1 atlandı (14:16–, yük başta 16). Kırmızılar yalnız beklenenler:

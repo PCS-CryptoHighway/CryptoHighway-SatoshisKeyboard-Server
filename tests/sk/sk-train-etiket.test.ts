@@ -325,10 +325,25 @@ const ONAY_207_EN: Record<string, string> = {
 const ONAY_205: Record<string, string> = { 'kart.birTur': '582c357aeea8' };
 const ONAY_205_EN: Record<string, string> = { 'kart.birTur': '0c780a757ea6' };
 /** I-P09b Z2 · Onay 211 (`DENETIM-TR-ONAY-211-2026-11-02.md`): P09 karne seri satırı, 1/1 ONAY, bayt değişmedi. */
-const ONAY_211: Record<string, string> = { 'p09.seriSatiri': '4519fc137de7' };
-const ONAY_211_EN: Record<string, string> = { 'p09.seriSatiri': 'ad0ca3e4789e' };
-/** S-P09-4: onay bekleyen P09 süre satırları (onay inince mühüre geçer, listeden çıkar). */
-const SURE_BEKLER: string[] = ['p09.sure.hatirlat', 'p09.sure.kapandi'];
+// Onay 212 B #5 DÜZELT (KARAR 65 c: EN «Daily Quests», TR «Günlük Görevler») ile yeniden bağlandı (eski 4519fc137de7 / ad0ca3e4789e).
+const ONAY_211: Record<string, string> = { 'p09.seriSatiri': 'ab383b34a5ad' };
+const ONAY_211_EN: Record<string, string> = { 'p09.seriSatiri': '9b6bc0ca980a' };
+/**
+ * S-P09-4 · Onay 212 (`DENETIM-TR-ONAY-212-2026-11-02.md`): 3 yeni anahtar (2 ONAY · `p09.sure.kapandi` DÜZELT «gündür») +
+ * `p09.seriYok` yeniden onay (Onay 210 #64 DÜZELT, KARAR 60: bu rolde TR «seri» 0 → «Daily Streak»; EN aynen).
+ */
+const ONAY_212: Record<string, string> = {
+  'durum.suresiDoldu': 'fa264a87a934',
+  'p09.sure.hatirlat': 'a5737b478fa8',
+  'p09.sure.kapandi': 'f707c4daee57',
+  'p09.seriYok': '1eb1ed0502f6',
+};
+const ONAY_212_EN: Record<string, string> = {
+  'durum.suresiDoldu': 'b0055e6950e4',
+  'p09.sure.hatirlat': '2b9ec4102081',
+  'p09.sure.kapandi': '420a420b1f3b',
+  'p09.seriYok': 'ac5fbae02336',
+};
 const ONAY_197: Record<string, string> = { 'likidite.olay.dolum': '0e26f2c6227d' };
 const ONAY_197_EN: Record<string, string> = { 'likidite.olay.dolum': 'ac60ae17086c' };
 const ONAY_196: Record<string, string> = {
@@ -572,32 +587,46 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     expect(Object.keys(ONAY_207).filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
   });
 
-  it('onay 210: P09 `train:` 86 satır (hata.BOX_CHANGED · kart.okuma_* · p09.*) TR (DÜZELT kart.okuma_one · p09.kilitli «KİLİTLİ»; TR one = other, Blok 166 I8) + EN mühürlü; onaysız defterde değil', () => {
+  it('onay 210: P09 `train:` 85 satır (hata.BOX_CHANGED · kart.okuma_* · p09.*; `p09.seriYok` Onay 212\'de) TR (DÜZELT kart.okuma_one · p09.kilitli «KİLİTLİ»; TR one = other, Blok 166 I8) + EN mühürlü; onaysız defterde değil', () => {
     // `DENETIM-TR-ONAY-210-2026-11-02.md`: i18n 86 → 84 ONAY · 2 DÜZELT (düzeltilmiş bayt mühürde). Mühür = sha256[:12] of
     // JSON [[anahtar, değer], …] anahtar sırasıyla; satır eklenir/değişirse kırmızı (yeni Onay gerekir).
     const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
-    // `p09.seriSatiri` Onay 211'in (aşağıda); bu mühür 210'un 86 satırı. P09 kümesi bugün 86 + 1 = 87 (aşağıdaki test).
-    const p09 = (j: Record<string, string>) => Object.keys(j).filter((k) => (k.startsWith('p09.') && !(k in ONAY_211) && !SURE_BEKLER.includes(k)) || k.startsWith('kart.okuma') || k === 'hata.BOX_CHANGED').sort();
+    // `p09.seriSatiri` Onay 211'in, `p09.seriYok` + `p09.sure.*` Onay 212'nin (aşağıda); bu mühür 210'un kalan 85 satırı
+    // (86'dan `p09.seriYok` çıktı → mühür yeniden hesaplandı; eski 47b54396d33a / 662161e806e1). P09 kümesi bugün 89.
+    const p09 = (j: Record<string, string>) => Object.keys(j).filter((k) => (k.startsWith('p09.') && !(k in ONAY_211) && !(k in ONAY_212)) || k.startsWith('kart.okuma') || k === 'hata.BOX_CHANGED').sort();
     expect(p09(TR)).toEqual(p09(EN));
-    expect(p09(TR)).toHaveLength(86);
+    expect(p09(TR)).toHaveLength(85);
     const muhur = (j: Record<string, string>) => sha(JSON.stringify(p09(j).map((k) => [k, j[k]])));
-    expect([muhur(TR), muhur(EN)]).toEqual(['47b54396d33a', '662161e806e1']);
+    expect([muhur(TR), muhur(EN)]).toEqual(['78ea4140ca3a', '99e849954eb8']);
     // TR one = other (Türkçede sayıdan sonra ad tekil; nöbet I8 · A7): DÜZELT baytı iki biçimde de, «HER BİRİ» düşer.
     expect([TR['kart.okuma_one'], TR['kart.okuma_other'], TR['p09.kilitli']]).toEqual(['{{p1}} OKUMA · KİLİTTEN ~{{p2}} SA SONRA PUANLANIR', '{{p1}} OKUMA · KİLİTTEN ~{{p2}} SA SONRA PUANLANIR', 'KİLİTLİ']);
     const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
     expect(p09(TR).filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
   });
 
-  it('onay 211: P09 karne seri satırı (I-P09b Z2) TR + EN onaylı baytta (pilot P09-T012 :602); P09 kümesi 87 satır, hiçbiri onaysız defterde değil', () => {
+  it('onay 211 (+ 212 DÜZELT): P09 karne seri satırı (I-P09b Z2) TR + EN onaylı baytta; P09 kümesi 89 satır, hiçbiri onaysız defterde değil', () => {
     const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
     expect(Object.fromEntries(Object.keys(ONAY_211).map((k) => [k, sha(TR[k] ?? '')]))).toEqual(ONAY_211);
     expect(Object.fromEntries(Object.keys(ONAY_211_EN).map((k) => [k, sha(EN[k] ?? '')]))).toEqual(ONAY_211_EN);
-    expect([EN['p09.seriSatiri'], TR['p09.seriSatiri']]).toEqual(['Gold · counts for the daily task and the season.', 'Gold · günlük görev ve sezona yazıldı.']);
-    const hepsi = (j: Record<string, string>) => Object.keys(j).filter((k) => (k.startsWith('p09.') && !SURE_BEKLER.includes(k)) || k.startsWith('kart.okuma') || k === 'hata.BOX_CHANGED').sort();
+    expect([EN['p09.seriSatiri'], TR['p09.seriSatiri']]).toEqual(['Gold · counts for Daily Quests and the season.', 'Gold · Günlük Görevler ve sezona yazıldı.']);
+    const hepsi = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p09.') || k.startsWith('kart.okuma') || k === 'hata.BOX_CHANGED').sort();
     expect(hepsi(TR)).toEqual(hepsi(EN));
-    expect(hepsi(TR)).toHaveLength(87); // Onay 210 (86) + Onay 211 (1)
+    expect(hepsi(TR)).toHaveLength(89); // Onay 210 (85) + Onay 211 (1) + Onay 212 P09 (3: seriYok · sure.hatirlat · sure.kapandi)
     const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
     expect(hepsi(TR).filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
+  });
+
+  it('onay 212: S-P09-4 süre satırları + `durum.suresiDoldu` + `p09.seriYok` yeniden onay — TR + EN onaylı baytta; onaysız defterde değil', () => {
+    const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
+    expect(Object.fromEntries(Object.keys(ONAY_212).map((k) => [k, sha(TR[k] ?? '')]))).toEqual(ONAY_212);
+    expect(Object.fromEntries(Object.keys(ONAY_212_EN).map((k) => [k, sha(EN[k] ?? '')]))).toEqual(ONAY_212_EN);
+    expect([TR['durum.suresiDoldu'], TR['p09.sure.kapandi'], TR['p09.seriYok']]).toEqual([
+      'SÜRESİ DOLDU',
+      'Tur {{p1}}/3 okumayla kapandı: {{p2}} gündür yeni okuma yok. Daily Streak vermez.',
+      'Bir okumanın mum kaydı eksikti. Bu tur Daily Streak vermez.',
+    ]);
+    const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
+    expect(Object.keys(ONAY_212).filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
   });
 
   it('onay 197: likidite dolum zili TR (DÜZELT «emir defteri») + EN onaylı baytta (sha256[:12]) ve onaysız defterde değil', () => {

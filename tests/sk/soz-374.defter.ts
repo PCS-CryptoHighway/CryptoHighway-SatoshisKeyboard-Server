@@ -106,5 +106,6 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // → mühür `sk-train-etiket` ONAY_211 (+ EN ONAY_211_EN); defter yine boş.
 // S-P09-4 (EXPIRE d1): tur/sefer durumu `train:durum.suresiDoldu` + 7. gün dönüş zili `train:p09.sure.hatirlat` + karne
 // sebep satırı `train:p09.sure.kapandi` (pilotta yok; söz EXPIRE d1 E4 · KARAR 57 m3 «SÜRESİ DOLDU» eşlemesi) → defterde,
-// onay okuması bekliyor (yazan onaylamaz — KARAR 81 c); onay satırı buradan ve `index.json`dan çıkarır.
-export const SOZ_374_I18N_ONAYSIZ: string[] = ['train:durum.suresiDoldu', 'train:p09.sure.hatirlat', 'train:p09.sure.kapandi'];
+// onay okuması bekledi. Onay 212 (`DENETIM-TR-ONAY-212-2026-11-02.md`, başka göz): 2 ONAY · 1 DÜZELT («gündür») → mühür
+// `sk-train-etiket` ONAY_212 (+ EN ONAY_212_EN; `p09.seriYok` · `p09.seriSatiri` yeniden onay aynı Onay'da); defter yine boş.
+export const SOZ_374_I18N_ONAYSIZ: string[] = [];

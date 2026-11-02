@@ -434,7 +434,7 @@
  "p09.turKapanisi": "Round close",
  "p09.turKapanir": "Closes when all 3 reads have a result.",
  "p09.seriYok": "A read had a missing candle record. This round gives no streak.",
- "p09.seriSatiri": "Gold · counts for the daily task and the season.",
+ "p09.seriSatiri": "Gold · counts for Daily Quests and the season.",
  "p09.sure.hatirlat": "Locked reads: {{p1}}/3. Lock a new read, or this round closes in {{p2}} days with no streak.",
  "p09.sure.kapandi": "Round closed with {{p1}}/3 reads: no new read for {{p2}} days. No streak.",
  "p09.cumleSonra_one": "AFTER {{p1}} SCORED READ",

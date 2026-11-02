@@ -297,9 +297,10 @@ describe('Blok 166 · C — çoğul', () => {
 
 /**
  * D  KARAR 89 (Denetim Blok 168 `DENETIM-TR-ONAY-3-2026-10-09.md` §D (c) + §G G-1):
- *    "fiyat kımıldamadı" (First Strike düz sonucu) rolünün TR sözü **düz**;
- *    ⓘ "yatay dahil" → "düz dahil". "Yatay" yalnız eğilim rolünde kalır (ajan
- *    piyasa okuması: yukarı / aşağı / yatay — SIDEWAYS, başka rol). G-1: ek
+ *    «"Fiyat kımıldamadı" rolünün TR sözü "düz"; "Başa baş" yalnız break-even
+ *    rolünde» (DERSLER.md KARAR 89); ⓘ "yatay dahil" → "düz dahil". Kapsamı
+ *    düz-sonuç rolüdür. "Yatay" yalnız **yönsüz piyasa** rolünde kalır: ajan
+ *    eğilimi (SIDEWAYS) + P09 rejimi (RANGE) — Onay 212 §C KARAR 16. G-1: ek
  *    kesmesi kanonu düz ' (gold'u); satır cümle başı → büyük harf.
  *    EN değişmez ("flat included" · "Connect your account…"); §D (d) "Nothing
  *    burns and no real money moves." açıklama cümlesi olarak kalır.
@@ -320,19 +321,33 @@ describe('Blok 166 · D — KARAR 89', () => {
     );
     expect(en[4]).toBe('Connect your account with Apple or Google to keep the gold on every device.');
   });
-  it('D2 aynı rol taraması: TR i18n + ⓘ TR\'de "yatay" yalnız eğilim rolünde (ajan okuması)', () => {
-    // Ölçülen (Blok 166): 3 eğilim geçişi; düz-sonuç rolünde 0.
-    const EGILIM = new Set([
+  it('D2 aynı rol taraması: TR i18n + ⓘ TR\'de "yatay" yalnız yönsüz piyasa rolünde (ajan eğilimi + P09 rejimi); düz-sonuçta 0', () => {
+    // Ölçülen (Blok 166): 3 eğilim geçişi. Onay 212 §C (KARAR 16): P09 YATAY = yönsüz piyasa (RANGE), aynı rol → 7 anahtar.
+    const YONSUZ_PIYASA = new Set([
       'i18n/tr/ajan.json.egilim.yatay',
       'info-tr/agent.icerik.tr.json.sayfalar.agent.reading.nasil[0]',
       'info-tr/agent.icerik.tr.json.sayfalar.agent.reading.nasil[1]',
+      'i18n/tr/train.json.p09.ipucu',
+      'i18n/tr/train.json.p09.karar.YATAY',
+      'i18n/tr/train.json.p09.durum.range',
+      'i18n/tr/train.json.p09.isabet.yatay',
+      'i18n/tr/train.json.p09.kuralOzet',
+      'i18n/tr/train.json.p09.olay.range.dogru',
+      'i18n/tr/train.json.p09.olay.range.yanlis',
     ]);
     const aday = [
       ...jsonDizeleri(path.join(SK, 'i18n/tr')).map(([y, s]) => [`i18n/tr/${y}`, s] as [string, string]),
       ...jsonDizeleri(path.join(SK, 'info-tr')).map(([y, s]) => [`info-tr/${y}`, s] as [string, string]),
     ];
     const yatay = aday.filter(([, s]) => /yatay/i.test(s)).map(([y]) => y);
-    expect(yatay.filter((y) => !EGILIM.has(y))).toEqual([]);
+    expect(yatay.filter((y) => !YONSUZ_PIYASA.has(y))).toEqual([]);
+    // Kalıcı kural (Onay 212 §C ii): EN eşi «flat» olan ya da `strike.*` sayfasındaki TR'de «yatay» 0 (düz-sonuç rolü).
+    const en = new Map<string, string>([
+      ...jsonDizeleri(path.join(SK, 'i18n/en')).map(([y, s]) => [`i18n/tr/${y}`, s] as [string, string]),
+      ...jsonDizeleri(path.join(SK, 'info')).map(([y, s]) => [`info-tr/${y.replace(/^([^.]+)\.icerik\.json/, '$1.icerik.tr.json')}`, s] as [string, string]),
+    ]);
+    expect(yatay.filter((y) => !en.has(y))).toEqual([]); // vakum: her «yatay» satırının EN eşi bulundu
+    expect(yatay.filter((y) => /\bflat\b/i.test(en.get(y)!) || /^info-tr\/strike\./.test(y) || /\.strike\./.test(y))).toEqual([]);
     expect(aday.filter(([, s]) => /düz dahil/.test(s)).map(([y]) => y)).toEqual([
       'info-tr/strike.icerik.tr.json.sayfalar.strike.offer.nasil[3]',
     ]);

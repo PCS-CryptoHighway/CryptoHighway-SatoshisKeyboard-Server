@@ -96,16 +96,17 @@ describe('S · süre sabitleri · kural · kanca · karne (saf)', () => {
     expect(g('BITTI').tur.rozet).toBe('ACIK');
     expect(g('BITTI').tur).not.toHaveProperty('sureSatiri');
   });
-  it('i18n: üç satır EN+TR Server kataloğunda, TR onay bekliyor (yazan onaylamaz)', () => {
+  it('i18n: üç satır EN+TR Server kataloğunda, TR Onay 212 ile onaylı', () => {
     const en = oku('src/content/sk/i18n/en/train.json');
     const tr = oku('src/content/sk/i18n/tr/train.json');
     const anahtarlar = ['durum.suresiDoldu', 'p09.sure.hatirlat', 'p09.sure.kapandi'];
     expect(anahtarlar.map((k) => [en[k], tr[k]])).toEqual([
       ['EXPIRED', 'SÜRESİ DOLDU'],
       ['Locked reads: {{p1}}/3. Lock a new read, or this round closes in {{p2}} days with no streak.', 'Kilitli okuma: {{p1}}/3. Yeni okuma kilitle; yoksa bu tur {{p2}} gün sonra Daily Streak vermeden kapanır.'],
-      ['Round closed with {{p1}}/3 reads: no new read for {{p2}} days. No streak.', 'Tur {{p1}}/3 okumayla kapandı: {{p2}} gün yeni okuma yok. Daily Streak vermez.'],
+      ['Round closed with {{p1}}/3 reads: no new read for {{p2}} days. No streak.', 'Tur {{p1}}/3 okumayla kapandı: {{p2}} gündür yeni okuma yok. Daily Streak vermez.'],
     ]);
-    expect(oku('src/content/sk/index.json').i18n.onaysiz.tr).toEqual(expect.arrayContaining(anahtarlar.map((k) => `train:${k}`)));
+    // Onay 212 (DÜZELT «gündür»): onaylı, defterde değil (mühür `sk-train-etiket` ONAY_212)
+    expect(oku('src/content/sk/index.json').i18n.onaysiz.tr.filter((x: string) => anahtarlar.some((k) => x === `train:${k}`))).toEqual([]);
   });
 });
 
