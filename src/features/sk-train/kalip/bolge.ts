@@ -50,6 +50,7 @@ import {
 } from '../kalip.arayuz'
 import { TurAcGovdesiSemasi } from '../train.schema'
 import { siraninTuru } from '../tur.atama'
+import { sureSabitleri, yarimTurSuresi, type SureSabitDegerleri, type YarimTurSuresi } from './sure.tavani'
 
 // ─── Sabitler (pilot :242 aynen; kaynak izi `kaynak-izi/kayit.json`) ─────────
 
@@ -313,6 +314,14 @@ const tutmadiMi = (z: Bolge) => z.st === 'broken' || z.st === 'flat'
 const araBul = (z: Bolge, p: number) => (z.side === 'S' ? p - z.y1 : z.y0 - p)
 
 export const bolgeAktifMi = aktifMi
+
+/** 4c S-P04-SURE: yarım tur süre sabitleri (p04.json, kaynak izi SZGMA4E6) — `bolgeSabitleri` bunları İSTEMEZ. */
+export const bolgeSureSabitleri = (sabitler: DersSabitleri): SureSabitDegerleri => sureSabitleri(sabitler, 'bolge')
+
+/** 4c: aktif (`wait`/`eval`) bölge varken ya da bölge yokken null; sayaç son ÇİZİM anından (`lockT`). */
+export function bolgeSureDurumu(t: SureSabitDegerleri, bolgeler: readonly Bolge[], simdiMs: number): YarimTurSuresi | null {
+  return yarimTurSuresi(t, bolgeler.map((z) => ({ lockT: z.lockT, aktif: aktifMi(z) })), simdiMs)
+}
 export const bolgeSinandiMi = sinandiMi
 
 /** pilot `onPrice(p,tm)` :269 — bölgeleri yerinde günceller; değişen var mı döner. */

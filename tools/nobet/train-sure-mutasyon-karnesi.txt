@@ -1,9 +1,10 @@
-# S-P09-4 · yarım P09 turu süre tavanı · elle mutasyon (tools/nobet/train_sure_mutasyon.py) · hedef tests/sk/sk-train-sure.test.ts · 2026-11-02
+# S-P09-4 + 4c S-P04-SURE · yarım tur süre tavanı · elle mutasyon (tools/nobet/train_sure_mutasyon.py) · hedef tests/sk/sk-train-sure{,-p04}.test.ts · 2026-11-02
 s01-zil-siniri	ÖLDÜ
 s02-kapanis-siniri	ÖLDÜ
 s03-capa-sonuc-ani	ÖLDÜ
 s04-acik-okumada-isler	ÖLDÜ
 s05-ilk-kilitten-sayar	ÖLDÜ
+s06-aktifte-isler	ÖLDÜ
 k01-kapanista-da-zil	ÖLDÜ
 k02-zil-gun-sayisi	ÖLDÜ
 k03-zil-anahtari-uykusuz	ÖLDÜ
@@ -17,6 +18,13 @@ t05-kapanis-zili-yok	ÖLDÜ
 t06-ders-sabiti-tamamlanmaz	ÖLDÜ
 t07-taramaya-binmez	ÖLDÜ
 a01-gecis-izinsiz	ÖLDÜ
-öldü 18 / 18 · eşdeğer 0 · sağ 0
-# t02 ilk biçimi derlenmedi (kapanis tip daralması); zamanı kaydıran biçimle yeniden yazıldı, test «erken sureDoldur no-op» eklendi.
+p01-bolge-degende-isler	ÖLDÜ
+p02-sonuc-bolgesiz	ÖLDÜ
+p03-sonuc-kalibasorulmaz	ÖLDÜ
+p04-karne-satirsiz	ÖLDÜ
+p05-kosul-suresi-dolani-sayar	ÖLDÜ
+p06-veri-adi	ÖLDÜ
+p07-cumle-dersi	ÖLDÜ
+öldü 26 / 26 · eşdeğer 0 · sağ 0
+# 4c: P09 çapaları ortak çekirdeğe (kalip/sure.tavani.ts) ve olay kurucusuna taşındı (s01–s06 · k01–k03 her iki kalıp testine), P09 18 mutantının hepsi yeniden öldü; p01–p07 P04.
 # Bilerek mutant yok: `sureZilleri` belleği (silinse `bildir` tekilliği yine tek satır yazar — yalnız fazla upsert; davranış eşdeğer).

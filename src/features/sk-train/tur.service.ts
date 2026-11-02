@@ -307,6 +307,11 @@ export interface KalipEki {
    */
   sureTavani?(sabitler: DersSabitleri, durumVerisi: unknown, simdiMs: number): { zil: KalipZilOlayi | null; kapanis: KalipZilOlayi | null } | null;
   /**
+   * 4c S-P04-SURE: SURESI_DOLDU adımının `sonuc`u (herkese açık), kalıp karnesi sonuçtan okuyorsa (P04 `bolgeKayitlari`).
+   * Tanımsız = yalnız `{ suresiDoldu }` (P09: karne iç durumdan okur). Sonuca her zaman `suresiDoldu: { olay }` eklenir.
+   */
+  sureSonucu?(sabitler: DersSabitleri, durumVerisi: unknown): Record<string, unknown>;
+  /**
    * R3-PLAN (g) · KARAR 146: açık seferin bekleme/izleme görünür durumu (P05 ölçer · P03 izleme) — algılayıcının
    * kendi saf hesabı, worker'ın okuduğu mumlarla. GET /sefer/:id okur; veri yoksa alan null (OFFLINE).
    */
@@ -1639,10 +1644,13 @@ export class TurServisi implements HatServisi {
       if (t.durum !== 'ACIK') return null;
       const { dersId } = await tx.skTrainSefer.findUniqueOrThrow({ where: { id: t.seferId }, select: { dersId: true } });
       const m = motorOku(t.sonucJson);
-      const k = this.kalip(t.kalip)?.sureTavani?.(this.sureSabitleri(dersId, m), m.durumVerisi, simdi);
+      const kalip = this.kalip(t.kalip);
+      const s = this.sureSabitleri(dersId, m);
+      const k = kalip?.sureTavani?.(s, m.durumVerisi, simdi);
       if (!k?.kapanis) return null;
       const b = birikimBaslat(t, m);
-      adimEkle(b, { durum: 'SURESI_DOLDU', dolumlar: [], durumVerisi: m.durumVerisi, sonuc: { suresiDoldu: { olay: k.kapanis.olay } }, seferSonu: 'SURESI_DOLDU' });
+      const sonuc = { ...(kalip?.sureSonucu?.(s, m.durumVerisi) ?? {}), suresiDoldu: { olay: k.kapanis.olay } };
+      adimEkle(b, { durum: 'SURESI_DOLDU', dolumlar: [], durumVerisi: m.durumVerisi, sonuc, seferSonu: 'SURESI_DOLDU' });
       return { yazim: await this.yaz(tx, t, b, 'SUNUCU', simdi), dersId, kapanis: k.kapanis };
     });
     if (!sonuc) return false;
@@ -1706,6 +1714,8 @@ export class TurServisi implements HatServisi {
       if (Object.keys(seferVeri).length) await tx.skTrainSefer.update({ where: { id: sefer.id }, data: seferVeri });
       if (seferSonu) {
         seferSonu.kosulTuttu = await this.kosulTuttu(tx, t, sefer);
+        // 4c: süresi dolan sefer ders koşuluna sayılmaz (KARAR 48 sayımı BITTI|IFLAS; önceki 5 bitişle «eşit» tutmasın).
+        if (seferSonu.durum === 'SURESI_DOLDU' && seferSonu.kosulTuttu === true) seferSonu.kosulTuttu = false;
         await this.karneYaz(tx, t, sefer, seferSonu.durum);
       }
     }

@@ -204,6 +204,8 @@
  "p04.tablo.donus": "DÖN.",
  "p04.tablo.sonuc": "SONUÇ",
  "p04.tablo.not": "BOY · ARA KİLİTTE, ATR",
+ "p04.sure.hatirlat": "Çizili bölge: {{p1}}/3. Yeni bölge çiz; yoksa bu tur {{p2}} gün sonra Daily Streak vermeden kapanır.",
+ "p04.sure.kapandi": "Tur {{p1}}/3 bölgeyle kapandı: {{p2}} gündür yeni bölge yok. Daily Streak vermez.",
  "p03.sekme.kirilim": "KIRILIM {{p1}}",
  "p03.sekme.puan": "PUAN {{p1}}",
  "p03.sekme.disarida": "DIŞARIDA {{p1}}",

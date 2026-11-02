@@ -25,7 +25,9 @@
   "WIDE": { "deger": 1.2, "kaynakIzi": "EP02R34Y" },
   "CATCH_MAX": { "deger": 93600000, "kaynakIzi": "FK5W04H5" },
   "ATRN": { "deger": 14, "kaynakIzi": "AT5HM347" },
-  "ROZET_SEFER": { "deger": 5, "kaynakIzi": "EOXH6TD0" }
+  "ROZET_SEFER": { "deger": 5, "kaynakIzi": "EOXH6TD0" },
+  "IDLE_BELL_MS": { "deger": 604800000, "kaynakIzi": "SZGMA4E6" },
+  "IDLE_CLOSE_MS": { "deger": 1209600000, "kaynakIzi": "SZGMA4E6" }
  },
  "metin": {
   "en": {

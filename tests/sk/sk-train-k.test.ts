@@ -246,7 +246,7 @@ describe('S · sabit adı eşlemesi (kalıp ↔ ders JSON ↔ vektör)', () => {
     P01: [],
     P02: ['KAYIP_SERISI', 'RISK_ARTIS_ORANI'],
     P03: ['IV_MS'],
-    P04: ['ATRN', 'ROZET_SEFER'],
+    P04: ['ATRN', 'IDLE_BELL_MS', 'IDLE_CLOSE_MS', 'ROZET_SEFER'], // 4c: süre tavanı (ortak çekirdek okur, kalıp tablosu değil)
     P05: ['IV_MS'],
     P06: ['CFG_AMOUNT', 'CFG_IV', 'CFG_N', 'CFG_SYM', 'KUR_MUM_IV', 'KUR_MUM_N'],
     P08: ['KALDIRAC_ADIM', 'KALDIRAC_VARSAYILAN', 'MARGIN_KIPI', 'MINT_ATR', 'SCALE', 'TEMINAT_VARSAYILAN'],

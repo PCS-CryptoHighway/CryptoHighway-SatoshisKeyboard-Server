@@ -40,6 +40,8 @@ import {
   bolgeTurDoluHatasi,
   bolgeTurDoluMu,
   bolgeTurKarnesi,
+  bolgeSureDurumu,
+  bolgeSureSabitleri,
   type Bolge,
   type BolgeTurDurumu,
 } from './kalip/bolge';
@@ -146,6 +148,7 @@ import {
 } from './sonuc.cumlesi';
 import { ARALIK_MS, zamanaYaymaAnlik, zamanaYaymaKalibi, zamanaYaymaSiradakiOlayMs, type ParcaDolumu, type ZamanaYaymaDurumu, type ZamanaYaymaSonucu } from './kalip/zamana-yayma';
 import type { IstemciTurBaglami, IstemciTurEylemi, KalipEki, KalipZilOlayi, KarneGirdisi, KayitliKalip, OnizlemeBaglami, SeferTurOzeti } from './tur.service';
+import type { SureSabitDegerleri, YarimTurSuresi } from './kalip/sure.tavani';
 
 // ─── yardımcılar ────────────────────────────────────────────────────────────
 
@@ -422,6 +425,13 @@ const bolgeEki: KalipEki = {
       return cumle ? [{ olay: `bolge:${z.id}:${st}`, cumle, ...(anMs === undefined ? {} : { anMs }), veri: { bolgeId: z.id, bolgeDurumu: st } }] : [];
     }).sort((a, b) => (a.anMs ?? 0) - (b.anMs ?? 0));
   },
+  /** 4c S-P04-SURE (P09-PLAN :424): uykuda (bölge var, aktif yok) son çizimden 7 gün tek dönüş zili, 14 gün SURESI_DOLDU. */
+  sureTavani(s, dv, simdi) {
+    const t = bolgeSureSabitleri(s);
+    return sureTavaniOlaylari('bolge', 'p04', 'adet', t, bolgeSureDurumu(t, bolgeleri(dv), simdi));
+  },
+  /** 4c: karne bölgeleri turun SONUCUNDAN okur (`bolgeKayitlari`) → süresi dolan turun sonucu KAPANDI biçimiyle (KARAR 10). */
+  sureSonucu: (_s, dv) => ({ ...bolgeTurKarnesi(bolgeleri(dv)), bolgeKayitlari: bolgeleri(dv) }),
   /**
    * Oyuncu bir bölge çizer; sunucu turu seçer (açık tur 3 bölgeden azsa ona
    * eklenir, değilse yeni tur) — istemci tur hesabı yapmaz (§3.11). ATR ve
@@ -466,8 +476,12 @@ const bolgeEki: KalipEki = {
     const zs = (t: SeferTurOzeti) => (Array.isArray(t.sonuc?.bolgeKayitlari) ? (t.sonuc!.bolgeKayitlari as Bolge[]) : []);
     // KARAR 39: ana cümle oyuncunun BÜTÜN P04 bölgelerinden; eşik 3 sınanmış bölge (pilot `hazir`).
     const ders = bolgeSeferKarnesi(sabit, g.dersTurlari.flatMap(zs));
+    const tur = bolgeTurKarnesi(g.turlar.flatMap(zs));
+    // 4c S-P04-SURE: süre tavanıyla kapanan sefer — sunucunun sebep satırı (KARAR 61; seri yok). P04 karnesinde rozet yok;
+    // istemci «süresi doldu»yu sefer durumundan okur.
+    const sure = g.durum === 'SURESI_DOLDU' ? bolgeSureSabitleri(s) : null;
     return {
-      tur: bolgeTurKarnesi(g.turlar.flatMap(zs)),
+      tur: sure ? { ...tur, sureSatiri: { anahtar: 'train:p04.sure.kapandi', degerler: { p1: sayi(tur.cizilen), p2: sayi(GUN_SAY(sure.IDLE_CLOSE_MS)) } } } : tur,
       // Blok 533: dalın şablon satırları (p04.json anahtarları); 3 sınanmış bölgeden önce null (pilot `hazir`).
       ders: { ...ders, cumle: ders.hazir ? bolgeCumleSatirlari(ders.cumleler) : null },
       puan: null,
@@ -1087,20 +1101,29 @@ const rejimEki: KalipEki = {
   sureTavani(s, dv, simdi) {
     const t = rejimSureSabitleri(s);
     const d = rejimSureDurumu(t, okumalari(dv), simdi);
-    if (!d || !d.hatirlat) return null;
-    const veri = { okunan: String(d.okunan), sonKilitMs: String(d.sonKilitMs) };
-    const kapanis = d.kapat
-      ? { olay: 'rejim:sureDoldu', cumle: { anahtar: 'train:p09.sure.kapandi', degerler: { p1: sayi(d.okunan), p2: sayi(GUN_SAY(t.IDLE_CLOSE_MS)) } }, anMs: d.sonKilitMs + t.IDLE_CLOSE_MS, veri }
-      : null;
-    const zil = kapanis
-      ? null
-      : { olay: `rejim:hatirlat:${d.sonKilitMs}`, cumle: { anahtar: 'train:p09.sure.hatirlat', degerler: { p1: sayi(d.okunan), p2: sayi(GUN_SAY(t.IDLE_CLOSE_MS - t.IDLE_BELL_MS)) } }, anMs: d.sonKilitMs + t.IDLE_BELL_MS, veri };
-    return { zil, kapanis };
+    return sureTavaniOlaylari('rejim', 'p09', 'okunan', t, d && { sonKilitMs: d.sonKilitMs, adet: d.okunan, hatirlat: d.hatirlat, kapat: d.kapat });
   },
 };
 
 /** Süre sabiti (ms) → tam gün (cümlenin sayısı; sabitler gün katıdır). */
 const GUN_SAY = (ms: number) => Math.round(ms / 86_400_000);
+
+/**
+ * S-P09-4 · 4c: süre tavanı olayları, iki kalıba ortak (P09 `rejim:*` · P04 `bolge:*`). Dönüş zili yalnız kapanış
+ * anından önce (olay uyku başına tekil: son kilit anı); kapanış olayı kapanışın TEK zili. Cümle `train:<ders>.sure.*`,
+ * p1 = öğe sayısı, p2 = gün (zilde kapanışa kalan, kapanışta toplam). `veriAdi` istemcinin `veri` anahtarı.
+ */
+function sureTavaniOlaylari(onek: string, ders: string, veriAdi: string, t: SureSabitDegerleri, d: YarimTurSuresi | null): { zil: KalipZilOlayi | null; kapanis: KalipZilOlayi | null } | null {
+  if (!d || !d.hatirlat) return null;
+  const veri = { [veriAdi]: String(d.adet), sonKilitMs: String(d.sonKilitMs) };
+  const kapanis = d.kapat
+    ? { olay: `${onek}:sureDoldu`, cumle: { anahtar: `train:${ders}.sure.kapandi`, degerler: { p1: sayi(d.adet), p2: sayi(GUN_SAY(t.IDLE_CLOSE_MS)) } }, anMs: d.sonKilitMs + t.IDLE_CLOSE_MS, veri }
+    : null;
+  const zil = kapanis
+    ? null
+    : { olay: `${onek}:hatirlat:${d.sonKilitMs}`, cumle: { anahtar: `train:${ders}.sure.hatirlat`, degerler: { p1: sayi(d.adet), p2: sayi(GUN_SAY(t.IDLE_CLOSE_MS - t.IDLE_BELL_MS)) } }, anMs: d.sonKilitMs + t.IDLE_BELL_MS, veri };
+  return { zil, kapanis };
+}
 
 // ─── KAYIT ──────────────────────────────────────────────────────────────────
 

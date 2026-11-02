@@ -1,5 +1,33 @@
 # DURUM — Server
 
+## 2026-11-02 · 552 · 4c S-P04-SURE — yarım P04 turu: 7. gün dönüş zili · 14. gün SURESI_DOLDU · dal `sk-p04-sure` ← f335f397 · orkestra «ilerle» · kapalı bayrak `SK_TRAIN_SURE_TAVANI` (P09 ile tek)
+- **Plan/karar:** `P04-SURE-TASLAK-2026-11-02.md` birebir · P09-PLAN :424 (KARAR 16; D1 + D2, P09 d1 ile aynı).
+- **Ortak saf çekirdek** `kalip/sure.tavani.ts`: `sureSabitleri` · `yarimTurSuresi` (aktif öğe yoksa, son kilitten 7/14 gün).
+  - P09 bayt bayt aynı: `rejimSureSabitleri` / `rejimSureDurumu` çekirdeğe döndü, dışa açık adlar ve `okunan` biçimi aynı.
+  - `sk-train-sure` 11/11 değişmeden yeşil.
+  - Olay kurucusu `sureTavaniOlaylari` iki kalıba ortak (`rejim:*` · `bolge:*`).
+  - P09 saflık testine `./sure.tavani` (saf) eklendi.
+- **P04:** `bolgeSureSabitleri` · `bolgeSureDurumu` (aktif = `wait`/`eval`, sayaç son çizim `lockT`).
+  - Bolge eki: `sureTavani` (`bolge:hatirlat:<son çizim>` · `bolge:sureDoldu`, veri `{adet, sonKilitMs}`).
+  - **`KalipEki.sureSonucu`:** P04 karnesi bölgeleri turun SONUCUNDAN okur (`bolgeKayitlari`). SURESI_DOLDU sonucu KAPANDI biçiminde: `{...bolgeTurKarnesi, bolgeKayitlari, suresiDoldu}`. Böylece oyuncunun bölgeleri karnede ve ders cümlesinde kalır (KARAR 10). P09 tanımsız → bugünkü `{suresiDoldu}` aynen.
+  - Karne: SURESI_DOLDU seferinde `tur.sureSatiri` (`train:p04.sure.kapandi`, p1 çizilen, p2 14). Rozet alanı yok; istemci sefer durumundan okur.
+- **Ek düzeltme (ölçüldü, taslakta yoktu):** `kosulTuttu` (KARAR 48) yalnız BITTI|IFLAS sayar ama süresi dolan seferin kendisi için de hesaplanır. Önceki 5 bitişle «eşit» → `true` dönerdi. Ödül yine çıkmazdı (`ilerleme.service:142` önce döner), ama kancaya yanlış değer giderdi. `yaz()`: SURESI_DOLDU'da `kosulTuttu` her zaman false. Test: 5 BITTI + SURESI_DOLDU → kanca `{kosulTuttu:false}` + sayım 5 kalır. Mutant p05.
+- **Sabitler:** `p04.json` `IDLE_BELL_MS` 604 800 000 · `IDLE_CLOSE_MS` 1 209 600 000 (iki satır, biçim korundu), kaynak izi **SZGMA4E6** (READER_KARARI, P09-PLAN :424; kayıt 173; `kaynak-izi` K1/K2/K6 · `quantum-reforge-adi` Q3 sayıları). `sk-train-k` S: P04 ders-yalnız listesine IDLE_* (tam koşuda yakalandı).
+- **i18n (TR Onay 215 bekliyor; defter + `soz-374`):**
+  - `p04.sure.hatirlat` «Çizili bölge: {{p1}}/3. Yeni bölge çiz; yoksa bu tur {{p2}} gün sonra Daily Streak vermeden kapanır.»
+  - `p04.sure.kapandi` «Tur {{p1}}/3 bölgeyle kapandı: {{p2}} gündür yeni bölge yok. Daily Streak vermez.»
+- **Test `sk-train-sure-p04` (8):**
+  - S saf: sabitler · sınırlar · çapa · `wait`/`eval` null · kanca · `sureSonucu` biçimi · karne · KARAR 48 eşiği.
+  - D: gerçek P04 vektörü `kirildi-destek` + gerçek `bildir` + gerçek `ilerleme.service`:
+    - bayrak kapalı → yazım 0 · 7. gün tek satır (tekrar + yeniden başlatma).
+    - 14. gün SURESI_DOLDU ödülsüz · **karne `cizilen 1`, bölge `broken`** · tek kapanış zili · yeni sefer hemen (KARAR 139 yok).
+    - ders koşulu · eski kopyalı tur.
+- **Mutasyon** (`train_sure_mutasyon.py`): **26/26 öldü** (P09 18'i çekirdeğe taşınan çapalarla yeniden + s06 + P04 p01–p07), sağ 0.
+- **Kanıt:**
+  - `tests/sk/` tam koşusu (kilit, 16:00–): **187 süit · 1 kırmızı süit / 2 kırmızı test** (yalnız `i18n-tohum-ayna` A1 · A2 = m3 «Server önce» penceresi, iOS 9dd01596 inene dek) · 3752 geçti · 1 atlandı.
+  - İlk tam koşu `sk-train-k` S'yi yakaladı → düzeltildi → yeniden koşuldu.
+- **Ölçülemedi:** iOS `SKBolgeKarnesi` bilinmeyen alanı yok sayıyor mu → 546 (orkestra).
+
 ## 2026-11-02 · 542 · P09 tur hızı — `POST /sefer/:id/tur` 2,4–3,3 sn · dal `sk-p09-tur-hiz` ← sk f335f397 · Opus 5.5 · orkestra local_938ef051
 - **Ölçüldü (kök):** yerel API logu (`api-orkestra-1102-1201-ws`) POST /tur 9 örnek 2396–3336 ms (201/200/409, biri 392 ms). Kilit (`istemciTurAc`) kapanmış mumları `istemciBaglami › sonKapanmisMumlar` ile **memosuz** okuyordu (önizleme memoludur, ama `n` = NK, kilit NK + 1 → anahtar da tutmuyordu). İstek gövdesi pahalı değil: gerçek Binance `klines` 97 mum açık bağlantıda 270 ms; pahalı olan **yeni TLS**: varsayılan ajanla 0 / 3 sn arayla 271 ms, 6 / 12 / 20 sn arayla 2379 / 2327 / 3084 ms. `BINANCE_AJANI` (S-P07 B3) yalnız derinlik + hacim24'teydi.
 - **Düzeltme:** (1) kilit önizlemeyle AYNI memodan okur (`tur.service › istemciBaglami.kapanmisMumlar` → `onizlemeMumlari`, piyasa etiketi spot/mark); (2) P09 önizlemesi NK + 1 ister (kutu son BOXN, ATR son NK, kapı kilit sonrası mumları sayar → çıktı aynı; doğrulama zaten son NK + 1'i keser) → kilit aynı anahtar; (3) mum kaynağı (spot + mark), aggTrades ve perp uçları `BINANCE_AJANI` ile (ajanla 10 / 30 / 55 sn arayla 288 / 355 / 297 ms; 90 sn'de 2412 ms — o boşluğu memo kapatır). Aynı sınırdaki kapanmış mumlar değişmez → bayat veri yok; memo eksik/hata tutmaz (528-d1).

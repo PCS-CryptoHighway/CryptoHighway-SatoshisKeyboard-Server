@@ -204,6 +204,8 @@
  "p04.tablo.donus": "TURNS",
  "p04.tablo.sonuc": "RESULT",
  "p04.tablo.not": "TALL · GAP IN ATR AT LOCK",
+ "p04.sure.hatirlat": "Zones drawn: {{p1}}/3. Draw a new zone, or this round closes in {{p2}} days with no streak.",
+ "p04.sure.kapandi": "Round closed with {{p1}}/3 zones: no new zone for {{p2}} days. No streak.",
  "p03.sekme.kirilim": "BREAK {{p1}}",
  "p03.sekme.puan": "SCORING {{p1}}",
  "p03.sekme.disarida": "OUTSIDE {{p1}}",

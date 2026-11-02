@@ -41,6 +41,7 @@ import { z } from 'zod'
 import type { Mum } from '../../market/klines.service'
 import { mumDizisiniDenetle, wilderAtr } from '../atr'
 import { TERMINAL_TUR_DURUMLARI, TrainHatasi, sayiSabiti, type CanliFiyat, type DersSabitleri, type KalipAcilisi, type KalipAdimi, type TrainKalibi, type TurGorunumu } from '../kalip.arayuz'
+import { sureSabitleri, yarimTurSuresi, type SureSabitDegerleri } from './sure.tavani'
 
 // ─── Sabitler (pilot :256 aynen; kaynak izi `kaynak-izi/kayit.json`) ─────────
 
@@ -74,24 +75,13 @@ function metinSabiti(sabitler: DersSabitleri, ad: string): string {
 
 /**
  * S-P09-4 · yarım tur süre sabitleri (EXPIRE d1 §3 · P09-PLAN :422, kaynak izi SZDYJYT2): pilotta yok, ders JSON'unda.
- * Ayrı okunur — `rejimSabitleri` bunları İSTEMEZ: tur, açılış anının sabit kopyasını taşır; bu sabitlerden önce açılan
- * tur da kalıbın her çağrısında çalışmalı (süre okuyucusu kopyayı dersin güncel değerleriyle tamamlar, tur.service).
+ * Okuyucu ve kural ortak çekirdekte (`./sure.tavani`, 4c); `rejimSabitleri` bunları İSTEMEZ.
  */
 export const REJIM_SURE_SABITLERI = { IDLE_BELL_MS: 604_800_000, IDLE_CLOSE_MS: 1_209_600_000 } as const
 
-export interface RejimSureSabitDegerleri {
-  IDLE_BELL_MS: number
-  IDLE_CLOSE_MS: number
-}
+export type RejimSureSabitDegerleri = SureSabitDegerleri
 
-export function rejimSureSabitleri(sabitler: DersSabitleri): RejimSureSabitDegerleri {
-  const d = { IDLE_BELL_MS: sayiSabiti(sabitler, 'IDLE_BELL_MS'), IDLE_CLOSE_MS: sayiSabiti(sabitler, 'IDLE_CLOSE_MS') }
-  for (const ad of ['IDLE_BELL_MS', 'IDLE_CLOSE_MS'] as const) {
-    if (!Number.isInteger(d[ad]) || d[ad] < 1) throw new RangeError(`rejim: ${ad} pozitif tamsayı olmalı`)
-  }
-  if (d.IDLE_BELL_MS >= d.IDLE_CLOSE_MS) throw new RangeError('rejim: zil kapanıştan önce gelmeli')
-  return d
-}
+export const rejimSureSabitleri = (sabitler: DersSabitleri): RejimSureSabitDegerleri => sureSabitleri(sabitler, 'rejim')
 
 /** S-P09-4 · uykudaki turun süre durumu (EXPIRE d1 §2): sayaç son KİLİT anından (`lockT`, sonuç anı değil). */
 export interface RejimSureDurumu {
@@ -105,10 +95,8 @@ export interface RejimSureDurumu {
 
 /** Açık okuma varken ya da okuma yokken null: puanlama kesilmez, süre işlemez. */
 export function rejimSureDurumu(t: RejimSureSabitDegerleri, okumalar: readonly Okuma[], simdiMs: number): RejimSureDurumu | null {
-  if (!okumalar.length || okumalar.some(rejimAcikMi)) return null
-  const sonKilitMs = Math.max(...okumalar.map((z) => z.lockT))
-  const gecen = simdiMs - sonKilitMs
-  return { sonKilitMs, okunan: okumalar.length, hatirlat: gecen >= t.IDLE_BELL_MS, kapat: gecen >= t.IDLE_CLOSE_MS }
+  const d = yarimTurSuresi(t, okumalar.map((z) => ({ lockT: z.lockT, aktif: rejimAcikMi(z) })), simdiMs)
+  return d && { sonKilitMs: d.sonKilitMs, okunan: d.adet, hatirlat: d.hatirlat, kapat: d.kapat }
 }
 
 /** Ders sabitlerini oku (yoksa hata — sabit uydurulmaz). */

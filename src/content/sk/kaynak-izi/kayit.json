@@ -32,7 +32,7 @@
   "READER_KARARI": "oyunun kendi kuralı; kaynak = Reader KARARI + dosya:satır"
  },
  "olcum": {
-  "kayit": 172,
+  "kayit": 173,
   "kod_cakismasi": 0,
   "govde_cakismasi_oneksiz": 0,
   "anahtar_cakismasi": 0
@@ -41,7 +41,7 @@
   "UYUSMUYOR": 20,
   "DOGRULANDI": 60,
   "DOGRULANAMADI": 57,
-  "READER_KARARI": 35
+  "READER_KARARI": 36
  },
  "kayitlar": [
   {
@@ -11699,6 +11699,46 @@
     "kisa": {
      "en": "A half-done trend/range round closes 14 days after your last read, with no streak; you get one reminder on day 7.",
      "tr": "Yarım kalan trend/yatay turu son okumandan 14 gün sonra seri vermeden kapanır; 7. gün bir kez hatırlatılır."
+    },
+    "kaynak": {
+     "en": "The game’s own rule · Satoshi’s Keyboard Train server",
+     "tr": "Oyunun kendi kuralı · Satoshi's Keyboard Train sunucusu"
+    },
+    "oyunda": null,
+    "gercekte": null
+   }
+  },
+  {
+   "kod": "SZGMA4E6",
+   "anahtar": "p04-sure-tavani",
+   "kategori": "sure_zaman",
+   "tur": "OYUN_KURALI",
+   "durum": "READER_KARARI",
+   "olgu": "P04 yarım tur: aktif bölgesi (wait/eval) kalmamış turda son çizimden IDLE_BELL_MS (7 gün) sonra tek dönüş zili (push yok), IDLE_CLOSE_MS (14 gün) sonra sunucu turu ve seferi SURESI_DOLDU kapatır; ödül/seri/yol/ders koşulu yok, karne bölge kayıtlarıyla yazılır. Sayaç son çizim anından (lockT).",
+   "gercek_deger": "IDLE_BELL_MS = 604800000 (7 gün) · IDLE_CLOSE_MS = 1209600000 (14 gün)",
+   "kaynak": {
+    "ad": "Orkestra KARARI (KARAR 16 ile, P09-PLAN-2026-11-02.md :424)",
+    "url": null,
+    "erisim_tarihi": "2026-11-02",
+    "canli_olcum": null,
+    "karar_satiri": "P09-PLAN-2026-11-02.md :424 (P04 de aynı şekil → E5 ortak kanca, kural P09 d1 ile aynı: 7 gün tek dönüş zili · 14 gün SURESI_DOLDU) · P04-SURE-TASLAK-2026-11-02.md · ders D1 AI Automation «AI Graph Engineering» [00:36:44–00:37:29] · D2 «The Outreach Cadence Map» [00:03:35–00:04:34]"
+   },
+   "kanit": "oyun ayarı · türetildi; P09 SZDYJYT2 ile aynı sayılar ve aynı dayanak. Server src/features/sk-train/kalip/sure.tavani.ts (ortak çekirdek) · bolge.ts bolgeSureDurumu; tests/sk/sk-train-sure-p04.test.ts. Ölçüm kapısı: ilk 100 gerçek P04 seferinde çizimler arası süre dağılımı (KUYRUK).",
+   "kullanim": [
+    {
+     "no": 794,
+     "kalem": "P04 yarım tur süre sabitleri",
+     "deger": "IDLE_BELL_MS = 604800000 · IDLE_CLOSE_MS = 1209600000",
+     "dosya": "Server/src/content/sk/train/dersler/p04.json",
+     "satir": 29,
+     "oyuncu_gordugu_yer": "7. gün zil satırı (train:p04.sure.hatirlat) · süresi dolan seferin karne satırı (train:p04.sure.kapandi)",
+     "not": "Bayrak SK_TRAIN_SURE_TAVANI kapalı doğar (P09 ile tek bayrak)."
+    }
+   ],
+   "balon": {
+    "kisa": {
+     "en": "A half-done zone round closes 14 days after your last zone, with no streak; you get one reminder on day 7.",
+     "tr": "Yarım kalan bölge turu son çizdiğin bölgeden 14 gün sonra Daily Streak vermeden kapanır; 7. gün bir kez hatırlatılır."
     },
     "kaynak": {
      "en": "The game’s own rule · Satoshi’s Keyboard Train server",

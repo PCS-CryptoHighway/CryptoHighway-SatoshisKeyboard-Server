@@ -116,7 +116,7 @@ describe('A · saf kalıp, sabitler ders JSON ile birebir', () => {
   it('rejim.ts: prisma/redis/axios/Date.now yok; ATR yalnız atr.ts', () => {
     const kod = fs.readFileSync(path.join(KOK, 'src/features/sk-train/kalip/rejim.ts'), 'utf8');
     expect(kod).not.toMatch(/prisma|redis|axios|Date\.now|new Date\(/);
-    expect([...kod.matchAll(/^import .* from '([^']+)'/gm)].map((m) => m[1]).sort()).toEqual(['../../market/klines.service', '../atr', '../kalip.arayuz', 'zod']);
+    expect([...kod.matchAll(/^import .* from '([^']+)'/gm)].map((m) => m[1]).sort()).toEqual(['../../market/klines.service', '../atr', '../kalip.arayuz', './sure.tavani', 'zod']); // 4c: ortak süre çekirdeği (saf)
   });
   it('REJIM_SABITLERI = ders JSON = vektörün pilot sabitleri (ders JSON\'una girmeyen TRY_* hariç)', () => {
     // S-P09-4: ders JSON = pilot sabitleri + süre tavanı sabitleri (pilotta yok; EXPIRE d1 §3, kaynak izi SZDYJYT2)
