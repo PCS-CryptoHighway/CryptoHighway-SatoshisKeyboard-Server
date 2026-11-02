@@ -439,8 +439,20 @@
  "p09.kutudanCikan": "LEFT THE BOX",
  "p09.cumleBos": "The sentence comes after 3 scored reads, from your own reads. Scored so far: {{p1}}.",
  "p09.yenidenOku": "READ THE MARKET AGAIN",
- "p09.olay.dogru": "#{{p1}}: your read was right.",
- "p09.olay.yanlis": "#{{p1}}: your read was wrong.",
  "p09.olay.mixed": "#{{p1}}: closed outside the box, but less than 1 ATR out. UNDECIDED: not wrong, no score.",
- "p09.olay.void": "#{{p1}}: a candle record in its window is missing. VOID, no score."
+ "p09.olay.void": "#{{p1}}: a candle record in its window is missing. VOID, no score.",
+ "p09.kilit.TUR_DOLU": "All 3 reads of this round are locked. Results come as each window closes.",
+ "p09.mixedAciklama": "Not wrong, no score: the last close was outside the box but less than 1 ATR out.",
+ "p09.kuralOzet": "After 16 candles: a close inside the box is RANGE, a close 1 ATR or more outside is TREND, anything in between is UNDECIDED and gives no score.",
+ "p09.okumanBaslik": "Your read",
+ "p09.okumalarin": "Your reads",
+ "p09.okuma": "READ",
+ "p09.sonuc": "RESULT",
+ "p09.acik": "OPEN",
+ "p09.henuzTurYok": "NO ROUND YET",
+ "p09.tumTurlarSatir": "{{p1}} read · {{p2}} scored · {{p3}} right",
+ "p09.olay.trend.dogru": "#{{p1}}: price closed 1 ATR outside the box. TREND. Your read was right.",
+ "p09.olay.trend.yanlis": "#{{p1}}: price closed 1 ATR outside the box. TREND. Your read was wrong.",
+ "p09.olay.range.dogru": "#{{p1}}: price closed back inside the box. RANGE. Your read was right.",
+ "p09.olay.range.yanlis": "#{{p1}}: price closed back inside the box. RANGE. Your read was wrong."
 }

@@ -993,8 +993,11 @@ export type TasfiyeOnizlemeDto = z.infer<typeof TasfiyeOnizlemeDtoSemasi>;
 export const REJIM_KARARLARI = ['TREND', 'YATAY'] as const;
 /** P09 okuma durumları (pilot kodları): run PENCEREDE · range YATAY · trend TREND · mixed KARARSIZ · void VOID · VERİ YOK. */
 export const REJIM_DURUMLARI = ['run', 'range', 'trend', 'mixed', 'void'] as const;
-/** Kilit kapalı sebebi (ara hâl 2): 400 `INVALID_DECISION` `details.neden` ile aynı üçü + OFFLINE (yalnız önizleme). */
-export const REJIM_KILIT_NEDENLERI = ['MAXO', 'SPACE', 'HAZIR_DEGIL', 'OFFLINE'] as const;
+/**
+ * Kilit kapalı sebebi (ara hâl 2): 400 `INVALID_DECISION` `details.neden` ile aynı dördü + OFFLINE (yalnız önizleme).
+ * TUR_DOLU (S-P09-1 d1): sefer = 1 tur = MAXO okuma; üçü kilitli ama hepsi açık değilken MAXO cümlesi yanlış olurdu.
+ */
+export const REJIM_KILIT_NEDENLERI = ['MAXO', 'SPACE', 'HAZIR_DEGIL', 'TUR_DOLU', 'OFFLINE'] as const;
 /** 409 `BOX_CHANGED` `details.neden`: KAPANIS (kutu yeni kapanışla değişti) · OTURUYOR (15m kapanışı henüz yayımlanmadı). */
 export const KUTU_DEGISTI_NEDENLERI = ['KAPANIS', 'OTURUYOR'] as const;
 /** Kutunun ilk mumunu taşıyan barın açılışı, her grafik aralığı için (O6: istemci 16→4 bölmez). */

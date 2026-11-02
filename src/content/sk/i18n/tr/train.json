@@ -439,8 +439,20 @@
  "p09.kutudanCikan": "KUTUDAN ÇIKAN",
  "p09.cumleBos": "Cümle 3 puanlanmış okumadan sonra, senin okumalarınla gelir. Şimdiye dek puanlanan: {{p1}}.",
  "p09.yenidenOku": "PİYASAYI YENİDEN OKU",
- "p09.olay.dogru": "#{{p1}}: okuman doğru.",
- "p09.olay.yanlis": "#{{p1}}: okuman yanlış.",
  "p09.olay.mixed": "#{{p1}}: kutunun dışında ama 1 ATR'den yakın kapandı. KARARSIZ: yanlış değil, puan yok.",
- "p09.olay.void": "#{{p1}}: penceresindeki bir mumun kaydı yok. VOID, puan yok."
+ "p09.olay.void": "#{{p1}}: penceresindeki bir mumun kaydı yok. VOID, puan yok.",
+ "p09.kilit.TUR_DOLU": "Bu turun 3 okuması da kilitli. Sonuçlar her pencere kapanınca gelir.",
+ "p09.mixedAciklama": "Yanlış değil, puan yok: son kapanış kutunun dışında ama 1 ATR'den yakındı.",
+ "p09.kuralOzet": "16 mum sonra: kutunun içinde kapanış YATAY, 1 ATR ya da daha dışarıda kapanış TREND; arası KARARSIZ, puan vermez.",
+ "p09.okumanBaslik": "Okuman",
+ "p09.okumalarin": "Okumaların",
+ "p09.okuma": "OKUMA",
+ "p09.sonuc": "SONUÇ",
+ "p09.acik": "AÇIK",
+ "p09.henuzTurYok": "HENÜZ TUR YOK",
+ "p09.tumTurlarSatir": "{{p1}} okundu · {{p2}} puanlandı · {{p3}} doğru",
+ "p09.olay.trend.dogru": "#{{p1}}: fiyat kutunun 1 ATR dışında kapandı. TREND. Okuman doğru.",
+ "p09.olay.trend.yanlis": "#{{p1}}: fiyat kutunun 1 ATR dışında kapandı. TREND. Okuman yanlış.",
+ "p09.olay.range.dogru": "#{{p1}}: fiyat kutunun içinde kapandı. YATAY. Okuman doğru.",
+ "p09.olay.range.yanlis": "#{{p1}}: fiyat kutunun içinde kapandı. YATAY. Okuman yanlış."
 }

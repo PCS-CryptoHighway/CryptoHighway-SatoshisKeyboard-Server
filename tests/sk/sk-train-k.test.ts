@@ -1288,7 +1288,7 @@ describe('S-P09-1 · rejim sözleşmesi', () => {
     const kutu = RejimOnizlemeDtoSemasi.shape.kutu.unwrap();
     expect(Object.keys(kutu.shape).sort()).toEqual(['alt', 'baslangic', 'ilkMumMs', 'sonMumMs', 'ust']);
     expect(Object.keys(kutu.shape.baslangic.shape).sort()).toEqual(['15m', '1h']);
-    expect(REJIM_KILIT_NEDENLERI).toEqual(['MAXO', 'SPACE', 'HAZIR_DEGIL', 'OFFLINE']);
+    expect(REJIM_KILIT_NEDENLERI).toEqual(['MAXO', 'SPACE', 'HAZIR_DEGIL', 'TUR_DOLU', 'OFFLINE']);
   });
 
   it('görünür durum: sözleşme alanları, .strict()', () => {

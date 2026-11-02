@@ -29,7 +29,7 @@
   "serverDogumlu": [
    "train"
   ],
-  "anahtar": 1426,
+  "anahtar": 1438,
   "grup": {
    "bar": 9,
    "deneme": 22,
@@ -58,7 +58,7 @@
    "caravan": 7,
    "ors": 88,
    "paket": 63,
-   "train": 444
+   "train": 456
   },
   "bekleyen": {
    "tr": []
@@ -135,10 +135,22 @@
     "train:p09.kutudanCikan",
     "train:p09.cumleBos",
     "train:p09.yenidenOku",
-    "train:p09.olay.dogru",
-    "train:p09.olay.yanlis",
     "train:p09.olay.mixed",
-    "train:p09.olay.void"
+    "train:p09.olay.void",
+    "train:p09.kilit.TUR_DOLU",
+    "train:p09.mixedAciklama",
+    "train:p09.kuralOzet",
+    "train:p09.okumanBaslik",
+    "train:p09.okumalarin",
+    "train:p09.okuma",
+    "train:p09.sonuc",
+    "train:p09.acik",
+    "train:p09.henuzTurYok",
+    "train:p09.tumTurlarSatir",
+    "train:p09.olay.trend.dogru",
+    "train:p09.olay.trend.yanlis",
+    "train:p09.olay.range.dogru",
+    "train:p09.olay.range.yanlis"
    ]
   },
   "cogul": {
@@ -2030,22 +2042,6 @@
      "%@"
     ]
    },
-   "train:p09.olay.dogru": {
-    "en": [
-     "%@"
-    ],
-    "tr": [
-     "%@"
-    ]
-   },
-   "train:p09.olay.yanlis": {
-    "en": [
-     "%@"
-    ],
-    "tr": [
-     "%@"
-    ]
-   },
    "train:p09.olay.mixed": {
     "en": [
      "%@"
@@ -2055,6 +2051,50 @@
     ]
    },
    "train:p09.olay.void": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p09.tumTurlarSatir": {
+    "en": [
+     "%1$@",
+     "%2$@",
+     "%3$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@",
+     "%3$@"
+    ]
+   },
+   "train:p09.olay.trend.dogru": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p09.olay.trend.yanlis": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p09.olay.range.dogru": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p09.olay.range.yanlis": {
     "en": [
      "%@"
     ],
