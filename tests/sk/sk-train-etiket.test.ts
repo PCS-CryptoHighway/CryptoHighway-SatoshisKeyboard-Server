@@ -354,6 +354,8 @@ const ONAY_213_EN: Record<string, string> = { 'p08.seninki': 'c57fd8c642e3', 'p0
  */
 const ONAY_215: Record<string, string> = { 'train:ikiplan.gun': 'd0bd4ffe1874', 'm3:piyasa.grafik.1sa': '49a9b331b4ca' };
 const ONAY_215_EN: Record<string, string> = { 'train:ikiplan.gun': '9c76d022fad1', 'm3:piyasa.grafik.1sa': '0166c7ec13e7' };
+/** I-P09c D1 (546): Onay 217 bekleyen `train:` anahtarları (onay inince mühüre geçer, listeden çıkar). */
+const ONAY_217_BEKLER: string[] = ['kart.guncelle'];
 const ONAY_197: Record<string, string> = { 'likidite.olay.dolum': '0e26f2c6227d' };
 const ONAY_197_EN: Record<string, string> = { 'likidite.olay.dolum': 'ac60ae17086c' };
 const ONAY_196: Record<string, string> = {
@@ -663,6 +665,13 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     ]);
     const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
     expect(Object.keys(ONAY_215).filter((k) => manifest.i18n.onaysiz.tr.includes(k))).toEqual([]);
+  });
+
+  it('onay 217 bekliyor: eski build\'in tanımadığı ders kartı (I-P09c D1) — EN + TR aday; canlı dil (suçlama yok); onaysız defterde', () => {
+    expect(ONAY_217_BEKLER.map((k) => [k, EN[k], TR[k]])).toEqual([['kart.guncelle', 'UPDATE THE APP TO PLAY THIS LESSON', 'BU DERS İÇİN UYGULAMAYI GÜNCELLE']]);
+    for (const k of ONAY_217_BEKLER) expect(`${EN[k]} ${TR[k]}`).not.toMatch(/OLD|ESKİ|OUTDATED|UNSUPPORTED|DESTEKLENMİYOR|ERROR|HATA|CAN'T|CANNOT|YAPAMAZ/i);
+    const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
+    expect(ONAY_217_BEKLER.filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual(ONAY_217_BEKLER);
   });
 
   it('onay 197: likidite dolum zili TR (DÜZELT «emir defteri») + EN onaylı baytta (sha256[:12]) ve onaysız defterde değil', () => {

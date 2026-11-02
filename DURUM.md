@@ -1,5 +1,10 @@
 # DURUM — Server
 
+## 2026-11-02 · 542 · `train:kart.guncelle` (I-P09c D1, 546) · dal `sk-p08-zod` (ayrı commit) · **TR Onay 217 bekliyor**
+- **Değişen:** EN «UPDATE THE APP TO PLAY THIS LESSON» / TR «BU DERS İÇİN UYGULAMAYI GÜNCELLE» — eski build'in tanımadığı derste START yerine. Manifest 1444 → 1445 (train 462 → 463); onaysız defter `index.json` + `soz-374`; `sk-train-etiket` «onay 217 bekliyor» testi baytı ve canlı dili (OLD/ESKİ/OUTDATED/DESTEKLENMİYOR/HATA… yok) sabitler.
+- **Ölçülen örtüşme:** iOS `forceUpdate.title` EN «Update Required» / TR «Güncelleme Gerekli» (`Localizable.strings` en:801 · tr:746) bütün uygulamayı durduran perdenin başlığı; gövdesi «… App Store'dan güncelle» (tr:747) ama «bu sürüm artık desteklenmiyor» diye başlar — yeni satır o suçlama cümlesini almaz, yalnız fiili. Aynı rolde en yakın emsal iOS `errors.tpsl.clientOutdated` TR «TP/SL ayarlamak için uygulamayı güncelle.» (tr:670) — «… için uygulamayı güncelle» kalıbı birebir; Server `terminal:poz.guncelle` «EMİRLERİ GÜNCELLE» aynı fiil, başka nesne. Çatışma yok (KARAR 57: «güncelle» tek anlam).
+- **Kanıt:** i18n/etiket/kart süitleri 50/51 (tek kırmızı Onay 215'in bilinen iOS aynası A1/A4) · `tests/sk` TAM aşağıda · ad taraması 0.
+
 ## 2026-11-02 · 542 · Onay 215 — KARAR 58 d süre birimi (Server önce) · dal `sk-p08-zod` (ayrı commit) · **iOS aynası bekler**
 - **Değişen (TR, EN aynı):** `tr/m3.json:75` `piyasa.grafik.1sa` «1S» → «1SA» (tuş: bitişik büyük) · `tr/train.json:289` (brifte :288) `ikiplan.gun` «{{p1}}g {{p2}}» → «{{p1}} gün {{p2}}» (gövde/sayı: boşluklu küçük). Dayanak `DENETIM-TR-ONAY-215-2026-11-02.md` #6/#7 (bayt ONAY, yer: Server önce). `sk-train-etiket` `ONAY_215` (+ `ONAY_215_EN`) mührü, onaysız defter boş.
 - **Bilinen 2 kırmızı (iOS aynası inene dek):** `i18n-tohum-ayna` A1 + A4 tr — fark tam olarak bu iki satır (`sk.m3.piyasa.grafik.1sa` «1SA» ≠ «1S» · `sk.train.ikiplan.gun` «%1$@ gün %2$@» ≠ «%1$@g %2$@»). Sıra: Server iner → iOS `python3 tools/sk-bilgi/ayna.py --i18n` → `tr_zaman_birimi_guard.py` `SERVER_BEKLIYOR` iki satırı silinir (+ `SKP06Parcalari.swift:203` yorumu) → A1/A4 yeşil.
