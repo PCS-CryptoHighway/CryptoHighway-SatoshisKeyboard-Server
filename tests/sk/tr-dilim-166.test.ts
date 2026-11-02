@@ -173,12 +173,16 @@ const COGUL_BEKLENEN: Record<string, string> = {
   'train:kart.yayma.1d': 'p1',
   // KUYRUK (Onay 200, yalnız EN tekil): Events başlığı açık piyasa sayısı; «1 OPEN MARKETS» → «1 OPEN MARKET».
   'events:acikSayisi': 'p1',
+  // S-P09-1 (Onay 210, TR one = other): P09 kart okuma sayısı · SPACE kalan mum · cümle eşiği (p1 sayı).
+  'train:kart.okuma': 'p1',
+  'train:p09.cumleSonra': 'p1',
+  'train:p09.kilit.SPACE': 'p1',
 };
 
 describe('Blok 166 · C — çoğul', () => {
   const man = JSON.parse(fs.readFileSync(path.join(SK, 'index.json'), 'utf8')).i18n;
 
-  it('C1 manifest cogul = 15 anahtar + sayı yer tutucusu; bicim.cogul açıklaması', () => {
+  it('C1 manifest cogul = 18 anahtar + sayı yer tutucusu; bicim.cogul açıklaması', () => {
     expect(man.cogul).toEqual(COGUL_BEKLENEN);
     expect(man.bicim.cogul).toMatch(/_one/);
     expect(man.bicim.cogul).toMatch(/stringsdict/);

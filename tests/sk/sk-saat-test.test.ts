@@ -114,6 +114,7 @@ export const GELECEK_TARIH: Record<string, [number, string]> = {
   'tests/sk/m5.test.ts': [2, UZAK],
   'tests/sk/sk-efsane.test.ts': [10, `fikstür T0 = 2026-10-05; kural çağrıları anı parametre alır, G10 HTTP okuması T0 + 4 güne sabit (2027-06-07 bombası kapandı); ${UZAK}`],
   'tests/sk/sk-paket.test.ts': [3, UZAK],
+  'tests/sk/sk-train-icerik.test.ts': [1, 'C-P09 telif ölçüm tarihi (2026-11-02): p09.json `telif.olcumTarihi` ile eşitlik — saat okunmaz, takvim kayınca değişmez'],
   'tests/subscription/subscription-expiry.test.ts': [1, UZAK],
 };
 

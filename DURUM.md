@@ -1,5 +1,16 @@
 # DURUM — Server
 
+## 2026-11-02 · 552 · `tests/sk/` tam koşusu bulguları + iki mekanik düzeltme · dal `sk-p09-4` (4b fc57d46f üstü)
+- **Koşu** (kilit `server-tam-suit.lock` altında, 4b ağacı): 185 süit · 3 kırmızı / 5 test · 3737 geçti. Hepsi 4b'den ÖNCE. Aynı süitler sk ucu **8f11fb33**'te geçici worktree'de koşuldu → 4 kırmızı orada da. İniş paketi 30504759 bunlara canlı dil kural 3'ü ekler. 4b yeni kırmızı eklemez. Önceki «hedefli süitler yeşil» raporlarımın kümesi bu süitleri içermiyordu (`sk-tr-` deseni `tr-dilim-166`yı, hedef liste `canli-dil`/`sk-saat-test`i kapsamıyordu).
+- **Düzeltildi (mekanik, bu commit):**
+  - `tr-dilim-166` C1: manifest `cogul` 15 → 18. S-P09-1'in (552) üç çoğulu `train:kart.okuma` · `p09.cumleSonra` · `p09.kilit.SPACE` sabitlenmemişti.
+  - `sk-saat-test` S6: `sk-train-icerik` P09 telif `olcumTarihi '2026-11-02'` (C-P09) `GELECEK_TARIH`e, gerekçeli (eşitlik; saat okunmaz).
+- **Açık · karar gerekir:** `tr-dilim-166` D2. KARAR 89 «yatay»ı TR'de yalnız eğilim rolüne ayırıyor; P09 YATAY = range (pilot, Onay 210: `p09.ipucu` · `karar.YATAY` · `durum.range` · `isabet.yatay` · `kuralOzet` · `olay.range.*`). Orkestra/ders kararı.
+- **Açık · yeni TR onayı gerekir (canlı dil):**
+  - Kural 2 (KARAR 60), Onay 210: `p09.seriYok` «seri vermez». Öneri «Bir okumanın mum kaydı eksikti. Bu tur Daily Streak vermez.»
+  - Kural 3 (KARAR 65), Onay 211: `p09.seriSatiri` «günlük görev». Öneri «Gold · Günlük Görevler ve sezona yazıldı.»
+  - Onaylı bayt değiştirilmedi.
+
 ## 2026-11-02 · 552 · 4b S-P09-4 — yarım P09 turu: 7. gün tek dönüş zili · 14. gün SURESI_DOLDU · dal `sk-p09-4` ← iniş paketi 30504759 · **kapalı bayrak `SK_TRAIN_SURE_TAVANI`; ad çifti iOS I-P09c (546) ile aynı saat**
 - **Plan/karar:** `P09-EXPIRE-TASLAK-2026-11-02.md` d1 §2–§5 · P09-PLAN :422 (orkestra, KARAR 16; D1 AI Graph Engineering [00:36:44–00:37:29] · D2 Outreach Cadence Map [00:03:35–00:04:34]).
 - **Şema (yalnız ekleme):** `SkTrainTurDurum` + `SkTrainSeferDurum` += `SURESI_DOLDU`; göç `20261102120000_sk_train_suresi_doldu` (`ADD VALUE IF NOT EXISTS`, emsal `LEGEND_LOST`). `0_baseline` tablo aynasıdır, enum değerleri zincirden gelir (ölçüldü; `kurulum-tabani` yeşil). `KAPANIS_SEBEPLERI` `ActiveMissionCloseReason` aynası — Train enum'u değil, dokunulmadı (ölçüldü).
