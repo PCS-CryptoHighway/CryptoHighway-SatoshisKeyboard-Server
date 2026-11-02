@@ -1,0 +1,21 @@
+--- S-P08g · /market/mark-klines (2026-11-02) — hedef: tests/market/mark-klines.test.ts
+p01-kademe-100	ÖLDÜ
+p02-kademe-1000	ÖLDÜ
+p03-tavan-sinirda-kapanir	ÖLDÜ
+p04-agirlik-sayilmaz	ÖLDÜ
+p05-bekleme-yok-sayilir	ÖLDÜ
+p06-bekleme-varsayilan-30	ÖLDÜ
+p07-borsa-basligi-yok-sayilir	ÖLDÜ
+p08-429-yakalanmaz	ÖLDÜ
+p09-sayac-ttl	ÖLDÜ
+p10-anahtar-spotla-ayni	ÖLDÜ
+p11-ttl-sabit	ÖLDÜ
+p12-kaynak-spot	ÖLDÜ
+p13-hacim-sifirlanmaz	ÖLDÜ
+p14-kapsam-eth	ÖLDÜ
+p15-limit-varsayilan	ÖLDÜ
+p16-aralik-varsayilan	ÖLDÜ
+p17-fiyat-pozitif-degil	ÖLDÜ
+p18-retry-after-yok	ÖLDÜ
+p19-sk-kapisi-yok	ÖLDÜ
+öldü 19 / 19 (ilk koşu; eşdeğer yok — p13 için önce «kaynak [5] ≠ 0» testi eklendi, yoksa fikstür hacmi zaten 0'dı)

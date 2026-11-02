@@ -52,7 +52,7 @@ export const klinesTtlSaniye = (interval: KlinesSorgusu['interval']) =>
 const sayi = (v: unknown): number => (typeof v === 'number' ? v : Number(v));
 
 /** Binance satırı → Mum. Biçim bozuksa `null` (tek bozuk satır = bozuk gövde). */
-function mumaCevir(satir: unknown): Mum | null {
+export function mumaCevir(satir: unknown): Mum | null {
   if (!Array.isArray(satir) || satir.length < 7) return null;
   const mum: Mum = {
     openTime: sayi(satir[0]),
