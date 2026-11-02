@@ -1,5 +1,9 @@
 # DURUM — Server
 
+## 2026-11-02 · 542 · Onay 213 mührü — `train:p08.simdiAcarsan` · `train:p08.seninki` · dal `sk-p08-zod` ← f11aacf5 (rebase: 623bb73e Zod · 6c66b2c2 anahtarlar)
+- **Onay 213** (`DENETIM-TR-ONAY-213-2026-11-02.md`, başka göz): A #1/#2 ONAY, bayt aynen (pilot :296 · :305). `sk-train-etiket` `ONAY_213` (+ `ONAY_213_EN`) sha256[:12] mührü; `index.json i18n.onaysiz.tr` ve `soz-374` defteri boş.
+- **Rebase:** f11aacf5 üstü; çakışma yalnız DURUM · manifest sayıları (1442 → 1444, train 460 → 462) · etiket/defter satırları (iki taraf korundu). Worktree'nin kendi Prisma istemcisi `prisma generate` ile tazelendi (taban `SURESI_DOLDU`); başka ağaca dokunulmadı.
+
 ## 2026-11-02 · 542 · I-P08c anahtarları `train:p08.simdiAcarsan` · `train:p08.seninki` · dal `sk-p08-zod` (ayrı commit) · **TR Onay 213 bekliyor**
 - **Değişen:** EN «IF YOU OPEN NOW» / TR «ŞİMDİ AÇARSAN» (pilot P08-T004 sheetHTML :296) · EN «YOURS» / TR «SENİNKİ» (pilot **:305** — brifteki :309 değil; bayt aynen) — 548 I-P08c ⓘ ikinci katman başlıkları (P08 KUYRUK #2). Manifest 1442 → 1444 (train 460 → 462; f11aacf5 üstüne rebase); onaysız defter `index.json` + `soz-374.defter.ts` iki anahtar; `sk-train-etiket` «onay 213 bekliyor» testi pilot baytını sabitler. Yazan onaylamaz (KARAR 81 c) — onay satırı mühüre geçirir, defterden çıkarır.
 - **Kanıt:** `sk-train-etiket` + i18n/soz-374 süitleri 221/221 · `tests/sk` TAM bu iki anahtar dahil koştu (yukarıdaki satır) · pre-push DB'siz 862/862 · ad taraması 0.

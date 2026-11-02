@@ -344,8 +344,9 @@ const ONAY_212_EN: Record<string, string> = {
   'p09.sure.kapandi': '420a420b1f3b',
   'p09.seriYok': 'ac5fbae02336',
 };
-/** I-P08c (548): Onay 213 bekleyen `train:` anahtarları (onay inince mühüre geçer, listeden çıkar). */
-const ONAY_213_BEKLER: string[] = ['p08.seninki', 'p08.simdiAcarsan'];
+/** I-P08c (548) · Onay 213 (`DENETIM-TR-ONAY-213-2026-11-02.md`): P08 ⓘ ikinci katman başlıkları, 2/2 ONAY, bayt değişmedi. */
+const ONAY_213: Record<string, string> = { 'p08.seninki': '7e28a17a5270', 'p08.simdiAcarsan': '4ff6604f999d' };
+const ONAY_213_EN: Record<string, string> = { 'p08.seninki': 'c57fd8c642e3', 'p08.simdiAcarsan': 'f9b50ffddbac' };
 const ONAY_197: Record<string, string> = { 'likidite.olay.dolum': '0e26f2c6227d' };
 const ONAY_197_EN: Record<string, string> = { 'likidite.olay.dolum': 'ac60ae17086c' };
 const ONAY_196: Record<string, string> = {
@@ -631,13 +632,16 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     expect(Object.keys(ONAY_212).filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
   });
 
-  it('onay 213 bekliyor: P08 ⓘ ikinci katman başlıkları (I-P08c) — EN + TR aday pilot P08-T004 sheetHTML :296 · :305 baytı; onaysız defterde', () => {
-    expect(ONAY_213_BEKLER.map((k) => [k, EN[k], TR[k]])).toEqual([
+  it('onay 213: P08 ⓘ ikinci katman başlıkları (I-P08c) TR + EN onaylı baytta (pilot P08-T004 sheetHTML :296 · :305); onaysız defterde değil', () => {
+    const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
+    expect(Object.fromEntries(Object.keys(ONAY_213).map((k) => [k, sha(TR[k] ?? '')]))).toEqual(ONAY_213);
+    expect(Object.fromEntries(Object.keys(ONAY_213_EN).map((k) => [k, sha(EN[k] ?? '')]))).toEqual(ONAY_213_EN);
+    expect(Object.keys(ONAY_213).map((k) => [k, EN[k], TR[k]])).toEqual([
       ['p08.seninki', 'YOURS', 'SENİNKİ'],
       ['p08.simdiAcarsan', 'IF YOU OPEN NOW', 'ŞİMDİ AÇARSAN'],
     ]);
     const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
-    expect(ONAY_213_BEKLER.filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual(ONAY_213_BEKLER);
+    expect(Object.keys(ONAY_213).filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
   });
 
   it('onay 197: likidite dolum zili TR (DÜZELT «emir defteri») + EN onaylı baytta (sha256[:12]) ve onaysız defterde değil', () => {
