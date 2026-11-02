@@ -31,6 +31,7 @@ import axios from 'axios';
 
 import logger from '../../core/config/logger';
 import { KLINES_KAYNAK_URL, type Mum } from '../market/klines.service';
+import { BINANCE_AJANI } from './binance.ajani';
 import { KLINE_ARALIK_MS, KLINE_LIMIT_UST, type KlineAraligi } from '../market/klines.schema';
 import { TAZE_MS } from '../sk-onboarding/strike.fiyat';
 
@@ -117,6 +118,7 @@ export function binanceMumKaynagi(url: string = KLINES_KAYNAK_URL): MumKaynagi {
           params: { symbol: sembol, interval: aralik, startTime: baslangicMs, limit },
           headers: { 'User-Agent': 'CryptoHighway-Server/Train' },
           timeout: ISTEK_ZAMAN_ASIMI_MS,
+          httpsAgent: BINANCE_AJANI, // P09 tur hızı: açık bağlantı (yeni TLS ≈ 2,3–3,1 sn, açıkta ≈ 0,27 sn — ölçüldü)
         });
         if (!Array.isArray(data)) return null;
         const mumlar = data.map((s) => binanceSatiri(s, aralik));
@@ -266,7 +268,7 @@ export type AggIstegi = (params: Record<string, string | number>) => Promise<unk
 
 export function axiosAggIstegi(url: string = AGG_TRADES_KAYNAK_URL): AggIstegi {
   return async (params) =>
-    (await axios.get(url, { params, headers: { 'User-Agent': 'CryptoHighway-Server/Train' }, timeout: ISTEK_ZAMAN_ASIMI_MS })).data;
+    (await axios.get(url, { params, headers: { 'User-Agent': 'CryptoHighway-Server/Train' }, timeout: ISTEK_ZAMAN_ASIMI_MS, httpsAgent: BINANCE_AJANI })).data;
 }
 
 /**

@@ -978,7 +978,9 @@ export function rejimGorunurDurum(sb: ReturnType<typeof rejimSabitleri>, tur: { 
  */
 export async function rejimOnizlemesi(b: OnizlemeBaglami): Promise<RejimOnizlemeDto> {
   const sb = rejimSabitleri(b.sabitler);
-  const [mumlar, canli, acikTur] = await Promise.all([b.kapanmisMumlar(sb.SYM, sb.IV, sb.NK), b.canli(sb.SYM), b.acikTur ? b.acikTur() : Promise.resolve(null)]);
+  // NK + 1 = kilidin (`istemciTurAc`) istediği küme: aynı memo anahtarı → kilit Binance'e gitmez (P09 tur hızı). Kutu son BOXN,
+  // ATR son NK, kapı kilitten sonraki mumları sayar → NK ile aynı sonuç; doğrulama da son NK + 1'i keser.
+  const [mumlar, canli, acikTur] = await Promise.all([b.kapanmisMumlar(sb.SYM, sb.IV, sb.NK + 1), b.canli(sb.SYM), b.acikTur ? b.acikTur() : Promise.resolve(null)]);
   let gecerli: Mum[] | null = null;
   try {
     if (mumlar) gecerli = rejimKalibi.dogrula(b.sabitler, { id: 'onizleme', rejim: 'TREND', kutuSonMumMs: 0, baglam: { mumlar, n: 1 } }).baglam.mumlar;

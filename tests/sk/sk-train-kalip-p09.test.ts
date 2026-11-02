@@ -580,4 +580,29 @@ describe('D · DB uçtan uca (TurServisi + MumHatti, gerçek vektör mumları)',
     expect(karne.ders.okunan).toBe(3);
     expect(karne.ders.bitis.kararsiz).toBe(beklenenSt.filter((x) => x === 'mixed').length);
   }, 120_000);
+
+  it('P09 tur hızı: önizlemeden sonra aynı mum sınırında kilit Binance\'e gitmez (aynı memo, NK + 1) — yavaş kaynakta süre bütçesi', async () => {
+    // Pencere ölçümü: POST /tur her statüde 2,4–3,3 sn = soğuk TLS (~2,4 sn) × kilidin ayrı `n` (NK + 1) ile yaptığı REST isteği.
+    const GECIKME_MS = 1_500; // soğuk bağlantının yerine (gerçek saat); önce: kilit ≥ GECIKME_MS, sonra: istek yok
+    let istek = 0;
+    const yavas: MumKaynagi = { async getir(s, a, bas, limit) { istek += 1; await new Promise((r) => setTimeout(r, GECIKME_MS)); return kaynak.getir(s, a, bas, limit); } };
+    const svc2 = new TurServisi({ ...ortam(), mumlar: yavas });
+    const v = OKUMA('k2');
+    simdi = v.kilitMs + 200;
+    canli = canliAn(v.kilitMs, MUMLAR.filter((m) => m.closeTime < v.kilitMs).slice(-1)[0]!.close);
+    await prisma.skTrainSefer.updateMany({ where: { userId: UID, durum: 'ACIK' }, data: { durum: 'VOID' } });
+    const { sefer } = await svc2.seferAc(UID, 'P09', 'en');
+    const o = RejimOnizlemeDtoSemasi.parse(await svc2.onizleme(UID, sefer.id, {}));
+    const onizlemeIstegi = istek;
+    expect([o.kilitAcik, onizlemeIstegi > 0]).toEqual([true, true]);
+    const t0 = Date.now();
+    const a = await svc2.turAc(UID, sefer.id, { kalip: 'rejim', karar: { rejim: 'TREND', kutuSonMumMs: o.kutu!.sonMumMs } }, 'p09-hiz');
+    const sure = Date.now() - t0;
+    expect([a.yeni, a.tur.durum]).toEqual([true, 'ACIK']);
+    expect(istek - onizlemeIstegi).toBe(0); // kilit önizlemenin kapanmış mumlarını kullandı
+    expect(sure).toBeLessThan(GECIKME_MS); // bütçe: tek REST bile bunu aşar
+    // okuma, önizlemenin gösterdiği kutu ve ATR ile kilitlendi (aynı mumlar)
+    const z = (motorOku((await prisma.skTrainTur.findUniqueOrThrow({ where: { id: a.tur.id } })).sonucJson).durumVerisi as RejimTurDurumu).okumalar[0]!;
+    expect([z.ust, z.alt, z.atr]).toEqual([o.kutu!.ust, o.kutu!.alt, o.atr]);
+  }, 60_000);
 });

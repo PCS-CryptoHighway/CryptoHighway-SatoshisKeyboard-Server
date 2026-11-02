@@ -1164,7 +1164,9 @@ export class TurServisi implements HatServisi {
     const kaynak = o.kalip.piyasa === 'usdm-perp' ? this.perp().markMumlari : (this.o.mumlar ?? binanceMumKaynagi());
     return {
       dersId: o.ders.id, seferId: sefer.id, sabitler: o.ders.sabitler, karar, simdiMs: simdi, bakiyeP1x: Number(sefer.bakiyeP1x), hedefTur: sefer.hedefTur, bitenTur: sefer.bitenTur, anahtar,
-      kapanmisMumlar: (sembol, aralik, n) => sonKapanmisMumlar(sembol, aralik, n, simdi, kaynak),
+      // P09 tur hızı: kilit, önizlemeyle AYNI memodan okur (aynı `sonHazirMumMs` sınırında kapanmış mumlar aynıdır; önizleme
+      // aynı `n`i ister) → oyuncu önizlemeyi görüp kilitlediğinde Binance'e yeni istek yok. Memo yoksa `sonKapanmisMumlar` aynen.
+      kapanmisMumlar: (sembol, aralik, n) => this.onizlemeMumlari(sembol, aralik, n, simdi, kaynak, o.kalip.piyasa === 'usdm-perp' ? 'mark' : 'spot'),
       olusanMum: async (sembol, aralik) => {
         const ms = aralikMs(aralik);
         if (ms === null) return null;

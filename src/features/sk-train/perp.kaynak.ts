@@ -26,6 +26,7 @@ import axios from 'axios';
 
 import logger from '../../core/config/logger';
 import type { Mum } from '../market/klines.service';
+import { BINANCE_AJANI } from './binance.ajani';
 import type { FundingOlayi, MarkAraligi } from './kalip.arayuz';
 import { ISTEK_ZAMAN_ASIMI_MS, binanceMumKaynagi, kapanmisMumlar, sonHazirMumMs, type MumKaynagi, type PerpHatKaynagi } from './mum.service';
 
@@ -80,7 +81,7 @@ export function fundingSatiri(r: unknown): FundingKaydi | null {
 }
 
 async function al(uc: string, params: Record<string, string | number>): Promise<unknown> {
-  const { data } = await axios.get(`${PERP_REST}/${uc}`, { params, headers: BASLIK, timeout: ISTEK_ZAMAN_ASIMI_MS });
+  const { data } = await axios.get(`${PERP_REST}/${uc}`, { params, headers: BASLIK, timeout: ISTEK_ZAMAN_ASIMI_MS, httpsAgent: BINANCE_AJANI });
   return data;
 }
 

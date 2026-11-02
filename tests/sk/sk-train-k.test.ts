@@ -557,9 +557,10 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     expect(dv.adet).toBeCloseTo(v.beklenen.plan.qty, 12); // tam kesir (pilot planı)
     expect(Number(t.dolumlar[0]!.adet)).toBe(Number(dv.adet.toFixed(6))); // defter: Dec(36,6)
     expect(dv.tp).toBeCloseTo(v.beklenen.plan.tp, 9);
-    // eksik mum geçmişi → MARKET_OFFLINE (uydurma mum yok)
+    // eksik mum geçmişi → MARKET_OFFLINE (uydurma mum yok). P09 tur hızı: aynı mum sınırında servis kapanmış mumları memodan
+    // verir (kapanmış mum sınır içinde değişmez) → kaynağın veremediği durum, memosu boş servisle ölçülür.
     seriler = { 'BTCUSDT|15m': seriler['BTCUSDT|15m']!.slice(0, -1) }; // son kapanmış mum yok
-    expect((await hata(() => svc.turAc(UID, sefer.id, { kalip: 'tp-sl-tur', karar: { tpAtr: 1, slAtr: 1 } }))).kod).toBe('MARKET_OFFLINE');
+    expect((await hata(() => new TurServisi(ortam()).turAc(UID, sefer.id, { kalip: 'tp-sl-tur', karar: { tpAtr: 1, slAtr: 1 } }))).kod).toBe('MARKET_OFFLINE');
   });
 
   it('P04: sunucu turu seçer — ilk çizim tur açar, ikincisi aynı tura eklenir (hedefTur 1); aynı anahtar tekrar no-op', async () => {
