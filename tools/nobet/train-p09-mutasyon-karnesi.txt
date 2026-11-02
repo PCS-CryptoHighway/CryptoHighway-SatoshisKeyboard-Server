@@ -1,0 +1,63 @@
+# S-P09 · train_p09_mutasyon.py karnesi (2026-11-02, dal sk-p09-server, taban 060905fa)
+# Koşu 1: 57 mutant (43 öldü). Sağ kalanlar için test eklendi / hedef düzeltildi; koşu 2-3 yalnız onları yeniden koştu.
+# k10 (boşluk denetimi) çıkarıldı: atr.ts mumDizisiniDenetle ardışıklığı zaten denetliyor, rejim.ts'teki satır fazlaydı (silindi).
+# u03 EŞDEĞER: istemciTurAc NK+1 mum çeker; kayıtta kilit mumundan sonraki mum yalnız canlı tik önceki mumdayken ve
+#   sınır + MUM_GECIKME_MS (5 sn) geçmişken olur — o an tik yaşı > TAZE_MS (5 sn) → MARKET_OFFLINE. Savunma kodu kalır
+#   (k07 · k08 kalıp düzeyinde öldürüldü).
+r01-kutu-17-mum	ÖLDÜ
+r02-yon-payi-son-acilis	ÖLDÜ
+r03-beklenen-kilit-mumu	ÖLDÜ
+r04-pencere-kilit-mumundan	ÖLDÜ
+r05-kenar-disari	ÖLDÜ
+r06-away-katsiz	ÖLDÜ
+r07-sahte-ters	ÖLDÜ
+r08-pencere-sonu-dahil	ÖLDÜ
+r09-ilk-kapanista-hukum	ÖLDÜ
+r10-resT-acilis	ÖLDÜ
+r11-atr-nk-siz	ÖLDÜ
+r12-dogru-ters	ÖLDÜ
+k01-maxo-yok	ÖLDÜ
+k02-tur-dolu-yok	ÖLDÜ
+k03-space-kilit-mumu-sayar	ÖLDÜ
+k04-space-an	ÖLDÜ
+k05-oturuyor-yok	ÖLDÜ
+k06-kapanis-yok	ÖLDÜ
+k07-ileri-mum-kesilmez	ÖLDÜ
+k08-nk-arti-bir-yok	ÖLDÜ
+k09-tekrar-yeni-okuma	ÖLDÜ
+p01-void-tum-acik	ÖLDÜ
+p02-void-tur-kapandi	ÖLDÜ
+p03-tur-erken-biter	ÖLDÜ
+p04-sefer-void-bitmez	ÖLDÜ
+p05-kismi-void-sirasiz	ÖLDÜ
+g01-konum-sonuclanmista	ÖLDÜ
+g02-trendust-katsiz	ÖLDÜ
+g03-sayac-mixed-puanlar	ÖLDÜ
+g04-puanlaniyor-yok	ÖLDÜ
+g05-kayit-bekleniyor-yok	ÖLDÜ
+g06-baslangic-1h-bolmesiz	ÖLDÜ
+o01-onizleme-offline-yok	ÖLDÜ
+o02-onizleme-kapisiz	ÖLDÜ
+o03-kapanis-gecikmesiz	ÖLDÜ
+o04-sizinti	ÖLDÜ
+u01-karar-oncesi-yok	ÖLDÜ
+u02-yeni-tur-hep	ÖLDÜ
+u03-nk-arti-bir-cekmez	EŞDEĞER
+u04-karar-gorunur-tam	ÖLDÜ
+c01-karne-tur-ic-durumsuz	ÖLDÜ
+c02-hazir-erken	ÖLDÜ
+c03-kararsiz-puanlananlardan	ÖLDÜ
+c04-dal-sirasi	ÖLDÜ
+c05-cumle-sahte-ondaliksiz	ÖLDÜ
+c06-cumle-dal-eksik	ÖLDÜ
+z01-zil-yok	ÖLDÜ
+z02-zil-dogru-yanlis-tek	ÖLDÜ
+z03-zil-tekrar	ÖLDÜ
+b01-kart-okumasiz	ÖLDÜ
+b02-home-okumasiz	ÖLDÜ
+b03-sure-okumayla-dolu	ÖLDÜ
+b04-kart-saat-kesirli	ÖLDÜ
+u05-tur-ucu-acik	ÖLDÜ
+u06-sunucu-kurdu-suzulur	ÖLDÜ
+h01-box-changed-400	ÖLDÜ
+öldü 55 / 56 · eşdeğer 1 · sağ 0
