@@ -224,6 +224,12 @@ export const DersKartiDtoSemasi = z
      * değişmiş pozisyon kapanınca, KARAR 39). İstemci `train:kart.bitis.<bitis>` anahtarını çizer. Bu kalıplar dışında null.
      */
     bitis: z.enum(KART_BITISLERI).nullable(),
+    /**
+     * P09-PLAN §4 S4: sefer = okuma sayısı, her okuma kilitten ~`pencereSaat` sa sonra puanlanır (P09: `MAXO` · `WIN`×`IVMS`).
+     * İstemci `train:kart.okuma` anahtarını `p1 = sayi`, `p2 = pencereSaat` ile çizer (çoğul `sayi`da). Doluysa `sure` null;
+     * bu kalıp dışında null. Canlı sayaçlar burada değil, `gorunurDurum.sayac`ta.
+     */
+    okuma: z.object({ sayi: z.number().int().min(1), pencereSaat: z.number().int().min(1) }).strict().nullable(),
     kaynakIzleri: z.array(z.string()),
     oyuncuDurumu: z.enum(OYUNCU_DERS_DURUMLARI),
     /** Kilitliyse açılma koşulu (tek satır, KARAR 15). */
@@ -980,6 +986,93 @@ export const TasfiyeOnizlemeDtoSemasi = z.discriminatedUnion('dal', [
     .strict(),
 ]);
 export type TasfiyeOnizlemeDto = z.infer<typeof TasfiyeOnizlemeDtoSemasi>;
+
+// ─── S-P09 · rejim (P09) ───────────────────────────────────────────────────
+
+/** P09 okuma kararı (pilot `call`): TREND · YATAY. */
+export const REJIM_KARARLARI = ['TREND', 'YATAY'] as const;
+/** P09 okuma durumları (pilot kodları): run PENCEREDE · range YATAY · trend TREND · mixed KARARSIZ · void VOID · VERİ YOK. */
+export const REJIM_DURUMLARI = ['run', 'range', 'trend', 'mixed', 'void'] as const;
+/** Kilit kapalı sebebi (ara hâl 2): 400 `INVALID_DECISION` `details.neden` ile aynı üçü + OFFLINE (yalnız önizleme). */
+export const REJIM_KILIT_NEDENLERI = ['MAXO', 'SPACE', 'HAZIR_DEGIL', 'OFFLINE'] as const;
+/** 409 `BOX_CHANGED` `details.neden`: KAPANIS (kutu yeni kapanışla değişti) · OTURUYOR (15m kapanışı henüz yayımlanmadı). */
+export const KUTU_DEGISTI_NEDENLERI = ['KAPANIS', 'OTURUYOR'] as const;
+/** Kutunun ilk mumunu taşıyan barın açılışı, her grafik aralığı için (O6: istemci 16→4 bölmez). */
+const RejimBaslangicSemasi = z.object({ '15m': ms, '1h': ms }).strict();
+/** Fiyatın kutuya göre yeri; `atr` kenardan uzaklık (ATR birimi, İÇERİDE'de 0). */
+const RejimKonumSemasi = z.object({ yer: z.enum(['ICERIDE', 'UST', 'ALT']), atr: z.number().finite().min(0) }).strict();
+
+/**
+ * S-P09 · `TurDto.gorunurDurum` — kalıp `rejim` (pilot kare 1–3). Her okuma kilitlidir: kutu (`ust`/`alt`), ATR,
+ * eşikler (`trendUst = ust + AWAY·atr`, `trendAlt = alt − AWAY·atr`) ve ölçüler (`yukseklikAtr`, `yonPayi`, `sahte`)
+ * kilit anında sunucuda dondurulur. `k` = penceredeki kapanmış mum, `pencereMum` = WIN. `konum` yalnız `run`da ve canlı
+ * fiyat varken; `sonKonum` yalnız sonuçlanmış okumada (`endClose`'dan). `sonKapanis` = penceredeki son kapanış (yoksa null).
+ * `sayac` seferin okumalarından (pilot kare 1). `bekliyor`: pencere bitti ama puanlanmadı (PUANLANIYOR) · kaçan aralık kayıttan
+ * dolduruluyor (KAYIT_BEKLENIYOR). İstemci hesaplamaz (KARAR 61).
+ */
+export const RejimGorunurDurumSemasi = z
+  .object({
+    okumalar: z.array(
+      z
+        .object({
+          id: z.string().min(1),
+          n: z.number().int().min(1),
+          rejim: z.enum(REJIM_KARARLARI),
+          st: z.enum(REJIM_DURUMLARI),
+          lockT: ms,
+          lockP: fiyat,
+          ust: fiyat,
+          alt: fiyat,
+          baslangic: RejimBaslangicSemasi,
+          atr: fiyat,
+          trendUst: fiyat,
+          trendAlt: z.number().finite(),
+          winStart: ms,
+          winEnd: ms,
+          k: z.number().int().min(0),
+          pencereMum: z.number().int().min(1),
+          konum: RejimKonumSemasi.nullable(),
+          sonKonum: RejimKonumSemasi.nullable(),
+          sonKapanis: fiyat.nullable(),
+          yukseklikAtr: z.number().finite().min(0),
+          yonPayi: z.number().finite().min(0),
+          sahte: z.number().int().min(0),
+          resT: ms.nullable(),
+          endClose: fiyat.nullable(),
+          /** Sonuçlanan okumanın olay cümlesi (`train:p09.olay.*`); sürende null. */
+          olay: CumleSatiriSemasi.nullable(),
+        })
+        .strict(),
+    ),
+    sayac: z.object({ acik: z.number().int().min(0), puanlanan: z.number().int().min(0), dogru: z.number().int().min(0) }).strict(),
+    turYeri: TurYeriSemasi.nullable(),
+    bekliyor: z.enum(['PUANLANIYOR', 'KAYIT_BEKLENIYOR']).nullable(),
+    canli: z.object({ fiyat, zamanMs: ms }).strict().nullable(),
+  })
+  .strict();
+export type RejimGorunurDurum = z.infer<typeof RejimGorunurDurumSemasi>;
+
+/**
+ * S-P09 · `GET /sefer/:id/onizleme` cevabı (kalıp `rejim`, sorgusuz). Kilitten önce YALNIZ kutunun kenarları, ATR ve
+ * zaman (pilot KARAR a · §4 S9): yükseklik, yön payı, ilk açılış ve sahte kırılım bu cevapta YOK. `kutu` = kapanmış son
+ * BOXN mum (`sonMumMs` kilit gövdesinin `kutuSonMumMs`i); 16 mum ya da ATR yoksa `kutu`/`atr` null + `neden` HAZIR_DEGIL.
+ * `kilitAcik` = MAXO · SPACE · hazırlık kapısı · canlı; kapalıysa `neden`. `kalanMum` SPACE için kalan kapanmış mum,
+ * `sonrakiKilitMs` o an; `sonrakiKapanisMs` sıradaki 15m kapanışı (istemci önizlemeyi o zaman bir kez tazeler).
+ */
+export const RejimOnizlemeDtoSemasi = z
+  .object({
+    kalip: z.literal('rejim'),
+    kutu: z.object({ ust: fiyat, alt: fiyat, ilkMumMs: ms, sonMumMs: ms, baslangic: RejimBaslangicSemasi }).strict().nullable(),
+    atr: fiyat.nullable(),
+    kilitAcik: z.boolean(),
+    neden: z.enum(REJIM_KILIT_NEDENLERI).nullable(),
+    kalanMum: z.number().int().min(0).nullable(),
+    sonrakiKilitMs: ms.nullable(),
+    sonrakiKapanisMs: ms,
+    canli: z.object({ fiyat, zamanMs: ms }).strict().nullable(),
+  })
+  .strict();
+export type RejimOnizlemeDto = z.infer<typeof RejimOnizlemeDtoSemasi>;
 
 /** `{ data }` zarfı. */
 export const zarf = <T extends z.ZodTypeAny>(s: T) => z.object({ data: s }).strict();

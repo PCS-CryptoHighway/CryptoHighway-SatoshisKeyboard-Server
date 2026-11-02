@@ -901,6 +901,8 @@ const tasfiyeEki: KalipEki = {
 /** P09-PLAN §3 Dalga 0: yalnız ad. `seferTanimi` null → ders HAZIR DEĞİL (listede yok); bağlar S-P09-2'de. */
 const rejimEki: KalipEki = {
   seferTanimi: () => null,
+  /** §4 S4: `MAXO` okuma · pencere `WIN` × `IVMS` (pilot: 16 × 15 dk = 4 sa). */
+  kartOkuma: (s) => ({ sayi: tamsayi(s, 'MAXO'), pencereSaat: (tamsayi(s, 'WIN') * tamsayi(s, 'IVMS')) / 3_600_000 }),
 };
 
 // ─── KAYIT ──────────────────────────────────────────────────────────────────
@@ -934,6 +936,17 @@ export function kartYaymasi(kalip: Pick<KalipEki, 'kartYayma'> | null | undefine
   if (!y) return null;
   if (!(YAYMA_ARALIKLARI as readonly string[]).includes(y.aralik)) throw new RangeError(`train: kart yayma aralığı ${y.aralik}`);
   return { parca: y.parca, aralik: y.aralik as YaymaAraligi };
+}
+
+/**
+ * P09-PLAN §4 S4: ders kartının `okuma`sı — kalıp ekinin `kartOkuma(sabitler)`ı; tanımlı değilse null.
+ * İki kart üreticisi (`tur.service` · `ilerleme.service`) bu tek yerden okur. Sayılar tamsayı değilse hata (uydurma saat yok).
+ */
+export function kartOkumasi(kalip: Pick<KalipEki, 'kartOkuma'> | null | undefined, sabitler: DersSabitleri): { sayi: number; pencereSaat: number } | null {
+  const o = kalip?.kartOkuma?.(sabitler);
+  if (!o) return null;
+  if (!Number.isInteger(o.sayi) || o.sayi < 1 || !Number.isInteger(o.pencereSaat) || o.pencereSaat < 1) throw new RangeError(`train: kart okuma ${o.sayi} · ${o.pencereSaat} sa`);
+  return { sayi: o.sayi, pencereSaat: o.pencereSaat };
 }
 
 let kayit: readonly KayitliKalip[] | null = null;

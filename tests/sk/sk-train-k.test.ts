@@ -31,8 +31,8 @@ import { TAZE_MS } from '../../src/features/sk-onboarding/strike.fiyat';
 import { hamDefterCevir } from '../../src/features/sk-train/derinlik';
 import { isaretliSanalDolar } from '../../src/features/sk-train/zil.metni';
 import { trainIcerigiOku, trainSemaJson, type TrainIcerigi } from '../../src/features/sk-train/icerik.yukleyici';
-import { BellekTurMotoru, TrainHatasi, type CanliFiyat, type DersSabitleri } from '../../src/features/sk-train/kalip.arayuz';
-import { KALIP_BAGLARI, trainKalipKaydi } from '../../src/features/sk-train/kalip.kayit';
+import { BellekTurMotoru, TRAIN_HATA_HTTP, TrainHatasi, type CanliFiyat, type DersSabitleri } from '../../src/features/sk-train/kalip.arayuz';
+import { KALIP_BAGLARI, kartOkumasi, trainKalipKaydi } from '../../src/features/sk-train/kalip.kayit';
 import { BOLGE_SABITLERI } from '../../src/features/sk-train/kalip/bolge';
 import { P03_SABITLERI, cagriKalibi } from '../../src/features/sk-train/kalip/cagri';
 import { likiditeKalibi, type DerinlikSonucu, type LikiditeTurSonucu } from '../../src/features/sk-train/kalip/likidite';
@@ -55,7 +55,18 @@ import request from 'supertest';
 import errorMiddleware from '../../src/core/middlewares/error';
 import { sunucuAcarMi } from '../../src/features/sk-train/kalip.kayit';
 import { p05IsaretDersiMi } from '../../src/features/sk-train/kalip/tp-sl-tur';
-import { BOLGE_RET_NEDENLERI, BolgeGorunurDurumSemasi, CagriGorunurDurumSemasi } from '../../src/features/sk-train/train.schema';
+import {
+  BOLGE_RET_NEDENLERI,
+  BolgeGorunurDurumSemasi,
+  CagriGorunurDurumSemasi,
+  DersKartiDtoSemasi,
+  KUTU_DEGISTI_NEDENLERI,
+  REJIM_DURUMLARI,
+  REJIM_KILIT_NEDENLERI,
+  RejimGorunurDurumSemasi,
+  RejimOnizlemeDtoSemasi,
+  TrainHataKoduSemasi,
+} from '../../src/features/sk-train/train.schema';
 
 const KOK = path.join(__dirname, '../..');
 const DERS_DIZINI = path.join(KOK, 'src/content/sk/train/dersler');
@@ -1240,5 +1251,61 @@ describe('R3 · Blok 542 · GET /sefer/:id bekleme alanları (KARAR 146; kalıp 
     expect((await svc.sefer(UID, sefer.id)).araKarne).toMatchObject({ bugun: { girilen: 1, sinir: 5 } });
     await prisma.skTrainSefer.update({ where: { id: sefer.id }, data: { durum: 'IFLAS', bitti: new Date(simdi) } });
     expect((await svc.sefer(UID, sefer.id)).araKarne).toBeNull();
+  });
+});
+
+// ═══ S-P09-1 · rejim şema + kart + i18n (P09-PLAN §3 Sözleşme) ═══════════
+
+describe('S-P09-1 · rejim sözleşmesi', () => {
+  const rejim = () => trainKalipKaydi().find((k) => k.id === 'rejim')!;
+  const p09 = (ek: Record<string, number> = {}): DersSabitleri =>
+    Object.fromEntries(Object.entries({ MAXO: 3, WIN: 16, IVMS: 900000, ...ek }).map(([ad, deger]) => [ad, { deger, kaynakIzi: 'TEST' }]));
+
+  it('BOX_CHANGED: 409, TrainHataKoduSemasi kodu, hata satırı EN+TR', () => {
+    expect(TRAIN_HATA_HTTP.BOX_CHANGED).toBe(409);
+    expect(TrainHataKoduSemasi.options).toContain('BOX_CHANGED');
+    expect(new TrainHatasi('BOX_CHANGED', 'x', { neden: 'KAPANIS', kutuSonMumMs: 0 }).http).toBe(409);
+    expect(KUTU_DEGISTI_NEDENLERI).toEqual(['KAPANIS', 'OTURUYOR']);
+    for (const dil of ['en', 'tr']) {
+      const j = JSON.parse(fs.readFileSync(path.join(KOK, `src/content/sk/i18n/${dil}/train.json`), 'utf8'));
+      for (const k of ['hata.BOX_CHANGED', 'p09.kutuDegisti.KAPANIS', 'p09.kutuDegisti.OTURUYOR']) expect([dil, k, typeof j[k]]).toEqual([dil, k, 'string']);
+    }
+  });
+
+  it('kart `okuma`: tek kaynak `kartOkumasi` (MAXO · WIN×IVMS); `sure` null; öteki kalıplarda null', () => {
+    expect(kartOkumasi(rejim(), p09())).toEqual({ sayi: 3, pencereSaat: 4 });
+    expect(() => kartOkumasi(rejim(), p09({ WIN: 10 }))).toThrow(/kart okuma/); // 2,5 sa: uydurma saat yok
+    for (const k of trainKalipKaydi().filter((x) => x.id !== 'rejim')) expect([k.id, kartOkumasi(k, {})]).toEqual([k.id, null]);
+    expect(kalipSuresi({ id: 'P09', kalip: 'rejim', sabitler: p09() } as Herhangi)).toBeUndefined(); // iskelet: seferTanimi null → kart yok
+    const kart = DersKartiDtoSemasi.shape;
+    expect(kart.okuma.parse({ sayi: 3, pencereSaat: 4 })).toEqual({ sayi: 3, pencereSaat: 4 });
+    expect(kart.okuma.parse(null)).toBeNull();
+    expect(() => kart.okuma.parse({ sayi: 3, pencereSaat: 4, acik: 1 })).toThrow(); // canlı sayaç kartta değil (§2.1)
+  });
+
+  it('önizleme: yükseklik · yön payı · ilk açılış · sahte kırılım YOK (sızma, §4 S9)', () => {
+    expect(Object.keys(RejimOnizlemeDtoSemasi.shape).sort()).toEqual(['atr', 'canli', 'kalanMum', 'kalip', 'kilitAcik', 'kutu', 'neden', 'sonrakiKapanisMs', 'sonrakiKilitMs']);
+    const kutu = RejimOnizlemeDtoSemasi.shape.kutu.unwrap();
+    expect(Object.keys(kutu.shape).sort()).toEqual(['alt', 'baslangic', 'ilkMumMs', 'sonMumMs', 'ust']);
+    expect(Object.keys(kutu.shape.baslangic.shape).sort()).toEqual(['15m', '1h']);
+    expect(REJIM_KILIT_NEDENLERI).toEqual(['MAXO', 'SPACE', 'HAZIR_DEGIL', 'OFFLINE']);
+  });
+
+  it('görünür durum: sözleşme alanları, .strict()', () => {
+    const okuma = RejimGorunurDurumSemasi.shape.okumalar.element;
+    expect(Object.keys(RejimGorunurDurumSemasi.shape).sort()).toEqual(['bekliyor', 'canli', 'okumalar', 'sayac', 'turYeri']);
+    expect(Object.keys(okuma.shape).sort()).toEqual(
+      ['alt', 'atr', 'baslangic', 'endClose', 'id', 'k', 'konum', 'lockP', 'lockT', 'n', 'olay', 'pencereMum', 'rejim', 'resT', 'sahte', 'sonKapanis', 'sonKonum', 'st', 'trendAlt', 'trendUst', 'ust', 'winEnd', 'winStart', 'yonPayi', 'yukseklikAtr'].sort(),
+    );
+    expect(REJIM_DURUMLARI).toEqual(['run', 'range', 'trend', 'mixed', 'void']);
+    expect(() => RejimGorunurDurumSemasi.parse({ okumalar: [], sayac: { acik: 0, puanlanan: 0, dogru: 0 }, turYeri: null, bekliyor: null, canli: null, fazla: 1 })).toThrow();
+  });
+
+  it('KARAR 57 (§4 S3 · denetim 6): P09 EN «call» 0 · TR «çağrı» 0 · rol olarak «PUANSIZ» 0; KARARSIZ tek anahtar', () => {
+    const oku = (dil: string) => JSON.parse(fs.readFileSync(path.join(KOK, `src/content/sk/i18n/${dil}/train.json`), 'utf8')) as Record<string, string>;
+    const p09Satir = (j: Record<string, string>) => Object.entries(j).filter(([k]) => k.startsWith('p09.') || k.startsWith('kart.okuma'));
+    expect(p09Satir(oku('en')).filter(([, v]) => /\bcalls?\b/i.test(v))).toEqual([]);
+    expect(p09Satir(oku('tr')).filter(([, v]) => /çağrı/iu.test(v) || /PUANSIZ/u.test(v))).toEqual([]);
+    expect(p09Satir(oku('en')).filter(([, v]) => v === 'UNDECIDED').map(([k]) => k)).toEqual(['p09.durum.mixed']);
   });
 });

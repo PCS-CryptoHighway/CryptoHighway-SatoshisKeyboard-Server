@@ -29,7 +29,7 @@
   "serverDogumlu": [
    "train"
   ],
-  "anahtar": 1352,
+  "anahtar": 1426,
   "grup": {
    "bar": 9,
    "deneme": 22,
@@ -58,13 +58,88 @@
    "caravan": 7,
    "ors": 88,
    "paket": 63,
-   "train": 370
+   "train": 444
   },
   "bekleyen": {
    "tr": []
   },
   "onaysiz": {
-   "tr": []
+   "tr": [
+    "train:hata.BOX_CHANGED",
+    "train:kart.okuma_one",
+    "train:kart.okuma_other",
+    "train:p09.sayac.acik",
+    "train:p09.kutuEtiketi",
+    "train:p09.soru",
+    "train:p09.ipucu",
+    "train:p09.karar.TREND",
+    "train:p09.karar.YATAY",
+    "train:p09.kural.iceride",
+    "train:p09.kural.disari",
+    "train:p09.kural.arasi",
+    "train:p09.kural.puanYok",
+    "train:p09.yuva",
+    "train:p09.okuman",
+    "train:p09.henuzYok",
+    "train:p09.bos",
+    "train:p09.segment.15m",
+    "train:p09.segment.1h",
+    "train:p09.kilit.MAXO",
+    "train:p09.kilit.SPACE_one",
+    "train:p09.kilit.SPACE_other",
+    "train:p09.kilit.HAZIR_DEGIL",
+    "train:p09.kilit.OFFLINE",
+    "train:p09.kilit.offlineKorunur",
+    "train:p09.kilitleniyor",
+    "train:p09.kutuDegisti.KAPANIS",
+    "train:p09.kutuDegisti.OTURUYOR",
+    "train:p09.basliyor",
+    "train:p09.puanlaniyor",
+    "train:p09.kayitBekleniyor",
+    "train:p09.durum.run",
+    "train:p09.durum.trend",
+    "train:p09.durum.range",
+    "train:p09.durum.mixed",
+    "train:p09.durum.void",
+    "train:p09.dogru",
+    "train:p09.yanlis",
+    "train:p09.kilitli",
+    "train:p09.kutu",
+    "train:p09.pencere",
+    "train:p09.fiyatKutu",
+    "train:p09.sonKapanisKutu",
+    "train:p09.konum.ICERIDE",
+    "train:p09.konum.UST",
+    "train:p09.konum.ALT",
+    "train:p09.trendUst",
+    "train:p09.trendAlt",
+    "train:p09.kutuYuksekligi",
+    "train:p09.yonPayi",
+    "train:p09.sahteKirilim",
+    "train:p09.tur",
+    "train:p09.kilitteKutuYuksekligi",
+    "train:p09.okunan",
+    "train:p09.puanlanan",
+    "train:p09.dogruOkuma",
+    "train:p09.isabet.trend",
+    "train:p09.isabet.yatay",
+    "train:p09.atrOrt",
+    "train:p09.tumTurlar",
+    "train:p09.sonuclar",
+    "train:p09.turKapanisi",
+    "train:p09.turKapanir",
+    "train:p09.seriYok",
+    "train:p09.cumleSonra_one",
+    "train:p09.cumleSonra_other",
+    "train:p09.kutudaBiten",
+    "train:p09.kutudanCikan",
+    "train:p09.cumleBos",
+    "train:p09.yenidenOku",
+    "train:p09.olay.dogru",
+    "train:p09.olay.yanlis",
+    "train:p09.olay.mixed",
+    "train:p09.olay.void"
+   ]
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",
@@ -81,7 +156,10 @@
    "train:kart.yayma.4h": "p1",
    "train:kart.yayma.1d": "p1",
    "train:p02.olcum": "p1",
-   "train:p05.mum": "p1"
+   "train:p05.mum": "p1",
+   "train:kart.okuma": "p1",
+   "train:p09.kilit.SPACE": "p1",
+   "train:p09.cumleSonra": "p1"
   },
   "yerTutucu": {
    "deneme:acilim.aria": {
@@ -1839,6 +1917,144 @@
     ]
    },
    "train:p08.karne.acilistaAtr": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:kart.okuma_one": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:kart.okuma_other": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:p09.yuva": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%2$@",
+     "%1$@"
+    ]
+   },
+   "train:p09.kilit.SPACE_one": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p09.kilit.SPACE_other": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p09.basliyor": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p09.konum.UST": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p09.konum.ALT": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p09.tur": {
+    "en": [
+     "%1$@",
+     "%2$@",
+     "%3$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@",
+     "%3$@"
+    ]
+   },
+   "train:p09.cumleSonra_one": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p09.cumleSonra_other": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p09.cumleBos": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p09.olay.dogru": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p09.olay.yanlis": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p09.olay.mixed": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p09.olay.void": {
     "en": [
      "%@"
     ],

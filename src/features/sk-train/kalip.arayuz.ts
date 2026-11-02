@@ -77,6 +77,8 @@ export const TRAIN_HATA_HTTP = {
   WINDOW_CLOSED: 409,
   ROUND_CLOSED: 409,
   CAMPAIGN_CLOSED: 409,
+  /** S-P09 (O2): görülen kutu ≠ kilitlenecek kutu · `details {neden: 'KAPANIS'|'OTURUYOR', kutuSonMumMs}`. */
+  BOX_CHANGED: 409,
   INVALID_DECISION: 400,
 } as const
 export type TrainHataKodu = keyof typeof TRAIN_HATA_HTTP
