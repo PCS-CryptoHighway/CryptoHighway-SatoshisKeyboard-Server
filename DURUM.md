@@ -13,7 +13,7 @@
   - Karne: SURESI_DOLDU seferinde `tur.sureSatiri` (`train:p04.sure.kapandi`, p1 çizilen, p2 14). Rozet alanı yok; istemci sefer durumundan okur.
 - **Ek düzeltme (ölçüldü, taslakta yoktu):** `kosulTuttu` (KARAR 48) yalnız BITTI|IFLAS sayar ama süresi dolan seferin kendisi için de hesaplanır. Önceki 5 bitişle «eşit» → `true` dönerdi. Ödül yine çıkmazdı (`ilerleme.service:142` önce döner), ama kancaya yanlış değer giderdi. `yaz()`: SURESI_DOLDU'da `kosulTuttu` her zaman false. Test: 5 BITTI + SURESI_DOLDU → kanca `{kosulTuttu:false}` + sayım 5 kalır. Mutant p05.
 - **Sabitler:** `p04.json` `IDLE_BELL_MS` 604 800 000 · `IDLE_CLOSE_MS` 1 209 600 000 (iki satır, biçim korundu), kaynak izi **SZGMA4E6** (READER_KARARI, P09-PLAN :424; kayıt 173; `kaynak-izi` K1/K2/K6 · `quantum-reforge-adi` Q3 sayıları). `sk-train-k` S: P04 ders-yalnız listesine IDLE_* (tam koşuda yakalandı).
-- **i18n (TR Onay 215 bekliyor; defter + `soz-374`):**
+- **i18n (TR Onay 216 bekliyor — 215 numarası 549 zaman birimlerinin; defter + `soz-374`):**
   - `p04.sure.hatirlat` «Çizili bölge: {{p1}}/3. Yeni bölge çiz; yoksa bu tur {{p2}} gün sonra Daily Streak vermeden kapanır.»
   - `p04.sure.kapandi` «Tur {{p1}}/3 bölgeyle kapandı: {{p2}} gündür yeni bölge yok. Daily Streak vermez.»
 - **Test `sk-train-sure-p04` (8):**
