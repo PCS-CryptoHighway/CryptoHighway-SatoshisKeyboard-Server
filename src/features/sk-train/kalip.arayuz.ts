@@ -277,9 +277,21 @@ export function bitenDeneyimMi(tur: { oyuncuKarari: boolean; durum: TrainTurDuru
   return tur.oyuncuKarari && tur.durum === 'KAPANDI'
 }
 
-/** Canlı fiyat taze mi (yaş ≤ tazeMs). Gelecekten gelen örnek de bayattır (saat kayması). */
+/**
+ * Borsa saati ile yerel saat arasındaki kabul edilen kayma (ms). S-P08 saat (2026-11-02, log
+ * `api-orkestra-1102-0631-ws`): Binance mark damgası yerel saatten 130–170 ms İLERİ geliyordu,
+ * `zamanMs <= simdiMs` şartı her P08 seferini 409 CANLI_BAYAT yaptı. Bu kadar ileri damga
+ * yaş 0 sayılır; daha ilerisi yine bayat (dürüst OFFLINE, KARAR 97). Tek sayı.
+ */
+export const SAAT_KAYMASI_MS = 1_000
+
+/**
+ * Canlı fiyat taze mi (yaş ≤ tazeMs). Kayma içindeki ileri damganın yaşı eksidir = 0 sayılır (her
+ * `tazeMs ≥ 0` altında kalır); `SAAT_KAYMASI_MS`ten ileri gelen örnek bayattır. 409 ayrıntısındaki
+ * `yasMs`/`markYasMs` ham farktır (eksi değer kaymayı gösterir — bu hata öyle bulundu).
+ */
 export function canliTazeMi(canli: CanliFiyat | null, simdiMs: number, tazeMs: number): boolean {
-  return !!canli && Number.isFinite(canli.fiyat) && canli.fiyat > 0 && canli.zamanMs <= simdiMs && simdiMs - canli.zamanMs <= tazeMs
+  return !!canli && Number.isFinite(canli.fiyat) && canli.fiyat > 0 && canli.zamanMs <= simdiMs + SAAT_KAYMASI_MS && simdiMs - canli.zamanMs <= tazeMs
 }
 
 // ─── BELLEK İÇİ TUR MOTORU (test ikizi; DB'li eşi TS-1 `tur.service`) ────────

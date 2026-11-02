@@ -49,6 +49,7 @@ import { redisCanliFiyat, redisCanliOrnekler, sembolTabani } from '../../src/fea
 import { trainIcerigiOku, trainSemaJson, type TrainIcerigi } from '../../src/features/sk-train/icerik.yukleyici';
 import {
   BellekTurMotoru,
+  SAAT_KAYMASI_MS,
   TrainHatasi,
   bitenDeneyimMi,
   dolumUcretiP1x,
@@ -415,9 +416,9 @@ describe('M · DB tur makinesi', () => {
     expect([h.kod, h.http, h.ayrinti?.neden]).toEqual(['CAMPAIGN_CLOSED', 409, 'hedef-tur']);
   });
 
-  it('MARKET_OFFLINE: bayat · gelecekten · yok → tur BAŞLAMAZ (409); sınırda (yaş = TAZE_MS) taze', async () => {
+  it('MARKET_OFFLINE: bayat · SAAT_KAYMASI_MS ötesinde gelecekten · yok → tur BAŞLAMAZ (409); sınırda (yaş = TAZE_MS) taze', async () => {
     const s = (await svc.seferAc(UID, 'X06', 'en')).sefer;
-    for (const c of [{ yas: TAZE_MS + 1 }, { yas: -1 }, null]) {
+    for (const c of [{ yas: TAZE_MS + 1 }, { yas: -SAAT_KAYMASI_MS - 1 }, null]) {
       canliFiyat = c ? { sembol: 'BTCUSDT', fiyat: C(20).open, zamanMs: simdi - c.yas } : null;
       const h = await hata(() => svc.turAc(UID, s.id, { kalip: 'tp-sl-tur', karar: { esik: 0.002 } }));
       expect([h.kod, h.http]).toEqual(['MARKET_OFFLINE', 409]);

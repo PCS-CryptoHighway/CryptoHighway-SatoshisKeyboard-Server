@@ -1,5 +1,11 @@
 # DURUM — Server
 
+## 2026-11-02 · 542 · S-P08 saat — canlı tazelikte borsa saati kayması · dal `sk-p08-saat` ← 3fc48e85 (sk-p09-server ucu) · Opus 5.5 · orkestra local_938ef051 · **iniş orkestranın**
+- **Bulgu (548, log `api-orkestra-1102-0631-ws`):** P08 her `POST /sefer` 409 CANLI_BAYAT — Binance mark damgası yerel saatten 130–170 ms ileride (`markYasMs` −132/−168); `canliTazeMi` `zamanMs <= simdiMs` istiyordu.
+- **Düzeltme:** `kalip.arayuz.ts` › `SAAT_KAYMASI_MS = 1_000` (tek sabit); `zamanMs <= simdiMs + SAAT_KAYMASI_MS`, kayma içindeki ileri damganın yaşı eksi = taze. Ötesi yine 409 (KARAR 97). Bütün train tazelik yolları (spot P01–P07 `canliTaze`/`canliVarsa`, perp P08 son işlem + mark, bellek motoru, P09 rejim) bu tek fonksiyondan geçer; mum yaşı (`closeTime < simdi`) canlı örnek değil, dokunulmadı. 409 ayrıntısı `yasMs`/`markYasMs` ham kalır (eksi = kayma görünür).
+- **Test:** sözleşme (a) +132/+170 taze · (b) +2 sn bayat · (c) +1000 taze / +1001 bayat, geri TAZE_MS sınırı; servis P08 kapat: mark +2 sn → 409 `CANLI_BAYAT` `markYasMs −2000`, mark +170 ms → kapat işlenir (kâhin net aynı); `sk-train-tur` gelecek vakası tolerans ötesine taşındı. **Mutasyon** `tools/nobet/train_saat_mutasyon.py` 8/8.
+- **Kanıt:** tsc 0 · bütün `tests/sk/sk-train*` + `tests/sk/train` 30 süit 1219/1219 · ad taraması 0. Tam süit koşulmadı. Takip (kapsam dışı): `sk-arena/mac.rules.ts` `tik.at > now` aynı kalıp — tik yerel Redis damgalı, şimdilik zararsız.
+
 ## 2026-11-02 · 552 · S-P09 d1 — iniş denetimi (DENETIM-INIS-SP09-2026-11-02.md) koşulları · dal `sk-p09-server` (d53bad0e üstü)
 - **D1:** `rejimKapisi` sırası TUR_DOLU → MAXO. Sefer = 1 tur = 3 okuma modelinde üç okuma kilitliyken pilotun MAXO cümlesi («biri puanlanınca yer açılır») yalan olurdu; artık TUR_DOLU. MAXO tur boyu = MAXO iken erişilmez (sözleşme nedeni ve i18n anahtarı kalır; Onay 210 mührü değişmedi). Testler K + D `MAXO` → `TUR_DOLU`. Mutant k01 kaldırıldı.
 - **Z1:** p09 testine `TAZE_MS ≤ MUM_GECIKME_MS` (u03 eşdeğerliğinin koşulu sabitlendi).

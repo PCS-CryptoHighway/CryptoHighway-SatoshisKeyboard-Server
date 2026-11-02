@@ -861,7 +861,12 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     const markTaze = perpMark!;
     perpMark = { ...markTaze, zamanMs: simdi - TAZE_MS - 1 };
     expect((await hata(() => svc.kararVer(UID, tur.id, { karar: { islem: 'kapat' } }))).kod).toBe('MARKET_OFFLINE');
-    perpMark = markTaze;
+    // S-P08 saat (b): borsa damgası SAAT_KAYMASI_MS'ten ileride (2 sn) → 409 CANLI_BAYAT, tur açık kalır
+    perpMark = { ...markTaze, zamanMs: simdi + 2_000 };
+    const ileri = await hata(() => svc.kararVer(UID, tur.id, { karar: { islem: 'kapat' } }));
+    expect([ileri.kod, ileri.http, ileri.ayrinti?.neden, ileri.ayrinti?.markYasMs]).toEqual(['MARKET_OFFLINE', 409, 'CANLI_BAYAT', -2_000]);
+    // S-P08 saat (a): canlı penceredeki ölçüm — mark 170 ms ileride (markYasMs −170) → taze, kapat işlenir (aşağıda)
+    perpMark = { ...markTaze, zamanMs: simdi + 170 };
     const son = await svc.kararVer(UID, tur.id, { karar: { islem: 'kapat' } });
     expect([son.durum, son.kapatan]).toEqual(['KAPANDI', 'OYUNCU']);
     expect(son.netP1x).toBe(v.beklenen.netP1x);

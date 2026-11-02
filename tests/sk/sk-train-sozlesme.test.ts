@@ -50,8 +50,10 @@ import {
 } from '../../src/features/sk-train/icerik.yukleyici';
 import {
   BellekTurMotoru,
+  SAAT_KAYMASI_MS,
   TrainHatasi,
   bitenDeneyimMi,
+  canliTazeMi,
   dolumUcretiP1x,
   sayiSabiti,
   type CanliFiyat,
@@ -314,7 +316,7 @@ describe('K · kalıp arayüzü + bellek içi tur motoru', () => {
     const m = motor();
     const s = sefer(m);
     const ac = (c: CanliFiyat | null) => () => m.turAc({ seferId: s.id, kalip: 'tp-sl-tur', karar: { esik: 0.002 }, canli: c, idemKey: `k-${Math.random()}`, oyuncuKarari: true });
-    for (const c of [canli(TAZE_MS + 1), canli(-1), null]) {
+    for (const c of [canli(TAZE_MS + 1), canli(-SAAT_KAYMASI_MS - 1), canli(-2_000), null]) {
       let hata: unknown;
       try { ac(c)(); } catch (h) { hata = h; }
       expect(hata).toBeInstanceOf(TrainHatasi);
@@ -323,6 +325,29 @@ describe('K · kalıp arayüzü + bellek içi tur motoru', () => {
     }
     expect(m.turlar.size).toBe(0);
     expect(ac(canli(TAZE_MS))).not.toThrow(); // sınır: yaş = TAZE_MS tazedir
+    // S-P08 saat: borsa damgası 170 ms ileride (ölçülen kayma) ve tam SAAT_KAYMASI_MS ileride → taze (her biri yeni seferde; hedef tur 1)
+    for (const yas of [-170, -SAAT_KAYMASI_MS]) {
+      const m2 = motor();
+      const s2 = sefer(m2);
+      expect(m2.turAc({ seferId: s2.id, kalip: 'tp-sl-tur', karar: { esik: 0.002 }, canli: canli(yas), idemKey: 'k', oyuncuKarari: true }).seferId).toBe(s2.id);
+    }
+  });
+
+  it('S-P08 saat: canliTazeMi borsa saati kaymasını SAAT_KAYMASI_MS kadar tolere eder; ötesi bayat (dürüst OFFLINE)', () => {
+    const c = (zamanMs: number): CanliFiyat => ({ sembol: 'BTCUSDT', fiyat: 1, zamanMs });
+    const t = 1_790_000_000_000;
+    expect(SAAT_KAYMASI_MS).toBe(1_000);
+    // (a) ölçülen kayma: mark 132–170 ms ileride → taze
+    expect([canliTazeMi(c(t + 132), t, TAZE_MS), canliTazeMi(c(t + 170), t, TAZE_MS)]).toEqual([true, true]);
+    // (b) 2 sn ileri → bayat
+    expect(canliTazeMi(c(t + 2_000), t, TAZE_MS)).toBe(false);
+    // (c) sınırlar: ileri SAAT_KAYMASI_MS taze, +1 bayat; geri TAZE_MS taze, +1 bayat
+    expect([canliTazeMi(c(t + SAAT_KAYMASI_MS), t, TAZE_MS), canliTazeMi(c(t + SAAT_KAYMASI_MS + 1), t, TAZE_MS)]).toEqual([true, false]);
+    expect([canliTazeMi(c(t - TAZE_MS), t, TAZE_MS), canliTazeMi(c(t - TAZE_MS - 1), t, TAZE_MS)]).toEqual([true, false]);
+    // ileri damganın yaşı 0 sayılır: tazeMs = 0 iken bile kayma içindeki ileri örnek tazedir, geri 1 ms değildir
+    expect([canliTazeMi(c(t + 500), t, 0), canliTazeMi(c(t), t, 0), canliTazeMi(c(t - 1), t, 0)]).toEqual([true, true, false]);
+    // fiyat şartları değişmedi
+    expect([canliTazeMi({ ...c(t), fiyat: 0 }, t, TAZE_MS), canliTazeMi({ ...c(t), fiyat: NaN }, t, TAZE_MS), canliTazeMi(null, t, TAZE_MS)]).toEqual([false, false, false]);
   });
 
   it('geçersiz karar 400, kapalı seferde tur 409', () => {
