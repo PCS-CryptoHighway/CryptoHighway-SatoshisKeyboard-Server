@@ -71,11 +71,12 @@ function metinler(d: TrainDersi): Array<[string, string]> {
 }
 
 describe('İ1 · gerçek depo: yükleyici · sayaçlar · durum', () => {
-  it('8 ders (P01…P08); P01–P08 yayında (S-P08 son adım: I-P08a iniş denetiminden sonra; KARAR 134 engeller kapandı) → oyuncu listesi 8', () => {
-    expect(DERSLER.map((d) => d.id).sort()).toEqual(['P01', 'P02', 'P03', 'P04', 'P05', 'P06', 'P07', 'P08']);
-    expect(ic.sayaclar.durumlar).toEqual({ taslak: 0, denetimli: 0, yayinda: 8 });
+  it('9 ders (P01…P09); P01–P08 yayında (S-P08 son adım) · C-P09: P09 denetimli (P09-PLAN §4 S1) → oyuncu listesi 8', () => {
+    expect(DERSLER.map((d) => d.id).sort()).toEqual(['P01', 'P02', 'P03', 'P04', 'P05', 'P06', 'P07', 'P08', 'P09']);
+    expect(ic.sayaclar.durumlar).toEqual({ taslak: 0, denetimli: 1, yayinda: 8 });
     expect(yayindakiDersler(ic).map((d) => d.id).sort()).toEqual(['P01', 'P02', 'P03', 'P04', 'P05', 'P06', 'P07', 'P08']);
     expect(ic.dersler.get('P08')!.durum).toBe('yayinda');
+    expect(ic.dersler.get('P09')!.durum).toBe('denetimli');
   });
 
   it('telif TT tek koşuyla ölçüldü (2026-10-02), TR onaylanmadı (yazan onaylamaz)', () => {
@@ -91,7 +92,15 @@ describe('İ1 · gerçek depo: yükleyici · sayaçlar · durum', () => {
       P07: { skor: 0.0649, bayrakli: 0, adIsabeti: 0 },
       P08: { skor: 0, bayrakli: 0, adIsabeti: 0 },
     };
+    // C-P09 (2026-11-02): P09 tek koşuyla ölçüldü; TR onayı bekliyor (yazan onaylamaz, Onay N).
+    const P09_OLCUM = { skor: 0.0036, bayrakli: 0, adIsabeti: 0, olcumTarihi: '2026-11-02' };
     for (const d of DERSLER) {
+      if (d.id === 'P09') {
+        expect(d.telif).toEqual(P09_OLCUM);
+        expect(d.durumTr).toBe('pending');
+        expect(d.pilotKaynagi).toBe('icerik/pilotlar/P09-T012-trend-yatay.html');
+        continue;
+      }
       expect([d.id, d.telif]).toEqual([d.id, { ...OLCUM[d.id], olcumTarihi: '2026-10-02' }]);
       // TR denetimi `sk-tr-onay3` 2026-10-03 (KARAR 23: yazan onaylamaz); Train-2 satırları `sk-tr-onay4`
       // (P08 bir tur `pending`e döndü: funding ↔ fonlama; KARAR 49 uygulamasıyla "fonlama", onay geri).
@@ -113,11 +122,12 @@ describe('İ1 · gerçek depo: yükleyici · sayaçlar · durum', () => {
 describe('İ2 · kalıp ve tür', () => {
   const KALIP: Record<string, string> = {
     P01: 'tp-sl-tur', P02: 'sinyal-seferi', P03: 'cagri', P04: 'bolge',
-    P05: 'tp-sl-tur', P06: 'zamana-yayma', P07: 'likidite', P08: 'tasfiye',
+    P05: 'tp-sl-tur', P06: 'zamana-yayma', P07: 'likidite', P08: 'tasfiye', P09: 'rejim',
   };
   const KAVRAM: Record<string, [string, string]> = {
     P01: ['T024', 'KARAR'], P02: ['T022', 'KARAR'], P03: ['T014', 'KARAR'], P04: ['T013', 'ALGI'],
     P05: ['T030', 'KARAR'], P06: ['Y012', 'KARAR'], P07: ['A017', 'ALGI'], P08: ['T004', 'BILGI'],
+    P09: ['T012', 'ALGI'],
   };
 
   it('S-P09-0 · kalıp adları: tablodaki kalıplar + `rejim` (P09; dersi C-P09 ile doğar) = TRAIN_KALIPLARI (iOS T7 kaynağı)', () => {
@@ -149,9 +159,10 @@ describe('İ2 · kalıp ve tür', () => {
 });
 
 describe('İ3 · sabitler (pilottan aynen, kaynak izli)', () => {
-  it('KARAR 3: dolumlu her derste FEE = 0.001 · UCT88WB1; dolumsuz P04 ücretsiz', () => {
+  it('KARAR 3: dolumlu her derste FEE = 0.001 · UCT88WB1; dolumsuz P04 ve P09 ücretsiz', () => {
+    // P09: rejim okuması dolum değildir (TRAIN-ICERIK-PLANI-2026-10-26 :87 «P17, P09, P16 ve P10 hariç»).
     for (const d of DERSLER) {
-      if (d.id === 'P04') expect(d.sabitler.FEE).toBeUndefined();
+      if (d.id === 'P04' || d.id === 'P09') expect(d.sabitler.FEE).toBeUndefined();
       else expect([d.id, d.sabitler.FEE]).toEqual([d.id, { deger: 0.001, kaynakIzi: 'UCT88WB1' }]);
     }
   });
@@ -159,21 +170,23 @@ describe('İ3 · sabitler (pilottan aynen, kaynak izli)', () => {
   it('ATR periyodu varsa 14 ve AT5HM347 (KARAR 34: tanım Wilder, sabit değişmez)', () => {
     // Ad, dersi okuyan kalıbınkidir (`ATRN`; tasfiye kalıbı `ATR_N` — orkestra 10-02: içerik kalıp adına hizalanır).
     const atrli = DERSLER.filter((d) => d.sabitler.ATRN ?? d.sabitler.ATR_N);
-    expect(atrli.map((d) => d.id)).toEqual(expect.arrayContaining(['P01', 'P02', 'P04', 'P05', 'P08']));
+    expect(atrli.map((d) => d.id)).toEqual(expect.arrayContaining(['P01', 'P02', 'P04', 'P05', 'P08', 'P09']));
     for (const d of atrli) expect([d.id, d.sabitler.ATRN ?? d.sabitler.ATR_N]).toEqual([d.id, { deger: 14, kaynakIzi: 'AT5HM347' }]);
   });
 
-  it('KARAR 6–7: P01 · P02 · P03 · P05 15 dakikalık mum', () => {
-    for (const id of ['P01', 'P02', 'P03', 'P05']) expect([id, ders(id).sabitler.IV?.deger]).toEqual([id, '15m']);
+  it('KARAR 6–7: P01 · P02 · P03 · P05 · P09 15 dakikalık mum', () => {
+    for (const id of ['P01', 'P02', 'P03', 'P05', 'P09']) expect([id, ders(id).sabitler.IV?.deger]).toEqual([id, '15m']);
   });
 });
 
 describe('İ4 · manifest (D3 · D4 · D8)', () => {
   const m = ic.manifest;
 
-  it('yol başına 2–3 ders; her ders tek yolda; kapanış yolun içinde; sıra 1…n', () => {
+  it('yol başına 2–3 ders; yollu her ders tek yolda; kapanış yolun içinde; sıra 1…n', () => {
     const hepsi = m.yollar.flatMap((y) => y.dersler);
-    expect(hepsi.sort()).toEqual(DERSLER.map((d) => d.id).sort());
+    // P09-PLAN §4 S5: P09 yolsuz (`yol: null`, LESSONS'ta serbest); yol yerleşimi P10/P17 ile ayrı karar.
+    expect(hepsi.sort()).toEqual(DERSLER.filter((d) => d.yol !== null).map((d) => d.id).sort());
+    expect(DERSLER.filter((d) => d.yol === null).map((d) => d.id)).toEqual(['P09']);
     expect(m.yollar.map((y) => y.sira)).toEqual(m.yollar.map((_, i) => i + 1));
     for (const y of m.yollar) {
       expect([y.id, y.dersler.length >= 2 && y.dersler.length <= 3]).toEqual([y.id, true]);
@@ -350,8 +363,8 @@ describe('İ9 · nöbetler gerçek depoda yeşil', () => {
     expect({ cikis: r.status, stderr: r.stderr }).toEqual({ cikis: 0, stderr: '' });
   });
 
-  it('train nöbeti 8 dersi gerçekten denetledi (ders 0 yeşili değil)', () => {
+  it('train nöbeti 9 dersi gerçekten denetledi (ders 0 yeşili değil)', () => {
     const r = spawnSync('python3', [path.join(KOK, 'tools/nobet/sk_train_icerik_guard.py')], { encoding: 'utf8' });
-    expect(r.stdout).toContain('ders 8 (taslak 0 · denetimli 0 · yayinda 8) · yol 3');
+    expect(r.stdout).toContain('ders 9 (taslak 0 · denetimli 1 · yayinda 8) · yol 3');
   });
 });

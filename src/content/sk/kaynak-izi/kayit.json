@@ -32,7 +32,7 @@
   "READER_KARARI": "oyunun kendi kuralı; kaynak = Reader KARARI + dosya:satır"
  },
  "olcum": {
-  "kayit": 170,
+  "kayit": 171,
   "kod_cakismasi": 0,
   "govde_cakismasi_oneksiz": 0,
   "anahtar_cakismasi": 0
@@ -40,7 +40,7 @@
  "sayim": {
   "UYUSMUYOR": 20,
   "DOGRULANDI": 60,
-  "DOGRULANAMADI": 56,
+  "DOGRULANAMADI": 57,
   "READER_KARARI": 34
  },
  "kayitlar": [
@@ -194,6 +194,15 @@
      "satir": 19,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "Pilottan aynen: icerik/pilotlar/P08-T004-tasfiye.html (TS-3 2026-10-02)."
+    },
+    {
+     "no": 790,
+     "kalem": "Train P09 ders sabiti (rejim)",
+     "deger": "ATRN = 14",
+     "dosya": "Server/src/content/sk/train/dersler/p09.json",
+     "satir": 25,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P09-T012-trend-yatay.html:256 (C-P09 2026-11-02). Pilot watr(a, n=14) varsayılanı; Wilder (KARAR 34)."
     }
    ],
    "balon": {
@@ -5882,6 +5891,15 @@
      "satir": 11,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "Pilottan aynen: icerik/pilotlar/P04-T013-destek-direnc.html (TS-3 2026-10-02)."
+    },
+    {
+     "no": 788,
+     "kalem": "Train P09 ders sabiti (rejim)",
+     "deger": "SYM = BTCUSDT",
+     "dosya": "Server/src/content/sk/train/dersler/p09.json",
+     "satir": 11,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P09-T012-trend-yatay.html:256 (C-P09 2026-11-02)."
     }
    ],
    "balon": {
@@ -8057,6 +8075,15 @@
      "satir": 13,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "Pilottan aynen: icerik/pilotlar/P05-T030-gec-giris.html (TS-3 2026-10-02)."
+    },
+    {
+     "no": 789,
+     "kalem": "Train P09 ders sabitleri (rejim)",
+     "deger": "IV = 15m · IVMS = 900000",
+     "dosya": "Server/src/content/sk/train/dersler/p09.json",
+     "satir": 12,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P09-T012-trend-yatay.html:256 (C-P09 2026-11-02). KARAR 6 varsayılanı 15dk (pilot yan panel «Neden 15dk»)."
     }
    ],
    "balon": {
@@ -11587,6 +11614,55 @@
     "kaynak": {
      "en": "Binance USDⓈ-M public market data",
      "tr": "Binance USDⓈ-M kamu piyasa verisi"
+    },
+    "oyunda": null,
+    "gercekte": null
+   }
+  },
+  {
+   "kod": "EP2GJ9NZ",
+   "anahtar": "p09-rejim-parametreleri",
+   "kategori": "esik_parametre",
+   "tur": "OYUN_KURALI",
+   "durum": "DOGRULANAMADI",
+   "olgu": "P09: 15m grafik 96 mum, 1h bağlam 72 mum; kutu = kilitten önce kapanmış son 16 mum; pencere = sonraki 16 mum; 16. kapanış kutuda YATAY, ≥1 ATR dışarıda TREND, arası KARARSIZ; en çok 3 açık okuma, iki kilit arası ≥4 kapanmış mum; dar kutu ≤3 ATR; yönlü yaklaşma yön payı ≥%50",
+   "gercek_deger": null,
+   "kaynak": {
+    "ad": null,
+    "url": null,
+    "erisim_tarihi": null,
+    "canli_olcum": null,
+    "karar_satiri": null
+   },
+   "kanit": "oyun ayarı · türetildi. Ders kavramı ve «yatay trendden uzun sürer» gözlemini verir, sayı vermez (pilot yan panel «Oyuna geçen», KARAR b: türetilmiş sayılar «türetildi» etiketi ve ölçüm kapısıyla kalır — ilk 100 gerçek okumadan sonra dağılımla yeniden ölçülür). Karar kaydı satırı yok.",
+   "kullanim": [
+    {
+     "no": 791,
+     "kalem": "P09 pilot sabitleri",
+     "deger": "NK=96 · IV1='1h' · NK1=72 · BOXN=16 · WIN=16 · AWAY=1 · MAXO=3 · SPACE=4 · NARROW=3 · DIRY=0.5",
+     "dosya": "icerik/pilotlar/P09-T012-trend-yatay.html",
+     "satir": 256,
+     "oyuncu_gordugu_yer": "kare 1 'MAX 3 CALLS'; kare 2 kural anahtarı (İÇERİDE = YATAY · 1 ATR DIŞARI = TREND · ARASI); kare 3 'n/16'; ⓘ madde 2 ve 4",
+     "not": "Pilotun kendi notu: BOXN, WIN, AWAY, SPACE, NARROW, DIRY türetildi. TRY_MAX/RETRY_MS/TRY_MS tarayıcı kuralı, ders JSON'una girmez (P09-PLAN §3)."
+    },
+    {
+     "no": 792,
+     "kalem": "Train P09 ders sabitleri (rejim)",
+     "deger": "NK = 96 · IV1 = 1h · IVMS1 = 3600000 · NK1 = 72 · BOXN = 16 · WIN = 16 · AWAY = 1 · MAXO = 3 · SPACE = 4 · NARROW = 3 · DIRY = 0.5",
+     "dosya": "Server/src/content/sk/train/dersler/p09.json",
+     "satir": 14,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P09-T012-trend-yatay.html:256 (C-P09 2026-11-02)."
+    }
+   ],
+   "balon": {
+    "kisa": {
+     "en": "Trend/range lesson: the box is the last 16 15-minute candles; the next 16 decide, 1x ATR outside is a trend; up to 3 reads.",
+     "tr": "Trend/yatay dersi: kutu son 16 adet 15 dakikalık mumdur; sonraki 16 mum karar verir, 1x ATR dışı trenddir; en çok 3 okuma."
+    },
+    "kaynak": {
+     "en": "Game setting · no decision record",
+     "tr": "Oyun ayarı · karar kaydı yok"
     },
     "oyunda": null,
     "gercekte": null

@@ -95,7 +95,7 @@ describe('Q2 — hariç tutulanlar dar', () => {
 });
 
 describe('Q3 — KAYNAK İZİ balonlarında "Forge" yok', () => {
-  it('170 kaydın balonu (kisa · kaynak · oyunda · gercekte), EN + TR', () => {
+  it('171 kaydın balonu (kisa · kaynak · oyunda · gercekte), EN + TR', () => {
     const ihlal: string[] = [];
     for (const k of KAYIT.kayitlar) {
       for (const [alan, dil] of Object.entries(k.balon)) {
@@ -103,7 +103,7 @@ describe('Q3 — KAYNAK İZİ balonlarında "Forge" yok', () => {
         for (const d of ['en', 'tr'] as const) if (FORGE.test(dil[d])) ihlal.push(`${k.kod}.${alan}.${d}`);
       }
     }
-    expect(KAYIT.kayitlar).toHaveLength(170); // = tests/sk/kaynak-izi.test.ts (sk-birikim 2026-09-30; TS-3 2026-10-02 +6; TS-K +3; KARAR 48 +1; P08-perp +2)
+    expect(KAYIT.kayitlar).toHaveLength(171); // = tests/sk/kaynak-izi.test.ts (sk-birikim 2026-09-30; TS-3 2026-10-02 +6; TS-K +3; KARAR 48 +1; P08-perp +2; C-P09 +1)
     expect(ihlal).toEqual([]);
   });
 });

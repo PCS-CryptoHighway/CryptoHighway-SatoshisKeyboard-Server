@@ -1,0 +1,168 @@
+{
+ "id": "P09",
+ "kavramlar": ["T012"],
+ "tur": "ALGI",
+ "kalip": "rejim",
+ "yol": null,
+ "durum": "denetimli",
+ "durumTr": "pending",
+ "icerikSurumu": 1,
+ "sabitler": {
+  "SYM": { "deger": "BTCUSDT", "kaynakIzi": "FKM9T2E7" },
+  "IV": { "deger": "15m", "kaynakIzi": "MAVJMJWV" },
+  "IVMS": { "deger": 900000, "kaynakIzi": "MAVJMJWV" },
+  "NK": { "deger": 96, "kaynakIzi": "EP2GJ9NZ" },
+  "IV1": { "deger": "1h", "kaynakIzi": "EP2GJ9NZ" },
+  "IVMS1": { "deger": 3600000, "kaynakIzi": "EP2GJ9NZ" },
+  "NK1": { "deger": 72, "kaynakIzi": "EP2GJ9NZ" },
+  "BOXN": { "deger": 16, "kaynakIzi": "EP2GJ9NZ" },
+  "WIN": { "deger": 16, "kaynakIzi": "EP2GJ9NZ" },
+  "AWAY": { "deger": 1, "kaynakIzi": "EP2GJ9NZ" },
+  "MAXO": { "deger": 3, "kaynakIzi": "EP2GJ9NZ" },
+  "SPACE": { "deger": 4, "kaynakIzi": "EP2GJ9NZ" },
+  "NARROW": { "deger": 3, "kaynakIzi": "EP2GJ9NZ" },
+  "DIRY": { "deger": 0.5, "kaynakIzi": "EP2GJ9NZ" },
+  "ATRN": { "deger": 14, "kaynakIzi": "AT5HM347" }
+ },
+ "metin": {
+  "en": {
+   "baslik": "Trend or range: read the box",
+   "vaat": "Will price leave the box? Real candles say.",
+   "nasilCalisir": [
+    "Price: live BTCUSDT trades from Binance.",
+    "Chart: 15-minute candles; 1-hour view as context.",
+    "ATR: typical candle size across the last 14.",
+    "Box: high and low of the last 16 closed candles.",
+    "That is the last 4 hours. It is drawn for you.",
+    "Range: buyers and sellers balance in a box.",
+    "Price often pokes past an edge and comes back.",
+    "Trend: the balance breaks and price stays out.",
+    "Sideways stretches tend to outlast trends.",
+    "Read it: TREND or RANGE. Your read locks the box.",
+    "Each read's ATR is set once, when you lock.",
+    "Window: the 16 candles after the one you lock in.",
+    "The candle you lock in counts for neither.",
+    "16th close inside the box, edges too: RANGE.",
+    "16th close 1 ATR or more outside: TREND.",
+    "In between: UNDECIDED. Not wrong, no score.",
+    "Until the window closes, a read is a guess.",
+    "After you lock: box height, direction, fake-outs.",
+    "Fake-out: a close outside, then one back inside.",
+    "Up to 3 reads are open at once.",
+    "A new read waits 4 closed candles (1 hour).",
+    "A round is 3 reads. A scored read frees a slot.",
+    "A candle record is missing: VOID, no score.",
+    "Leave the app: reads still score on real candles.",
+    "No order, no fill, no fee: you only read.",
+    "No connection: OFFLINE, and reading is locked."
+   ],
+   "sonucCumleleri": {
+    "trend": "{{read}}: closed 1 ATR outside the box. TREND.",
+    "yatay": "{{read}}: closed back inside the box. RANGE.",
+    "kararsiz": "{{read}}: outside, but under 1 ATR. UNDECIDED.",
+    "kararsizNeden": "Not wrong, just no score.",
+    "dogru": "Your read was right.",
+    "yanlis": "Your read was wrong.",
+    "isabet": "You read {{ok}} of {{scored}} right.",
+    "isabetTrend": "TREND reads: {{trendOk}}/{{trendN}} right.",
+    "isabetYatay": "RANGE reads: {{rangeOk}}/{{rangeN}} right.",
+    "bitis": "{{inBox}} ended in the box, {{outBox}} left it.",
+    "dar": "Narrow box (≤{{narrow}} ATR): TREND {{a}}/{{b}}.",
+    "genis": "After a wider box: TREND {{c}}/{{d}}.",
+    "yonlu": "After {{diry}}%+ one-way: TREND {{a}}/{{b}}.",
+    "yanal": "After a sideways box: TREND {{c}}/{{d}}.",
+    "sahteYatay": "Box endings averaged {{fakeIn}} fake-outs.",
+    "sahteTrend": "Breakouts averaged {{fakeOut}}."
+   }
+  },
+  "tr": {
+   "baslik": "Trend mi yatay mı: kutuyu oku",
+   "vaat": "Fiyat kutudan çıkar mı? Gerçek mum söyler.",
+   "nasilCalisir": [
+    "Fiyat: Binance'ten canlı BTCUSDT işlemleri.",
+    "Grafik: 15 dakikalık mum, bağlam için 1 saatlik.",
+    "ATR: son 14 mumun ortalama aralığı.",
+    "Kutu: kapanmış son 16 mumun tepe ve dibi.",
+    "Yani son 4 saat. Kutu senin için çizilir.",
+    "Yatay: alıcı ile satıcı kutuda dengededir.",
+    "Fiyat çoğu zaman kenarı aşar gibi yapıp döner.",
+    "Trend: denge bozulur, fiyat dışarıda kalır.",
+    "Yatay dönemler çoğu zaman trendden uzun sürer.",
+    "Oku: TREND ya da YATAY. Okuman kutuyu kilitler.",
+    "Her okumanın ATR'si kilitte bir kez belirlenir.",
+    "Pencere: kilitlediğin mumdan sonraki 16 mum.",
+    "Kilitlediğin mum ikisine de girmez.",
+    "16. kapanış kutuda, kenarlar dahil: YATAY.",
+    "16. kapanış 1 ATR ya da daha dışarıda: TREND.",
+    "Arası: KARARSIZ. Yanlış değil, yalnız puansız.",
+    "Pencere kapanana kadar okuma yalnız tahmindir.",
+    "Kilitten sonra: kutu boyu, yön, sahte kırılım.",
+    "Sahte kırılım: dışarıda kapanış, sonra içeride.",
+    "Aynı anda en çok 3 açık okuma olur.",
+    "Yeni okuma 4 kapanmış mum (1 saat) bekler.",
+    "Bir tur 3 okumadır. Puanlanan okuma yer açar.",
+    "Bir mumun kaydı yoksa: VOID, puan yok.",
+    "Çıksan da okumalar gerçek mumlarla puanlanır.",
+    "Emir yok, dolum yok, ücret yok: yalnız okursun.",
+    "Bağlantı yoksa: ÇEVRİMDIŞI, okuma kilitlenir."
+   ],
+   "sonucCumleleri": {
+    "trend": "{{read}}: kutunun 1 ATR dışında kapandı. TREND.",
+    "yatay": "{{read}}: kutunun içinde kapandı. YATAY.",
+    "kararsiz": "{{read}}: dışarıda ama 1 ATR'den yakın. KARARSIZ.",
+    "kararsizNeden": "Yanlış değil, yalnız puansız.",
+    "dogru": "Okuman doğru.",
+    "yanlis": "Okuman yanlış.",
+    "isabet": "{{scored}} okumanın {{ok}} tanesi doğru.",
+    "isabetTrend": "TREND okumaları: {{trendOk}}/{{trendN}} doğru.",
+    "isabetYatay": "YATAY okumaları: {{rangeOk}}/{{rangeN}} doğru.",
+    "bitis": "{{inBox}} pencere kutuda bitti, {{outBox}} çıktı.",
+    "dar": "Dar kutu (≤{{narrow}} ATR): TREND {{a}}/{{b}}.",
+    "genis": "Daha geniş kutudan sonra: TREND {{c}}/{{d}}.",
+    "yonlu": "Tek yöne %{{diry}}+ yol: TREND {{a}}/{{b}}.",
+    "yanal": "Yatay kutudan sonra: TREND {{c}}/{{d}}.",
+    "sahteYatay": "Kutuda bitenlerde ort. {{fakeIn}} sahte kırılım.",
+    "sahteTrend": "Kutudan çıkanlarda {{fakeOut}}."
+   }
+  }
+ },
+ "sorular": [
+  {
+   "id": "rejim-okuma",
+   "bicim": "tanima-turu",
+   "kurulum": {
+    "aralik": "15m",
+    "kosul": "kutu-hazir"
+   },
+   "soru": {
+    "en": "Next 4 hours: will price leave this box?",
+    "tr": "Sonraki 4 saat: fiyat bu kutudan çıkar mı?"
+   },
+   "secenekler": [
+    {
+     "id": "trend",
+     "metin": {
+      "en": "TREND · leaves the box",
+      "tr": "TREND · kutudan çıkar"
+     }
+    },
+    {
+     "id": "yatay",
+     "metin": {
+      "en": "RANGE · stays in the box",
+      "tr": "YATAY · kutuda kalır"
+     }
+    }
+   ],
+   "puanlama": {
+    "kural": "rejim-penceresi"
+   },
+   "neden": {
+    "en": "The 16th close after your lock decides it.",
+    "tr": "Kilitten sonraki 16. kapanış karar verir."
+   }
+  }
+ ],
+ "telif": { "skor": 0.0036, "bayrakli": 0, "adIsabeti": 0, "olcumTarihi": "2026-11-02" },
+ "pilotKaynagi": "icerik/pilotlar/P09-T012-trend-yatay.html"
+}
