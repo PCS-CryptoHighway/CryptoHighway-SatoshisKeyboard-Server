@@ -1,5 +1,13 @@
 # DURUM — Server
 
+## 2026-11-02 · 552 · KURAL (orkestra): Server inişinden önce kanıt = `tests/sk` TAM koşusu · f58becbf ölçümü
+- **Kural:** Server dalı inmeden önce `bash scripts/test-izole.sh tests/sk/` tam koşusu, `~/sk-data/log/server-tam-suit.lock` kilidi altında (aynı anda tek). Hedefli küme kanıt sayılmaz: 4a/seri/4b raporlarımın hedefli kümesi `canli-dil` · `tr-dilim-166` · `sk-saat-test`i kaçırdı, sk'deki 4 kırmızı görünmedi. Rapor kırmızı sayısını ve her birinin adını taşır.
+- **f58becbf (paket 30504759 + 4b fc57d46f + test düzeltmesi):** 185 süit · 2 kırmızı süit / **3 kırmızı test** · 3739 geçti · 1 atlandı (14:16–, yük başta 16). Kırmızılar yalnız beklenenler:
+  - (c) canlı dil kural 2 (KARAR 60): `p09.seriYok`.
+  - (d) canlı dil kural 3 (KARAR 65): `p09.seriSatiri`.
+  - (e) tr-dilim-166 D2 (KARAR 89 «yatay»).
+  - Üçü de DENETIM-TR-ONAY-212'de; onaylı baytlar f58becbf üstüne tek commit'le girecek.
+
 ## 2026-11-02 · 552 · `tests/sk/` tam koşusu bulguları + iki mekanik düzeltme · dal `sk-p09-4` (4b fc57d46f üstü)
 - **Koşu** (kilit `server-tam-suit.lock` altında, 4b ağacı): 185 süit · 3 kırmızı / 5 test · 3737 geçti. Hepsi 4b'den ÖNCE. Aynı süitler sk ucu **8f11fb33**'te geçici worktree'de koşuldu → 4 kırmızı orada da. İniş paketi 30504759 bunlara canlı dil kural 3'ü ekler. 4b yeni kırmızı eklemez. Önceki «hedefli süitler yeşil» raporlarımın kümesi bu süitleri içermiyordu (`sk-tr-` deseni `tr-dilim-166`yı, hedef liste `canli-dil`/`sk-saat-test`i kapsamıyordu).
 - **Düzeltildi (mekanik, bu commit):**
