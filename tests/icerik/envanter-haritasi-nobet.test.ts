@@ -109,6 +109,7 @@ import {
 import { bosDurumMetni } from '../../src/features/user/item/envanter-haritasi.kurulum';
 import { kazanilmisMi } from '../../src/features/user/item/kazanim';
 import { LFA_CONFIG } from '../../src/features/lfa/lfa.config';
+import { kardesStringsdict, konumsuz } from '../../src/test-support/stringsdict';
 
 const KOK = path.resolve(__dirname, '../..');
 const RDL_MOTION = 'CryptoHighway/Extensions&Enums/RDLMotion.swift';
@@ -136,6 +137,13 @@ function yorumsuz(kaynak: string): string {
     .split('\n')
     .map(s => s.replace(/(^|[^:])\/\/.*$/, '$1'))
     .join('\n');
+}
+
+/** Harita sözlüğü: `.strings` satırları + kardeş `.stringsdict`in `other` biçimi (konumsuz). */
+function birlesik(goreli: string): Map<string, string> {
+  const t = new Map([...kardesStringsdict(path.join(IOS_KOK, goreli))].map(([k, v]) => [k, konumsuz(v)] as [string, string]));
+  for (const [k, v] of stringsOku(okuIOS(goreli))) t.set(k, v);
+  return t;
 }
 
 /** `"anahtar" = "değer";` satırları — Apple .strings. */
@@ -222,8 +230,10 @@ describe('YASA-13 · AYNA — iOS ≡ SUNUCU (ikinci gerçek yok)', () => {
   let tr = new Map<string, string>();
   const anahtarlar = ISKELET.map(m => m.anahtar);
   beforeEach(() => {
-    en = stringsOku(okuIOS(EN_STRINGS));
-    tr = stringsOku(okuIOS(TR_STRINGS));
+    // S-P08 d2: `.strings` ∪ kardeş `.stringsdict` `other` biçimi (iOS E8 çoğul triyajı `harita.more`yi taşıdı);
+    // stringsdict konumlu yazar (`%1$@`) → tek yer tutuculu cümlede `konumsuz`. İkisinde de yoksa anahtar yine eksik.
+    en = birlesik(EN_STRINGS);
+    tr = birlesik(TR_STRINGS);
   });
 
   it('anahtar kümeleri BİREBİR: ISKELET ≡ EN ≡ TR (ne eksik ne fazla)', () => {

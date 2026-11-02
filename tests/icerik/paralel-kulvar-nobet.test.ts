@@ -83,6 +83,7 @@ import {
   CANLI_SOZLUK,
   type KazanimKanali,
 } from '../../src/content/paralel-kulvar/paralel-kulvar.icerik';
+import { kardesStringsdict } from '../../src/test-support/stringsdict';
 
 const KOK = path.resolve(__dirname, '../..');
 const BILDIRIM = 'src/content/paralel-kulvar/paralel-kulvar.icerik.ts';
@@ -819,12 +820,22 @@ describe('PARALEL KULVAR NÖBETİ', () => {
     };
 
     /** `"anahtar" = "değer";` → Map. Yorumlar ayıklanmış hâlden okunur. */
-    function sozluk(yol: string): Map<string, string> {
+    function stringsSozlugu(yol: string): Map<string, string> {
       const ham = yorumsuz(fs.readFileSync(yol, 'utf8'));
       const m = new Map<string, string>();
       for (const satir of ham.matchAll(/^"([^"]+)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;/gm)) {
         m.set(satir[1], satir[2].replace(/\\"/g, '"').replace(/\\n/g, '\n'));
       }
+      return m;
+    }
+    /**
+     * Canlı sözlük = `.strings` ∪ kardeş `.stringsdict`in `other` biçimi (iOS E8 çoğul triyajı 44439c9a
+     * `lfa.rank.above.*`yi stringsdict'e taşıdı; iOS Y7 de `other`dan okur). Anahtar ikisinde de yoksa yine
+     * «CANLIDA_YOK» — nöbet gevşemez. `.strings`teki değer önce gelir.
+     */
+    function sozluk(yol: string): Map<string, string> {
+      const m = new Map(kardesStringsdict(yol));
+      for (const [k, v] of stringsSozlugu(yol)) m.set(k, v);
       return m;
     }
 
@@ -839,8 +850,10 @@ describe('PARALEL KULVAR NÖBETİ', () => {
     it('ölçüm kapsamı dolu — sözlükler gerçekten AYRIŞTIRILDI (vakum kapısı)', () => {
       // Boş bir sözlük "anahtar yok" der ve aşağıdaki kıyasları anlamsız
       // kılardı; aracın başarısızlığı başarısıyla aynı şekle sahip olamaz.
-      expect(sozluk(yollar.en).size).toBeGreaterThan(500);
-      expect(sozluk(yollar.tr).size).toBeGreaterThan(500);
+      expect(stringsSozlugu(yollar.en).size).toBeGreaterThan(500);
+      expect(stringsSozlugu(yollar.tr).size).toBeGreaterThan(500);
+      expect(kardesStringsdict(yollar.en).size).toBeGreaterThan(0); // çoğul kardeş de gerçekten okundu
+      expect(kardesStringsdict(yollar.tr).size).toBeGreaterThan(0);
     });
 
     it('devralınan her cümle canlı EN dizesiyle BİREBİR', () => {
