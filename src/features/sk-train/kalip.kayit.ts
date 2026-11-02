@@ -61,6 +61,8 @@ import {
   type RejimGorunurDurum,
   type RejimOnizlemeDto,
   TasfiyeGorunurDurumSemasi,
+  TasfiyeKarnesiSemasi,
+  sozlesmeyle,
   TasfiyeOnizlemeDtoSemasi,
   TasfiyeOnizlemeSorgusuSemasi,
   type TasfiyeGorunurDurum,
@@ -874,14 +876,14 @@ export function tasfiyeKarnesi(g: Pick<KarneGirdisi, 'baslangicP1x' | 'turlar'>)
   const son = sonuclar[sonuclar.length - 1]!;
   const netP1x = kapanan.reduce((a, t) => a + t.netP1x!, 0);
   const acik = g.turlar.some((t) => !TERMINAL_TUR_DURUMLARI.has(t.durum));
-  return {
+  return sozlesmeyle(TasfiyeKarnesiSemasi, {
     pozisyon: kapanan.length, netP1x, bakiyeP1x: g.baslangicP1x + netP1x, seferSonu: son.seferSonu ?? null,
     ogrenildi: sonuclar.some((x) => x.kaldiracDegisti === true && canliAcilisMi(String(x.acilisKaynagi))),
     erken: sonuclar.some((x) => x.erken === true),
     son,
     cumle: acik ? null : tasfiyeCumleleri(son as unknown as TasfiyeCumleGirdisi),
     puan: null,
-  };
+  });
 }
 
 const tasfiyeEki: KalipEki = {

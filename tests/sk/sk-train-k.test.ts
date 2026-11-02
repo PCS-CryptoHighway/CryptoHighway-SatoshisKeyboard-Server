@@ -42,6 +42,7 @@ import type { FundingKaydi, PerpKaynagi } from '../../src/features/sk-train/perp
 import { P01_SABITLERI, P05_SABITLERI, tpSlKalibi } from '../../src/features/sk-train/kalip/tp-sl-tur';
 import { P06_SABITLERI } from '../../src/features/sk-train/kalip/zamana-yayma';
 import type { MumKaynagi } from '../../src/features/sk-train/mum.service';
+import { TasfiyeKarnesiSemasi, TasfiyeSonucSemasi } from '../../src/features/sk-train/train.schema';
 import { PERP_ONIZLEME_MEMO_MS, TurServisi, kaliplariYukle, motorBaslangicSonucu, motorOku, type TurOrtami } from '../../src/features/sk-train/tur.service';
 import type { Prisma } from '@prisma/client';
 import { sinyalBul, teklifUygunMu, utcGunAraligi } from '../../src/features/sk-train/kalip/sinyal-seferi';
@@ -873,6 +874,11 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     expect((son.sonuc as Herhangi).funding).toEqual(v.beklenen.funding);
     expect((son.sonuc as Herhangi).funding.teminattanP1x).toBeGreaterThan(0);
     expect(son.ucretP1x).toBe(v.beklenen.acilisUcretiP1x + v.beklenen.cikisUcretiP1x);
+    // P08 KUYRUK #4: DTO'daki sonuç ve karne (biten ya da süren sefer) Zod sözleşmesine uyar
+    expect(TasfiyeSonucSemasi.safeParse(son.sonuc).success).toBe(true);
+    const sd = await svc.sefer(UID, sefer.id);
+    const kar = sd.karne ?? sd.araKarne;
+    expect([kar !== null, TasfiyeKarnesiSemasi.safeParse(kar).success]).toEqual([true, true]);
     expect(Number((await prisma.skTrainSefer.findUniqueOrThrow({ where: { id: sefer.id } })).bakiyeP1x)).toBe(v.beklenen.kalanBakiyeP1x);
     const dolum = await prisma.skTrainDolum.findMany({ where: { turId: tur.id } });
     expect(dolum.map((d) => d.kaynak).sort()).toEqual([`perp-son-islem:${perpIslem!.kimlik}`, `perp-son-islem:${V.islemler[String(g.girisMs)].a}`].sort());

@@ -930,6 +930,81 @@ export const TasfiyeGorunurDurumSemasi = z
   .strict();
 export type TasfiyeGorunurDurum = z.infer<typeof TasfiyeGorunurDurumSemasi>;
 
+/**
+ * P08 KUYRUK #4 · `TurDto.sonuc` — kalıp `tasfiye` kapanışı (`tasfiye.ts › kapanisAdimi`). Sözleşme; davranış ve ham değer
+ * aynı: kalıp gövdeyi bu şemayla doğrular ve KENDİ nesnesini yazar (`sozlesmeyle`, anahtar sırası değişmez). Kâr/zarar ve
+ * bakiye alanları P1X tamsayı (işaretli); `kapanis: 'tasfiye'` iken `cikis = tasfiyeFiyati`, `geriOdemeP1x = 0`.
+ */
+const P08_KURAL_IZI = z.string().regex(/^[A-Z0-9]{8}$/);
+export const TasfiyeSonucSemasi = z
+  .object({
+    kapanis: z.enum(['tasfiye', 'oyuncu']),
+    yon: z.enum(P08_YONLERI),
+    kaldirac: z.number().int().positive(),
+    teminatP1x: p1x.nonnegative(),
+    buyuklukP1x: p1x.positive(),
+    giris: fiyat,
+    cikis: z.number().finite().nonnegative(),
+    tasfiyeFiyati: z.number().finite().nonnegative(),
+    brutP1x: p1x,
+    acilisUcretiP1x: p1x.nonnegative(),
+    cikisUcretiP1x: p1x.nonnegative(),
+    ucretP1x: p1x.nonnegative(),
+    netP1x: p1x,
+    funding: z.object({ netP1x: p1x, teminattanP1x: p1x.nonnegative(), satirlar: z.array(FundingSatiriSemasi) }).strict(),
+    piyasa: z.literal('usdm-perp'),
+    acilisKaynagi: z.string().min(1),
+    cikisKaynagi: z.string().min(1),
+    markAcilis: fiyat,
+    kalanBakimP1x: p1x,
+    geriOdemeP1x: p1x,
+    kalanBakiyeP1x: p1x,
+    basaBas: z.object({ fiyat: z.number().finite(), hareket: z.number().finite(), yuzde: z.number().finite(), atr: z.number().finite().nullable() }).strict(),
+    acilisMesafesi: z.object({ abs: z.number().finite(), pct: z.number().finite(), atr: z.number().finite().nullable() }).strict(),
+    enYakinAtr: z.number().finite().nullable(),
+    uyarildi: z.boolean(),
+    erken: z.boolean(),
+    kaldiracDegisti: z.boolean(),
+    atr: z
+      .object({ acilis: fiyat, son: fiyat, mumMs: ms, aralik: z.string().min(1), n: z.number().int().positive(), tanim: z.literal('wilder'), kesik: z.boolean() })
+      .strict(),
+    sureMs: z.number().int(),
+    kaynakIzleri: z
+      .object({
+        ucret: P08_KURAL_IZI, funding: P08_KURAL_IZI, piyasa: P08_KURAL_IZI, tasfiyeCikisUcreti: P08_KURAL_IZI,
+        tasfiyeFormulu: P08_KURAL_IZI, bakimOrani: P08_KURAL_IZI, tasfiyeDolumu: P08_KURAL_IZI, atr: P08_KURAL_IZI,
+      })
+      .strict(),
+    seferSonu: z.enum(['IFLAS', 'BITTI']).nullable(),
+  })
+  .strict();
+export type TasfiyeSonucu = z.infer<typeof TasfiyeSonucSemasi>;
+
+/**
+ * P08 KUYRUK #4 · `SeferDto.karne` / `araKarne` — kalıp `tasfiye` (`kalip.kayit.ts › tasfiyeKarnesi`). `son` = son kapanan
+ * pozisyonun `sonuc`u (aynı şema); `cumle` sefer sürerken null; `puan` yok (null).
+ */
+export const TasfiyeKarnesiSemasi = z
+  .object({
+    pozisyon: z.number().int().positive(),
+    netP1x: p1x,
+    bakiyeP1x: p1x,
+    seferSonu: z.enum(['IFLAS', 'BITTI']).nullable(),
+    ogrenildi: z.boolean(),
+    erken: z.boolean(),
+    son: TasfiyeSonucSemasi,
+    cumle: z.array(CumleSatiriSemasi).nullable(),
+    puan: z.null(),
+  })
+  .strict();
+export type TasfiyeKarnesi = z.infer<typeof TasfiyeKarnesiSemasi>;
+
+/** Gövdeyi şemayla doğrular, verilen nesneyi AYNEN döndürür (Zod çıktısı anahtar sırasını şemaya çevirirdi — ham değer değişmesin). */
+export function sozlesmeyle<T>(sema: z.ZodType<unknown>, govde: T): T {
+  sema.parse(govde);
+  return govde;
+}
+
 /** `GET /sefer/:id/onizleme` sorgusu (tasfiye). Açık pozisyon yokken açılış dalı (yon · kaldirac · teminat), varken yalnız `kaldirac`. */
 export const TasfiyeOnizlemeSorgusuSemasi = z
   .object({ yon: z.enum(P08_YONLERI).optional(), kaldirac: z.coerce.number().int().optional(), teminat: z.coerce.number().positive().optional() })

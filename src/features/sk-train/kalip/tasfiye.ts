@@ -93,7 +93,7 @@ import {
   type TrainKalibi,
   type TurGorunumu,
 } from '../kalip.arayuz'
-import { KararGovdesiSemasi, TurAcGovdesiSemasi } from '../train.schema'
+import { KararGovdesiSemasi, TasfiyeSonucSemasi, TurAcGovdesiSemasi, sozlesmeyle } from '../train.schema'
 
 // ─── SABİTLER (pilottan aynen; her biri kaynak izi kodlu) ───────────────────
 
@@ -436,7 +436,7 @@ function kapanisAdimi(
   // Sefer sonu: IFLAS (bakiye en ucuz açılışın altında) önce; değilse BITTI (KARAR 39) = canlı fiyatla
   // açılmış ∧ açıkken kaldıracı değişmiş pozisyon kapandı (oyuncu ya da tasfiye).
   const seferSonu = kalanBakiyeP1x < enUcuzAcmaP1x(sabitler) ? 'IFLAS' as const : ogrenildiMi(d) ? 'BITTI' as const : undefined
-  return { durum: 'KAPANDI', dolumlar: [dolum], durumVerisi: son, netP1x, sonuc: { ...sonuc, seferSonu: seferSonu ?? null }, ...(seferSonu ? { seferSonu } : {}) }
+  return { durum: 'KAPANDI', dolumlar: [dolum], durumVerisi: son, netP1x, sonuc: sozlesmeyle(TasfiyeSonucSemasi, { ...sonuc, seferSonu: seferSonu ?? null }), ...(seferSonu ? { seferSonu } : {}) }
 }
 
 /** Açılış canlı (perp son işlem) bir dolumdan mı? (mum/yedek kaynaklı açılış BITTI saymaz.) */

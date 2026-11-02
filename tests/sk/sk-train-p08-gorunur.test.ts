@@ -177,6 +177,21 @@ describe('O · önizleme (b)', () => {
 
 // ═══ C — karne + cümle (c) ═══════════════════════════════════════════════════
 
+/** Dev DB'deki gerçek bir P08 kapanışının `sonuc` gövdesi (2026-11-02 canlı pencere, oyuncu kapanışı) — alan kümesi = `TasfiyeSonucSemasi`. */
+const TAM_KAPANIS = {
+  kapanis: 'oyuncu', yon: 'long', kaldirac: 25, teminatP1x: 5000, buyuklukP1x: 125000, giris: 77955.5, cikis: 78105.3, tasfiyeFiyati: 75137.8313253012,
+  brutP1x: 240, acilisUcretiP1x: 125, cikisUcretiP1x: 125, ucretP1x: 250, netP1x: -10, funding: { netP1x: 0, teminattanP1x: 0, satirlar: [] },
+  piyasa: 'usdm-perp', acilisKaynagi: 'perp-son-islem:3504326388', cikisKaynagi: 'perp-son-islem:3504331771', markAcilis: 77955.5,
+  kalanBakimP1x: 0, geriOdemeP1x: 5115, kalanBakiyeP1x: 98416,
+  basaBas: { fiyat: 78111.56706706707, hareket: 156.0670670670661, yuzde: 0.20020020020019894, atr: 0.5704062222923535 },
+  acilisMesafesi: { abs: 2817.668674698798, pct: 3.6144578313253044, atr: 10.298237639820456 },
+  enYakinAtr: 10.117541515440005, uyarildi: false, erken: false, kaldiracDegisti: false,
+  atr: { acilis: 273.6068804436642, son: 273.6068804436642, mumMs: 1793599200000, aralik: '1h', n: 14, tanim: 'wilder', kesik: false },
+  sureMs: 610426,
+  kaynakIzleri: { ucret: 'UCT88WB1', funding: 'FNV27F6M', piyasa: 'FK0Z4763', tasfiyeCikisUcreti: 'LKQGRXRH', tasfiyeFormulu: 'LKP727M5', bakimOrani: 'MJDHV22M', tasfiyeDolumu: 'EK1N4HZ1', atr: 'AT5HM347' },
+  seferSonu: null,
+}
+
 const girdi = (ek: Partial<TasfiyeCumleGirdisi> = {}): TasfiyeCumleGirdisi => ({
   kapanis: 'oyuncu', cikis: 64640, netP1x: 3995, acilisMesafesi: { pct: 1.52, atr: 3.4 }, enYakinAtr: 2.1, sureMs: 125_000,
   cikisKaynagi: 'perp-son-islem:7', kaldiracDegisti: false, erken: false, ...ek,
@@ -215,8 +230,10 @@ describe('C · tasfiye cümlesi + karne (c)', () => {
 
   it('karne: kapanan pozisyon (VOID sayılmaz) · Σ net · bakiye · sefer sonu · öğrenildi · erken · son sonuç; açıkken cümle null', () => {
     const t = (durum: SeferTurOzeti['durum'], netP1x: number | null, sonuc: Record<string, unknown> | null): SeferTurOzeti => ({ durum, oyuncuKarari: true, netP1x, sonuc })
-    const s1 = { ...girdi(), acilisKaynagi: 'perp-son-islem:1', seferSonu: null }
-    const s2 = { ...girdi({ kapanis: 'tasfiye', cikisKaynagi: 'mark-canli', kaldiracDegisti: true, erken: true, netP1x: -10500 }), acilisKaynagi: 'perp-son-islem:2', seferSonu: 'BITTI' }
+    // P08 KUYRUK #4: karne `son`u katı `TasfiyeSonucSemasi` — cümle girdisi tam kapanış gövdesinin (dev DB'deki gerçek bir P08 kapanışı) üstüne yazılır
+    const tam = (g: TasfiyeCumleGirdisi): Record<string, unknown> => ({ ...TAM_KAPANIS, ...g, acilisMesafesi: { ...TAM_KAPANIS.acilisMesafesi, ...g.acilisMesafesi } })
+    const s1 = { ...tam(girdi()), acilisKaynagi: 'perp-son-islem:1', seferSonu: null }
+    const s2 = { ...tam(girdi({ kapanis: 'tasfiye', cikisKaynagi: 'mark-canli', kaldiracDegisti: true, erken: true, netP1x: -10500 })), acilisKaynagi: 'perp-son-islem:2', seferSonu: 'BITTI' }
     const k = tasfiyeKarnesi({ baslangicP1x: 100_000, turlar: [t('KAPANDI', 3995, s1), t('VOID', null, { void: 'veri yok' }), t('KAPANDI', -10500, s2)] })!
     expect(k).toMatchObject({ pozisyon: 2, netP1x: -6505, bakiyeP1x: 93_495, seferSonu: 'BITTI', ogrenildi: true, erken: true, son: s2, puan: null })
     expect((k.cumle as { anahtar: string }[]).map((x) => x.anahtar)).toEqual(tasfiyeCumleleri(s2 as unknown as TasfiyeCumleGirdisi).map((x) => x.anahtar))

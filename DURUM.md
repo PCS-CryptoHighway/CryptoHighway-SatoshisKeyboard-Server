@@ -1,5 +1,13 @@
 # DURUM — Server
 
+## 2026-11-02 · 542 · P08 KUYRUK #4 — P08 `sonuc`/`karne` Zod sözleşmesi · dal `sk-p08-zod` ← sk-inis-p09-sonrasi 30504759 · Opus 5.5 · orkestra local_938ef051 · **iniş pencere 2 sonrası**
+- **Neden:** `TurDto.sonuc` / `SeferDto.karne` P08 için `z.record(z.unknown())` idi; iOS nöbeti (`sk_p08_karne_guard.py` R yasası) Server TS literalini dize eşleşmesiyle okuyordu (DENETIM-INIS-IP08b Z3).
+- **Yeni:** `train.schema.ts` › `TasfiyeSonucSemasi` (31 alan, `.strict()`; funding satırı, başa baş, açılış mesafesi, ATR, 8 kural izi iç nesneleri de katı) + `TasfiyeKarnesiSemasi` (9 alan; `son` = aynı sonuç şeması, `cumle` süren seferde null, `puan` null) + `sozlesmeyle(sema, govde)`: doğrular, VERİLEN nesneyi döndürür (Zod çıktısı anahtar sırasını şemaya çevirirdi → ham değer değişmesin). Bağ: `tasfiye.ts › kapanisAdimi` sonucu ve `kalip.kayit.ts › tasfiyeKarnesi` bu şemalardan geçer — davranış ve ham değer aynı; kayma artık sessiz yazılmaz (hata).
+- **Gerçek çıktı:** bütün P08 vektörleri + iflas zinciri (kapanış tasfiye/oyuncu · long/short · BITTI/IFLAS/null · funding var/yok) şemaya uyar, alan kümesi birebir; karne her pozisyondan sonra ve süren seferde; servis P08 DTO sonucu + karne. **Dev DB'deki 8 canlı P08 kapanışı 8/8 uyar** (okuma, yazma yok). `sk-train-p08-gorunur` karne testi sentetik eksik gövde kullanıyordu → dev DB'deki gerçek bir kapanışın tam gövdesi üstüne yazıldı.
+- **Mutasyon** `tools/nobet/train_p08_zod_mutasyon.py` 10/10 (kapanış bağı · karne bağı · gevşek sonuç/karne/izler · Zod çıktısı döner · puan sayı · net kesirli · cümle zorunlu · kapanış serbest).
+- **iOS T9:** iOS P08 `sonuc`u tipli DTO'ya değil `[String: SKHamJSON]`e okur → `DTO_ESLEMESI`ne Swift struct'sız satır eklenemez; iOS eşi orkestraya yazıldı (R yasası alan listesini `zod_alanlari(…, "TasfiyeSonucSemasi" / "TasfiyeKarnesiSemasi")`ten okusun). `zod_alanlari` iki şemayı da okuyor (ölçüldü).
+- **Kanıt:** tsc 0 · `tests/sk` TAM (kilitle, 14:38–14:46, yük 49/84/97): 184 süit, 6 kırmızı → 1'i bu dalın (`sk-train-p08-gorunur` karne, düzeltildi, 17/17) · kalan **5 test / 3 süit** P09 içeriği (`canli-dil` p09.seriYok/seriSatiri · `tr-dilim-166` kart.okuma çoğul + «yatay» · `sk-saat-test` sk-train-icerik ileri tarih) — bu dala dokunmuyor, taban kırmızıları · pre-push DB'siz 26 süit 862/862 · ad taraması 0.
+
 ## 2026-11-02 · 552 · Onay 213 — m3 `durum.istekReddi` · `piyasa.hata.istekReddi` ONAY (bayt aynen) · dal `sk-p09-4` (a7dc1e8a üstü)
 - **Mühür:** yeni `tests/sk/tr-onay-213-m3.test.ts`.
   - `ONAY_213_M3` TR 9f245c2a9303 / 5889cb991157 · `ONAY_213_M3_EN` 237370318330 / b791b5e42f0e.

@@ -40,6 +40,8 @@ import {
   tasfiyeKalibi,
   type P08Durum,
 } from '../../src/features/sk-train/kalip/tasfiye'
+import { tasfiyeKarnesi } from '../../src/features/sk-train/kalip.kayit'
+import { TasfiyeKarnesiSemasi, TasfiyeSonucSemasi, sozlesmeyle } from '../../src/features/sk-train/train.schema'
 
 const KOK = path.join(__dirname, '../..')
 type Satir = [number, number, number, number, number, number]
@@ -297,6 +299,92 @@ describe('V · P08 vektörleri — gerçek USDⓈ-M perp verisi, bağımsız kâ
 })
 
 // ─── S · sefer sonları ──────────────────────────────────────────────────────
+
+// ─── Z · sonuç + karne sözleşmesi (P08 KUYRUK #4) ───────────────────────────
+
+describe('Z · P08 `sonuc` / `karne` Zod sözleşmesi — gerçek kalıp çıktısı', () => {
+  const ALANLAR = Object.keys(TasfiyeSonucSemasi.shape).sort()
+  const karneOf = (m: BellekTurMotoru, seferId: string, baslangicP1x: number) =>
+    tasfiyeKarnesi({ baslangicP1x, turlar: [...m.turlar.values()].filter((t) => t.seferId === seferId) as never })
+
+  it('her vektörün kapanışı şemaya uyar, alan kümesi birebir (fazla/eksik yok); kapanış, yön ve sefer sonu dalları kapsanır', () => {
+    const goruldu = new Set<string>()
+    for (const v of [...V.vektorler, ...V.iflasSeferi.turlar]) {
+      const s = sonucu(kos(v))
+      expect(TasfiyeSonucSemasi.safeParse(s).success).toBe(true)
+      expect(Object.keys(s).sort()).toEqual(ALANLAR)
+      goruldu.add(`kapanis:${s.kapanis}`).add(`yon:${s.yon}`).add(`sefer:${s.seferSonu}`).add(`funding:${s.funding.satirlar.length > 0}`)
+    }
+    for (const d of ['kapanis:tasfiye', 'kapanis:oyuncu', 'yon:long', 'yon:short', 'sefer:BITTI', 'sefer:null', 'funding:true', 'funding:false']) expect(goruldu).toContain(d)
+  })
+
+  it('karne: iflas zinciri — her pozisyondan sonra (açık sefer: cümle yok) ve IFLAS sonunda (cümle var) şemaya uyar; `son` = son kapanış', () => {
+    const m = yeniMotor()
+    const b = p08BaslangicP1x(P08_SABITLERI)
+    const sefer = seferAc(m, b)
+    expect(karneOf(m, sefer.id, b)).toBeNull()
+    V.iflasSeferi.turlar.forEach((v, i) => {
+      const tur = kos(v, m, sefer.id)
+      const k = karneOf(m, sefer.id, b) as Record<string, any>
+      expect(TasfiyeKarnesiSemasi.safeParse(k).success).toBe(true)
+      expect([k.pozisyon, k.son]).toEqual([i + 1, tur.sonuc])
+      expect(k.seferSonu).toBe(i < V.iflasSeferi.turlar.length - 1 ? null : 'IFLAS')
+    })
+    // açık pozisyon varken cümle null (sefer sürüyor)
+    const m2 = yeniMotor()
+    const s2 = seferAc(m2, b)
+    kos(V.iflasSeferi.turlar[0]!, m2, s2.id)
+    ac(m2, s2.id, V.iflasSeferi.turlar[1]!.girdi)
+    const acik = karneOf(m2, s2.id, b) as Record<string, any>
+    expect([TasfiyeKarnesiSemasi.safeParse(acik).success, acik.cumle]).toEqual([true, null])
+    expect(Array.isArray((karneOf(m, sefer.id, b) as Record<string, any>).cumle)).toBe(true)
+  })
+
+  it('ham değer değişmez: `sozlesmeyle` verilen nesneyi AYNEN döndürür (Zod çıktısı değil — anahtar sırası korunur)', () => {
+    const s = sonucu(kos(V.vektorler[0]!))
+    const ters = Object.fromEntries(Object.entries(s).reverse())
+    const r = sozlesmeyle(TasfiyeSonucSemasi, ters)
+    expect(r).toBe(ters)
+    expect(JSON.stringify(r)).toBe(JSON.stringify(ters))
+    expect(JSON.stringify(TasfiyeSonucSemasi.parse(ters))).not.toBe(JSON.stringify(ters)) // Zod çıktısı sırayı şemaya çevirirdi
+  })
+
+  it('sözleşme kayması sessiz geçmez: fazla / eksik alan, yanlış tür, bilinmeyen kapanış ya da kural izi → hata', () => {
+    const s = sonucu(kos(V.vektorler[0]!))
+    const bozuk: Array<Record<string, unknown>> = [
+      { ...s, fazla: 1 },
+      Object.fromEntries(Object.entries(s).filter(([k]) => k !== 'brutP1x')),
+      { ...s, netP1x: String(s.netP1x) },
+      { ...s, netP1x: s.netP1x + 0.5 },
+      { ...s, kapanis: 'borsa' },
+      { ...s, piyasa: 'spot' },
+      { ...s, seferSonu: 'VOID' },
+      { ...s, kaynakIzleri: { ...s.kaynakIzleri, yeni: 'ABCDEFGH' } },
+      { ...s, funding: { ...s.funding, satirlar: [{}] } },
+      { ...s, atr: { ...s.atr, tanim: 'sma' } },
+    ]
+    for (const x of bozuk) expect(() => sozlesmeyle(TasfiyeSonucSemasi, x)).toThrow()
+    const k = { pozisyon: 1, netP1x: s.netP1x, bakiyeP1x: 100_000 + s.netP1x, seferSonu: null, ogrenildi: false, erken: false, son: s, cumle: null, puan: null }
+    expect(TasfiyeKarnesiSemasi.safeParse(k).success).toBe(true)
+    for (const x of [{ ...k, puan: 0 }, { ...k, pozisyon: 0 }, { ...k, son: { ...s, fazla: 1 } }, { ...k, ek: true }]) expect(TasfiyeKarnesiSemasi.safeParse(x).success).toBe(false)
+  })
+
+  it('bağ: kalıp kapanışı ve karne üretimi şemadan geçer — bozuk iç durum kapanışta, bozuk sonuç karnede hata verir (sessiz yazılmaz)', () => {
+    const v = V.vektorler.find((x) => x.girdi.kararlar.some((k) => k.islem === 'kapat'))!
+    const m = yeniMotor()
+    const sefer = seferAc(m, v.girdi.bakiyeP1x)
+    const tur = ac(m, sefer.id, v.girdi)
+    ;(tur.durumVerisi as P08Durum).acilisKaynagi = '' // sözleşme: kaynak boş olamaz
+    const k = v.girdi.kararlar.find((x) => x.islem === 'kapat')!
+    const c = canliAn(k.ms, { aralik: true })
+    simdi = c.zamanMs + 1_000
+    expect(() => p08Karar(m, { turId: tur.id, govde: { karar: { islem: 'kapat' } }, canli: c, dakikaMumlari: girdiler(tur.dolumlar[0]!.zamanMs, v.girdi.girisMs, k.ms - 2 * DK) })).toThrow()
+    const iyi = kos(v)
+    const karne = (sonuc: unknown) => () => tasfiyeKarnesi({ baslangicP1x: 100_000, turlar: [{ ...iyi, sonuc }] as never })
+    expect(karne(iyi.sonuc)).not.toThrow()
+    expect(karne({ ...(iyi.sonuc as object), fazla: 1 })).toThrow()
+  })
+})
 
 describe('S · sefer sonları: gerçek iflas zinciri · BITTI', () => {
   it('BAL0 1000 → ardışık gerçek 50× tasfiyeler → IFLAS (bakiye < en ucuz açılış); sonra yeni tur CAMPAIGN_CLOSED', () => {
