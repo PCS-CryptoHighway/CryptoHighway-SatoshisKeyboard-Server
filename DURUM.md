@@ -1,5 +1,11 @@
 # DURUM — Server
 
+## 2026-11-02 · 552 · P09 seri satırı `train:p09.seriSatiri` (I-P09b denetim Z2) · dal `sk-p09-seri` ← sk 8f11fb33 · **TR Onay 211 bekliyor**
+- **Anahtar:** EN «Gold · counts for the daily task and the season.» · TR aday «Gold · günlük görev ve sezona yazıldı.» — ikisi de pilot `P09-T012-trend-yatay.html:602` baytı (ölçüldü). `p09.seriYok`un yanında. iOS satırı yalnız gerçek `odul.gold` varken çizer (bugün Train'in hepsi `gold: null`).
+- **Defter:** `index.json` `i18n.onaysiz.tr` = [`train:p09.seriSatiri`] (yazan onaylamaz, KARAR 81 c) · `soz-374.defter` aynı satır. Manifest üreticiyle (`i18n-tohum.mjs --ref 1fcafa4f`): anahtar 1438 → 1439, train 456 → 457.
+- **Mühür:** Onay 210'un 86 satırlık P09 mührü değişmedi (`p09.seriSatiri` o kümenin dışında tutuldu); `sk-train-etiket` «onay 211 bekliyor» testi EN + TR adayı pilot baytına ve deftere bağlar. Onay inince: mühür + iki defterden çıkar.
+- **Kanıt:** parite 1439/1439 (onaysız 1) · train içerik nöbeti temiz · hedefli 52 süit 1444/1444 · DB'siz nöbetler 36 süit 1010/1010.
+
 ## 2026-11-02 · 552 · S-P09-3 hazırlık — `p09.json` `durum: yayinda` · dal `sk-p09-server` (serbest üstü, sk 0424917d; ilk taban d5302fc7) · **ayrı commit, iniş orkestranın (canlı pencereden önce, I-P09a iniş denetiminden sonra — P09-PLAN §4 S1)**
 - **Değişen:** `p09.json` `"durum": "denetimli"` → `"yayinda"` ve `"durumTr": "pending"` → `"onayli"` (içerik değişmez, KARAR 10). TR dayanağı Onay 210 (DENETIM-TR-ONAY-210: 130 ONAY · 4 DÜZELT); düzeltmeler C-P09 d1 a61f144a (`nasilCalisir[15]`, `kararsizNeden` — baytlar denetimin önerdiğiyle birebir ölçüldü) + S-P09-1 d2 (`kart.okuma_one`, `p09.kilitli`). Denetim :201 «`durumTr` onaylıya çevrilmesi orkestranın» — bu commit o kararı hazırlar, orkestra düşürebilir (o zaman yayın kapısı P09'u reddeder; `durum` tek başına çevrilemez).
 - **Test:** `sk-train-icerik` İ1 (9 ders yayında, oyuncu listesi 9) · P09 `durumTr` onaylı · İ9 nöbet satırı «denetimli 0 · yayinda 9». P09 D testi artık GERÇEK depoyu okur (eski ezme `durum/durumTr/telif` kaldırıldı): yükleyicinin yayın kapısı gerçek dosyada geçer, `GET /dersler` (`svc.dersler`) listesinde P09 `acik`, koşulsuz, yolsuz. `sk_train_icerik_guard.py` yeşil: «ders 9 (taslak 0 · denetimli 0 · yayinda 9)».

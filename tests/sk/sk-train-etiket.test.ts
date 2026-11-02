@@ -324,6 +324,8 @@ const ONAY_207_EN: Record<string, string> = {
 };
 const ONAY_205: Record<string, string> = { 'kart.birTur': '582c357aeea8' };
 const ONAY_205_EN: Record<string, string> = { 'kart.birTur': '0c780a757ea6' };
+/** I-P09b Z2: Onay 211 bekleyen `train:` anahtarları (onay inince mühüre geçer, listeden çıkar). */
+const ONAY_211_BEKLER: string[] = ['p09.seriSatiri'];
 const ONAY_197: Record<string, string> = { 'likidite.olay.dolum': '0e26f2c6227d' };
 const ONAY_197_EN: Record<string, string> = { 'likidite.olay.dolum': 'ac60ae17086c' };
 const ONAY_196: Record<string, string> = {
@@ -571,7 +573,8 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     // `DENETIM-TR-ONAY-210-2026-11-02.md`: i18n 86 → 84 ONAY · 2 DÜZELT (düzeltilmiş bayt mühürde). Mühür = sha256[:12] of
     // JSON [[anahtar, değer], …] anahtar sırasıyla; satır eklenir/değişirse kırmızı (yeni Onay gerekir).
     const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
-    const p09 = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p09.') || k.startsWith('kart.okuma') || k === 'hata.BOX_CHANGED').sort();
+    // `p09.seriSatiri` Onay 211'in (aşağıda); bu mühür 210'un 86 satırı.
+    const p09 = (j: Record<string, string>) => Object.keys(j).filter((k) => (k.startsWith('p09.') && !ONAY_211_BEKLER.includes(k)) || k.startsWith('kart.okuma') || k === 'hata.BOX_CHANGED').sort();
     expect(p09(TR)).toEqual(p09(EN));
     expect(p09(TR)).toHaveLength(86);
     const muhur = (j: Record<string, string>) => sha(JSON.stringify(p09(j).map((k) => [k, j[k]])));
@@ -580,6 +583,12 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     expect([TR['kart.okuma_one'], TR['kart.okuma_other'], TR['p09.kilitli']]).toEqual(['{{p1}} OKUMA · KİLİTTEN ~{{p2}} SA SONRA PUANLANIR', '{{p1}} OKUMA · KİLİTTEN ~{{p2}} SA SONRA PUANLANIR', 'KİLİTLİ']);
     const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
     expect(p09(TR).filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
+  });
+
+  it('onay 211 bekliyor: P09 karne seri satırı (I-P09b Z2) — EN + TR aday pilot P09-T012 :602 baytı; onaysız defterde', () => {
+    expect(ONAY_211_BEKLER.map((k) => [EN[k], TR[k]])).toEqual([['Gold · counts for the daily task and the season.', 'Gold · günlük görev ve sezona yazıldı.']]);
+    const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
+    expect(ONAY_211_BEKLER.filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual(ONAY_211_BEKLER);
   });
 
   it('onay 197: likidite dolum zili TR (DÜZELT «emir defteri») + EN onaylı baytta (sha256[:12]) ve onaysız defterde değil', () => {

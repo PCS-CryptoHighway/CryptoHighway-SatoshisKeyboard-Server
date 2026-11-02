@@ -101,4 +101,6 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // :225 · :374-376) + funding zili → defterde, Onay 207 bekledi. Onay 207 (`DENETIM-INIS-SP08-2026-11-02.md`): 5 ONAY · 3 DÜZELT
 // (KARAR 57: P08 TR onaylı içerik «likidasyon/likide» → tasfiyeEdiliyor · uyari · red) → mühür `sk-train-etiket` ONAY_207
 // (+ EN ONAY_207_EN); defter yine boş.
-export const SOZ_374_I18N_ONAYSIZ: string[] = [];
+// I-P09b denetim Z2 (2026-11-02): P09 karne seri satırı `train:p09.seriSatiri` (pilot P09-T012 :602 EN/TR baytı; iOS yalnız gerçek
+// `odul.gold` varken çizer) → defterde, Onay 211 bekliyor (yazan onaylamaz — KARAR 81 c); onay satırı buradan ve `index.json`dan çıkarır.
+export const SOZ_374_I18N_ONAYSIZ: string[] = ['train:p09.seriSatiri'];

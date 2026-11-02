@@ -433,6 +433,7 @@
  "p09.turKapanisi": "Round close",
  "p09.turKapanir": "Closes when all 3 reads have a result.",
  "p09.seriYok": "A read had a missing candle record. This round gives no streak.",
+ "p09.seriSatiri": "Gold · counts for the daily task and the season.",
  "p09.cumleSonra_one": "AFTER {{p1}} SCORED READ",
  "p09.cumleSonra_other": "AFTER {{p1}} SCORED READS",
  "p09.kutudaBiten": "ENDED IN THE BOX",
