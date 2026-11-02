@@ -28,7 +28,7 @@ import {
 } from '../../src/features/sk-train/kalip.kayit'
 import { brutKz, isaretliP1x, tasfiyeFiyati, tasfiyeKalibi, type P08Durum } from '../../src/features/sk-train/kalip/tasfiye'
 import { tasfiyeCumleleri, sablonTutuculari, type TasfiyeCumleGirdisi } from '../../src/features/sk-train/sonuc.cumlesi'
-import { KART_BITISLERI, TasfiyeGorunurDurumSemasi, TasfiyeOnizlemeDtoSemasi } from '../../src/features/sk-train/train.schema'
+import { KART_BITISLERI, PIYASA_KAPALI_NEDENLERI, TasfiyeGorunurDurumSemasi, TasfiyeOnizlemeDtoSemasi } from '../../src/features/sk-train/train.schema'
 import type { OnizlemeBaglami, SeferTurOzeti } from '../../src/features/sk-train/tur.service'
 
 const KOK = path.join(__dirname, '../..')
@@ -252,6 +252,22 @@ describe('D · B · Z — kararGorunur · kart bitişi · zil/push', () => {
     ])
     expect(tasfiyeOlayZilleri(sonra, sonra)).toEqual([])
     expect(tasfiyeOlayZilleri(null, sonra)).toEqual([])
+  })
+})
+
+// ═══ N — 409 MARKET_OFFLINE nedeni (d1 Z1) ═══════════════════════════════════
+
+describe('N · MARKET_OFFLINE makinece okunur neden (d1 Z1)', () => {
+  it('tasfiye kalıbının her MARKET_OFFLINE atışı `neden` taşır; perp/karar-öncesi yolu ve settling de; hepsi PIYASA_KAPALI_NEDENLERI içinde', () => {
+    const oku = (f: string) => fs.readFileSync(path.join(KOK, 'src/features/sk-train', f), 'utf8')
+    const tasfiye = oku('kalip/tasfiye.ts')
+    const atislar = tasfiye.split('\n').filter((l) => l.includes("TrainHatasi('MARKET_OFFLINE'"))
+    expect(atislar.length).toBeGreaterThanOrEqual(5)
+    for (const l of atislar) expect([l.trim(), /neden: '[A-Z_]+'/.test(l)]).toEqual([l.trim(), true])
+    const kodlar = [tasfiye, oku('tur.service.ts'), oku('kalip.kayit.ts')].flatMap((s) => [...s.matchAll(/neden: '([A-Z_]+)'/g)].map((m) => m[1]!))
+    for (const k of ['SAAT_OTURUYOR', 'FUNDING_BEKLIYOR', 'CANLI_BAYAT', 'ATR_YOK']) expect(kodlar).toContain(k)
+    const piyasa = kodlar.filter((k) => !['MAXZ', 'FIYATI_KAPSIYOR', 'FIYATA_YAKIN', 'TUR_DOLU', 'ERTESI_GUN'].includes(k))
+    expect(piyasa.filter((k) => !(PIYASA_KAPALI_NEDENLERI as readonly string[]).includes(k))).toEqual([])
   })
 })
 

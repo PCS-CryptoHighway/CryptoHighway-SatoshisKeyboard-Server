@@ -846,8 +846,9 @@ export class TurServisi implements HatServisi {
       if (!ACIK_DURUMLAR.includes(t.durum) || !kalip?.canliGorunur) continue;
       try {
         // S-P08: perp kalıbının canlısı perp son işlem + mark (KARAR 40); spot fiyat görünür duruma giremez.
+        // S-P08 d1 · D1: önizlemeyle AYNI sembol memosu (1 sn) — 1 Hz GET /sefer × oyuncu Binance'e çarpılmaz.
         if (kalip.piyasa === 'usdm-perp') {
-          out.set(t.id, await this.perpCanliTaze(t.sembol, simdi, null));
+          out.set(t.id, await this.perpCanliPaylasimli(t.sembol, simdi));
           continue;
         }
         const c = await this.o.canli.son(t.sembol, simdi);
@@ -949,7 +950,7 @@ export class TurServisi implements HatServisi {
     return o.kalip.onizleme({
       dersId: o.ders.id, sabitler: o.ders.sabitler, sorgu, simdiMs: simdi, bakiyeP1x: Number(sefer.bakiyeP1x),
       kapanmisMumlar: (sembol, aralik, n) => this.onizlemeMumlari(sembol, aralik, n, simdi, kaynak, perpMi ? 'mark' : 'spot'),
-      perpCanli: (sembol) => this.onizlemePerpCanli(sembol, simdi),
+      perpCanli: (sembol) => this.perpCanliPaylasimli(sembol, simdi),
       canli: (sembol) => this.canliVarsa(sembol, simdi),
       // S-P07: açık turun iç durumu (P07 gösterim sırası) + defter ve 24 saat özeti (kalıp sorar; öteki kalıplar okumaz).
       acikTur: async () => {
@@ -984,17 +985,17 @@ export class TurServisi implements HatServisi {
   }
 
   /**
-   * S-P08 · §4 S4: önizlemenin perp canlısı (son işlem + mark) sembol başına `PERP_ONIZLEME_MEMO_MS` paylaşılır —
-   * kaydırıcı saniyede 4 önizleme ister; Binance'e oyuncu sayısından bağımsız en çok saniyede bir istek. Taze değilse
+   * S-P08 · §4 S4 + d1 D1: perp canlısı (son işlem + mark) sembol başına `PERP_ONIZLEME_MEMO_MS` paylaşılır — önizleme
+   * (kaydırıcı saniyede 4) ve GET /sefer görünür durumu (1 Hz × oyuncu) AYNI memo; Binance'e oyuncudan bağımsız ≤ 1/sn/sembol. Taze değilse
    * ya da okunamazsa null (OFFLINE; hata memoda kalmaz). Tazelik yine `TAZE_MS` (memo ondan kısa).
    */
-  private readonly perpOnizlemeMemo = new Map<string, { ms: number; p: Promise<CanliFiyat | null> }>();
-  private onizlemePerpCanli(sembol: string, simdi: number): Promise<CanliFiyat | null> {
-    const v = this.perpOnizlemeMemo.get(sembol);
+  private readonly perpPaylasimMemo = new Map<string, { ms: number; p: Promise<CanliFiyat | null> }>();
+  private perpCanliPaylasimli(sembol: string, simdi: number): Promise<CanliFiyat | null> {
+    const v = this.perpPaylasimMemo.get(sembol);
     if (v && simdi - v.ms < PERP_ONIZLEME_MEMO_MS && simdi >= v.ms) return v.p;
     const p = this.perpCanliTaze(sembol, simdi, null).catch(() => null);
-    this.perpOnizlemeMemo.set(sembol, { ms: simdi, p });
-    p.then((c) => (c === null && this.perpOnizlemeMemo.get(sembol)?.p === p ? this.perpOnizlemeMemo.delete(sembol) : undefined));
+    this.perpPaylasimMemo.set(sembol, { ms: simdi, p });
+    p.then((c) => (c === null && this.perpPaylasimMemo.get(sembol)?.p === p ? this.perpPaylasimMemo.delete(sembol) : undefined));
     return p;
   }
 
@@ -1034,9 +1035,9 @@ export class TurServisi implements HatServisi {
     const c: CanliFiyat | null = islem ? { sembol, fiyat: islem.fiyat, zamanMs: islem.zamanMs, kaynak: `perp-son-islem:${islem.kimlik}` } : null;
     const m: CanliFiyat | null = mark ? { sembol, fiyat: mark.fiyat, zamanMs: mark.zamanMs } : null;
     if (!canliTazeMi(c, simdi, this.o.tazeMs) || !canliTazeMi(m, simdi, this.o.tazeMs)) {
-      throw new TrainHatasi('MARKET_OFFLINE', 'Live price is stale', { yasMs: c ? simdi - c.zamanMs : null, markYasMs: m ? simdi - m.zamanMs : null });
+      throw new TrainHatasi('MARKET_OFFLINE', 'Live price is stale', { neden: 'CANLI_BAYAT', yasMs: c ? simdi - c.zamanMs : null, markYasMs: m ? simdi - m.zamanMs : null });
     }
-    if (araBasMs !== null && !aralik) throw new TrainHatasi('MARKET_OFFLINE', 'Mark price candles are unavailable', { basMs: araBasMs });
+    if (araBasMs !== null && !aralik) throw new TrainHatasi('MARKET_OFFLINE', 'Mark price candles are unavailable', { neden: 'MARK_MUMU_YOK', basMs: araBasMs });
     return { ...c!, mark: { fiyat: mark!.fiyat, zamanMs: mark!.zamanMs, sonrakiFundingMs: mark!.sonrakiFundingMs, ...(araBasMs !== null ? { aralik } : {}) } };
   }
 
@@ -1280,7 +1281,7 @@ export class TurServisi implements HatServisi {
     const son = sonHazirMumMs(t0.aralik, simdi);
     if (bas > son) return;
     const r = await kapanmisMumAraligi(this.o.mumlar ?? binanceMumKaynagi(), t0.sembol, t0.aralik, bas, son, simdi);
-    if (r.eksikMs !== null) throw new TrainHatasi('MARKET_OFFLINE', 'Candles before the decision are unavailable', { eksikMs: r.eksikMs });
+    if (r.eksikMs !== null) throw new TrainHatasi('MARKET_OFFLINE', 'Candles before the decision are unavailable', { neden: 'MUM_EKSIK', eksikMs: r.eksikMs });
     await this.mumlariIsle(t0.id, r.mumlar, new Date(simdi));
   }
 
@@ -1298,11 +1299,11 @@ export class TurServisi implements HatServisi {
       const olayMs = kalip.siradakiOlayMs ? kalip.siradakiOlayMs(m.sabitler, m.durumVerisi) : null;
       const g = await perpGirdisi(this.perp(), t.sembol, this.siradaki(t.aralik, m), olayMs, simdi);
       if (g.girdi.length > 0) await this.mumlariIsle(t.id, g.girdi, new Date(simdi));
-      if (g.eksikMs !== null) throw new TrainHatasi('MARKET_OFFLINE', 'Candles before the decision are unavailable', { eksikMs: g.eksikMs });
-      if (g.fundingBekliyorMs !== null) throw new TrainHatasi('MARKET_OFFLINE', 'Funding record is pending', { fundingMs: g.fundingBekliyorMs });
+      if (g.eksikMs !== null) throw new TrainHatasi('MARKET_OFFLINE', 'Candles before the decision are unavailable', { neden: 'MUM_EKSIK', eksikMs: g.eksikMs });
+      if (g.fundingBekliyorMs !== null) throw new TrainHatasi('MARKET_OFFLINE', 'Funding record is pending', { neden: 'FUNDING_BEKLIYOR', fundingMs: g.fundingBekliyorMs });
       if (g.girdi.length === 0 || !g.girdi.some((x) => (x as { olay?: unknown }).olay === 'funding')) return;
     }
-    throw new TrainHatasi('MARKET_OFFLINE', 'Too much unprocessed history before the decision');
+    throw new TrainHatasi('MARKET_OFFLINE', 'Too much unprocessed history before the decision', { neden: 'GECMIS_COK' });
   }
 
   /** DTO + kalıbın görünür durumu (B9). */

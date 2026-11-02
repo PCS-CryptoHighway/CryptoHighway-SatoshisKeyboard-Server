@@ -141,7 +141,7 @@ const kapali = (mesaj: string, ayrinti?: Record<string, unknown>) => new TrainHa
 /** Kapanmış mumlar; eksiksiz gelmezse 409 MARKET_OFFLINE (uydurma mum yok). */
 async function mumlarYaDaKapali(b: IstemciTurBaglami, sembol: string, aralik: string, n: number): Promise<Mum[]> {
   const m = await b.kapanmisMumlar(sembol, aralik, n);
-  if (!m) throw kapali('Closed candles are unavailable', { sembol, aralik });
+  if (!m) throw kapali('Closed candles are unavailable', { neden: 'MUM_EKSIK', sembol, aralik });
   return m;
 }
 
@@ -864,7 +864,7 @@ const tasfiyeEki: KalipEki = {
     const olusan = await b.olusanMum(sym, aralik);
     // Saat başından sonraki ilk MUM_GECIKME_MS'te biten saat henüz "kapanmış" okunmaz (+5 sn kuralı): oluşan saat
     // son kapanmışa bitişik değilse ATR bütün pozisyon boyunca donardı → açılış birkaç saniye sonra (409, sessiz donma yok).
-    if (olusan && olusan.openTime !== kapanmis[kapanmis.length - 1]!.closeTime + 1) throw kapali('Hourly candle is settling', { sembol: sym, aralik });
+    if (olusan && olusan.openTime !== kapanmis[kapanmis.length - 1]!.closeTime + 1) throw kapali('Hourly candle is settling', { neden: 'SAAT_OTURUYOR', sembol: sym, aralik });
     const baglam = p08Baglami(b.sabitler, b.bakiyeP1x, olusan ? [...kapanmis, olusan] : kapanmis, b.simdiMs);
     return { eylem: 'ac', karar: p08AcisKarari(b.karar, baglam) };
   },

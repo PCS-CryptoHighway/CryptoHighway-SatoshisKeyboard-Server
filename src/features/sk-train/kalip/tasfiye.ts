@@ -490,9 +490,9 @@ function uyariIzi(sabitler: DersSabitleri, d: P08Durum, enKotu: number): void {
 
 /** P08 canlı fiyatı perp'tir (KARAR 40): son işlem + mark. Değilse OFFLINE (spot fiyat P08'e giremez). */
 function perpCanli(canli: CanliFiyat | null): CanliFiyat & { kaynak: string; mark: NonNullable<CanliFiyat['mark']> } {
-  if (!canli) throw new TrainHatasi('MARKET_OFFLINE', 'Live price is stale')
+  if (!canli) throw new TrainHatasi('MARKET_OFFLINE', 'Live price is stale', { neden: 'CANLI_BAYAT' })
   if (!canli.kaynak || !canliAcilisMi(canli.kaynak) || !canli.mark || !(canli.mark.fiyat > 0)) {
-    throw new TrainHatasi('MARKET_OFFLINE', 'Perpetual last trade and mark price are required', { kaynak: canli.kaynak ?? null })
+    throw new TrainHatasi('MARKET_OFFLINE', 'Perpetual last trade and mark price are required', { neden: 'PERP_EKSIK', kaynak: canli.kaynak ?? null })
   }
   return canli as CanliFiyat & { kaynak: string; mark: NonNullable<CanliFiyat['mark']> }
 }
@@ -552,7 +552,7 @@ export const tasfiyeKalibi: TrainKalibi<P08AcisKarari, P08Durum> = {
       atr = null
     }
     // pilot `openPos`: canlı fiyat ve ATR yoksa açılmaz.
-    if (atr === null) throw new TrainHatasi('MARKET_OFFLINE', 'Volatility (ATR) is unavailable')
+    if (atr === null) throw new TrainHatasi('MARKET_OFFLINE', 'Volatility (ATR) is unavailable', { neden: 'ATR_YOK' })
     const E = c.fiyat
     const { yon, kaldirac: L, teminat: M } = karar
     const N = M * L
@@ -565,7 +565,7 @@ export const tasfiyeKalibi: TrainKalibi<P08AcisKarari, P08Durum> = {
     // Tetik mark'tır: mark daha şimdiden çizginin ötesindeyse pozisyon açılır açılmaz tasfiye olurdu → RED (kaldıraç değişimiyle aynı kural).
     if (cizgiyeDegdi(yon, tasfiye, c.mark.fiyat)) throw gecersiz('That leverage would liquidate you now', { kaldirac: L, tasfiyeFiyati: tasfiye })
     const acilisMesafesi = mesafe(yon, c.mark.fiyat, tasfiye, atr)
-    if (!(c.mark.sonrakiFundingMs > c.zamanMs)) throw new TrainHatasi('MARKET_OFFLINE', 'Next funding time is unavailable')
+    if (!(c.mark.sonrakiFundingMs > c.zamanMs)) throw new TrainHatasi('MARKET_OFFLINE', 'Next funding time is unavailable', { neden: 'FUNDING_ANI_YOK' })
     const sonKapanmis = karar.baglam.atrMumlari[karar.baglam.atrMumlari.length - 1]!
     const sm = karar.baglam.saatMumu
     // Oluşan saatin açılıştaki hâli: yalnız son kapanmış saatin ardılıysa ve açılış anını kapsıyorsa (yoksa o saat toplanamaz).
@@ -619,7 +619,7 @@ export const tasfiyeKalibi: TrainKalibi<P08AcisKarari, P08Durum> = {
     const c = perpCanli(canli)
     const d: P08Durum = structuredClone(tur.durumVerisi)
     // Funding anı geçti ama olay işlenmediyse karar verilmez (pozisyon o anda açıktı; kayıt beklenir — KARAR 33).
-    if (d.sonrakiFundingMs <= c.zamanMs) throw new TrainHatasi('MARKET_OFFLINE', 'Funding record is pending', { fundingMs: d.sonrakiFundingMs })
+    if (d.sonrakiFundingMs <= c.zamanMs) throw new TrainHatasi('MARKET_OFFLINE', 'Funding record is pending', { neden: 'FUNDING_BEKLIYOR', fundingMs: d.sonrakiFundingMs })
     const mark = c.mark
     // pilot `onTick` → mark: işlenmemiş dakikalarda ya da şimdi mark çizgiyi geçtiyse borsa önce kapatır — oyuncunun kararı gelmez.
     const ar = mark.aralik

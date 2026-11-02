@@ -171,7 +171,7 @@ const BEKLENEN: Record<string, number> = {
   'kart.yayma.1d_other': 1,
   // P07 kapanış K1 (Onay 205 ✅, EN + TR): tur başına kalıbın kart süresi, p1 = yaklaşık dakika (pilot P07:67).
   'kart.birTur': 1,
-  // S-P08 (Onay 207 bekliyor): kart bitişi + pozisyon ara hâlleri + funding zili (p1 = işaretli tutar).
+  // S-P08 (Onay 207 ✅ — TR 3 DÜZELT «likide»): kart bitişi + pozisyon ara hâlleri + funding zili (p1 = işaretli tutar).
   'kart.bitis.pozisyon': 0,
   'tasfiye.tasfiyeEdiliyor': 0,
   'tasfiye.fundingBekliyor': 0,
@@ -301,6 +301,27 @@ const ONAY_189_EN: Record<string, string> = { 'zamanaYayma.olay.parca': '43b38b2
 // Onay 196 (`DENETIM-TR-ONAY-196-2026-11-01.md`): P06 Z1 ders kartı süresi `kart.yayma.*` 8/8 TR + 8/8 EN ONAY.
 // Onay 197 (`DENETIM-INIS-SP07-2026-11-01.md`): P07 dolum zili; TR DÜZELT sonrası bayt (KARAR 57: yalın «defter» = ledger).
 // Onay 205 (orkestra 2026-11-02): P07 K1 ders kartı süresi, pilot P07:67 baytları.
+// Onay 207 (`DENETIM-INIS-SP08-2026-11-02.md`): S-P08 kart bitişi + pozisyon ara hâlleri + funding zili; TR 3 DÜZELT sonrası bayt.
+const ONAY_207: Record<string, string> = {
+  'kart.bitis.pozisyon': 'ad6020874959',
+  'tasfiye.tasfiyeEdiliyor': '21b138c0404a',
+  'tasfiye.fundingBekliyor': 'c5419d212691',
+  'tasfiye.saatOturuyor': 'a57d467d9781',
+  'tasfiye.uyari': 'da2a1ea9a3f7',
+  'tasfiye.kisildi': 'be411ca328ef',
+  'tasfiye.red': '4e6f0b407d73',
+  'tasfiye.olay.funding': '37f48579ff2f',
+};
+const ONAY_207_EN: Record<string, string> = {
+  'kart.bitis.pozisyon': '2b0e52493adc',
+  'tasfiye.tasfiyeEdiliyor': '008361f8b86e',
+  'tasfiye.fundingBekliyor': '0a5cde9d0ed1',
+  'tasfiye.saatOturuyor': 'c0b9b35c6008',
+  'tasfiye.uyari': '5f39c9fb9491',
+  'tasfiye.kisildi': '0e6973407e8c',
+  'tasfiye.red': '539673ee4967',
+  'tasfiye.olay.funding': 'f00bd9958a1f',
+};
 const ONAY_205: Record<string, string> = { 'kart.birTur': '582c357aeea8' };
 const ONAY_205_EN: Record<string, string> = { 'kart.birTur': '0c780a757ea6' };
 const ONAY_197: Record<string, string> = { 'likidite.olay.dolum': '0e26f2c6227d' };
@@ -535,6 +556,15 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     // pilot `icerik/pilotlar/P07-A017-likidite.html:67`: `<dt data-en="ONE ROUND" data-tr="BİR TUR">` + `<dd data-en="~1 MIN" data-tr="~1 DK">`
     const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
     expect(manifest.i18n.onaysiz.tr).not.toContain('train:kart.birTur');
+  });
+
+  it('onay 207: S-P08 kart bitişi + ara hâller + funding zili TR (3 DÜZELT «likidasyon/likide», KARAR 57) + EN onaylı baytta; defterde değil', () => {
+    const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
+    expect(Object.fromEntries(Object.keys(ONAY_207).map((k) => [k, sha(TR[k] ?? '')]))).toEqual(ONAY_207);
+    expect(Object.fromEntries(Object.keys(ONAY_207_EN).map((k) => [k, sha(EN[k] ?? '')]))).toEqual(ONAY_207_EN);
+    expect([TR['tasfiye.tasfiyeEdiliyor'], TR['tasfiye.uyari'], TR['tasfiye.red']]).toEqual(['LİKİDE EDİLİYOR…', 'Likidasyona bir saatlik aralıktan az kaldı.', 'Bu kaldıraç seni hemen likide eder.']);
+    const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
+    expect(Object.keys(ONAY_207).filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
   });
 
   it('onay 197: likidite dolum zili TR (DÜZELT «emir defteri») + EN onaylı baytta (sha256[:12]) ve onaysız defterde değil', () => {

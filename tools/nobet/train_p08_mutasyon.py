@@ -30,7 +30,7 @@ MUTANTLAR = [
     ('g05-ucret-acilissiz', KY, 'ucretP1x: c ? d.acilisUcretiP1x + cikisUcretiP1x! : null,', 'ucretP1x: c ? cikisUcretiP1x! : null,', T),
     ('g06-bekliyor-son-islemden', KY, 'tasfiyeBekliyor: c ? cizgiyeDegdi(d.yon, d.tasfiye, c.mark) : null,', 'tasfiyeBekliyor: c ? cizgiyeDegdi(d.yon, d.tasfiye, c.islem) : null,', T),
     ('g07-kayit-canlisiz', KY, '  gorunurDurum: (s, tur, canli) => tasfiyeGorunurDurum(s, tur.durumVerisi as P08Durum, canli),\n  canliGorunur: true,\n', '  gorunurDurum: (s, tur, canli) => tasfiyeGorunurDurum(s, tur.durumVerisi as P08Durum, canli),\n', TK),
-    ('g08-harita-spot', TS, "        if (kalip.piyasa === 'usdm-perp') {\n          out.set(t.id, await this.perpCanliTaze(t.sembol, simdi, null));\n          continue;\n        }\n", '', TK),
+    ('g08-harita-spot', TS, "        if (kalip.piyasa === 'usdm-perp') {\n          out.set(t.id, await this.perpCanliPaylasimli(t.sembol, simdi));\n          continue;\n        }\n", '', TK),
     ('g09-uyari-esigi', KY, "    uyari: m?.atr == null ? null : m.atr < uyariAtr,", "    uyari: m?.atr == null ? null : m.atr < veriAtr,", T),
     # (b) önizleme
     ('o01-kaldirac-red-son-islem', KY, 'kaldiracDegisimiHesapla(s, d, q.data.kaldirac, canli ? canli.mark : null)', 'kaldiracDegisimiHesapla(s, d, q.data.kaldirac, canli ? canli.sonIslem : null)', T),
@@ -65,6 +65,11 @@ MUTANTLAR = [
     ('z03-funding-zilsiz', KY, '  olayZilleri: (_s, onceki, sonraki) => tasfiyeOlayZilleri(onceki, sonraki),\n};', '};', TK),
     ('z04-para-metinsiz', ZM, "    case 'para': return typeof d.deger === 'number' ? isaretliSanalDolar(d.deger, dil) : null;\n", '', TK),
     ('z05-funding-hepsi', KY, '  return s.fundingSatirlari.slice(o.fundingSatirlari.length).map((f) => ({', '  return s.fundingSatirlari.map((f) => ({', T),
+    # S-P08 d1: D1 GET /sefer perp memosu · Z1 409 nedeni
+    ('d1a-harita-memosuz', TS, '          out.set(t.id, await this.perpCanliPaylasimli(t.sembol, simdi));', '          out.set(t.id, await this.perpCanliTaze(t.sembol, simdi, null).catch(() => null));', TK),
+    ('z1a-settling-nedensiz', KY, "throw kapali('Hourly candle is settling', { neden: 'SAAT_OTURUYOR', sembol: sym, aralik });", "throw kapali('Hourly candle is settling', { sembol: sym, aralik });", T + TK),
+    ('z1b-funding-nedensiz', 'src/features/sk-train/kalip/tasfiye.ts', "'Funding record is pending', { neden: 'FUNDING_BEKLIYOR', fundingMs: d.sonrakiFundingMs })", "'Funding record is pending', { fundingMs: d.sonrakiFundingMs })", T),
+    ('z1c-perp-yolu-nedensiz', TS, "'Funding record is pending', { neden: 'FUNDING_BEKLIYOR', fundingMs: g.fundingBekliyorMs });", "'Funding record is pending', { fundingMs: g.fundingBekliyorMs });", TK),
     ('r01-kalip-tavani-yok', RT, '    if (k !== undefined) tavan = Math.max(tavan, k + ONIZLEME_PAYI);\n', '', T7),
     ('r02-kaydirici-ritmi', KY, 'export const TASFIYE_ONIZLEME_SANIYEDE = 4;', 'export const TASFIYE_ONIZLEME_SANIYEDE = 1;', T + T7),
 ]

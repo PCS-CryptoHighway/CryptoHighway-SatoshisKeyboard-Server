@@ -700,6 +700,12 @@ export type ZamanaYaymaGorunurDurum = z.infer<typeof ZamanaYaymaGorunurDurumSema
  * Blok 532 · P04 çizim reddi (`POST /sefer/:id/tur`, 400): mevcut hata zarfı
  * `{status, message, code: 'INVALID_DECISION', details}`; `details.neden` makinece okunur kod.
  */
+/**
+ * S-P08 d1 · Z1: 409 `MARKET_OFFLINE` makinece okunur nedeni (`details.neden`) — perp/tasfiye yolu; istemci ara hâlini
+ * mesajdan değil koddan seçer (`SAAT_OTURUYOR` → `tasfiye.saatOturuyor`, `FUNDING_BEKLIYOR` → `tasfiye.fundingBekliyor`).
+ */
+export const PIYASA_KAPALI_NEDENLERI = ['CANLI_BAYAT', 'PERP_EKSIK', 'ATR_YOK', 'FUNDING_ANI_YOK', 'FUNDING_BEKLIYOR', 'MARK_MUMU_YOK', 'MUM_EKSIK', 'GECMIS_COK', 'SAAT_OTURUYOR'] as const;
+
 export const BOLGE_RET_NEDENLERI = ['MAXZ', 'FIYATI_KAPSIYOR', 'FIYATA_YAKIN', 'TUR_DOLU'] as const;
 
 /** `GET /sefer/:id/onizleme` sorgusu (P01): kaydırıcı seçimi; verilmezse ders sabiti `TP_SL_VARSAYILAN`. */

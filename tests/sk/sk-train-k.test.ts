@@ -814,6 +814,10 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     // S-P08 (a): GET /sefer görünür durumu perp canlıyla (son işlem + mark — spot değil); (b) açık pozisyonda kaldıraç önizlemesi
     const gd = (await svc.sefer(UID, sefer.id)).turlar[0]!.gorunurDurum as Herhangi;
     expect([gd.sonIslem, gd.markFiyat, typeof gd.kzNetP1x, gd.tasfiyeBekliyor]).toEqual([perpIslem!.fiyat, perpMark!.fiyat, 'number', false]);
+    // S-P08 d1 · D1: GET /sefer (1 Hz) aynı sembol memosunu kullanır — aynı saniyede tekrar okumalar Binance'e gitmez
+    const sayacS = perpIslemSayisi;
+    for (let i = 0; i < 3; i++) await svc.sefer(UID, sefer.id);
+    expect(perpIslemSayisi - sayacS).toBe(0);
     const on = (await svc.onizleme(UID, sefer.id, { kaldirac: String(g.kaldirac + 1) })) as Herhangi;
     expect(on).toMatchObject({ kalip: 'tasfiye', dal: 'kaldirac', istenen: g.kaldirac + 1, canli: { sonIslem: perpIslem!.fiyat, mark: perpMark!.fiyat } });
     expect((await hata(() => svc.onizleme(UID, sefer.id, { yon: 'long' }))).kod).toBe('INVALID_DECISION'); // açıkken açılış dalı yok
@@ -879,7 +883,7 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     seriler['BTCUSDT|mark-1m'] = V.markMumlari1m.map(mum).filter((x: Mum) => x.closeTime < simdi);
     fundingKayitlari = [];
     const h1 = await hata(() => svc.kararVer(UID, t2.id, { karar: { islem: 'kapat' } }));
-    expect([h1.kod, h1.message]).toEqual(['MARKET_OFFLINE', 'Funding record is pending']);
+    expect([h1.kod, h1.message, h1.ayrinti?.neden]).toEqual(['MARKET_OFFLINE', 'Funding record is pending', 'FUNDING_BEKLIYOR']); // S-P08 d1 Z1
     fundingKayitlari = null;
     expect((await hata(() => svc.kararVer(UID, t2.id, { karar: { islem: 'kapat' } }))).kod).toBe('MARKET_OFFLINE');
     seriler['BTCUSDT|mark-1m'] = [];
@@ -894,7 +898,7 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     const s3 = (await svc.seferAc(UID, 'P08', 'en')).sefer;
     seriler['BTCUSDT|mark-1h'] = [...V.markMumlari1h.map(mum), { openTime: hs, open: 1, high: 1, low: 1, close: 1, volume: 0, closeTime: hs + 3_599_999 }];
     const h3 = await hata(() => svc.turAc(UID, s3.id, { kalip: 'tasfiye', karar: { yon: 'long', kaldirac: 10, teminat: 50 } }));
-    expect([h3.kod, h3.message]).toEqual(['MARKET_OFFLINE', 'Hourly candle is settling']);
+    expect([h3.kod, h3.message, h3.ayrinti?.neden]).toEqual(['MARKET_OFFLINE', 'Hourly candle is settling', 'SAAT_OTURUYOR']); // S-P08 d1 Z1
   });
 
   it('P05 görüldü izi (KARAR 42 d): işaret penceresi açıkken GET /sefer/:id gorulduMs yazar (bir kez); kapalıyken yazmaz', async () => {

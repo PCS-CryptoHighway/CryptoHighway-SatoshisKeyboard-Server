@@ -174,11 +174,11 @@
  "p01.kilitli": "KİLİTLİ",
  "zamanaYayma.olay.parca": "Parça {{p1}} / {{p2}} {{p3}} fiyatından alındı.",
  "likidite.olay.dolum": "Çıkışların canlı emir defterinden doldu. Tur puanı {{p1}}/{{p2}}.",
- "tasfiye.tasfiyeEdiliyor": "TASFİYE EDİLİYOR…",
+ "tasfiye.tasfiyeEdiliyor": "LİKİDE EDİLİYOR…",
  "tasfiye.fundingBekliyor": "Fonlama kaydı bekleniyor.",
  "tasfiye.saatOturuyor": "Saatlik mum oturuyor. Birkaç saniye içinde açılır.",
- "tasfiye.uyari": "Tasfiyeye bir saatlik aralıktan az kaldı.",
+ "tasfiye.uyari": "Likidasyona bir saatlik aralıktan az kaldı.",
  "tasfiye.kisildi": "Daha aşağısı için sanal $ yetmiyor.",
- "tasfiye.red": "Bu kaldıraç seni hemen tasfiye eder.",
+ "tasfiye.red": "Bu kaldıraç seni hemen likide eder.",
  "tasfiye.olay.funding": "Fonlama işlendi: {{p1}}."
 }

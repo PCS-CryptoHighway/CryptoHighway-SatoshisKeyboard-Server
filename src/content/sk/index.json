@@ -64,16 +64,7 @@
    "tr": []
   },
   "onaysiz": {
-   "tr": [
-    "train:kart.bitis.pozisyon",
-    "train:tasfiye.tasfiyeEdiliyor",
-    "train:tasfiye.fundingBekliyor",
-    "train:tasfiye.saatOturuyor",
-    "train:tasfiye.uyari",
-    "train:tasfiye.kisildi",
-    "train:tasfiye.red",
-    "train:tasfiye.olay.funding"
-   ]
+   "tr": []
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",
