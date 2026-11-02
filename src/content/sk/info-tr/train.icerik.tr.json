@@ -120,11 +120,11 @@
    "baslik": "Pozisyon büyüklüğü seferi",
    "nedir": "Kural sabit ve yazılı. Yönü ve zamanı sen seçmezsin. Tek seçimin: bir stopun bakiyenden ne kadar götüreceği.",
    "nasil": [
-    "BTCUSDT 15m. Son 20 mumun tepesinin üstünde kapanış long sinyalidir; dibinin altında short.",
+    "BTCUSDT 15 dakikalık mumlar. Son 20 mumun tepesinin üstünde kapanış long sinyalidir; dibinin altında short.",
     "Stop 1 ATR(14) uzakta, hedef 1,5 ATR. 2 saatte (8 mum) ikisi de olmazsa piyasadan çıkış.",
     "Büyüklük = riskteki tutar ÷ (stop mesafesi + giriş ve stop ücreti). Stop yine tam senin %'ni götürür.",
     "30 işlem, günde en çok 5. Başlangıcın yarısının altında sefer biter.",
-    "Sinyaller 7/24 gelir, bir sonraki 15m kapanışa dek seni bekler. Yüzdeni seç, Aç'a dokun: canlı fiyattan girersin; sinyalden girişe süren kaydedilir.",
+    "Sinyaller 7/24 gelir, bir sonraki 15 dakikalık mumun kapanışına dek seni bekler. Yüzdeni seç, Aç'a dokun: canlı fiyattan girersin; sinyalden girişe süren kaydedilir.",
     "5 işlemden sonra kendi sınırın açılır: ortalamanın 1,5x, 2x ya da 2,5x'i, kapanışı aşmaz. Dağılım ~100 işlemde güvenilir.",
     "Süre dolarsa deftere kaçırıldı yazılır. Uygulama dışındayken: geçerli, hataya sayılmaz. Uygulama açıkken: hata, karnede sayılır.",
     "Kural kaydı: henüz ölçülmedi. Seferin bunu canlı sayar.",
@@ -150,7 +150,7 @@
    "baslik": "Destek ve direnç bölgeleri",
    "nedir": "Destek, alıcıların daha önce devreye girip fiyatı yukarı çevirdiği fiyat alanıdır. Direnç, satıcıların ağır basıp fiyatı aşağı çevirdiği alandır. Fiyat nadiren aynı rakamdan döndüğü için bunlar çizgi değil, alan olarak işaretlenir.",
    "nasil": [
-    "Canlı BTCUSDT 5m grafiğinde sürükleyerek bölge işaretle. Aynı anda en çok 3 açık.",
+    "Canlı BTCUSDT 5 dakikalık grafiğinde sürükleyerek bölge işaretle. Aynı anda en çok 3 açık.",
     "Fiyatın altındaysa destek, üstündeyse direnç. Kendiliğinden konur.",
     "Kilitle. Ondan sonra yeri değişmez.",
     "Birim: ATR(14), Wilder yumuşatmalı ortalama gerçek aralık; kilitlediğin an bir kez belirlenir.",

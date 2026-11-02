@@ -118,5 +118,7 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // `errors.tpsl.clientOutdated` «… için uygulamayı güncelle») → defterde, Onay 217 bekledi. Onay 217 (`DENETIM-TR-ONAY-217-2026-11-02.md`,
 // başka göz): 1/1 ONAY, 0 DÜZELT → mühür `sk-train-etiket` ONAY_217 (+ EN ONAY_217_EN); defter yine boş.
 // 4c S-P04-SURE (P09-PLAN :424): P04 yarım tur 7. gün dönüş zili `train:p04.sure.hatirlat` + karne sebep satırı
-// `train:p04.sure.kapandi` (Onay 212 P09 kalıbının bölge sözüyle) → defterde, Onay 216 bekliyor (215 549 zaman birimlerinin; yazan onaylamaz — KARAR 81 c).
-export const SOZ_374_I18N_ONAYSIZ: string[] = ['train:p04.sure.hatirlat', 'train:p04.sure.kapandi'];
+// `train:p04.sure.kapandi` (Onay 212 P09 kalıbının bölge sözüyle) → defterde, Onay 216 bekledi (215 549 zaman birimlerinin).
+// Onay 216 (`DENETIM-TR-ONAY-216-2026-11-02.md`, başka göz): 2/2 ONAY, bayt aynen → mühür `tr-onay-216-p04` ONAY_216 (+ EN);
+// defter yine boş.
+export const SOZ_374_I18N_ONAYSIZ: string[] = [];

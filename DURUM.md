@@ -1,5 +1,18 @@
 # DURUM — Server
 
+## 2026-11-02 · 552 · Onay 216 — P04 süre satırları ONAY + ⓘ zaman birimi DÜZELT · dal `sk-p04-sure` (dfa3046b üstü)
+- **Hüküm** (`DENETIM-TR-ONAY-216-2026-11-02.md`): A 2 ONAY · B 3 DÜZELT.
+- **A:** `p04.sure.hatirlat` · `p04.sure.kapandi` bayt aynen → mühür yeni `tests/sk/tr-onay-216-p04.test.ts` `ONAY_216` (TR e51c924a49c2 / 07cad3bdfb96) + `ONAY_216_EN` (0e08c0a822c9 / 93418fac5ca3). Onay 213 kalıbı: ayrı dosya, ayrı ad. `index.json` onaysız 0 · `SOZ_374_I18N_ONAYSIZ` = [].
+- **B (ⓘ `info-tr/train.icerik.tr.json`, KARAR 58 d · KARAR 57, aynı dosyanın onaylı «15 dakikalık» sözü):**
+  - `train.ders.p02.nasil[0]` «BTCUSDT 15 dakikalık mumlar. …»
+  - `p02.nasil[4]` «… bir sonraki 15 dakikalık mumun kapanışına dek …»
+  - `p04.nasil[0]` «Canlı BTCUSDT 5 dakikalık grafiğinde …» (P04 aralığı 5m, `p04.json:12-13`).
+  - Yeniden mühür: `info-tr-onay.mjs --yaz`. Üç alan defterden çıkarıldı (onay = çıkarmak); `--denetle` rc 0, onaysız 0.
+  - Test B1: ⓘ train TR'de «15m»/«5m» kısaltması 0.
+- **Numara:** 4c'nin TR satırları **Onay 216** (215 = 549'un zaman birimleri). DURUM ve `soz-374` 216 diyor. 37e75937'nin commit MESAJI «Onay 215» diyor; SHA'lar orkestra kaydında olduğu için yeniden yazılmadı → doğru numara 216.
+- **Kanıt:** `tests/sk/` tam koşusu (kilit, 16:11–): **188 süit · 1 kırmızı süit / 2 kırmızı test** (yalnız `i18n-tohum-ayna` A1 · A2 = m3 «Server önce» penceresi, iOS 9dd01596 inene dek) · 3754 geçti · 1 atlandı.
+- **KUYRUK (denetim notu, TR hükmü değil):** ⓘ `p04.nasil[0]` «bölge işaretle» (EN «mark a zone») ↔ P04 i18n ve ders «bölge çiz» (EN «draw»). EN de mark/draw ikili; ayrı EN+TR dilimi adayı.
+
 ## 2026-11-02 · 552 · 4c S-P04-SURE — yarım P04 turu: 7. gün dönüş zili · 14. gün SURESI_DOLDU · dal `sk-p04-sure` ← f335f397 · orkestra «ilerle» · kapalı bayrak `SK_TRAIN_SURE_TAVANI` (P09 ile tek)
 - **Plan/karar:** `P04-SURE-TASLAK-2026-11-02.md` birebir · P09-PLAN :424 (KARAR 16; D1 + D2, P09 d1 ile aynı).
 - **Ortak saf çekirdek** `kalip/sure.tavani.ts`: `sureSabitleri` · `yarimTurSuresi` (aktif öğe yoksa, son kilitten 7/14 gün).
