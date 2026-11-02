@@ -1058,7 +1058,8 @@ export const RejimGorunurDurumSemasi = z
         })
         .strict(),
     ),
-    sayac: z.object({ acik: z.number().int().min(0), puanlanan: z.number().int().min(0), dogru: z.number().int().min(0) }).strict(),
+    /** `serbest` = turun boş yuvası (MAXO − turdaki bütün okumalar; sonuçlanan okuma yer açmaz, TUR_DOLU'da 0). */
+    sayac: z.object({ acik: z.number().int().min(0), puanlanan: z.number().int().min(0), dogru: z.number().int().min(0), serbest: z.number().int().min(0) }).strict(),
     turYeri: TurYeriSemasi.nullable(),
     bekliyor: z.enum(['PUANLANIYOR', 'KAYIT_BEKLENIYOR']).nullable(),
     canli: z.object({ fiyat, zamanMs: ms }).strict().nullable(),

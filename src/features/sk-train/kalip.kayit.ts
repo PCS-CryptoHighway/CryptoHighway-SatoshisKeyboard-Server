@@ -958,7 +958,9 @@ export function rejimGorunurDurum(sb: ReturnType<typeof rejimSabitleri>, tur: { 
       sonKapanis: z.sonKapanis ?? null, yukseklikAtr: z.yukseklikAtr, yonPayi: z.yonPayi, sahte: z.sahte,
       resT: z.resT ?? null, endClose: z.endClose ?? null, olay: rejimOlayCumlesi(z),
     })),
-    sayac: { acik: acik.length, puanlanan: zs.filter(rejimPuanlandiMi).length, dogru: zs.filter((z) => rejimDogruMu(z) === true).length },
+    // `serbest` (I-P09a iniş D1, pilot :501 «x OF 3 FREE»): turun boş yuvası = MAXO − turdaki BÜTÜN okumalar; sonuç yer açmaz
+    // (sefer = 1 tur, TUR_DOLU modeli) → üç okumada 0.
+    sayac: { acik: acik.length, puanlanan: zs.filter(rejimPuanlandiMi).length, dogru: zs.filter((z) => rejimDogruMu(z) === true).length, serbest: Math.max(0, sb.MAXO - zs.length) },
     turYeri: zs.length ? siraninTurYeri(zs[zs.length - 1]!.n, sb.MAXO) : null,
     bekliyor,
     canli: c ? { fiyat: c.fiyat, zamanMs: c.zamanMs } : null,

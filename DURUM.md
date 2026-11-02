@@ -1,5 +1,11 @@
 # DURUM — Server
 
+## 2026-11-02 · 552 · S-P09 serbest — `gorunurDurum.sayac.serbest` (I-P09a iniş denetimi D1, 553 isteği) · dal `sk-p09-server` (d2 üstü; sk 0424917d) · sıra d2 → serbest → S-P09-3
+- **Alan:** `RejimGorunurDurumSemasi.sayac.serbest: int ≥ 0` (zorunlu) = MAXO − turdaki BÜTÜN okumalar (kilitli + sonuçlanmış; sonuç yer açmaz — sefer = 1 tur, TUR_DOLU modeli) → üç okumada 0. Pilot :501 «x OF 3 FREE». Sunucuda hesaplanır (KARAR 61); iOS isteğe bağlı okur.
+- **Test:** G (e): [] 3 · 1 süren 2 · 1 biten 2 · biten+süren 1 · 3 okuma (biri KARARSIZ) 0 · üçü açık 0 · `serbest`siz sayaç şemadan geçmez. P09 + K 225/225.
+- **Mutasyon:** s01 (açık okumadan say) · s02 (dolu turda 1) · s03 (puanlanandan say) · s04 (şemada isteğe bağlı) 4/4 öldü; g03 yeniden öldü. Karne 64/65 + 1 eşdeğer.
+- **Rebase:** iki commit 0424917d üstüne (542 S-P08 mark); tek çakışma DURUM üst satırları, ikisi de korundu.
+
 ## 2026-11-02 · 552 · S-P09 d2 — 553'ün açığı: SPACE 400 gövdesi `details.kalanMum` · dal `sk-p09-server` (3fc48e85 üstü, origin/sk = 3fc48e85)
 - **Ölçüm:** gövde zaten taşıyordu. `rejimReddi` SPACE'te `{neden, kalanMum, sonrakiKilitMs}` atar; `TrainHatasi` istemciye açık `HttpError` (KARAR 85), merkez `errorMiddleware` `details`i gövdeye yazar. Eksik olan ölçüydü: testler yalnız atılan hatayı sınıyordu, iOS'un okuduğu HTTP gövdesini değil.
 - **Eklenen:** `RejimKilitReddiSemasi` (`train.schema.ts`; SPACE → `kalanMum` tamsayı ≥ 1 + `sonrakiKilitMs`; MAXO · TUR_DOLU · HAZIR_DEGIL → yalnız `neden`, katı). K: atılan her red şemadan geçer + şema 8 bozuk gövdeyi reddeder. D: gerçek SPACE reddi `TurServisi.turAc` → `errorMiddleware` → gövde `400 · INVALID_DECISION · details {neden: SPACE, kalanMum: 3, sonrakiKilitMs}`; tur değişmez. Rota `sar` → `next(error)`; arada yeniden saran yok (tur.service catch'leri yalnız P2002 / log).

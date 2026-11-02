@@ -88,6 +88,11 @@ MUTANTLAR = [
     ('m04-sema-kalanmum-istege', SM, "z.literal('SPACE'), kalanMum: z.number().int().min(1), sonrakiKilitMs: ms })", "z.literal('SPACE'), kalanMum: z.number().int().min(1).optional(), sonrakiKilitMs: ms })", T),
     ('m05-sema-sifir-mum', SM, "z.literal('SPACE'), kalanMum: z.number().int().min(1),", "z.literal('SPACE'), kalanMum: z.number().int().min(0),", T),
     ('m06-sema-sayi-sizar', SM, "  z.object({ neden: z.enum(['MAXO', 'TUR_DOLU', 'HAZIR_DEGIL']) }).strict(),", "  z.object({ neden: z.enum(['MAXO', 'TUR_DOLU', 'HAZIR_DEGIL']) }).passthrough(),", T),
+    # serbest yuva (I-P09a iniş D1, pilot «x OF 3 FREE»): turdaki bütün okumalar · TUR_DOLU'da 0 · sözleşme zorunlu
+    ('s01-serbest-acik-okumadan', KY, 'serbest: Math.max(0, sb.MAXO - zs.length) }', 'serbest: Math.max(0, sb.MAXO - acik.length) }', T),
+    ('s02-serbest-dolu-bir', KY, 'serbest: Math.max(0, sb.MAXO - zs.length) }', 'serbest: Math.max(1, sb.MAXO - zs.length) }', T),
+    ('s03-serbest-puanlanandan', KY, 'serbest: Math.max(0, sb.MAXO - zs.length) }', 'serbest: Math.max(0, sb.MAXO - zs.filter(rejimPuanlandiMi).length) }', T),
+    ('s04-sema-serbest-istege', SM, 'dogru: z.number().int().min(0), serbest: z.number().int().min(0) }).strict(),', 'dogru: z.number().int().min(0), serbest: z.number().int().min(0).optional() }).strict(),', T),
 ]
 
 

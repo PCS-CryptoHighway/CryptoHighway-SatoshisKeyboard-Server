@@ -65,10 +65,16 @@ m03-govde-ayrintisiz	ÖLDÜ
 m04-sema-kalanmum-istege	ÖLDÜ
 m05-sema-sifir-mum	ÖLDÜ
 m06-sema-sayi-sizar	ÖLDÜ
-öldü 60 / 61 · eşdeğer 1 · sağ 0
+s01-serbest-acik-okumadan	ÖLDÜ
+s02-serbest-dolu-bir	ÖLDÜ
+s03-serbest-puanlanandan	ÖLDÜ
+s04-sema-serbest-istege	ÖLDÜ
+öldü 64 / 65 · eşdeğer 1 · sağ 0
 # d1 (DENETIM-INIS-SP09 D1, 2026-11-02): kapı sırası TUR_DOLU → MAXO. k01 (MAXO yok) kaldırıldı — tur boyu = MAXO iken
 #   MAXO TUR_DOLU'dan sonra erişilmez. Kapı/uç mutantları yeniden koştu: k02–k09 · o02 · u02 10/10 öldü.
 #   u03 eşdeğerlik koşulu testte sabit: TAZE_MS ≤ MUM_GECIKME_MS.
 # d2 (553 SPACE gövdesi, 2026-11-02): kilit reddi `details` sözleşmesi `RejimKilitReddiSemasi` + HTTP gövdesi (merkez katman)
 #   ölçüsü D bölümünde. Yeni m01–m06 6/6 öldü (yalnız bunlar koştu; öteki 55 değişmeyen kodda, önceki koşu geçerli).
 #   m03 (TrainHatasi istemciye kapalı) yalnız D'nin gövde ölçüsüyle ölür: K bölümü atılan hatayı ölçer, gövdeyi değil.
+# serbest (I-P09a iniş D1, 2026-11-02): `gorunurDurum.sayac.serbest` = MAXO − turdaki bütün okumalar. Yeni s01–s04 4/4 öldü;
+#   aynı satırı paylaşan g03 yeniden koştu, öldü (yalnız bunlar koştu).

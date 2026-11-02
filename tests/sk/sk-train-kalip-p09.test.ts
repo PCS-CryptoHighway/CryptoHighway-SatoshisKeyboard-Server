@@ -375,11 +375,16 @@ describe('G · görünür durum · önizleme · karar görünümü · karne · z
     expect([o1!.trendUst, o1!.trendAlt]).toEqual([suren.ust + suren.atr, suren.alt - suren.atr]);
     expect([o2!.konum, o2!.sonKonum, o2!.st, o2!.endClose]).toEqual([null, v.beklenen.sonKonum, 'trend', v.beklenen.endClose]);
     expect(o2!.olay).toEqual({ anahtar: 'train:p09.olay.trend.dogru', degerler: { p1: { tur: 'sayi', deger: 2, ondalik: 0 } } });
-    expect([g.sayac, g.turYeri, g.bekliyor]).toEqual([{ acik: 1, puanlanan: 1, dogru: 1 }, { turNo: 1, yer: 2 }, null]);
+    expect([g.sayac, g.turYeri, g.bekliyor]).toEqual([{ acik: 1, puanlanan: 1, dogru: 1, serbest: 1 }, { turNo: 1, yer: 2 }, null]);
     // KARARSIZ ve VOID puanlanmaz (sayaç)
     const mixed = { ...kosu('o3', 'TREND', OKUMA('k8').kilitMs).z, n: 3 };
     const vd = { ...suren, id: 'o4', n: 4, st: 'void' as const, resT: suren.winEnd - 1 };
-    expect(rejimGorunurDurum(SB, { durumVerisi: { okumalar: [biten, mixed, vd] }, sonIslenenMumMs: null }, null).sayac).toEqual({ acik: 0, puanlanan: 1, dogru: 1 });
+    expect(rejimGorunurDurum(SB, { durumVerisi: { okumalar: [biten, mixed, vd] }, sonIslenenMumMs: null }, null).sayac).toEqual({ acik: 0, puanlanan: 1, dogru: 1, serbest: 0 });
+    // serbest (I-P09a iniş D1, pilot «x OF 3 FREE»): MAXO − turdaki BÜTÜN okumalar; sonuç yer açmaz (TUR_DOLU modeli)
+    const serbest = (okumalar: Okuma[]) => rejimGorunurDurum(SB, { durumVerisi: { okumalar }, sonIslenenMumMs: null }, null).sayac.serbest;
+    expect([serbest([]), serbest([suren]), serbest([biten]), serbest([biten, suren]), serbest([biten, { ...suren, id: 'o5', n: 3 }, mixed])]).toEqual([3, 2, 2, 1, 0]);
+    expect(serbest([{ ...suren, id: 'a' }, { ...suren, id: 'b', n: 2 }, { ...suren, id: 'c', n: 3 }])).toBe(0); // üçü açık da 0
+    expect(RejimGorunurDurumSemasi.safeParse({ ...g, sayac: { acik: 1, puanlanan: 1, dogru: 1 } }).success).toBe(false); // alan zorunlu
     // canlı yok → konum yok, saat yok → bekliyor null (OFFLINE dürüst)
     const off = rejimGorunurDurum(SB, { durumVerisi: { okumalar: [suren] }, sonIslenenMumMs: null }, null);
     expect([off.okumalar[0]!.konum, off.bekliyor, off.canli]).toEqual([null, null, null]);
