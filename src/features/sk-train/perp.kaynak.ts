@@ -196,9 +196,17 @@ export async function perpGirdisi(
 
 /**
  * Karar anının mark aralığı: `basMs`ten (turun işlenmemiş ilk dakikası) şimdiye
- * dek açılmış 1m mark mumlarının (biri henüz açık) en yükseği/düşüğü — kapanmış
- * son mumdan sonra çizgiye değip dönen mark görünür olsun (karar ondan önce
- * tasfiyeyi işler). Kaynak cevap vermezse null.
+ * dek açılmış 1m mark mumlarının en yükseği/düşüğü — kapanmış son mumdan sonra
+ * çizgiye değip dönen mark görünür olsun (karar ondan önce tasfiyeyi işler).
+ *
+ * Veri kuralı (S-P08 mark, 2026-11-02): `basMs` ile şimdiki dakika arasındaki
+ * KAPANMIŞ dakikaların her biri boşluksuz gelmeli — biri yoksa null (409
+ * `MARK_MUMU_YOK`). Şimdiki (AÇIK) dakikanın mumu ise varsa katılır, yoksa
+ * aralık onsuz kurulur: `markPriceKlines` açık mumu dakika başından ~10–16 sn
+ * sonra verir (ölçüldü 2026-11-02, BTCUSDT, 1 sn arayla: +0.7…+8.5 sn yok,
+ * +16.4 sn bir kez daha yok) ve o dakikanın şimdiye dek tetiği karar anında
+ * zaten CANLI mark'tır (`canli.mark.fiyat`, `mark-canli` — kalıp ayrıca ölçer).
+ * Kaynak cevap vermezse null.
  */
 export async function markAraligi(k: PerpKaynagi, sembol: string, basMs: number, simdiMs: number): Promise<MarkAraligi | null> {
   if (basMs > simdiMs) return { basMs, high: -Infinity, low: Infinity, mumlar: [] };
@@ -207,8 +215,10 @@ export async function markAraligi(k: PerpKaynagi, sembol: string, basMs: number,
   const r = await k.markMumlari.getir(sembol, '1m', basMs, n);
   if (!r) return null;
   const m = r.filter((x) => x.openTime >= basMs && x.openTime <= simdiMs);
-  if (m.length === 0 || m[0]!.openTime !== basMs) return null;
-  return { basMs, high: Math.max(...m.map((x) => x.high)), low: Math.min(...m.map((x) => x.low)), mumlar: m.map((x) => x.openTime) };
+  for (let i = 0; i < n - 1; i++) if (m[i]?.openTime !== basMs + i * DK) return null; // kapanmış dakika eksik
+  const v = m.slice(0, n - 1).concat(m[n - 1]?.openTime === basMs + (n - 1) * DK ? [m[n - 1]!] : []);
+  if (v.length === 0) return { basMs, high: -Infinity, low: Infinity, mumlar: [] };
+  return { basMs, high: Math.max(...v.map((x) => x.high)), low: Math.min(...v.map((x) => x.low)), mumlar: v.map((x) => x.openTime) };
 }
 
 /** Hattın P08-perp kaynağı (worker): `perpGirdisi` + verilen (varsayılan Binance) perp kaynağı. */

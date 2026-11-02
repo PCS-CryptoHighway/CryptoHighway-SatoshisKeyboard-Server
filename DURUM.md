@@ -1,5 +1,12 @@
 # DURUM — Server
 
+## 2026-11-02 · 542 · S-P08 mark — dakika başında 409 `MARK_MUMU_YOK` · dal `sk-p08-mark` ← d5302fc7 · Opus 5.5 · orkestra local_938ef051 · **iniş orkestranın**
+- **Bulgu (548, log `api-orkestra-1102-0824-ws`):** 08:32:07 kaldıraç, 08:34:07 ve 09:09:13 kapat → 409 `MARK_MUMU_YOK`, `basMs` = o dakikanın başı; yeniden denemede 200.
+- **Kök (ölçüldü):** `markAraligi` (`perp.kaynak.ts`) aralığın ilk mumunu şart koşuyordu. Hat önceki dakikayı +5 sn'de (MUM_GECIKME_MS) işleyince `basMs` = şimdiki AÇIK dakika olur; Binance `markPriceKlines` açık mumu dakika başından sonra geç veriyor — 1 sn arayla BTCUSDT: +0.7…+8.5 sn yok, +10.1'den var, +16.4'te bir kez daha yok; önceki kapanmış mum her örnekte vardı.
+- **Veri kuralı (bekleme/yeniden deneme yok):** `basMs`…şimdiki dakika arasındaki KAPANMIŞ dakikaların hepsi boşluksuz şart (biri yoksa null → 409, eskiden yalnız ilki denetleniyordu); AÇIK dakikanın mumu varsa katılır, yoksa aralık kapanmışlardan (hiç yoksa boş aralık). O dakikanın tetiği karar anında zaten canlı mark (`mark-canli`, kalıp ayrıca ölçer) — KARAR 61/97.
+- **Test:** birim — açık dakika yok (n=1/2/3) → kapanmışlardan / boş; kapanmış ilk ya da ortadaki dakika eksik → null; açık mum varsa katılır. Servis P08 — dakika başı +5 sn, açık mum yok → kapat KAPANDI/OYUNCU (eski kodda 409, yeniden üretildi); kapanmış dakika gerçekten yok → +5 sn 409 `MUM_EKSIK`, +2 sn 409 `MARK_MUMU_YOK`, tur ACIK. **Mutasyon** `tools/nobet/train_mark_mutasyon.py` 5/5 (1 eşdeğer, gerekçeli).
+- **Kanıt:** tsc 0 · `tests/sk/sk-train*` + `tests/sk/train` 30 süit 1221/1221 · ad taraması 0. Tam süit koşulmadı.
+
 ## 2026-11-02 · 542 · S-P08 saat — canlı tazelikte borsa saati kayması · dal `sk-p08-saat` ← 3fc48e85 (sk-p09-server ucu) · Opus 5.5 · orkestra local_938ef051 · **iniş orkestranın**
 - **Bulgu (548, log `api-orkestra-1102-0631-ws`):** P08 her `POST /sefer` 409 CANLI_BAYAT — Binance mark damgası yerel saatten 130–170 ms ileride (`markYasMs` −132/−168); `canliTazeMi` `zamanMs <= simdiMs` istiyordu.
 - **Düzeltme:** `kalip.arayuz.ts` › `SAAT_KAYMASI_MS = 1_000` (tek sabit); `zamanMs <= simdiMs + SAAT_KAYMASI_MS`, kayma içindeki ileri damganın yaşı eksi = taze. Ötesi yine 409 (KARAR 97). Bütün train tazelik yolları (spot P01–P07 `canliTaze`/`canliVarsa`, perp P08 son işlem + mark, bellek motoru, P09 rejim) bu tek fonksiyondan geçer; mum yaşı (`closeTime < simdi`) canlı örnek değil, dokunulmadı. 409 ayrıntısı `yasMs`/`markYasMs` ham kalır (eksi = kayma görünür).

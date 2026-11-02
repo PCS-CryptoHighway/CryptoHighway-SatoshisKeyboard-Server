@@ -878,6 +878,43 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     expect(dolum.map((d) => d.kaynak).sort()).toEqual([`perp-son-islem:${perpIslem!.kimlik}`, `perp-son-islem:${V.islemler[String(g.girisMs)].a}`].sort());
   });
 
+  it('S-P08 mark: dakika başı +5 sn — açık dakikanın mark mumu borsada henüz yok, kapanmışlar tam → karar işlenir (200); kapanmış dakika gerçekten yoksa 409 MARK_MUMU_YOK', async () => {
+    const V = p08V();
+    const v = V.vektorler.find((x: Herhangi) => x.ad === 'funding-teminattan-cizgi-kayar');
+    const g = v.girdi;
+    p08An(V, g, g.girisMs);
+    const { sefer } = await svc.seferAc(UID, 'P08', 'en');
+    const { tur } = await svc.turAc(UID, sefer.id, { kalip: 'tasfiye', karar: { yon: g.yon, kaldirac: g.kaldirac, teminat: g.teminat } });
+    const dk = Math.floor(g.girisMs / 60_000) * 60_000 + 2 * 60_000;
+    simdi = dk + 5_000; // önceki dakika "hazır" (MUM_GECIKME_MS), açık dakikanın mumu borsada henüz yok (ölçüldü: ~10–16 sn)
+    expect(perpMark!.sonrakiFundingMs).toBeGreaterThan(simdi);
+    const m1: Mum[] = V.markMumlari1m.map(mum);
+    const onceki = m1.find((x) => x.openTime === dk - 60_000)!;
+    perpIslem = { fiyat: onceki.close, zamanMs: simdi - 300, kimlik: 9 };
+    perpMark = { ...perpMark!, fiyat: onceki.close, zamanMs: simdi - 300 };
+    // kapanmış dakika (dk − 1 dk) gerçekten yok → veri yok, 409; tur açık kalır. +5 sn: hat onu işlemeye çalışır (MUM_EKSIK);
+    // +2 sn: henüz "hazır" değil, karar aralığı onu ister (MARK_MUMU_YOK) — açık dakikayı affeden kural kapanmışı affetmez
+    const eksik = m1.filter((x) => x.closeTime < simdi && x.openTime !== dk - 60_000);
+    seriler['BTCUSDT|mark-1m'] = eksik;
+    const yok5 = await hata(() => svc.kararVer(UID, tur.id, { karar: { islem: 'kapat' } }));
+    expect([yok5.kod, yok5.http, yok5.ayrinti?.neden]).toEqual(['MARKET_OFFLINE', 409, 'MUM_EKSIK']);
+    simdi = dk + 2_000;
+    perpIslem = { ...perpIslem!, zamanMs: simdi - 300 };
+    perpMark = { ...perpMark!, zamanMs: simdi - 300 };
+    const yok2 = await hata(() => svc.kararVer(UID, tur.id, { karar: { islem: 'kapat' } }));
+    expect([yok2.kod, yok2.http, yok2.ayrinti?.neden, yok2.ayrinti?.basMs]).toEqual(['MARKET_OFFLINE', 409, 'MARK_MUMU_YOK', dk - 60_000]);
+    expect((await prisma.skTrainTur.findUniqueOrThrow({ where: { id: tur.id } })).durum).toBe('ACIK');
+    simdi = dk + 5_000;
+    perpIslem = { ...perpIslem!, zamanMs: simdi - 300 };
+    perpMark = { ...perpMark!, zamanMs: simdi - 300 };
+    // kapanmışlar tam, açık dakika (dk) yok → aralık kapanmışlardan + canlı mark; kapat işlenir
+    seriler['BTCUSDT|mark-1m'] = m1.filter((x) => x.closeTime < simdi);
+    expect(seriler['BTCUSDT|mark-1m']!.some((x) => x.openTime === dk)).toBe(false);
+    const son = await svc.kararVer(UID, tur.id, { karar: { islem: 'kapat' } });
+    expect([son.durum, son.kapatan]).toEqual(['KAPANDI', 'OYUNCU']);
+    expect((son.sonuc as Herhangi).kapanis).not.toBe('tasfiye');
+  });
+
   it('P08-perp karar öncesi: oyuncu yokken MARK çizgiye değdiyse (aradaki funding anları gerçek kayıtla) kapat isteği tasfiyeyi işler → ROUND_CLOSED; mum/kayıt eksikse 409; saat başı +5 sn içinde açılış 409', async () => {
     const V = p08V();
     const v = V.vektorler.find((x: Herhangi) => x.ad === 'short-50x-250-tasfiye');

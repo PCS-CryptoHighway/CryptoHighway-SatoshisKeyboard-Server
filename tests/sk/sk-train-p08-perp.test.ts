@@ -164,7 +164,26 @@ describe('M · markAraligi (karar anının işlenmemiş dakikaları)', () => {
     expect(a).toEqual({ basMs: t, high: Math.max(M1[100]!.high, M1[101]!.high), low: Math.min(M1[100]!.low, M1[101]!.low), mumlar: [t, t + DK] })
     expect(await markAraligi(sahte(), 'BTCUSDT', t, t + 4 * DK)).toBeNull()
     expect(await markAraligi(sahte({ mumlar: null }), 'BTCUSDT', t, t + 1_000)).toBeNull()
-    expect(await markAraligi(sahte({ mumlar: M1.filter((m) => m.openTime !== t) }), 'BTCUSDT', t, t + 1_000)).toBeNull()
+    // S-P08 mark: kapanmış dakika eksik → null (veri yok, 409 MARK_MUMU_YOK)
+    expect(await markAraligi(sahte({ mumlar: M1.filter((m) => m.openTime !== t) }), 'BTCUSDT', t, t + DK + 2_000)).toBeNull()
+    expect(await markAraligi(sahte({ mumlar: M1.filter((m) => m.openTime !== t + DK) }), 'BTCUSDT', t, t + 2 * DK + 2_000)).toBeNull() // ortadaki kapanmış dakika
+  })
+
+  it('S-P08 mark: açık dakikanın mumu borsada henüz yok (dakika başı ~10–16 sn, ölçüldü) → aralık kapanmışlardan; hiç kapanmış yoksa boş aralık (tetik canlı mark)', async () => {
+    const t = M1[100]!.openTime
+    const acikYok = (acikMs: number) => sahte({ mumlar: M1.filter((m) => m.openTime !== acikMs) })
+    // basMs = şimdiki dakika, mumu yok → boş aralık (null değil): kalıp yalnız canlı mark'ı ölçer
+    expect(await markAraligi(acikYok(t), 'BTCUSDT', t, t + 5_000)).toEqual({ basMs: t, high: -Infinity, low: Infinity, mumlar: [] })
+    // bir kapanmış + açık dakika yok → yalnız kapanmış
+    expect(await markAraligi(acikYok(t + DK), 'BTCUSDT', t, t + DK + 5_000)).toEqual({ basMs: t, high: M1[100]!.high, low: M1[100]!.low, mumlar: [t] })
+    // iki kapanmış + açık yok
+    expect(await markAraligi(acikYok(t + 2 * DK), 'BTCUSDT', t, t + 2 * DK + 5_000)).toEqual({
+      basMs: t, high: Math.max(M1[100]!.high, M1[101]!.high), low: Math.min(M1[100]!.low, M1[101]!.low), mumlar: [t, t + DK],
+    })
+    // açık dakikanın mumu VARSA katılır (eski davranış)
+    expect((await markAraligi(sahte(), 'BTCUSDT', t, t + 5_000))!.mumlar).toEqual([t])
+    // kaynak açık dakikanın ötesini verse de (saat ileri) şimdiden sonrası katılmaz
+    expect((await markAraligi(sahte(), 'BTCUSDT', t, t + DK + 5_000))!.mumlar).toEqual([t, t + DK])
   })
 })
 
