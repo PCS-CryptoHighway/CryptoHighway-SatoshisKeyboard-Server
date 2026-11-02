@@ -286,7 +286,7 @@
  "ikiplan.birak": "SEFERİ BIRAK",
  "ikiplan.tekrarBas": "TEKRAR BAS",
  "ikiplan.biter": "Biter {{p1}}",
- "ikiplan.gun": "{{p1}}g {{p2}}",
+ "ikiplan.gun": "{{p1}} gün {{p2}}",
  "ikiplan.bekleyenCumle": "Cümle seferin bitince, iki planın gerçek dolumlarıyla gelir.",
  "ikiplan.kapaniyor": "BİTİYOR…",
  "ikiplan.fiyatBekleniyor": "FİYAT BEKLENİYOR",

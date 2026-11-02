@@ -347,6 +347,13 @@ const ONAY_212_EN: Record<string, string> = {
 /** I-P08c (548) · Onay 213 (`DENETIM-TR-ONAY-213-2026-11-02.md`): P08 ⓘ ikinci katman başlıkları, 2/2 ONAY, bayt değişmedi. */
 const ONAY_213: Record<string, string> = { 'p08.seninki': '7e28a17a5270', 'p08.simdiAcarsan': '4ff6604f999d' };
 const ONAY_213_EN: Record<string, string> = { 'p08.seninki': 'c57fd8c642e3', 'p08.simdiAcarsan': 'f9b50ffddbac' };
+/**
+ * Onay 215 (`DENETIM-TR-ONAY-215-2026-11-02.md`, KARAR 58 d: TR süre birimi sa · sn · dk · gün; «s» / «g» yok) — Server önce yazılır
+ * (iOS ayna). `train:ikiplan.gun` «{{p1}}g {{p2}}» → «{{p1}} gün {{p2}}» (gövde/sayı, boşluklu küçük) · `m3:piyasa.grafik.1sa` «1S» → «1SA»
+ * (tuş, bitişik büyük). EN değişmez.
+ */
+const ONAY_215: Record<string, string> = { 'train:ikiplan.gun': 'd0bd4ffe1874', 'm3:piyasa.grafik.1sa': '49a9b331b4ca' };
+const ONAY_215_EN: Record<string, string> = { 'train:ikiplan.gun': '9c76d022fad1', 'm3:piyasa.grafik.1sa': '0166c7ec13e7' };
 const ONAY_197: Record<string, string> = { 'likidite.olay.dolum': '0e26f2c6227d' };
 const ONAY_197_EN: Record<string, string> = { 'likidite.olay.dolum': 'ac60ae17086c' };
 const ONAY_196: Record<string, string> = {
@@ -642,6 +649,20 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     ]);
     const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
     expect(Object.keys(ONAY_213).filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
+  });
+
+  it('onay 215: KARAR 58 d süre birimi — `ikiplan.gun` «{{p1}} gün {{p2}}» · m3 tuş «1SA» TR + EN onaylı baytta; onaysız defterde değil', () => {
+    const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
+    const grup = (dil: string, g: string): Record<string, string> => JSON.parse(fs.readFileSync(path.join(KOK, `src/content/sk/i18n/${dil}/${g}.json`), 'utf8'));
+    const deger = (dil: string, tam: string) => grup(dil, tam.split(':')[0]!)[tam.slice(tam.indexOf(':') + 1)] ?? '';
+    expect(Object.fromEntries(Object.keys(ONAY_215).map((k) => [k, sha(deger('tr', k))]))).toEqual(ONAY_215);
+    expect(Object.fromEntries(Object.keys(ONAY_215_EN).map((k) => [k, sha(deger('en', k))]))).toEqual(ONAY_215_EN);
+    expect(Object.keys(ONAY_215).map((k) => [k, deger('en', k), deger('tr', k)])).toEqual([
+      ['train:ikiplan.gun', '{{p1}}d {{p2}}', '{{p1}} gün {{p2}}'],
+      ['m3:piyasa.grafik.1sa', '1H', '1SA'],
+    ]);
+    const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
+    expect(Object.keys(ONAY_215).filter((k) => manifest.i18n.onaysiz.tr.includes(k))).toEqual([]);
   });
 
   it('onay 197: likidite dolum zili TR (DÜZELT «emir defteri») + EN onaylı baytta (sha256[:12]) ve onaysız defterde değil', () => {

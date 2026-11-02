@@ -1,5 +1,10 @@
 # DURUM — Server
 
+## 2026-11-02 · 542 · Onay 215 — KARAR 58 d süre birimi (Server önce) · dal `sk-p08-zod` (ayrı commit) · **iOS aynası bekler**
+- **Değişen (TR, EN aynı):** `tr/m3.json:75` `piyasa.grafik.1sa` «1S» → «1SA» (tuş: bitişik büyük) · `tr/train.json:289` (brifte :288) `ikiplan.gun` «{{p1}}g {{p2}}» → «{{p1}} gün {{p2}}» (gövde/sayı: boşluklu küçük). Dayanak `DENETIM-TR-ONAY-215-2026-11-02.md` #6/#7 (bayt ONAY, yer: Server önce). `sk-train-etiket` `ONAY_215` (+ `ONAY_215_EN`) mührü, onaysız defter boş.
+- **Bilinen 2 kırmızı (iOS aynası inene dek):** `i18n-tohum-ayna` A1 + A4 tr — fark tam olarak bu iki satır (`sk.m3.piyasa.grafik.1sa` «1SA» ≠ «1S» · `sk.train.ikiplan.gun` «%1$@ gün %2$@» ≠ «%1$@g %2$@»). Sıra: Server iner → iOS `python3 tools/sk-bilgi/ayna.py --i18n` → `tr_zaman_birimi_guard.py` `SERVER_BEKLIYOR` iki satırı silinir (+ `SKP06Parcalari.swift:203` yorumu) → A1/A4 yeşil.
+- **Onay 216 adayı (ölçüldü, DEĞİŞTİRİLMEDİ):** `info-tr/train.icerik.tr.json` — bütün `info-tr`de «Nm» biçimi yalnız bu 3 satır; emsal aynı dizinde «10 dk» (`btcfall.icerik.tr.json:58,71`). Aday baytlar denetimin önerisiyle: `:123` «BTCUSDT 15m.» → «BTCUSDT 15 dk.» · `:127` «bir sonraki 15m kapanışa» → «bir sonraki 15 dk'lık kapanışa» · `:153` «BTCUSDT 5m grafiğinde» → «BTCUSDT 5 dk'lık grafiğinde».
+
 ## 2026-11-02 · 542 · Onay 213 mührü — `train:p08.simdiAcarsan` · `train:p08.seninki` · dal `sk-p08-zod` ← f11aacf5 (rebase: 623bb73e Zod · 6c66b2c2 anahtarlar)
 - **Onay 213** (`DENETIM-TR-ONAY-213-2026-11-02.md`, başka göz): A #1/#2 ONAY, bayt aynen (pilot :296 · :305). `sk-train-etiket` `ONAY_213` (+ `ONAY_213_EN`) sha256[:12] mührü; `index.json i18n.onaysiz.tr` ve `soz-374` defteri boş.
 - **Rebase:** f11aacf5 üstü; çakışma yalnız DURUM · manifest sayıları (1442 → 1444, train 460 → 462) · etiket/defter satırları (iki taraf korundu). Worktree'nin kendi Prisma istemcisi `prisma generate` ile tazelendi (taban `SURESI_DOLDU`); başka ağaca dokunulmadı.
