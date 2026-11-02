@@ -4,8 +4,8 @@
  *
  * `sk-train-sozlesme` şemayı ve kapıları FİKSTÜRLE sınar; bu süit GERÇEK
  * içeriği ölçer (DB yok, ağ yok, port yok):
- *   İ1 yükleyici gerçek depoyu okur; sayaçlar türer; TS-Y (2026-10-08): P01–P07 `yayinda`,
- *      P08 `denetimli` kalır (KARAR 41: izole teminat funding resmi belge ölçülemedi)
+ *   İ1 yükleyici gerçek depoyu okur; sayaçlar türer; TS-Y (2026-10-08): P01–P07 `yayinda`;
+ *      S-P08 son adım (2026-11-02): P08 de `yayinda` (KARAR 134: KARAR 40/41 engelleri kapandı; I-P08a iniş denetimi sonrası)
  *   İ2 kalıp ↔ ders (§3.6 tablo) · tür ↔ soru biçimi (tür kuralı, §3.5): KARAR →
  *      karar anı · ALGI → tanıma/tahmin turu · BİLGİ → soru yok
  *   İ3 sabitler: KARAR 3 ücreti dolumlu her derste `FEE = 0.001 · UCT88WB1`, dolumsuz
@@ -71,11 +71,11 @@ function metinler(d: TrainDersi): Array<[string, string]> {
 }
 
 describe('İ1 · gerçek depo: yükleyici · sayaçlar · durum', () => {
-  it('8 ders (P01…P08); TS-Y: P01–P07 yayında, P08 denetimli (KARAR 41) → oyuncu listesi 7', () => {
+  it('8 ders (P01…P08); P01–P08 yayında (S-P08 son adım: I-P08a iniş denetiminden sonra; KARAR 134 engeller kapandı) → oyuncu listesi 8', () => {
     expect(DERSLER.map((d) => d.id).sort()).toEqual(['P01', 'P02', 'P03', 'P04', 'P05', 'P06', 'P07', 'P08']);
-    expect(ic.sayaclar.durumlar).toEqual({ taslak: 0, denetimli: 1, yayinda: 7 });
-    expect(yayindakiDersler(ic).map((d) => d.id).sort()).toEqual(['P01', 'P02', 'P03', 'P04', 'P05', 'P06', 'P07']);
-    expect(ic.dersler.get('P08')!.durum).toBe('denetimli');
+    expect(ic.sayaclar.durumlar).toEqual({ taslak: 0, denetimli: 0, yayinda: 8 });
+    expect(yayindakiDersler(ic).map((d) => d.id).sort()).toEqual(['P01', 'P02', 'P03', 'P04', 'P05', 'P06', 'P07', 'P08']);
+    expect(ic.dersler.get('P08')!.durum).toBe('yayinda');
   });
 
   it('telif TT tek koşuyla ölçüldü (2026-10-02), TR onaylanmadı (yazan onaylamaz)', () => {
@@ -102,7 +102,7 @@ describe('İ1 · gerçek depo: yükleyici · sayaçlar · durum', () => {
 
   it('sayaçlar manifestten türer (elle sayı yok)', () => {
     expect(ic.sayaclar.yollar).toEqual({
-      'risk-yolu': { ders: 3, yayindaki: 2 },
+      'risk-yolu': { ders: 3, yayindaki: 3 }, // S-P08: P08 yayında
       'giris-yolu': { ders: 3, yayindaki: 3 },
       'spot-yolu': { ders: 2, yayindaki: 2 },
     });
@@ -347,6 +347,6 @@ describe('İ9 · nöbetler gerçek depoda yeşil', () => {
 
   it('train nöbeti 8 dersi gerçekten denetledi (ders 0 yeşili değil)', () => {
     const r = spawnSync('python3', [path.join(KOK, 'tools/nobet/sk_train_icerik_guard.py')], { encoding: 'utf8' });
-    expect(r.stdout).toContain('ders 8 (taslak 0 · denetimli 1 · yayinda 7) · yol 3');
+    expect(r.stdout).toContain('ders 8 (taslak 0 · denetimli 0 · yayinda 8) · yol 3');
   });
 });
