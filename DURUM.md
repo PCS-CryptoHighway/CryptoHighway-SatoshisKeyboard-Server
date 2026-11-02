@@ -1,5 +1,12 @@
 # DURUM — Server
 
+## 2026-11-02 · 552 · Onay 211 — `train:p09.seriSatiri` TR ONAY · dal `sk-p09-seri` (3898e09e üstü) · **iniş P09 penceresi 2'den sonra (API kesintisiz)**
+- **Hüküm:** `DENETIM-TR-ONAY-211-2026-11-02.md` 1/1 ONAY, bayt değişmedi (TR «Gold · günlük görev ve sezona yazıldı.»).
+- **Mühür:** `sk-train-etiket` ONAY_211 `4519fc137de7` + EN ONAY_211_EN `ad0ca3e4789e`. Onay 210'un 86 satırlık mührü aynen kaldı; yeni test P09 kümesini 87 satır (210: 86 + 211: 1) sayar, hiçbiri onaysız defterde değil.
+- **Defterler boş:** `index.json` `i18n.onaysiz.tr` = [] (üreticiyle, `--ref 1fcafa4f`; onaysız 0) · `soz-374.defter` SOZ_374_I18N_ONAYSIZ = [].
+- **Kanıt:** parite 1439/1439 (onaysız 0) · hedefli 52 süit 1444/1444, defteri kilitleyen dört süit dahil (tr-onay-206 · rol-366 · rol-sozu-321 · soz-374) + sk-train-etiket.
+- **KUYRUK (denetim notu, TR hükmü değil):** (1) EN «daily task» ↔ ürün adı «Daily Quests» (TR «Günlük Görevler»): EN pilot genel ad, küçük harf; ürün adıyla hizalansın mı ayrı karar. (2) «season»: sezon depolaması henüz yok; satır yalnız gerçek `odul.gold` varken çizilir (bugün Train `gold: null`), ama «sezona yazıldı» sözünün arkasında yazım yolu olmadan satır açılmamalı → gold açılırken sezon yazımı ölçülsün.
+
 ## 2026-11-02 · 552 · P09 seri satırı `train:p09.seriSatiri` (I-P09b denetim Z2) · dal `sk-p09-seri` ← sk 8f11fb33 · **TR Onay 211 bekliyor**
 - **Anahtar:** EN «Gold · counts for the daily task and the season.» · TR aday «Gold · günlük görev ve sezona yazıldı.» — ikisi de pilot `P09-T012-trend-yatay.html:602` baytı (ölçüldü). `p09.seriYok`un yanında. iOS satırı yalnız gerçek `odul.gold` varken çizer (bugün Train'in hepsi `gold: null`).
 - **Defter:** `index.json` `i18n.onaysiz.tr` = [`train:p09.seriSatiri`] (yazan onaylamaz, KARAR 81 c) · `soz-374.defter` aynı satır. Manifest üreticiyle (`i18n-tohum.mjs --ref 1fcafa4f`): anahtar 1438 → 1439, train 456 → 457.

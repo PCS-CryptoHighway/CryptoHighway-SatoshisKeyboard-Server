@@ -324,8 +324,9 @@ const ONAY_207_EN: Record<string, string> = {
 };
 const ONAY_205: Record<string, string> = { 'kart.birTur': '582c357aeea8' };
 const ONAY_205_EN: Record<string, string> = { 'kart.birTur': '0c780a757ea6' };
-/** I-P09b Z2: Onay 211 bekleyen `train:` anahtarları (onay inince mühüre geçer, listeden çıkar). */
-const ONAY_211_BEKLER: string[] = ['p09.seriSatiri'];
+/** I-P09b Z2 · Onay 211 (`DENETIM-TR-ONAY-211-2026-11-02.md`): P09 karne seri satırı, 1/1 ONAY, bayt değişmedi. */
+const ONAY_211: Record<string, string> = { 'p09.seriSatiri': '4519fc137de7' };
+const ONAY_211_EN: Record<string, string> = { 'p09.seriSatiri': 'ad0ca3e4789e' };
 const ONAY_197: Record<string, string> = { 'likidite.olay.dolum': '0e26f2c6227d' };
 const ONAY_197_EN: Record<string, string> = { 'likidite.olay.dolum': 'ac60ae17086c' };
 const ONAY_196: Record<string, string> = {
@@ -573,8 +574,8 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     // `DENETIM-TR-ONAY-210-2026-11-02.md`: i18n 86 → 84 ONAY · 2 DÜZELT (düzeltilmiş bayt mühürde). Mühür = sha256[:12] of
     // JSON [[anahtar, değer], …] anahtar sırasıyla; satır eklenir/değişirse kırmızı (yeni Onay gerekir).
     const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
-    // `p09.seriSatiri` Onay 211'in (aşağıda); bu mühür 210'un 86 satırı.
-    const p09 = (j: Record<string, string>) => Object.keys(j).filter((k) => (k.startsWith('p09.') && !ONAY_211_BEKLER.includes(k)) || k.startsWith('kart.okuma') || k === 'hata.BOX_CHANGED').sort();
+    // `p09.seriSatiri` Onay 211'in (aşağıda); bu mühür 210'un 86 satırı. P09 kümesi bugün 86 + 1 = 87 (aşağıdaki test).
+    const p09 = (j: Record<string, string>) => Object.keys(j).filter((k) => (k.startsWith('p09.') && !(k in ONAY_211)) || k.startsWith('kart.okuma') || k === 'hata.BOX_CHANGED').sort();
     expect(p09(TR)).toEqual(p09(EN));
     expect(p09(TR)).toHaveLength(86);
     const muhur = (j: Record<string, string>) => sha(JSON.stringify(p09(j).map((k) => [k, j[k]])));
@@ -585,10 +586,16 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     expect(p09(TR).filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
   });
 
-  it('onay 211 bekliyor: P09 karne seri satırı (I-P09b Z2) — EN + TR aday pilot P09-T012 :602 baytı; onaysız defterde', () => {
-    expect(ONAY_211_BEKLER.map((k) => [EN[k], TR[k]])).toEqual([['Gold · counts for the daily task and the season.', 'Gold · günlük görev ve sezona yazıldı.']]);
+  it('onay 211: P09 karne seri satırı (I-P09b Z2) TR + EN onaylı baytta (pilot P09-T012 :602); P09 kümesi 87 satır, hiçbiri onaysız defterde değil', () => {
+    const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
+    expect(Object.fromEntries(Object.keys(ONAY_211).map((k) => [k, sha(TR[k] ?? '')]))).toEqual(ONAY_211);
+    expect(Object.fromEntries(Object.keys(ONAY_211_EN).map((k) => [k, sha(EN[k] ?? '')]))).toEqual(ONAY_211_EN);
+    expect([EN['p09.seriSatiri'], TR['p09.seriSatiri']]).toEqual(['Gold · counts for the daily task and the season.', 'Gold · günlük görev ve sezona yazıldı.']);
+    const hepsi = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p09.') || k.startsWith('kart.okuma') || k === 'hata.BOX_CHANGED').sort();
+    expect(hepsi(TR)).toEqual(hepsi(EN));
+    expect(hepsi(TR)).toHaveLength(87); // Onay 210 (86) + Onay 211 (1)
     const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
-    expect(ONAY_211_BEKLER.filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual(ONAY_211_BEKLER);
+    expect(hepsi(TR).filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
   });
 
   it('onay 197: likidite dolum zili TR (DÜZELT «emir defteri») + EN onaylı baytta (sha256[:12]) ve onaysız defterde değil', () => {
