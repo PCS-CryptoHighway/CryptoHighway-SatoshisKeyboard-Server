@@ -10,6 +10,8 @@
  *      bugünkü yol). (a) uykuda hat tikleri: satır yazımı 0 (`xmin` değişmez) · mum isteği 0 · `ilerlet` 0;
  *      (b) uyanış: `ilerlet` 0, imleç = son hazır mum, sonuç (iç durum + imleç + sefer DTO) atlamasız yolla birebir;
  *      (c) açık öğeli tur: iki yolda aynı yazım ve aynı DTO (öteki sk-train süitleri de değişmeden yeşil)
+ *      d1 Z3 (bilerek fark, yalnız hata yolu): hat uykuyu yürümediyse aradaki kaydı eksik mum atlamalı yolda kilidi
+ *      durdurmaz (mum istenmez); atlamasız yol 409 MARKET_OFFLINE (MUM_EKSIK) atardı — sonuç değeri değişmez
  */
 import fs from 'fs';
 import path from 'path';
@@ -19,7 +21,7 @@ import redisClient from '../../src/core/config/redis';
 import type { Mum } from '../../src/features/market/klines.service';
 import { TAZE_MS } from '../../src/features/sk-onboarding/strike.fiyat';
 import { trainIcerigiOku } from '../../src/features/sk-train/icerik.yukleyici';
-import type { CanliFiyat, DersSabitleri } from '../../src/features/sk-train/kalip.arayuz';
+import { TrainHatasi, type CanliFiyat, type DersSabitleri } from '../../src/features/sk-train/kalip.arayuz';
 import { trainKalipKaydi } from '../../src/features/sk-train/kalip.kayit';
 import { bolgeKalibi, type Bolge, type BolgeTurDurumu } from '../../src/features/sk-train/kalip/bolge';
 import { beklenenKutuSonMumMs, rejimKalibi, rejimSabitleri, type Okuma, type RejimTurDurumu } from '../../src/features/sk-train/kalip/rejim';
@@ -48,6 +50,9 @@ const GUN = 86_400_000;
 describe('T · tarama: uyuyan şekil yalnız rejim (P09) ve bolge (P04)', () => {
   it('`uykuda` kancası tam bu iki kalıpta; öteki kalıplar uyumaz (bugünkü yol)', () => {
     expect(trainKalipKaydi().filter((k) => typeof k.uykuda === 'function').map((k) => k.id).sort()).toEqual(['bolge', 'rejim']);
+  });
+  it('Z2: `uykuda` taşıyan kalıp kopuş VOID kancası taşımaz (kopuş taraması ham imleçle `kismiVoid`e gider)', () => {
+    expect(trainKalipKaydi().filter((k) => typeof k.uykuda === 'function' && typeof k.kopusVoidEdilirMi === 'function').map((k) => k.id)).toEqual([]);
   });
 });
 
@@ -84,12 +89,14 @@ const ICERIK = trainIcerigiOku(); // gerçek depo: P04 + P09 yayında
 let simdi = 0;
 let canli: CanliFiyat | null = null;
 const istek: Record<string, number> = {};
+/** Kaydı «olmayan» mumlar (Z3): kaynak bu açılış anlarını vermez — borsanın boşluğu gibi. */
+const eksik = new Set<number>();
 const ilerlet: Record<string, number> = {};
 const kaynak: MumKaynagi = {
   async getir(_s, aralik, bas, limit) {
     istek[aralik] = (istek[aralik] ?? 0) + 1;
     const dizi = aralik === '15m' ? M15 : aralik === '1m' ? M1 : aralik === '5m' ? M5 : [];
-    return dizi.filter((m) => m.openTime >= bas && m.closeTime < simdi).slice(0, limit); // yalnız kapanmış (borsa gibi)
+    return dizi.filter((m) => m.openTime >= bas && m.closeTime < simdi && !eksik.has(m.openTime)).slice(0, limit); // yalnız kapanmış (borsa gibi)
   },
 };
 /** Kayıt; `ilerlet` sayılır. Atlamasız yol = `uykuda` kancası sökülmüş kayıt (bugünkü davranış). */
@@ -148,13 +155,15 @@ afterAll(async () => {
   if (redisClient.isOpen) await redisClient.close();
   await prisma.$disconnect();
 });
-beforeEach(async () => {
+async function temiz() {
   await resetDatabase();
   await prisma.user.create({
     data: { id: UID, username: 'truyku_01', email: null, isGuest: true, identities: { anonymous: [UID] }, provider: 'anonymous', platform: 'IOS', isVerified: false, status: 'ACTIVE', birthDate: new Date('2000-01-01') },
   });
   sifirla();
-}, 60_000);
+  eksik.clear();
+}
+beforeEach(temiz, 60_000);
 
 describe('D · P09 rejim: k2 → ~9 gün uyku → k110 (gerçek 15m mumlar)', () => {
   const [v1, v2] = ['k2', 'k110'].map((id) => V9.okumalar.find((z: Herhangi) => z.id === id));
@@ -215,6 +224,32 @@ describe('D · P09 rejim: k2 → ~9 gün uyku → k110 (gerçek 15m mumlar)', ()
       ['u-1', v1.beklenen.st, v1.beklenen.endClose, v1.beklenen.sahte],
       ['u-2', v2.beklenen.st, v2.beklenen.endClose, v2.beklenen.sahte],
     ]);
+  }, 180_000);
+
+  it('Z3 (bilerek fark): hat uykuyu yürümediyse aradaki eksik mum atlamalı yolda kilidi durdurmaz; atlamasız yol 409 MARKET_OFFLINE', async () => {
+    const sonuc: Record<string, unknown> = {};
+    for (const atlamasiz of [false, true]) {
+      await temiz();
+      const { svc, hat } = kur(atlamasiz);
+      an(v1.kilitMs);
+      const { sefer } = await svc.seferAc(UID, 'P09', 'en');
+      const { tur } = await kilitle(svc, sefer.id, v1, 'u-1');
+      await tikler(hat, Math.ceil(simdi / SB.IVMS) * SB.IVMS + 6_000, v1.winEnd + 6_000, SB.IVMS);
+      // uyku boyunca hat tiklemedi (ör. worker kapalı); k2'den 2 gün sonraki bir mumun kaydı yok (k110 kutusundan çok önce)
+      eksik.add(Math.floor((v1.winEnd + 2 * GUN) / SB.IVMS) * SB.IVMS);
+      an(v2.kilitMs);
+      try {
+        const b = await kilitle(svc, sefer.id, v2, 'u-2');
+        sonuc[atlamasiz ? 'atlamasiz' : 'atlamali'] = { tur: b.tur.id === tur.id, imlec: (await ic(tur.id)).imlec };
+      } catch (h) {
+        if (!(h instanceof TrainHatasi)) throw h;
+        sonuc[atlamasiz ? 'atlamasiz' : 'atlamali'] = { kod: h.kod, http: h.http, neden: (h.ayrinti as Herhangi)?.neden };
+      }
+    }
+    expect(sonuc).toEqual({
+      atlamali: { tur: true, imlec: sonHazirMumMs('15m', v2.kilitMs + 200) }, // kilit kabul, imleç tek adım (boşluk istenmedi)
+      atlamasiz: { kod: 'MARKET_OFFLINE', http: 409, neden: 'MUM_EKSIK' }, // bugünkü yol: karar öncesi yürüyüş boşluğa takılır
+    });
   }, 180_000);
 
   it('(a) 14 gün uyku: tik başına yazım 0 · mum isteği 0; sefer DTO sıradaki değerlendirmeyi hattın ulaşacağı yerden verir', async () => {

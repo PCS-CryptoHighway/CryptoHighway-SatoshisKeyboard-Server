@@ -266,6 +266,8 @@ export interface TrainKalibi<K, S> {
    * mumlar böyle bir turun durumunu imleç dışında DEĞİŞTİRMEZ — kalıp bunu kendi yürüyüşüyle kanıtlar. Hat uykudaki
    * turu işlemez (yazım yok, mum isteği yok); oyuncu yeni öğe eklerken imleç tek adımda hattın o an ulaşacağı yere
    * atlar (`uyananImlec`). Saf. Tanımsız = uyumaz (bugünkü yol).
+   * Kısıt (4a d1 Z2): `kopusVoidEdilirMi` ile birlikte taşınmaz — kopuş taraması `voidEt → kismiVoid`e HAM imleçle
+   * gider; uykudaki turda `eksikMumMs !== imleç + aralık` olur ve bütün tur VOID düşerdi (`sk-train-uyku` T sabitler).
    */
   uykuda?(sabitler: DersSabitleri, durumVerisi: S): boolean
 }

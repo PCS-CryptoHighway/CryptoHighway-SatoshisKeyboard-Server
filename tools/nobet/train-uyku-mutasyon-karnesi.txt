@@ -10,5 +10,9 @@ k01-rejim-acik-okumada-uyur	ÖLDÜ
 k02-rejim-bos-tur-uyur	ÖLDÜ
 k03-bolge-degen-uyur	ÖLDÜ
 k04-bolge-bos-tur-uyur	ÖLDÜ
-öldü 11 / 11 · eşdeğer 0 · sağ 0
+z1-gorunur-ham-imlec	EŞDEĞER
+öldü 11 / 12 · eşdeğer 1 · sağ 0
 # k02 · k04 · h03 · h04 saf S bölümüyle ölür (ACIK tur öğesiz açılmaz; imleç hattan hep ileride değil — sınır kuralı).
+# d1 (DENETIM-INIS-4a Z1, 2026-11-02): `gorunurDurum` uyanık imleçten okur — savunma. Bugünkü iki kalıpta görünür
+#   durum uykudaki turun imlecine bakmaz (rejim `bekliyor` yalnız açık okuma varken; bolge imleç okumaz) → z1 eşdeğer.
+#   Kalıp ileride açık öğesiz bir koşulda imleç okursa bu satır bayat imleci önler. Bütün mutantlar yeniden koştu.

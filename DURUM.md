@@ -1,5 +1,13 @@
 # DURUM — Server
 
+## 2026-11-02 · 552 · 4a d1 — iniş denetimi (DENETIM-INIS-4a-UYKU-2026-11-02.md, İNİŞ, D yok) Z notları · dal `sk-train-uyku` (8a8fd4cd üstü)
+- **Z3 · bilerek fark (yalnız hata yolu), testle:** hat uyku boyunca tiklemediyse ve aradaki bir mumun kaydı yoksa, atlamalı yol P09 kilidini kabul eder (mum istemez, imleç tek adım). Bugünkü yol `kararOncesiIsle`de 409 `MARKET_OFFLINE` (`neden: MUM_EKSIK`) atardı. Sonuç değeri değişmez (o mum uykudaki turu değiştirmezdi); oyuncuya daha az 409. `sk-train-uyku` «Z3» iki yolu yan yana sabitler.
+- **Z1 · yapıldı:** `gorunurDurum` (`tur.service.ts`) uyanık imleçten okur. Bugün görünür çıktı aynı (rejim `bekliyor` yalnız açık okuma varken, bolge imleç okumaz) → mutant z1 eşdeğer, karnede gerekçeli.
+- **Z2 · yapıldı:** `TrainKalibi.uykuda` yorumuna kısıt: `kopusVoidEdilirMi` ile birlikte taşınmaz (kopuş taraması ham imleçle `kismiVoid`e gider). T testi ikisini birlikte taşıyan kalıp = [] sabitler.
+- **Z4 · not:** uykuda + imleç `null` pratikte oluşmaz (öğe sonuçlanınca imleç yazılmıştır); oluşursa `uyananImlec` null döner, hat `ilkMumMs`ten yürür — sonuç aynı, iş fazla.
+- **Z5 · düzeltme:** 4a satırındaki «96/gün · ~1440/gün» hesaptır, ölçüm değil (aralık × gün). Ölçülen: dev DB'de P04 turunun imleci bir dakikada +60 000 ms (`P04-EXPIRE-OLCUM` §1 #7). Canlı tik süresi kazancı ölçülemedi.
+- **Kanıt:** `sk-train-uyku` 9/9 · bütün sk-train* 31 süit yeşil · mutasyon 11/12 + 1 eşdeğer (z1), sağ 0.
+
 ## 2026-11-02 · 552 · 4a S-TRAIN-UYKU — uykudaki tur hatta yazılmaz, uyanışta imleç tek adım · dal `sk-train-uyku` ← sk 8f11fb33 · orkestra «ilerle» · **iniş P09 penceresi 2'den sonra; davranış değişmez, yeni ham değer yok → iOS'tan önce inebilir**
 - **Plan:** `P09-EXPIRE-TASLAK-2026-11-02.md` d1 §2.8 (D2 + D4) · `P04-EXPIRE-OLCUM-2026-11-02.md` §3.3 4a.
 - **Tarama (P01–P08, kod; dev DB'ye dokunulmadı — orkestra):** «açık tur, mum bekleyen öğesi yok, süresiz» şekli yalnız `rejim` (P09) ve `bolge` (P04)'te.
@@ -33,6 +41,7 @@
 - **Kanıt:** tsc 0 · bütün sk-train* + details-acik + i18n + söz + onay + tr + rol + soz-374: 53 süit 1450/1450 · DB'siz nöbetler 36 süit 1010/1010 · eslint 0 hata (1 eski uyarı `tur.service.ts:70`, bu işin değil).
 - **Fark (bilerek):** uykudaki turun DB imleci artık son yazımda durur; hattın bugün her tikte yazdığı değer okunduğu her yerde `uyananImlec` ile hesaplanır. Dev DB'deki 40 saatlik P04 turu bu dal inince yazılmayı bırakır; kapanmaz (4c).
 - **Ölçülemedi:** canlı API'de tik başına süre kazancı (dev DB'ye dokunulmadı; test ölçüsü yazım sayısı).
+
 ## 2026-11-02 · 552 · Onay 211 — `train:p09.seriSatiri` TR ONAY · dal `sk-p09-seri` (3898e09e üstü) · **iniş P09 penceresi 2'den sonra (API kesintisiz)**
 - **Hüküm:** `DENETIM-TR-ONAY-211-2026-11-02.md` 1/1 ONAY, bayt değişmedi (TR «Gold · günlük görev ve sezona yazıldı.»).
 - **Mühür:** `sk-train-etiket` ONAY_211 `4519fc137de7` + EN ONAY_211_EN `ad0ca3e4789e`. Onay 210'un 86 satırlık mührü aynen kaldı; yeni test P09 kümesini 87 satır (210: 86 + 211: 1) sayar, hiçbiri onaysız defterde değil.

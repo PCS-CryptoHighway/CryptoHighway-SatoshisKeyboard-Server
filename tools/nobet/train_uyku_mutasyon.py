@@ -26,6 +26,8 @@ MUTANTLAR = [
     ('k02-rejim-bos-tur-uyur', RJ, '  uykuda: (_s, d) => d.okumalar.length > 0 && !d.okumalar.some(rejimAcikMi),', '  uykuda: (_s, d) => !d.okumalar.some(rejimAcikMi),', T),
     ('k03-bolge-degen-uyur', BG, '  uykuda: (_s, d) => d.bolgeler.length > 0 && !d.bolgeler.some(aktifMi),', "  uykuda: (_s, d) => d.bolgeler.length > 0 && !d.bolgeler.some((z) => z.st === 'wait'),", T),
     ('k04-bolge-bos-tur-uyur', BG, '  uykuda: (_s, d) => d.bolgeler.length > 0 && !d.bolgeler.some(aktifMi),', '  uykuda: (_s, d) => !d.bolgeler.some(aktifMi),', T),
+    # d1 (DENETIM-INIS-4a): Z1 görünür durum uyanık imleç (savunma; bugünkü iki kalıpta görünür çıktı imleçten bağımsız → eşdeğer beklenir)
+    ('z1-gorunur-ham-imlec', TS, '      const m = this.uyanik(t, motorOku(t.sonucJson), this.o.saat()); // 4a d1 Z1', '      const m = motorOku(t.sonucJson); // 4a d1 Z1', T),
 ]
 
 

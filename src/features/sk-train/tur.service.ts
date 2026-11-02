@@ -1355,7 +1355,7 @@ export class TurServisi implements HatServisi {
     const kalip = this.kalip(t.kalip);
     if (!kalip?.gorunurDurum) return null;
     try {
-      const m = motorOku(t.sonucJson);
+      const m = this.uyanik(t, motorOku(t.sonucJson), this.o.saat()); // 4a d1 Z1: uykudaki tur bayat imleç göstermez
       return kalip.gorunurDurum(m.sabitler, this.gorunum({ ...t, dolumlar: [] }, m), canli);
     } catch (error) {
       logger.warn('sk.train.gorunur_durum_failed', { turId: t.id, error: String((error as Error)?.message ?? error) });
