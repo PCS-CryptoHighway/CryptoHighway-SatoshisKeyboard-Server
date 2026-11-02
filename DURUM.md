@@ -1,5 +1,10 @@
 # DURUM — Server
 
+## 2026-11-02 · 552 · S-P09 d2 — 553'ün açığı: SPACE 400 gövdesi `details.kalanMum` · dal `sk-p09-server` (3fc48e85 üstü, origin/sk = 3fc48e85)
+- **Ölçüm:** gövde zaten taşıyordu. `rejimReddi` SPACE'te `{neden, kalanMum, sonrakiKilitMs}` atar; `TrainHatasi` istemciye açık `HttpError` (KARAR 85), merkez `errorMiddleware` `details`i gövdeye yazar. Eksik olan ölçüydü: testler yalnız atılan hatayı sınıyordu, iOS'un okuduğu HTTP gövdesini değil.
+- **Eklenen:** `RejimKilitReddiSemasi` (`train.schema.ts`; SPACE → `kalanMum` tamsayı ≥ 1 + `sonrakiKilitMs`; MAXO · TUR_DOLU · HAZIR_DEGIL → yalnız `neden`, katı). K: atılan her red şemadan geçer + şema 8 bozuk gövdeyi reddeder. D: gerçek SPACE reddi `TurServisi.turAc` → `errorMiddleware` → gövde `400 · INVALID_DECISION · details {neden: SPACE, kalanMum: 3, sonrakiKilitMs}`; tur değişmez. Rota `sar` → `next(error)`; arada yeniden saran yok (tur.service catch'leri yalnız P2002 / log).
+- **Mutasyon:** m01–m06 6/6 öldü (kalanMum düşer · an düşer · TrainHatasi gövdeye kapalı · şemada kalanMum isteğe bağlı · 0 mum · öteki nedenlerde sayı sızar). m03 yalnız D'nin gövde ölçüsüyle ölür. Karne 60/61 + 1 eşdeğer.
+- **Kanıt:** tsc 0 · P09 + K + details-acik 3 süit 265/265.
 ## 2026-11-02 · 542 · S-P08 mark — dakika başında 409 `MARK_MUMU_YOK` · dal `sk-p08-mark` ← d5302fc7 · Opus 5.5 · orkestra local_938ef051 · **iniş orkestranın**
 - **Bulgu (548, log `api-orkestra-1102-0824-ws`):** 08:32:07 kaldıraç, 08:34:07 ve 09:09:13 kapat → 409 `MARK_MUMU_YOK`, `basMs` = o dakikanın başı; yeniden denemede 200.
 - **Kök (ölçüldü):** `markAraligi` (`perp.kaynak.ts`) aralığın ilk mumunu şart koşuyordu. Hat önceki dakikayı +5 sn'de (MUM_GECIKME_MS) işleyince `basMs` = şimdiki AÇIK dakika olur; Binance `markPriceKlines` açık mumu dakika başından sonra geç veriyor — 1 sn arayla BTCUSDT: +0.7…+8.5 sn yok, +10.1'den var, +16.4'te bir kez daha yok; önceki kapanmış mum her örnekte vardı.

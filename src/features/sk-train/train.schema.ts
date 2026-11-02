@@ -1001,6 +1001,16 @@ export const REJIM_DURUMLARI = ['run', 'range', 'trend', 'mixed', 'void'] as con
 export const REJIM_KILIT_NEDENLERI = ['MAXO', 'SPACE', 'HAZIR_DEGIL', 'TUR_DOLU', 'OFFLINE'] as const;
 /** 409 `BOX_CHANGED` `details.neden`: KAPANIS (kutu yeni kapanışla değişti) · OTURUYOR (15m kapanışı henüz yayımlanmadı). */
 export const KUTU_DEGISTI_NEDENLERI = ['KAPANIS', 'OTURUYOR'] as const;
+/**
+ * S-P09 · kilit reddi 400 `INVALID_DECISION` gövdesinin `details`i (merkez katman, KARAR 85). SPACE `kalanMum` (≥ 1,
+ * istemcinin çoğul `p09.kilit.SPACE` cümlesi) + `sonrakiKilitMs` taşır; öteki üçü yalnız `neden`. OFFLINE kilitte 400
+ * değil `MARKET_OFFLINE` olur, burada yok.
+ */
+export const RejimKilitReddiSemasi = z.discriminatedUnion('neden', [
+  z.object({ neden: z.literal('SPACE'), kalanMum: z.number().int().min(1), sonrakiKilitMs: ms }).strict(),
+  z.object({ neden: z.enum(['MAXO', 'TUR_DOLU', 'HAZIR_DEGIL']) }).strict(),
+]);
+export type RejimKilitReddi = z.infer<typeof RejimKilitReddiSemasi>;
 /** Kutunun ilk mumunu taşıyan barın açılışı, her grafik aralığı için (O6: istemci 16→4 bölmez). */
 const RejimBaslangicSemasi = z.object({ '15m': ms, '1h': ms }).strict();
 /** Fiyatın kutuya göre yeri; `atr` kenardan uzaklık (ATR birimi, İÇERİDE'de 0). */

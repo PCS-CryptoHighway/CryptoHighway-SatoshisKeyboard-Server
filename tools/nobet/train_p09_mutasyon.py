@@ -81,6 +81,13 @@ MUTANTLAR = [
     ('u05-tur-ucu-acik', KY, "  istemciKarari: () => {\n    throw gecersiz('Reads lock through the campaign round endpoint');\n  },\n", '', TD),
     ('u06-sunucu-kurdu-suzulur', TS, "    const karar = ayar.oyuncu && !ayar.icKarar && kalip.istemciKarari ?", "    const karar = ayar.oyuncu && kalip.istemciKarari ?", TD),
     ('h01-box-changed-400', KA, '  BOX_CHANGED: 409,', '  BOX_CHANGED: 400,', TD + TK),
+    # kilit reddi gövdesi (553: SPACE `details.kalanMum` iOS çoğul cümlesi) — kalıp · merkez katman · sözleşme
+    ('m01-space-kalanmumsuz', RJ, '{ kalanMum: k.kalanMum, sonrakiKilitMs: k.sonrakiKilitMs }', '{ sonrakiKilitMs: k.sonrakiKilitMs }', T),
+    ('m02-space-ansiz', RJ, '{ kalanMum: k.kalanMum, sonrakiKilitMs: k.sonrakiKilitMs }', '{ kalanMum: k.kalanMum }', T),
+    ('m03-govde-ayrintisiz', KA, '    super(TRAIN_HATA_HTTP[kod], mesaj, ayrinti, kod, { istemciyeAcik: true })', '    super(TRAIN_HATA_HTTP[kod], mesaj, ayrinti, kod)', TD),
+    ('m04-sema-kalanmum-istege', SM, "z.literal('SPACE'), kalanMum: z.number().int().min(1), sonrakiKilitMs: ms })", "z.literal('SPACE'), kalanMum: z.number().int().min(1).optional(), sonrakiKilitMs: ms })", T),
+    ('m05-sema-sifir-mum', SM, "z.literal('SPACE'), kalanMum: z.number().int().min(1),", "z.literal('SPACE'), kalanMum: z.number().int().min(0),", T),
+    ('m06-sema-sayi-sizar', SM, "  z.object({ neden: z.enum(['MAXO', 'TUR_DOLU', 'HAZIR_DEGIL']) }).strict(),", "  z.object({ neden: z.enum(['MAXO', 'TUR_DOLU', 'HAZIR_DEGIL']) }).passthrough(),", T),
 ]
 
 

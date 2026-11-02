@@ -4,17 +4,21 @@
  *  A — saflık: DB/Redis/saat yok, ATR yalnız `atr.ts`; `bolge.ts` dokunulmaz (P04 süiti ayrıca yeşil)
  *  V — vektör (C-P09, pilotun kendi fonksiyonları, gerçek BTCUSDT 15m): 111 kilidin kutusu, ATR'si, eşikleri,
  *      ölçüleri, penceresi, sonucu, sahte kırılımı ve konumu kalıbın akışıyla birebir; cümle dalları + sayıları birebir
- *  K — kilit: kapı (MAXO · TUR_DOLU · SPACE · HAZIR_DEGIL) + `BOX_CHANGED` iki nedeni (formül) + dondurma + no-op
+ *  K — kilit: kapı (MAXO · TUR_DOLU · SPACE · HAZIR_DEGIL) + `BOX_CHANGED` iki nedeni (formül) + dondurma + no-op;
+ *      red `details` sözleşmesi `RejimKilitReddiSemasi` (SPACE `kalanMum` + `sonrakiKilitMs`, iOS çoğul cümlesi)
  *  P — pencere: WIN mumda sonuç; pencere dışı mum sayılmaz; KARAR 140 kısmi VOID; VOID kalıcı ve puansız
  *  G — görünür durum · önizleme (sızma yok) · karar görünümü · karne · zil
- *  D — DB uçtan uca: önizleme → 3 kilit (sunucu turu seçer) → oyuncu yokken hat sonuçlar (KARAR 5) → sefer BITTI,
+ *  D — DB uçtan uca: önizleme → SPACE reddi HTTP gövdesinde (merkez katman) → 3 kilit (sunucu turu seçer) → oyuncu
+ *      yokken hat sonuçlar (KARAR 5) → sefer BITTI,
  *      karne, 3 olay zili (push yok), seri kancası yalnız KAPANDI'da
  */
+import type { Request, Response } from 'express';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
 
 import prisma from '../../src/core/config/db';
+import errorMiddleware from '../../src/core/middlewares/error';
 import redisClient from '../../src/core/config/redis';
 import type { Mum } from '../../src/features/market/klines.service';
 import { TAZE_MS } from '../../src/features/sk-onboarding/strike.fiyat';
@@ -40,7 +44,7 @@ import {
 } from '../../src/features/sk-train/kalip/rejim';
 import { MUM_GECIKME_MS, MumHatti, type MumKaynagi } from '../../src/features/sk-train/mum.service';
 import { rejimCumleleri, sablonTutuculari, type CumleSatiri } from '../../src/features/sk-train/sonuc.cumlesi';
-import { RejimGorunurDurumSemasi, RejimOnizlemeDtoSemasi } from '../../src/features/sk-train/train.schema';
+import { RejimGorunurDurumSemasi, RejimKilitReddiSemasi, RejimOnizlemeDtoSemasi } from '../../src/features/sk-train/train.schema';
 import { TurServisi, motorOku, olayZilBildirimi, type OnizlemeBaglami, type TurOrtami } from '../../src/features/sk-train/tur.service';
 import { trainHome } from '../../src/features/sk-train/ilerleme.service';
 import { resetDatabase } from '../utils/resetDatabase';
@@ -87,6 +91,23 @@ async function hata(f: () => unknown): Promise<TrainHatasi> {
     throw h;
   }
   throw new Error('TrainHatasi bekleniyordu');
+}
+/** Merkez hata katmanının yazdığı HTTP gövdesi (istemcinin okuduğu tek yer, KARAR 85). */
+function govde(h: TrainHatasi): { status: number; body: Herhangi } {
+  let status = 0;
+  let body: Herhangi = null;
+  const res = {
+    status(c: number) {
+      status = c;
+      return this;
+    },
+    json(b: unknown) {
+      body = b;
+      return this;
+    },
+  } as unknown as Response;
+  errorMiddleware(h, { method: 'POST', originalUrl: '/sk/train/sefer/x/tur', ip: '127.0.0.1', body: {}, query: {}, params: {} } as unknown as Request, res, () => undefined);
+  return { status, body };
 }
 
 // ═══ A · saflık + sabitler ══════════════════════════════════════════════════
@@ -188,6 +209,7 @@ describe('K · kilit kapısı · BOX_CHANGED · dondurma · no-op', () => {
     const L2 = Math.ceil(L / IVMS) * IVMS + 2 * IVMS + 1_000;
     let h = await hata(() => rejimKalibi.kararVer!(S, gor(d), karar('o2', 'YATAY', L2), canliAn(L2), L2));
     expect([h.kod, h.http, h.ayrinti]).toEqual(['INVALID_DECISION', 400, { neden: 'SPACE', kalanMum: 2, sonrakiKilitMs: Math.ceil(L / IVMS) * IVMS + 4 * IVMS }]);
+    expect(RejimKilitReddiSemasi.parse(h.ayrinti)).toEqual(h.ayrinti);
     // tam SPACE kapanmış mum sonra açılır
     const L3 = Math.ceil(L / IVMS) * IVMS + 4 * IVMS + 1_000;
     d = rejimKalibi.kararVer!(S, gor(d), karar('o2', 'YATAY', L3), canliAn(L3), L3).durumVerisi;
@@ -204,6 +226,16 @@ describe('K · kilit kapısı · BOX_CHANGED · dondurma · no-op', () => {
     // HAZIR_DEGIL: 16 mum ya da ATR yok
     h = await hata(() => rejimKalibi.ac(S, karar('o9', 'TREND', L, {}, oncesi(L).slice(-15)), canliAn(L)));
     expect(h.ayrinti).toEqual({ neden: 'HAZIR_DEGIL' });
+    expect(RejimKilitReddiSemasi.parse(h.ayrinti)).toEqual(h.ayrinti);
+  });
+  it('red sözleşmesi: SPACE kalanMum (≥ 1) + sonrakiKilitMs ister; öteki nedenler sayı taşımaz', () => {
+    const an = 4 * IVMS;
+    expect(RejimKilitReddiSemasi.safeParse({ neden: 'SPACE', kalanMum: 1, sonrakiKilitMs: an }).success).toBe(true);
+    for (const kotu of [
+      { neden: 'SPACE' }, { neden: 'SPACE', kalanMum: 2 }, { neden: 'SPACE', sonrakiKilitMs: an }, { neden: 'SPACE', kalanMum: 0, sonrakiKilitMs: an },
+      { neden: 'SPACE', kalanMum: 1.5, sonrakiKilitMs: an }, { neden: 'MAXO', kalanMum: 1, sonrakiKilitMs: an }, { neden: 'TUR_DOLU', kalanMum: 1 }, { neden: 'OFFLINE' },
+    ]) expect(RejimKilitReddiSemasi.safeParse(kotu).success).toBe(false);
+    for (const n of ['MAXO', 'TUR_DOLU', 'HAZIR_DEGIL']) expect(RejimKilitReddiSemasi.safeParse({ neden: n }).success).toBe(true);
   });
   it('kutu ve ATR kilitte donar; aynı id ikinci kez → no-op; canlı fiyat yok → MARKET_OFFLINE; istemci bağlam gönderemez', async () => {
     const d = ac();
@@ -488,6 +520,14 @@ describe('D · DB uçtan uca (TurServisi + MumHatti, gerçek vektör mumları)',
     const a = await svc.turAc(UID, sefer.id, { kalip: 'rejim', karar: { rejim: 'YATAY', kutuSonMumMs: o.kutu!.sonMumMs } }, 'p09-1');
     expect([a.yeni, a.tur.durum, a.tur.aralik, a.tur.karar]).toEqual([true, 'ACIK', '15m', { rejim: 'YATAY' }]);
     expect((await svc.turAc(UID, sefer.id, { kalip: 'rejim', karar: { rejim: 'YATAY', kutuSonMumMs: o.kutu!.sonMumMs } }, 'p09-1')).tur.id).toBe(a.tur.id); // tekrar no-op
+    // SPACE: kilit mumundan sonra 1 kapanmış mum → 400 gövdesi `details` {neden, kalanMum, sonrakiKilitMs} (553: iOS çoğul cümle)
+    const ilk = Math.ceil(v1.kilitMs / IVMS) * IVMS;
+    an(ilk + IVMS + 30_000);
+    const hs = await hata(() => svc.turAc(UID, sefer.id, { kalip: 'rejim', karar: { rejim: 'TREND', kutuSonMumMs: beklenenKutuSonMumMs(SB, simdi) } }, 'p09-s'));
+    const g = govde(hs);
+    expect([g.status, g.body.code, g.body.details]).toEqual([400, 'INVALID_DECISION', { neden: 'SPACE', kalanMum: SB.SPACE - 1, sonrakiKilitMs: ilk + SB.SPACE * IVMS }]);
+    expect(RejimKilitReddiSemasi.parse(g.body.details)).toEqual(g.body.details);
+    expect((await prisma.skTrainTur.findUniqueOrThrow({ where: { id: a.tur.id } }).then((t) => motorOku(t.sonucJson).durumVerisi as RejimTurDurumu)).okumalar.map((z) => z.id)).toEqual(['p09-1']);
     // Home «bugünün dersi» kartı da aynı `okuma` alanını taşır (ilerleme.service, tek kaynak kartOkumasi)
     expect((await trainHome(UID, 'en', new Date(simdi), ICERIK)).bugununDersi).toMatchObject({ id: 'P09', okuma: { sayi: 3, pencereSaat: 4 }, sure: null });
     // `POST /tur/:id/karar` oyuncuya kapalı: uydurma mum bağlamıyla okuma kilitlenemez (400), tur değişmez

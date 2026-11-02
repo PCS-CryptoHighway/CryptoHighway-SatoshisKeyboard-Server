@@ -59,7 +59,16 @@ b04-kart-saat-kesirli	ÖLDÜ
 u05-tur-ucu-acik	ÖLDÜ
 u06-sunucu-kurdu-suzulur	ÖLDÜ
 h01-box-changed-400	ÖLDÜ
-öldü 54 / 55 · eşdeğer 1 · sağ 0
+m01-space-kalanmumsuz	ÖLDÜ
+m02-space-ansiz	ÖLDÜ
+m03-govde-ayrintisiz	ÖLDÜ
+m04-sema-kalanmum-istege	ÖLDÜ
+m05-sema-sifir-mum	ÖLDÜ
+m06-sema-sayi-sizar	ÖLDÜ
+öldü 60 / 61 · eşdeğer 1 · sağ 0
 # d1 (DENETIM-INIS-SP09 D1, 2026-11-02): kapı sırası TUR_DOLU → MAXO. k01 (MAXO yok) kaldırıldı — tur boyu = MAXO iken
 #   MAXO TUR_DOLU'dan sonra erişilmez. Kapı/uç mutantları yeniden koştu: k02–k09 · o02 · u02 10/10 öldü.
 #   u03 eşdeğerlik koşulu testte sabit: TAZE_MS ≤ MUM_GECIKME_MS.
+# d2 (553 SPACE gövdesi, 2026-11-02): kilit reddi `details` sözleşmesi `RejimKilitReddiSemasi` + HTTP gövdesi (merkez katman)
+#   ölçüsü D bölümünde. Yeni m01–m06 6/6 öldü (yalnız bunlar koştu; öteki 55 değişmeyen kodda, önceki koşu geçerli).
+#   m03 (TrainHatasi istemciye kapalı) yalnız D'nin gövde ölçüsüyle ölür: K bölümü atılan hatayı ölçer, gövdeyi değil.
