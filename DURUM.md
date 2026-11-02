@@ -1,5 +1,38 @@
 # DURUM — Server
 
+## 2026-11-02 · 552 · 4a S-TRAIN-UYKU — uykudaki tur hatta yazılmaz, uyanışta imleç tek adım · dal `sk-train-uyku` ← sk 8f11fb33 · orkestra «ilerle» · **iniş P09 penceresi 2'den sonra; davranış değişmez, yeni ham değer yok → iOS'tan önce inebilir**
+- **Plan:** `P09-EXPIRE-TASLAK-2026-11-02.md` d1 §2.8 (D2 + D4) · `P04-EXPIRE-OLCUM-2026-11-02.md` §3.3 4a.
+- **Tarama (P01–P08, kod; dev DB'ye dokunulmadı — orkestra):** «açık tur, mum bekleyen öğesi yok, süresiz» şekli yalnız `rejim` (P09) ve `bolge` (P04)'te.
+  - P02 `sinyal-seferi`: tutma süresi `bitisMs = t0 + holdMs`.
+  - P03 `cagri`: karar penceresi `sonKararMs` → `WINDOW_CLOSED` / KACIRILDI.
+  - P05 `tp-sl-tur`: işaret penceresi `FLAG_MS`, girişten sonra TP/SL/SURE.
+  - P06 `zamana-yayma`: `planBitisMs`.
+  - P07 `likidite`: anlık (`aralik` yok).
+  - P01 (TP/SL) ve P08 (`tasfiye`, açık perp pozisyonu): tur izlenen öğe taşır — uyku değil. Pozisyon gerçek borsa gibi süresiz izlenir; P01'de süre tavanı yok, P08'de `hedefTur` null.
+  - Çok turlu seferlerde (P01 N=10 · P05 SERIES · P03 · P02) sefer, turlar arasında oyuncuyu bekleyebilir. ACIK tur olmadığı için hat yükü yok → **KUYRUK** (sefer düzeyi EXPIRE politikası, 4b/4c'nin dışında).
+- **Kod:**
+  - `TrainKalibi.uykuda?(sabitler, durumVerisi)` (saf). P09 `rejim.ts`: okuması var, açık (`run`) okuması yok. P04 `bolge.ts`: bölgesi var, `wait`/`eval` yok.
+  - `mum.service.ts` `uyananImlec(aralik, imlec, simdi) = max(imlec, sonHazirMumMs)` · `HatTuru.uykuda` · `tikle` uykudakini atlar.
+  - `tur.service.ts` `uyuyorMu`/`uyanik` dört yerde:
+    - `acikTurlar` bayrağı.
+    - `kararOncesiIsle`: uykudaki tur mum istemez.
+    - `kararVerIc` işlemi: imleç bu yazımla atlar; `kilitAni`/bölge `ufuk` hattın göreceği imleci görür.
+    - `siradakiDegerlendirme`: sefer DTO `siradakiTur` hattın ulaşacağı yerden.
+  - Kalıbın süreklilik kuralı (`rejim.ts:533` · `bolge.ts:690`) gevşemedi.
+- **Test `sk-train-uyku` (7):**
+  - T: kanca yalnız bu iki kalıpta.
+  - S: doğruluk tablosu + `uyananImlec` 14 gün = 1344 × 15m · 20 160 × 1m tek adım.
+  - D: gerçek vektör mumları, iki yol yan yana (atlamalı · `uykuda` sökülmüş = bugünkü yol).
+    - **P09** k2 → ~9 gün uyku (>800 × 15m) → k110.
+    - **P04** `kirildi-destek` → ~12,7 sa uyku (>700 × 1m) → `sinir-sure-dolarken-ilk-nokta-degdi`.
+    - (a) uykuda tik: satır yazımı 0 (`xmin` değişmez) · mum isteği 0 · `ilerlet` 0; bugünkü yol yazar, >800 / >700 `ilerlet`.
+    - (b) uyanış: `ilerlet` 0, imleç = son hazır mum (P09 tek istek = kilidin kutusu). Uyku DTO'su ve son iç durum + sefer DTO'su iki yolda birebir; sonuçlar vektörle birebir.
+    - (c) açık öğeli yol iki yolda birebir (iç durum + imleç).
+    - Ek: 14 günlük uyku vektörün ötesinde → yazım 0 · istek 0; `siradakiTur` = son hazır + 2 aralık + gecikme.
+- **Mutasyon** (`tools/nobet/train_uyku_mutasyon.py`): 11/11 öldü (hat atlamaz · bayrak yok · imleç geri gidebilir · imleçsiz atlar · kararda atlamasız · karar öncesi yürür · sıradaki bayat · rejim açık okumada uyur · boş tur uyur ×2 · bölge değende uyur). Karne `train-uyku-mutasyon-karnesi.txt`.
+- **Kanıt:** tsc 0 · bütün sk-train* + details-acik + i18n + söz + onay + tr + rol + soz-374: 53 süit 1450/1450 · DB'siz nöbetler 36 süit 1010/1010 · eslint 0 hata (1 eski uyarı `tur.service.ts:70`, bu işin değil).
+- **Fark (bilerek):** uykudaki turun DB imleci artık son yazımda durur; hattın bugün her tikte yazdığı değer okunduğu her yerde `uyananImlec` ile hesaplanır. Dev DB'deki 40 saatlik P04 turu bu dal inince yazılmayı bırakır; kapanmaz (4c).
+- **Ölçülemedi:** canlı API'de tik başına süre kazancı (dev DB'ye dokunulmadı; test ölçüsü yazım sayısı).
 ## 2026-11-02 · 552 · Onay 211 — `train:p09.seriSatiri` TR ONAY · dal `sk-p09-seri` (3898e09e üstü) · **iniş P09 penceresi 2'den sonra (API kesintisiz)**
 - **Hüküm:** `DENETIM-TR-ONAY-211-2026-11-02.md` 1/1 ONAY, bayt değişmedi (TR «Gold · günlük görev ve sezona yazıldı.»).
 - **Mühür:** `sk-train-etiket` ONAY_211 `4519fc137de7` + EN ONAY_211_EN `ad0ca3e4789e`. Onay 210'un 86 satırlık mührü aynen kaldı; yeni test P09 kümesini 87 satır (210: 86 + 211: 1) sayar, hiçbiri onaysız defterde değil.

@@ -709,6 +709,9 @@ export const bolgeKalibi: TrainKalibi<BolgeKarari, BolgeTurDurumu> = {
    * KAPANDI (net 0, `ilerlet` ile aynı sonuç). Dakika turun sıradaki mumu değilse (imleç geride ya
    * da ileride) ya da ayrıntı mum boşluğu değilse null → motor bütün turu VOID eder (önceki yol).
    */
+  /** 4a: bölgesi var, aktif (`wait`/`eval`) bölgesi yok → uyur (`fiyatOlayi`/`kapanisOlayi` yalnız aktifi yürütür). */
+  uykuda: (_s, d) => d.bolgeler.length > 0 && !d.bolgeler.some(aktifMi),
+
   kismiVoid(sabitler, tur, neden, ayrinti) {
     const g = ayrinti.eksikMumMs
     const ms = BOLGE_YOL_KURALI.aralikMs

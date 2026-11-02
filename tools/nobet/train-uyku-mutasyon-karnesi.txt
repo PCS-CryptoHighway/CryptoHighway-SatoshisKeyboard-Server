@@ -1,0 +1,14 @@
+# 4a S-TRAIN-UYKU · elle mutasyon (tools/nobet/train_uyku_mutasyon.py) · hedef tests/sk/sk-train-uyku.test.ts · 2026-11-02
+h01-hat-atlamaz	ÖLDÜ
+h02-bayrak-yok	ÖLDÜ
+h03-imlec-geri-gidebilir	ÖLDÜ
+h04-imlecsiz-atlar	ÖLDÜ
+u01-karar-atlamasiz	ÖLDÜ
+u02-karar-oncesi-yurur	ÖLDÜ
+u03-siradaki-bayat	ÖLDÜ
+k01-rejim-acik-okumada-uyur	ÖLDÜ
+k02-rejim-bos-tur-uyur	ÖLDÜ
+k03-bolge-degen-uyur	ÖLDÜ
+k04-bolge-bos-tur-uyur	ÖLDÜ
+öldü 11 / 11 · eşdeğer 0 · sağ 0
+# k02 · k04 · h03 · h04 saf S bölümüyle ölür (ACIK tur öğesiz açılmaz; imleç hattan hep ileride değil — sınır kuralı).

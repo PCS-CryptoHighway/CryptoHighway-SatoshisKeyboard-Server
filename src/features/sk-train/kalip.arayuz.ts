@@ -261,6 +261,13 @@ export interface TrainKalibi<K, S> {
    * VOID (önceki davranış). Saf; iki motor (bellek · DB) aynı kancayı sorar.
    */
   kismiVoid?(sabitler: DersSabitleri, tur: TurGorunumu<unknown, S>, neden: string, ayrinti: Record<string, unknown>): KismiVoid<S> | null
+  /**
+   * 4a S-TRAIN-UYKU: tur ACIK ama mum bekleyen öğesi yok (her okuma/bölge sonuçlandı; tur boyu dolmadı). Kapanmış
+   * mumlar böyle bir turun durumunu imleç dışında DEĞİŞTİRMEZ — kalıp bunu kendi yürüyüşüyle kanıtlar. Hat uykudaki
+   * turu işlemez (yazım yok, mum isteği yok); oyuncu yeni öğe eklerken imleç tek adımda hattın o an ulaşacağı yere
+   * atlar (`uyananImlec`). Saf. Tanımsız = uyumaz (bugünkü yol).
+   */
+  uykuda?(sabitler: DersSabitleri, durumVerisi: S): boolean
 }
 
 /** `kismiVoid` sonucu: uygulanacak adım + boşluğun ötesindeki imleç. */

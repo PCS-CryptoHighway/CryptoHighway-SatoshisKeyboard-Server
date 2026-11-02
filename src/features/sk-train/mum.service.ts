@@ -76,6 +76,15 @@ export function sonHazirMumMs(aralik: string, simdiMs: number): number {
   return Math.floor((simdiMs - MUM_GECIKME_MS) / ms) * ms - ms;
 }
 
+/**
+ * 4a S-TRAIN-UYKU: uykudaki turun imleci DB'de durur (hat yazmaz); okunduğu yerde hattın o an ulaşacağı yere — son
+ * hazır muma — taşınır. Aradaki mumlar uykudaki turu değiştirmezdi (`TrainKalibi.uykuda`), atlama tek adımdır ve
+ * sonraki mum yine `imleç + aralık`tır (kalıbın süreklilik kuralı gevşemez). İmleçsiz tur atlamaz.
+ */
+export function uyananImlec(aralik: string, imlec: number | null, simdiMs: number): number | null {
+  return imlec === null ? null : Math.max(imlec, sonHazirMumMs(aralik, simdiMs));
+}
+
 /** Turun ilk mumu: açılış anını İÇEREN mum (kalıp giriş anını `dolumlar[0].zamanMs`ten bilir). */
 export function ilkMumMs(aralik: string, acilisAniMs: number): number {
   const ms = iv(aralik);
@@ -331,6 +340,8 @@ export interface HatTuru {
   olayMs?: number | null;
   /** P08-perp (KARAR 40/41): USDⓈ-M perp turu — mark mumları + funding olayı `HatEki.perp`ten (`perpTuru`). */
   piyasa?: 'usdm-perp';
+  /** 4a: mum bekleyen öğesi yok (`TrainKalibi.uykuda`) → hat bu turu işlemez: mum isteği yok, yazım yok. */
+  uykuda?: true;
 }
 
 /**
@@ -452,6 +463,7 @@ export class MumHatti {
     const gruplar = new Map<string, HatTuru[]>();
     for (const tur of await this.servis.acikTurlar()) {
       if (aralikMs(tur.aralik) === null || this.hataliTurlar.has(tur.id)) continue; // anlık kalıp (P07) mum beklemez
+      if (tur.uykuda) continue; // 4a: uykudaki tur mum beklemez (yeni öğe gelince imleç `uyananImlec` ile atlar)
       const kb = this.kayitBekleyen.get(tur.id);
       if (kb && t < kb.sonrakiDenemeMs) continue;
       if (tur.piyasa === 'usdm-perp') {

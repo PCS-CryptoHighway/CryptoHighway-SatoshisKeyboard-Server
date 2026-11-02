@@ -103,6 +103,7 @@ import {
   kapanmisMumlar as kapanmisMumAraligi,
   sonHazirMumMs,
   sonKapanmisMumlar,
+  uyananImlec,
   kanitSirasi,
   kaynakBicimi,
   ornekAraligiMi,
@@ -690,6 +691,19 @@ export class TurServisi implements HatServisi {
     return this.o.kaliplar().find((k) => k.id === id) ?? null;
   }
 
+  /** 4a: tur uyuyor mu (`TrainKalibi.uykuda`; mum aralıklı, örnek akışsız tur). */
+  private uyuyorMu(t: { kalip: string; aralik: string }, m: MotorDurumu): boolean {
+    const kalip = this.kalip(t.kalip);
+    return !!kalip?.uykuda && aralikMs(t.aralik) !== null && !ornekAraligiMi(t.aralik) && kalip.uykuda(m.sabitler, m.durumVerisi);
+  }
+
+  /** 4a: uykudaki turun motoru imleci hattın şimdi ulaşacağı yerde görür (`uyananImlec`); uyumayan tur aynen. */
+  private uyanik(t: { kalip: string; aralik: string }, m: MotorDurumu, simdi: number): MotorDurumu {
+    if (!this.uyuyorMu(t, m)) return m;
+    const imlec = uyananImlec(t.aralik, m.sonIslenenMumMs, simdi);
+    return imlec === m.sonIslenenMumMs ? m : { ...m, sonIslenenMumMs: imlec };
+  }
+
   /** Yayında + kalıbı kayıtlı + `seferTanimi` geçerli → oynanabilir; değilse null (listede yok). */
   oynanabilir(dersId: string): OynanabilirDers | null {
     const h = this.hazirlik(dersId);
@@ -904,11 +918,12 @@ export class TurServisi implements HatServisi {
    */
   private siradakiDegerlendirme(s: SkTrainSefer & { turlar: SkTrainTur[] }): Date | null {
     if (s.durum !== 'ACIK') return null;
+    const simdi = this.o.saat();
     const anlar = s.turlar
       .filter((t) => ACIK_DURUMLAR.includes(t.durum) && aralikMs(t.aralik) !== null && !ornekAraligiMi(t.aralik))
       .map((t) => {
         const ms = aralikMs(t.aralik)!;
-        const m = motorOku(t.sonucJson);
+        const m = this.uyanik(t, motorOku(t.sonucJson), simdi);
         const siradaki = m.sonIslenenMumMs !== null ? m.sonIslenenMumMs + ms : ilkMumMs(t.aralik, m.acilisAniMs);
         return siradaki + ms + MUM_GECIKME_MS;
       });
@@ -1254,7 +1269,8 @@ export class TurServisi implements HatServisi {
       await this.kilitle(tx, t0.seferId, t0.id);
       const t = await tx.skTrainTur.findUniqueOrThrow({ where: { id: t0.id }, include: { dolumlar: true } });
       if (TERMINAL_TUR_DURUMLARI.has(t.durum)) throw new TrainHatasi('ROUND_CLOSED', 'Round is closed', { durum: t.durum });
-      const m = motorOku(t.sonucJson);
+      // 4a: uykudaki tura yeni öğe → imleç bu yazımla hattın ulaşacağı yere atlar (aradaki mumlar işlenmez).
+      const m = this.uyanik(t, motorOku(t.sonucJson), simdi);
       const b = birikimBaslat(t, m);
       adimEkle(b, kalip.kararVer!(m.sabitler, this.gorunum(t, m), karar, canli, simdi));
       if (kalip.turYeri) {
@@ -1300,7 +1316,7 @@ export class TurServisi implements HatServisi {
     if (aralikMs(t0.aralik) === null || ornekAraligiMi(t0.aralik)) return;
     if (kalip.piyasa === 'usdm-perp') return this.perpOncesiIsle(t0, kalip);
     const simdi = this.o.saat();
-    const m = motorOku(t0.sonucJson);
+    const m = this.uyanik(t0, motorOku(t0.sonucJson), simdi); // 4a: uykudaki tur → bas > son, mum istenmez
     const bas = this.siradaki(t0.aralik, m);
     const son = sonHazirMumMs(t0.aralik, simdi);
     if (bas > son) return;
@@ -1378,6 +1394,7 @@ export class TurServisi implements HatServisi {
           id: t.id, sembol: t.sembol, aralik: t.aralik, siradakiMumMs: this.siradaki(t.aralik, m),
           ornekKaynagi: kalip?.ornekKaynagi ?? 'canli', olayMs: kalip?.siradakiOlayMs ? kalip.siradakiOlayMs(m.sabitler, m.durumVerisi) : null,
           ...(kalip?.piyasa ? { piyasa: kalip.piyasa } : {}),
+          ...(this.uyuyorMu(t, m) ? { uykuda: true as const } : {}),
         });
       } catch (error) {
         logger.error('sk.train.tur_ic_durum_yok', { turId: t.id, error: String((error as Error)?.message ?? error) });

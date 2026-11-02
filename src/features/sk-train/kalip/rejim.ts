@@ -547,6 +547,9 @@ export const rejimKalibi: TrainKalibi<RejimKarariIc, RejimTurDurumu> = {
    */
   seferTamamMi: (turlar) => turlar.length > 0 && turlar.every((t) => TERMINAL_TUR_DURUMLARI.has(t.durum)),
 
+  /** 4a: okuması var, açık okuması yok → uyur (`rejimMumuIsle` yalnız açık okumayı yürütür; kısmi VOID de öyle). */
+  uykuda: (_s, d) => d.okumalar.length > 0 && !d.okumalar.some(rejimAcikMi),
+
   /**
    * KARAR 140: mum hattı `eksikMumMs` mumunun kaydını alamadı → yalnız penceresi o mumu taşıyan açık okuma VOID,
    * imleç o mumu geçer (`ilerlet` sürekliliği bozulmaz). Mum turun sıradaki mumu değilse ya da ayrıntı 15m mum
