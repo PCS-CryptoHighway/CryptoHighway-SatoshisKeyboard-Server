@@ -109,5 +109,6 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // onay okuması bekledi. Onay 212 (`DENETIM-TR-ONAY-212-2026-11-02.md`, başka göz): 2 ONAY · 1 DÜZELT («gündür») → mühür
 // `sk-train-etiket` ONAY_212 (+ EN ONAY_212_EN; `p09.seriYok` · `p09.seriSatiri` yeniden onay aynı Onay'da); defter yine boş.
 // 554 4xx-3 (iOS 9dd01596): m3 kök durum ailesinin dürüst 4xx satırı `durum.istekReddi` · `piyasa.hata.istekReddi` (iOS'ta doğar,
-// Server aynası `i18n-tohum --ref 9dd01596`) → defterde, Onay 212 ek okuması bekliyor (yazan onaylamaz — KARAR 81 c).
-export const SOZ_374_I18N_ONAYSIZ: string[] = ['m3:durum.istekReddi', 'm3:piyasa.hata.istekReddi'];
+// Server aynası `i18n-tohum --ref 9dd01596`) → defterde, onay okuması bekledi. Onay 213 (`DENETIM-TR-ONAY-213-2026-11-02.md`,
+// başka göz): 2/2 ONAY, bayt aynen → mühür `tr-onay-213-m3` ONAY_213_M3 (+ EN); defter yine boş.
+export const SOZ_374_I18N_ONAYSIZ: string[] = [];

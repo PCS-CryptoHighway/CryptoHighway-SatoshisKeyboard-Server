@@ -64,10 +64,7 @@
    "tr": []
   },
   "onaysiz": {
-   "tr": [
-    "m3:durum.istekReddi",
-    "m3:piyasa.hata.istekReddi"
-   ]
+   "tr": []
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",

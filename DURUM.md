@@ -1,5 +1,16 @@
 # DURUM — Server
 
+## 2026-11-02 · 552 · Onay 213 — m3 `durum.istekReddi` · `piyasa.hata.istekReddi` ONAY (bayt aynen) · dal `sk-p09-4` (a7dc1e8a üstü)
+- **Mühür:** yeni `tests/sk/tr-onay-213-m3.test.ts`.
+  - `ONAY_213_M3` TR 9f245c2a9303 / 5889cb991157 · `ONAY_213_M3_EN` 237370318330 / b791b5e42f0e.
+  - Ayrı ad, çünkü 542 aynı numaranın `train:` iki anahtarını `sk-train-etiket`te mühürlüyor.
+  - Ayrıca rol ailesi biçimi (büyük harf + « · », iki dilde aynı ayırıcı sayısı) ve defterde olmama sabitlendi.
+- **Defterler boş:** `index.json` onaysız 0 (üretici `--ref 9dd01596`) · `SOZ_374_I18N_ONAYSIZ` = [].
+- **Kanıt:**
+  - `tests/sk/` tam koşusu: kilit artık klasör biçiminde (`mkdir`, `sahip` dosyası; 542'nin kuralı). 542'nin koşusu bitene dek beklendi, 15:00:58'de alındı.
+  - Sonuç: **186 süit · 1 kırmızı süit / 2 kırmızı test** (`i18n-tohum-ayna` A1 · A2 = «Server önce» penceresi, iOS sk'de m3 anahtarları yok) · 3744 geçti · 1 atlandı. A6 artık yeşil (defter boş).
+  - İniş sırası değişmedi: iOS 9dd01596 (+ `p09.seriYok` tazelemesi) ile aynı saat.
+
 ## 2026-11-02 · 552 · m3 ×2 aynası — `durum.istekReddi` · `piyasa.hata.istekReddi` (554 4xx-3, iOS 9dd01596 `sk-4xx-3`) · dal `sk-p09-4` (f11aacf5 üstü) · **iOS ile AYNI SAAT inmeli**
 - **Ayna:** `m3` iOS'ta doğan grup (`i18n-tohum.mjs:95` `SERVER_DOGUMLU = ['train']`).
   - `node tools/sk-icerik/i18n-tohum.mjs --ref 9dd01596` → fark yalnız iki anahtar: EN «REQUEST NOT ACCEPTED» · «REQUEST · NOT ACCEPTED», TR «İSTEK KABUL EDİLMEDİ» · «İSTEK · KABUL EDİLMEDİ».
