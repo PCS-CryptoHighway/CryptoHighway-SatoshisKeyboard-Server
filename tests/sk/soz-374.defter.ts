@@ -115,5 +115,6 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // :296 · :305 EN/TR baytı) → defterde, Onay 213 bekledi. Onay 213 (`DENETIM-TR-ONAY-213-2026-11-02.md`, başka göz): 2/2 ONAY, 0 DÜZELT
 // → mühür `sk-train-etiket` ONAY_213 (+ EN ONAY_213_EN); defter yine boş.
 // I-P09c D1 (546): eski build'in tanımadığı derste START yerine `train:kart.guncelle` (EN/TR sunucuda doğdu; emsal iOS
-// `errors.tpsl.clientOutdated` «… için uygulamayı güncelle») → defterde, Onay 217 bekliyor (yazan onaylamaz — KARAR 81 c).
-export const SOZ_374_I18N_ONAYSIZ: string[] = ['train:kart.guncelle'];
+// `errors.tpsl.clientOutdated` «… için uygulamayı güncelle») → defterde, Onay 217 bekledi. Onay 217 (`DENETIM-TR-ONAY-217-2026-11-02.md`,
+// başka göz): 1/1 ONAY, 0 DÜZELT → mühür `sk-train-etiket` ONAY_217 (+ EN ONAY_217_EN); defter yine boş.
+export const SOZ_374_I18N_ONAYSIZ: string[] = [];

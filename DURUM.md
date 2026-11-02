@@ -1,5 +1,9 @@
 # DURUM — Server
 
+## 2026-11-02 · 542 · Onay 217 mührü — `train:kart.guncelle` · dal `sk-p08-zod`
+- **Onay 217** (`DENETIM-TR-ONAY-217-2026-11-02.md`, başka göz): 1 ONAY, bayt aynen (genişlik bulgusu iOS yerleşimine ait). `sk-train-etiket` `ONAY_217` (+ `ONAY_217_EN`) sha256[:12] mührü + canlı dil denetimi; `index.json i18n.onaysiz.tr` ve `soz-374` defteri boş.
+- **Kanıt:** `tests/sk` TAM aşağıda (yalnız Onay 215'in bilinen iOS aynası A1/A4 beklenir) · ad taraması 0.
+
 ## 2026-11-02 · 542 · `train:kart.guncelle` (I-P09c D1, 546) · dal `sk-p08-zod` (ayrı commit) · **TR Onay 217 bekliyor**
 - **Değişen:** EN «UPDATE THE APP TO PLAY THIS LESSON» / TR «BU DERS İÇİN UYGULAMAYI GÜNCELLE» — eski build'in tanımadığı derste START yerine. Manifest 1444 → 1445 (train 462 → 463); onaysız defter `index.json` + `soz-374`; `sk-train-etiket` «onay 217 bekliyor» testi baytı ve canlı dili (OLD/ESKİ/OUTDATED/DESTEKLENMİYOR/HATA… yok) sabitler.
 - **Ölçülen örtüşme:** iOS `forceUpdate.title` EN «Update Required» / TR «Güncelleme Gerekli» (`Localizable.strings` en:801 · tr:746) bütün uygulamayı durduran perdenin başlığı; gövdesi «… App Store'dan güncelle» (tr:747) ama «bu sürüm artık desteklenmiyor» diye başlar — yeni satır o suçlama cümlesini almaz, yalnız fiili. Aynı rolde en yakın emsal iOS `errors.tpsl.clientOutdated` TR «TP/SL ayarlamak için uygulamayı güncelle.» (tr:670) — «… için uygulamayı güncelle» kalıbı birebir; Server `terminal:poz.guncelle` «EMİRLERİ GÜNCELLE» aynı fiil, başka nesne. Çatışma yok (KARAR 57: «güncelle» tek anlam).
