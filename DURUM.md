@@ -1,5 +1,12 @@
 # DURUM — Server
 
+## 2026-11-02 · 551b · i18n ayna A4 — P08 iOS (548 + 546) `sk.train.p08.*` Server'a · dal `sk-551b-p08-ayna` ← origin/sk 111199e8 · worktree `../Server-551` · Opus 5.5 · orkestra local_938ef051 · **iniş orkestranın, P08 iOS inişlerinden sonra**
+- **Kaynak:** iOS geçici birleşimi `1fcafa4f` = 548 `72a2f90e` (I-P08a) + 546 `eb778a6e` (I-P08b karne), ikisi de c86bf2cf'den; geçici detached worktree `IOS-551tmp`, iş bitince silindi. Tek çakışma `Localizable.strings` en/tr: iki ayrık blok (p08 22 + karne 7) → birleşim (önce I-P08a, sonra karne); DURUM.md/nobetler.sh tek taraf (Server okumaz). `kaynakIzi` bu geçici commit'i gösterir.
+- **Ekleme:** **29 anahtar × EN+TR** (`p08.*` 22 · `p08.karne.*` 7), iOS sırasıyla, `i18n-tohum.mjs` çevirimiyle; TR Onay 208/209 metni bayt bayt (A4 bayt kıyası yeşil), TR eksiği 0. Manifest üreticiyle: anahtar 1323 → 1352, train 341 → 370, +7 `train:` yerTutucu; başka alan değişmedi.
+- **Kanıt (iOS 1fcafa4f):** A4 en/tr yeşil, süit 8/8 · 26 DB'siz nöbet + i18n süiti **27/27 süit, 870/870** · tsc 0. iOS main c86bf2cf'ye karşı da 8/8 (Server'da doğan grupta fazla anahtar serbest) → iniş sırası A4'ü kırmaz.
+- **Mutasyon:** `p08.karne.pozisyon` silindi → A4 en+tr kırmızı · TR `p08.liq` «LİK» → «LIK» → A4 tr kırmızı; geri alınca yeşil.
+- **Tam süit:** koşulmadı (yalnız katalog JSON + manifest).
+
 ## 2026-11-02 · 551 · i18n ayna A4 — 159 `sk.train.*` anahtar Server ← iOS main c86bf2cf · dal `sk-551-a4-ayna` ← origin/sk 84ca2897 · worktree `../Server-551` · Opus 5.5 · orkestra local_938ef051 · **iniş orkestranın**
 - **Ölçüm:** `i18n-tohum-ayna` A4 en/tr kırmızı (origin/sk'te de): iOS'ta olup katalogda olmayan **159 `sk.train.*` anahtar × 2 dil** (ikiplan 35 · p07 38 · yayma 23 · p05 19 · p03 17 · p02 11 · p04 10 · p01 6). Değişen değer 0. A1–A3, A5–A7 yeşildi (train Server'da doğan grup; A1 onu iOS'tan okumaz).
 - **Yön:** `train` = `serverDogumlu` → metnin evi Server; iOS ayna. iOS ileri gittiği için katalog iOS'a getirildi (test gevşetilmedi). 159 anahtar EN+TR `train.json` sonuna iOS sırasıyla, `i18n-tohum.mjs`in çevirimiyle (`%@`/`%N$@` → `{{pN}}`, kaçış çözümü); TR eksiği 0. Manifest üreticiyle (`--ref c86bf2cf`): anahtar 1164 → 1323, train 182 → 341, +41 `train:` yerTutucu; başka grupta değişiklik yok (anlamsal diff).

@@ -4,8 +4,8 @@
   "nobet": "tools/nobet/sk_i18n_parite_guard.py",
   "kaynak": "IOS/CryptoHighway/Localization/{en,tr}.lproj/Localizable.strings › sk.*",
   "kaynakIzi": {
-   "commit": "c86bf2cf0cce6ec6f9d079c0f736657098ec1c9a",
-   "dal": "c86bf2cf",
+   "commit": "1fcafa4f28d9dea46b3ada1551f73a48e373903f",
+   "dal": "1fcafa4f",
    "kirli": false,
    "tarih": "2026-11-02"
   },
@@ -29,7 +29,7 @@
   "serverDogumlu": [
    "train"
   ],
-  "anahtar": 1323,
+  "anahtar": 1352,
   "grup": {
    "bar": 9,
    "deneme": 22,
@@ -58,7 +58,7 @@
    "caravan": 7,
    "ors": 88,
    "paket": 63,
-   "train": 341
+   "train": 370
   },
   "bekleyen": {
    "tr": []
@@ -1782,6 +1782,68 @@
     "tr": [
      "%1$@",
      "%2$@"
+    ]
+   },
+   "train:p08.ac": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:p08.atr": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:p08.atrBirim": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p08.fundingSonraki": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:p08.olcekUcu": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p08.son": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p08.karne.acilistaAtr": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
     ]
    }
   }
