@@ -1,5 +1,9 @@
 # DURUM — Server
 
+## 2026-11-02 · 542 · `SK_TRAIN_SURE_TAVANI` açıklama yorumu (P09 kapanış denetimi KUYRUK K2) · dal `sk-bayrak-metni` ← sk e59fa696
+- **Değişen (yalnız yorum):** `feature-flag.service.ts:289` «iOS build TestFlight'ta en eskisi olana dek kapalı» → «yalnız yeni ham değeri tanıyan iOS build App Store'dayken açılır». Tohum `description` dizesi zaten «TestFlight» demiyor, değişmedi (DB'ye giden metin aynı); davranış değişmez. `DURUM.md:191` tarihçe satırı yeniden yazılmadı.
+- **Kanıt:** tsc 0 · `sk-train-sure` + `sk-train-sure-p04` + bayrak tohum süitleri aşağıda · ad taraması 0.
+
 ## 2026-11-02 · 552 · Onay 216 — P04 süre satırları ONAY + ⓘ zaman birimi DÜZELT · dal `sk-p04-sure` (dfa3046b üstü)
 - **Hüküm** (`DENETIM-TR-ONAY-216-2026-11-02.md`): A 2 ONAY · B 3 DÜZELT.
 - **A:** `p04.sure.hatirlat` · `p04.sure.kapandi` bayt aynen → mühür yeni `tests/sk/tr-onay-216-p04.test.ts` `ONAY_216` (TR e51c924a49c2 / 07cad3bdfb96) + `ONAY_216_EN` (0e08c0a822c9 / 93418fac5ca3). Onay 213 kalıbı: ayrı dosya, ayrı ad. `index.json` onaysız 0 · `SOZ_374_I18N_ONAYSIZ` = [].

@@ -286,7 +286,8 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
       'Kapalıyken soket açılmaz; toplamlar alt sınırdır, kopuş deliği kısmi sayılır.',
   },
   // S-P09-4 (2026-11-02, P09-EXPIRE-TASLAK d1 · P09-PLAN :422): yarım kalan P09 turu — 7. gün tek dönüş zili,
-  // 14. gün SURESI_DOLDU. Ham değeri çözen iOS build TestFlight'ta en eskisi olana dek kapalı kalır (d1 Z2).
+  // 14. gün SURESI_DOLDU. Yalnız yeni ham değeri (SURESI_DOLDU) tanıyan iOS build App Store'dayken açılır (d1 Z2 ·
+  // P09 kapanış denetimi KUYRUK K2; TestFlight'ta olması yetmez — mağazadaki eski build değeri çözemez).
   {
     key: 'SK_TRAIN_SURE_TAVANI',
     description:
