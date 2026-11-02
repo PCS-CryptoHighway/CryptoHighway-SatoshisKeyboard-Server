@@ -4,10 +4,10 @@
   "nobet": "tools/nobet/sk_i18n_parite_guard.py",
   "kaynak": "IOS/CryptoHighway/Localization/{en,tr}.lproj/Localizable.strings › sk.*",
   "kaynakIzi": {
-   "commit": "4286ae9fc299ca22279d01cdcc62b8ac8d22cc7e",
-   "dal": "sk",
+   "commit": "c86bf2cf0cce6ec6f9d079c0f736657098ec1c9a",
+   "dal": "c86bf2cf",
    "kirli": false,
-   "tarih": "2026-10-30"
+   "tarih": "2026-11-02"
   },
   "yon": "tohum iOS → Server (bir kez); sonra Server → iOS (I-A1 ayna.py --i18n) · sk-core · RN",
   "bicim": {
@@ -29,7 +29,7 @@
   "serverDogumlu": [
    "train"
   ],
-  "anahtar": 1164,
+  "anahtar": 1323,
   "grup": {
    "bar": 9,
    "deneme": 22,
@@ -58,7 +58,7 @@
    "caravan": 7,
    "ors": 88,
    "paket": 63,
-   "train": 182
+   "train": 341
   },
   "bekleyen": {
    "tr": []
@@ -1436,6 +1436,352 @@
     ],
     "tr": [
      "%@"
+    ]
+   },
+   "train:p02.serit.rozet": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p02.serit.kalan": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p02.gunTamam": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p02.sonSinyal": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p04.karakter.bekliyor": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p03.sekme.kirilim": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p03.sekme.puan": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p03.sekme.disarida": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p03.izle.puanlaniyor": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p03.disaridaFark": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p03.ortHacimDeger": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:p03.karakter.sayilan": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p05.tus.bitis": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p05.tus.geriGosterim": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p05.enHareketli": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p05.karakter.bekliyorBir": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p05.karakter.bekliyor": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p01.tus.baslat": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p01.tus.acik": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:p01.karakter.bekliyor": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p01.karakter.sayac": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:p01.karakter.sayacBir": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:yayma.ozet.simdi": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:yayma.ozet.takvim": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:yayma.birim.dk": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:yayma.birim.saat": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:yayma.birim.saatler": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:yayma.birim.gun": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:yayma.birim.gunler": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:ikiplan.parcaNN": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:ikiplan.canli": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:ikiplan.biter": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:ikiplan.gun": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:ikiplan.berabere": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:ikiplan.tutarBitis": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:p07.baslik": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p07.merdivenNotu": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p07.karne.baslik": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p07.karne.dolum": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p07.karne.kilit": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:p07.karne.tamam": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
     ]
    }
   }
