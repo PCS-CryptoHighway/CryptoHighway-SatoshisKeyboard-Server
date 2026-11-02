@@ -72,6 +72,45 @@ function metinSabiti(sabitler: DersSabitleri, ad: string): string {
   return s.deger
 }
 
+/**
+ * S-P09-4 · yarım tur süre sabitleri (EXPIRE d1 §3 · P09-PLAN :422, kaynak izi SZDYJYT2): pilotta yok, ders JSON'unda.
+ * Ayrı okunur — `rejimSabitleri` bunları İSTEMEZ: tur, açılış anının sabit kopyasını taşır; bu sabitlerden önce açılan
+ * tur da kalıbın her çağrısında çalışmalı (süre okuyucusu kopyayı dersin güncel değerleriyle tamamlar, tur.service).
+ */
+export const REJIM_SURE_SABITLERI = { IDLE_BELL_MS: 604_800_000, IDLE_CLOSE_MS: 1_209_600_000 } as const
+
+export interface RejimSureSabitDegerleri {
+  IDLE_BELL_MS: number
+  IDLE_CLOSE_MS: number
+}
+
+export function rejimSureSabitleri(sabitler: DersSabitleri): RejimSureSabitDegerleri {
+  const d = { IDLE_BELL_MS: sayiSabiti(sabitler, 'IDLE_BELL_MS'), IDLE_CLOSE_MS: sayiSabiti(sabitler, 'IDLE_CLOSE_MS') }
+  for (const ad of ['IDLE_BELL_MS', 'IDLE_CLOSE_MS'] as const) {
+    if (!Number.isInteger(d[ad]) || d[ad] < 1) throw new RangeError(`rejim: ${ad} pozitif tamsayı olmalı`)
+  }
+  if (d.IDLE_BELL_MS >= d.IDLE_CLOSE_MS) throw new RangeError('rejim: zil kapanıştan önce gelmeli')
+  return d
+}
+
+/** S-P09-4 · uykudaki turun süre durumu (EXPIRE d1 §2): sayaç son KİLİT anından (`lockT`, sonuç anı değil). */
+export interface RejimSureDurumu {
+  sonKilitMs: number
+  okunan: number
+  /** son kilit + IDLE_BELL_MS geçti (tek dönüş zili) */
+  hatirlat: boolean
+  /** son kilit + IDLE_CLOSE_MS geçti (SURESI_DOLDU) */
+  kapat: boolean
+}
+
+/** Açık okuma varken ya da okuma yokken null: puanlama kesilmez, süre işlemez. */
+export function rejimSureDurumu(t: RejimSureSabitDegerleri, okumalar: readonly Okuma[], simdiMs: number): RejimSureDurumu | null {
+  if (!okumalar.length || okumalar.some(rejimAcikMi)) return null
+  const sonKilitMs = Math.max(...okumalar.map((z) => z.lockT))
+  const gecen = simdiMs - sonKilitMs
+  return { sonKilitMs, okunan: okumalar.length, hatirlat: gecen >= t.IDLE_BELL_MS, kapat: gecen >= t.IDLE_CLOSE_MS }
+}
+
 /** Ders sabitlerini oku (yoksa hata — sabit uydurulmaz). */
 export function rejimSabitleri(sabitler: DersSabitleri): RejimSabitDegerleri {
   const s = (ad: string) => sayiSabiti(sabitler, ad)
@@ -363,7 +402,8 @@ export interface RejimTurKarnesi {
   isabet: { trend: { dogru: number; toplam: number }; yatay: { dogru: number; toplam: number } }
   atrOrt: number | null
   /** Pilot tur rozeti: DAILY STREAK (3'ü sonuçlandı, VOID yok) · VOID (kapandı, VOID var) · AÇIK. */
-  rozet: 'SERI' | 'VOID' | 'ACIK'
+  /** S-P09-4: SURESI_DOLDU yalnız sefer süre tavanıyla kapandıysa (karne katmanı yazar; burada okumadan türemez). */
+  rozet: 'SERI' | 'VOID' | 'ACIK' | 'SURESI_DOLDU'
 }
 
 /** Pilot `renderF4`: turun okumaları (n sırası). */

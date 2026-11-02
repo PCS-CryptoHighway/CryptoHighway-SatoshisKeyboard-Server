@@ -99,6 +99,8 @@ import {
   rejimKutusu,
   rejimPuanlandiMi,
   rejimSabitleri,
+  rejimSureDurumu,
+  rejimSureSabitleri,
   rejimTurKarnesi,
   type Okuma,
   type RejimTurDurumu,
@@ -1053,9 +1055,13 @@ const rejimEki: KalipEki = {
     const zs = (t: SeferTurOzeti) => okumalari(t.durumVerisi);
     const ders = rejimDersKarnesi(sb, g.dersTurlari.flatMap(zs), g.dersTurlari.filter((t) => zs(t).length).length);
     const tur = rejimTurKarnesi(sb, g.turlar.flatMap(zs));
+    // S-P09-4: süre tavanıyla kapanan sefer — rozet SURESI_DOLDU + sebep satırı (sunucu kurar, KARAR 61; seri yok).
+    const sure = g.durum === 'SURESI_DOLDU' ? rejimSureSabitleri(s) : null;
     return {
       // Tur numarası = oyuncunun okumalı P09 turları (sefer = 1 tur; açık/bu tur en son açılan).
-      tur: { yer: ders.tum.tur, ...tur },
+      tur: sure
+        ? { yer: ders.tum.tur, ...tur, rozet: 'SURESI_DOLDU', sureSatiri: { anahtar: 'train:p09.sure.kapandi', degerler: { p1: sayi(tur.okunan), p2: sayi(GUN_SAY(sure.IDLE_CLOSE_MS)) } } }
+        : { yer: ders.tum.tur, ...tur },
       ders: { ...ders, cumle: ders.cumle ? rejimCumleleri(ders.cumle) : null },
       puan: null,
     };
@@ -1069,7 +1075,28 @@ const rejimEki: KalipEki = {
         return cumle ? [{ olay: `rejim:${z.id}:${z.st}`, cumle, ...(z.resT === undefined ? {} : { anMs: z.resT }), veri: { okumaId: z.id, okumaDurumu: z.st } }] : [];
       });
   },
+  /**
+   * S-P09-4 (EXPIRE d1 §2.1–2.2): uykuda (okuma var, açık okuma yok) son kilitten IDLE_BELL_MS → tek dönüş zili
+   * (olay uyku başına tekil: son kilit anı; yeniden kilit + yeniden uyku = yeni tek zil), IDLE_CLOSE_MS → kapanış
+   * (SURESI_DOLDU; olay = kapanışın tek zili). Kapanış anı gelmişse dönüş zili yok.
+   */
+  sureTavani(s, dv, simdi) {
+    const t = rejimSureSabitleri(s);
+    const d = rejimSureDurumu(t, okumalari(dv), simdi);
+    if (!d || !d.hatirlat) return null;
+    const veri = { okunan: String(d.okunan), sonKilitMs: String(d.sonKilitMs) };
+    const kapanis = d.kapat
+      ? { olay: 'rejim:sureDoldu', cumle: { anahtar: 'train:p09.sure.kapandi', degerler: { p1: sayi(d.okunan), p2: sayi(GUN_SAY(t.IDLE_CLOSE_MS)) } }, anMs: d.sonKilitMs + t.IDLE_CLOSE_MS, veri }
+      : null;
+    const zil = kapanis
+      ? null
+      : { olay: `rejim:hatirlat:${d.sonKilitMs}`, cumle: { anahtar: 'train:p09.sure.hatirlat', degerler: { p1: sayi(d.okunan), p2: sayi(GUN_SAY(t.IDLE_CLOSE_MS - t.IDLE_BELL_MS)) } }, anMs: d.sonKilitMs + t.IDLE_BELL_MS, veri };
+    return { zil, kapanis };
+  },
 };
+
+/** Süre sabiti (ms) → tam gün (cümlenin sayısı; sabitler gün katıdır). */
+const GUN_SAY = (ms: number) => Math.round(ms / 86_400_000);
 
 // ─── KAYIT ──────────────────────────────────────────────────────────────────
 

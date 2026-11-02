@@ -32,7 +32,7 @@
   "READER_KARARI": "oyunun kendi kuralı; kaynak = Reader KARARI + dosya:satır"
  },
  "olcum": {
-  "kayit": 171,
+  "kayit": 172,
   "kod_cakismasi": 0,
   "govde_cakismasi_oneksiz": 0,
   "anahtar_cakismasi": 0
@@ -41,7 +41,7 @@
   "UYUSMUYOR": 20,
   "DOGRULANDI": 60,
   "DOGRULANAMADI": 57,
-  "READER_KARARI": 34
+  "READER_KARARI": 35
  },
  "kayitlar": [
   {
@@ -11663,6 +11663,46 @@
     "kaynak": {
      "en": "Game setting · no decision record",
      "tr": "Oyun ayarı · karar kaydı yok"
+    },
+    "oyunda": null,
+    "gercekte": null
+   }
+  },
+  {
+   "kod": "SZDYJYT2",
+   "anahtar": "p09-sure-tavani",
+   "kategori": "sure_zaman",
+   "tur": "OYUN_KURALI",
+   "durum": "READER_KARARI",
+   "olgu": "P09 yarım tur: açık okuması kalmamış turda son kilitten IDLE_BELL_MS (7 gün) sonra tek dönüş zili (push yok), IDLE_CLOSE_MS (14 gün) sonra sunucu turu ve seferi SURESI_DOLDU kapatır; ödül/seri/yol yok, karne yazılır. Sayaç son kilit anından (lockT) başlar; açık okuma varken ikisi de olmaz.",
+   "gercek_deger": "IDLE_BELL_MS = 604800000 (7 gün) · IDLE_CLOSE_MS = 1209600000 (14 gün)",
+   "kaynak": {
+    "ad": "Orkestra KARARI (KARAR 16 ile, P09-PLAN-2026-11-02.md :422)",
+    "url": null,
+    "erisim_tarihi": "2026-11-02",
+    "canli_olcum": null,
+    "karar_satiri": "P09-PLAN-2026-11-02.md :422 (EXPIRE d1 KABUL: 7 gün tek dönüş zili · 14 gün SURESI_DOLDU) · P09-EXPIRE-TASLAK-2026-11-02.md d1 §3 · ders D1 AI Automation «AI Graph Engineering» [00:36:44–00:37:29] (süre sınırı, «bir hafta») · D2 «The Outreach Cadence Map» [00:03:35–00:04:34] (7. gün yol değişir, 14. gün son kontrol noktası)"
+   },
+   "kanit": "oyun ayarı · türetildi. Ders bu bağlam için sayı vermez; sayılar dersin kendi kontrol noktalarından (D1 bir hafta, D2 7./14. gün). Server src/features/sk-train/kalip/rejim.ts rejimSureSabitleri · rejimSureDurumu; tests/sk/sk-train-sure.test.ts. Ölçüm kapısı: ilk 100 gerçek seferde kilitler arası süre dağılımı (KUYRUK, P09-PLAN S11).",
+   "kullanim": [
+    {
+     "no": 793,
+     "kalem": "P09 yarım tur süre sabitleri",
+     "deger": "IDLE_BELL_MS = 604800000 · IDLE_CLOSE_MS = 1209600000",
+     "dosya": "Server/src/content/sk/train/dersler/p09.json",
+     "satir": 26,
+     "oyuncu_gordugu_yer": "7. gün zil satırı (train:p09.sure.hatirlat) · süresi dolan seferin karne satırı (train:p09.sure.kapandi)",
+     "not": "Bayrak SK_TRAIN_SURE_TAVANI kapalı doğar; açılana dek sunucu uygulamaz (eski iOS build, EXPIRE d1 Z2)."
+    }
+   ],
+   "balon": {
+    "kisa": {
+     "en": "A half-done trend/range round closes 14 days after your last read, with no streak; you get one reminder on day 7.",
+     "tr": "Yarım kalan trend/yatay turu son okumandan 14 gün sonra seri vermeden kapanır; 7. gün bir kez hatırlatılır."
+    },
+    "kaynak": {
+     "en": "The game’s own rule · Satoshi’s Keyboard Train server",
+     "tr": "Oyunun kendi kuralı · Satoshi's Keyboard Train sunucusu"
     },
     "oyunda": null,
     "gercekte": null

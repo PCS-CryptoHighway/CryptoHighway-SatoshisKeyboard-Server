@@ -22,7 +22,9 @@
   "SPACE": { "deger": 4, "kaynakIzi": "EP2GJ9NZ" },
   "NARROW": { "deger": 3, "kaynakIzi": "EP2GJ9NZ" },
   "DIRY": { "deger": 0.5, "kaynakIzi": "EP2GJ9NZ" },
-  "ATRN": { "deger": 14, "kaynakIzi": "AT5HM347" }
+  "ATRN": { "deger": 14, "kaynakIzi": "AT5HM347" },
+  "IDLE_BELL_MS": { "deger": 604800000, "kaynakIzi": "SZDYJYT2" },
+  "IDLE_CLOSE_MS": { "deger": 1209600000, "kaynakIzi": "SZDYJYT2" }
  },
  "metin": {
   "en": {

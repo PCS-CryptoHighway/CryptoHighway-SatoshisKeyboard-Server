@@ -26,6 +26,7 @@ import { TrainHatasi, type CanliFiyat, type DersSabitleri, type TurGorunumu } fr
 import { rejimGorunurDurum, rejimOlayCumlesi, rejimOnizlemesi, trainKalipKaydi } from '../../src/features/sk-train/kalip.kayit';
 import {
   REJIM_SABITLERI,
+  REJIM_SURE_SABITLERI,
   beklenenKutuSonMumMs,
   rejimCumleGirdisi,
   rejimDersKarnesi,
@@ -118,7 +119,9 @@ describe('A · saf kalıp, sabitler ders JSON ile birebir', () => {
     expect([...kod.matchAll(/^import .* from '([^']+)'/gm)].map((m) => m[1]).sort()).toEqual(['../../market/klines.service', '../atr', '../kalip.arayuz', 'zod']);
   });
   it('REJIM_SABITLERI = ders JSON = vektörün pilot sabitleri (ders JSON\'una girmeyen TRY_* hariç)', () => {
-    expect(Object.fromEntries(Object.entries(S).map(([k, v]) => [k, (v as Herhangi).deger]))).toEqual(REJIM_SABITLERI);
+    // S-P09-4: ders JSON = pilot sabitleri + süre tavanı sabitleri (pilotta yok; EXPIRE d1 §3, kaynak izi SZDYJYT2)
+    expect(Object.fromEntries(Object.entries(S).map(([k, v]) => [k, (v as Herhangi).deger]))).toEqual({ ...REJIM_SABITLERI, ...REJIM_SURE_SABITLERI });
+    expect([S.IDLE_BELL_MS!.kaynakIzi, S.IDLE_CLOSE_MS!.kaynakIzi]).toEqual(['SZDYJYT2', 'SZDYJYT2']);
     const { TRY_MAX: _t, RETRY_MS: _r, TRY_MS: _m, ...pilot } = V.sabitler;
     // ATRN: pilot `watr(a, n = 14)` varsayılanı (sabit satırında yok; ders JSON'unda KARAR 34 kodlu)
     expect({ ...Object.fromEntries(Object.entries(pilot).map(([k, v]) => [k, (v as Herhangi).deger ?? v])), ATRN: 14 }).toEqual(REJIM_SABITLERI);

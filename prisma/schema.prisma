@@ -6323,16 +6323,20 @@ model SkAgentPreference {
 
 /// Seferin sonu. BITTI ve IFLAS ikisi de dersin kendi sonudur (kâr şartı yok);
 /// VOID gerçek veri alınamadığı için düşmüş seferdir, yol/seri/ödüle sayılmaz.
+/// SURESI_DOLDU (S-P09-4): yarım kalan sefer, son kilitten 14 gün yeni öğe yok →
+/// sunucu kapattı; bitiş SAYILMAZ (ödül/seri/yol yok), karne yazılır.
 enum SkTrainSeferDurum {
   ACIK
   BITTI
   IFLAS
   VOID
+  SURESI_DOLDU
 }
 
 /// Tur makinesi (§3.6): BEKLIYOR → ACIK → KAPANDI | VOID; sinyal turu
 /// BEKLIYOR → KACIRILDI_GECERLI | KACIRILDI_HATA (KARAR 12/14). Her geçiş
-/// koşullu UPDATE (`WHERE durum = <önceki>`) + `idemKey`.
+/// koşullu UPDATE (`WHERE durum = <önceki>`) + `idemKey`. ACIK → SURESI_DOLDU
+/// (S-P09-4): açık öğesi kalmamış yarım tur, son kilitten 14 gün sonra.
 enum SkTrainTurDurum {
   BEKLIYOR
   ACIK
@@ -6340,6 +6344,7 @@ enum SkTrainTurDurum {
   KACIRILDI_GECERLI
   KACIRILDI_HATA
   VOID
+  SURESI_DOLDU
 }
 
 /// Turu kim kapattı: oyuncunun kendi eylemi mi, oyuncu yokken sunucu mu (KARAR 5).

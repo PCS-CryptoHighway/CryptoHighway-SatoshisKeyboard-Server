@@ -285,6 +285,14 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
       'SK Train tasfiye akışı (Binance forceOrder BTC/ETH/SOL → Redis sk:liq, kapsam aralıklarıyla) — KAPALI DOĞAR. ' +
       'Kapalıyken soket açılmaz; toplamlar alt sınırdır, kopuş deliği kısmi sayılır.',
   },
+  // S-P09-4 (2026-11-02, P09-EXPIRE-TASLAK d1 · P09-PLAN :422): yarım kalan P09 turu — 7. gün tek dönüş zili,
+  // 14. gün SURESI_DOLDU. Ham değeri çözen iOS build TestFlight'ta en eskisi olana dek kapalı kalır (d1 Z2).
+  {
+    key: 'SK_TRAIN_SURE_TAVANI',
+    description:
+      'SK Train yarım tur süre tavanı (P09: son kilitten 7 gün tek dönüş zili, 14 gün SURESI_DOLDU, ödülsüz) — KAPALI DOĞAR. ' +
+      'Kapalıyken worker tarama yapmaz, yeni durum değeri üretilmez.',
+  },
   { key: 'OFFERS_ENABLED', description: 'FAZ-1 Onboarding & Caravan 2.0 offers rail' },
   { key: 'DAILY_ENABLED', description: 'FAZ-2 Daily return (login track + quests)' },
   { key: 'ADS_ENABLED', description: 'FAZ-2 Rewarded ads placements' },

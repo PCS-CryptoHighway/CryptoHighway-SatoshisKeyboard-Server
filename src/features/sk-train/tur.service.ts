@@ -66,6 +66,7 @@ import { TAZE_MS } from '../sk-onboarding/strike.fiyat';
 import { derinlikAl } from './derinlik';
 import { hacim24Al, type Hacim24Sonucu } from './hacim24';
 import type { DerinlikSonucu } from './kalip/likidite';
+import { bayrakAcikMi } from '../sk/sk.service';
 import { SK_WS_KARE_TURU, SK_YAYIN_KANALI } from '../sk/sk.yayin';
 import { TRAIN_VARISI, bekleyenPushuIptalEt, bildir, turOlayiAnahtari, type TrainBildirimi, type TrainBildirimMetni, type TrainDil } from './bildirim';
 import { redisCanliFiyat, sembolTabani, type CanliFiyatKaynagi } from './canli.fiyat';
@@ -298,6 +299,14 @@ export interface KalipEki {
    */
   olayZilleri?(sabitler: DersSabitleri, onceki: unknown, sonraki: unknown): readonly KalipZilOlayi[];
   /**
+   * S-P09-4 (EXPIRE d1 §2.1–2.2 · §2.11): uykudaki yarım turun süre tavanı. Kopuş taramasına biner, yalnız kapalı
+   * doğan `SK_TRAIN_SURE_TAVANI` açıkken. `zil` = tek dönüş zili (olay anahtarı uyku başına tekil; kapanış anı
+   * gelmişse null — kapanacak tura «7 gün sonra kapanır» denmez). `kapanis` doluysa tur + sefer SURESI_DOLDU
+   * (ödülsüz, karne yazılır) ve bu olay kapanışın TEK zilidir (genel tur zili «round closed» yanıltır). null = an yok.
+   * Saf; `sabitler` = turun açılış kopyası, eksik anahtar dersin güncel değeriyle tamamlanır.
+   */
+  sureTavani?(sabitler: DersSabitleri, durumVerisi: unknown, simdiMs: number): { zil: KalipZilOlayi | null; kapanis: KalipZilOlayi | null } | null;
+  /**
    * R3-PLAN (g) · KARAR 146: açık seferin bekleme/izleme görünür durumu (P05 ölçer · P03 izleme) — algılayıcının
    * kendi saf hesabı, worker'ın okuduğu mumlarla. GET /sefer/:id okur; veri yoksa alan null (OFFLINE).
    */
@@ -343,13 +352,18 @@ export interface OnizlemeBaglami {
   bakiyeP1x?: number;
 }
 
+/** S-P09-4: yarım tur süre tavanı bayrağı — KAPALI DOĞAR (eski iOS build yeni ham değeri çözemez, EXPIRE d1 Z2). */
+export const SK_TRAIN_SURE_TAVANI_BAYRAGI = 'SK_TRAIN_SURE_TAVANI';
+/** Bayrağın worker'da yeniden okunma aralığı (her tik DB sorgusu olmasın). */
+export const SURE_BAYRAGI_MEMO_MS = 60_000;
+
 /** S-P08: önizleme perp canlısının sembol başına paylaşım süresi (ms; `TAZE_MS`ten kısa). */
 export const PERP_ONIZLEME_MEMO_MS = 1000;
 
 /** Karne girdisi (sefer sonu; Blok 533: `ACIK` = sefer sürerken `araKarne`). */
 export interface KarneGirdisi {
   dersId: string;
-  durum: 'BITTI' | 'IFLAS' | 'ACIK';
+  durum: 'BITTI' | 'IFLAS' | 'ACIK' | 'SURESI_DOLDU';
   baslangicP1x: number;
   turlar: readonly SeferTurOzeti[];
   dersTurlari: readonly SeferTurOzeti[];
@@ -554,6 +568,8 @@ export interface TurOrtami {
   hacim24?: (sembol: string, omurMs: number) => Promise<Hacim24Sonucu>;
   uyu?: (ms: number) => Promise<void>;
   rastgele?: () => number;
+  /** S-P09-4: global bayrak okuyucu (varsayılan `sk.service › bayrakAcikMi`); yoksa kapalı sayılır. */
+  bayrak?: (key: string) => Promise<boolean>;
 }
 
 export interface TrainKancalari {
@@ -618,6 +634,7 @@ export function varsayilanOrtam(): TurOrtami {
     derinlik: (sembol, limit, secenek) => derinlikAl(sembol, limit, secenek),
     uyu: (ms) => new Promise((r) => setTimeout(r, ms)),
     rastgele: Math.random,
+    bayrak: bayrakAcikMi,
   };
 }
 
@@ -1521,6 +1538,7 @@ export class TurServisi implements HatServisi {
    */
   async kopusTara(an: Date): Promise<number> {
     const simdi = an.getTime();
+    await this.sureTara(an); // S-P09-4: bayrak kapalıyken sorgu yok (bugünkü tarama aynen aşağıda)
     const kaliplar = this.o.kaliplar().filter((k) => typeof k.kopusVoidEdilirMi === 'function');
     if (kaliplar.length === 0) return 0;
     const satirlar = await this.o.db.skTrainTur.findMany({
@@ -1543,6 +1561,96 @@ export class TurServisi implements HatServisi {
       }
     }
     return sayi;
+  }
+
+  // ── S-P09-4 · süre tavanı (EXPIRE d1) ───────────────────────────────────
+
+  private sureBayragi: { ms: number; acik: boolean } | null = null;
+  /** Gönderilmiş dönüş zilleri (`turId:olay`) — her tik `bildir`e gitmesin; yeniden başlatmada `bildir` tekilliği korur. */
+  private readonly sureZilleri = new Set<string>();
+
+  /** `SK_TRAIN_SURE_TAVANI` (kapalı doğar), dakikada bir okunur; okunamazsa kapalı. */
+  private async sureTavaniAcik(simdi: number): Promise<boolean> {
+    if (this.sureBayragi && simdi >= this.sureBayragi.ms && simdi - this.sureBayragi.ms < SURE_BAYRAGI_MEMO_MS) return this.sureBayragi.acik;
+    let acik = false;
+    try {
+      acik = (await this.o.bayrak?.(SK_TRAIN_SURE_TAVANI_BAYRAGI)) === true;
+    } catch {
+      acik = false;
+    }
+    this.sureBayragi = { ms: simdi, acik };
+    return acik;
+  }
+
+  /** Turun açılış sabit kopyası, eksik anahtar dersin güncel değeriyle (bu sabitlerden önce açılan tur). */
+  private sureSabitleri(dersId: string, m: MotorDurumu): DersSabitleri {
+    return { ...(this.o.icerik().dersler.get(dersId)?.sabitler ?? {}), ...m.sabitler };
+  }
+
+  /** Worker her tik (kopuş taramasıyla): uykudaki yarım turlara dönüş zili · süresi dolanı kapat. Kapattığı tur sayısı. */
+  async sureTara(an: Date): Promise<number> {
+    const simdi = an.getTime();
+    const kaliplar = this.o.kaliplar().filter((k) => typeof k.sureTavani === 'function');
+    if (kaliplar.length === 0 || !(await this.sureTavaniAcik(simdi))) return 0;
+    const satirlar = await this.o.db.skTrainTur.findMany({
+      where: { durum: 'ACIK', kalip: { in: kaliplar.map((k) => k.id) } },
+      select: { id: true, userId: true, seferId: true, kalip: true, sonucJson: true, sefer: { select: { dersId: true } } },
+    });
+    let sayi = 0;
+    for (const t of satirlar) {
+      try {
+        const kalip = kaliplar.find((k) => k.id === t.kalip)!;
+        const m = motorOku(t.sonucJson);
+        const k = kalip.sureTavani!(this.sureSabitleri(t.sefer.dersId, m), m.durumVerisi, simdi);
+        if (!k) continue;
+        if (k.zil && !this.sureZilleri.has(`${t.id}:${k.zil.olay}`)) {
+          await this.sureZiliYaz(t, t.sefer.dersId, k.zil, simdi);
+          this.sureZilleri.add(`${t.id}:${k.zil.olay}`);
+        }
+        if (k.kapanis && (await this.sureDoldur(t.id, an))) sayi += 1;
+      } catch (error) {
+        logger.error('sk.train.sure_failed', { turId: t.id, error: String((error as Error)?.message ?? error) });
+      }
+    }
+    return sayi;
+  }
+
+  private async sureZiliYaz(tur: { id: string; userId: string; seferId: string }, dersId: string, o: KalipZilOlayi, simdi: number): Promise<void> {
+    const d = this.o.icerik().dersler.get(dersId);
+    const b = olayZilBildirimi(tur, dersId, o, d ? { en: d.metin.en.sonucCumleleri, tr: d.metin.tr.sonucCumleleri } : undefined);
+    if (b) await this.o.bildir(b, new Date(Math.min(o.anMs ?? simdi, simdi)));
+    else logger.error('sk.train.olay_metni_yok', { turId: tur.id, olay: o.olay, anahtar: o.cumle.anahtar });
+  }
+
+  /**
+   * Süresi dolan yarım tur → SURESI_DOLDU (kilit altında koşul yeniden: arada kilit geldiyse no-op). Sefer de
+   * SURESI_DOLDU (`seferSonu`), bitenTur/bakiye değişmez, `turKapanisi` yok, `seferSonu` kancası sayılmaz
+   * (`ilerleme.service` yalnız BITTI|IFLAS), karne yazılır. Kapanış zili kalıbın olayı. Kapandıysa true.
+   */
+  async sureDoldur(turId: string, an: Date): Promise<boolean> {
+    const simdi = an.getTime();
+    const t0 = await this.o.db.skTrainTur.findUniqueOrThrow({ where: { id: turId } });
+    if (TERMINAL_TUR_DURUMLARI.has(t0.durum)) return false;
+    const sonuc = await this.o.db.$transaction(async (tx) => {
+      await this.kilitle(tx, t0.seferId, t0.id);
+      const t = await tx.skTrainTur.findUniqueOrThrow({ where: { id: turId }, include: { dolumlar: true } });
+      if (t.durum !== 'ACIK') return null;
+      const { dersId } = await tx.skTrainSefer.findUniqueOrThrow({ where: { id: t.seferId }, select: { dersId: true } });
+      const m = motorOku(t.sonucJson);
+      const k = this.kalip(t.kalip)?.sureTavani?.(this.sureSabitleri(dersId, m), m.durumVerisi, simdi);
+      if (!k?.kapanis) return null;
+      const b = birikimBaslat(t, m);
+      adimEkle(b, { durum: 'SURESI_DOLDU', dolumlar: [], durumVerisi: m.durumVerisi, sonuc: { suresiDoldu: { olay: k.kapanis.olay } }, seferSonu: 'SURESI_DOLDU' });
+      return { yazim: await this.yaz(tx, t, b, 'SUNUCU', simdi), dersId, kapanis: k.kapanis };
+    });
+    if (!sonuc) return false;
+    await this.sonrasi(sonuc.yazim, simdi);
+    try {
+      await this.sureZiliYaz(sonuc.yazim.tur, sonuc.dersId, sonuc.kapanis, simdi);
+    } catch (error) {
+      logger.error('sk.train.sure_zil_failed', { turId, error: String((error as Error)?.message ?? error) });
+    }
+    return true;
   }
 
   // ── Geçiş ───────────────────────────────────────────────────────────────
@@ -1646,7 +1754,7 @@ export class TurServisi implements HatServisi {
    * Kalıp karne vermiyorsa yazılmaz (null kalır — uydurma karne yok). Kayıpsız
    * JSON (B1). Hata geçişi geri almaz (loglanır; karne sonradan yeniden kurulabilir).
    */
-  private async karneYaz(tx: Tx, t: SkTrainTur, sefer: SkTrainSefer, durum: 'BITTI' | 'IFLAS'): Promise<void> {
+  private async karneYaz(tx: Tx, t: SkTrainTur, sefer: SkTrainSefer, durum: 'BITTI' | 'IFLAS' | 'SURESI_DOLDU'): Promise<void> {
     try {
       const karne = await this.karneKur(tx, t.kalip, motorOku(t.sonucJson).sabitler, sefer, durum);
       if (karne === null) return;
@@ -1734,7 +1842,7 @@ interface Yazim {
   /** Bu işlem turu KAPANDI'ya geçirdi → `turKapanisi` bir kez. */
   turKapandi: boolean;
   /** Bu işlem seferi ACIK → BITTI|IFLAS'a geçirdi → `seferSonu` bir kez. */
-  seferSonu: { seferId: string; durum: 'BITTI' | 'IFLAS'; kosulTuttu?: boolean } | null;
+  seferSonu: { seferId: string; durum: 'BITTI' | 'IFLAS' | 'SURESI_DOLDU'; kosulTuttu?: boolean } | null;
   /** R3-PLAN (c): bu yazımın kalıp olayları → işlem sonrası zile (`sonrasi`). */
   olaylar: readonly KalipZilOlayi[];
 }
@@ -1765,7 +1873,7 @@ export interface Birikim {
   kapanisMumMs: number | null;
   netP1x: number | null;
   sonuc: Record<string, unknown> | null;
-  seferSonu?: 'BITTI' | 'IFLAS';
+  seferSonu?: 'BITTI' | 'IFLAS' | 'SURESI_DOLDU';
 }
 
 export function birikimBaslat(t: SkTrainTur, m: MotorDurumu): Birikim {

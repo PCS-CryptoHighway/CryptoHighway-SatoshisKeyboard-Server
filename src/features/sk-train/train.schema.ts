@@ -276,7 +276,7 @@ export const TurDtoSemasi = z
     id: z.string(),
     sira: z.number().int(),
     kalip: TrainKalipSemasi,
-    durum: z.enum(['BEKLIYOR', 'ACIK', 'KAPANDI', 'KACIRILDI_GECERLI', 'KACIRILDI_HATA', 'VOID']),
+    durum: z.enum(['BEKLIYOR', 'ACIK', 'KAPANDI', 'KACIRILDI_GECERLI', 'KACIRILDI_HATA', 'VOID', 'SURESI_DOLDU']),
     sembol: z.string(),
     aralik: z.string(),
     acilisMumMs: z.number().int().nullable(),
@@ -339,7 +339,7 @@ export const SeferDtoSemasi = z
   .object({
     id: z.string(),
     dersId: z.string(),
-    durum: z.enum(['ACIK', 'BITTI', 'IFLAS', 'VOID']),
+    durum: z.enum(['ACIK', 'BITTI', 'IFLAS', 'VOID', 'SURESI_DOLDU']),
     baslangicP1x: p1x,
     bakiyeP1x: p1x,
     /** null = sefer kalıpla biter (KARAR 39). `baslangicP1x == 0` → istemci bakiye satırı çizmez, `bakiyeP1x` = NET. */
@@ -436,7 +436,7 @@ export const IlerlemeDtoSemasi = z
   .object({
     seferler: z.array(
       z
-        .object({ id: z.string(), dersId: z.string(), durum: z.enum(['ACIK', 'BITTI', 'IFLAS', 'VOID']), bitti: zaman.nullable(), karne: z.record(z.unknown()).nullable() })
+        .object({ id: z.string(), dersId: z.string(), durum: z.enum(['ACIK', 'BITTI', 'IFLAS', 'VOID', 'SURESI_DOLDU']), bitti: zaman.nullable(), karne: z.record(z.unknown()).nullable() })
         .strict(),
     ),
     /** Ders başına: biten sefer, en iyi karne, son oynama (`SkTrainIlerleme`). */

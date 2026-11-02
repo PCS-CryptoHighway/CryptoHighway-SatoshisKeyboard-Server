@@ -1,5 +1,47 @@
 # DURUM — Server
 
+## 2026-11-02 · 552 · 4b S-P09-4 — yarım P09 turu: 7. gün tek dönüş zili · 14. gün SURESI_DOLDU · dal `sk-p09-4` ← iniş paketi 30504759 · **kapalı bayrak `SK_TRAIN_SURE_TAVANI`; ad çifti iOS I-P09c (546) ile aynı saat**
+- **Plan/karar:** `P09-EXPIRE-TASLAK-2026-11-02.md` d1 §2–§5 · P09-PLAN :422 (orkestra, KARAR 16; D1 AI Graph Engineering [00:36:44–00:37:29] · D2 Outreach Cadence Map [00:03:35–00:04:34]).
+- **Şema (yalnız ekleme):** `SkTrainTurDurum` + `SkTrainSeferDurum` += `SURESI_DOLDU`; göç `20261102120000_sk_train_suresi_doldu` (`ADD VALUE IF NOT EXISTS`, emsal `LEGEND_LOST`). `0_baseline` tablo aynasıdır, enum değerleri zincirden gelir (ölçüldü; `kurulum-tabani` yeşil). `KAPANIS_SEBEPLERI` `ActiveMissionCloseReason` aynası — Train enum'u değil, dokunulmadı (ölçüldü).
+- **Arayüz/sözleşme:** `TERMINAL_TUR_DURUMLARI` + `TUR_GECISLERI` (ACIK → SURESI_DOLDU) · `KalipAdimi.seferSonu` · Zod tur `:279` · sefer `:342` · ilerleme `:439`.
+- **Sabitler:** `p09.json` `IDLE_BELL_MS` 604 800 000 · `IDLE_CLOSE_MS` 1 209 600 000, kaynak izi **SZDYJYT2** (`sure_zaman`, READER_KARARI, kayıt 172). Ayrı okuyucu `rejimSureSabitleri`. `rejimSabitleri` bunları istemez: açılışta dondurulan sabit kopyasında yoksa eski tur kırılmazdı. Süre okuyucusu kopyayı dersin güncel sabitiyle tamamlar.
+- **Kural (saf, `rejim.ts`):** `rejimSureDurumu`: açık okuma ya da okuma yoksa null. Sayaç son **kilit** anından (`lockT`). ≥ 7 gün zil, ≥ 14 gün kapanış.
+- **Kanca** `KalipEki.sureTavani` (rejim eki): 7–14 gün arası tek dönüş zili (olay `rejim:hatirlat:<son kilit>` = uyku başına tekil; yeniden kilit + uyku = yeni tek zil). 14 günde zil yok, kapanış olayı `rejim:sureDoldu`.
+- **Servis:** `kopusTara` başında `sureTara` (bayrak dakikada bir okunur; kapalıysa sorgu yok, bugünkü tarama aynen). `sureDoldur` `voidEt` kalıbında: sefer kilidi altında koşulu yeniden okur, `seferSonu: 'SURESI_DOLDU'` → `yaz()` seferi SURESI_DOLDU yazar (BITTI değil).
+  - Değişmeyenler: `bitenTur` · bakiye · `turKapanisi` yok.
+  - `seferSonu` kancası `{sayildi:false}` (`ilerleme.service:142`) → `bitenSefer`, yol, ustalık, ödül 0.
+  - `karneYaz` yazar: rozet `SURESI_DOLDU` + `tur.sureSatiri` (`train:p09.sure.kapandi`, p1 okunan, p2 gün).
+  - Ortamda `bayrak` okuyucu (varsayılan `bayrakAcikMi`); yoksa kapalı.
+- **Sapma (bilerek, EXPIRE d1 §2.7'den):** genel tur zili (`KAPANDI|VOID`) SURESI_DOLDU'ya **genişletilmedi**. Onun metni «Train · round closed · net» olurdu, yanıltıcı. Kapanışın tek zili kalıbın cümlesi. Test: kapanışta tam 2 satır (7. gün + kapanış).
+- **Bayrak:** `SK_TRAIN_SURE_TAVANI` tohumda, KAPALI DOĞAR. Kapalıyken yeni ham değer üretilmez (EXPIRE d1 Z2 sıra kuralı: önce iOS hoşgörülü çözümleme TF'de).
+- **i18n (TR onay bekliyor, defter + `soz-374` aynası):**
+  - `durum.suresiDoldu` EXPIRED · SÜRESİ DOLDU (E4, m3 eşlemesi).
+  - `p09.sure.hatirlat` «Kilitli okuma: {{p1}}/3. Yeni okuma kilitle; yoksa bu tur {{p2}} gün sonra Daily Streak vermeden kapanır.»
+  - `p09.sure.kapandi` «Tur {{p1}}/3 okumayla kapandı: {{p2}} gün yeni okuma yok. Daily Streak vermez.»
+  - KARAR 60: bu rolde TR «seri» 0 → «Daily Streak».
+  - Onay 210 (86) ve 211 mühürleri değişmedi; yeni satırlar mühür kümelerinin dışında.
+- **Test `sk-train-sure` (11):**
+  - S saf: sınırlar −1 ms / tam an · çapa lockT · açık okuma null · kanca · karne.
+  - B bayrak tohumu.
+  - D DB, gerçek P09 mumları + gerçek `bildir` + gerçek `ilerleme.service`:
+    - Bayrak kapalı (ya da okuyucusuz) 15. gün: yazım 0, zil 0, ACIK.
+    - 7. gün tek satır (tik tekrarı + yeniden başlatma). 14. gün SURESI_DOLDU + yukarıdaki ödül sıfırları + karne + tek kapanış zili + yeni sefer.
+    - Yeniden kilit sayacı sıfırlar (k2 → k110, 2 okuma).
+    - Sabitlerden önce açılmış tur kapanır.
+    - Açık okumada 30 günde kapanmaz; erken `sureDoldur` no-op.
+- **Mutasyon** (`tools/nobet/train_sure_mutasyon.py`): 18/18 öldü, sağ 0 (karne `train-sure-mutasyon-karnesi.txt`).
+- **Yan etki ve geri alma:** bu worktree'nin `node_modules`'u `../Server-542/node_modules` bağlantısıydı. İlk `prisma generate` 542'nin istemcisine SURESI_DOLDU yazdı. Hemen geri alındı: 542'de kendi şemasından `prisma generate`, SURESI_DOLDU 0 isabet. Bu worktree artık kendi APFS klonu `node_modules`'unu kullanır.
+- **TABAN BULGUSU (iniş paketi 30504759 de kırmızı):** `canli-dil` iki kuralda kırmızı, ikisi de 4b'den önce.
+  - (1) KARAR 60: `p09.seriYok` TR «Bu tur seri vermez.» (Onay 210, sk'de).
+  - (2) KARAR 65: `p09.seriSatiri` TR «günlük görev» (Onay 211, pakette). Kural `Günlük Görev(?!ler)` yasaklar.
+  - Ölçüm: paket geçici worktree'de koşuldu, 2 kırmızı. Hedefli kümede bu süit yoktu.
+  - Onaylı bayt değiştirilmedi; öneri baytlar orkestraya (yeni Onay): `p09.seriYok` «Bir okumanın mum kaydı eksikti. Bu tur Daily Streak vermez.» · `p09.seriSatiri` «Gold · Günlük Görevler ve sezona yazıldı.»
+- **KUYRUK:**
+  - P04 4c (aynı kanca, `bolge`).
+  - S-P09-5 «bırak».
+  - İlk 100 sefer süre dağılımı (S11).
+  - Bayrak açılışı: iOS I-P09c TestFlight'ta en eski aktif build olunca.
+
 ## 2026-11-02 · 552 · 4a d1 — iniş denetimi (DENETIM-INIS-4a-UYKU-2026-11-02.md, İNİŞ, D yok) Z notları · dal `sk-train-uyku` (8a8fd4cd üstü)
 - **Z3 · bilerek fark (yalnız hata yolu), testle:** hat uyku boyunca tiklemediyse ve aradaki bir mumun kaydı yoksa, atlamalı yol P09 kilidini kabul eder (mum istemez, imleç tek adım). Bugünkü yol `kararOncesiIsle`de 409 `MARKET_OFFLINE` (`neden: MUM_EKSIK`) atardı. Sonuç değeri değişmez (o mum uykudaki turu değiştirmezdi); oyuncuya daha az 409. `sk-train-uyku` «Z3» iki yolu yan yana sabitler.
 - **Z1 · yapıldı:** `gorunurDurum` (`tur.service.ts`) uyanık imleçten okur. Bugün görünür çıktı aynı (rejim `bekliyor` yalnız açık okuma varken, bolge imleç okumaz) → mutant z1 eşdeğer, karnede gerekçeli.

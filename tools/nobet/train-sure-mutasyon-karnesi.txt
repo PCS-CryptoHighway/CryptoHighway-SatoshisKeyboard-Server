@@ -1,0 +1,22 @@
+# S-P09-4 · yarım P09 turu süre tavanı · elle mutasyon (tools/nobet/train_sure_mutasyon.py) · hedef tests/sk/sk-train-sure.test.ts · 2026-11-02
+s01-zil-siniri	ÖLDÜ
+s02-kapanis-siniri	ÖLDÜ
+s03-capa-sonuc-ani	ÖLDÜ
+s04-acik-okumada-isler	ÖLDÜ
+s05-ilk-kilitten-sayar	ÖLDÜ
+k01-kapanista-da-zil	ÖLDÜ
+k02-zil-gun-sayisi	ÖLDÜ
+k03-zil-anahtari-uykusuz	ÖLDÜ
+k04-karne-satirsiz	ÖLDÜ
+k05-karne-rozetsiz	ÖLDÜ
+t01-sefer-bitti-sayilir	ÖLDÜ
+t02-kilitte-yeniden-bakmaz	ÖLDÜ
+t03-bayrak-yok-sayilir	ÖLDÜ
+t04-genel-zil-de	ÖLDÜ
+t05-kapanis-zili-yok	ÖLDÜ
+t06-ders-sabiti-tamamlanmaz	ÖLDÜ
+t07-taramaya-binmez	ÖLDÜ
+a01-gecis-izinsiz	ÖLDÜ
+öldü 18 / 18 · eşdeğer 0 · sağ 0
+# t02 ilk biçimi derlenmedi (kapanis tip daralması); zamanı kaydıran biçimle yeniden yazıldı, test «erken sureDoldur no-op» eklendi.
+# Bilerek mutant yok: `sureZilleri` belleği (silinse `bildir` tekilliği yine tek satır yazar — yalnız fazla upsert; davranış eşdeğer).

@@ -58,16 +58,18 @@ export const TERMINAL_TUR_DURUMLARI: ReadonlySet<TrainTurDurumu> = new Set([
   'KACIRILDI_GECERLI',
   'KACIRILDI_HATA',
   'VOID',
+  'SURESI_DOLDU',
 ])
 
 /** İzinli geçişler (aynı duruma kalmak "devam"dır, geçiş sayılmaz). */
 export const TUR_GECISLERI: Readonly<Record<TrainTurDurumu, readonly TrainTurDurumu[]>> = {
   BEKLIYOR: ['ACIK', 'KACIRILDI_GECERLI', 'KACIRILDI_HATA', 'VOID'],
-  ACIK: ['KAPANDI', 'VOID'],
+  ACIK: ['KAPANDI', 'VOID', 'SURESI_DOLDU'],
   KAPANDI: [],
   KACIRILDI_GECERLI: [],
   KACIRILDI_HATA: [],
   VOID: [],
+  SURESI_DOLDU: [],
 }
 
 /** §3.4 hata kodları → HTTP. İstemci tek satır gösterir; hata ekranı yok. */
@@ -223,7 +225,7 @@ export interface KalipAdimi<S> {
   netP1x?: number
   sonuc?: Record<string, unknown>
   /** Kalıp seferi bu turla bitiriyorsa (ör. iflas çizgisi). Yoksa motor `hedefTur`a bakar. */
-  seferSonu?: 'BITTI' | 'IFLAS'
+  seferSonu?: 'BITTI' | 'IFLAS' | 'SURESI_DOLDU'
 }
 
 /**
