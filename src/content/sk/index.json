@@ -4,8 +4,8 @@
   "nobet": "tools/nobet/sk_i18n_parite_guard.py",
   "kaynak": "IOS/CryptoHighway/Localization/{en,tr}.lproj/Localizable.strings › sk.*",
   "kaynakIzi": {
-   "commit": "1fcafa4f28d9dea46b3ada1551f73a48e373903f",
-   "dal": "1fcafa4f",
+   "commit": "9dd01596f083720a155d4bc3c9d2b3fc9ad61377",
+   "dal": "9dd01596",
    "kirli": false,
    "tarih": "2026-11-02"
   },
@@ -29,7 +29,7 @@
   "serverDogumlu": [
    "train"
   ],
-  "anahtar": 1442,
+  "anahtar": 1444,
   "grup": {
    "bar": 9,
    "deneme": 22,
@@ -44,7 +44,7 @@
    "pil": 13,
    "cip": 56,
    "bolum": 16,
-   "m3": 142,
+   "m3": 144,
    "arcade": 49,
    "events": 24,
    "rozet": 6,
@@ -64,7 +64,10 @@
    "tr": []
   },
   "onaysiz": {
-   "tr": []
+   "tr": [
+    "m3:durum.istekReddi",
+    "m3:piyasa.hata.istekReddi"
+   ]
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",

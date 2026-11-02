@@ -1,5 +1,27 @@
 # DURUM — Server
 
+## 2026-11-02 · 552 · m3 ×2 aynası — `durum.istekReddi` · `piyasa.hata.istekReddi` (554 4xx-3, iOS 9dd01596 `sk-4xx-3`) · dal `sk-p09-4` (f11aacf5 üstü) · **iOS ile AYNI SAAT inmeli**
+- **Ayna:** `m3` iOS'ta doğan grup (`i18n-tohum.mjs:95` `SERVER_DOGUMLU = ['train']`).
+  - `node tools/sk-icerik/i18n-tohum.mjs --ref 9dd01596` → fark yalnız iki anahtar: EN «REQUEST NOT ACCEPTED» · «REQUEST · NOT ACCEPTED», TR «İSTEK KABUL EDİLMEDİ» · «İSTEK · KABUL EDİLMEDİ».
+  - Manifest `kaynakIzi` 1fcafa4f → 9dd01596 · anahtar 1442 → 1444 · m3 142 → 144. 1fcafa4f'ten beri başka iOS'ta doğan fark yok (ölçüldü).
+  - Biçim: `piyasa.hata` ailesi büyük harf + « · » (TICKER · ALINMIŞ emsali).
+- **Defter:** `index.json` `onaysiz.tr` += `m3:durum.istekReddi`, `m3:piyasa.hata.istekReddi` (üretici denetimi geçti, onaysız 2) · `SOZ_374_I18N_ONAYSIZ` aynı. TR Onay 212 ek okuması bekliyor.
+- **İniş sırası (ölçüldü, `i18n-tohum-ayna` A1–A6):**
+
+  | senaryo | Server | iOS | sonuç |
+  |---|---|---|---|
+  | bugün | f11aacf5 | sk 408d3cce | 8/8 yeşil |
+  | Server önce | bu commit | sk (anahtar yok) | A1 · A2 · A6 kırmızı |
+  | iOS önce | f11aacf5 | 9dd01596 | A1 kırmızı (m3 «JSON'da yok» ×2) |
+  | birlikte | bu commit | 9dd01596 | yalnız A4 TR: `p09.seriYok` iOS'ta Onay 210 baytı |
+
+  - **Sıra:** kırmızısız sıra yok → ikisi aynı saatte iner (ad çifti gibi).
+  - iOS dalı inmeden önce Server'da doğan Train aynasını Onay 212 baytlarıyla tazelemeli: en az `sk.train.p09.seriYok` TR «… Daily Streak vermez.». A4 iOS'ta ne varsa ölçer; `p09.seriSatiri` · `p09.sure.*` · `durum.suresiDoldu` iOS'a girerse onlar da f11aacf5 baytıyla.
+  - Pre-push kancası bu süiti koşmaz (NOBETLER'de yok) → arada kalan pencere iniş kapısını değil tam süiti kırmızı yapar.
+- **Kanıt:**
+  - `tests/sk/` tam koşusu (kilit, 14:48–): 185 süit · **1 kırmızı süit / 3 kırmızı test** (yalnız `i18n-tohum-ayna` A1 · A2 · A6 = «Server önce» satırı; iOS sk'ye karşı) · 3740 geçti · 1 atlandı.
+  - Birlikte senaryosu (`CHW_IOS_REF=9dd01596`): 7/8, kalan A4 = `p09.seriYok` iOS tazelemesi.
+
 ## 2026-11-02 · 552 · Onay 212 — onaylı baytlar + mühürler + «yatay» kararı · dal `sk-p09-4` (ffad49b0 üstü) · **`tests/sk` 185/185 · 0 kırmızı**
 - **Hüküm** (`DENETIM-TR-ONAY-212-2026-11-02.md`): 3 ONAY · 2 DÜZELT · KARAR.
 - **Baytlar:**

@@ -108,4 +108,6 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // sebep satırı `train:p09.sure.kapandi` (pilotta yok; söz EXPIRE d1 E4 · KARAR 57 m3 «SÜRESİ DOLDU» eşlemesi) → defterde,
 // onay okuması bekledi. Onay 212 (`DENETIM-TR-ONAY-212-2026-11-02.md`, başka göz): 2 ONAY · 1 DÜZELT («gündür») → mühür
 // `sk-train-etiket` ONAY_212 (+ EN ONAY_212_EN; `p09.seriYok` · `p09.seriSatiri` yeniden onay aynı Onay'da); defter yine boş.
-export const SOZ_374_I18N_ONAYSIZ: string[] = [];
+// 554 4xx-3 (iOS 9dd01596): m3 kök durum ailesinin dürüst 4xx satırı `durum.istekReddi` · `piyasa.hata.istekReddi` (iOS'ta doğar,
+// Server aynası `i18n-tohum --ref 9dd01596`) → defterde, Onay 212 ek okuması bekliyor (yazan onaylamaz — KARAR 81 c).
+export const SOZ_374_I18N_ONAYSIZ: string[] = ['m3:durum.istekReddi', 'm3:piyasa.hata.istekReddi'];
