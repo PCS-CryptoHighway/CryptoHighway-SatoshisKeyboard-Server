@@ -11693,6 +11693,15 @@
      "satir": 26,
      "oyuncu_gordugu_yer": "7. gün zil satırı (train:p09.sure.hatirlat) · süresi dolan seferin karne satırı (train:p09.sure.kapandi)",
      "not": "Bayrak SK_TRAIN_SURE_TAVANI kapalı doğar; açılana dek sunucu uygulamaz (eski iOS build, EXPIRE d1 Z2)."
+    },
+    {
+     "no": 799,
+     "kalem": "P10 yarım tur süre sabitleri",
+     "deger": "IDLE_BELL_MS = 604800000 · IDLE_CLOSE_MS = 1209600000",
+     "dosya": "Server/src/content/sk/train/dersler/p10.json",
+     "satir": 24,
+     "oyuncu_gordugu_yer": "7. gün zil satırı (train:p10.sure.hatirlat) · süresi dolan seferin karne satırı (train:p10.sure.kapandi)",
+     "not": "P09 EXPIRE d1 kuralı birebir (P10-PLAN §3 ders 9, kabul (i)); P10 süre yolu S-P10-3'e kadar ders başına kapalı (KARAR 149). C-P10 d1 2026-11-05."
     }
    ],
    "balon": {

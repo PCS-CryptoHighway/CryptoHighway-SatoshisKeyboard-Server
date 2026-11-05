@@ -20,7 +20,9 @@
   "PENCERE_OMRU_GUN": { "deger": 7, "kaynakIzi": "EPFR14KA" },
   "DENEME_MS": { "deger": 30000, "kaynakIzi": "EPFR14KA" },
   "DENEME_TAVANI": { "deger": 10, "kaynakIzi": "EPFR14KA" },
-  "TAVAN_MS": { "deger": 300000, "kaynakIzi": "EPFR14KA" }
+  "TAVAN_MS": { "deger": 300000, "kaynakIzi": "EPFR14KA" },
+  "IDLE_BELL_MS": { "deger": 604800000, "kaynakIzi": "SZDYJYT2" },
+  "IDLE_CLOSE_MS": { "deger": 1209600000, "kaynakIzi": "SZDYJYT2" }
  },
  "metin": {
   "en": {
