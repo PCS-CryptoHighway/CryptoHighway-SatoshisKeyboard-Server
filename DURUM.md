@@ -1,5 +1,10 @@
 # DURUM — Server
 
+## 2026-11-05 · 542 · S-P10-0 — P10 ad çifti: `ikili` TRAIN_KALIPLARI'na · dal `sk-p10-server` ← sk 97c9f95e, rebase 5cef2476 (552 S-P04k üstü) · Opus 5.5 · orkestra local_938ef051 · **iOS eşi I-P10a-0 (549) aynı saatte iner (T7)**
+- **Değişen** (`P10-PLAN-2026-11-05.md` §3 Dalga 0 birebir, S-P09-0 emsali): `kalip.arayuz.ts` `TRAIN_KALIPLARI` + `'ikili'` · `sema.json` `kalip` enum aynası · yeni `kalip/ikili.ts` boş iskelet (her bağ 400 `INVALID_DECISION`; saf) · `kalip.kayit.ts` `KALIP_BAGLARI` + `[ikiliKalibi, ikiliEki]` (`seferTanimi` null → ders hazır değil, listede yok; bağlar S-P10-2).
+- **Test:** `sk-train-icerik` ad kümesi = tablodaki kalıplar + `ikili` (P10 KALIP satırı C-P10'da, `p10.json` doğunca); `sk-train-k` R: `ikili` iskeleti kayıtta, `seferTanimi` null, üç bağ 400.
+- **Kanıt:** tsc 0 · bütün `tests/sk/sk-train*` + `tests/sk/train` 33 süit 1261/1262 — tek kırmızı bilinen yük oynaklığı `sk-train-541-zil-klines` K1 (tek başına 20/20) · `tests/sk` TAM aşağıda · ad taraması 0.
+
 ## 2026-11-05 · 552 · S-P04k (C) — m3 `durum.sinirli` (429, Onay 219) · dal `sk-p04k` (dffdad97 üstü)
 - **Bayt (orkestra ile gelen Onay 219 sonucu; DÜZELT «ÇOK İSTEK» → «ÇOK FAZLA İSTEK»):** EN «TOO MANY REQUESTS · WAIT A MINUTE» · TR «ÇOK FAZLA İSTEK · BİR DAKİKA BEKLE». `m3.json` EN/TR `durum.istekReddi`ın yanına. Kökte `DENETIM-TR-ONAY-219*` dosyası yok (ölçüldü); bayt orkestranın mesajından.
 - **Yön** (EL-KITABI «i18n yönü», 2026-11-05): `m3` dahil her `sk.*` Server'da doğar. Bu yüzden üreteç (`i18n-tohum --ref`) `m3` için koşulmadı. iOS'tan yeniden üretirdi: anahtarı siler, Onay 215 «1SA»yı geri alırdı. Manifest sayıları elle: anahtar 1451 → 1452, m3 144 → 145; parite guard 1452/1452 · onaysız 0.

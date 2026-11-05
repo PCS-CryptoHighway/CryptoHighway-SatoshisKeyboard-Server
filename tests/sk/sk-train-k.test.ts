@@ -97,6 +97,13 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     }
     expect(KALIP_BAGLARI.map(([k]) => k)).toEqual(expect.arrayContaining([tpSlKalibi, cagriKalibi, likiditeKalibi, tasfiyeKalibi]));
   });
+  it('S-P10-0 · `ikili` iskeleti: kayıtta, ders hazır değil (`seferTanimi` null), her bağ 400 INVALID_DECISION', () => {
+    const k = trainKalipKaydi().find((x) => x.id === 'ikili')!;
+    expect(k.seferTanimi!({}, 'P10')).toBeNull();
+    for (const bag of [() => k.dogrula({}, {}), () => k.ac({}, undefined as never, null), () => k.ilerlet({}, undefined as never, [])]) {
+      expect(bag).toThrow(expect.objectContaining({ kod: 'INVALID_DECISION', http: 400 }));
+    }
+  });
   it('S-P09-2 · `rejim` kayıtta: sefer tanımı KARAR 39 (0 · 1 · 15m), kart okuması, karar öncesi mumlar, push yok', () => {
     const k = trainKalipKaydi().find((x) => x.id === 'rejim')!;
     expect(k.seferTanimi!(sabitler('P09'), 'P09')).toEqual({ baslangicP1x: 0, hedefTur: 1, aralik: '15m', sembol: 'BTCUSDT' });

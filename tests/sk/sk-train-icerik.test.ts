@@ -132,8 +132,9 @@ describe('İ2 · kalıp ve tür', () => {
     P09: ['T012', 'ALGI'],
   };
 
-  it('S-P09-0 · kalıp adları: tablodaki kalıplar + `rejim` (P09; dersi C-P09 ile doğar) = TRAIN_KALIPLARI (iOS T7 kaynağı)', () => {
-    expect([...new Set([...Object.values(KALIP), 'rejim'])].sort()).toEqual([...TRAIN_KALIPLARI].sort());
+  it('S-P09-0 · S-P10-0 · kalıp adları: tablodaki kalıplar + `ikili` (P10; dersi C-P10 ile doğar) = TRAIN_KALIPLARI (iOS T7 kaynağı)', () => {
+    expect([...new Set([...Object.values(KALIP), 'ikili'])].sort()).toEqual([...TRAIN_KALIPLARI].sort());
+    expect(DERSLER.filter((d) => d.kalip === 'ikili').map((d) => d.id)).toEqual(DERSLER.some((d) => d.id === 'P10') ? ['P10'] : []);
     expect(DERSLER.filter((d) => d.kalip === 'rejim').map((d) => d.id)).toEqual(DERSLER.some((d) => d.id === 'P09') ? ['P09'] : []);
   });
 
