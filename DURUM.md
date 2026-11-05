@@ -1,5 +1,51 @@
 # DURUM — Server
 
+## 2026-11-05 · 552 · S-P10-2 — P10 kalıp `ikili` (korelasyon) · dal `sk-p10-2` ← sk cfe1225a
+- **Saf kural** (`kalip/ikili.ts`, pilot :379-:433 · :517 · :622-:633 birebir):
+  - pencere: UTC gün sınırından önce kapanmış son 120 mum; bugünün açık mumu girmez;
+  - hizalama: 120/120, açılışlar eşit, son açılış = sınır − 1 gün;
+  - Pearson kapanış fiyatında, r15/30/90/120 ve dördünün ortalaması;
+  - bölge: > +0,5 BİRLİKTE · < −0,5 TERS · sınır dahil GEVŞEK;
+  - tahmin = `+(adım × 0,05).toFixed(2)`;
+  - kapı sırası: LISTE_DISI → AYNI_COIN → ADIM → BEKLEYEN_VAR → 409 PENCERE_ESKI (7 gün; sınıra oturmayan pencere de) → TUR_DOLU;
+  - kaçan seri: 30 sn deneme; iki deneme arası > 60 sn olan boşluk sayılmaz; VOID yalnız 10 deneme ∧ 5 dk canlı birlikte tutunca, tahmin başına ve tur içinde (KARAR 140);
+  - tur sonu: 5 ölçülen tahmin;
+  - karne: isabet · tembel · kazandı (isabet > tembel) · ortalama fark · 15 gün uzaklığı · tablo (çift başına son ölçüm).
+- **Kalıp nesnesi:**
+  - iç karar strict ve sunucu kurar: istemci `baglam` gönderemez;
+  - `ac` / `kararVer`: kapı + kayıt; 5. ölçülende KAPANDI, net 0;
+  - `ilerlet`: '-' aralık, işlem yok;
+  - `kopusVoidEdilirMi` / `kismiVoid` / `uykuda` tanımsız (plan S1).
+- **Kayıt eki** (`kalip.kayit` P10):
+  - sefer 0 · 1 · '-';
+  - `istemciTurAc`: kapılar ağdan önce; iki seri aynı istekte okunur; seri yoksa `bekliyor`;
+  - mum sayısı = 120 + pencere yaşı (bugün 120, önizlemeyle aynı memo);
+  - `kararGorunur` {a, b, tahmin};
+  - görünür durum strict;
+  - önizleme: iki normalleştirilmiş çizgi; r · ort · bölge yok; tek seri yoksa kilit açık, ikisi yoksa OFFLINE, açık tur kapısı gösterilir;
+  - karne + `ikiliCumleleri` (C-P10 şablon adları; yalnız KAPANDI'da);
+  - zil yalnız geçişte (bekliyor → ölçüldü/void), push yok;
+  - süre tavanı P09 d1 birebir.
+- **Motor** (`tur.service`):
+  - `bekleyenTara` `kopusTara` tikinde çalışır; ağ işlem dışında, yazım tur kilidi altında ve iç durum değişmediyse (`sureDoldur` emsali);
+  - `KalipEki.sureYalnizYayinda` (KARAR 149; motor ders `durum`unu okur). Ölçüldü: sefer zaten yalnız `yayinda` derste açılır, kapı S-P10-3'e dek üretimde tetiklenmez, ders yayından çekilirse süre yolunu kapatır;
+  - `KalipEki.turKararAni` (KARAR 32: KAPANDI'da `kararAni` = 5. ölçülen tahminin KİLİT anı). `ilerleme.service` / `odul.ts` dokunulmadı (kabul h).
+- **Testler:**
+  - `sk-train-kalip-p10` 28: saf + kalıp nesnesi + **V vektör** (C-P10 gerçek Binance 1d; 70/70 ölçüm, normalleştirme, 3 tur karnesi bayt bayt, hizasız seri).
+  - `sk-train-p10-db` 6:
+    - önizleme;
+    - kilit;
+    - kaçan seri + tek zil;
+    - 4 ölçülmüş + 1 VOID, tur ACIK, kopuş VOID yapmaz;
+    - KAPANDI + kaybedilen tur seri yazar (gerçek `turKapanisi`) + seri günü 5. kilit;
+    - süre kapısı.
+  - Envanterler: `sk-train-k` (S-P10-0 iskelet testi S-P10-2 anlamına; U kart/sefer) · `sk-train-tpsl-gorunur` K.
+- **Mutasyon** `tools/nobet/train_p10_mutasyon.py` **39/39**:
+  - ilk koşu 34/39;
+  - sağ kalan 4 (tahmin yuvarlaması · ±20 ucu · zil tekrarı · seri günü) ve derlenmeyen 1 testleri sıkılaştırdı;
+  - yeniden koşu 5/5.
+- **Not:** biten seferde yeni kilit 409 `CAMPAIGN_CLOSED` (motor kalıba ulaşmadan; kalıbın `TUR_DOLU` dalı savunma).
+
 ## 2026-11-05 · 541 · K1 kararsız zil sırası onarıldı — `bildir` createdAt kesin artar · dal `sk-541-k1` ← sk 1eac0314 · Opus 5.5 · orkestra local_938ef051 · **iniş orkestranın**
 - **Kök sebep** (552 ölçtü, aşağıda 552 S-P04k): `NotificationDelivery.createdAt` TIMESTAMP(3); aynı ms'deki iki satır `(createdAt, id=uuid)` sırasında rastgele yer değiştirir. Gelen kutusu da aynı sırayı kullanır (`delivery.config.ts`: sentAt, createdAt, id desc) → **ürün kusuru da**, yalnız test değil.
 - **Onarım (en dar):** `bildirim.ts › bildir` advisory kilidin altında oyuncunun son satırını okur, `createdAt = max(şimdi, son + 1 ms)` yazar. Şema/migration yok; `sıra` sütunu (ORDER BY createdAt, sıra) migration + gelen kutusu sıralaması ister, elendi. Saat Prisma istemcisinden (`@default(now())` ile aynı kaynak); ham SQL `now()` timestamptz ↔ dilimsiz sütun 2 saat kaydırdı (ilk deneme, ölçüldü, atıldı).
