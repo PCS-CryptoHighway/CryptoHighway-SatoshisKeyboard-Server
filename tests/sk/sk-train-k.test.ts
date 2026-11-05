@@ -32,7 +32,7 @@ import { hamDefterCevir } from '../../src/features/sk-train/derinlik';
 import { isaretliSanalDolar } from '../../src/features/sk-train/zil.metni';
 import { trainIcerigiOku, trainSemaJson, type TrainIcerigi } from '../../src/features/sk-train/icerik.yukleyici';
 import { BellekTurMotoru, TRAIN_HATA_HTTP, TrainHatasi, type CanliFiyat, type DersSabitleri } from '../../src/features/sk-train/kalip.arayuz';
-import { KALIP_BAGLARI, kartOkumasi, trainKalipKaydi } from '../../src/features/sk-train/kalip.kayit';
+import { KALIP_BAGLARI, kartOkumasi, kartTahmini, trainKalipKaydi } from '../../src/features/sk-train/kalip.kayit';
 import { BOLGE_SABITLERI } from '../../src/features/sk-train/kalip/bolge';
 import { P03_SABITLERI, cagriKalibi } from '../../src/features/sk-train/kalip/cagri';
 import { likiditeKalibi, type DerinlikSonucu, type LikiditeTurSonucu } from '../../src/features/sk-train/kalip/likidite';
@@ -42,7 +42,15 @@ import type { FundingKaydi, PerpKaynagi } from '../../src/features/sk-train/perp
 import { P01_SABITLERI, P05_SABITLERI, tpSlKalibi } from '../../src/features/sk-train/kalip/tp-sl-tur';
 import { P06_SABITLERI } from '../../src/features/sk-train/kalip/zamana-yayma';
 import type { MumKaynagi } from '../../src/features/sk-train/mum.service';
-import { TasfiyeKarnesiSemasi, TasfiyeSonucSemasi } from '../../src/features/sk-train/train.schema';
+import {
+  IkiliGorunurDurumSemasi,
+  IkiliKararGovdesiSemasi,
+  IkiliKilitReddiSemasi,
+  IkiliOnizlemeDtoSemasi,
+  IkiliOnizlemeSorgusuSemasi,
+  TasfiyeKarnesiSemasi,
+  TasfiyeSonucSemasi,
+} from '../../src/features/sk-train/train.schema';
 import { PERP_ONIZLEME_MEMO_MS, TurServisi, kaliplariYukle, motorBaslangicSonucu, motorOku, type TurOrtami } from '../../src/features/sk-train/tur.service';
 import type { Prisma } from '@prisma/client';
 import { sinyalBul, teklifUygunMu, utcGunAraligi } from '../../src/features/sk-train/kalip/sinyal-seferi';
@@ -103,6 +111,38 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     for (const bag of [() => k.dogrula({}, {}), () => k.ac({}, undefined as never, null), () => k.ilerlet({}, undefined as never, [])]) {
       expect(bag).toThrow(expect.objectContaining({ kod: 'INVALID_DECISION', http: 400 }));
     }
+  });
+  it('S-P10-1 · kart `tahmin`: ikili `ROUND` ölçülen tahmin (tek kaynak `kartTahmini`); başka kalıpta null; tamsayı değilse hata', () => {
+    const k = trainKalipKaydi().find((x) => x.id === 'ikili')!;
+    const S = (deger: unknown) => ({ ROUND: { deger, kaynakIzi: 'X' } }) as unknown as DersSabitleri;
+    expect(kartTahmini(k, S(5))).toEqual({ sayi: 5 });
+    expect(trainKalipKaydi().filter((x) => x.kartTahmin).map((x) => x.id)).toEqual(['ikili']);
+    expect(kartTahmini(trainKalipKaydi().find((x) => x.id === 'rejim'), S(5))).toBeNull();
+    expect(() => kartTahmini({ kartTahmin: () => ({ sayi: 2.5 }) }, S(5))).toThrow(RangeError);
+    expect(DersKartiDtoSemasi.shape.tahmin.safeParse({ sayi: 5 }).success).toBe(true);
+    expect(DersKartiDtoSemasi.shape.tahmin.safeParse({ sayi: 0 }).success).toBe(false);
+  });
+  it('S-P10-1 · sözleşme: önizleme `r`/`ort`/`bolge` taşımaz; coin kodu USDT\'siz; tahmin adımı tamsayı; görünür durum katı; PENCERE_ESKI 409', () => {
+    // önizleme: kilitten önce ölçüm yok (P10-PLAN §4 S8) — alan kümesi birebir, sızıntı alanı reddedilir
+    expect(Object.keys(IkiliOnizlemeDtoSemasi.shape).sort()).toEqual(['a', 'b', 'canli', 'eksik', 'kalip', 'kilitAcik', 'neden', 'okunduMs', 'pencereMs', 'seri'].sort());
+    const o = { kalip: 'ikili', a: 'BTC', b: 'PAXG', pencereMs: 1793836800000, okunduMs: 1793840000000, seri: { t: [1793750400000], a: [100], b: [100] }, eksik: null, kilitAcik: true, neden: null, canli: { a: null, b: { fiyat: 3300, zamanMs: 1793840000000 } } };
+    expect(IkiliOnizlemeDtoSemasi.safeParse(o).success).toBe(true);
+    for (const sizinti of [{ r: 0.4 }, { ort: 0.4 }, { bolge: 'GEVSEK' }]) expect(IkiliOnizlemeDtoSemasi.safeParse({ ...o, ...sizinti }).success).toBe(false);
+    // sembol sözleşmesi: yalnız coin kodu (P09 grafik 400 dersi)
+    expect(IkiliOnizlemeSorgusuSemasi.safeParse({ a: 'BTC', b: 'PAXG' }).success).toBe(true);
+    for (const q of [{ a: 'BTCUSDT', b: 'PAXG' }, { a: 'btc', b: 'PAXG' }, { a: 'BTC' }]) expect(IkiliOnizlemeSorgusuSemasi.safeParse(q).success).toBe(false);
+    const g = { a: 'BTC', b: 'PAXG', pencereMs: 1793836800000, tahminAdim: 7 };
+    expect(IkiliKararGovdesiSemasi.safeParse(g).success).toBe(true);
+    for (const x of [{ ...g, tahminAdim: 0.35 }, { ...g, b: 'PAXGUSDT' }, { ...g, baglam: {} }, { ...g, tahmin: 0.35 }]) expect(IkiliKararGovdesiSemasi.safeParse(x).success).toBe(false);
+    expect(IkiliKilitReddiSemasi.safeParse({ neden: 'BEKLEYEN_VAR' }).success).toBe(true);
+    expect(IkiliKilitReddiSemasi.safeParse({ neden: 'PENCERE_ESKI' }).success).toBe(false); // 409, ayrı kod
+    // görünür durum: katı, ölçülmemiş tahminde sonuç alanları null
+    const t = { id: 't1', n: 1, a: 'BTC', b: 'ETH', pencereMs: 1793836800000, kilitMs: 1793840000000, tahminAdim: 14, tahmin: 0.7, deneme: 1, st: 'bekliyor', olcum: null, bolge: null, tahminBolge: 'BIRLIKTE', isabet: null, fark: null, eksikSeri: null, olay: null };
+    const gd = { tahminler: [t], sayac: { olculen: 0, boyu: 5, isabet: 0, sonCift: { a: 'BTC', b: 'ETH' }, sonOlcum: null }, turYeri: null, canli: null };
+    expect(IkiliGorunurDurumSemasi.safeParse(gd).success).toBe(true);
+    expect(IkiliGorunurDurumSemasi.safeParse({ ...gd, fazla: 1 }).success).toBe(false);
+    expect(IkiliGorunurDurumSemasi.safeParse({ ...gd, tahminler: [{ ...t, st: 'olculdu', olcum: { r15: 0.9, r30: 0.8, r90: 0.85, r120: 0.88, ort: 1.2 } }] }).success).toBe(false); // −1…+1
+    expect([TRAIN_HATA_HTTP.PENCERE_ESKI, TrainHataKoduSemasi.safeParse('PENCERE_ESKI').success]).toEqual([409, true]);
   });
   it('S-P09-2 · `rejim` kayıtta: sefer tanımı KARAR 39 (0 · 1 · 15m), kart okuması, karar öncesi mumlar, push yok', () => {
     const k = trainKalipKaydi().find((x) => x.id === 'rejim')!;

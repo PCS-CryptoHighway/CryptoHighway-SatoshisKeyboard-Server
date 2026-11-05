@@ -1134,6 +1134,8 @@ function sureTavaniOlaylari(onek: string, ders: string, veriAdi: string, t: Sure
 /** P10-PLAN §3 Dalga 0: yalnız ad. `seferTanimi` null → ders HAZIR DEĞİL (listede yok); bağlar S-P10-2'de. */
 const ikiliEki: KalipEki = {
   seferTanimi: () => null,
+  /** P10-PLAN §4 S5: sefer = `ROUND` ölçülen tahmin (pilot 5) · günlük kapanış. */
+  kartTahmin: (s) => ({ sayi: tamsayi(s, 'ROUND') }),
 };
 
 // ─── KAYIT ──────────────────────────────────────────────────────────────────
@@ -1190,6 +1192,17 @@ export function kartBolgesi(kalip: Pick<KalipEki, 'kartBolge'> | null | undefine
   if (!b) return null;
   if (aralikMs(b.aralik) === null || !Number.isInteger(b.enCok) || b.enCok < 1) throw new RangeError(`train: kart bölge ${b.aralik} · ${b.enCok}`);
   return { aralik: b.aralik, enCok: b.enCok };
+}
+
+/**
+ * P10-PLAN §4 S5: ders kartının `tahmin`i — kalıp ekinin `kartTahmin(sabitler)`ı; tanımlı değilse null. İki kart üreticisi
+ * (`tur.service` · `ilerleme.service`) bu tek yerden okur. Sayı tamsayı ≥ 1 değilse hata (uydurma sayı yok).
+ */
+export function kartTahmini(kalip: Pick<KalipEki, 'kartTahmin'> | null | undefined, sabitler: DersSabitleri): { sayi: number } | null {
+  const t = kalip?.kartTahmin?.(sabitler);
+  if (!t) return null;
+  if (!Number.isInteger(t.sayi) || t.sayi < 1) throw new RangeError(`train: kart tahmin ${t.sayi}`);
+  return { sayi: t.sayi };
 }
 
 let kayit: readonly KayitliKalip[] | null = null;

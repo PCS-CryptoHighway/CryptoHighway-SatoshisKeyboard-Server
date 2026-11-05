@@ -235,6 +235,11 @@ export const DersKartiDtoSemasi = z
      * `p1 = aralik` (mum), `p2 = enCok` ile çizer (çoğul `enCok`ta). Doluysa `sure` null; bu kalıp dışında null.
      */
     bolge: z.object({ aralik: z.string(), enCok: z.number().int().min(1) }).strict().nullable(),
+    /**
+     * P10-PLAN §4 S5: sefer = `sayi` ölçülen tahmin (P10: `ROUND`), günlük kapanışlar. İstemci `train:kart.tahmin` anahtarını
+     * `p1 = sayi` ile çizer (çoğul `sayi`da). Doluysa `sure` null; bu kalıp dışında null.
+     */
+    tahmin: z.object({ sayi: z.number().int().min(1) }).strict().nullable(),
     kaynakIzleri: z.array(z.string()),
     oyuncuDurumu: z.enum(OYUNCU_DERS_DURUMLARI),
     /** Kilitliyse açılma koşulu (tek satır, KARAR 15). */
@@ -1168,6 +1173,116 @@ export const RejimOnizlemeDtoSemasi = z
   })
   .strict();
 export type RejimOnizlemeDto = z.infer<typeof RejimOnizlemeDtoSemasi>;
+
+// ─── S-P10 · ikili (P10) ───────────────────────────────────────────────────
+
+/** P10 bölgeleri (pilot :406): ort > +BAND BİRLİKTE · ort < −BAND TERS · arası GEVŞEK (tam +BAND GEVŞEK). */
+export const IKILI_BOLGELERI = ['BIRLIKTE', 'GEVSEK', 'TERS'] as const;
+/** Tahmin durumu: bekliyor (seri gelmedi, sunucu deniyor) · olculdu · void (kaçan seri tavanı; kalıp içinde, tur sürer). */
+export const IKILI_DURUMLARI = ['bekliyor', 'olculdu', 'void'] as const;
+/** Gelmeyen seri: birinci coin · ikinci coin · ikisi. */
+export const IKILI_EKSIK_SERI = ['a', 'b', 'ikisi'] as const;
+/**
+ * Önizlemede kilit kapalı sebebi (ara hâl 3; sürgüye dokunulmadı istemcinindir). AYNI_COIN · BEKLEYEN_VAR · TUR_DOLU
+ * kilidin 400 sebebiyle aynı anlam; OFFLINE yalnız önizleme (iki serinin ikisi de okunamadı, kilitte 409 `MARKET_OFFLINE` değil
+ * tahmin `bekliyor` olur — plan §3 «Kaçan seri»). S-P10-1 seçimi: plan sebebi adlandırmıyor, P09 `REJIM_KILIT_NEDENLERI` emsali.
+ */
+export const IKILI_KILIT_NEDENLERI = ['AYNI_COIN', 'BEKLEYEN_VAR', 'TUR_DOLU', 'OFFLINE'] as const;
+/** Kilit reddi 400 `INVALID_DECISION` `details.neden` (P10-PLAN §3 kapı sırası 2–5 ve 7; 6 = 409 `PENCERE_ESKI`). */
+export const IKILI_RED_NEDENLERI = ['LISTE_DISI', 'AYNI_COIN', 'ADIM', 'BEKLEYEN_VAR', 'TUR_DOLU'] as const;
+/** Coin kodu (pilot «BTC»): büyük harf/rakam, `USDT` eki YOK — eki yalnız Server ekler (P09 grafik `temizle()` dersi). */
+const ikiliCoin = z.string().regex(/^[A-Z0-9]{2,10}$/).refine((s) => !s.endsWith('USDT'), { message: 'coin code without USDT' });
+/** Pearson (−1…+1). */
+const korelasyon = z.number().finite().min(-1).max(1);
+/** `r_N` = son N kapanışta Pearson (N ∈ `PENCERELER` 15 · 30 · 90 · 120); `ort` dördünün aritmetik ortalaması. */
+export const IkiliOlcumSemasi = z.object({ r15: korelasyon, r30: korelasyon, r90: korelasyon, r120: korelasyon, ort: korelasyon }).strict();
+/**
+ * Seçili çiftin canlı spot fiyatları (üst satır; ölçüme GİRMEZ — bugünün açık mumu ölçülmez). Coin başına; okunamazsa null.
+ * S-P10-1 seçimi: plan `canli`yı adlandırıyor ama biçim vermiyor; iki coin → iki nokta (P09 `{fiyat, zamanMs}` birimi).
+ */
+export const IkiliCanliSemasi = z
+  .object({ a: z.object({ fiyat, zamanMs: ms }).strict().nullable(), b: z.object({ fiyat, zamanMs: ms }).strict().nullable() })
+  .strict();
+
+/** `GET /sefer/:id/onizleme?a=BTC&b=PAXG` sorgusu (ikili). Liste ve aynı-coin kapısı kalıpta (400); burada yalnız biçim. */
+export const IkiliOnizlemeSorgusuSemasi = z.object({ a: ikiliCoin, b: ikiliCoin }).strict();
+/**
+ * `POST /sefer/:id/tur` `karar` gövdesi (ikili). `pencereMs` önizlemenin penceresi (gün sınırı); `tahminAdim` tamsayı
+ * (tahmin = adım × STEP; istemci ondalık göndermez). Aralık [−20, 20] ve liste kalıp kapısıdır (400 `ADIM` · `LISTE_DISI`).
+ */
+export const IkiliKararGovdesiSemasi = z.object({ a: ikiliCoin, b: ikiliCoin, pencereMs: ms, tahminAdim: z.number().int() }).strict();
+/** Kilit reddi 400 `INVALID_DECISION` gövdesinin `details`i (merkez katman, KARAR 85; P09 `RejimKilitReddiSemasi` emsali). */
+export const IkiliKilitReddiSemasi = z.object({ neden: z.enum(IKILI_RED_NEDENLERI) }).strict();
+export type IkiliKilitReddi = z.infer<typeof IkiliKilitReddiSemasi>;
+
+/**
+ * S-P10 · `GET /sefer/:id/onizleme` cevabı (kalıp `ikili`). Kilitten önce YALNIZ iki normalleştirilmiş çizgi (seri başına
+ * ilk kapanış = 100, Server böler; KARAR 61) ve canlı fiyat. **`r`, `ort`, `bolge` YOK** (pilot «ölçüm kilitten önce
+ * gösterilmez», P10-PLAN §4 S8). `pencereMs` = UTC gün sınırı (kilit gövdesi bunu taşır); `okunduMs` sunucunun okuma anı
+ * («açıldı hh:mm»). `seri` 120 nokta (`t` = mum açılışı); seri eksikse null + `eksik`. Kilit kapalıysa `neden`.
+ */
+export const IkiliOnizlemeDtoSemasi = z
+  .object({
+    kalip: z.literal('ikili'),
+    a: ikiliCoin,
+    b: ikiliCoin,
+    pencereMs: ms,
+    okunduMs: ms,
+    seri: z.object({ t: z.array(ms), a: z.array(z.number().finite().positive()), b: z.array(z.number().finite().positive()) }).strict().nullable(),
+    eksik: z.enum(IKILI_EKSIK_SERI).nullable(),
+    kilitAcik: z.boolean(),
+    neden: z.enum(IKILI_KILIT_NEDENLERI).nullable(),
+    canli: IkiliCanliSemasi,
+  })
+  .strict();
+export type IkiliOnizlemeDto = z.infer<typeof IkiliOnizlemeDtoSemasi>;
+
+/**
+ * S-P10 · `TurDto.gorunurDurum` — kalıp `ikili` (pilot kare 2–4). Tahmin başına: kilit (`pencereMs`, `kilitMs`,
+ * `tahminAdim`, `tahmin` = adım × STEP) ve sonuç (`olcum`, `bolge`, `isabet`, `fark` = |tahmin − ort|) — ölçülmemiş
+ * tahminde sonuç alanları null. `deneme` = sunucunun kaçan seri deneme sayısı (ara hâl 4 «deneme n / 10»; anlık ölçümde 1).
+ * `eksikSeri` yalnız `void`da. `olay` yalnız gecikmeli olayda (bekliyor → olculdu/void; anlık ölçümde zil yok, S10).
+ * `sayac` turdan (pilot kare 1: SON ÇİFT · SON ÖLÇÜM · TURUN `olculen`/`boyu`). İstemci hesaplamaz (KARAR 61).
+ */
+export const IkiliGorunurDurumSemasi = z
+  .object({
+    tahminler: z.array(
+      z
+        .object({
+          id: z.string().min(1),
+          n: z.number().int().min(1),
+          a: ikiliCoin,
+          b: ikiliCoin,
+          pencereMs: ms,
+          kilitMs: ms,
+          tahminAdim: z.number().int(),
+          tahmin: korelasyon,
+          deneme: z.number().int().min(0),
+          st: z.enum(IKILI_DURUMLARI),
+          olcum: IkiliOlcumSemasi.nullable(),
+          bolge: z.enum(IKILI_BOLGELERI).nullable(),
+          tahminBolge: z.enum(IKILI_BOLGELERI),
+          isabet: z.boolean().nullable(),
+          fark: z.number().finite().min(0).max(2).nullable(),
+          eksikSeri: z.enum(IKILI_EKSIK_SERI).nullable(),
+          olay: CumleSatiriSemasi.nullable(),
+        })
+        .strict(),
+    ),
+    sayac: z
+      .object({
+        olculen: z.number().int().min(0),
+        boyu: z.number().int().min(1),
+        isabet: z.number().int().min(0),
+        sonCift: z.object({ a: ikiliCoin, b: ikiliCoin }).strict().nullable(),
+        sonOlcum: korelasyon.nullable(),
+      })
+      .strict(),
+    turYeri: TurYeriSemasi.nullable(),
+    canli: IkiliCanliSemasi.nullable(),
+  })
+  .strict();
+export type IkiliGorunurDurum = z.infer<typeof IkiliGorunurDurumSemasi>;
 
 /** `{ data }` zarfı. */
 export const zarf = <T extends z.ZodTypeAny>(s: T) => z.object({ data: s }).strict();

@@ -82,6 +82,11 @@ export const TRAIN_HATA_HTTP = {
   CAMPAIGN_CLOSED: 409,
   /** S-P09 (O2): görülen kutu ≠ kilitlenecek kutu · `details {neden: 'KAPANIS'|'OTURUYOR', kutuSonMumMs}`. */
   BOX_CHANGED: 409,
+  /**
+   * S-P10 (P10-PLAN §4 S7): kilit gövdesinin `pencereMs`i bugünün UTC gün sınırından ileride ya da `PENCERE_OMRU_GUN`den
+   * eski → istemci önizlemeyi tazeler (yeni pencere, sürgü korunur; ara hâl 6).
+   */
+  PENCERE_ESKI: 409,
   INVALID_DECISION: 400,
 } as const
 export type TrainHataKodu = keyof typeof TRAIN_HATA_HTTP

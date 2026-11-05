@@ -29,7 +29,7 @@
   "serverDogumlu": [
    "train"
   ],
-  "anahtar": 1452,
+  "anahtar": 1517,
   "grup": {
    "bar": 9,
    "deneme": 22,
@@ -58,13 +58,16 @@
    "caravan": 7,
    "ors": 88,
    "paket": 63,
-   "train": 467
+   "train": 532
   },
   "bekleyen": {
    "tr": []
   },
   "onaysiz": {
-   "tr": []
+   "tr": [
+    "train:p10.voidAciklama",
+    "train:p10.yukleniyor"
+   ]
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",
@@ -85,7 +88,8 @@
    "train:kart.okuma": "p1",
    "train:p09.kilit.SPACE": "p1",
    "train:p09.cumleSonra": "p1",
-   "train:kart.bolge": "p2"
+   "train:kart.bolge": "p2",
+   "train:kart.tahmin": "p1"
   },
   "yerTutucu": {
    "deneme:acilim.aria": {
@@ -2074,6 +2078,150 @@
     ],
     "tr": [
      "%@"
+    ]
+   },
+   "train:kart.tahmin_one": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:kart.tahmin_other": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p10.grafik": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p10.gun": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p10.voidSeri": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p10.karne.bos": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p10.bekliyor": {
+    "en": [
+     "%1$@",
+     "%2$@",
+     "%3$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@",
+     "%3$@"
+    ]
+   },
+   "train:p10.pencereTarihi": {
+    "en": [
+     "%1$@",
+     "%2$@",
+     "%3$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@",
+     "%3$@"
+    ]
+   },
+   "train:p10.acildi": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:p10.kilitlendi": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:p10.olay.olculdu.isabet": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:p10.olay.olculdu.iska": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:p10.olay.void": {
+    "en": [
+     "%1$@",
+     "%2$@",
+     "%3$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@",
+     "%3$@"
+    ]
+   },
+   "train:p10.sure.hatirlat": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:p10.sure.kapandi": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
     ]
    }
   }

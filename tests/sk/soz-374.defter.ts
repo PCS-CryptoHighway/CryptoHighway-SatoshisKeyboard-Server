@@ -121,4 +121,8 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // `train:p04.sure.kapandi` (Onay 212 P09 kalıbının bölge sözüyle) → defterde, Onay 216 bekledi (215 549 zaman birimlerinin).
 // Onay 216 (`DENETIM-TR-ONAY-216-2026-11-02.md`, başka göz): 2/2 ONAY, bayt aynen → mühür `tr-onay-216-p04` ONAY_216 (+ EN);
 // defter yine boş.
-export const SOZ_374_I18N_ONAYSIZ: string[] = [];
+// S-P10-1 (P10-PLAN §3 Dalga 1, Onay listesi): P10 kart `tahmin` + `hata.PENCERE_ESKI` + iOS tuş/etiket/ara hâl/karne/olay/süre
+// metinleri (65 anahtar) → defterde, Onay 220 bekledi. Onay 220 (`DENETIM-TR-ONAY-220-2026-11-05.md`, başka göz): 64 ONAY · 1 DÜZELT
+// (`p10.ort` «ORT.») → mühür `sk-train-etiket` ONAY_220 (+ EN). İki satır onaydan SONRA değişti (KARAR 121 `ek_391`: «coinin» →
+// «coin için»; yazan onaylamaz, KARAR 81 c) → yeniden okuma bekliyor; onay satırı buradan ve `index.json`dan çıkarır.
+export const SOZ_374_I18N_ONAYSIZ: string[] = ['train:p10.voidAciklama', 'train:p10.yukleniyor'];

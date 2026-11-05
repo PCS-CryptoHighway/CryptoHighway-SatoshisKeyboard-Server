@@ -678,6 +678,25 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     expect(Object.keys(ONAY_217).filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
   });
 
+  it('onay 220: P10 (S-P10-1) 63 satır TR + EN onaylı baytta (tek mühür; `p10.ort` DÜZELT «ORT.»); onaydan sonra değişen 2 satır yeniden okuma bekler', () => {
+    // `DENETIM-TR-ONAY-220-2026-11-05.md`: 64 ONAY · 1 DÜZELT. Mühür = sha256[:12] of JSON [[anahtar, değer], …] anahtar sırasıyla
+    // (ONAY_210 biçimi); satır eklenir/değişirse kırmızı. `p10.yukleniyor` · `p10.voidAciklama` onaydan SONRA KARAR 121 (`ek_391`
+    // «coinin» → «coin için») ile değişti → mühür dışında, onaysız defterde (yazan onaylamaz, KARAR 81 c).
+    const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
+    const BEKLER = ['p10.voidAciklama', 'p10.yukleniyor'];
+    const p10 = (j: Record<string, string>) =>
+      Object.keys(j).filter((k) => (k.startsWith('p10.') || k.startsWith('kart.tahmin') || k === 'hata.PENCERE_ESKI') && !BEKLER.includes(k)).sort();
+    expect(p10(TR)).toEqual(p10(EN));
+    expect(p10(TR)).toHaveLength(63);
+    const muhur = (j: Record<string, string>) => sha(JSON.stringify(p10(j).map((k) => [k, j[k]])));
+    expect([muhur(TR), muhur(EN)]).toEqual(['ac81e2351692', 'd9b3dfe8549b']);
+    expect([TR['p10.ort'], TR['kart.tahmin_other'], TR['p10.isabetOrani']]).toEqual(['ORT.', '{{p1}} TAHMİN · GÜNLÜK KAPANIŞ', 'İSABET ORANI']);
+    const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
+    expect(p10(TR).filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
+    expect(manifest.i18n.onaysiz.tr).toEqual(BEKLER.map((k) => `train:${k}`).sort());
+    expect([TR['p10.yukleniyor'], TR['p10.voidAciklama']].join(' ')).not.toMatch(/\bcoin(in|i|ler)\b/);
+  });
+
   it('onay 197: likidite dolum zili TR (DÜZELT «emir defteri») + EN onaylı baytta (sha256[:12]) ve onaysız defterde değil', () => {
     const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
     expect(Object.fromEntries(Object.keys(ONAY_197).map((k) => [k, sha(TR[k] ?? '')]))).toEqual(ONAY_197);
