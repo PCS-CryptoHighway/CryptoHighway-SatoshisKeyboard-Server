@@ -13,6 +13,8 @@ import {
   denemeUygula,
   denemeZamani,
   eksikSeri,
+  ikiliDenemeAdimi,
+  ikiliKalibi,
   ikiliKapisi,
   ikiliReddi,
   ikiliSabitleri,
@@ -27,6 +29,7 @@ import {
   tahminDegeri,
   turKararAni,
   yeniTahmin,
+  type IkiliIcKarari,
   type IkiliKarari,
   type IkiliTahmin,
 } from '../../src/features/sk-train/kalip/ikili';
@@ -228,5 +231,49 @@ describe('P10 ikili · karne (g)', () => {
       { ...bekleyen('4', 4), a: 'SOL', b: 'JUP' },
     ];
     expect(ikiliTablosu(t).map((r) => [r.a, r.b, r.ort])).toEqual([['ETH', 'SOL', 0.9], ['BTC', 'PAXG', 0.4]]);
+  });
+});
+
+describe('P10 ikili · kalıp nesnesi (motorun gördüğü saf yüz)', () => {
+  const SAB = Object.fromEntries(Object.entries(IKILI_SABITLERI).map(([k, v]) => [k, { deger: v, kaynakIzi: 'TEST' }]));
+  const tam = seridenOlc(S, artan, dalga, SINIR);
+  const ic = (id: string, n: number, p: Partial<IkiliKarari> = {}, sonuc: IkiliIcKarari['baglam']['sonuc'] = tam as never): IkiliIcKarari => ({
+    id, ...K(p), baglam: { simdiMs: SIMDI + n, n, sonuc },
+  });
+  const tur = (dv: unknown) => ({ kalip: 'ikili' as const, durum: 'ACIK' as const, sembol: 'BTCUSDT', aralik: '-', karar: {} as never, durumVerisi: dv as never, acilisMumMs: null, sonIslenenMumMs: null, dolumlar: [], oyuncuKarari: true });
+  it('dogrula: iç karar strict (istemcinin gönderemeyeceği baglam şart)', () => {
+    expect(() => ikiliKalibi.dogrula(SAB, { a: 'BTC', b: 'PAXG', pencereMs: SINIR, tahminAdim: 3 })).toThrow(TrainHatasi);
+    expect(() => ikiliKalibi.dogrula(SAB, { ...ic('x', 1), fazla: 1 })).toThrow(TrainHatasi);
+    expect(ikiliKalibi.dogrula(SAB, ic('x', 1)).id).toBe('x');
+  });
+  it('ac: ilk tahmin turu açar (aralık "-"); kapı tutmazsa hata, tur açılmaz', () => {
+    const a = ikiliKalibi.ac(SAB, ic('t1', 1), null);
+    expect([a.durum, a.aralik, a.sembol, a.durumVerisi.tahminler.length, a.durumVerisi.tahminler[0]!.st]).toEqual(['ACIK', '-', 'BTCUSDT', 1, 'olculdu']);
+    expect(() => ikiliKalibi.ac(SAB, ic('t1', 1, { a: 'ETH', b: 'ETH' }), null)).toThrow(expect.objectContaining({ kod: 'INVALID_DECISION', ayrinti: { neden: 'AYNI_COIN' } }));
+    expect(() => ikiliKalibi.ac(SAB, ic('t1', 1, { pencereMs: SINIR - 8 * GUN }), null)).toThrow(expect.objectContaining({ kod: 'PENCERE_ESKI' }));
+  });
+  it('kararVer: tahmin ekler, aynı id no-op, 5. ölçülen KAPANDI (net 0, karne sonuçta); bekleyen varken BEKLEYEN_VAR', () => {
+    let dv = ikiliKalibi.ac(SAB, ic('t1', 1), null).durumVerisi;
+    expect(ikiliKalibi.kararVer!(SAB, tur(dv), ic('t1', 1), null, SIMDI).durumVerisi).toBe(dv);
+    for (const n of [2, 3, 4]) dv = ikiliKalibi.kararVer!(SAB, tur(dv), ic(`t${n}`, n), null, SIMDI).durumVerisi;
+    const b = ikiliKalibi.kararVer!(SAB, tur(dv), ic('t5', 5, {}, { olcum: null, eksik: 'b' }), null, SIMDI);
+    expect([b.durum, b.durumVerisi.tahminler[4]!.st]).toEqual(['ACIK', 'bekliyor']);
+    expect(() => ikiliKalibi.kararVer!(SAB, tur(b.durumVerisi), ic('t6', 6), null, SIMDI)).toThrow(expect.objectContaining({ ayrinti: { neden: 'BEKLEYEN_VAR' } }));
+    // Bekleyen denemede ölçülür → 5 ölçülen → KAPANDI (seri günü = 5. ölçülenin kilit anı).
+    const d = ikiliDenemeAdimi(S, tur(b.durumVerisi), tam, SIMDI + 5 + 30_000)!;
+    expect([d.durum, d.netP1x, (d.sonuc as { olculen: number }).olculen, turKararAni(S, d.durumVerisi.tahminler)]).toEqual(['KAPANDI', 0, 5, SIMDI + 5]);
+    expect(ikiliDenemeAdimi(S, tur(b.durumVerisi), tam, SIMDI + 5 + 29_999)).toBeNull(); // DENEME_MS dolmadı
+  });
+  it('4 ölçülmüş + 1 VOID: tur ACIK, olculen 4 (kopuş/kısmi VOID yolu tanımlı değil)', () => {
+    let dv = ikiliKalibi.ac(SAB, ic('t1', 1), null).durumVerisi;
+    for (const n of [2, 3, 4]) dv = ikiliKalibi.kararVer!(SAB, tur(dv), ic(`t${n}`, n), null, SIMDI).durumVerisi;
+    let b = ikiliKalibi.kararVer!(SAB, tur(dv), ic('t5', 5, {}, { olcum: null, eksik: 'ikisi' }), null, SIMDI);
+    let t = SIMDI + 5;
+    for (let i = 0; i < 10; i++) b = ikiliDenemeAdimi(S, tur(b.durumVerisi), { olcum: null, eksik: 'ikisi' }, (t += 30_000))!;
+    const x = b.durumVerisi.tahminler[4]!;
+    expect([b.durum, x.st, x.eksikSeri, ikiliTurKarnesi(S, b.durumVerisi.tahminler).olculen]).toEqual(['ACIK', 'void', 'ikisi', 4]);
+    expect([ikiliKalibi.kismiVoid, ikiliKalibi.uykuda]).toEqual([undefined, undefined]);
+    // VOID sonrası yeni kilit kabul edilir.
+    expect(ikiliKalibi.kararVer!(SAB, tur(b.durumVerisi), ic('t6', 6), null, SIMDI).durum).toBe('KAPANDI');
   });
 });

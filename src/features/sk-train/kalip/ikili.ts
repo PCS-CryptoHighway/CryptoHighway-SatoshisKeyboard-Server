@@ -25,9 +25,10 @@
  * ⚠ SAF: ağ / DB / Redis / saat yok. Saat çağıran verir (`simdiMs`). Mevcut kalıp dosyalarına dokunulmaz.
  */
 import type { Mum } from '../../market/klines.service'
-import { TrainHatasi, sayiSabiti, type DersSabitleri, type TrainKalibi } from '../kalip.arayuz'
+import { z } from 'zod'
+
+import { TERMINAL_TUR_DURUMLARI, TrainHatasi, sayiSabiti, type DersSabitleri, type KalipAcilisi, type KalipAdimi, type TrainKalibi, type TurGorunumu } from '../kalip.arayuz'
 import type { IkiliOlcumSemasi } from '../train.schema'
-import type { z } from 'zod'
 import { sureSabitleri, yarimTurSuresi, type SureSabitDegerleri } from './sure.tavani'
 
 // ─── Sabitler (pilot :379-:389; liste §4 S2; kaynak izi C-P10) ──────────────
@@ -75,6 +76,8 @@ export function ikiliSabitleri(sabitler: DersSabitleri): IkiliSabitDegerleri {
   for (const ad of ['IVMS', 'NMAX', 'ROUND', 'PENCERE_OMRU_GUN', 'DENEME_MS', 'DENEME_TAVANI', 'TAVAN_MS'] as const) {
     if (!Number.isInteger(d[ad]) || d[ad] < 1) throw new RangeError(`ikili: ${ad} pozitif tamsayı olmalı`)
   }
+  // İlk kilit turu açar (`ac` yalnız ACIK döner): tek tahminlik tur açılışta kapanamaz.
+  if (d.ROUND < 2) throw new RangeError('ikili: ROUND ≥ 2 olmalı')
   if (!d.PENCERELER.length || d.PENCERELER.some((n) => !Number.isInteger(n) || n < 2 || n > d.NMAX)) {
     throw new RangeError('ikili: PENCERELER 2…NMAX tamsayı listesi olmalı')
   }
@@ -404,14 +407,104 @@ export function ikiliSureDurumu(t: SureSabitDegerleri, tahminler: readonly Ikili
 
 // ─── Kalıp nesnesi (motor bağı `kalip.kayit.ts` › P10 bölümü) ───────────────
 
-const henuzYok = (): never => {
-  throw new TrainHatasi('INVALID_DECISION', 'Lesson pattern is not ready', { kalip: 'ikili' })
+const ms = z.number().int().nonnegative()
+const coin = z.string().regex(/^[A-Z0-9]{2,10}$/)
+const olcumSemasi = z.object({ r15: z.number(), r30: z.number(), r90: z.number(), r120: z.number(), ort: z.number() }).strict()
+
+/**
+ * İç karar (sunucunun kurduğu; istemci gövdesi `IkiliKararGovdesiSemasi` strict olduğundan `baglam` gönderemez).
+ * `baglam.sonuc` = kilit anında okunan iki serinin ölçümü ya da eksik seri adı; `simdiMs` sunucu saati (kapılar);
+ * `n` = seferdeki sıra. `id` = istemcinin tekrar anahtarı (aynı id no-op).
+ */
+export const IkiliIcKarariSemasi = z
+  .object({
+    id: z.string().min(1),
+    a: coin,
+    b: coin,
+    pencereMs: ms,
+    tahminAdim: z.number(),
+    baglam: z
+      .object({
+        simdiMs: ms,
+        n: z.number().int().min(1),
+        sonuc: z.union([
+          z.object({ olcum: olcumSemasi, eksik: z.null() }).strict(),
+          z.object({ olcum: z.null(), eksik: z.enum(['a', 'b', 'ikisi']) }).strict(),
+        ]),
+      })
+      .strict(),
+  })
+  .strict()
+export type IkiliIcKarari = z.infer<typeof IkiliIcKarariSemasi>
+
+function kararHatasi(mesaj: string, ayrinti?: Record<string, unknown>): TrainHatasi {
+  return new TrainHatasi('INVALID_DECISION', mesaj, ayrinti)
 }
 
-export const ikiliKalibi: TrainKalibi<never, never> = {
+const durumKopyasi = (d: IkiliTurDurumu): IkiliTurDurumu => ({ tahminler: d.tahminler.map((x) => ({ ...x, olcum: x.olcum && { ...x.olcum } })) })
+
+/** Turun sonucu (KAPANDI): tahmin kayıtları (karne ve kanıt) + tur karnesi; net 0, dolum yok (KARAR 3 istisnası). */
+export function ikiliTurSonucu(s: IkiliSabitDegerleri, d: IkiliTurDurumu): KalipAdimi<IkiliTurDurumu> {
+  return { durum: 'KAPANDI', dolumlar: [], durumVerisi: d, netP1x: 0, sonuc: { ...ikiliTurKarnesi(s, d.tahminler), tahminKayitlari: d.tahminler } }
+}
+
+/** Tahmin ekle (kapı → kayıt); ROUND ölçülen olunca KAPANDI. Kapı tutmazsa hata. */
+function tahminEkle(s: IkiliSabitDegerleri, onceki: IkiliTurDurumu, k: IkiliIcKarari): KalipAdimi<IkiliTurDurumu> {
+  const kapi = ikiliKapisi(s, onceki.tahminler, k, k.baglam.simdiMs)
+  if (!kapi.tamam) throw ikiliReddi(kapi, s, k.baglam.simdiMs)
+  const d = durumKopyasi(onceki)
+  d.tahminler.push(yeniTahmin(s, k.id, k.baglam.n, k, k.baglam.simdiMs, k.baglam.sonuc))
+  return ikiliTurSonu(s, d.tahminler) ? ikiliTurSonucu(s, d) : { durum: 'ACIK', dolumlar: [], durumVerisi: d }
+}
+
+/**
+ * Bir yeniden denemenin adımı (motorun `bekleyenleriDene` bağı; ağ okuması çağıranda). Bekleyen tahmin yoksa ya da
+ * deneme zamanı gelmediyse null. Tur ROUND ölçülenle dolarsa KAPANDI.
+ */
+export function ikiliDenemeAdimi(
+  s: IkiliSabitDegerleri,
+  tur: Pick<TurGorunumu<unknown, IkiliTurDurumu>, 'durum' | 'durumVerisi'>,
+  sonuc: ReturnType<typeof seridenOlc>,
+  simdiMs: number,
+): KalipAdimi<IkiliTurDurumu> | null {
+  const i = tur.durumVerisi.tahminler.findIndex((x) => denemeZamani(s, x, simdiMs))
+  if (i < 0) return null
+  const d = durumKopyasi(tur.durumVerisi)
+  d.tahminler[i] = denemeUygula(s, d.tahminler[i]!, sonuc, simdiMs)
+  return ikiliTurSonu(s, d.tahminler) ? ikiliTurSonucu(s, d) : { durum: tur.durum, dolumlar: [], durumVerisi: d }
+}
+
+export const ikiliKalibi: TrainKalibi<IkiliIcKarari, IkiliTurDurumu> = {
   id: 'ikili',
   canliFiyatGerekir: false,
-  dogrula: henuzYok,
-  ac: henuzYok,
-  ilerlet: henuzYok,
+
+  /** İç kararı doğrula (sunucu kurdu; biçim bozuksa 400). Kapılar `ac`/`kararVer`de (tur durumu orada). */
+  dogrula(_sabitler, karar) {
+    const r = IkiliIcKarariSemasi.safeParse(karar)
+    if (!r.success) throw kararHatasi('Invalid guess decision', { sorunlar: r.error.issues.map((i) => i.path.join('.')) })
+    return r.data
+  },
+
+  /** İlk kilit turu açar (sefer = 1 tur). Sembol bilgi amaçlı: ilk tahminin birinci coini (aralık '-': mum hattı işlemez). */
+  ac(sabitler, karar): KalipAcilisi<IkiliTurDurumu> {
+    const s = ikiliSabitleri(sabitler)
+    const adim = tahminEkle(s, { tahminler: [] }, ikiliKalibi.dogrula(sabitler, karar))
+    return { durum: 'ACIK', sembol: ikiliSembol(karar.a), aralik: '-', dolumlar: [], durumVerisi: adim.durumVerisi }
+  },
+
+  /** Açık tura tahmin ekle (2.–ROUND'uncu ölçülen). Aynı id ikinci kez gelirse no-op. */
+  kararVer(sabitler, tur, karar): KalipAdimi<IkiliTurDurumu> {
+    const s = ikiliSabitleri(sabitler)
+    const k = ikiliKalibi.dogrula(sabitler, karar)
+    if (tur.durumVerisi.tahminler.some((x) => x.id === k.id)) return { durum: tur.durum, dolumlar: [], durumVerisi: tur.durumVerisi }
+    return tahminEkle(s, tur.durumVerisi, k)
+  },
+
+  /** Aralık '-': mum hattı bu turu işlemez (`aralikMs('-') === null`); çağrılırsa durum aynen (geçmiş pencere ölçüsü). */
+  ilerlet(_sabitler, tur): KalipAdimi<IkiliTurDurumu> {
+    return { durum: tur.durum, dolumlar: [], durumVerisi: tur.durumVerisi }
+  },
+
+  /** Sefer = 1 tur (KARAR 39, P04/P09 emsali): tur terminal olunca sefer BITTI. VOID tahmin turu bitirmez (tur içinde). */
+  seferTamamMi: (turlar) => turlar.length > 0 && turlar.every((t) => TERMINAL_TUR_DURUMLARI.has(t.durum)),
 }
