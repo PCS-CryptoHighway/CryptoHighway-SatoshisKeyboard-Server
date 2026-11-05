@@ -518,6 +518,7 @@
  "p10.tahminYok": "HENÜZ TAHMİN YOK",
  "p10.surguyuKaydir": "Sürgüyü kaydır.",
  "p10.kilitle": "TAHMİNİ KİLİTLE",
+ "p10.kilitleniyor": "KİLİTLENİYOR…",
  "p10.kilit.AYNI_COIN": "İki farklı coin seç.",
  "p10.kilit.BEKLEYEN_VAR": "Önceki tahminin kaydı bekleniyor.",
  "p10.kilit.TUR_DOLU": "Bu tur tamam: bütün tahminleri ölçüldü.",

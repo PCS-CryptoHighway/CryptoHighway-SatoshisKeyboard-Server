@@ -518,6 +518,7 @@
  "p10.tahminYok": "NO GUESS YET",
  "p10.surguyuKaydir": "Move the slider.",
  "p10.kilitle": "LOCK GUESS",
+ "p10.kilitleniyor": "LOCKING…",
  "p10.kilit.AYNI_COIN": "Pick two different coins.",
  "p10.kilit.BEKLEYEN_VAR": "Waiting for the previous guess's record.",
  "p10.kilit.TUR_DOLU": "This round is complete: all its guesses are measured.",

@@ -26,7 +26,7 @@
    "en",
    "tr"
   ],
-  "anahtar": 1517,
+  "anahtar": 1518,
   "grup": {
    "bar": 9,
    "deneme": 22,
@@ -55,7 +55,7 @@
    "caravan": 7,
    "ors": 88,
    "paket": 63,
-   "train": 532
+   "train": 533
   },
   "bekleyen": {
    "tr": []

@@ -684,8 +684,10 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     // «coinin» → «coin için») ile değişti → mühür dışında, onaysız defterde (yazan onaylamaz, KARAR 81 c).
     const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
     const BEKLER = ['p10.voidAciklama', 'p10.yukleniyor'];
+    /** P10 K2: kardeş baytı P09'dan (yeni bayt değil, Onay 220 ek); 63'lük mühürde değil, aşağıda kardeşe eşit. */
+    const KARDES: Record<string, string> = { 'p10.kilitleniyor': 'p09.kilitleniyor' };
     const p10 = (j: Record<string, string>) =>
-      Object.keys(j).filter((k) => (k.startsWith('p10.') || k.startsWith('kart.tahmin') || k === 'hata.PENCERE_ESKI') && !BEKLER.includes(k)).sort();
+      Object.keys(j).filter((k) => (k.startsWith('p10.') || k.startsWith('kart.tahmin') || k === 'hata.PENCERE_ESKI') && !BEKLER.includes(k) && !(k in KARDES)).sort();
     expect(p10(TR)).toEqual(p10(EN));
     expect(p10(TR)).toHaveLength(63);
     const muhur = (j: Record<string, string>) => sha(JSON.stringify(p10(j).map((k) => [k, j[k]])));
@@ -698,6 +700,11 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     const EK: Record<string, [string, string]> = { 'p10.voidAciklama': ['c560d01ad794', 'bc2e19fdb527'], 'p10.yukleniyor': ['4604a80b8d67', '76e83e3988f2'] };
     expect(Object.fromEntries(BEKLER.map((k) => [k, [sha(TR[k] ?? ''), sha(EN[k] ?? '')]]))).toEqual(EK);
     expect(manifest.i18n.onaysiz.tr).toEqual([]);
+    // P10 K2 (plan :150 ara hâl 5): tuş meşgul sözü P09'un onaylı baytıyla birebir — rol tek söz (KARAR 57).
+    for (const [k, kardes] of Object.entries(KARDES)) {
+      expect([k, EN[k], TR[k]]).toEqual([k, EN[kardes], TR[kardes]]);
+      expect([EN[k], TR[k]]).toEqual(['LOCKING…', 'KİLİTLENİYOR…']);
+    }
   });
 
   it('onay 197: likidite dolum zili TR (DÜZELT «emir defteri») + EN onaylı baytta (sha256[:12]) ve onaysız defterde değil', () => {
