@@ -1,5 +1,32 @@
 # DURUM — Server
 
+## 2026-11-05 · 552 · i18n yönü — üreteç tek yönlü (Server kaynak, iOS yalnız ölçülür) · dal `sk-tohum-yon` ← sk 5cef2476
+- **Neden:** EL-KITABI «i18n yönü» (11-05): her `sk.*` Server'da doğar, iOS `ayna.py --i18n` ile çeker. Eski `i18n-tohum.mjs` `train` dışındaki her grubu iOS ref'inden yeniden yazıyordu. Bu yüzden Onay 215 m3 «1SA»yı «1S»ye geri alabilir, m3 `durum.sinirli`yi silebilirdi. Bir de `i18n-tohum-ayna` A1 · A2 · A4, Server önce indiğinde kalıcı kırmızıydı.
+- **Üreteç** (`tools/sk-icerik/i18n-tohum.mjs`):
+  - Katalog dosyasına (`<dil>/<grup>.json`) **hiç yazmaz, hiç silmez**; tek yazım `index.json › i18n`.
+  - Manifest diskten çıkar. Grup sırası mevcut manifestten gelir. `cogul` · `yerTutucu` · `onaysiz` defterleri taşınır ve denetlenir; bayat ya da eksik girdi hatadır. Yeni anahtarın `yerTutucu`su `%@` / `%N$@` olarak üretilir.
+  - Yeni Server kuralları: biçim dizesinde `%%` yok · bekleyen TR anahtarı iOS TR'de olamaz.
+  - `--denetle` iOS aynasını dosya dosya ölçer (iOS `AYNA.json › i18n.kaynakOzet` = Server dosyasının sha256'sı):
+    - **güncel** → bayt bayt + iOS fazlası 0, sapma = ihlal;
+    - **geride** → yalnız rapor;
+    - iOS'ta doğan grup → ihlal.
+  - Çıkış kodları: 0 temiz · 1 fark/ihlal · 2 ölçülemedi.
+- **Manifest:** `kaynak` Server · `yon` «Server → iOS…». `kaynakIzi` → `tohumIzi` (son iOS tohumu 9dd01596, tarihçe; bir daha güncellenmez). `serverDogumlu` kalktı: eski tohumun atlama listesiydi, yön kuralı değil. `bicim` metinleri yeni yöne göre. Sayılar aynı: 1452 anahtar · 28 grup · yer tutuculu 226. Bu değişiklik iOS `index.json#i18n` özetini de değiştirir: iOS bir sonraki ayna tazelemesinde damgalar.
+- **Testler:**
+  - `i18n-tohum-ayna` A1–A6 Server'ı kaynak alır; ayna geride olan dosya kırmızı değildir. A5 iOS TR koşulunu ayna durumundan bağımsız tutar.
+  - Yeni nöbet **N1** «üreteç Server'da doğan grubu ezmez»: kopya ağaçta, her baytı bozuk sahte iOS'la yazım koşusu → katalog, dosya listesi ve manifest bayt bayt aynı. Ayrıca kaynak taraması: tek `writeFileSync(MANIFEST`, silen ya da kopyalayan çağrı yok.
+  - Yeni nöbet **N2**: tam ayna + iOS'ta doğan anahtar → tam olarak o 2 ihlal · bozuk iOS + güncel kayıt → hepsi ihlal · bozuk iOS + eski kayıt → ihlal 0, 56/56 geride.
+  - `sk-train-icerik` İ6 `serverDogumlu` yerine `kaynak` / `yon` ölçer.
+- **Mutasyon** `tools/nobet/sk_i18n_ayna_mutasyon.py` yeni anlama çevrildi; iOS mutasyonları geçici iOS kopyasında yapılır. Sonuç **16/16** (T1–T14 kırmızı · Y1/Y2 «Server önce» yeşil) · kaçak 0 · ağaç geri alındı (`sk-i18n-ayna-mutasyon-karnesi.txt`).
+- **Ölçüm:** `--denetle` iOS çalışma ağacı (sk 408d3cce) · origin/sk c18f00f1 · 9dd01596 → üçünde fark 0 · ihlal 0. Güncel 52/56 dosya; geride m3 + train (origin/sk'ye karşı dosya başına 1 anahtar = Server'ın önce inen satırları). `i18n-tohum-ayna` 12/12 üç iOS kaynağında · `sk_i18n_parite_guard` 1452/1452 · tsc 0.
+- **541 K1 kararsızlığı — kök sebep ölçüldü (bu dalın işi değil, onarılmadı):**
+  - `NotificationDelivery.createdAt` `TIMESTAMP(3)` (milisaniye) ve eşitlikte `id` (`uuid()`, rastgele) ile sıralanıyor.
+  - K1'in dört zili tek `mumlariIsle` çağrısında ardışık dört işlemle yazılıyor. Ölçülen aralıklar (6 koşu, `to_char(createdAt, US)`) 1–7 ms; en küçüğü 1 ms.
+  - Aynı milisaniyeye düşen iki satır %50 ihtimalle yer değiştirir.
+  - Kanıt: eski kırmızı koşuda (`sk-tum10` 14:22) yazım sırası `yazimSirasi` doğruydu (satır 278 geçti); yalnız DB okuma sırası bozuktu: 2. ve 3. satır yer değiştirmiş (`tuttu-destek:held` ↔ `kirildi-direnc:eval`).
+  - Bu 6 koşuda çarpışma olmadı; 6/6 yeşil.
+  - Ürün etkisi: gelen kutusu aynı sıralamayı kullanıyorsa aynı ms'deki iki zil rastgele sırada görünür.
+  - Onarım önerisi (ayrı dilim): `bildir` advisory kilidin altında `createdAt = max(şimdi, kullanıcının son satırı + 1 ms)` yazar. Test sırası o zaman kararlı olur.
 ## 2026-11-05 · 542 · Onay 220 ek — `p10.yukleniyor` · `p10.voidAciklama` mührü · dal `sk-p10-server-r` (59e742a5 üstü, amend yok — 540 C-P10 o sha'ya kurulu)
 - **Onay 220 ek** (`DENETIM-TR-ONAY-220-2026-11-05.md` sonu «Onay 220 ek (2 satır)»): onaydan sonra KARAR 121 ile değişen iki satır (TR «coin için» · voidAciklama EN «daily candle series») bayt aynen ONAY → `sk-train-etiket` onay 220 testinde ayrı `EK` mührü (TR+EN sha256[:12]); `index.json i18n.onaysiz.tr` ve `soz-374` defteri boş.
 - **Kanıt:** etiket + soz-374 + i18n + ek-391 + tr-dilim-166 + canlı dil süitleri (kırmızı yalnız taban A1/A2/A4) · ad taraması 0.

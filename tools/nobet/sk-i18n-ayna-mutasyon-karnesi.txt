@@ -1,34 +1,43 @@
-SK I18N TOHUMU ↔ iOS · MUTASYON KARNESİ (2026-09-30)
+SK I18N EVİ ↔ iOS AYNASI · MUTASYON KARNESİ (2026-09-30 · yön 2026-11-05)
 süit: tests/sk/i18n-tohum-ayna.test.ts
+iOS: çalışma ağacı (IOS)
 
-T0 · KONTROL dokunulmamış ağaç → YEŞİL 8/8
-T1 · eski 244'lük katalog geri döner
-    ✓ kırmızı ['A1', 'A2', 'A3', 'A4', 'A7'] (beklenen ⊇ ['A1', 'A2', 'A3', 'A4'])
-      SyntaxError: Unexpected end of JSON input
-T2 · bir TR değeri değişir
+T0 · KONTROL dokunulmamış ağaç → YEŞİL 12/12
+T1 · eski 244'lük katalog + manifesti geri döner
+    ✓ kırmızı ['A1', 'A4', 'A7', 'N1', 'N2'] (beklenen ⊇ ['A1'])
+T2 · iOS: aynası güncel dosyada TR satırı elle değişir
     ✓ kırmızı ['A1', 'A4'] (beklenen ⊇ ['A1', 'A4'])
 T3 · manifest özgün belirteci değişir
     ✓ kırmızı ['A1', 'A4'] (beklenen ⊇ ['A1', 'A4'])
 T4 · %% sızıntısı JSON'a döner
-    ✓ kırmızı ['A1', 'A4'] (beklenen ⊇ ['A1', 'A4'])
+    ✓ kırmızı ['A1', 'N1', 'N2'] (beklenen ⊇ ['A1'])
+      SyntaxError: Unexpected end of JSON input
 T5 · bayat grup dosyası
-    ✓ kırmızı ['A1', 'A2', 'A3'] (beklenen ⊇ ['A1', 'A3'])
+    ✓ kırmızı ['A1', 'A2', 'A3', 'N1', 'N2'] (beklenen ⊇ ['A1', 'A3'])
 T6 · iOS TR'si olan anahtar bekleyen'e alınır
-    ✓ kırmızı ['A1', 'A2', 'A4', 'A5'] (beklenen ⊇ ['A1', 'A5'])
-T7 · üreticinin %% onarımı geri alınır
-    ✓ kırmızı ['A1'] (beklenen ⊇ ['A1'])
+    ✓ kırmızı ['A1', 'A5'] (beklenen ⊇ ['A1', 'A5'])
+T7 · üretecin %% çözümü geri alınır
+    ✓ kırmızı ['A1', 'N2'] (beklenen ⊇ ['A1'])
 T8 · iOS okunamaz
     ✓ kırmızı ['SÜİT'] (beklenen ⊇ ['SÜİT'])
       ölçülemedi: /yok/boyle/bir/ios/CryptoHighway/Localization/en.lproj/Localizable.strings yok (CHW_IOS_KOK?) — temiz DEĞİL
-T9 · Server'da doğan grubun TR anahtarı silinir
-    ✓ kırmızı ['A1', 'A2', 'A4'] (beklenen ⊇ ['A1'])
-      SyntaxError: Unexpected end of JSON input
+T9 · TR anahtarı silinir, manifest yazılmaz
+    ✓ kırmızı ['A1', 'A2', 'N1'] (beklenen ⊇ ['A1', 'A2'])
 T10 · onaysız anahtarın TR JSON satırı silinir
-    ✓ kırmızı ['A1', 'A2', 'A4', 'A6'] (beklenen ⊇ ['A1', 'A2', 'A4', 'A6'])
-T11 · onaysız anahtar bekleyen'e de yazılır
-    ✓ kırmızı ['A1', 'A2', 'A5', 'A6'] (beklenen ⊇ ['A1', 'A5', 'A6'])
-T12 · onaysız defterine iOS'ta olmayan anahtar girer
-    ✓ kırmızı ['A1', 'A6'] (beklenen ⊇ ['A1', 'A6'])
+    ✓ kırmızı ['A1', 'A2', 'A6', 'N1', 'N2'] (beklenen ⊇ ['A1', 'A2', 'A6'])
       SyntaxError: Unexpected end of JSON input
+T11 · onaysız anahtar bekleyen'e de yazılır
+    ✓ kırmızı ['A1', 'A2', 'A5', 'A6', 'N1'] (beklenen ⊇ ['A1', 'A5', 'A6'])
+T12 · onaysız defterine katalogda olmayan anahtar girer
+    ✓ kırmızı ['A1', 'A6', 'N1', 'N2'] (beklenen ⊇ ['A1', 'A6'])
+      SyntaxError: Unexpected end of JSON input
+T13 · iOS: aynası güncel grupta iOS'ta doğan anahtar
+    ✓ kırmızı ['A1', 'A2', 'A4'] (beklenen ⊇ ['A1', 'A2', 'A4'])
+T14 · üreteç yazımda katalog dosyası ezer
+    ✓ kırmızı ['N1', 'N2'] (beklenen ⊇ ['N1'])
+Y1 · Server önce: değer değişir + manifest (iOS geride)
+    ✓ kırmızı [] (beklenen YEŞİL 12/12)
+Y2 · Server önce: yeni anahtar + manifest (iOS geride)
+    ✓ kırmızı [] (beklenen YEŞİL 12/12)
 
-SONUÇ: 12/12 mutasyon yakalandı · kontrol + mutasyon kaçağı 0 · ağaç geri alındı: EVET
+SONUÇ: 16/16 mutasyon yakalandı · kontrol + mutasyon kaçağı 0 · ağaç geri alındı: EVET
