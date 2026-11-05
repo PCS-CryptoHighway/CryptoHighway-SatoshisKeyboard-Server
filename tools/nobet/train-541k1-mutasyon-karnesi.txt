@@ -1,0 +1,7 @@
+k4-yalniz-son-arti-bir ÖLDÜ
+---
+k1-createdAt-yazilmaz	ÖLDÜ
+k2-arti-bir-yok	ÖLDÜ
+k3-son-satir-yok	ÖLDÜ
+k4-yalniz-son-arti-bir	ÖLDÜ
+öldü 4 / 4

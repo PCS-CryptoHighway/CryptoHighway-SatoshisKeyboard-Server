@@ -1,5 +1,11 @@
 # DURUM — Server
 
+## 2026-11-05 · 541 · K1 kararsız zil sırası onarıldı — `bildir` createdAt kesin artar · dal `sk-541-k1` ← sk 1eac0314 · Opus 5.5 · orkestra local_938ef051 · **iniş orkestranın**
+- **Kök sebep** (552 ölçtü, aşağıda 552 S-P04k): `NotificationDelivery.createdAt` TIMESTAMP(3); aynı ms'deki iki satır `(createdAt, id=uuid)` sırasında rastgele yer değiştirir. Gelen kutusu da aynı sırayı kullanır (`delivery.config.ts`: sentAt, createdAt, id desc) → **ürün kusuru da**, yalnız test değil.
+- **Onarım (en dar):** `bildirim.ts › bildir` advisory kilidin altında oyuncunun son satırını okur, `createdAt = max(şimdi, son + 1 ms)` yazar. Şema/migration yok; `sıra` sütunu (ORDER BY createdAt, sıra) migration + gelen kutusu sıralaması ister, elendi. Saat Prisma istemcisinden (`@default(now())` ile aynı kaynak); ham SQL `now()` timestamptz ↔ dilimsiz sütun 2 saat kaydırdı (ilk deneme, ölçüldü, atıldı).
+- **Test:** `sk-train-541-zil-klines` yeni **K1b** (deterministik): son satır 1 sa ileri alınır, sonraki üç `bildir` +1/+2/+3 ms ve çağrı sırasında. Mutasyon `tools/nobet/train_541k1_mutasyon.py` **4/4 öldü** (createdAt yazılmaz · +1 yok · son satır okunmaz · max→min).
+- **Kanıt:** tsc 0 · süit (K1 dahil) **10/10 art arda yeşil** (21/21 her koşu) · `tests/sk` tam koşusu (kilit, 15:18–15:24, yük 29,6): **190 süit · 1 kırmızı süit / 3 kırmızı test** · 3769 geçti · 1 atlandı — kırmızılar yalnız tabandaki `i18n-tohum-ayna` A1 · A2 · A4 (iOS aynası, 552 S-P04k ile aynı). Bu dalın yeni kırmızısı 0.
+
 ## 2026-11-05 · 552 · i18n yönü — üreteç tek yönlü (Server kaynak, iOS yalnız ölçülür) · dal `sk-tohum-yon` ← sk 5cef2476 · yeniden tabanlı eşi `sk-tohum-yon-r` ← 68fdf3cd (542 S-P10-1 + Onay 220 ek; `index.json` çakışması üreteçle çözüldü: tabanın manifesti + `node tools/sk-icerik/i18n-tohum.mjs` → yalnız alan farkı, 1517 anahtar)
 - **Neden:** EL-KITABI «i18n yönü» (11-05): her `sk.*` Server'da doğar, iOS `ayna.py --i18n` ile çeker. Eski `i18n-tohum.mjs` `train` dışındaki her grubu iOS ref'inden yeniden yazıyordu. Bu yüzden Onay 215 m3 «1SA»yı «1S»ye geri alabilir, m3 `durum.sinirli`yi silebilirdi. Bir de `i18n-tohum-ayna` A1 · A2 · A4, Server önce indiğinde kalıcı kırmızıydı.
 - **Üreteç** (`tools/sk-icerik/i18n-tohum.mjs`):

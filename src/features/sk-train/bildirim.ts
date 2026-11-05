@@ -160,8 +160,14 @@ export async function bildir(b: TrainBildirimi, an: Date = new Date(), bag: Part
 
       const dil = dilOf(dilCihazi?.locale);
       const m = b.metin[dil];
+      // K1: `createdAt` TIMESTAMP(3); aynı ms'deki iki satır gelen kutusunda (createdAt, id=uuid) rastgele sıralanır.
+      // Kilit altında oyuncunun son satırından en az 1 ms sonra yaz → yazım sırası = gelen kutusu sırası.
+      // Saat `@default(now())` ile aynı kaynak (Prisma istemcisi); ham SQL now() timestamptz, sütun dilimsiz → kullanılmaz.
+      const son = await tx.notificationDelivery.findFirst({ where: { userId: b.userId }, orderBy: { createdAt: 'desc' }, select: { createdAt: true } });
+      const olusma = new Date(Math.max(Date.now(), (son?.createdAt.getTime() ?? 0) + 1));
       await tx.notificationDelivery.create({
         data: {
+          createdAt: olusma,
           userId: b.userId,
           deviceTokenId: push ? cihaz!.id : null,
           topic: b.konu,

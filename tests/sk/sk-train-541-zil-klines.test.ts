@@ -282,6 +282,19 @@ describe('C · P04 bölge olayı → zil (gerçek bildir, NotificationDelivery)'
     expect(an).toEqual([...an].sort((a, b) => a - b));
   }, 60_000);
 
+  it('K1b · `bildir` createdAt kesin artar: oyuncunun son satırından ≥ 1 ms sonra (aynı ms çarpışması imkânsız)', async () => {
+    // Son satır gelecekte (saat atlaması / aynı ms yerine kesin durum): sonraki üç satır +1, +2, +3 ms olmalı, çağrı sırasıyla.
+    const z = (olay: string): TrainBildirimi => ({ userId: UID, olay, aksiyon: false, konu: 'TRADE', metin: { en: { baslik: 'E', govde: 'EN' }, tr: { baslik: 'T', govde: 'TR' } } });
+    expect((await bildir(z('tur:k1b:0:sonuc'), new Date(simdi))).zil).toBe(true);
+    const ileri = new Date(Date.now() + 3_600_000);
+    await prisma.notificationDelivery.updateMany({ where: { userId: UID }, data: { createdAt: ileri } });
+    const olaylar = ['tur:k1b:3:sonuc', 'tur:k1b:1:sonuc', 'tur:k1b:2:sonuc'];
+    for (const o of olaylar) expect((await bildir(z(o), new Date(simdi))).zil).toBe(true);
+    const r = await prisma.notificationDelivery.findMany({ where: { userId: UID }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] });
+    expect(r.map((x) => (x.dataJson as Herhangi).trainOlay)).toEqual(['tur:k1b:0:sonuc', ...olaylar]);
+    expect(r.map((x) => x.createdAt.getTime() - ileri.getTime())).toEqual([0, 1, 2, 3]);
+  }, 60_000);
+
   it('VOID (KARAR 140 kısmi): void satırı; yeniden deneme (aynı olay bildir) 0 ek satır', async () => {
     const { c, tur, seferId } = await ciz('yarim-dakika-kilit');
     const g = Math.floor(c.kilitMs / 60_000) * 60_000;
