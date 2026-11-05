@@ -1168,8 +1168,11 @@ function sureTavaniOlaylari(onek: string, ders: string, veriAdi: string, t: Sure
 const tahminleri = (dv: unknown): IkiliTahmin[] => (dv as IkiliTurDurumu | null)?.tahminler ?? [];
 const ciftAdi = (x: Pick<IkiliTahmin, 'a' | 'b'>) => `${x.a} · ${x.b}`;
 const eksikCoin = (x: Pick<IkiliTahmin, 'a' | 'b' | 'eksikSeri'>) => (x.eksikSeri === 'a' ? x.a : x.eksikSeri === 'b' ? x.b : ciftAdi(x));
-/** Kilit/önizleme ve yeniden deneme aynı kümeyi okur: son NMAX + PENCERE_OMRU_GUN kapanmış gün (≤ 7 gün eski pencere içinde). */
-const ikiliMumSayisi = (sb: IkiliSabitDegerleri) => sb.NMAX + sb.PENCERE_OMRU_GUN;
+/**
+ * Kilit ve önizleme son kapanmış mumları okur: bugünün penceresinde tam NMAX (önizlemeyle aynı memo anahtarı → kilit
+ * Binance'e gitmez), k gün eski pencerede NMAX + k (≤ PENCERE_OMRU_GUN; daha eskisi kapıda 409). Süzgeç pencereyi keser.
+ */
+const ikiliMumSayisi = (sb: IkiliSabitDegerleri, pencereMs: number, simdiMs: number) => sb.NMAX + Math.max(0, (gunSiniriMs(sb, simdiMs) - pencereMs) / sb.IVMS);
 
 /**
  * P10 olay cümlesi (§4 S10): yalnız GECİKMELİ olayda (bekliyor → olculdu/void) — `train:p10.olay.*`, p1 sıra, p2 çift,
@@ -1226,7 +1229,7 @@ export async function ikiliOnizlemesi(b: OnizlemeBaglami): Promise<IkiliOnizleme
   const liste = ikiliKapisi(sb, [], { a, b: ikinci, pencereMs, tahminAdim: 0 }, b.simdiMs);
   if (!liste.tamam && (liste.neden === 'LISTE_DISI' || liste.neden === 'AYNI_COIN')) throw ikiliReddi(liste, sb, b.simdiMs);
   const [[hamA, hamB], ca, cb, acikTur] = await Promise.all([
-    ikiliSerileri((sym) => b.kapanmisMumlar(sym, sb.IV, ikiliMumSayisi(sb)), a, ikinci),
+    ikiliSerileri((sym) => b.kapanmisMumlar(sym, sb.IV, ikiliMumSayisi(sb, pencereMs, b.simdiMs)), a, ikinci),
     b.canli(ikiliSembol(a)).catch(() => null),
     b.canli(ikiliSembol(ikinci)).catch(() => null),
     b.acikTur ? b.acikTur() : Promise.resolve(null),
@@ -1280,7 +1283,7 @@ const ikiliEki: KalipEki = {
     if (son && TERMINAL_TUR_DURUMLARI.has(son.durum)) throw ikiliReddi({ tamam: false, neden: 'TUR_DOLU' }, sb, b.simdiMs);
     const onKapi = ikiliKapisi(sb, son ? tahminleri(son.durumVerisi) : [], k, b.simdiMs);
     if (!onKapi.tamam) throw ikiliReddi(onKapi, sb, b.simdiMs);
-    const [hamA, hamB] = await ikiliSerileri((sym) => b.kapanmisMumlar(sym, sb.IV, ikiliMumSayisi(sb)), k.a, k.b);
+    const [hamA, hamB] = await ikiliSerileri((sym) => b.kapanmisMumlar(sym, sb.IV, ikiliMumSayisi(sb, k.pencereMs, b.simdiMs)), k.a, k.b);
     const karar = { id, ...k, baglam: { simdiMs: b.simdiMs, n, sonuc: seridenOlc(sb, hamA, hamB, k.pencereMs) } };
     if (son) return { eylem: 'karar', turId: son.id, karar };
     return { eylem: 'ac', karar, idemKey: `ikili:${b.seferId}:${id}` };
