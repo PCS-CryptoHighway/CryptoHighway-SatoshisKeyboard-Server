@@ -1,6 +1,6 @@
 # DURUM — Server
 
-## 2026-11-05 · 552 · i18n yönü — üreteç tek yönlü (Server kaynak, iOS yalnız ölçülür) · dal `sk-tohum-yon` ← sk 5cef2476
+## 2026-11-05 · 552 · i18n yönü — üreteç tek yönlü (Server kaynak, iOS yalnız ölçülür) · dal `sk-tohum-yon` ← sk 5cef2476 · yeniden tabanlı eşi `sk-tohum-yon-r` ← 68fdf3cd (542 S-P10-1 + Onay 220 ek; `index.json` çakışması üreteçle çözüldü: tabanın manifesti + `node tools/sk-icerik/i18n-tohum.mjs` → yalnız alan farkı, 1517 anahtar)
 - **Neden:** EL-KITABI «i18n yönü» (11-05): her `sk.*` Server'da doğar, iOS `ayna.py --i18n` ile çeker. Eski `i18n-tohum.mjs` `train` dışındaki her grubu iOS ref'inden yeniden yazıyordu. Bu yüzden Onay 215 m3 «1SA»yı «1S»ye geri alabilir, m3 `durum.sinirli`yi silebilirdi. Bir de `i18n-tohum-ayna` A1 · A2 · A4, Server önce indiğinde kalıcı kırmızıydı.
 - **Üreteç** (`tools/sk-icerik/i18n-tohum.mjs`):
   - Katalog dosyasına (`<dil>/<grup>.json`) **hiç yazmaz, hiç silmez**; tek yazım `index.json › i18n`.
@@ -19,6 +19,7 @@
   - `sk-train-icerik` İ6 `serverDogumlu` yerine `kaynak` / `yon` ölçer.
 - **Mutasyon** `tools/nobet/sk_i18n_ayna_mutasyon.py` yeni anlama çevrildi; iOS mutasyonları geçici iOS kopyasında yapılır. Sonuç **16/16** (T1–T14 kırmızı · Y1/Y2 «Server önce» yeşil) · kaçak 0 · ağaç geri alındı (`sk-i18n-ayna-mutasyon-karnesi.txt`).
 - **Ölçüm:** `--denetle` iOS çalışma ağacı (sk 408d3cce) · origin/sk c18f00f1 · 9dd01596 → üçünde fark 0 · ihlal 0. Güncel 52/56 dosya; geride m3 + train (origin/sk'ye karşı dosya başına 1 anahtar = Server'ın önce inen satırları). `i18n-tohum-ayna` 12/12 üç iOS kaynağında · `sk_i18n_parite_guard` 1452/1452 · tsc 0.
+- **Kanıt (6b9cb069):** `tests/sk/` tam koşusu (kilit 15:05:34, yük 12,5): **190/190 süit yeşil** · 3774 geçti · 1 atlandı · **0 kırmızı**. Tabanın (5cef2476) dört kırmızısı kapandı: `i18n-tohum-ayna` A1 · A2 · A4 (yön) · `sk-train-541` K1 (bu koşuda geçti; kararsızlık kökü aşağıda, onarılmadı).
 - **541 K1 kararsızlığı — kök sebep ölçüldü (bu dalın işi değil, onarılmadı):**
   - `NotificationDelivery.createdAt` `TIMESTAMP(3)` (milisaniye) ve eşitlikte `id` (`uuid()`, rastgele) ile sıralanıyor.
   - K1'in dört zili tek `mumlariIsle` çağrısında ardışık dört işlemle yazılıyor. Ölçülen aralıklar (6 koşu, `to_char(createdAt, US)`) 1–7 ms; en küçüğü 1 ms.
