@@ -6,6 +6,7 @@
 - **iOS:** 543 c7878af5 satırı kapılı tutuyor, Localizable'da anahtar yok (ölçüldü); iOS Server'dan `ayna.py --i18n` ile çeker.
 - **Mühür:** yeni `tests/sk/tr-onay-219-m3.test.ts` `ONAY_219_M3` TR 6f921633655e / `_EN` e4e8bf49e281 (Onay 213 kalıbı; ayrı ad) + büyük harf + « · » biçimi + defterde değil.
 - **`i18n-tohum-ayna` A1 · A2 · A4:** tabanda da kırmızı. Bu anahtar A1/A2'ye bir fark daha ekler; iOS aynası inene dek kalır.
+- **Kanıt (S-P04k A+B+C, 03a15d53):** `tests/sk/` tam koşusu (kilit, 14:19–): **190 süit · 2 kırmızı süit / 4 kırmızı test** · 3766 geçti · 1 atlandı. Dördü de tabanda (97c9f95e) var: `i18n-tohum-ayna` A1 · A2 · A4 (iOS aynası) + `sk-train-541` K1 (kararsız zil sırası; tabanda 3 koşudan 2 kırmızı). Bu dalın yeni kırmızısı 0.
 
 ## 2026-11-05 · 552 · S-P04k — P04 «bölge çiz» tek söz (Onay 218 A) + ders kartı birimi `bolge` (Onay 218 B) · dal `sk-p04k` ← sk 97c9f95e
 - **(A) KARAR 57, 8 bayt** (`ONAY-218-ADAYI-P04-BOLGE-SOZU-2026-11-05.md`; #1–#5 · #7 · #8 ONAY, #6 DÜZELT):
