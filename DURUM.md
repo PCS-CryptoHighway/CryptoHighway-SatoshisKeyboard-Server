@@ -44,6 +44,7 @@
   - ilk koşu 34/39;
   - sağ kalan 4 (tahmin yuvarlaması · ±20 ucu · zil tekrarı · seri günü) ve derlenmeyen 1 testleri sıkılaştırdı;
   - yeniden koşu 5/5.
+- **Kanıt (73aa0bc2):** `tests/sk/` tam koşusu (kilit 15:59:19, yük 11,4): **192/192 süit yeşil** · 3815 geçti · 1 atlandı · 0 kırmızı · tsc 0.
 - **Not:** biten seferde yeni kilit 409 `CAMPAIGN_CLOSED` (motor kalıba ulaşmadan; kalıbın `TUR_DOLU` dalı savunma).
 
 ## 2026-11-05 · 541 · K1 kararsız zil sırası onarıldı — `bildir` createdAt kesin artar · dal `sk-541-k1` ← sk 1eac0314 · Opus 5.5 · orkestra local_938ef051 · **iniş orkestranın**
