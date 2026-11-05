@@ -5,6 +5,7 @@
  "durum.soruluyor": "CONNECTING…",
  "durum.acik": "CONNECTED · OPEN ON THIS SERVER",
  "durum.istekReddi": "REQUEST NOT ACCEPTED",
+ "durum.sinirli": "TOO MANY REQUESTS · WAIT A MINUTE",
  "piyasa.acik": "ON",
  "piyasa.akis": "LIVE LAUNCHES",
  "piyasa.akis.bos": "EMPTY · NO LAUNCH IN THE LAST 90 MIN · BE THE FIRST",

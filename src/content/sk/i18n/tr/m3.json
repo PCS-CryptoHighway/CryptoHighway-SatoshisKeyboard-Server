@@ -5,6 +5,7 @@
  "durum.soruluyor": "BAĞLANIYOR…",
  "durum.acik": "BAĞLI · BU SUNUCUDA AÇIK",
  "durum.istekReddi": "İSTEK KABUL EDİLMEDİ",
+ "durum.sinirli": "ÇOK FAZLA İSTEK · BİR DAKİKA BEKLE",
  "piyasa.acik": "AÇIK",
  "piyasa.akis": "CANLI LANSMANLAR",
  "piyasa.akis.bos": "BOŞ · SON 90 DK'DA LANSMAN YOK · İLK SEN OL",

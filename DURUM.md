@@ -1,5 +1,12 @@
 # DURUM — Server
 
+## 2026-11-05 · 552 · S-P04k (C) — m3 `durum.sinirli` (429, Onay 219) · dal `sk-p04k` (dffdad97 üstü)
+- **Bayt (orkestra ile gelen Onay 219 sonucu; DÜZELT «ÇOK İSTEK» → «ÇOK FAZLA İSTEK»):** EN «TOO MANY REQUESTS · WAIT A MINUTE» · TR «ÇOK FAZLA İSTEK · BİR DAKİKA BEKLE». `m3.json` EN/TR `durum.istekReddi`ın yanına. Kökte `DENETIM-TR-ONAY-219*` dosyası yok (ölçüldü); bayt orkestranın mesajından.
+- **Yön** (EL-KITABI «i18n yönü», 2026-11-05): `m3` dahil her `sk.*` Server'da doğar. Bu yüzden üreteç (`i18n-tohum --ref`) `m3` için koşulmadı. iOS'tan yeniden üretirdi: anahtarı siler, Onay 215 «1SA»yı geri alırdı. Manifest sayıları elle: anahtar 1451 → 1452, m3 144 → 145; parite guard 1452/1452 · onaysız 0.
+- **iOS:** 543 c7878af5 satırı kapılı tutuyor, Localizable'da anahtar yok (ölçüldü); iOS Server'dan `ayna.py --i18n` ile çeker.
+- **Mühür:** yeni `tests/sk/tr-onay-219-m3.test.ts` `ONAY_219_M3` TR 6f921633655e / `_EN` e4e8bf49e281 (Onay 213 kalıbı; ayrı ad) + büyük harf + « · » biçimi + defterde değil.
+- **`i18n-tohum-ayna` A1 · A2 · A4:** tabanda da kırmızı. Bu anahtar A1/A2'ye bir fark daha ekler; iOS aynası inene dek kalır.
+
 ## 2026-11-05 · 552 · S-P04k — P04 «bölge çiz» tek söz (Onay 218 A) + ders kartı birimi `bolge` (Onay 218 B) · dal `sk-p04k` ← sk 97c9f95e
 - **(A) KARAR 57, 8 bayt** (`ONAY-218-ADAYI-P04-BOLGE-SOZU-2026-11-05.md`; #1–#5 · #7 · #8 ONAY, #6 DÜZELT):
   - `p04.json` `nasilCalisir` EN [7] · [9] · [12] «mark» → «draw», TR [9] «işaretlemek» → «çizmek».
