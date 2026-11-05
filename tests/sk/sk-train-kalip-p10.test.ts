@@ -9,6 +9,7 @@ import path from 'path';
 
 import type { Mum } from '../../src/features/market/klines.service';
 import { TrainHatasi } from '../../src/features/sk-train/kalip.arayuz';
+import { trainKalipKaydi } from '../../src/features/sk-train/kalip.kayit';
 import {
   IKILI_SABITLERI,
   adimSiniri,
@@ -113,6 +114,9 @@ describe('P10 ikili · ölçü (b)', () => {
     expect([tahminDegeri(S, 10), tahminDegeri(S, -10), tahminDegeri(S, 11), tahminDegeri(S, 20), tahminDegeri(S, -20)]).toEqual([0.5, -0.5, 0.55, 1, -1]);
     expect(bolgeOf(S, tahminDegeri(S, 10))).toBe('GEVSEK');
     expect(bolgeOf(S, tahminDegeri(S, 11))).toBe('BIRLIKTE');
+    // Pilot `setGuess` :517 `+(adım × STEP).toFixed(2)`: kayan nokta artığı tahmine girmez (3 × 0,05 = 0,15000000000000002 değil).
+    for (let k = -20; k <= 20; k++) expect([k, tahminDegeri(S, k)]).toEqual([k, +(k * 0.05).toFixed(2)]);
+    expect([tahminDegeri(S, 3), tahminDegeri(S, -7)]).toEqual([0.15, -0.35]);
   });
   it('(e) normalleştirme: seri başına ilk kapanış = 100', () => {
     const n = normalize(dalga);
@@ -130,6 +134,7 @@ describe('P10 ikili · kilit kapıları (c) — sıra: LISTE_DISI → AYNI_COIN 
     expect(kapi([], K({ b: 'XRP' }))).toEqual({ tamam: false, neden: 'LISTE_DISI' });
     expect(kapi([], K({ a: 'ETH', b: 'ETH' }))).toEqual({ tamam: false, neden: 'AYNI_COIN' });
     expect(kapi([], K({ tahminAdim: 21 }))).toEqual({ tamam: false, neden: 'ADIM' });
+    expect([kapi([], K({ tahminAdim: 20 })), kapi([], K({ tahminAdim: -20 }))]).toEqual([{ tamam: true }, { tamam: true }]); // uçlar −1 · +1 dahil
     expect(kapi([], K({ tahminAdim: 0.5 }))).toEqual({ tamam: false, neden: 'ADIM' });
     expect(kapi([bekleyen()], K())).toEqual({ tamam: false, neden: 'BEKLEYEN_VAR' });
     expect(kapi([], K({ pencereMs: SINIR + GUN }))).toEqual({ tamam: false, neden: 'PENCERE_ESKI' });
@@ -266,6 +271,15 @@ describe('P10 ikili · kalıp nesnesi (motorun gördüğü saf yüz)', () => {
     const d = ikiliDenemeAdimi(S, tur(b.durumVerisi), tam, SIMDI + 5 + 30_000)!;
     expect([d.durum, d.netP1x, (d.sonuc as { olculen: number }).olculen, turKararAni(S, d.durumVerisi.tahminler)]).toEqual(['KAPANDI', 0, 5, SIMDI + 5]);
     expect(ikiliDenemeAdimi(S, tur(b.durumVerisi), tam, SIMDI + 5 + 29_999)).toBeNull(); // DENEME_MS dolmadı
+  });
+  it('olay zili yalnız GEÇİŞTE (bekliyor → olculdu/void) bir kez; anlık ölçümde ve geçişten sonraki yazımlarda yok', () => {
+    const k = trainKalipKaydi().find((x) => x.id === 'ikili')!;
+    const once = ikiliKalibi.ac(SAB, ic('t1', 1, {}, { olcum: null, eksik: 'b' }), null).durumVerisi;
+    const sonra = ikiliDenemeAdimi(S, tur(once), tam, SIMDI + 1 + 30_000)!.durumVerisi;
+    expect(k.olayZilleri!(SAB, once, sonra).map((o) => o.olay)).toEqual(['ikili:t1:olculdu']);
+    expect(k.olayZilleri!(SAB, sonra, sonra)).toEqual([]); // ölçülmüş tahmin sonraki yazımda yeniden zil üretmez
+    const anlik = ikiliKalibi.ac(SAB, ic('t2', 1), null).durumVerisi;
+    expect(k.olayZilleri!(SAB, { tahminler: [] }, anlik)).toEqual([]);
   });
   it('4 ölçülmüş + 1 VOID: tur ACIK, olculen 4 (kopuş/kısmi VOID yolu tanımlı değil)', () => {
     let dv = ikiliKalibi.ac(SAB, ic('t1', 1), null).durumVerisi;

@@ -147,12 +147,13 @@ describe('P10 · DB uçtan uca', () => {
     expect(await ziller()).toEqual([]);
     const tekrar = await kilit(svc, sefer.id, 'BTC', 'PAXG', 0, 'g1');
     expect([tekrar.tur.id, (await ic(tur.id)).tahminler.length]).toEqual([tur.id, 1]);
-    // Kapılar sunucuda da: liste dışı · aynı coin · adım · eski pencere (409) — tur durumu değişmez.
+    // Kapılar sunucuda da: liste dışı · aynı coin · adım · eski pencere (409) — tur durumu değişmez, Binance'e gidilmez.
+    const g0 = getirSayisi;
     await expect(kilit(svc, sefer.id, 'PAXG', 'BTC', 0, 'x1')).rejects.toMatchObject({ ayrinti: { neden: 'LISTE_DISI' } });
     await expect(kilit(svc, sefer.id, 'SOL', 'SOL', 0, 'x2')).rejects.toMatchObject({ ayrinti: { neden: 'AYNI_COIN' } });
     await expect(kilit(svc, sefer.id, 'BTC', 'ETH', 21, 'x3')).rejects.toMatchObject({ ayrinti: { neden: 'ADIM' } });
     await expect(kilit(svc, sefer.id, 'BTC', 'ETH', 1, 'x4', P - 8 * GUN)).rejects.toMatchObject({ kod: 'PENCERE_ESKI', http: 409 });
-    expect((await ic(tur.id)).tahminler.length).toBe(1);
+    expect([(await ic(tur.id)).tahminler.length, getirSayisi]).toEqual([1, g0]);
     const s = SeferDtoSemasi.parse(await svc.sefer(UID, sefer.id));
     expect(IkiliGorunurDurumSemasi.safeParse(s.turlar[0]!.gorunurDurum).success).toBe(true);
   }, 60_000);
@@ -161,7 +162,7 @@ describe('P10 · DB uçtan uca', () => {
     const svc = kur();
     const { sefer } = await svc.seferAc(UID, 'P10', 'en');
     kesik.add('PAXG');
-    const { tur } = await kilit(svc, sefer.id, 'BTC', 'PAXG', 0, 'g1');
+    const { tur } = await kilit(svc, sefer.id, 'BTC', 'PAXG', 16, 'g1'); // BİRLİKTE dedi; ölçüm GEVŞEK → ıska
     const x = (await ic(tur.id)).tahminler[0]!;
     expect([x.st, x.deneme, x.eksikSeri]).toEqual(['bekliyor', 1, 'b']);
     const t0 = simdi;
@@ -170,6 +171,8 @@ describe('P10 · DB uçtan uca', () => {
     await tik(svc, t0 + SB.DENEME_MS - 1);
     expect([await xmin(tur.id), getirSayisi]).toEqual([x0, once]); // zamanı gelmeden ağ yok, yazım yok
     await expect(kilit(svc, sefer.id, 'ETH', 'SOL', 16, 'g2')).rejects.toMatchObject({ ayrinti: { neden: 'BEKLEYEN_VAR' } });
+    const on = IkiliOnizlemeDtoSemasi.parse(await svc.onizleme(UID, sefer.id, { a: 'ETH', b: 'SOL' }));
+    expect([on.kilitAcik, on.neden]).toEqual([false, 'BEKLEYEN_VAR']); // ara hâl 3: önizleme açık turun kapısını söyler
     await tik(svc, t0 + SB.DENEME_MS); // hâlâ kesik: deneme 2, süre eklenir
     expect((await ic(tur.id)).tahminler[0]).toMatchObject({ st: 'bekliyor', deneme: 2, canliMs: SB.DENEME_MS });
     kesik.clear();
@@ -179,7 +182,7 @@ describe('P10 · DB uçtan uca', () => {
     await tik(svc, t0 + 3 * SB.DENEME_MS); // tekrar tik: zil tekil
     const z = await ziller();
     expect(z.map((r) => [(r.dataJson as Herhangi).trainOlay, r.body, r.deviceTokenId])).toEqual([
-      [`tur:${tur.id}:ikili:g1:olculdu`, 'Guess #1 (BTC · PAXG): the record came in and was measured. HIT.', null],
+      [`tur:${tur.id}:ikili:g1:olculdu`, 'Guess #1 (BTC · PAXG): the record came in and was measured. MISS.', null],
     ]);
     expect((await kilit(svc, sefer.id, 'ETH', 'SOL', 16, 'g2')).tur.durum).toBe('ACIK'); // bekleyen kalktı: yeni kilit kabul
   }, 60_000);
@@ -210,10 +213,15 @@ describe('P10 · DB uçtan uca', () => {
     const svc = kur();
     const { sefer } = await svc.seferAc(UID, 'P10', 'en');
     // Hepsi BİRLİKTE dendi (adım 16): isabet = tembel → tur KAZANILMADI (pilot «hep-birlikte» vakası) — yine de seri yazar.
-    for (const [i, [a, b]] of DORT.entries()) await kilit(svc, sefer.id, a, b, 16, `g${i + 1}`);
+    const ilkKilit = simdi;
+    for (const [i, [a, b]] of DORT.entries()) {
+      await kilit(svc, sefer.id, a, b, 16, `g${i + 1}`);
+      simdi += 10 * 60_000; // kilitler ayrı anlarda: seri günü ilk kilitten değil 5. ölçülenden
+    }
     kesik.add('PAXG');
     const { tur } = await kilit(svc, sefer.id, 'BTC', 'PAXG', 16, 'g5');
     const kilitMs = simdi;
+    expect(kilitMs).toBeGreaterThan(ilkKilit);
     kesik.clear();
     // Gün sınırı geçtikten sonra ölçülür: seri günü yine kilit günü (ölçüm günü değil).
     await tik(svc, P + GUN + 60_000);
@@ -223,7 +231,8 @@ describe('P10 · DB uçtan uca', () => {
     const s = SeferDtoSemasi.parse(await svc.sefer(UID, sefer.id));
     const k = s.karne as Herhangi;
     expect([k.tur.olculen, k.tur.kazandi, k.tur.isabet <= k.tur.tembel, k.ders.cumle.map((c: Herhangi) => c.anahtar)]).toEqual([5, false, true, ['isabet', 'tembel', 'fark', 'kisa', 'kazanilmadi']]);
-    await expect(kilit(svc, sefer.id, 'BTC', 'ETH', 1, 'g6')).rejects.toBeTruthy(); // sefer bitti: yeni kilit yok
+    const son = await kilit(svc, sefer.id, 'BTC', 'ETH', 1, 'g6').then(() => null, (e) => [e.kod, e.ayrinti]);
+    expect(son).toEqual(['CAMPAIGN_CLOSED', { durum: 'BITTI' }]); // sefer = 1 tur: motor kalıba ulaşmadan reddeder (kalıbın TUR_DOLU dalı savunma)
   }, 60_000);
 
   it('(i) süre tavanı: bayrak açık + ders yayında DEĞİL → zil yok, tur açık (KARAR 149); yayında → 7. gün tek dönüş zili, 14. gün SURESI_DOLDU', async () => {
