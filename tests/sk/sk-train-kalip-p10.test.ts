@@ -4,6 +4,9 @@
  * (g) karne. Pilot vektörü (gerçek Binance 1d, C-P10) gelince V bölümü birebir eşitliği ekler; bu bölüm kuralın
  * sınırlarını yapay serilerle sınar (sınır değerleri gerçek veride denk gelmez).
  */
+import fs from 'fs';
+import path from 'path';
+
 import type { Mum } from '../../src/features/market/klines.service';
 import { TrainHatasi } from '../../src/features/sk-train/kalip.arayuz';
 import {
@@ -275,5 +278,57 @@ describe('P10 ikili · kalıp nesnesi (motorun gördüğü saf yüz)', () => {
     expect([ikiliKalibi.kismiVoid, ikiliKalibi.uykuda]).toEqual([undefined, undefined]);
     // VOID sonrası yeni kilit kabul edilir.
     expect(ikiliKalibi.kararVer!(SAB, tur(b.durumVerisi), ic('t6', 6), null, SIMDI).durum).toBe('KAPANDI');
+  });
+});
+
+// ═══ V · vektör (C-P10: pilotun kendi fonksiyonları, gerçek Binance 1d; kabul (k)) ═══════════════════════════
+
+describe('P10 ikili · V vektör (gerçek Binance 1d, pilot fonksiyonları) — birebir', () => {
+  const V = JSON.parse(fs.readFileSync(path.join(__dirname, 'train/vektorler/p10.json'), 'utf8'));
+  const mumu = (r: number[]): Mum => ({ openTime: r[0]!, open: r[1]!, high: r[1]!, low: r[1]!, close: r[1]!, volume: 0, closeTime: r[2]! });
+  const seriOku = (c: string, p: number): Mum[] | null => (V.seriler[`${c}|${p}`] as number[][] | undefined)?.map(mumu) ?? null;
+  const harf = { BIRLIKTE: 'T', GEVSEK: 'L', TERS: 'O' } as const;
+  it('vektör biçimi ve kapsam: kalıp ikili · mum [openTime, close, closeTime] · ölçüm ≥ 60 · liste kararındaki bütün çiftler', () => {
+    expect([V.kalip, V.ders, V.mumBicimi]).toEqual(['ikili', 'P10', ['openTime', 'close', 'closeTime']]);
+    expect(V.olcumler.length).toBeGreaterThanOrEqual(60);
+    const ciftler = new Set(V.olcumler.map((o: { a: string; b: string }) => `${o.a}·${o.b}`));
+    for (const a of S.A_SYMS) for (const b of S.B_SYMS) if (a !== b) expect([a, b, ciftler.has(`${a}·${b}`)]).toEqual([a, b, true]);
+  });
+  it('ölçüm: r15 · r30 · r90 · r120 · ort bayt bayt, bölge ve normalleştirilmiş ilk/son nokta aynı', () => {
+    const ayrisan: string[] = [];
+    for (const o of V.olcumler) {
+      const a = seriOku(o.a, o.pencereMs);
+      const b = seriOku(o.b, o.pencereMs);
+      const r = seridenOlc(S, a, b, o.pencereMs);
+      if (!r.olcum) {
+        ayrisan.push(`${o.id}: ölçüm yok (${r.eksik})`);
+        continue;
+      }
+      if (JSON.stringify(r.olcum) !== JSON.stringify(o.beklenen.olcum)) ayrisan.push(`${o.id}: ${JSON.stringify(r.olcum)} ≠ ${JSON.stringify(o.beklenen.olcum)}`);
+      if (harf[bolgeOf(S, r.olcum.ort)] !== o.beklenen.bolge) ayrisan.push(`${o.id}: bölge`);
+      const na = normalize(pencereMumlari(S, a!, o.pencereMs));
+      const nb = normalize(pencereMumlari(S, b!, o.pencereMs));
+      if (JSON.stringify([[na[0], nb[0]], [na[na.length - 1], nb[nb.length - 1]]]) !== JSON.stringify([o.beklenen.seriIlk, o.beklenen.seriSon])) ayrisan.push(`${o.id}: normalleştirme`);
+    }
+    expect(ayrisan).toEqual([]);
+  });
+  it('hizasız seri (gerçek kayıttan bir mum düşürülür) → ölçüm yok, eksik seri adlanır', () => {
+    const h = V.hizasiz;
+    const b = seriOku(h.b, h.pencereMs)!;
+    const dusuk = [...b.slice(0, 59), ...b.slice(60)]; // «60. mum düşürüldü»
+    expect(h.beklenen).toEqual({ hizali: false, olcum: null });
+    expect(seridenOlc(S, seriOku(h.a, h.pencereMs), dusuk, h.pencereMs)).toEqual({ olcum: null, eksik: 'b' });
+  });
+  it('tur karnesi: isabet · tembel · kazandı (eşitlik kazanmaz) · ortalama fark birebir; tahmin = adım × STEP', () => {
+    for (const t of V.turlar) {
+      const xs: IkiliTahmin[] = t.tahminler.map((x: { a: string; b: string; tahminAdim: number; tahmin: number; ort: number }, i: number) => ({
+        ...olculmus(String(i), i + 1, x.ort, x.tahminAdim),
+        a: x.a,
+        b: x.b,
+      }));
+      t.tahminler.forEach((x: { tahminAdim: number; tahmin: number }) => expect(tahminDegeri(S, x.tahminAdim)).toBe(x.tahmin));
+      const k = ikiliTurKarnesi(S, xs);
+      expect([t.ad, k.isabet, k.tembel, k.kazandi, k.ortFark]).toEqual([t.ad, t.beklenen.isabet, t.beklenen.tembel, t.beklenen.kazandi, t.beklenen.ortFark]);
+    }
   });
 });
