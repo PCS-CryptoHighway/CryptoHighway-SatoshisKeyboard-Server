@@ -16,9 +16,9 @@ import { trainIcerigiOku, type TrainIcerigi } from '../../src/features/sk-train/
 import { turKapanisi } from '../../src/features/sk-train/ilerleme.service';
 import { trainKalipKaydi } from '../../src/features/sk-train/kalip.kayit';
 import { ikiliSabitleri, type IkiliTahmin } from '../../src/features/sk-train/kalip/ikili';
-import type { MumKaynagi } from '../../src/features/sk-train/mum.service';
+import { MumHatti, type MumKaynagi } from '../../src/features/sk-train/mum.service';
 import { IkiliGorunurDurumSemasi, IkiliOnizlemeDtoSemasi, SeferDtoSemasi } from '../../src/features/sk-train/train.schema';
-import { SK_TRAIN_SURE_TAVANI_BAYRAGI, TurServisi, motorOku, type TurOrtami } from '../../src/features/sk-train/tur.service';
+import { BEKLEYEN_TIK_TAVANI, BEKLEYEN_ZAMAN_ASIMI_MS, SK_TRAIN_SURE_TAVANI_BAYRAGI, TurServisi, motorOku, type TurOrtami } from '../../src/features/sk-train/tur.service';
 import { resetDatabase } from '../utils/resetDatabase';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -49,11 +49,21 @@ let simdi = 0;
 let bayrakAcik = false;
 /** Kaynağın vermediği coinler (gerçek kesinti: cevap yok → null). */
 const kesik = new Set<string>();
+/** Askıdaki coinler: söz hiç dönmez (Binance asılı kaldı). */
+const askida = new Set<string>();
+/** Yarış kancası: kaynak cevap vermeden önce (kilit dışı okuma ile kilitli yazım arasında) çalışır. */
+let yaris: (() => Promise<void>) | null = null;
 let getirSayisi = 0;
 const kaynak: MumKaynagi = {
   async getir(sembol, aralik, bas, limit) {
     getirSayisi += 1;
     const coin = sembol.replace(/USDT$/, '');
+    if (askida.has(coin)) return new Promise<Mum[] | null>(() => undefined);
+    if (yaris) {
+      const y = yaris;
+      yaris = null;
+      await y();
+    }
     if (aralik !== '1d' || kesik.has(coin) || !MUMLAR[coin]) return null;
     return MUMLAR[coin]!.filter((m) => m.openTime >= bas && m.closeTime < simdi).slice(0, limit);
   },
@@ -88,9 +98,10 @@ const kilit = (svc: TurServisi, seferId: string, a: string, b: string, tahminAdi
 const ic = async (turId: string) => motorOku((await prisma.skTrainTur.findUniqueOrThrow({ where: { id: turId } })).sonucJson).durumVerisi as { tahminler: IkiliTahmin[] };
 const ziller = () => prisma.notificationDelivery.findMany({ where: { userId: UID }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] });
 const xmin = async (id: string) => (await prisma.$queryRaw<{ x: string }[]>`SELECT xmin::text AS x FROM "SkTrainTur" WHERE id = ${id}`)[0]!.x;
+/** Gerçek worker yolu: mum hattı tiki (kopuş taraması → mum işleme → kaçan seri taraması, d1 Z2 sırası). */
 const tik = async (svc: TurServisi, ms: number) => {
   simdi = ms;
-  await svc.kopusTara(new Date(ms));
+  await new MumHatti(svc, kaynak).tikle(new Date(ms));
 };
 /** Dört ölçülen tahmin (ayrık çiftler, gerçek seriler). */
 const DORT: [string, string, number][] = [['BTC', 'ETH', 16], ['ETH', 'SOL', 16], ['BTC', 'SOL', 0], ['SOL', 'JUP', 16]];
@@ -110,6 +121,8 @@ beforeEach(async () => {
   simdi = P + 3 * 3_600_000;
   bayrakAcik = false;
   kesik.clear();
+  askida.clear();
+  yaris = null;
   kapanislar.length = 0;
   getirSayisi = 0;
 }, 60_000);
@@ -228,6 +241,8 @@ describe('P10 · DB uçtan uca', () => {
     const t = await prisma.skTrainTur.findUniqueOrThrow({ where: { id: tur.id }, include: { sefer: true } });
     expect([t.durum, t.netP1x, t.sefer.durum, t.kararAni?.getTime(), kapanislar.length]).toEqual(['KAPANDI', 0n, 'BITTI', kilitMs, 1]);
     expect(kapanislar[0]).toMatchObject({ seriGunu: new Date(kilitMs).toISOString().slice(0, 10) });
+    // d1 Z6: gecikmeli 5. ölçüm TEK zil — olay zili sonucu söyler, genel «round closed» zili yazılmaz.
+    expect((await ziller()).map((r) => (r.dataJson as Herhangi).trainOlay)).toEqual([`tur:${tur.id}:ikili:g5:olculdu`]);
     const s = SeferDtoSemasi.parse(await svc.sefer(UID, sefer.id));
     const k = s.karne as Herhangi;
     expect([k.tur.olculen, k.tur.kazandi, k.tur.isabet <= k.tur.tembel, k.ders.cumle.map((c: Herhangi) => c.anahtar)]).toEqual([5, false, true, ['isabet', 'tembel', 'fark', 'kisa', 'kazanilmadi']]);
@@ -249,5 +264,80 @@ describe('P10 · DB uçtan uca', () => {
     await tik(acik, kilitMs + 14 * GUN + 1);
     const t = await prisma.skTrainTur.findUniqueOrThrow({ where: { id: tur.id }, include: { sefer: true } });
     expect([t.durum, t.sefer.durum, kapanislar.length]).toEqual(['SURESI_DOLDU', 'SURESI_DOLDU', 0]);
+  }, 60_000);
+});
+
+describe('P10 · DB d1 (denetim Z2 · Z3 · Z4 · Z5)', () => {
+  /** `say` oyuncu: her biri bir P10 seferi + PAXG kesikken bir `bekliyor` tahmin. */
+  async function bekleyenOyuncular(svc: TurServisi, say: number): Promise<string[]> {
+    kesik.add('PAXG');
+    const turlar: string[] = [];
+    for (let i = 0; i < say; i++) {
+      const uid = `${UID}_${i}`;
+      await prisma.user.create({ data: { id: uid, username: `trp10_${i}`, email: null, isGuest: true, identities: { anonymous: [uid] }, provider: 'anonymous', platform: 'IOS', isVerified: false, status: 'ACTIVE', birthDate: new Date('2000-01-01') } });
+      const { sefer } = await svc.seferAc(uid, 'P10', 'en');
+      turlar.push((await svc.turAc(uid, sefer.id, { kalip: 'ikili', karar: { a: 'BTC', b: 'PAXG', pencereMs: P, tahminAdim: 0 } }, `b${i}`)).tur.id);
+    }
+    return turlar;
+  }
+  const denemeler = async (ids: string[]) => Promise.all(ids.map(async (id) => (await ic(id)).tahminler[0]!.deneme));
+
+  it('Z3: tarama yalnız bekleyen tahmini olan turu okur; Z2: tik başına en çok BEKLEYEN_TIK_TAVANI deneme, kalan sonraki tikte', async () => {
+    const svc = kur();
+    const olcululen = (await kilit(svc, (await svc.seferAc(UID, 'P10', 'en')).sefer.id, 'BTC', 'ETH', 16, 'g1')).tur.id;
+    const ids = await bekleyenOyuncular(svc, BEKLEYEN_TIK_TAVANI + 2);
+    const t0 = simdi;
+    simdi = t0 + 30_000;
+    const r = await svc.bekleyenTara(new Date(simdi));
+    expect(r).toEqual({ okunan: BEKLEYEN_TIK_TAVANI + 2, denenen: BEKLEYEN_TIK_TAVANI, yazilan: BEKLEYEN_TIK_TAVANI }); // ölçülmüş tur okunmadı
+    expect((await denemeler(ids)).sort()).toEqual([...Array(BEKLEYEN_TIK_TAVANI).fill(2), 1, 1].sort());
+    simdi += 1_000;
+    expect(await svc.bekleyenTara(new Date(simdi))).toEqual({ okunan: BEKLEYEN_TIK_TAVANI + 2, denenen: 2, yazilan: 2 }); // dinlenenler zamanını bekler
+    expect(await denemeler(ids)).toEqual(Array(BEKLEYEN_TIK_TAVANI + 2).fill(2));
+    expect((await ic(olcululen)).tahminler[0]!.st).toBe('olculdu');
+  }, 120_000);
+
+  it('Z2: Binance askıda — tik zaman aşımında biter (deneme sayılır), aynı istek tik içinde bir kez gider, mum işlemesi önce koşar', async () => {
+    const svc = kur();
+    const ids = await bekleyenOyuncular(svc, 3); // üçü de BTC·PAXG aynı pencere
+    kesik.clear();
+    askida.add('PAXG');
+    const once = getirSayisi;
+    const bas = Date.now();
+    await tik(svc, simdi + 30_000);
+    const sure = Date.now() - bas;
+    expect(sure).toBeLessThan(BEKLEYEN_ZAMAN_ASIMI_MS + 2_000);
+    expect(getirSayisi - once).toBe(2); // BTC + PAXG, üç tur için bir kez (memo)
+    expect(await denemeler(ids)).toEqual([2, 2, 2]); // cevap yok = deneme; tur bekliyor
+  }, 60_000);
+
+  it('Z5: kilit dışı okuma ile yazım arasında tur değişirse (iç durum ya da durum) tarama yazmaz', async () => {
+    const svc = kur();
+    const [id] = await bekleyenOyuncular(svc, 1);
+    kesik.clear();
+    // (a) iç durum değişti: arada deneme sayacı başka bir yazımla 7 oldu
+    yaris = async () => {
+      const t = await prisma.skTrainTur.findUniqueOrThrow({ where: { id } });
+      const j = t.sonucJson as Herhangi;
+      j._motor.durumVerisi.tahminler[0].deneme = 7;
+      await prisma.skTrainTur.update({ where: { id }, data: { sonucJson: j } });
+    };
+    simdi += 30_000;
+    expect((await svc.bekleyenTara(new Date(simdi))).yazilan).toBe(0);
+    expect((await ic(id!)).tahminler[0]).toMatchObject({ st: 'bekliyor', deneme: 7 });
+    // (b) durum değişti: arada tur VOID oldu
+    yaris = async () => void (await prisma.skTrainTur.update({ where: { id }, data: { durum: 'VOID' } }));
+    simdi += 30_000;
+    expect((await svc.bekleyenTara(new Date(simdi))).yazilan).toBe(0);
+    expect([(await prisma.skTrainTur.findUniqueOrThrow({ where: { id } })).durum, (await ic(id!)).tahminler[0]!.st]).toEqual(['VOID', 'bekliyor']);
+  }, 60_000);
+
+  it('Z4: aynı turda farklı anahtarlı iki eşzamanlı kilit → sıra n tekil (kilit altında)', async () => {
+    const svc = kur();
+    const { sefer } = await svc.seferAc(UID, 'P10', 'en');
+    await kilit(svc, sefer.id, 'BTC', 'ETH', 16, 'g1');
+    await Promise.all([kilit(svc, sefer.id, 'ETH', 'SOL', 16, 'g2'), kilit(svc, sefer.id, 'SOL', 'JUP', 16, 'g3')]);
+    const tur = (await prisma.skTrainTur.findFirstOrThrow({ where: { seferId: sefer.id } })).id;
+    expect((await ic(tur)).tahminler.map((x) => x.n).sort()).toEqual([1, 2, 3]);
   }, 60_000);
 });

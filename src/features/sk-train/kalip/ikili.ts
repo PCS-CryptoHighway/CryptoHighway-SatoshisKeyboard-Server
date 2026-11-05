@@ -413,8 +413,8 @@ const olcumSemasi = z.object({ r15: z.number(), r30: z.number(), r90: z.number()
 
 /**
  * İç karar (sunucunun kurduğu; istemci gövdesi `IkiliKararGovdesiSemasi` strict olduğundan `baglam` gönderemez).
- * `baglam.sonuc` = kilit anında okunan iki serinin ölçümü ya da eksik seri adı; `simdiMs` sunucu saati (kapılar);
- * `n` = seferdeki sıra. `id` = istemcinin tekrar anahtarı (aynı id no-op). `tahmin` kapıda yeniden hesaplanır (kayıt
+ * `baglam.sonuc` = kilit anında okunan iki serinin ölçümü ya da eksik seri adı; `simdiMs` sunucu saati (kapılar).
+ * Sıra `n` kararda DEĞİL: kayıtta tur kilidi altında `önceki tahmin sayısı + 1` (d1 Z4; sefer = 1 tur). `id` = istemcinin tekrar anahtarı (aynı id no-op). `tahmin` kapıda yeniden hesaplanır (kayıt
  * `yeniTahmin`den; iç karardaki değer yalnız `kararGorunur` içindir).
  */
 export const IkiliIcKarariSemasi = z
@@ -429,7 +429,6 @@ export const IkiliIcKarariSemasi = z
     baglam: z
       .object({
         simdiMs: ms,
-        n: z.number().int().min(1),
         sonuc: z.union([
           z.object({ olcum: olcumSemasi, eksik: z.null() }).strict(),
           z.object({ olcum: z.null(), eksik: z.enum(['a', 'b', 'ikisi']) }).strict(),
@@ -456,7 +455,7 @@ function tahminEkle(s: IkiliSabitDegerleri, onceki: IkiliTurDurumu, k: IkiliIcKa
   const kapi = ikiliKapisi(s, onceki.tahminler, k, k.baglam.simdiMs)
   if (!kapi.tamam) throw ikiliReddi(kapi, s, k.baglam.simdiMs)
   const d = durumKopyasi(onceki)
-  d.tahminler.push(yeniTahmin(s, k.id, k.baglam.n, k, k.baglam.simdiMs, k.baglam.sonuc))
+  d.tahminler.push(yeniTahmin(s, k.id, onceki.tahminler.length + 1, k, k.baglam.simdiMs, k.baglam.sonuc)) // d1 Z4: sıra kilit altında
   return ikiliTurSonu(s, d.tahminler) ? ikiliTurSonucu(s, d) : { durum: 'ACIK', dolumlar: [], durumVerisi: d }
 }
 

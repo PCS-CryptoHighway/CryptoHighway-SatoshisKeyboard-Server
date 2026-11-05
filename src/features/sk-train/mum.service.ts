@@ -367,6 +367,8 @@ export interface HatServisi {
   voidEt(turId: string, neden: string, ayrinti: Record<string, unknown>, simdi: Date): Promise<unknown>;
   /** TS-1b · B4: kalıbın kopuş yüklemi tutan açık turları VOID eder ("-" aralık dahil); VOID sayısını döner. */
   kopusTara?(simdi: Date): Promise<number>;
+  /** S-P10-2 d1 (Z2): '-' aralıklı turların kaçan seri yeniden denemesi — tikin SONUNDA (mum işlemesi beklemez). */
+  bekleyenTara?(simdi: Date): Promise<unknown>;
 }
 
 /**
@@ -540,6 +542,14 @@ export class MumHatti {
       for (const tur of turlar) {
         if ((sonraki.get(tur.id) ?? tur.siradakiMumMs) > eksikMs) continue; // eksik mumu beklemiyor
         await this.voidEt(tur.id, { sembol, aralik, eksikMumMs: eksikMs, deneme: yeni.denemeler }, simdi, sonuc);
+      }
+    }
+    // S-P10-2 d1 (Z2): kaçan seri denemeleri en sonda — Binance askıdayken öteki derslerin mumları bu tikte işlenmiş olur.
+    if (this.servis.bekleyenTara) {
+      try {
+        await this.servis.bekleyenTara(simdi);
+      } catch (error) {
+        logger.error('sk.train.bekleyen_tara_failed', { error: String((error as Error)?.message ?? error) });
       }
     }
     return sonuc;

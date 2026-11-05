@@ -114,7 +114,10 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     const dv = { tahminler: [] };
     expect(k.ilerlet({}, { durum: 'ACIK', durumVerisi: dv } as never, [])).toEqual({ durum: 'ACIK', dolumlar: [], durumVerisi: dv });
     expect([k.kopusVoidEdilirMi, k.kismiVoid, k.uykuda, typeof k.bekleyenleriDene, k.sureYalnizYayinda]).toEqual([undefined, undefined, undefined, 'function', true]);
-    expect(trainKalipKaydi().filter((x) => x.bekleyenleriDene).map((x) => x.id)).toEqual(['ikili']); // tek arayüz istisnası
+    // D1 (DENETIM-INIS-SP10-2): P10'un motor kancaları yalnız `ikili`de — P01–P09 seri günü, süre yolu, zil ve tarama aynen.
+    for (const kanca of ['bekleyenleriDene', 'bekleyenSuzgeci', 'turKararAni', 'sureYalnizYayinda', 'olayTurZiliniKarsilar'] as const) {
+      expect([kanca, trainKalipKaydi().filter((x) => x[kanca] !== undefined).map((x) => x.id)]).toEqual([kanca, ['ikili']]);
+    }
   });
   it('S-P10-1 · kart `tahmin`: ikili `ROUND` ölçülen tahmin (tek kaynak `kartTahmini`); başka kalıpta null; tamsayı değilse hata', () => {
     const k = trainKalipKaydi().find((x) => x.id === 'ikili')!;

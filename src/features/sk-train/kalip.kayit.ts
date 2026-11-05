@@ -1278,13 +1278,12 @@ const ikiliEki: KalipEki = {
     const tekrar = turlar.find((t) => tahminleri(t.durumVerisi).some((x) => x.id === id));
     const son = turlar[turlar.length - 1];
     const k = { a: g.data.a, b: g.data.b, pencereMs: g.data.pencereMs, tahminAdim: g.data.tahminAdim, tahmin: tahminDegeri(sb, g.data.tahminAdim) };
-    const n = turlar.reduce((t, x) => t + tahminleri(x.durumVerisi).length, 0) + 1;
-    if (tekrar) return { eylem: 'karar', turId: tekrar.id, karar: { id, ...k, baglam: { simdiMs: b.simdiMs, n, sonuc: { olcum: null, eksik: 'ikisi' } } } }; // aynı tahmin: kalıp no-op
+    if (tekrar) return { eylem: 'karar', turId: tekrar.id, karar: { id, ...k, baglam: { simdiMs: b.simdiMs, sonuc: { olcum: null, eksik: 'ikisi' } } } }; // aynı tahmin: kalıp no-op
     if (son && TERMINAL_TUR_DURUMLARI.has(son.durum)) throw ikiliReddi({ tamam: false, neden: 'TUR_DOLU' }, sb, b.simdiMs);
     const onKapi = ikiliKapisi(sb, son ? tahminleri(son.durumVerisi) : [], k, b.simdiMs);
     if (!onKapi.tamam) throw ikiliReddi(onKapi, sb, b.simdiMs);
     const [hamA, hamB] = await ikiliSerileri((sym) => b.kapanmisMumlar(sym, sb.IV, ikiliMumSayisi(sb, k.pencereMs, b.simdiMs)), k.a, k.b);
-    const karar = { id, ...k, baglam: { simdiMs: b.simdiMs, n, sonuc: seridenOlc(sb, hamA, hamB, k.pencereMs) } };
+    const karar = { id, ...k, baglam: { simdiMs: b.simdiMs, sonuc: seridenOlc(sb, hamA, hamB, k.pencereMs) } };
     if (son) return { eylem: 'karar', turId: son.id, karar };
     return { eylem: 'ac', karar, idemKey: `ikili:${b.seferId}:${id}` };
   },
@@ -1342,18 +1341,23 @@ const ikiliEki: KalipEki = {
   async bekleyenleriDene(b) {
     const sb = ikiliSabitleri(b.sabitler);
     const x = tahminleri(b.tur.durumVerisi).find((t) => denemeZamani(sb, t, b.simdiMs));
-    if (!x) return null;
+    if (!x || !b.butce.al()) return null; // d1 Z2: tikin deneme tavanı doldu → bu tur sonraki tikte
     const bas = pencereBasiMs(sb, x.pencereMs);
     const [hamA, hamB] = await ikiliSerileri((sym) => b.kaynak.getir(sym, sb.IV, bas, sb.NMAX), x.a, x.b);
     return ikiliDenemeAdimi(sb, { durum: b.tur.durum, durumVerisi: b.tur.durumVerisi as IkiliTurDurumu }, seridenOlc(sb, hamA, hamB, x.pencereMs), b.simdiMs);
   },
-  /**
-   * (i) Süre tavanı: P09 EXPIRE d1 birebir (son kilitten 7 gün tek dönüş zili · 14 gün SURESI_DOLDU), bekleyen tahmin
-   * varken işlemez. KARAR 149: P10 süre yolu ders yayına girene dek kapalı (`sureYalnizYayinda`, motor ders durumunu okur).
-   */
+  /** d1 Z3: tarama yalnız bekleyen tahmini olan turları okur (jsonb @>). */
+  bekleyenSuzgeci: { yol: ['durumVerisi', 'tahminler'], icerir: [{ st: 'bekliyor' }] },
+  /** d1 Z6: gecikmeli 5. ölçümün olay zili sonucu söyler → genel tur zili yok (tek zil). */
+  olayTurZiliniKarsilar: true,
   /** (h) KARAR 32: seri günü = ROUND'uncu ölçülen tahminin kilit anı (gecikmeli ölçümde de kilit, ölçüm anı değil). */
   turKararAni: (s, dv) => turKararAni(ikiliSabitleri(s), tahminleri(dv)),
+  /** KARAR 149: P10 süre yolu ders yayına girene dek kapalı (motor ders durumunu okur). */
   sureYalnizYayinda: true,
+  /**
+   * (i) Süre tavanı: P09 EXPIRE d1 birebir (son kilitten 7 gün tek dönüş zili · 14 gün SURESI_DOLDU), bekleyen tahmin
+   * varken işlemez.
+   */
   sureTavani(s, dv, simdi) {
     const t = ikiliSureSabitleri(s);
     const d = ikiliSureDurumu(t, tahminleri(dv), simdi);

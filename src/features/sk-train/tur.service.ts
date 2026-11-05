@@ -283,7 +283,17 @@ export interface KalipEki {
    * yeniden deneme anı. Worker'ın her tikinde `kopusTara` ile aynı tikte, yalnız bekleyen tahmini olan açık turlar için
    * çağrılır; deneme yoksa null. Ağ çağrısı DB işleminin DIŞINDA, yazım kilit altında (S-P10-2).
    */
-  bekleyenleriDene?(b: { sabitler: DersSabitleri; tur: TurGorunumu<unknown, unknown>; simdiMs: number; kaynak: MumKaynagi }): Promise<KalipAdimi<unknown> | null>;
+  bekleyenleriDene?(b: { sabitler: DersSabitleri; tur: TurGorunumu<unknown, unknown>; simdiMs: number; kaynak: MumKaynagi; butce: BekleyenButcesi }): Promise<KalipAdimi<unknown> | null>;
+  /**
+   * S-P10-2 d1 (denetim Z3): `bekleyenleriDene` taramasının DB süzgeci — yalnız iç durumu (`_motor` altında `yol`) `icerir`i
+   * kapsayan (jsonb @>) açık turlar okunur. P10: `durumVerisi.tahminler` içinde `{st: 'bekliyor'}`.
+   */
+  bekleyenSuzgeci?: { yol: readonly string[]; icerir: Prisma.InputJsonValue };
+  /**
+   * S-P10-2 d1 (denetim Z6): bu yazımda kalıbın olay zili yazıldıysa sunucunun genel tur zili («round closed») yazılmaz —
+   * olay zili sonucu zaten söyler (P10: gecikmeli 5. ölçüm tek zil). Tanımsız = iki zil (P04/P09 bugünkü yol).
+   */
+  olayTurZiliniKarsilar?: boolean;
   /**
    * S-P08 · §4 S6: sunucunun kapattığı turun zili push da taşısın mı (aksiyon; P08 tasfiye — pozisyonu borsa kapattı).
    * Tanımlı değilse false (§9 D6: tur sonucu push istemez). Girdi turun herkese açık `sonuc`u.
@@ -387,6 +397,15 @@ export interface OnizlemeBaglami {
 
 /** S-P09-4: yarım tur süre tavanı bayrağı — KAPALI DOĞAR (eski iOS build yeni ham değeri çözemez, EXPIRE d1 Z2). */
 export const SK_TRAIN_SURE_TAVANI_BAYRAGI = 'SK_TRAIN_SURE_TAVANI';
+
+/** S-P10-2 d1 (Z2): bir tikte `bekleyenleriDene`nin en çok ağ denemesi (kalanlar sonraki tiklerde; denenen 30 sn dinlenir). */
+export const BEKLEYEN_TIK_TAVANI = 8;
+/** S-P10-2 d1 (Z2): yeniden deneme mum isteğinin zaman aşımı — Binance askıdayken tik bu süreyi aşmaz (cevap yok = deneme). */
+export const BEKLEYEN_ZAMAN_ASIMI_MS = 3_000;
+/** Kancanın ağa gitmeden önce aldığı hak; tikin tavanı dolduysa false (kanca null döner, ağ yok). */
+export interface BekleyenButcesi {
+  al(): boolean;
+}
 /** Bayrağın worker'da yeniden okunma aralığı (her tik DB sorgusu olmasın). */
 export const SURE_BAYRAGI_MEMO_MS = 60_000;
 
@@ -1578,7 +1597,6 @@ export class TurServisi implements HatServisi {
   async kopusTara(an: Date): Promise<number> {
     const simdi = an.getTime();
     await this.sureTara(an); // S-P09-4: bayrak kapalıyken sorgu yok (bugünkü tarama aynen aşağıda)
-    await this.bekleyenTara(an); // S-P10-2: kaçan seri yeniden denemesi ('-' aralık; kalıp kancası yoksa sorgu yok)
     const kaliplar = this.o.kaliplar().filter((k) => typeof k.kopusVoidEdilirMi === 'function');
     if (kaliplar.length === 0) return 0;
     const satirlar = await this.o.db.skTrainTur.findMany({
@@ -1605,42 +1623,78 @@ export class TurServisi implements HatServisi {
 
   /**
    * S-P10-2 · kaçan seri (P10-PLAN §3, TRAIN-MIMARI :212 arayüz istisnası): `bekleyenleriDene` kalıbının açık turları.
-   * Kanca ağ okumasını İŞLEM DIŞINDA yapar ve adımı döner (zamanı gelmiş bekleyen yoksa null, ağ yok); motor adımı tur
-   * kilidi altında, iç durum okumadan bu yana değişmediyse yazar (`sureDoldur` emsali — arada kilit/yazım olduysa bir
-   * sonraki tik yeniden dener). Yazdığı tur sayısı.
+   * d1 (denetim Z2 · Z3): mum hattı tikinin SONUNDA koşar (öteki derslerin mum işlemesi beklemez); yalnız `bekleyenSuzgeci`
+   * tutan turlar okunur; kancalar paralel, tik başına en çok `BEKLEYEN_TIK_TAVANI` ağ denemesi; mum isteği
+   * `BEKLEYEN_ZAMAN_ASIMI_MS`te kesilir (null = deneme sayılır) ve aynı istek tik içinde bir kez gider (çift/pencere memo).
+   * Adım tur kilidi altında, iç durum okumadan bu yana değişmediyse yazılır (`sureDoldur` emsali). Sayılar: okunan tur ·
+   * ağa giden deneme · yazılan tur.
    */
-  async bekleyenTara(an: Date): Promise<number> {
+  async bekleyenTara(an: Date): Promise<{ okunan: number; denenen: number; yazilan: number }> {
     const simdi = an.getTime();
+    const sayac = { okunan: 0, denenen: 0, yazilan: 0 };
     const kaliplar = this.o.kaliplar().filter((k) => typeof k.bekleyenleriDene === 'function');
-    if (kaliplar.length === 0) return 0;
-    const satirlar = await this.o.db.skTrainTur.findMany({ where: { durum: 'ACIK', kalip: { in: kaliplar.map((k) => k.id) } }, include: { dolumlar: true } });
-    const kaynak = this.o.mumlar ?? binanceMumKaynagi();
-    let sayi = 0;
-    for (const t of satirlar) {
+    if (kaliplar.length === 0) return sayac;
+    const satirlar = (
+      await Promise.all(
+        kaliplar.map((k) =>
+          this.o.db.skTrainTur.findMany({
+            where: {
+              durum: 'ACIK',
+              kalip: k.id,
+              ...(k.bekleyenSuzgeci ? { sonucJson: { path: [MOTOR, ...k.bekleyenSuzgeci.yol], array_contains: k.bekleyenSuzgeci.icerir } } : {}),
+            },
+            include: { dolumlar: true },
+            orderBy: { olusturuldu: 'asc' },
+          }),
+        ),
+      )
+    ).flat();
+    sayac.okunan = satirlar.length;
+    if (!satirlar.length) return sayac;
+    const ham = this.o.mumlar ?? binanceMumKaynagi();
+    const memo = new Map<string, Promise<Mum[] | null>>();
+    const kaynak: MumKaynagi = {
+      getir: (sembol, aralik, bas, limit) => {
+        const k = `${sembol}|${aralik}|${bas}|${limit}`;
+        if (!memo.has(k)) memo.set(k, zamanAsimli(ham.getir(sembol, aralik, bas, limit), BEKLEYEN_ZAMAN_ASIMI_MS));
+        return memo.get(k)!;
+      },
+    };
+    const butce: BekleyenButcesi = { al: () => (sayac.denenen < BEKLEYEN_TIK_TAVANI ? (sayac.denenen += 1, true) : false) };
+    const adimlar = await Promise.all(
+      satirlar.map(async (t) => {
+        try {
+          const kalip = kaliplar.find((k) => k.id === t.kalip)!;
+          const m = motorOku(t.sonucJson);
+          const adim = await kalip.bekleyenleriDene!({ sabitler: m.sabitler, tur: this.gorunum(t, m), simdiMs: simdi, kaynak, butce });
+          return adim ? { t, adim, okunan: JSON.stringify(m.durumVerisi) } : null;
+        } catch (error) {
+          logger.error('sk.train.bekleyen_failed', { turId: t.id, error: String((error as Error)?.message ?? error) });
+          return null;
+        }
+      }),
+    );
+    for (const x of adimlar) {
+      if (!x) continue;
       try {
-        const kalip = kaliplar.find((k) => k.id === t.kalip)!;
-        const m = motorOku(t.sonucJson);
-        const adim = await kalip.bekleyenleriDene!({ sabitler: m.sabitler, tur: this.gorunum(t, m), simdiMs: simdi, kaynak });
-        if (!adim) continue;
-        const okunan = JSON.stringify(m.durumVerisi);
         const yazim = await this.o.db.$transaction(async (tx) => {
-          await this.kilitle(tx, t.seferId, t.id);
-          const t2 = await tx.skTrainTur.findUniqueOrThrow({ where: { id: t.id }, include: { dolumlar: true } });
+          await this.kilitle(tx, x.t.seferId, x.t.id);
+          const t2 = await tx.skTrainTur.findUniqueOrThrow({ where: { id: x.t.id }, include: { dolumlar: true } });
           if (t2.durum !== 'ACIK') return null;
           const m2 = motorOku(t2.sonucJson);
-          if (JSON.stringify(m2.durumVerisi) !== okunan) return null; // arada yazım: koşul tutmadı, sonraki tik
+          if (JSON.stringify(m2.durumVerisi) !== x.okunan) return null; // arada yazım: koşul tutmadı, sonraki tik
           const b = birikimBaslat(t2, m2);
-          adimEkle(b, adim);
+          adimEkle(b, x.adim);
           return this.yaz(tx, t2, b, 'SUNUCU', simdi);
         });
         if (!yazim) continue;
         await this.sonrasi(yazim, simdi);
-        sayi += 1;
+        sayac.yazilan += 1;
       } catch (error) {
-        logger.error('sk.train.bekleyen_failed', { turId: t.id, error: String((error as Error)?.message ?? error) });
+        logger.error('sk.train.bekleyen_failed', { turId: x.t.id, error: String((error as Error)?.message ?? error) });
       }
     }
-    return sayi;
+    return sayac;
   }
 
   // ── S-P09-4 · süre tavanı (EXPIRE d1) ───────────────────────────────────
@@ -1894,6 +1948,7 @@ export class TurServisi implements HatServisi {
     const { tur } = s;
     const an = new Date(simdi);
     // R3-PLAN (c): olay zilleri (terminal olmayan yazımda da), olay sırasıyla, tur zilinden önce.
+    let olayZili = 0;
     if (s.olaylar.length) {
       const dersCumleleri = (() => {
         const d = this.o.icerik().dersler.get(s.dersId);
@@ -1902,7 +1957,10 @@ export class TurServisi implements HatServisi {
       for (const o of s.olaylar) {
         try {
           const b = olayZilBildirimi(tur, s.dersId, o, dersCumleleri);
-          if (b) await this.o.bildir(b, new Date(Math.min(o.anMs ?? simdi, simdi))); // gelecek anlı satır yok
+          if (b) {
+            await this.o.bildir(b, new Date(Math.min(o.anMs ?? simdi, simdi))); // gelecek anlı satır yok
+            olayZili += 1;
+          }
           else logger.error('sk.train.olay_metni_yok', { turId: tur.id, olay: o.olay, anahtar: o.cumle.anahtar });
         } catch (error) {
           logger.error('sk.train.olay_zil_failed', { turId: tur.id, olay: o.olay, error: String((error as Error)?.message ?? error) });
@@ -1911,7 +1969,8 @@ export class TurServisi implements HatServisi {
     }
     if (!s.terminal) return;
     await this.o.yayinla(tur.userId, { turId: tur.id, seferId: tur.seferId, durum: tur.durum }, an);
-    const zil = tur.kapatan === 'SUNUCU' && tur.oyuncuKarari && (tur.durum === 'KAPANDI' || tur.durum === 'VOID');
+    const zil = tur.kapatan === 'SUNUCU' && tur.oyuncuKarari && (tur.durum === 'KAPANDI' || tur.durum === 'VOID') &&
+      !(olayZili > 0 && this.kalip(tur.kalip)?.olayTurZiliniKarsilar === true); // d1 Z6: olay zili sonucu söylediyse tek zil
     if (zil) {
       try {
         const aksiyon = this.kalip(tur.kalip)?.turZiliAksiyon?.(herkeseAcikSonuc(tur.sonucJson) as Record<string, unknown> | null) === true;
@@ -2041,4 +2100,13 @@ export function turServisi(): TurServisi {
 }
 export function turServisiniKur(s: TurServisi | null): void {
   tekil = s;
+}
+
+/** S-P10-2 d1 (Z2): söz `ms` içinde gelmezse null (kaynağın «cevap yok» şekli); zamanlayıcı her durumda temizlenir. */
+export function zamanAsimli<T>(p: Promise<T | null>, ms: number): Promise<T | null> {
+  let zaman: ReturnType<typeof setTimeout> | undefined;
+  const bekle = new Promise<null>((coz) => {
+    zaman = setTimeout(() => coz(null), ms);
+  });
+  return Promise.race([p.catch(() => null), bekle]).finally(() => clearTimeout(zaman));
 }

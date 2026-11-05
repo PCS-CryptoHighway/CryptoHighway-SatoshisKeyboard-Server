@@ -205,6 +205,7 @@ describe('P10 ikili · kaçan seri (d)', () => {
     expect(ikiliTurSonu(S, [...dort, v])).toBeNull();
     expect(ikiliTurKarnesi(S, [...dort, v])).toMatchObject({ olculen: 4, void: 1 });
     expect(ikiliTurSonu(S, [...dort, v, bekleyen('b6', 6)])).toBeNull();
+    expect(ikiliTurSonu(S, [...dort, olculmus('o5', 5, 0.8, 12), bekleyen('b6', 6)])).toBeNull(); // 5 ölçülen + bekleyen: kapanmaz (kapı zaten önler)
     const bes = [...dort, v, olculmus('o6', 6, 0.8, 12)];
     expect(ikiliTurSonu(S, bes)).toBe('KAPANDI');
     expect(turKararAni(S, bes)).toBe(SIMDI + 6); // 5. ölçülenin KİLİT anı
@@ -246,10 +247,11 @@ describe('P10 ikili · kalıp nesnesi (motorun gördüğü saf yüz)', () => {
   const SAB = Object.fromEntries(Object.entries(IKILI_SABITLERI).map(([k, v]) => [k, { deger: v, kaynakIzi: 'TEST' }]));
   const tam = seridenOlc(S, artan, dalga, SINIR);
   const ic = (id: string, n: number, p: Partial<IkiliKarari> = {}, sonuc: IkiliIcKarari['baglam']['sonuc'] = tam as never): IkiliIcKarari => ({
-    id, ...K(p), tahmin: tahminDegeri(S, K(p).tahminAdim), baglam: { simdiMs: SIMDI + n, n, sonuc },
+    id, ...K(p), tahmin: tahminDegeri(S, K(p).tahminAdim), baglam: { simdiMs: SIMDI + n, sonuc },
   });
   const tur = (dv: unknown) => ({ kalip: 'ikili' as const, durum: 'ACIK' as const, sembol: 'BTCUSDT', aralik: '-', karar: {} as never, durumVerisi: dv as never, acilisMumMs: null, sonIslenenMumMs: null, dolumlar: [], oyuncuKarari: true });
-  it('dogrula: iç karar strict (istemcinin gönderemeyeceği baglam şart)', () => {
+  it('dogrula: iç karar strict (istemcinin gönderemeyeceği baglam şart; sıra `n` kararda yok — d1 Z4)', () => {
+    expect(() => ikiliKalibi.dogrula(SAB, { ...ic('x', 1), baglam: { ...ic('x', 1).baglam, n: 1 } })).toThrow(TrainHatasi);
     expect(() => ikiliKalibi.dogrula(SAB, { a: 'BTC', b: 'PAXG', pencereMs: SINIR, tahminAdim: 3 })).toThrow(TrainHatasi);
     expect(() => ikiliKalibi.dogrula(SAB, { ...ic('x', 1), fazla: 1 })).toThrow(TrainHatasi);
     expect(ikiliKalibi.dogrula(SAB, ic('x', 1)).id).toBe('x');
