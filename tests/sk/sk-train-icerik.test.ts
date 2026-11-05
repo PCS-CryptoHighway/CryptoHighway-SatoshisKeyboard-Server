@@ -71,12 +71,13 @@ function metinler(d: TrainDersi): Array<[string, string]> {
 }
 
 describe('İ1 · gerçek depo: yükleyici · sayaçlar · durum', () => {
-  it('9 ders (P01…P09); P01–P08 yayında (S-P08 son adım) · S-P09-3: P09 de yayında (P09-PLAN §4 S1, I-P09a iniş denetiminden sonra) → oyuncu listesi 9', () => {
-    expect(DERSLER.map((d) => d.id).sort()).toEqual(['P01', 'P02', 'P03', 'P04', 'P05', 'P06', 'P07', 'P08', 'P09']);
-    expect(ic.sayaclar.durumlar).toEqual({ taslak: 0, denetimli: 0, yayinda: 9 });
+  it('10 ders (P01…P10); P01–P08 yayında (S-P08 son adım) · S-P09-3: P09 de yayında (P09-PLAN §4 S1) · C-P10: P10 denetimli (P10-PLAN S-P10-3 bekler) → oyuncu listesi 9', () => {
+    expect(DERSLER.map((d) => d.id).sort()).toEqual(['P01', 'P02', 'P03', 'P04', 'P05', 'P06', 'P07', 'P08', 'P09', 'P10']);
+    expect(ic.sayaclar.durumlar).toEqual({ taslak: 0, denetimli: 1, yayinda: 9 });
     expect(yayindakiDersler(ic).map((d) => d.id).sort()).toEqual(['P01', 'P02', 'P03', 'P04', 'P05', 'P06', 'P07', 'P08', 'P09']);
     expect(ic.dersler.get('P08')!.durum).toBe('yayinda');
     expect(ic.dersler.get('P09')!.durum).toBe('yayinda');
+    expect(ic.dersler.get('P10')!.durum).toBe('denetimli');
   });
 
   it('telif TT tek koşuyla ölçüldü (2026-10-02), TR onaylanmadı (yazan onaylamaz)', () => {
@@ -96,7 +97,15 @@ describe('İ1 · gerçek depo: yükleyici · sayaçlar · durum', () => {
     const P09_OLCUM = { skor: 0.0036, bayrakli: 0, adIsabeti: 0, olcumTarihi: '2026-11-02' };
     // S-P04k (Onay 218): P04 metni değişti («mark» → «draw», 4 satır) → tek koşu yeniden ölçüldü: eşleşen n-gram 0/327, ad 0.
     const YENIDEN_OLCULEN: Record<string, string> = { P04: '2026-11-05' };
+    // C-P10 (2026-11-05): P10 tek koşuyla ölçüldü; TR onayı bekliyor (yazan onaylamaz, Onay 220).
+    const P10_OLCUM = { skor: 0, bayrakli: 0, adIsabeti: 0, olcumTarihi: '2026-11-05' };
     for (const d of DERSLER) {
+      if (d.id === 'P10') {
+        expect(d.telif).toEqual(P10_OLCUM);
+        expect(d.durumTr).toBe('pending');
+        expect(d.pilotKaynagi).toBe('icerik/pilotlar/P10-Y014-korelasyon.html');
+        continue;
+      }
       if (d.id === 'P09') {
         expect(d.telif).toEqual(P09_OLCUM);
         expect(d.durumTr).toBe('onayli');
@@ -124,12 +133,12 @@ describe('İ1 · gerçek depo: yükleyici · sayaçlar · durum', () => {
 describe('İ2 · kalıp ve tür', () => {
   const KALIP: Record<string, string> = {
     P01: 'tp-sl-tur', P02: 'sinyal-seferi', P03: 'cagri', P04: 'bolge',
-    P05: 'tp-sl-tur', P06: 'zamana-yayma', P07: 'likidite', P08: 'tasfiye', P09: 'rejim',
+    P05: 'tp-sl-tur', P06: 'zamana-yayma', P07: 'likidite', P08: 'tasfiye', P09: 'rejim', P10: 'ikili',
   };
   const KAVRAM: Record<string, [string, string]> = {
     P01: ['T024', 'KARAR'], P02: ['T022', 'KARAR'], P03: ['T014', 'KARAR'], P04: ['T013', 'ALGI'],
     P05: ['T030', 'KARAR'], P06: ['Y012', 'KARAR'], P07: ['A017', 'ALGI'], P08: ['T004', 'BILGI'],
-    P09: ['T012', 'ALGI'],
+    P09: ['T012', 'ALGI'], P10: ['Y014', 'ALGI'],
   };
 
   it('S-P09-0 · S-P10-0 · kalıp adları: tablodaki kalıplar + `ikili` (P10; dersi C-P10 ile doğar) = TRAIN_KALIPLARI (iOS T7 kaynağı)', () => {
@@ -162,10 +171,10 @@ describe('İ2 · kalıp ve tür', () => {
 });
 
 describe('İ3 · sabitler (pilottan aynen, kaynak izli)', () => {
-  it('KARAR 3: dolumlu her derste FEE = 0.001 · UCT88WB1; dolumsuz P04 ve P09 ücretsiz', () => {
-    // P09: rejim okuması dolum değildir (TRAIN-ICERIK-PLANI-2026-10-26 :87 «P17, P09, P16 ve P10 hariç»).
+  it('KARAR 3: dolumlu her derste FEE = 0.001 · UCT88WB1; dolumsuz P04, P09 ve P10 ücretsiz', () => {
+    // P09 rejim okuması ve P10 korelasyon tahmini dolum değildir (TRAIN-ICERIK-PLANI-2026-10-26 :87 «P17, P09, P16 ve P10 hariç»).
     for (const d of DERSLER) {
-      if (d.id === 'P04' || d.id === 'P09') expect(d.sabitler.FEE).toBeUndefined();
+      if (d.id === 'P04' || d.id === 'P09' || d.id === 'P10') expect(d.sabitler.FEE).toBeUndefined();
       else expect([d.id, d.sabitler.FEE]).toEqual([d.id, { deger: 0.001, kaynakIzi: 'UCT88WB1' }]);
     }
   });
@@ -187,9 +196,9 @@ describe('İ4 · manifest (D3 · D4 · D8)', () => {
 
   it('yol başına 2–3 ders; yollu her ders tek yolda; kapanış yolun içinde; sıra 1…n', () => {
     const hepsi = m.yollar.flatMap((y) => y.dersler);
-    // P09-PLAN §4 S5: P09 yolsuz (`yol: null`, LESSONS'ta serbest); yol yerleşimi P10/P17 ile ayrı karar.
+    // P09-PLAN §4 S5 · P10-PLAN §4 S9: P09 ve P10 yolsuz (`yol: null`, LESSONS'ta serbest); yol yerleşimi P17 ile ayrı karar (KUYRUK).
     expect(hepsi.sort()).toEqual(DERSLER.filter((d) => d.yol !== null).map((d) => d.id).sort());
-    expect(DERSLER.filter((d) => d.yol === null).map((d) => d.id)).toEqual(['P09']);
+    expect(DERSLER.filter((d) => d.yol === null).map((d) => d.id).sort()).toEqual(['P09', 'P10']);
     expect(m.yollar.map((y) => y.sira)).toEqual(m.yollar.map((_, i) => i + 1));
     for (const y of m.yollar) {
       expect([y.id, y.dersler.length >= 2 && y.dersler.length <= 3]).toEqual([y.id, true]);
@@ -366,8 +375,8 @@ describe('İ9 · nöbetler gerçek depoda yeşil', () => {
     expect({ cikis: r.status, stderr: r.stderr }).toEqual({ cikis: 0, stderr: '' });
   });
 
-  it('train nöbeti 9 dersi gerçekten denetledi (ders 0 yeşili değil)', () => {
+  it('train nöbeti 10 dersi gerçekten denetledi (ders 0 yeşili değil)', () => {
     const r = spawnSync('python3', [path.join(KOK, 'tools/nobet/sk_train_icerik_guard.py')], { encoding: 'utf8' });
-    expect(r.stdout).toContain('ders 9 (taslak 0 · denetimli 0 · yayinda 9) · yol 3');
+    expect(r.stdout).toContain('ders 10 (taslak 0 · denetimli 1 · yayinda 9) · yol 3');
   });
 });

@@ -32,7 +32,7 @@
   "READER_KARARI": "oyunun kendi kuralı; kaynak = Reader KARARI + dosya:satır"
  },
  "olcum": {
-  "kayit": 173,
+  "kayit": 175,
   "kod_cakismasi": 0,
   "govde_cakismasi_oneksiz": 0,
   "anahtar_cakismasi": 0
@@ -40,8 +40,8 @@
  "sayim": {
   "UYUSMUYOR": 20,
   "DOGRULANDI": 60,
-  "DOGRULANAMADI": 57,
-  "READER_KARARI": 36
+  "DOGRULANAMADI": 58,
+  "READER_KARARI": 37
  },
  "kayitlar": [
   {
@@ -11743,6 +11743,104 @@
     "kaynak": {
      "en": "The game’s own rule · Satoshi’s Keyboard Train server",
      "tr": "Oyunun kendi kuralı · Satoshi's Keyboard Train sunucusu"
+    },
+    "oyunda": null,
+    "gercekte": null
+   }
+  },
+  {
+   "kod": "EP2RQY8R",
+   "anahtar": "p10-korelasyon-ders-sayilari",
+   "kategori": "esik_parametre",
+   "tur": "OYUN_KURALI",
+   "durum": "READER_KARARI",
+   "olgu": "P10: korelasyon günlük kapanış fiyatında, 15 · 30 · 90 · 120 günlük pencerelerde ölçülür ve dördünün ortalaması alınır; ortalama +0,5'in üstündeyse BİRLİKTE. Pencere ve eşik dersin kendi sayılarıdır (Train içeriği → dersin kampüsü, KARAR 16).",
+   "gercek_deger": "PENCERELER = 15,30,90,120 gün · NMAX = 120 · BAND = 0.5 · IV = 1d",
+   "kaynak": {
+    "ad": "Train ders içeriği (Crypto Investing, Lesson #8 Introduction To Correlation)",
+    "url": null,
+    "erisim_tarihi": "2026-10-27",
+    "canli_olcum": null,
+    "karar_satiri": "DERSLER.md:418 (Blok 487-c, pilot P10) · DENETIM-PILOT-P10-2026-10-27 D1-a (ders dosyası beş aralıkta açıldı) · ders [00:12:20–00:13:58] dört pencere + satır ortalaması · [00:04:52–00:05:07] 0,5'in üstü güçlü pozitif · P10-PLAN-2026-11-05 §0 (ONAY, Onay 220)"
+   },
+   "kanit": "Pencereler ve +0,5 eşiği dersin altyazısından açılıp okundu (2026-10-27, pilot denetimi D1-a). TERS < −0,5 eşiği bu sayının aynasıdır ve türetildi (EPFR14KA kaydı).",
+   "kullanim": [
+    {
+     "no": 795,
+     "kalem": "P10 pilot ders sayıları",
+     "deger": "WINS=[15,30,90,120] · NMAX=120 · BAND=0.5 · DAY=86400000",
+     "dosya": "icerik/pilotlar/P10-Y014-korelasyon.html",
+     "satir": 379,
+     "oyuncu_gordugu_yer": "kare 3 «15 DAYS · 30 DAYS · 90 DAYS · 120 DAYS · AVERAGE OF FOUR»; ⓘ Measure ve Zones maddeleri",
+     "not": "Pilotun kendi notu: pencereler dersin sayıları; +0,5 dersin eşiği."
+    },
+    {
+     "no": 796,
+     "kalem": "Train P10 ders sabitleri (ikili)",
+     "deger": "IV = 1d · IVMS = 86400000 · NMAX = 120 · PENCERELER = 15,30,90,120 · BAND = 0.5",
+     "dosya": "Server/src/content/sk/train/dersler/p10.json",
+     "satir": 11,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P10-Y014-korelasyon.html:379-382 (C-P10 2026-11-05)."
+    }
+   ],
+   "balon": {
+    "kisa": {
+     "en": "Correlation lesson: daily closes, measured over 15, 30, 90 and 120 days and averaged; above +0.5 counts as moving together.",
+     "tr": "Korelasyon dersi: günlük kapanış; 15, 30, 90 ve 120 günde ölçülür, ortalaması alınır; +0,5 üstü birlikte hareket sayılır."
+    },
+    "kaynak": {
+     "en": "The lesson's own numbers · Satoshi's Keyboard Train content",
+     "tr": "Dersin kendi sayıları · Satoshi's Keyboard Train içeriği"
+    },
+    "oyunda": null,
+    "gercekte": null
+   }
+  },
+  {
+   "kod": "EPFR14KA",
+   "anahtar": "p10-ikili-parametreleri",
+   "kategori": "esik_parametre",
+   "tur": "OYUN_KURALI",
+   "durum": "DOGRULANAMADI",
+   "olgu": "P10: TERS eşiği −0,5 (dersin +0,5 eşiğinin aynası), sürgü adımı 0,05, tur = 5 ölçülen tahmin, coin listesi (A: BTC·ETH·SOL · B: ETH·SOL·JUP·PAXG), pencere ömrü 7 gün, kaçan seri tavanı (30 sn deneme · en az 10 deneme ve 5 dk canlı bekleme)",
+   "gercek_deger": null,
+   "kaynak": {
+    "ad": null,
+    "url": null,
+    "erisim_tarihi": null,
+    "canli_olcum": null,
+    "karar_satiri": null
+   },
+   "kanit": "oyun ayarı · türetildi. Ders pencere ve +0,5 eşiğini verir (EP2RQY8R), bu sayıları vermez. Coin listesi ilan edilen kapsamdan (coin-kapsami.ts ILAN_EDILEN_COINLER; P10-PLAN §4 S2); pencere ömrü P09 EXPIRE d1'in 7 günüyle aynı sayı (P10-PLAN §4 S7); kaçan seri sayıları pilotun KARAR 33 tavanı (P16/P15 ile aynı). Karar kaydı satırı yok.",
+   "kullanim": [
+    {
+     "no": 797,
+     "kalem": "P10 pilot türetilmiş sayılar",
+     "deger": "STEP=0.05 · ROUND=5 · TRY_MAX=10 · RETRY_MS=30000 · TRY_MS=300000 · A_SYMS · B_SYMS",
+     "dosya": "icerik/pilotlar/P10-Y014-korelasyon.html",
+     "satir": 383,
+     "oyuncu_gordugu_yer": "kare 2 sürgü; kare 1 «5 GUESSES»; kare 2 çift seçici; kopuş satırı «Try n of 10»",
+     "not": "Pilotun kendi notu: adım, tur ve tavan türetildi. Ürün listesi ilan kapsamı (XRP·DOGE·BNB → JUP, P10-PLAN §4 S2)."
+    },
+    {
+     "no": 798,
+     "kalem": "Train P10 ders sabitleri (ikili)",
+     "deger": "STEP = 0.05 · ROUND = 5 · A_SYMS = BTC,ETH,SOL · B_SYMS = ETH,SOL,JUP,PAXG · PENCERE_OMRU_GUN = 7 · DENEME_MS = 30000 · DENEME_TAVANI = 10 · TAVAN_MS = 300000",
+     "dosya": "Server/src/content/sk/train/dersler/p10.json",
+     "satir": 16,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "C-P10 2026-11-05; P10-PLAN §3 «Ders sabitleri» bloğu (tavanın tek tanımı)."
+    }
+   ],
+   "balon": {
+    "kisa": {
+     "en": "Correlation lesson: slider steps of 0.05, rounds of 5 guesses, a chosen coin list, and a 10-try / 5-minute wait for a missing series.",
+     "tr": "Korelasyon dersi: sürgü 0,05 adımlı, tur 5 tahmin, seçili coin listesi; eksik seri için 10 deneme / 5 dakika bekleme."
+    },
+    "kaynak": {
+     "en": "Game setting · no decision record",
+     "tr": "Oyun ayarı · karar kaydı yok"
     },
     "oyunda": null,
     "gercekte": null

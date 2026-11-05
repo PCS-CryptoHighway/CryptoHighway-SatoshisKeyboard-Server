@@ -1,0 +1,159 @@
+{
+ "id": "P10",
+ "kavramlar": ["Y014"],
+ "tur": "ALGI",
+ "kalip": "ikili",
+ "yol": null,
+ "durum": "denetimli",
+ "durumTr": "pending",
+ "icerikSurumu": 1,
+ "sabitler": {
+  "IV": { "deger": "1d", "kaynakIzi": "EP2RQY8R" },
+  "IVMS": { "deger": 86400000, "kaynakIzi": "EP2RQY8R" },
+  "NMAX": { "deger": 120, "kaynakIzi": "EP2RQY8R" },
+  "PENCERELER": { "deger": "15,30,90,120", "kaynakIzi": "EP2RQY8R" },
+  "BAND": { "deger": 0.5, "kaynakIzi": "EP2RQY8R" },
+  "STEP": { "deger": 0.05, "kaynakIzi": "EPFR14KA" },
+  "ROUND": { "deger": 5, "kaynakIzi": "EPFR14KA" },
+  "A_SYMS": { "deger": "BTC,ETH,SOL", "kaynakIzi": "EPFR14KA" },
+  "B_SYMS": { "deger": "ETH,SOL,JUP,PAXG", "kaynakIzi": "EPFR14KA" },
+  "PENCERE_OMRU_GUN": { "deger": 7, "kaynakIzi": "EPFR14KA" },
+  "DENEME_MS": { "deger": 30000, "kaynakIzi": "EPFR14KA" },
+  "DENEME_TAVANI": { "deger": 10, "kaynakIzi": "EPFR14KA" },
+  "TAVAN_MS": { "deger": 300000, "kaynakIzi": "EPFR14KA" }
+ },
+ "metin": {
+  "en": {
+   "baslik": "Correlation: moving together",
+   "vaat": "Guess how two coins move together. See it.",
+   "nasilCalisir": [
+    "Price: daily closes from Binance spot.",
+    "First coin: BTC, ETH or SOL.",
+    "Second coin: ETH, SOL, JUP or PAXG.",
+    "PAXG is a token backed by bullion.",
+    "The same coin cannot sit on both sides.",
+    "Chart: both coins over 120 days, start = 100.",
+    "Window: the 120 closed days before you open it.",
+    "Today's open candle is left out.",
+    "The window does not move after that.",
+    "Correlation: how closely two prices move.",
+    "It is one number from -1 to +1.",
+    "It is measured over 15, 30, 90 and 120 days.",
+    "Then the average of those four is taken.",
+    "TOGETHER: the average is above +0.5.",
+    "OPPOSITE: the average is below -0.5.",
+    "LOOSE: anything in between, +0.5 included.",
+    "Move the slider, then LOCK GUESS.",
+    "The measure opens only after you lock.",
+    "Hit: your guess lands in the same zone.",
+    "Gap: how far your guess was from the average.",
+    "A round is 5 measured guesses.",
+    "Lazy pick: saying TOGETHER every time.",
+    "You win the round if your hits beat it.",
+    "A coin's series never comes: VOID, no measure.",
+    "A VOID guess does not count toward the round.",
+    "No positions, no fees.",
+    "No connection: OFFLINE, and the lock is closed."
+   ],
+   "sonucCumleleri": {
+    "isabetOldu": "{{pair}}: {{zone}}. Your guess hit.",
+    "iskaOldu": "{{pair}}: {{zone}}. Your guess missed.",
+    "isabet": "In {{n}} guesses you got the zone {{hits}} times.",
+    "tembel": "Saying TOGETHER every time: {{lazy}}.",
+    "fark": "Your average gap was {{gap}}.",
+    "kisa": "Your 15-day readings sat {{sh}} from the average.",
+    "kazandi": "Round won: your hits beat the lazy pick.",
+    "kazanilmadi": "Round not won: the lazy pick did as well."
+   }
+  },
+  "tr": {
+   "baslik": "Korelasyon: birlikte hareket",
+   "vaat": "İki coin ne kadar birlikte gider? Tahmin et.",
+   "nasilCalisir": [
+    "Fiyat: Binance spot günlük kapanışları.",
+    "Birinci coin: BTC, ETH ya da SOL.",
+    "İkinci coin: ETH, SOL, JUP ya da PAXG.",
+    "PAXG külçe altına bağlı bir token.",
+    "Aynı coin iki yanda olamaz.",
+    "Grafik: iki coin, 120 gün, başlangıç = 100.",
+    "Pencere: açtığın andan önce kapanmış 120 gün.",
+    "Bugünün açık mumu girmez.",
+    "Pencere ondan sonra kaymaz.",
+    "Korelasyon: iki fiyat ne kadar birlikte gider.",
+    "-1 ile +1 arasında tek bir sayıdır.",
+    "15, 30, 90 ve 120 günde ölçülür.",
+    "Sonra bu dördünün ortalaması alınır.",
+    "BİRLİKTE: ortalama +0,5'in üstünde.",
+    "TERS: ortalama -0,5'in altında.",
+    "GEVŞEK: arası, +0,5 dahil.",
+    "Sürgüyü kaydır, sonra TAHMİNİ KİLİTLE.",
+    "Ölçüm ancak kilitten sonra açılır.",
+    "İsabet: tahminin aynı bölgeye düşer.",
+    "Fark: tahminin ortalamadan uzaklığı.",
+    "Bir tur 5 ölçülen tahmindir.",
+    "Tembel seçim: her seferinde BİRLİKTE demek.",
+    "İsabetin onu geçerse turu kazanırsın.",
+    "Bir coin serisi hiç gelmezse: VOID, ölçüm yok.",
+    "VOID tahmin tura sayılmaz.",
+    "Pozisyon yok, ücret yok.",
+    "Bağlantı yoksa: ÇEVRİMDIŞI, kilit kapalı."
+   ],
+   "sonucCumleleri": {
+    "isabetOldu": "{{pair}}: {{zone}}. Tahminin isabet.",
+    "iskaOldu": "{{pair}}: {{zone}}. Tahminin ıskaladı.",
+    "isabet": "{{n}} tahminin {{hits}} tanesinde bölgeyi bildin.",
+    "tembel": "Her seferinde BİRLİKTE deseydin: {{lazy}}.",
+    "fark": "Ortalama farkın {{gap}}.",
+    "kisa": "15 günlük ölçümler ortalamadan {{sh}} uzaktı.",
+    "kazandi": "Tur kazanıldı: isabetin tembel seçimi geçti.",
+    "kazanilmadi": "Tur kazanılmadı: tembel seçim de bu kadar bildi."
+   }
+  }
+ },
+ "sorular": [
+  {
+   "id": "birlikte-hareket",
+   "bicim": "tanima-turu",
+   "kurulum": {
+    "aralik": "1d",
+    "kosul": "cift-secili"
+   },
+   "soru": {
+    "en": "How closely do these two coins move?",
+    "tr": "Bu iki coin ne kadar birlikte hareket ediyor?"
+   },
+   "secenekler": [
+    {
+     "id": "birlikte",
+     "metin": {
+      "en": "TOGETHER · above +0.5",
+      "tr": "BİRLİKTE · +0,5'in üstü"
+     }
+    },
+    {
+     "id": "gevsek",
+     "metin": {
+      "en": "LOOSE · in between",
+      "tr": "GEVŞEK · arası"
+     }
+    },
+    {
+     "id": "ters",
+     "metin": {
+      "en": "OPPOSITE · below -0.5",
+      "tr": "TERS · -0,5'in altı"
+     }
+    }
+   ],
+   "puanlama": {
+    "kural": "ikili-bolge"
+   },
+   "neden": {
+    "en": "The average of 15, 30, 90 and 120 days decides.",
+    "tr": "15, 30, 90 ve 120 günün ortalaması karar verir."
+   }
+  }
+ ],
+ "telif": { "skor": 0, "bayrakli": 0, "adIsabeti": 0, "olcumTarihi": "2026-11-05" },
+ "pilotKaynagi": "icerik/pilotlar/P10-Y014-korelasyon.html"
+}
