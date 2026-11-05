@@ -678,7 +678,7 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     expect(Object.keys(ONAY_217).filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
   });
 
-  it('onay 220: P10 (S-P10-1) 63 satır TR + EN onaylı baytta (tek mühür; `p10.ort` DÜZELT «ORT.»); onaydan sonra değişen 2 satır yeniden okuma bekler', () => {
+  it('onay 220: P10 (S-P10-1) 63 satır TR + EN onaylı baytta (tek mühür; `p10.ort` DÜZELT «ORT.»); onaydan sonra değişen 2 satır Onay 220 ek ile ayrı mühürde', () => {
     // `DENETIM-TR-ONAY-220-2026-11-05.md`: 64 ONAY · 1 DÜZELT. Mühür = sha256[:12] of JSON [[anahtar, değer], …] anahtar sırasıyla
     // (ONAY_210 biçimi); satır eklenir/değişirse kırmızı. `p10.yukleniyor` · `p10.voidAciklama` onaydan SONRA KARAR 121 (`ek_391`
     // «coinin» → «coin için») ile değişti → mühür dışında, onaysız defterde (yazan onaylamaz, KARAR 81 c).
@@ -693,8 +693,11 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     expect([TR['p10.ort'], TR['kart.tahmin_other'], TR['p10.isabetOrani']]).toEqual(['ORT.', '{{p1}} TAHMİN · GÜNLÜK KAPANIŞ', 'İSABET ORANI']);
     const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
     expect(p10(TR).filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
-    expect(manifest.i18n.onaysiz.tr).toEqual(BEKLER.map((k) => `train:${k}`).sort());
     expect([TR['p10.yukleniyor'], TR['p10.voidAciklama']].join(' ')).not.toMatch(/\bcoin(in|i|ler)\b/);
+    // Onay 220 ek (2 satır, aynı denetim dosyasının sonu): onaydan sonra değişen iki satır bayt aynen ONAY → ayrı mühür, defter boş.
+    const EK: Record<string, [string, string]> = { 'p10.voidAciklama': ['c560d01ad794', 'bc2e19fdb527'], 'p10.yukleniyor': ['4604a80b8d67', '76e83e3988f2'] };
+    expect(Object.fromEntries(BEKLER.map((k) => [k, [sha(TR[k] ?? ''), sha(EN[k] ?? '')]]))).toEqual(EK);
+    expect(manifest.i18n.onaysiz.tr).toEqual([]);
   });
 
   it('onay 197: likidite dolum zili TR (DÜZELT «emir defteri») + EN onaylı baytta (sha256[:12]) ve onaysız defterde değil', () => {
