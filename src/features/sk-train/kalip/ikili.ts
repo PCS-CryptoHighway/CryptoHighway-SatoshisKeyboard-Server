@@ -190,7 +190,7 @@ export function bolgeOf(s: Pick<IkiliSabitDegerleri, 'BAND'>, v: number): IkiliB
 export const tahminDegeri = (s: Pick<IkiliSabitDegerleri, 'STEP'>, adim: number) => Math.round(adim * s.STEP * 1e9) / 1e9
 
 /** Önizleme çizgisi (KARAR 61, istemci bölmez): seri başına ilk kapanış = 100. */
-export const normalize = (seri: readonly Mum[]) => seri.map((m) => (100 * m.close) / seri[0]!.close)
+export const normalize = (seri: readonly Mum[]) => seri.map((m) => (m.close / seri[0]!.close) * 100) // pilot :526 işlem sırası (c / c0 × 100), bayt bayt
 
 // ─── Kayıt (tur durumu) ─────────────────────────────────────────────────────
 

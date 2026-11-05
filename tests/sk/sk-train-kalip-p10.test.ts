@@ -114,7 +114,7 @@ describe('P10 ikili · ölçü (b)', () => {
   it('(e) normalleştirme: seri başına ilk kapanış = 100', () => {
     const n = normalize(dalga);
     expect(n[0]).toBe(100);
-    expect(n[10]).toBeCloseTo((100 * dalga[10]!.close) / dalga[0]!.close, 12);
+    expect(n[10]).toBeCloseTo((dalga[10]!.close / dalga[0]!.close) * 100, 12);
   });
 });
 
