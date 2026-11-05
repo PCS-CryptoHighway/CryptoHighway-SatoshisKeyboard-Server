@@ -1,12 +1,32 @@
 # DURUM — Server
 
+## 2026-11-05 · 552 · S-P10-2 d1 — iniş denetimi (DENETIM-INIS-SP10-2) · dal `sk-p10-2`
+- **D1:** iki kanca (`turKararAni`, `sureYalnizYayinda`) orkestra kararıyla plan §6'ya yazılı istisna. `sk-train-k` nöbeti: `bekleyenleriDene` · `bekleyenSuzgeci` · `turKararAni` · `sureYalnizYayinda` · `olayTurZiliniKarsilar` yalnız `ikili`de. Mutantlar d1a/d1b: kanca P09'a eklenince kırmızı.
+- **Z2:** `bekleyenTara` mum hattı tikinin SONUNDA koşar (`MumHatti.tikle`; artık `kopusTara` içinde değil), böylece P01–P09 mumları beklemez.
+  - Kancalar paralel; tik başına en çok `BEKLEYEN_TIK_TAVANI` = 8 ağ denemesi (`BekleyenButcesi`). Denenen tahmin 30 sn dinlenir, kalanlar sonraki tikte alınır.
+  - Mum isteği `BEKLEYEN_ZAMAN_ASIMI_MS` = 3 sn'de kesilir (`zamanAsimli`; cevap yok = deneme).
+  - Aynı istek tik içinde bir kez gider (memo).
+  - Testler: 10 bekleyen → 8 + 2; askıdaki Binance'te tik < 5 sn, 3 tur için 2 istek.
+- **Z3:** `KalipEki.bekleyenSuzgeci` (jsonb @>, `_motor.durumVerisi.tahminler` ∋ `{st: 'bekliyor'}`): yalnız bekleyen tahmini olan turlar okunur. Test `okunan`: ölçülmüş tur okunmaz.
+- **Z4:** sıra `n` tur kilidi altında `önceki + 1` (iç karardan çıkarıldı; strict şema `baglam.n`'i reddeder). Test: iki eşzamanlı kilit → n 1 · 2 · 3.
+- **Z5:** mutantlar:
+  - z5a iç durum koruması · z5b durum koruması (yeni test: tur arada KAPANDI, adım KAPANDI → yazım yok) · z5c `&& !bekleyenVar`;
+  - `yaz` içindeki `b.durum === 'KAPANDI' ?` kısıtı **eşdeğer**: `turKararAni` yalnız ROUND ölçülende değer döner, o da yalnız KAPANDI adımında olur. Sayılmadı.
+- **Z6:** `KalipEki.olayTurZiliniKarsilar`: bu yazımda olay zili yazıldıysa genel tur zili yazılmaz. Gecikmeli 5. ölçüm = tek zil (DB testi (h)).
+- **Z7:** JSDoc yeri düzeldi; DURUM tahmin tarifi kodla birebir.
+- **Mutasyon:** `train_p10_mutasyon.py` **50/50** (39 + 11 d1). İlk koşu 48/50: z3a derlenmedi → derlenen mutantla değişti; z5b sağ kaldı → yeni Z5 (c) testi. Yeniden koşu 2/2.
+- **KUYRUK (denetim Z1 · Z8 · Z4b, inişi durdurmaz):**
+  - Z1: kapanış kilidinin tekrarı «önceki cevap» değil, 409 CAMPAIGN_CLOSED döner. Kalıbın idemKey'i `ikili:<sefer>:<id>`, motorun tekrar araması `tur:<user>:<anahtar>`. P04/P09'dan devralınmış desen. I-P10a 409'da `GET /sefer` ile tazelemeli.
+  - Z8: gün sınırından sonraki ilk `MUM_GECIKME_MS` içinde önizleme OFFLINE/`eksik` döner, kilit `bekliyor` olur, 30 sn sonra ölçülür (dürüst).
+  - Z4 (b): tur yokken gelen eşzamanlı iki İLK kilitten ikincisi 409 CAMPAIGN_CLOSED alır (motorun tur açma yolu; P04/P09 ile ortak).
+
 ## 2026-11-05 · 552 · S-P10-2 — P10 kalıp `ikili` (korelasyon) · dal `sk-p10-2` ← sk cfe1225a
 - **Saf kural** (`kalip/ikili.ts`, pilot :379-:433 · :517 · :622-:633 birebir):
   - pencere: UTC gün sınırından önce kapanmış son 120 mum; bugünün açık mumu girmez;
   - hizalama: 120/120, açılışlar eşit, son açılış = sınır − 1 gün;
   - Pearson kapanış fiyatında, r15/30/90/120 ve dördünün ortalaması;
   - bölge: > +0,5 BİRLİKTE · < −0,5 TERS · sınır dahil GEVŞEK;
-  - tahmin = `+(adım × 0,05).toFixed(2)`;
+  - tahmin = adım × 0,05, 1e-9'a yuvarlanır (kod `Math.round(·×1e9)/1e9`; ±20 adımın hepsinde pilot `+(adım × STEP).toFixed(2)` ile aynı sayı, testli);
   - kapı sırası: LISTE_DISI → AYNI_COIN → ADIM → BEKLEYEN_VAR → 409 PENCERE_ESKI (7 gün; sınıra oturmayan pencere de) → TUR_DOLU;
   - kaçan seri: 30 sn deneme; iki deneme arası > 60 sn olan boşluk sayılmaz; VOID yalnız 10 deneme ∧ 5 dk canlı birlikte tutunca, tahmin başına ve tur içinde (KARAR 140);
   - tur sonu: 5 ölçülen tahmin;

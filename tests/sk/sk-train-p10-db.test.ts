@@ -332,6 +332,21 @@ describe('P10 · DB d1 (denetim Z2 · Z3 · Z4 · Z5)', () => {
     expect([(await prisma.skTrainTur.findUniqueOrThrow({ where: { id } })).durum, (await ic(id!)).tahminler[0]!.st]).toEqual(['VOID', 'bekliyor']);
   }, 60_000);
 
+  it('Z5 (c): arada tur başka yazımla KAPANDI oldu, adım da KAPANDI (aynı durum, iç durum aynı) → tarama kapanmış tura yazmaz, zil yok', async () => {
+    const svc = kur();
+    const { sefer } = await svc.seferAc(UID, 'P10', 'en');
+    let turId = '';
+    for (const [i, [a, b, adim]] of DORT.entries()) turId = (await kilit(svc, sefer.id, a, b, adim, `g${i + 1}`)).tur.id;
+    kesik.add('PAXG');
+    await kilit(svc, sefer.id, 'BTC', 'PAXG', 0, 'g5');
+    kesik.clear();
+    const once = await ziller();
+    yaris = async () => void (await prisma.skTrainTur.update({ where: { id: turId }, data: { durum: 'KAPANDI' } }));
+    simdi += 30_000;
+    expect((await svc.bekleyenTara(new Date(simdi))).yazilan).toBe(0);
+    expect([(await ic(turId)).tahminler[4]!.st, (await ziller()).length]).toEqual(['bekliyor', once.length]);
+  }, 60_000);
+
   it('Z4: aynı turda farklı anahtarlı iki eşzamanlı kilit → sıra n tekil (kilit altında)', async () => {
     const svc = kur();
     const { sefer } = await svc.seferAc(UID, 'P10', 'en');

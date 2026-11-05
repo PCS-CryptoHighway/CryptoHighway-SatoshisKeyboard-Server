@@ -11,6 +11,7 @@ IK = 'src/features/sk-train/kalip/ikili.ts'
 KY = 'src/features/sk-train/kalip.kayit.ts'
 SC = 'src/features/sk-train/sonuc.cumlesi.ts'
 TS = 'src/features/sk-train/tur.service.ts'
+MS = 'src/features/sk-train/mum.service.ts'
 T = ['tests/sk/sk-train-kalip-p10.test.ts']
 TD = ['tests/sk/sk-train-p10-db.test.ts']
 TK = ['tests/sk/sk-train-k.test.ts']
@@ -57,10 +58,22 @@ MUTANTLAR = [
     ('z03-void-cift-adi', KY, "degerler: { ...degerler, p3: metinDegeri(eksikCoin(x)) } };", "degerler: { ...degerler, p3: metinDegeri(ciftAdi(x)) } };", TD),
     ('z04-zil-tekrar', KY, "      .filter((x) => x.gecikmeli && x.st !== 'bekliyor' && eski.get(x.id) === 'bekliyor')\n", "      .filter((x) => x.gecikmeli && x.st !== 'bekliyor')\n", T + TD),
     # motor: tarama · süre kapısı · seri günü
-    ('m01-tarama-yok', TS, "    await this.bekleyenTara(an); // S-P10-2: kaçan seri yeniden denemesi ('-' aralık; kalıp kancası yoksa sorgu yok)\n", '', TD),
+    ('m01-tarama-yok', MS, '        await this.servis.bekleyenTara(simdi);\n', '', TD),
     ('m02-sure-kapisi-yok', TS, "    return !kalip.sureYalnizYayinda || this.o.icerik().dersler.get(dersId)?.durum === 'yayinda';", '    return true;', TD),
     ('m03-karar-ani-ilk-kilit', TS, '      if (kararAniMs !== null) veri.kararAni = new Date(kararAniMs);\n', '', TD),
     ('m04-kanca-hep-bos', KY, '  async bekleyenleriDene(b) {\n', '  async bekleyenleriDene(b) {\n    if (b.simdiMs > 0) return null;\n', TD),
+    # d1 (DENETIM-INIS-SP10-2): D1 envanteri · Z2 tavan/zaman aşımı/memo · Z3 süzgeç · Z4 sıra · Z5 koşullu yazım · Z6 tek zil
+    ('d1a-rejim-sure-kapisi', KY, '  canliGorunur: true,\n  onizleme: rejimOnizlemesi,', '  canliGorunur: true,\n  sureYalnizYayinda: true,\n  onizleme: rejimOnizlemesi,', TK),
+    ('d1b-rejim-karar-ani', KY, '  canliGorunur: true,\n  onizleme: rejimOnizlemesi,', '  canliGorunur: true,\n  turKararAni: () => null,\n  onizleme: rejimOnizlemesi,', TK),
+    ('z2a-butce-yok', KY, '    if (!x || !b.butce.al()) return null;', '    if (!x) return null;', TD),
+    ('z2b-zaman-asimi-yok', TS, 'memo.set(k, zamanAsimli(ham.getir(sembol, aralik, bas, limit), BEKLEYEN_ZAMAN_ASIMI_MS));', 'memo.set(k, ham.getir(sembol, aralik, bas, limit));', TD),
+    ('z2c-memo-yok', TS, '        if (!memo.has(k)) memo.set(k,', '        memo.set(k,', TD),
+    ('z3a-suzgec-yok', TS, 'array_contains: k.bekleyenSuzgeci.icerir', 'array_contains: []', TD),
+    ('z4a-sira-sabit', IK, 'yeniTahmin(s, k.id, onceki.tahminler.length + 1, k,', 'yeniTahmin(s, k.id, 1, k,', T + TD),
+    ('z5a-ic-durum-korumasiz', TS, "          if (JSON.stringify(m2.durumVerisi) !== x.okunan) return null; // arada yazım: koşul tutmadı, sonraki tik\n", '', TD),
+    ('z5b-durum-korumasiz', TS, "          if (t2.durum !== 'ACIK') return null;\n          const m2 = motorOku(t2.sonucJson);\n          if (JSON.stringify(m2.durumVerisi) !== x.okunan)", "          const m2 = motorOku(t2.sonucJson);\n          if (JSON.stringify(m2.durumVerisi) !== x.okunan)", TD),
+    ('z5c-tur-sonu-bekleyenle', IK, "  return olculenler(t).length >= s.ROUND && !bekleyenVar(t) ? 'KAPANDI' : null", "  return olculenler(t).length >= s.ROUND ? 'KAPANDI' : null", T),
+    ('z6a-cift-zil', TS, '      !(olayZili > 0 && this.kalip(tur.kalip)?.olayTurZiliniKarsilar === true);', '      true;', TD),
 ]
 
 
