@@ -15,6 +15,7 @@
 - **Z6:** `KalipEki.olayTurZiliniKarsilar`: bu yazımda olay zili yazıldıysa genel tur zili yazılmaz. Gecikmeli 5. ölçüm = tek zil (DB testi (h)).
 - **Z7:** JSDoc yeri düzeldi; DURUM tahmin tarifi kodla birebir.
 - **Mutasyon:** `train_p10_mutasyon.py` **50/50** (39 + 11 d1). İlk koşu 48/50: z3a derlenmedi → derlenen mutantla değişti; z5b sağ kaldı → yeni Z5 (c) testi. Yeniden koşu 2/2.
+- **Kanıt (1768e66c):** `tests/sk/` tam koşusu (kilit 16:45:39, yük 14,7): **192/192 süit yeşil** · 3820 geçti · 1 atlandı · 0 kırmızı · tsc 0.
 - **KUYRUK (denetim Z1 · Z8 · Z4b, inişi durdurmaz):**
   - Z1: kapanış kilidinin tekrarı «önceki cevap» değil, 409 CAMPAIGN_CLOSED döner. Kalıbın idemKey'i `ikili:<sefer>:<id>`, motorun tekrar araması `tur:<user>:<anahtar>`. P04/P09'dan devralınmış desen. I-P10a 409'da `GET /sefer` ile tazelemeli.
   - Z8: gün sınırından sonraki ilk `MUM_GECIKME_MS` içinde önizleme OFFLINE/`eksik` döner, kilit `bekliyor` olur, 30 sn sonra ölçülür (dürüst).
