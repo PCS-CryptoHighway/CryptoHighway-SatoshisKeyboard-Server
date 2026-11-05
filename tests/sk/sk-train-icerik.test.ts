@@ -256,10 +256,12 @@ describe('İ6 · i18n train grubu', () => {
   const en = oku('en');
   const tr = oku('tr');
 
-  it('EN = TR anahtar kümesi; Server\'da doğan grup olarak manifestte', () => {
+  it('EN = TR anahtar kümesi; manifest kaynağı Server, yön Server → iOS (EL-KITABI «i18n yönü»)', () => {
     expect(Object.keys(tr).sort()).toEqual(Object.keys(en).sort());
     const i18n = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8')).i18n;
-    expect(i18n.serverDogumlu).toContain('train');
+    expect(i18n.kaynak).toMatch(/^Server src\/content\/sk\/i18n\//);
+    expect(i18n.yon).toMatch(/^Server → iOS/);
+    expect(i18n).not.toHaveProperty('serverDogumlu'); // eski tohumun atlama listesi; artık her grup Server'da doğar
     expect(i18n.grup.train).toBe(Object.keys(en).length);
   });
 

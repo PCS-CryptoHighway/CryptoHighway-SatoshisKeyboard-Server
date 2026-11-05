@@ -1,82 +1,72 @@
 /**
- * SK I18N TOHUMU — iOS `sk.*` arayüz metinleri → Server i18n evi (bir kez)
+ * SK I18N EVİ — manifest üreteci + iOS aynası ölçümü (yön: Server → iOS)
  * ══════════════════════════════════════════════════════════════════════════
  *
- * ANDROID-MIMARI-NOTU §3.2 · §9 D1 (KARAR 16): SK arayüz metinlerinin evi
- * Server'dır; iOS `.strings`, `@ch/sk-core` ve RN bu evin AYNASI/KOPYASIdır.
- * Metin bugün iOS'ta doğuyor (2026-09-28: 244 `sk.*` anahtar; 2026-09-30
- * yeniden tohum: 862, 24 grup). Bu betik onları buraya çıkarır; sonra yön tersine döner (Server → iOS,
- * `IOS/tools/sk-bilgi/ayna.py --i18n`, iş I-A1). ⓘ sayfalarının kalıbı
- * (`cikar.mjs` → `ayna.py`) aynıdır.
+ * YÖN (EL-KITABI «i18n yönü», 2026-11-05 · DENETIM-TR-ONAY-215 · P09 KUYRUK K16):
+ * her `sk.*` metni (train, m3 dahil) ÖNCE BU KATALOGDA doğar; iOS
+ * `tools/sk-bilgi/ayna.py --i18n` ile buradan çeker (`ayna.py:38`,
+ * `sk_i18n_ayna_guard` E kuralı). Bu betik katalog dosyalarına (`<dil>/<grup>.json`)
+ * HİÇ YAZMAZ ve HİÇ SİLMEZ; yalnız manifesti (`index.json › i18n`) diskten üretir.
+ * iOS'u yalnız `--denetle`de ve yalnız ÖLÇMEK için okur.
+ *
+ * Tarihçe: betik 2026-09-28'de iOS `sk.*` satırlarını buraya tohumlamak için
+ * yazıldı (244 → 862 → 1444 anahtar; son tohum iOS 9dd01596, manifest
+ * `tohumIzi`). O yazım yolu iOS'un eski baytıyla Server'ı ezebiliyordu (Onay 215
+ * m3 «1SA» → «1S», m3 `durum.sinirli` silinirdi) — 2026-11-05'te kaldırıldı.
+ * Eski `SERVER_DOGUMLU = ['train']` listesi o tohumun atlama listesiydi, yön
+ * kuralı değil; artık her grup Server'da doğar, liste yok.
  *
  * Kullanım:
- *   node tools/sk-icerik/i18n-tohum.mjs                     # kataloğu yazar
- *   node tools/sk-icerik/i18n-tohum.mjs --denetle           # yazmaz; iOS ile farkı söyler
- *   node tools/sk-icerik/i18n-tohum.mjs --ref origin/sk     # iOS'u çalışma ağacından değil,
- *                                                           # o commit'ten okur (git show; iOS'a dokunmaz)
+ *   node tools/sk-icerik/i18n-tohum.mjs                  # manifesti diskten yazar (katalog dosyasına dokunmaz)
+ *   node tools/sk-icerik/i18n-tohum.mjs --denetle        # yazmaz: manifest farkı + iOS aynası ölçümü
+ *   node tools/sk-icerik/i18n-tohum.mjs --denetle --ref origin/sk   # iOS'u o commit'ten okur (git show)
  *   Ortam: CHW_IOS_KOK (iOS deposu) · CHW_IOS_REF (= --ref)
  *
  * ═══ BİÇİM (i18next, compatibilityJSON v4) ═══════════════════════════════
- *   src/content/sk/i18n/{en,tr}/<grup>.json   grup = iOS anahtarının 2. parçası
+ *   src/content/sk/i18n/{en,tr}/<grup>.json   grup = `sk.<grup>.…` anahtarının 2. parçası
  *   Dosyanın içi DÜZ: `sk.<grup>.` ön eki atılır, kalan nokta anahtarın
  *   parçasıdır (`cip.json` → {"lfa": …, "lfa.equipment": …}). İç içe (nested)
- *   JSON OLAMAZ: 14 anahtar, başka bir anahtarın öneki (`sk.cip.lfa` ile
- *   `sk.cip.lfa.equipment`). Tüketici `keySeparator: false` kullanır.
- *   Yer tutucu: iOS `%@` · `%N$@` · `%d` … → `{{pN}}`; özgün iOS biçimi
- *   `src/content/sk/index.json` › `i18n.yerTutucu`da, ayna geri çevirir.
- *   Yüzde: biçim dizesinde (yer tutuculu) iOS `%%` → `%` (i18next'te kaçış
- *   yok; `%%` ekrana iki yüzde basardı). Ayna geri çevirir: yerTutucu
- *   listesindeki anahtarlarda her düz `%` → `%%`. Yer tutucusuz dizede `%`
- *   olduğu gibi kalır ("TRAIL %"), iOS onu `String(format:)`a vermez.
- *   TR BEKLEYEN: iOS TR'de karşılığı OLMAYAN anahtar TR dosyasına YAZILMAZ,
- *   uydurulmaz; manifest › `i18n.bekleyen.tr` listesine girer (tüketici EN
- *   gösterir). Nöbet I2 yalnız bu listedekileri eksik kabul eder.
- *   Sıra iOS dosyasındaki sıradır (ayna farkı okunur kalsın).
- *   TR ONAYSIZ (Blok 104, 2026-10-08, DERSLER KARAR 81): iOS'ta TR'si VAR ama
- *   onayı olmayan anahtar (yazan onaylamaz — KARAR 23 dil kapısı) `bekleyen`e
- *   GİRMEZ (bekleyen = "TR yok"; A5 onu iOS TR'de de arar). TR satırı TR
- *   dosyasına yazılır (tüketici TR gösterir, iOS = Server bayt bayt), onay
- *   durumu AYRI defterde durur: manifest › `i18n.onaysiz.tr` = [`grup:anahtar`].
- *   Bu liste iOS'tan TÜREMEZ: betik onu mevcut manifestten TAŞIR ve denetler
- *   (her girdi EN'de ve TR'de olmalı, bekleyen'le kesişmemeli; bayat girdi
- *   hata — sessizce budanmaz). Onay = okuyan oturumun satırı listeden çıkarması.
+ *   JSON OLAMAZ (önek çakışması). Tüketici `keySeparator: false` kullanır.
+ *   Yer tutucu `{{pN}}`; iOS özgün belirteci manifest › `i18n.yerTutucu`da.
+ *   Defter TAŞINIR ve DENETLENİR: her girdinin anahtarı katalogda var, listenin
+ *   uzunluğu değerdeki `{{pN}}` sayısına eşit (bayat/eksik girdi hata, sessiz
+ *   budama yok). Yeni anahtarın girdisi üretilir: tek yer tutucu `%@`, birden
+ *   çoksa `%N$@` (dizedeki görünüş sırası — TR'de sıra değişebilir).
+ *   Yüzde: yerTutucu listesindeki anahtarda JSON `%` ↔ iOS `%%`; yer tutucusuz
+ *   dizede `%` aynen ("TRAIL %"). Ayna geri çevirir.
+ *   TR BEKLEYEN: EN JSON'da olup TR JSON'da olmayan anahtar (TR uydurulmaz);
+ *   manifest › `i18n.bekleyen.tr` (tüketici EN gösterir). TR'de olup EN'de
+ *   olmayan anahtar hatadır (yetim).
+ *   TR ONAYSIZ (Blok 104, KARAR 81): TR'si VAR, onayı YOK (yazan onaylamaz).
+ *   Defter `i18n.onaysiz.tr` = [`grup:anahtar`] mevcut manifestten TAŞINIR ve
+ *   denetlenir (EN'de ve TR'de var, bekleyen'le kesişmez; bayat girdi hata).
+ *   Onay = okuyan oturumun satırı listeden çıkarması.
  *
- * ═══ ÇOĞUL (Blok 166, 2026-10-09) ═══════════════════════════════════════
- *   iOS `.strings` tekil/çoğul ayıramaz ("1 relics"). Sayı taşıyan anahtar
- *   katalogda i18next v4 çifti olarak durur: `K_one` + `K_other`, çıplak K
- *   YOK. Liste manifest › `i18n.cogul` = {"grup:K": "pN"} (pN = sayıyı söyleyen
- *   yer tutucu; tüketici `t(K, { pN: n, count: n })`). `cogul` iOS'tan TÜREMEZ:
- *   betik onu mevcut manifestten TAŞIR ve denetler (her girdi için diskte EN
- *   ve TR'de `K_one` + `K_other` var, K yok, `{{pN}}` iki biçimde de geçer;
- *   bayat girdi hata). Tohumda iOS `sk.<grup>.K` → `K_other` (aynı yer tutucu
- *   çevirimi; yerTutucu girdisi `grup:K_other`); `K_one` iOS'ta YOK, Server'da
- *   doğar: diskten alınır, yerTutucu listesi `_other`ınkiyle aynıdır (dizedeki
- *   `{{pN}}` sırası aynı olmalı, değilse hata). iOS'ta K hiç yoksa
- *   "ölçülemedi" hatası (sessiz geçiş yok). Server'da doğan grupta (`train`)
- *   çift sıradan disk anahtarıdır; girdi yine `cogul`da durur ve denetlenir.
- *   Ayna (iOS) yönü: `.strings` K = `_other`, stringsdict one/other.
+ * ═══ ÇOĞUL (Blok 166) ═══════════════════════════════════════════════════
+ *   Sayı taşıyan anahtar i18next v4 çifti: `K_one` + `K_other`, çıplak K YOK.
+ *   Defter `i18n.cogul` = {"grup:K": "pN"} taşınır ve denetlenir (EN ve TR'de
+ *   `K_one` + `K_other` var, K yok, `{{pN}}` ikisinde de geçer, yer tutucu sırası
+ *   aynı). iOS karşılığı: `.strings` K = `_other`, stringsdict one/other — ayna yazar.
  *
- * ═══ SERVER'DA DOĞAN GRUPLAR (TS-3, 2026-10-02) ═════════════════════════
- *   `SERVER_DOGUMLU` gruplarının metni iOS'ta değil BURADA doğar (yön baştan
- *   Server → iOS; ör. `train` — TRAIN-MIMARI-NOTU §3.10). Betik onları iOS'tan
- *   OKUMAZ (iOS'a aynalandıktan sonra `sk.train.*` satırları iOS'ta da durur;
- *   tohum onları yok sayar), diskteki EN/TR dosyasını kaynak alır, silmez,
- *   yeniden yazmaz; yalnız manifeste sayar. Yer tutucu `{{pN}}` → iOS özgünü
- *   üretilir: dizede tek yer tutucu varsa `%@`, birden çoksa `%N$@` (sıra
- *   dizedeki görünüşe göre — TR'de sıra değişebilir). TR eksikse uydurulmaz:
- *   hata (Server'da doğan grup bekleyen listesine düşmez; iki dil birlikte doğar).
- *   Manifest › `i18n.serverDogumlu` listesi bu grupları söyler (ayna testi
- *   iOS sayımından onları ayırır).
+ * ═══ iOS AYNASI ÖLÇÜMÜ (`--denetle`) ════════════════════════════════════
+ *   iOS `AYNA.json › i18n.kaynakOzet` her Server dosyasının aynalandığı andaki
+ *   sha256'sını taşır. Dosya dosya:
+ *     · ÖZET = bugünkü Server dosyası → ayna GÜNCEL: o dosyanın her anahtarı iOS
+ *       `.strings`te bayt bayt (Server → iOS çevirimi ve ters çözüm, ayna.py'nin
+ *       kuralı) ve iOS'ta o grupta Server'da olmayan `sk.*` YOK. Sapma = İHLAL
+ *       (iOS'ta elle değişen satır ya da iOS'ta doğan metin).
+ *     · ÖZET ≠ → ayna GERİDE (Server önce indi ya da iOS başka Server sürümünü
+ *       aynaladı): kusur DEĞİL, `bekleyen` raporunda dosya ve anahtar sayısıyla
+ *       yazılır; iOS tarafı aynayı tazeler (ayna.py --i18n).
+ *     · iOS'ta Server'da hiç olmayan grup ve ayna kaydı da yok → İHLAL.
+ *   Çıkış: 0 = manifest fark 0 ve ihlal 0 · 1 = fark/ihlal · iOS okunamazsa
+ *   "ölçülemedi" (çıkış 2; temiz SAYILMAZ).
  *
- * ⚠ KAYNAK SALT OKUNUR: iOS deposuna yazılmaz. Kaynak commit'i ve dosyanın
- *   kirli olup olmadığı manifeste yazılır — "hangi TR'den tohumlandı" sorusu
- *   sonradan cevapsız kalmasın (E-0 birleşince iOS TR'si değişebilir).
- * ⚠ Tohumdan sonra `--denetle` farkı KUSUR DEĞİLDİR: Server'da düzeltilen
- *   metin iOS'a henüz aynalanmamış olabilir. Nöbet bu betik değil,
- *   `tools/nobet/sk_i18n_parite_guard.py`dır.
+ * ⚠ iOS deposu SALT OKUNUR: yazılmaz.
  */
+import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -88,48 +78,28 @@ const IOS_REF =
   process.env.CHW_IOS_REF ||
   null;
 const IOS_YER = 'CryptoHighway/Localization';
-const CIKTI = join(KOK, 'src/content/sk/i18n');
+const IOS_AYNA = 'CryptoHighway/SK/Bilgi/icerik/AYNA.json';
+const EV = join(KOK, 'src/content/sk/i18n');
 const MANIFEST = join(KOK, 'src/content/sk/index.json');
 const DILLER = ['en', 'tr'];
-/** Metni Server'da doğan gruplar (yukarıdaki bölüm). */
-const SERVER_DOGUMLU = ['train'];
 
 // `"sk.grup.anahtar" = "değer";` — değer kaçışlı tırnak taşıyabilir.
 const SATIR = /^\s*"(sk\.[^"]+)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;\s*$/;
 // Apple format belirteçleri: %@ %d %ld %lld %u %f %.2f %N$@ …
 const BELIRTEC = /%(?:(\d+)\$)?(?:[-+0#]*\d*(?:\.\d+)?)(?:hh|h|ll|l|q|z|t|j)?[@dDiuUxXoOfeEgGcCsSp]/g;
 
-const git = (...a) => execFileSync('git', ['-C', IOS_KOK, ...a], { encoding: 'utf8', maxBuffer: 64 << 20 });
+class Olculemedi extends Error {}
 
+const git = (...a) => execFileSync('git', ['-C', IOS_KOK, ...a], { encoding: 'utf8', maxBuffer: 64 << 20, stdio: ['ignore', 'pipe', 'pipe'] });
+const sha = (metin) => createHash('sha256').update(metin, 'utf8').digest('hex');
+const jsonOku = (yol) => JSON.parse(readFileSync(yol, 'utf8'));
+
+/** iOS `.strings` ham değeri → metin (kaçış çözümü). ayna.py ters çözümünün kaynağı. */
 function coz(ham) {
   return ham.replace(/\\(["\\nt])/g, (_, c) => ({ n: '\n', t: '\t' })[c] ?? c);
 }
 
-function oku(dil) {
-  const goreli = `${IOS_YER}/${dil}.lproj/Localizable.strings`;
-  let metin;
-  if (IOS_REF) {
-    try {
-      metin = git('show', `${IOS_REF}:${goreli}`);
-    } catch {
-      throw new Error(`ölçülemedi: ${IOS_KOK} içinde ${IOS_REF}:${goreli} okunamadı`);
-    }
-  } else {
-    const yol = join(IOS_KOK, goreli);
-    if (!existsSync(yol)) throw new Error(`ölçülemedi: ${yol} yok (CHW_IOS_KOK?)`);
-    metin = readFileSync(yol, 'utf8');
-  }
-  const kayit = [];
-  for (const satir of metin.split('\n')) {
-    const m = satir.match(SATIR);
-    if (m) kayit.push([m[1], coz(m[2])]);
-  }
-  // `sk.` ile başlayan her anahtar satırı yakalandı mı? (biçim bozuksa sessiz kayıp olmasın)
-  const kaba = metin.split('\n').filter((s) => /^\s*"sk\./.test(s)).length;
-  if (kaba !== kayit.length) throw new Error(`${dil}: ${kaba} "sk." satırı var, ${kayit.length} ayrıştırıldı`);
-  return kayit;
-}
-
+/** iOS değeri → `{{pN}}` + özgün belirteç listesi. ayna.py ters çözümünün kaynağı. */
 function yerTutucuya(deger) {
   const ozgun = [];
   let sira = 0;
@@ -144,114 +114,118 @@ function yerTutucuya(deger) {
   return { yeni: yeni.replace(/\u0000/g, ozgun.length ? '%' : '%%'), ozgun };
 }
 
-function kaynakIzi() {
-  const g = (...a) => git(...a).trim();
-  try {
-    if (IOS_REF) return { commit: g('rev-parse', `${IOS_REF}^{commit}`), dal: IOS_REF, kirli: false };
-    const kirli = g('status', '--porcelain', '--', ...DILLER.map((d) => `${IOS_YER}/${d}.lproj/Localizable.strings`));
-    return { commit: g('rev-parse', 'HEAD'), dal: g('rev-parse', '--abbrev-ref', 'HEAD'), kirli: kirli !== '' };
-  } catch {
-    return { commit: 'ölçülemedi', dal: 'ölçülemedi', kirli: null };
+/** JSON değeri → iOS `.strings` ham değeri (ayna.py `iosa` ile aynı kural; test A4 `iosaGeri`). */
+function iosa(deger, ozgun) {
+  let v = deger;
+  if (ozgun?.length) {
+    v = v.replace(/%/g, '%%');
+    let i = 0;
+    v = v.replace(/\{\{p\d+\}\}/g, () => ozgun[i++] ?? '\u0000');
+    if (i !== ozgun.length || v.includes('\u0000')) return null;
   }
+  return v.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n').replace(/\t/g, '\\t');
 }
 
-/** `{{pN}}` görünüş sırası (yerTutucu listesi bu sırayla eşlenir). */
-const pSirasi = (v) => [...v.matchAll(/\{\{p(\d+)\}\}/g)].map((m) => m[1]).join(',');
+/** `{{pN}}` görünüş sırası. */
+const pSirasi = (v) => [...v.matchAll(/\{\{p(\d+)\}\}/g)].map((m) => m[1]);
 
-/** `i18n.cogul` mevcut manifestten taşınır (iOS'tan türemez) ve diske karşı denetlenir; bayat girdi hatadır. */
-function cogulDefteri() {
-  const mevcut = existsSync(MANIFEST) ? JSON.parse(readFileSync(MANIFEST, 'utf8')).i18n?.cogul : undefined;
-  const defter = mevcut && typeof mevcut === 'object' && !Array.isArray(mevcut) ? mevcut : {};
-  const disk = {}; // dil → grup → içerik
-  const oku = (dil, grup) => {
-    const yol = join(CIKTI, dil, `${grup}.json`);
-    return ((disk[dil] ??= {})[grup] ??= existsSync(yol) ? JSON.parse(readFileSync(yol, 'utf8')) : {});
-  };
+/** `{{pN}}` → iOS özgün belirteç listesi (yeni anahtar için). */
+function iosOzgunu(deger) {
+  const sira = pSirasi(deger).map(Number);
+  if (!sira.length) return null;
+  return sira.length === 1 ? ['%@'] : sira.map((n) => `%${n}$@`);
+}
+
+// ─── Server evi (kaynak) ───────────────────────────────────────────────
+
+/** Disk kataloğu: grup sırası mevcut manifestin sırasıdır, yeni grup alfabetik sona eklenir. */
+function diskKatalogu(eski) {
+  const dosyalar = Object.fromEntries(
+    DILLER.map((d) => {
+      if (!existsSync(join(EV, d))) throw new Error(`${d}/ klasörü yok: ${join(EV, d)}`);
+      return [d, readdirSync(join(EV, d)).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5))];
+    }),
+  );
+  const enKume = new Set(dosyalar.en);
+  const trFazla = dosyalar.tr.filter((g) => !enKume.has(g));
+  if (trFazla.length) throw new Error(`tr/ grup dosyası EN'de yok (yetim): ${trFazla.join(', ')}`);
+  const eskiSira = Object.keys(eski.grup ?? {});
+  const bayat = eskiSira.filter((g) => !enKume.has(g));
+  if (bayat.length) throw new Error(`manifest grup diskte yok (bayat): ${bayat.join(', ')} — grup silinmez (eksiltme yasak)`);
+  const gruplar = [...eskiSira, ...dosyalar.en.filter((g) => !eskiSira.includes(g)).sort()];
+  const katalog = { en: {}, tr: {} };
+  for (const g of gruplar) {
+    katalog.en[g] = jsonOku(join(EV, 'en', `${g}.json`));
+    const trYol = join(EV, 'tr', `${g}.json`);
+    katalog.tr[g] = existsSync(trYol) ? jsonOku(trYol) : null;
+  }
+  for (const d of DILLER)
+    for (const [g, ic] of Object.entries(katalog[d]))
+      for (const [k, v] of Object.entries(ic ?? {})) if (typeof v !== 'string') throw new Error(`${d}/${g}.json › ${k}: değer metin değil`);
+  return { gruplar, katalog };
+}
+
+/** `i18n.cogul` taşınır ve diske karşı denetlenir; bayat girdi hatadır. */
+function cogulDefteri(eski, katalog) {
+  const defter = eski.cogul && typeof eski.cogul === 'object' && !Array.isArray(eski.cogul) ? eski.cogul : {};
   for (const [girdi, p] of Object.entries(defter)) {
     const i = girdi.indexOf(':');
     if (i <= 0) throw new Error(`cogul: \`grup:anahtar\` değil: ${JSON.stringify(girdi)}`);
     if (!/^p\d+$/.test(p)) throw new Error(`cogul: ${girdi} sayı yer tutucusu \`pN\` değil: ${JSON.stringify(p)}`);
     const [grup, anahtar] = [girdi.slice(0, i), girdi.slice(i + 1)];
     for (const dil of DILLER) {
-      const d = oku(dil, grup);
+      const d = katalog[dil][grup] ?? {};
       if (anahtar in d) throw new Error(`cogul: ${dil}/${girdi} çıplak anahtar diskte duruyor (yalnız _one/_other olur)`);
       for (const ek of ['_one', '_other']) {
         const v = d[`${anahtar}${ek}`];
         if (typeof v !== 'string') throw new Error(`cogul: ${dil}/${girdi}${ek} diskte yok (bayat defter)`);
         if (!v.includes(`{{${p}}}`)) throw new Error(`cogul: ${dil}/${girdi}${ek} sayı yer tutucusu {{${p}}} geçmiyor`);
       }
-      if (pSirasi(d[`${anahtar}_one`]) !== pSirasi(d[`${anahtar}_other`])) {
+      if (pSirasi(d[`${anahtar}_one`]).join() !== pSirasi(d[`${anahtar}_other`]).join()) {
         throw new Error(`cogul: ${dil}/${girdi} _one ile _other yer tutucu sırası farklı (özgün liste ortak)`);
       }
     }
   }
-  return { defter, disk };
+  for (const dil of DILLER)
+    for (const [g, d] of Object.entries(katalog[dil]))
+      for (const k of Object.keys(d ?? {})) {
+        const m = k.match(/^(.*)_(one|other)$/);
+        if (m && !(`${g}:${m[1]}` in defter)) throw new Error(`cogul: ${dil}/${g}:${k} çoğul eki taşıyor ama \`cogul\`da ilanlı değil`);
+      }
+  return defter;
 }
 
-function cikar() {
-  const cogul = cogulDefteri();
-  const katalog = {}; // dil → grup → {anahtar: değer}
-  const yerTutucu = {}; // "grup:anahtar" → {en: [...], tr: [...]}
-  const sayilar = {};
-  const anahtarlar = {}; // dil → Set("grup:anahtar") — iOS adıyla (çoğulda K)
-  const cogulBir = { en: 0, tr: 0 }; // iOS gruplarında Server'da doğan `_one` sayısı
-  for (const dil of DILLER) {
-    katalog[dil] = {};
-    const gorulen = new Set();
-    anahtarlar[dil] = new Set();
-    for (const [tam, deger] of oku(dil)) {
-      if (gorulen.has(tam)) throw new Error(`${dil}: yinelenen anahtar ${tam}`);
-      const [, grup, ...geri] = tam.split('.');
-      if (SERVER_DOGUMLU.includes(grup)) continue; // ayna kopyası; kaynak Server
-      gorulen.add(tam);
-      if (!geri.length) throw new Error(`${dil}: grupsuz anahtar ${tam}`);
-      const anahtar = geri.join('.');
-      if (/_(one|other)$/.test(anahtar) && `${grup}:${anahtar.replace(/_(one|other)$/, '')}` in cogul.defter) {
-        throw new Error(`${dil}: iOS ${tam} çoğul eki taşıyor — iOS'ta yalnız K durur (stringsdict ayna işidir)`);
+/** `i18n.yerTutucu` taşınır + denetlenir; yeni anahtara üretilir. Sıra: mevcut defter, sonra katalog sırasıyla yeniler. */
+function yerTutucuDefteri(eski, gruplar, katalog) {
+  const defter = eski.yerTutucu && typeof eski.yerTutucu === 'object' ? eski.yerTutucu : {};
+  const yeni = {};
+  const deger = (dil, gk) => {
+    const i = gk.indexOf(':');
+    return katalog[dil][gk.slice(0, i)]?.[gk.slice(i + 1)];
+  };
+  for (const [gk, diller] of Object.entries(defter)) {
+    for (const [dil, liste] of Object.entries(diller ?? {})) {
+      const v = deger(dil, gk);
+      if (v === undefined) throw new Error(`yerTutucu: ${dil}/${gk} katalogda yok (bayat defter)`);
+      if (!Array.isArray(liste) || liste.length !== pSirasi(v).length) {
+        throw new Error(`yerTutucu: ${dil}/${gk} liste ${JSON.stringify(liste)} ≠ değerdeki ${pSirasi(v).length} {{pN}}`);
       }
-      const { yeni, ozgun } = yerTutucuya(deger);
-      if (`${grup}:${anahtar}` in cogul.defter) {
-        // ÇOĞUL: iOS K → `K_other`; `K_one` Server'da doğar (diskten), özgün liste ortak.
-        const bir = cogul.disk[dil][grup][`${anahtar}_one`];
-        if (ozgun.length) {
-          (yerTutucu[`${grup}:${anahtar}_one`] ??= {})[dil] = ozgun;
-          (yerTutucu[`${grup}:${anahtar}_other`] ??= {})[dil] = ozgun;
-        }
-        if (pSirasi(bir) !== pSirasi(yeni)) throw new Error(`cogul: ${dil}/${grup}:${anahtar}_one yer tutucu sırası iOS K ile farklı`);
-        (katalog[dil][grup] ??= {})[`${anahtar}_one`] = bir;
-        katalog[dil][grup][`${anahtar}_other`] = yeni;
-        cogulBir[dil]++;
-      } else {
-        if (ozgun.length) (yerTutucu[`${grup}:${anahtar}`] ??= {})[dil] = ozgun;
-        (katalog[dil][grup] ??= {})[anahtar] = yeni;
-      }
-      anahtarlar[dil].add(`${grup}:${anahtar}`);
+      if (v.includes('%%')) throw new Error(`yerTutucu: ${dil}/${gk} biçim dizesinde \`%%\` (JSON'da yüzde tektir; ayna iOS'ta %% yazar)`);
+      (yeni[gk] ??= {})[dil] = liste;
     }
-    // iOS'tan tohumlanan grupta ilanlı çoğulun K'si iOS'ta yoksa: sessiz geçiş yok.
-    for (const girdi of Object.keys(cogul.defter)) {
-      const grup = girdi.slice(0, girdi.indexOf(':'));
-      if (!SERVER_DOGUMLU.includes(grup) && !anahtarlar[dil].has(girdi)) {
-        throw new Error(`ölçülemedi: cogul ${girdi} iOS ${dil} \`.strings\`te yok (sk.${girdi.replace(':', '.')})`);
-      }
-    }
-    sayilar[dil] = gorulen.size + cogulBir[dil];
   }
-  // EN kaynaktır: TR'de olup EN'de olmayan anahtar kusurdur (uydurma ya da yetim).
-  const yetim = [...anahtarlar.tr].filter((k) => !anahtarlar.en.has(k));
-  if (yetim.length) throw new Error(`tr: EN karşılığı olmayan ${yetim.length} anahtar: ${yetim.slice(0, 5).join(', ')}`);
-  // TR'de karşılığı olmayan anahtar uydurulmaz: bekleyen listesine girer.
-  const bekleyen = [...anahtarlar.en].filter((k) => !anahtarlar.tr.has(k));
-  // TR grup dosyası EN'in grup sırasını izler (EN'de olup TR'de hiç olmayan grup boş dosya olarak yazılır).
-  katalog.tr = Object.fromEntries(Object.keys(katalog.en).map((g) => [g, katalog.tr[g] ?? {}]));
-  serverGruplariniEkle(katalog, yerTutucu, sayilar);
-  const onaysiz = onaysizDefteri(katalog, bekleyen);
-  return { katalog, yerTutucu, sayilar, bekleyen, onaysiz, cogul: cogul.defter };
+  for (const dil of DILLER)
+    for (const g of gruplar)
+      for (const [k, v] of Object.entries(katalog[dil][g] ?? {})) {
+        const oz = iosOzgunu(v);
+        if (oz && !yeni[`${g}:${k}`]?.[dil]) (yeni[`${g}:${k}`] ??= {})[dil] = oz;
+      }
+  return yeni;
 }
 
-/** `i18n.onaysiz.tr` mevcut manifestten taşınır (iOS'tan türemez) ve denetlenir; bayat girdi hatadır. */
-function onaysizDefteri(katalog, bekleyen) {
-  const mevcut = existsSync(MANIFEST) ? JSON.parse(readFileSync(MANIFEST, 'utf8')).i18n?.onaysiz?.tr : undefined;
-  const liste = Array.isArray(mevcut) ? mevcut : [];
+/** `i18n.onaysiz.tr` taşınır ve denetlenir; bayat girdi hatadır. */
+function onaysizDefteri(eski, katalog, bekleyen) {
+  const liste = Array.isArray(eski.onaysiz?.tr) ? eski.onaysiz.tr : [];
   const bekleyenKume = new Set(bekleyen);
   const gorulen = new Set();
   for (const girdi of liste) {
@@ -267,139 +241,198 @@ function onaysizDefteri(katalog, bekleyen) {
   return liste;
 }
 
-/** `{{pN}}` → iOS özgün belirteç listesi (dizedeki görünüş sırası). */
-function iosOzgunu(deger) {
-  const sira = [...deger.matchAll(/\{\{p(\d+)\}\}/g)].map((m) => Number(m[1]));
-  if (!sira.length) return null;
-  return new Set(sira).size === 1 && sira.length === 1 ? ['%@'] : sira.map((n) => `%${n}$@`);
-}
-
-/** Server'da doğan grupları diskten okuyup kataloğa ekler (kaynak = disk; iOS değil). */
-function serverGruplariniEkle(katalog, yerTutucu, sayilar) {
-  for (const grup of SERVER_DOGUMLU) {
-    const dosya = {};
-    for (const dil of DILLER) {
-      const yol = join(CIKTI, dil, `${grup}.json`);
-      if (!existsSync(yol)) throw new Error(`${dil}/${grup}.json yok: Server'da doğan grup iki dilde birlikte doğar`);
-      dosya[dil] = JSON.parse(readFileSync(yol, 'utf8'));
-    }
-    const enK = Object.keys(dosya.en);
-    const trK = new Set(Object.keys(dosya.tr));
-    const eksik = enK.filter((k) => !trK.has(k));
-    const fazla = [...trK].filter((k) => !(k in dosya.en));
-    if (eksik.length || fazla.length) {
-      throw new Error(`${grup}: EN/TR anahtar kümesi farklı (TR eksik ${eksik.slice(0, 3)} · TR fazla ${fazla.slice(0, 3)}) — uydurulmaz`);
-    }
-    for (const dil of DILLER) {
-      katalog[dil][grup] = dosya[dil];
-      sayilar[dil] += enK.length;
-      for (const [k, v] of Object.entries(dosya[dil])) {
-        const ozgun = iosOzgunu(v);
-        if (ozgun) (yerTutucu[`${grup}:${k}`] ??= {})[dil] = ozgun;
-      }
-    }
+/** Server evi → manifest `i18n` bölümü (yalnız diskten + taşınan defterlerden). */
+function manifestUret(eski) {
+  const { gruplar, katalog } = diskKatalogu(eski);
+  const bekleyen = [];
+  for (const g of gruplar) {
+    const tr = katalog.tr[g] ?? {};
+    const yetim = Object.keys(tr).filter((k) => !(k in katalog.en[g]));
+    if (yetim.length) throw new Error(`tr/${g}.json: EN karşılığı olmayan ${yetim.length} anahtar: ${yetim.slice(0, 5).join(', ')}`);
+    for (const k of Object.keys(katalog.en[g])) if (!(k in tr)) bekleyen.push(`${g}:${k}`);
   }
-}
-
-function manifestI18n({ katalog, yerTutucu, sayilar, bekleyen, onaysiz, cogul }) {
-  const gruplar = Object.keys(katalog.en);
-  return {
+  const cogul = cogulDefteri(eski, katalog);
+  const yerTutucu = yerTutucuDefteri(eski, gruplar, katalog);
+  const onaysiz = onaysizDefteri(eski, katalog, bekleyen);
+  const grup = Object.fromEntries(gruplar.map((g) => [g, Object.keys(katalog.en[g]).length]));
+  const i18n = {
     uretim: 'tools/sk-icerik/i18n-tohum.mjs',
     nobet: 'tools/nobet/sk_i18n_parite_guard.py',
-    kaynak: `IOS/${IOS_YER}/{en,tr}.lproj/Localizable.strings › sk.*`,
-    kaynakIzi: { ...kaynakIzi(), tarih: new Date().toISOString().slice(0, 10) },
-    yon: 'tohum iOS → Server (bir kez); sonra Server → iOS (I-A1 ayna.py --i18n) · sk-core · RN',
+    kaynak: 'Server src/content/sk/i18n/{en,tr}/<grup>.json (metnin evi; her sk.* burada doğar)',
+    ...(eski.tohumIzi ? { tohumIzi: eski.tohumIzi } : {}),
+    yon: 'Server → iOS (ayna.py --i18n) · sk-core · RN; iOS → Server tohumu kapandı (EL-KITABI «i18n yönü», 2026-11-05)',
     bicim: {
       kutuphane: 'i18next',
       compatibilityJSON: 'v4',
       yol: 'src/content/sk/i18n/<dil>/<grup>.json',
-      namespace: 'grup = iOS anahtarının 2. parçası',
+      namespace: 'grup = `sk.<grup>.…` anahtarının 2. parçası',
       anahtar: 'düz; `sk.<grup>.` ön eki atılır; keySeparator: false (iç içe olamaz: önek çakışması)',
-      yerTutucu: '{{pN}} ← iOS %@ / %N$@ (özgünü aşağıda)',
+      yerTutucu: '{{pN}} ↔ iOS özgün belirteci (aşağıda; yeni anahtarda tek ise %@, çok ise %N$@)',
       yuzde: 'yerTutucu listesindeki anahtarlarda iOS `%%` ↔ JSON `%`; yer tutucusuz dizede `%` aynen',
-      bekleyen: 'iOS TR karşılığı yoksa TR dosyasına yazılmaz; `bekleyen.tr` listesinde durur (tüketici EN gösterir)',
-      onaysiz: 'TR\'si var ama onayı yok (yazan onaylamaz, KARAR 23/81): TR dosyasında durur, tüketici TR gösterir; `onaysiz.tr` defteri iOS\'tan türemez, tohum taşır; onay = okuyanın satırı listeden çıkarması; bekleyen ile kesişmez',
+      bekleyen: 'EN JSON\'da olup TR JSON\'da olmayan anahtar: TR uydurulmaz; `bekleyen.tr` listesinde durur (tüketici EN gösterir)',
+      onaysiz: 'TR\'si var ama onayı yok (yazan onaylamaz, KARAR 23/81): TR dosyasında durur, tüketici TR gösterir; `onaysiz.tr` defteri elle yönetilir, üreteç taşır ve denetler; onay = okuyanın satırı listeden çıkarması; bekleyen ile kesişmez',
       cogul:
-        "i18next v4 çoğul (Blok 166): `K_one` + `K_other`, çıplak K yok; `cogul` = {\"grup:K\": \"pN\"} sayıyı söyleyen yer tutucu, tüketici t(K, { pN: n, count: n }) çağırır. iOS karşılığı: `.strings` K = `_other`, stringsdict one/other — ayna yazar. `_one` iOS'tan tohumlanmaz, Server'da doğar (tohum diskten taşır). TR one = other (Türkçede sayıdan sonra ad tekil); TR `_one` yeni satırdır → `onaysiz.tr`, TR `_other` okunmuş eski TR ile bayt bayt aynı → deftere girmez",
+        "i18next v4 çoğul (Blok 166): `K_one` + `K_other`, çıplak K yok; `cogul` = {\"grup:K\": \"pN\"} sayıyı söyleyen yer tutucu, tüketici t(K, { pN: n, count: n }) çağırır. iOS karşılığı: `.strings` K = `_other`, stringsdict one/other — ayna yazar. TR one = other (Türkçede sayıdan sonra ad tekil)",
     },
     diller: DILLER,
-    serverDogumlu: SERVER_DOGUMLU,
-    anahtar: sayilar.en,
-    grup: Object.fromEntries(gruplar.map((g) => [g, Object.keys(katalog.en[g]).length])),
+    anahtar: Object.values(grup).reduce((t, n) => t + n, 0),
+    grup,
     bekleyen: { tr: bekleyen },
     onaysiz: { tr: onaysiz },
     cogul,
     yerTutucu,
   };
+  return { i18n, gruplar, katalog };
 }
 
-// Denetimde kaynak izi (commit, tarih) içerik değildir: iOS ilerler, `sk.*` aynı kalabilir.
-const icerik = (m) => JSON.stringify({ ...m, kaynakIzi: undefined });
+// ─── iOS aynası (yalnız ölçüm) ──────────────────────────────────────────
+
+function iosOku(goreli) {
+  if (IOS_REF) {
+    try {
+      return git('show', `${IOS_REF}:${goreli}`);
+    } catch {
+      throw new Olculemedi(`ölçülemedi: ${IOS_KOK} içinde ${IOS_REF}:${goreli} okunamadı`);
+    }
+  }
+  const yol = join(IOS_KOK, goreli);
+  if (!existsSync(yol)) throw new Olculemedi(`ölçülemedi: ${yol} yok (CHW_IOS_KOK?)`);
+  return readFileSync(yol, 'utf8');
+}
+
+/** iOS `sk.*` → Map(tam anahtar → HAM değer). */
+function iosStrings(dil) {
+  const metin = iosOku(`${IOS_YER}/${dil}.lproj/Localizable.strings`);
+  const m = new Map();
+  let kaba = 0;
+  for (const s of metin.split('\n')) {
+    if (/^\s*"sk\./.test(s)) kaba++;
+    const e = s.match(SATIR);
+    if (!e) continue;
+    if (m.has(e[1])) throw new Olculemedi(`ölçülemedi: iOS ${dil} yinelenen anahtar ${e[1]}`);
+    m.set(e[1], e[2]);
+  }
+  if (kaba !== m.size) throw new Olculemedi(`ölçülemedi: iOS ${dil} ${kaba} "sk." satırı var, ${m.size} ayrıştırıldı`);
+  return m;
+}
+
+/** Server dosyası ↔ iOS `.strings` — güncel dosyada bayt bayt; gerideyse rapor. */
+function iosAynasi({ i18n, gruplar, katalog }) {
+  let kayit;
+  try {
+    kayit = JSON.parse(iosOku(IOS_AYNA)).i18n?.kaynakOzet;
+  } catch (e) {
+    if (e instanceof Olculemedi) throw e;
+    throw new Olculemedi(`ölçülemedi: iOS ${IOS_AYNA} › i18n.kaynakOzet okunamadı (${e.message})`);
+  }
+  if (!kayit || typeof kayit !== 'object') throw new Olculemedi(`ölçülemedi: iOS ${IOS_AYNA} › i18n.kaynakOzet yok`);
+  const guncel = [];
+  const geride = {}; // "dil/grup.json" → farklı anahtar sayısı (iOS ↔ Server)
+  const ihlal = [];
+  for (const dil of DILLER) {
+    const ios = iosStrings(dil);
+    const iosGrup = new Map(); // grup → [tam]
+    for (const tam of ios.keys()) {
+      const [, g, ...geri] = tam.split('.');
+      if (!geri.length) ihlal.push(`${dil}: grupsuz iOS anahtarı ${tam}`);
+      else (iosGrup.get(g) ?? iosGrup.set(g, []).get(g)).push(tam);
+    }
+    for (const g of new Set([...gruplar, ...iosGrup.keys()])) {
+      const dosya = `${dil}/${g}.json`;
+      const yol = join(EV, dosya);
+      const server = katalog[dil][g];
+      const iosAnahtar = iosGrup.get(g) ?? [];
+      if (!server) {
+        // Server'da bu dilde dosya yok (TR bekleyen grup ya da iOS'ta doğan grup).
+        if (!iosAnahtar.length) continue;
+        if (kayit[dosya]) geride[dosya] = iosAnahtar.length;
+        else ihlal.push(`${dosya}: iOS'ta ${iosAnahtar.length} sk.${g}.* var, Server'da dosya ve ayna kaydı yok (iOS'ta doğan metin)`);
+        continue;
+      }
+      // Server anahtarı → iOS anahtarı: çoğulda K_one/K_other iOS'ta K (stringsdict ayna işidir).
+      const bekle = new Map();
+      for (const [k, v] of Object.entries(server)) {
+        const m = k.match(/^(.*)_(one|other)$/);
+        if (m && `${g}:${m[1]}` in i18n.cogul) {
+          if (m[2] === 'other') bekle.set(`sk.${g}.${m[1]}`, [v, `${g}:${k}`]);
+        } else bekle.set(`sk.${g}.${k}`, [v, `${g}:${k}`]);
+      }
+      const farkli = [];
+      for (const [tam, [v, gk]] of bekle) {
+        const ham = ios.get(tam);
+        const oz = i18n.yerTutucu[gk]?.[dil];
+        if (ham === undefined) farkli.push(`${tam}: iOS'ta yok`);
+        else if (iosa(v, oz) !== ham) farkli.push(`${tam}: «${iosa(v, oz)}» ≠ «${ham}»`);
+        else if (oz && (() => { const r = yerTutucuya(coz(ham)); return r.yeni !== v || r.ozgun.join('\u0001') !== oz.join('\u0001'); })()) {
+          farkli.push(`${tam}: ters çözüm Server değerini vermiyor`);
+        }
+      }
+      for (const tam of iosAnahtar) if (!bekle.has(tam)) farkli.push(`${tam}: iOS'ta var, Server'da yok`);
+      // Bekleyen = "TR yok": iOS TR'de satırı varsa TR Server'dan düşmüş demektir (eksiltme) — ayna durumundan bağımsız ihlal.
+      if (dil === 'tr') {
+        for (const gk of i18n.bekleyen.tr.filter((x) => x.startsWith(`${g}:`))) {
+          const tam = `sk.${g}.${gk.slice(g.length + 1).replace(/_other$/, '')}`;
+          if (ios.has(tam)) ihlal.push(`${dosya} bekleyen ${gk}: iOS TR'de satırı var (TR Server'dan düşmüş)`);
+        }
+      }
+      if (kayit[dosya] === sha(readFileSync(yol, 'utf8'))) {
+        guncel.push(dosya);
+        for (const f of farkli) ihlal.push(`${dosya} (ayna güncel) ${f}`);
+      } else if (farkli.length) {
+        geride[dosya] = farkli.length;
+      } else {
+        guncel.push(dosya); // özet eski ama bayt aynı (ör. yalnız biçim): aynalı sayılır
+      }
+    }
+  }
+  return { guncel: guncel.length, geride, ihlal };
+}
+
+// Manifest kıyası: alan sırası değil içerik.
+const icerik = (m) => JSON.stringify(m);
 
 function main() {
   const denetle = process.argv.includes('--denetle');
-  const cikti = cikar();
-  const { katalog, yerTutucu, sayilar, bekleyen, onaysiz } = cikti;
-  const gruplar = Object.keys(katalog.en);
-  const manifest = existsSync(MANIFEST) ? JSON.parse(readFileSync(MANIFEST, 'utf8')) : {};
-  const yeniI18n = manifestI18n(cikti);
+  const manifest = existsSync(MANIFEST) ? jsonOku(MANIFEST) : {};
+  const eski = { ...(manifest.i18n ?? {}) };
+  // Geçiş: eski `kaynakIzi` (son iOS tohumu) tarihçe olarak `tohumIzi`ne taşınır; bir daha güncellenmez.
+  if (!eski.tohumIzi && eski.kaynakIzi) eski.tohumIzi = eski.kaynakIzi;
+  const uretim = manifestUret(eski);
+  const { i18n } = uretim;
 
   if (denetle) {
-    // Fark = dosya düzeyinde; ayrıntı anahtar düzeyinde (eksik/fazla/değişen) yazılır.
-    let fark = 0;
-    const anahtarFarki = { eksik: 0, fazla: 0, degisen: 0 };
-    for (const dil of DILLER) {
-      const beklenen = new Set(gruplar.map((g) => `${g}.json`));
-      const diskteki = existsSync(join(CIKTI, dil)) ? readdirSync(join(CIKTI, dil)).filter((f) => f.endsWith('.json')) : [];
-      for (const f of diskteki.filter((f) => !beklenen.has(f))) {
-        console.error(`  ≠ ${dil}/${f} (iOS'ta bu grup yok — bayat dosya)`);
-        fark++;
-      }
-      for (const [grup, anahtarlar] of Object.entries(katalog[dil])) {
-        const yol = join(CIKTI, dil, `${grup}.json`);
-        const diskte = existsSync(yol) ? readFileSync(yol, 'utf8') : '';
-        if (diskte !== JSON.stringify(anahtarlar, null, 1) + '\n') {
-          let eski = {};
-          try { eski = JSON.parse(diskte); } catch { /* yok ya da bozuk: hepsi eksik */ }
-          const eksik = Object.keys(anahtarlar).filter((k) => !(k in eski));
-          const fazla = Object.keys(eski).filter((k) => !(k in anahtarlar));
-          const degisen = Object.keys(anahtarlar).filter((k) => k in eski && eski[k] !== anahtarlar[k]);
-          anahtarFarki.eksik += eksik.length;
-          anahtarFarki.fazla += fazla.length;
-          anahtarFarki.degisen += degisen.length;
-          console.error(`  ≠ ${dil}/${grup}.json (iOS ile aynı değil: eksik ${eksik.length} · fazla ${fazla.length} · değişen ${degisen.length}${degisen.length ? ` — ${degisen.slice(0, 3).join(', ')}` : ''})`);
-          fark++;
-        }
-      }
+    const fark = icerik(manifest.i18n ?? {}) === icerik(i18n) ? 0 : 1;
+    if (fark) console.error('  ≠ index.json › i18n diskten üretilenle aynı değil (sayılar / yerTutucu / bekleyen / onaysiz / cogul / metin) — `node tools/sk-icerik/i18n-tohum.mjs` yazar');
+    let ios;
+    try {
+      ios = iosAynasi(uretim);
+    } catch (e) {
+      if (!(e instanceof Olculemedi)) throw e;
+      console.error(`  ${e.message}`);
+      process.stdout.write(JSON.stringify({ kaynak: 'Server', ios: 'ölçülemedi', fark }) + '\n');
+      process.exit(2);
     }
-    if (icerik(manifest.i18n ?? {}) !== icerik(yeniI18n)) {
-      console.error('  ≠ index.json › i18n (sayılar / yerTutucu / bekleyen / onaysiz iOS ile aynı değil)');
-      fark++;
-    }
+    for (const h of ios.ihlal.slice(0, 20)) console.error(`  ✗ ${h}`);
     process.stdout.write(
-      JSON.stringify({ kaynak: IOS_REF ?? 'çalışma ağacı', anahtar: sayilar, grup: gruplar.length, bekleyen: { tr: bekleyen.length }, onaysiz: { tr: onaysiz.length }, fark, anahtarFarki }) + '\n',
+      JSON.stringify({
+        kaynak: 'Server',
+        anahtar: i18n.anahtar,
+        grup: Object.keys(i18n.grup).length,
+        bekleyen: { tr: i18n.bekleyen.tr.length },
+        onaysiz: { tr: i18n.onaysiz.tr.length },
+        fark,
+        ios: { ref: IOS_REF ?? 'çalışma ağacı', guncel: ios.guncel, geride: ios.geride, ihlal: ios.ihlal.length },
+      }) + '\n',
     );
-    process.exit(fark === 0 ? 0 : 1);
+    process.exit(fark === 0 && ios.ihlal.length === 0 ? 0 : 1);
   }
 
-  for (const dil of DILLER) {
-    mkdirSync(join(CIKTI, dil), { recursive: true });
-    // iOS'ta artık olmayan grup dosyası bayat kalmasın (katalog iOS'un birebir görüntüsü).
-    for (const f of readdirSync(join(CIKTI, dil)).filter((f) => f.endsWith('.json') && !(f.slice(0, -5) in katalog[dil]))) {
-      unlinkSync(join(CIKTI, dil, f));
-    }
-    for (const [grup, anahtarlar] of Object.entries(katalog[dil])) {
-      if (SERVER_DOGUMLU.includes(grup)) continue; // kaynak dosyanın kendisi; yeniden yazılmaz
-      writeFileSync(join(CIKTI, dil, `${grup}.json`), JSON.stringify(anahtarlar, null, 1) + '\n');
-    }
-  }
-
-  manifest.i18n = yeniI18n;
+  // YAZIM: yalnız manifest. Katalog dosyalarına (<dil>/<grup>.json) yazılmaz, silinmez.
+  manifest.i18n = i18n;
   writeFileSync(MANIFEST, JSON.stringify(manifest, null, 1) + '\n');
   console.log(
-    `✅ i18n tohumu (${IOS_REF ?? 'çalışma ağacı'}): EN ${sayilar.en} · TR ${sayilar.tr} anahtar · ${gruplar.length} grup ` +
-      `(Server'da doğan: ${SERVER_DOGUMLU.join(', ')}) · ` +
-      `yer tutuculu ${Object.keys(yerTutucu).length} · TR bekleyen ${bekleyen.length} · TR onaysız ${onaysiz.length}`,
+    `✅ i18n manifesti (kaynak Server): EN ${i18n.anahtar} anahtar · ${Object.keys(i18n.grup).length} grup · ` +
+      `yer tutuculu ${Object.keys(i18n.yerTutucu).length} · TR bekleyen ${i18n.bekleyen.tr.length} · TR onaysız ${i18n.onaysiz.tr.length}`,
   );
 }
 
