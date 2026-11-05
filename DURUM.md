@@ -1,5 +1,11 @@
 # DURUM — Server
 
+## 2026-11-05 · 552 · P10 K2 — `p10.kilitleniyor` Server'da doğar (ara hâl 5 «tuş meşgul») · dal `sk-p10-kilitleniyor` ← sk d9d334f3
+- EN «LOCKING…» · TR «KİLİTLENİYOR…» = onaylı `p09.kilitleniyor` baytı (yeni bayt yok; Onay 220 ek, rol tek söz KARAR 57). `train.json` EN/TR `p10.kilitle`nin altına.
+- Manifest üreteçle (`node tools/sk-icerik/i18n-tohum.mjs`): 1517 → 1518, `--denetle` fark 0 · ihlal 0; parite 1518/1518.
+- Mühür: `sk-train-etiket` Onay 220 testi — 63'lük mühür aynen; `p10.kilitleniyor` `KARDES` olarak kümede değil, `p09.kilitleniyor`'a bayt bayt eşit.
+- **Kanıt (aa623318):** `tests/sk/` tam koşusu (kilit 16:59:35): **192/192 süit yeşil** · 3820 geçti · 0 kırmızı. (16:53 koşusunda 12 kırmızı `sk-arena` · `sk-cuzdan-paket`: aynı anda başka worktree'de koştuğum Train süitleri ortak Redis 6380'i paylaştı; iki süit tek başına 28/28, tam koşu tek başına yeşil.)
+
 ## 2026-11-05 · 552 · S-P10-2 d1 — iniş denetimi (DENETIM-INIS-SP10-2) · dal `sk-p10-2`
 - **D1:** iki kanca (`turKararAni`, `sureYalnizYayinda`) orkestra kararıyla plan §6'ya yazılı istisna. `sk-train-k` nöbeti: `bekleyenleriDene` · `bekleyenSuzgeci` · `turKararAni` · `sureYalnizYayinda` · `olayTurZiliniKarsilar` yalnız `ikili`de. Mutantlar d1a/d1b: kanca P09'a eklenince kırmızı.
 - **Z2:** `bekleyenTara` mum hattı tikinin SONUNDA koşar (`MumHatti.tikle`; artık `kopusTara` içinde değil), böylece P01–P09 mumları beklemez.
