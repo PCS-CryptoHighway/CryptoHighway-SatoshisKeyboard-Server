@@ -378,6 +378,8 @@
  "hata.BOX_CHANGED": "The box changed. Check it and lock again.",
  "kart.okuma_one": "{{p1}} READ · SCORED ~{{p2}}H AFTER YOU LOCK",
  "kart.okuma_other": "{{p1}} READS · EACH SCORED ~{{p2}}H AFTER YOU LOCK",
+ "kart.bolge_one": "{{p1}} CANDLES · MAX {{p2}} ZONE",
+ "kart.bolge_other": "{{p1}} CANDLES · MAX {{p2}} ZONES",
  "p09.sayac.acik": "OPEN READS",
  "p09.kutuEtiketi": "LAST 4H",
  "p09.soru": "Next 4 hours: will price leave this box or stay in it?",

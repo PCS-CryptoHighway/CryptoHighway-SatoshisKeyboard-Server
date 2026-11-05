@@ -230,6 +230,11 @@ export const DersKartiDtoSemasi = z
      * bu kalıp dışında null. Canlı sayaçlar burada değil, `gorunurDurum.sayac`ta.
      */
     okuma: z.object({ sayi: z.number().int().min(1), pencereSaat: z.number().int().min(1) }).strict().nullable(),
+    /**
+     * S-P04k (Onay 218; KUYRUK P09 K8): sefer bölgeyle ölçülür (P04: `IV` · `MAXZ`). İstemci `train:kart.bolge` anahtarını
+     * `p1 = aralik` (mum), `p2 = enCok` ile çizer (çoğul `enCok`ta). Doluysa `sure` null; bu kalıp dışında null.
+     */
+    bolge: z.object({ aralik: z.string(), enCok: z.number().int().min(1) }).strict().nullable(),
     kaynakIzleri: z.array(z.string()),
     oyuncuDurumu: z.enum(OYUNCU_DERS_DURUMLARI),
     /** Kilitliyse açılma koşulu (tek satır, KARAR 15). */

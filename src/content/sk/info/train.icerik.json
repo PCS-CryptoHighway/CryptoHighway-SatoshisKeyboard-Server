@@ -168,9 +168,9 @@
   "train.ders.p04": {
    "baslik": "Support & resistance zones",
    "zincir": "off-chain",
-   "nedir": "Support is a price area where buyers stepped in before and price turned up. Resistance is where sellers took over and price turned down. They are marked as zones, not lines, because price rarely turns at the exact same number.",
+   "nedir": "Support is a price area where buyers stepped in before and price turned up. Resistance is where sellers took over and price turned down. They are drawn as zones, not lines, because price rarely turns at the exact same number.",
    "nasil": [
-    "Drag on the live BTCUSDT 5m chart to mark a zone. Up to 3 open at once.",
+    "Drag on the live BTCUSDT 5m chart to draw a zone. Up to 3 open at once.",
     "Below price it is support, above price resistance. Set for you.",
     "Lock it. From then on it cannot move.",
     "Unit: ATR(14), the Wilder-smoothed average true range, set once when you lock.",

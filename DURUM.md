@@ -1,5 +1,26 @@
 # DURUM — Server
 
+## 2026-11-05 · 552 · S-P04k — P04 «bölge çiz» tek söz (Onay 218 A) + ders kartı birimi `bolge` (Onay 218 B) · dal `sk-p04k` ← sk 97c9f95e
+- **(A) KARAR 57, 8 bayt** (`ONAY-218-ADAYI-P04-BOLGE-SOZU-2026-11-05.md`; #1–#5 · #7 · #8 ONAY, #6 DÜZELT):
+  - `p04.json` `nasilCalisir` EN [7] · [9] · [12] «mark» → «draw», TR [9] «işaretlemek» → «çizmek».
+  - ⓘ `train.ders.p04` EN nedir · nasil[0] «marked/mark» → «drawn/draw».
+  - ⓘ TR nedir «alan olarak işaretlenir» → **«bölge olarak çizilir»** (#6 DÜZELT: EN zone = TR bölge) · nasil[0] «bölge işaretle» → «bölge çiz».
+  - ⓘ yeniden mühür `info-tr-onay.mjs --yaz`; iki alan defterden çıkarıldı, `--denetle` rc 0.
+  - **Telif yeniden ölçümü** (`icerik/araclar/telif_ortusme.py p04.json --ad`, tek koşu): 101 satır · eşleşen n-gram 0/327 · bayraklı 0 · ad isabeti 0 → `telif.olcumTarihi` 2026-11-05. Bağlı testler: `sk-train-icerik` İ1 (P04 yeniden ölçülen) · `sk-saat-test` S6 (`sk-train-icerik` 2 tarih).
+  - `tr-onay-216-p04` B1 yeni bayt.
+- **(B) kart birimi** (545 ölçümü; KUYRUK P09 K8):
+  - `KalipEki.kartBolge` → bolge eki `{ aralik: IV, enCok: MAXZ }` · tek okuyucu `kartBolgesi` (aralık gerçek mum aralığı, enCok ≥ 1 tamsayı).
+  - İki kart üreticisi (`tur.service › kart` · `ilerleme.service › dersKarti` + `kalipSuresi`): doluysa `sure` null.
+  - `DersKartiDtoSemasi.bolge: {aralik, enCok} | null` (zorunlu).
+  - i18n `train:kart.bolge` EN one «{{p1}} CANDLES · MAX {{p2}} ZONE» / other «… ZONES» · TR one = other «{{p1}} MUM · EN ÇOK {{p2}} BÖLGE» (Onay 218 ONAY), çoğul `p2`.
+  - P04 kartı «5M CANDLES · 1 ROUND» → `sure` null + `bolge {5m, 3}`.
+  - Testler: `sk-train-k` U (dersler + Home) · `sk-train-tur` · `sk-train-ilerleme` kart nesneleri `bolge: null` · `tr-dilim-166` C1 çoğul 18 → 19.
+- **Mühür:** yeni `tests/sk/tr-onay-218-p04.test.ts` — `ONAY_218` / `_EN` (`kart.bolge_*`) + A baytları + kalıcı nöbet (P04 yüzeylerinde EN `\bmark` 0 · TR `işaret` 0 · ⓘ nedir TR «alan olarak» 0).
+- **Ölçüm notları (bu işin değil):**
+  - (1) Üreteç `--ref 9dd01596` iOS'ta doğan grupları iOS'tan yeniden yazar → 549'un Onay 215 `m3 piyasa.grafik.1sa` «1SA»sını «1S»ye geri alırdı. `m3.json` tabana geri kondu; yalnız Train değişti. EL-KITABI «i18n yönü» (11-05): Server doğar, iOS çeker.
+  - (2) Tabanda (97c9f95e, geçici worktree) `i18n-tohum-ayna` A1 · A2 · A4 zaten kırmızı (m3 anahtarları + Onay 215 baytları iOS aynasında yok).
+  - (3) `sk-train-541` K1 (zil yazım sırası) kararsız: tabanda 3 koşudan 2'si kırmızı → önceden var.
+
 ## 2026-11-02 · 542 · `SK_TRAIN_SURE_TAVANI` açıklama yorumu (P09 kapanış denetimi KUYRUK K2) · dal `sk-bayrak-metni` ← sk e59fa696
 - **Değişen (yalnız yorum):** `feature-flag.service.ts:289` «iOS build TestFlight'ta en eskisi olana dek kapalı» → «yalnız yeni ham değeri tanıyan iOS build App Store'dayken açılır». Tohum `description` dizesi zaten «TestFlight» demiyor, değişmedi (DB'ye giden metin aynı); davranış değişmez. `DURUM.md:191` tarihçe satırı yeniden yazılmadı.
 - **Kanıt:** tsc 0 · `sk-train-sure` + `sk-train-sure-p04` + bayrak tohum süitleri aşağıda · ad taraması 0.

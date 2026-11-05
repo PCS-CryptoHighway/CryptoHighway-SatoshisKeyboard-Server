@@ -109,7 +109,7 @@ import {
   type Okuma,
   type RejimTurDurumu,
 } from './kalip/rejim';
-import { MUM_GECIKME_MS } from './mum.service';
+import { MUM_GECIKME_MS, aralikMs } from './mum.service';
 import { p02Ayari, p02GorunurDurum, p02Karnesi, sinyalSeferiKalibi, yeniSeferAcilisMs, type P02Durumu, type P02KarneIslemi, type P02Teklifi } from './kalip/sinyal-seferi';
 import {
   brutKz,
@@ -402,6 +402,8 @@ const bolgeEki: KalipEki = {
   seferTanimi(s) {
     return { baslangicP1x: 0, hedefTur: 1, aralik: metin(s, 'IV'), sembol: metin(s, 'SYM') };
   },
+  /** S-P04k (Onay 218): kart «IV mum · en çok MAXZ bölge» (pilot kare 1 «BTCUSDT · 5M» + «MAX 3 ZONES»); «1 ROUND» değil. */
+  kartBolge: (s) => ({ aralik: metin(s, 'IV'), enCok: tamsayi(s, 'MAXZ') }),
   /**
    * KARAR 48: pilotun "5 tur" koşulu seferler arası — P04'te tur = sefer (KARAR 39). Yalnız
    * sayının ROZET_SEFER'e EŞİT olduğu seferde tutar → T4 ömürde bir (KARAR 35 K5).
@@ -1167,6 +1169,17 @@ export function kartOkumasi(kalip: Pick<KalipEki, 'kartOkuma'> | null | undefine
   if (!o) return null;
   if (!Number.isInteger(o.sayi) || o.sayi < 1 || !Number.isInteger(o.pencereSaat) || o.pencereSaat < 1) throw new RangeError(`train: kart okuma ${o.sayi} · ${o.pencereSaat} sa`);
   return { sayi: o.sayi, pencereSaat: o.pencereSaat };
+}
+
+/**
+ * S-P04k (Onay 218): ders kartının `bolge`su — kalıp ekinin `kartBolge(sabitler)`ı; tanımlı değilse null. İki kart
+ * üreticisi bu tek yerden okur. Aralık gerçek mum aralığı, sayı tamsayı değilse hata (uydurma birim yok).
+ */
+export function kartBolgesi(kalip: Pick<KalipEki, 'kartBolge'> | null | undefined, sabitler: DersSabitleri): { aralik: string; enCok: number } | null {
+  const b = kalip?.kartBolge?.(sabitler);
+  if (!b) return null;
+  if (aralikMs(b.aralik) === null || !Number.isInteger(b.enCok) || b.enCok < 1) throw new RangeError(`train: kart bölge ${b.aralik} · ${b.enCok}`);
+  return { aralik: b.aralik, enCok: b.enCok };
 }
 
 let kayit: readonly KayitliKalip[] | null = null;

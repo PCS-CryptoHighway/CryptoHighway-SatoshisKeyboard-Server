@@ -485,9 +485,12 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     perpMark = { fiyat: 84000, zamanMs: simdi - 500, sonrakiFundingMs: Date.parse('2026-10-01T16:00:00Z') };
     const kart = Object.fromEntries((await svc.dersler(UID, 'en')).map((d) => [d.id, d.sure]));
     expect(kart).toEqual({
-      P01: { aralik: '15m', tur: 10 }, P02: { aralik: '15m', tur: 30 }, P03: { aralik: '15m', tur: 5 }, P04: { aralik: '5m', tur: 1 },
+      P01: { aralik: '15m', tur: 10 }, P02: { aralik: '15m', tur: 30 }, P03: { aralik: '15m', tur: 5 }, P04: null,
       P05: { aralik: '15m', tur: 5 }, P06: null, P07: null, P08: null, P09: null,
     });
+    // S-P04k (Onay 218; P09 K8): P04 kartı bölgeyle ölçülür (pilot kare 1 «BTCUSDT · 5M» + «MAX 3 ZONES»); «5M CANDLES · 1 ROUND» değil
+    const bolge = Object.fromEntries((await svc.dersler(UID, 'en')).map((d) => [d.id, d.bolge]));
+    expect(bolge).toEqual({ P01: null, P02: null, P03: null, P04: { aralik: '5m', enCok: 3 }, P05: null, P06: null, P07: null, P08: null, P09: null });
     // S-P09-2 · §4 S4: P09 kartı okuma sayısı · puanlama penceresi (MAXO · WIN×IVMS); «— CANDLES» ya da «1 × 15M» değil
     const okuma = Object.fromEntries((await svc.dersler(UID, 'en')).map((d) => [d.id, d.okuma]));
     expect(okuma).toEqual({ P01: null, P02: null, P03: null, P04: null, P05: null, P06: null, P07: null, P08: null, P09: { sayi: 3, pencereSaat: 4 } });
@@ -781,7 +784,10 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     const h = await trainHome(UID, 'en', new Date('2026-10-01T12:00:00Z'), ICERIK);
     expect(h.bugununDersi).toMatchObject({ id: 'P01', sure: { aralik: '15m', tur: 10 }, oyuncuDurumu: 'acik' });
     expect(kalipSuresi(ICERIK.dersler.get('P08')!)).toBeNull();
-    expect(kalipSuresi(ICERIK.dersler.get('P04')!)).toEqual({ aralik: '5m', tur: 1 });
+    // S-P04k: Home kartı da (bugünün dersi) aynı kural — P04 süre `bolge`de, `sure` null.
+    const p04 = ICERIK.dersler.get('P04')!;
+    expect(kalipSuresi(p04)).toBeNull();
+    expect(dersKarti(p04, 'en', 'acik', null, kalipSuresi(p04))).toMatchObject({ id: 'P04', sure: null, bolge: { aralik: '5m', enCok: 3 } });
     // P06 kapanış Z1: Home kartı da (bugünün dersi) aynı kural — süre `yayma`da, `sure` null.
     const p06 = ICERIK.dersler.get('P06')!;
     expect(kalipSuresi(p06)).toBeNull();

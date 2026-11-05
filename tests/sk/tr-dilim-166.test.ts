@@ -177,12 +177,14 @@ const COGUL_BEKLENEN: Record<string, string> = {
   'train:kart.okuma': 'p1',
   'train:p09.cumleSonra': 'p1',
   'train:p09.kilit.SPACE': 'p1',
+  // S-P04k (Onay 218, TR one = other): P04 kartı en çok bölge sayısı (p2).
+  'train:kart.bolge': 'p2',
 };
 
 describe('Blok 166 · C — çoğul', () => {
   const man = JSON.parse(fs.readFileSync(path.join(SK, 'index.json'), 'utf8')).i18n;
 
-  it('C1 manifest cogul = 18 anahtar + sayı yer tutucusu; bicim.cogul açıklaması', () => {
+  it('C1 manifest cogul = 19 anahtar + sayı yer tutucusu; bicim.cogul açıklaması', () => {
     expect(man.cogul).toEqual(COGUL_BEKLENEN);
     expect(man.bicim.cogul).toMatch(/_one/);
     expect(man.bicim.cogul).toMatch(/stringsdict/);

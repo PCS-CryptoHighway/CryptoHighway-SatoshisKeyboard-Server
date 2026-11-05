@@ -7,7 +7,7 @@
    "commit": "9dd01596f083720a155d4bc3c9d2b3fc9ad61377",
    "dal": "9dd01596",
    "kirli": false,
-   "tarih": "2026-11-02"
+   "tarih": "2026-11-05"
   },
   "yon": "tohum iOS → Server (bir kez); sonra Server → iOS (I-A1 ayna.py --i18n) · sk-core · RN",
   "bicim": {
@@ -29,7 +29,7 @@
   "serverDogumlu": [
    "train"
   ],
-  "anahtar": 1449,
+  "anahtar": 1451,
   "grup": {
    "bar": 9,
    "deneme": 22,
@@ -58,7 +58,7 @@
    "caravan": 7,
    "ors": 88,
    "paket": 63,
-   "train": 465
+   "train": 467
   },
   "bekleyen": {
    "tr": []
@@ -84,7 +84,8 @@
    "train:p05.mum": "p1",
    "train:kart.okuma": "p1",
    "train:p09.kilit.SPACE": "p1",
-   "train:p09.cumleSonra": "p1"
+   "train:p09.cumleSonra": "p1",
+   "train:kart.bolge": "p2"
   },
   "yerTutucu": {
    "deneme:acilim.aria": {
@@ -1880,6 +1881,26 @@
     ]
    },
    "train:kart.okuma_other": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:kart.bolge_one": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:kart.bolge_other": {
     "en": [
      "%1$@",
      "%2$@"

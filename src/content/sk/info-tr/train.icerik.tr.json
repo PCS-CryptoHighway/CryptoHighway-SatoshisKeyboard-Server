@@ -148,9 +148,9 @@
   },
   "train.ders.p04": {
    "baslik": "Destek ve direnç bölgeleri",
-   "nedir": "Destek, alıcıların daha önce devreye girip fiyatı yukarı çevirdiği fiyat alanıdır. Direnç, satıcıların ağır basıp fiyatı aşağı çevirdiği alandır. Fiyat nadiren aynı rakamdan döndüğü için bunlar çizgi değil, alan olarak işaretlenir.",
+   "nedir": "Destek, alıcıların daha önce devreye girip fiyatı yukarı çevirdiği fiyat alanıdır. Direnç, satıcıların ağır basıp fiyatı aşağı çevirdiği alandır. Fiyat nadiren aynı rakamdan döndüğü için bunlar çizgi değil, bölge olarak çizilir.",
    "nasil": [
-    "Canlı BTCUSDT 5 dakikalık grafiğinde sürükleyerek bölge işaretle. Aynı anda en çok 3 açık.",
+    "Canlı BTCUSDT 5 dakikalık grafiğinde sürükleyerek bölge çiz. Aynı anda en çok 3 açık.",
     "Fiyatın altındaysa destek, üstündeyse direnç. Kendiliğinden konur.",
     "Kilitle. Ondan sonra yeri değişmez.",
     "Birim: ATR(14), Wilder yumuşatmalı ortalama gerçek aralık; kilitlediğin an bir kez belirlenir.",

@@ -73,7 +73,7 @@ import { redisCanliFiyat, sembolTabani, type CanliFiyatKaynagi } from './canli.f
 import { binancePerpKaynagi, markAraligi, perpGirdisi, type PerpKaynagi } from './perp.kaynak';
 import { trainIcerigi, type TrainIcerigi } from './icerik.yukleyici';
 import { ustalikDurumu } from './ilerleme.service';
-import { kartOkumasi, kartYaymasi, sunucuAcarMi, trainKalipKaydi } from './kalip.kayit';
+import { kartBolgesi, kartOkumasi, kartYaymasi, sunucuAcarMi, trainKalipKaydi } from './kalip.kayit';
 import type { CumleSatiri } from './sonuc.cumlesi';
 import { olayZilMetni, zilMetni } from './zil.metni';
 import { turYeriAta } from './tur.atama';
@@ -267,6 +267,12 @@ export interface KalipEki {
    * (`train:kart.okuma`). Tanımlıysa `sure` null. Tek kaynak: `kalip.kayit.ts` › `kartOkumasi` (iki kart üreticisi).
    */
   kartOkuma?(sabitler: DersSabitleri): { sayi: number; pencereSaat: number };
+  /**
+   * S-P04k (Onay 218; KUYRUK P09 K8): sefer turla değil bölgeyle ölçülür (P04 tur = sefer, oyuncu bölge çizer) → kart
+   * `bolge` (`train:kart.bolge`: «5M CANDLES · MAX 3 ZONES», pilot kare 1). Tanımlıysa `sure` null. Tek kaynak:
+   * `kalip.kayit.ts` › `kartBolgesi` (iki kart üreticisi).
+   */
+  kartBolge?(sabitler: DersSabitleri): { aralik: string; enCok: number };
   /**
    * S-P08 · §4 S6: sunucunun kapattığı turun zili push da taşısın mı (aksiyon; P08 tasfiye — pozisyonu borsa kapattı).
    * Tanımlı değilse false (§9 D6: tur sonucu push istemez). Girdi turun herkese açık `sonuc`u.
@@ -802,6 +808,7 @@ export class TurServisi implements HatServisi {
     const turSuresi = o.kalip.kartTurSuresi?.(ders.sabitler) ?? null;
     const bitis = o.kalip.kartBitis?.(ders.sabitler) ?? null;
     const okuma = kartOkumasi(o.kalip, ders.sabitler);
+    const bolge = kartBolgesi(o.kalip, ders.sabitler);
     return {
       id: ders.id,
       baslik: ders.metin[dil].baslik,
@@ -810,11 +817,12 @@ export class TurServisi implements HatServisi {
       tur: ders.tur,
       yol: ders.yol,
       // KARAR 39: null → kart süresi yok · Z1: parçalı kalıpta süre `yayma`da
-      sure: tanim.hedefTur === null || yayma !== null || turSuresi !== null || okuma !== null ? null : { aralik: tanim.aralik, tur: tanim.hedefTur },
+      sure: tanim.hedefTur === null || yayma !== null || turSuresi !== null || okuma !== null || bolge !== null ? null : { aralik: tanim.aralik, tur: tanim.hedefTur },
       yayma,
       turSuresi, // P07 K1: tur başına kalıpta süre burada
       bitis, // S-P08: koşulla biten sefer (KARAR 39)
       okuma, // P09 §4 S4: okuma sayısı · puanlama penceresi
+      bolge, // S-P04k: mum aralığı · en çok bölge
       kaynakIzleri: [...new Set(Object.values(ders.sabitler).map((x) => x.kaynakIzi))].sort(),
       oyuncuDurumu: kilitli ? 'kilitli' : s?.acik ? 'devam' : s?.biten ? 'bitti' : 'acik',
       kosul: kilitli ? kilit.kosul?.[dil] ?? null : null,

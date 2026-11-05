@@ -94,6 +94,8 @@ describe('İ1 · gerçek depo: yükleyici · sayaçlar · durum', () => {
     };
     // C-P09 (2026-11-02): P09 tek koşuyla ölçüldü; TR Onay 210 (130 ONAY · 4 DÜZELT, düzeltmeler C-P09 d1 + S-P09-1 d2) → onaylı.
     const P09_OLCUM = { skor: 0.0036, bayrakli: 0, adIsabeti: 0, olcumTarihi: '2026-11-02' };
+    // S-P04k (Onay 218): P04 metni değişti («mark» → «draw», 4 satır) → tek koşu yeniden ölçüldü: eşleşen n-gram 0/327, ad 0.
+    const YENIDEN_OLCULEN: Record<string, string> = { P04: '2026-11-05' };
     for (const d of DERSLER) {
       if (d.id === 'P09') {
         expect(d.telif).toEqual(P09_OLCUM);
@@ -101,7 +103,7 @@ describe('İ1 · gerçek depo: yükleyici · sayaçlar · durum', () => {
         expect(d.pilotKaynagi).toBe('icerik/pilotlar/P09-T012-trend-yatay.html');
         continue;
       }
-      expect([d.id, d.telif]).toEqual([d.id, { ...OLCUM[d.id], olcumTarihi: '2026-10-02' }]);
+      expect([d.id, d.telif]).toEqual([d.id, { ...OLCUM[d.id], olcumTarihi: YENIDEN_OLCULEN[d.id] ?? '2026-10-02' }]);
       // TR denetimi `sk-tr-onay3` 2026-10-03 (KARAR 23: yazan onaylamaz); Train-2 satırları `sk-tr-onay4`
       // (P08 bir tur `pending`e döndü: funding ↔ fonlama; KARAR 49 uygulamasıyla "fonlama", onay geri).
       expect([d.id, d.durumTr]).toEqual([d.id, 'onayli']);

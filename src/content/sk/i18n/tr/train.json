@@ -378,6 +378,8 @@
  "hata.BOX_CHANGED": "Kutu değişti. Bak ve yeniden kilitle.",
  "kart.okuma_one": "{{p1}} OKUMA · KİLİTTEN ~{{p2}} SA SONRA PUANLANIR",
  "kart.okuma_other": "{{p1}} OKUMA · KİLİTTEN ~{{p2}} SA SONRA PUANLANIR",
+ "kart.bolge_one": "{{p1}} MUM · EN ÇOK {{p2}} BÖLGE",
+ "kart.bolge_other": "{{p1}} MUM · EN ÇOK {{p2}} BÖLGE",
  "p09.sayac.acik": "AÇIK OKUMA",
  "p09.kutuEtiketi": "SON 4SA",
  "p09.soru": "Sonraki 4 saat: fiyat bu kutudan çıkacak mı, içinde mi kalacak?",

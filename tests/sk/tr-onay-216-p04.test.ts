@@ -39,7 +39,7 @@ describe('SK TR Onay 216 · P04 süre satırları + ⓘ zaman birimi', () => {
     expect([s['train.ders.p02']!.nasil[0], s['train.ders.p02']!.nasil[4], s['train.ders.p04']!.nasil[0]]).toEqual([
       'BTCUSDT 15 dakikalık mumlar. Son 20 mumun tepesinin üstünde kapanış long sinyalidir; dibinin altında short.',
       "Sinyaller 7/24 gelir, bir sonraki 15 dakikalık mumun kapanışına dek seni bekler. Yüzdeni seç, Aç'a dokun: canlı fiyattan girersin; sinyalden girişe süren kaydedilir.",
-      'Canlı BTCUSDT 5 dakikalık grafiğinde sürükleyerek bölge işaretle. Aynı anda en çok 3 açık.',
+      'Canlı BTCUSDT 5 dakikalık grafiğinde sürükleyerek bölge çiz. Aynı anda en çok 3 açık.', // Onay 218 #8: «işaretle» → «çiz»
     ]);
     const tumu = JSON.stringify(s);
     expect(tumu.match(/\b(15|5)m\b/g) ?? []).toEqual([]);

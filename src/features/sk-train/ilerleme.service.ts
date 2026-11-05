@@ -49,7 +49,7 @@ import type { Dil } from '../sk-ilerleme/ilerleme.metin.tr';
 import { etkinSeri } from '../sk-ilerleme/seri.service';
 import { trainIcerigi, type TrainIcerigi } from './icerik.yukleyici';
 import { bitenDeneyimMi } from './kalip.arayuz';
-import { kartOkumasi, kartYaymasi, sunucuAcarMi, trainKalipKaydi } from './kalip.kayit';
+import { kartBolgesi, kartOkumasi, kartYaymasi, sunucuAcarMi, trainKalipKaydi } from './kalip.kayit';
 import { P02TeklifSemasi, girisGecikmesiMs, kisiselSureOzeti } from './kalip/sinyal-seferi';
 import { KOSUL_ANAHTARI, ODUL_ANAHTARI, USTALIK_ANAHTARI, YOL_ANAHTARI, odulYaz, rozetKazanildiMi } from './odul';
 import { TRAIN_ODUL_OLAYLARI, odulSatiri, odulTablosu, type OdulTablosu } from './odul.okuyucu';
@@ -276,6 +276,7 @@ export function dersKarti(
     turSuresi: trainKalipKaydi().find((k) => k.id === d.kalip)?.kartTurSuresi?.(d.sabitler) ?? null,
     bitis: trainKalipKaydi().find((k) => k.id === d.kalip)?.kartBitis?.(d.sabitler) ?? null,
     okuma: kartOkumasi(trainKalipKaydi().find((k) => k.id === d.kalip), d.sabitler),
+    bolge: kartBolgesi(trainKalipKaydi().find((k) => k.id === d.kalip), d.sabitler),
     kaynakIzleri: [...new Set(Object.values(d.sabitler).map((s) => s.kaynakIzi))].sort(),
     oyuncuDurumu,
     kosul,
@@ -326,7 +327,7 @@ export function kalipSuresi(d: TrainDersi): { aralik: string; tur: number } | nu
     const t = k.seferTanimi(d.sabitler, d.id);
     if (!t) return undefined;
     // Z1: parçalı kalıpta süre `yayma`da (kart `sure` null) — iki yol (dersler · bugünün dersi) aynı kural.
-    return t.hedefTur === null || k.kartYayma || k.kartTurSuresi || k.kartOkuma ? null : { aralik: t.aralik, tur: t.hedefTur }; // K1: tur başına kalıp da
+    return t.hedefTur === null || k.kartYayma || k.kartTurSuresi || k.kartOkuma || k.kartBolge ? null : { aralik: t.aralik, tur: t.hedefTur }; // K1: tur başına kalıp da · S-P04k bölge
   } catch {
     return undefined;
   }

@@ -41,12 +41,12 @@
     "Support: an area where buyers turned price up.",
     "Resistance: an area where sellers turned it down.",
     "Price rarely turns at one exact number.",
-    "So you mark zones, not lines.",
+    "So you draw zones, not lines.",
     "A zone is only a guess until price returns.",
-    "Drag on the chart to mark a zone.",
+    "Drag on the chart to draw a zone.",
     "Below price it is support, above resistance.",
     "The side is set for you.",
-    "Height: 0.1 to 2 ATR. A tap marks 0.25 ATR.",
+    "Height: 0.1 to 2 ATR. A tap draws 0.25 ATR.",
     "Leave at least 0.25 ATR between zone and price.",
     "Up to 3 zones are open at once.",
     "Lock it. From then on it cannot move.",
@@ -98,7 +98,7 @@
     "Fiyat nadiren tam aynı rakamdan döner.",
     "Bu yüzden çizgi değil, bölge çizilir.",
     "Fiyat geri gelene kadar bölge yalnız tahmindir.",
-    "Bölge işaretlemek için grafikte sürükle.",
+    "Bölge çizmek için grafikte sürükle.",
     "Fiyatın altındaysa destek, üstündeyse direnç.",
     "Taraf kendiliğinden konur.",
     "Boy: 0,1–2 ATR. Tek dokunuş 0,25 ATR çizer.",
@@ -180,6 +180,6 @@
    }
   }
  ],
- "telif": { "skor": 0, "bayrakli": 0, "adIsabeti": 0, "olcumTarihi": "2026-10-02" },
+ "telif": { "skor": 0, "bayrakli": 0, "adIsabeti": 0, "olcumTarihi": "2026-11-05" },
  "pilotKaynagi": "icerik/pilotlar/P04-T013-destek-direnc.html"
 }
