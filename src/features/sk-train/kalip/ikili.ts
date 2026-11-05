@@ -414,7 +414,8 @@ const olcumSemasi = z.object({ r15: z.number(), r30: z.number(), r90: z.number()
 /**
  * İç karar (sunucunun kurduğu; istemci gövdesi `IkiliKararGovdesiSemasi` strict olduğundan `baglam` gönderemez).
  * `baglam.sonuc` = kilit anında okunan iki serinin ölçümü ya da eksik seri adı; `simdiMs` sunucu saati (kapılar);
- * `n` = seferdeki sıra. `id` = istemcinin tekrar anahtarı (aynı id no-op).
+ * `n` = seferdeki sıra. `id` = istemcinin tekrar anahtarı (aynı id no-op). `tahmin` kapıda yeniden hesaplanır (kayıt
+ * `yeniTahmin`den; iç karardaki değer yalnız `kararGorunur` içindir).
  */
 export const IkiliIcKarariSemasi = z
   .object({
@@ -423,6 +424,8 @@ export const IkiliIcKarariSemasi = z
     b: coin,
     pencereMs: ms,
     tahminAdim: z.number(),
+    /** = tahminAdim × STEP, sunucu hesaplar (`kararGorunur` bunu verir; istemci bölmez). */
+    tahmin: z.number(),
     baglam: z
       .object({
         simdiMs: ms,

@@ -238,7 +238,7 @@ describe('P10 ikili · kalıp nesnesi (motorun gördüğü saf yüz)', () => {
   const SAB = Object.fromEntries(Object.entries(IKILI_SABITLERI).map(([k, v]) => [k, { deger: v, kaynakIzi: 'TEST' }]));
   const tam = seridenOlc(S, artan, dalga, SINIR);
   const ic = (id: string, n: number, p: Partial<IkiliKarari> = {}, sonuc: IkiliIcKarari['baglam']['sonuc'] = tam as never): IkiliIcKarari => ({
-    id, ...K(p), baglam: { simdiMs: SIMDI + n, n, sonuc },
+    id, ...K(p), tahmin: tahminDegeri(S, K(p).tahminAdim), baglam: { simdiMs: SIMDI + n, n, sonuc },
   });
   const tur = (dv: unknown) => ({ kalip: 'ikili' as const, durum: 'ACIK' as const, sembol: 'BTCUSDT', aralik: '-', karar: {} as never, durumVerisi: dv as never, acilisMumMs: null, sonIslenenMumMs: null, dolumlar: [], oyuncuKarari: true });
   it('dogrula: iç karar strict (istemcinin gönderemeyeceği baglam şart)', () => {

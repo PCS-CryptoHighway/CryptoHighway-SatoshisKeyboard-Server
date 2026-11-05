@@ -324,6 +324,17 @@ export interface KalipEki {
    */
   sureTavani?(sabitler: DersSabitleri, durumVerisi: unknown, simdiMs: number): { zil: KalipZilOlayi | null; kapanis: KalipZilOlayi | null } | null;
   /**
+   * S-P10-2 · kabul (i) · KARAR 149: süre tavanı yalnız ders `yayinda` iken uygulanır (P10: ortak bayrak açıkken de
+   * S-P10-3'e kadar kapalı). Motor ders durumunu tur açılış kopyasından değil içerikten okur; tanımsız = her durumda (P04/P09).
+   */
+  sureYalnizYayinda?: boolean;
+  /**
+   * S-P10-2 · kabul (h) · KARAR 32: KAPANDI turun seri günü kalıbın verdiği andan (P10: ROUND'uncu ölçülen tahminin KİLİT
+   * anı; gecikmeli ölçümde de kilit anı). Motor terminal yazımda `kararAni`yi buna çeker; ödül/seri yolu (`ilerleme.service`)
+   * aynen `kararAni`yi okur. Tanımsız = `kararAni` turun ilk kararı (bugünkü yol).
+   */
+  turKararAni?(sabitler: DersSabitleri, durumVerisi: unknown): number | null;
+  /**
    * 4c S-P04-SURE: SURESI_DOLDU adımının `sonuc`u (herkese açık), kalıp karnesi sonuçtan okuyorsa (P04 `bolgeKayitlari`).
    * Tanımsız = yalnız `{ suresiDoldu }` (P09: karne iç durumdan okur). Sonuca her zaman `suresiDoldu: { olay }` eklenir.
    */
@@ -1567,6 +1578,7 @@ export class TurServisi implements HatServisi {
   async kopusTara(an: Date): Promise<number> {
     const simdi = an.getTime();
     await this.sureTara(an); // S-P09-4: bayrak kapalıyken sorgu yok (bugünkü tarama aynen aşağıda)
+    await this.bekleyenTara(an); // S-P10-2: kaçan seri yeniden denemesi ('-' aralık; kalıp kancası yoksa sorgu yok)
     const kaliplar = this.o.kaliplar().filter((k) => typeof k.kopusVoidEdilirMi === 'function');
     if (kaliplar.length === 0) return 0;
     const satirlar = await this.o.db.skTrainTur.findMany({
@@ -1591,6 +1603,46 @@ export class TurServisi implements HatServisi {
     return sayi;
   }
 
+  /**
+   * S-P10-2 · kaçan seri (P10-PLAN §3, TRAIN-MIMARI :212 arayüz istisnası): `bekleyenleriDene` kalıbının açık turları.
+   * Kanca ağ okumasını İŞLEM DIŞINDA yapar ve adımı döner (zamanı gelmiş bekleyen yoksa null, ağ yok); motor adımı tur
+   * kilidi altında, iç durum okumadan bu yana değişmediyse yazar (`sureDoldur` emsali — arada kilit/yazım olduysa bir
+   * sonraki tik yeniden dener). Yazdığı tur sayısı.
+   */
+  async bekleyenTara(an: Date): Promise<number> {
+    const simdi = an.getTime();
+    const kaliplar = this.o.kaliplar().filter((k) => typeof k.bekleyenleriDene === 'function');
+    if (kaliplar.length === 0) return 0;
+    const satirlar = await this.o.db.skTrainTur.findMany({ where: { durum: 'ACIK', kalip: { in: kaliplar.map((k) => k.id) } }, include: { dolumlar: true } });
+    const kaynak = this.o.mumlar ?? binanceMumKaynagi();
+    let sayi = 0;
+    for (const t of satirlar) {
+      try {
+        const kalip = kaliplar.find((k) => k.id === t.kalip)!;
+        const m = motorOku(t.sonucJson);
+        const adim = await kalip.bekleyenleriDene!({ sabitler: m.sabitler, tur: this.gorunum(t, m), simdiMs: simdi, kaynak });
+        if (!adim) continue;
+        const okunan = JSON.stringify(m.durumVerisi);
+        const yazim = await this.o.db.$transaction(async (tx) => {
+          await this.kilitle(tx, t.seferId, t.id);
+          const t2 = await tx.skTrainTur.findUniqueOrThrow({ where: { id: t.id }, include: { dolumlar: true } });
+          if (t2.durum !== 'ACIK') return null;
+          const m2 = motorOku(t2.sonucJson);
+          if (JSON.stringify(m2.durumVerisi) !== okunan) return null; // arada yazım: koşul tutmadı, sonraki tik
+          const b = birikimBaslat(t2, m2);
+          adimEkle(b, adim);
+          return this.yaz(tx, t2, b, 'SUNUCU', simdi);
+        });
+        if (!yazim) continue;
+        await this.sonrasi(yazim, simdi);
+        sayi += 1;
+      } catch (error) {
+        logger.error('sk.train.bekleyen_failed', { turId: t.id, error: String((error as Error)?.message ?? error) });
+      }
+    }
+    return sayi;
+  }
+
   // ── S-P09-4 · süre tavanı (EXPIRE d1) ───────────────────────────────────
 
   private sureBayragi: { ms: number; acik: boolean } | null = null;
@@ -1608,6 +1660,11 @@ export class TurServisi implements HatServisi {
     }
     this.sureBayragi = { ms: simdi, acik };
     return acik;
+  }
+
+  /** KARAR 149: `sureYalnizYayinda` kalıbında süre yolu yalnız ders yayındayken (S-P10-3 açar). */
+  private sureYolAcik(kalip: Pick<KalipEki, 'sureYalnizYayinda'>, dersId: string): boolean {
+    return !kalip.sureYalnizYayinda || this.o.icerik().dersler.get(dersId)?.durum === 'yayinda';
   }
 
   /** Turun açılış sabit kopyası, eksik anahtar dersin güncel değeriyle (bu sabitlerden önce açılan tur). */
@@ -1628,6 +1685,7 @@ export class TurServisi implements HatServisi {
     for (const t of satirlar) {
       try {
         const kalip = kaliplar.find((k) => k.id === t.kalip)!;
+        if (!this.sureYolAcik(kalip, t.sefer.dersId)) continue;
         const m = motorOku(t.sonucJson);
         const k = kalip.sureTavani!(this.sureSabitleri(t.sefer.dersId, m), m.durumVerisi, simdi);
         if (!k) continue;
@@ -1666,6 +1724,7 @@ export class TurServisi implements HatServisi {
       const { dersId } = await tx.skTrainSefer.findUniqueOrThrow({ where: { id: t.seferId }, select: { dersId: true } });
       const m = motorOku(t.sonucJson);
       const kalip = this.kalip(t.kalip);
+      if (kalip && !this.sureYolAcik(kalip, dersId)) return null;
       const s = this.sureSabitleri(dersId, m);
       const k = kalip?.sureTavani?.(s, m.durumVerisi, simdi);
       if (!k?.kapanis) return null;
@@ -1706,6 +1765,8 @@ export class TurServisi implements HatServisi {
       veri.kapandi = new Date(simdi);
       if (b.kapanisMumMs !== null) veri.kapanisMumMs = BigInt(b.kapanisMumMs);
       if (b.durum === 'KAPANDI') veri.netP1x = BigInt(b.netP1x!);
+      const kararAniMs = b.durum === 'KAPANDI' ? this.kalip(t.kalip)?.turKararAni?.(b.motor.sabitler, b.motor.durumVerisi) ?? null : null;
+      if (kararAniMs !== null) veri.kararAni = new Date(kararAniMs);
     }
     const r = await tx.skTrainTur.updateMany({ where: { id: t.id, durum: onceki }, data: veri });
     if (r.count !== 1) throw new Error(`train: koşullu geçiş tutmadı (${t.id} ${onceki})`);

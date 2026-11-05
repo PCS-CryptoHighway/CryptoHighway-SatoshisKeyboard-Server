@@ -105,12 +105,16 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     }
     expect(KALIP_BAGLARI.map(([k]) => k)).toEqual(expect.arrayContaining([tpSlKalibi, cagriKalibi, likiditeKalibi, tasfiyeKalibi]));
   });
-  it('S-P10-0 · `ikili` iskeleti: kayıtta, ders hazır değil (`seferTanimi` null), her bağ 400 INVALID_DECISION', () => {
+  it('S-P10-2 · `ikili` kayıtta: sefer 0 · 1 · "-" (tur = sefer); iç karar strict (istemci gövdesi 400); ilerlet durumu aynen; kopuş/kısmi VOID/uyku yok', () => {
     const k = trainKalipKaydi().find((x) => x.id === 'ikili')!;
-    expect(k.seferTanimi!({}, 'P10')).toBeNull();
-    for (const bag of [() => k.dogrula({}, {}), () => k.ac({}, undefined as never, null), () => k.ilerlet({}, undefined as never, [])]) {
+    expect(k.seferTanimi!({}, 'P10')).toEqual({ baslangicP1x: 0, hedefTur: 1, aralik: '-' });
+    for (const bag of [() => k.dogrula({}, {}), () => k.dogrula({}, { a: 'BTC', b: 'PAXG', pencereMs: 0, tahminAdim: 1 })]) {
       expect(bag).toThrow(expect.objectContaining({ kod: 'INVALID_DECISION', http: 400 }));
     }
+    const dv = { tahminler: [] };
+    expect(k.ilerlet({}, { durum: 'ACIK', durumVerisi: dv } as never, [])).toEqual({ durum: 'ACIK', dolumlar: [], durumVerisi: dv });
+    expect([k.kopusVoidEdilirMi, k.kismiVoid, k.uykuda, typeof k.bekleyenleriDene, k.sureYalnizYayinda]).toEqual([undefined, undefined, undefined, 'function', true]);
+    expect(trainKalipKaydi().filter((x) => x.bekleyenleriDene).map((x) => x.id)).toEqual(['ikili']); // tek arayüz istisnası
   });
   it('S-P10-1 · kart `tahmin`: ikili `ROUND` ölçülen tahmin (tek kaynak `kartTahmini`); başka kalıpta null; tamsayı değilse hata', () => {
     const k = trainKalipKaydi().find((x) => x.id === 'ikili')!;

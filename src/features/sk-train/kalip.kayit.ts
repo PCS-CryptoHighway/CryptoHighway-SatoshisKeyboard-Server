@@ -77,6 +77,12 @@ import {
   type ZamanaYaymaGorunurDurum,
   type ZamanaYaymaOnizlemeDto,
   YAYMA_ARALIKLARI,
+  IkiliGorunurDurumSemasi,
+  IkiliKararGovdesiSemasi,
+  IkiliOnizlemeDtoSemasi,
+  IkiliOnizlemeSorgusuSemasi,
+  type IkiliGorunurDurum,
+  type IkiliOnizlemeDto,
 } from './train.schema';
 import { cagriAraligi, cagriKalibi, cagriKarnesi, cagriSabitleri, cagriSeferHedefi, cagriTurAcIsle, kopusVoidEdilirMi, p03Izleme, type CagriAcilisi, type CagriDurumu } from './kalip/cagri';
 import {
@@ -110,7 +116,33 @@ import {
   type Okuma,
   type RejimTurDurumu,
 } from './kalip/rejim';
-import { ikiliKalibi } from './kalip/ikili';
+import {
+  denemeZamani,
+  eksikSeri,
+  gunSiniriMs,
+  ikiliDenemeAdimi,
+  ikiliKalibi,
+  ikiliKapisi,
+  ikiliReddi,
+  ikiliSabitleri,
+  ikiliSembol,
+  ikiliSureDurumu,
+  ikiliSureSabitleri,
+  ikiliTablosu,
+  ikiliTurKarnesi,
+  ikiliTurSonu,
+  normalize,
+  olculenler,
+  pencereBasiMs,
+  pencereMumlari,
+  seridenOlc,
+  tahminDegeri,
+  tahminSonucu,
+  turKararAni,
+  type IkiliSabitDegerleri,
+  type IkiliTahmin,
+  type IkiliTurDurumu,
+} from './kalip/ikili';
 import { MUM_GECIKME_MS, aralikMs } from './mum.service';
 import { p02Ayari, p02GorunurDurum, p02Karnesi, sinyalSeferiKalibi, yeniSeferAcilisMs, type P02Durumu, type P02KarneIslemi, type P02Teklifi } from './kalip/sinyal-seferi';
 import {
@@ -142,6 +174,8 @@ import {
   p02BitisSatirlari,
   p02Cumleleri,
   p03Cumleleri,
+  ikiliCumleleri,
+  metinDegeri,
   p05Cumleleri,
   sayi,
   zamanaYaymaCumleleri,
@@ -1129,13 +1163,199 @@ function sureTavaniOlaylari(onek: string, ders: string, veriAdi: string, t: Sure
   return { zil, kapanis };
 }
 
-// ─── P10 · ikili (S-P10-0 iskelet) ──────────────────────────────────────────
+// ─── P10 · ikili (S-P10-2) ──────────────────────────────────────────────────
 
-/** P10-PLAN §3 Dalga 0: yalnız ad. `seferTanimi` null → ders HAZIR DEĞİL (listede yok); bağlar S-P10-2'de. */
+const tahminleri = (dv: unknown): IkiliTahmin[] => (dv as IkiliTurDurumu | null)?.tahminler ?? [];
+const ciftAdi = (x: Pick<IkiliTahmin, 'a' | 'b'>) => `${x.a} · ${x.b}`;
+const eksikCoin = (x: Pick<IkiliTahmin, 'a' | 'b' | 'eksikSeri'>) => (x.eksikSeri === 'a' ? x.a : x.eksikSeri === 'b' ? x.b : ciftAdi(x));
+/** Kilit/önizleme ve yeniden deneme aynı kümeyi okur: son NMAX + PENCERE_OMRU_GUN kapanmış gün (≤ 7 gün eski pencere içinde). */
+const ikiliMumSayisi = (sb: IkiliSabitDegerleri) => sb.NMAX + sb.PENCERE_OMRU_GUN;
+
+/**
+ * P10 olay cümlesi (§4 S10): yalnız GECİKMELİ olayda (bekliyor → olculdu/void) — `train:p10.olay.*`, p1 sıra, p2 çift,
+ * p3 (void) gelmeyen seri. Anlık ölçümde null (oyuncu ekranda, toast + ses; zil yok).
+ */
+export function ikiliOlayCumlesi(sb: Pick<IkiliSabitDegerleri, 'BAND'>, x: IkiliTahmin): CumleSatiri | null {
+  if (!x.gecikmeli) return null;
+  const degerler = { p1: sayi(x.n), p2: metinDegeri(ciftAdi(x)) };
+  if (x.st === 'olculdu') return { anahtar: `train:p10.olay.olculdu.${tahminSonucu(sb, x).isabet ? 'isabet' : 'iska'}`, degerler };
+  if (x.st === 'void') return { anahtar: 'train:p10.olay.void', degerler: { ...degerler, p3: metinDegeri(eksikCoin(x)) } };
+  return null;
+}
+
+/** S-P10-2 (f) · `TurDto.gorunurDurum` (pilot kare 1–4). Sayıların hepsi sunucudan (KARAR 61); canlı fiyat önizlemede. */
+export function ikiliGorunurDurum(sb: IkiliSabitDegerleri, tur: { durumVerisi: unknown }): IkiliGorunurDurum {
+  const xs = [...tahminleri(tur.durumVerisi)].sort((p, q) => p.n - q.n);
+  const olc = olculenler(xs);
+  const son = xs[xs.length - 1];
+  return IkiliGorunurDurumSemasi.parse({
+    tahminler: xs.map((x) => ({
+      id: x.id, n: x.n, a: x.a, b: x.b, pencereMs: x.pencereMs, kilitMs: x.kilitMs, tahminAdim: x.tahminAdim, tahmin: x.tahmin,
+      deneme: x.deneme, st: x.st, olcum: x.st === 'olculdu' ? x.olcum : null, ...tahminSonucu(sb, x),
+      eksikSeri: x.st === 'void' ? x.eksikSeri : null, olay: ikiliOlayCumlesi(sb, x),
+    })),
+    sayac: {
+      olculen: olc.length,
+      boyu: sb.ROUND,
+      isabet: olc.filter((x) => tahminSonucu(sb, x).isabet).length,
+      sonCift: son ? { a: son.a, b: son.b } : null,
+      sonOlcum: olc.length ? [...olc].sort((p, q) => p.n - q.n)[olc.length - 1]!.olcum!.ort : null,
+    },
+    turYeri: olc.length ? siraninTurYeri(Math.min(olc.length, sb.ROUND), sb.ROUND) : null,
+    canli: null, // iki coinin canlı fiyatı önizlemede (`canli {a, b}`); tur DTO'su tek sembol tazeliği taşımaz
+  });
+}
+
+/** İki seriyi (ham, kaynaktan) oku: okunamayan seri null (uydurma yok); ağ hatası seriyi «gelmedi» yapar. */
+async function ikiliSerileri(oku: (sembol: string) => Promise<Mum[] | null>, a: string, b: string): Promise<[Mum[] | null, Mum[] | null]> {
+  const guvenli = (c: string) => oku(ikiliSembol(c)).catch(() => null);
+  return Promise.all([guvenli(a), guvenli(b)]);
+}
+
+/**
+ * S-P10-2 (e) · önizleme: iki normalleştirilmiş çizgi (ilk kapanış = 100) + canlı fiyat; **r, ort, bölge YOK** (§4 S8).
+ * `pencereMs` = bugünün UTC gün sınırı (kilit gövdesi bunu taşır). Kilit kapısı açık turdan (BEKLEYEN_VAR · TUR_DOLU);
+ * liste dışı / aynı coin 400. İki seri de okunamazsa OFFLINE. Seriler kilitle aynı küme (memo: kilit Binance'e gitmez).
+ */
+export async function ikiliOnizlemesi(b: OnizlemeBaglami): Promise<IkiliOnizlemeDto> {
+  const sb = ikiliSabitleri(b.sabitler);
+  const q = IkiliOnizlemeSorgusuSemasi.safeParse(b.sorgu);
+  if (!q.success) throw gecersiz('Invalid pair query', { sorunlar: q.error.issues.map((i) => i.path.join('.')) });
+  const { a, b: ikinci } = q.data;
+  const pencereMs = gunSiniriMs(sb, b.simdiMs);
+  const liste = ikiliKapisi(sb, [], { a, b: ikinci, pencereMs, tahminAdim: 0 }, b.simdiMs);
+  if (!liste.tamam && (liste.neden === 'LISTE_DISI' || liste.neden === 'AYNI_COIN')) throw ikiliReddi(liste, sb, b.simdiMs);
+  const [[hamA, hamB], ca, cb, acikTur] = await Promise.all([
+    ikiliSerileri((sym) => b.kapanmisMumlar(sym, sb.IV, ikiliMumSayisi(sb)), a, ikinci),
+    b.canli(ikiliSembol(a)).catch(() => null),
+    b.canli(ikiliSembol(ikinci)).catch(() => null),
+    b.acikTur ? b.acikTur() : Promise.resolve(null),
+  ]);
+  const pa = hamA ? pencereMumlari(sb, hamA, pencereMs) : null;
+  const pb = hamB ? pencereMumlari(sb, hamB, pencereMs) : null;
+  const eksik = eksikSeri(sb, pa, pb, pencereMs);
+  const kapi = ikiliKapisi(sb, tahminleri(acikTur?.durumVerisi), { a, b: ikinci, pencereMs, tahminAdim: 0 }, b.simdiMs);
+  const neden = eksik === 'ikisi' ? 'OFFLINE' : kapi.tamam ? null : kapi.neden === 'BEKLEYEN_VAR' || kapi.neden === 'TUR_DOLU' ? kapi.neden : null;
+  const nokta = (c: CanliFiyat | null) => (c && c.fiyat > 0 ? { fiyat: c.fiyat, zamanMs: c.zamanMs } : null);
+  return IkiliOnizlemeDtoSemasi.parse({
+    kalip: 'ikili',
+    a,
+    b: ikinci,
+    pencereMs,
+    okunduMs: b.simdiMs,
+    seri: eksik ? null : { t: pa!.map((m) => m.openTime), a: normalize(pa!), b: normalize(pb!) },
+    eksik,
+    kilitAcik: neden === null,
+    neden,
+    canli: { a: nokta(ca), b: nokta(cb) },
+  });
+}
+
 const ikiliEki: KalipEki = {
-  seferTanimi: () => null,
+  /** KARAR 39: P10 0 · 1 · "-" — tur = sefer, ROUND ölçülen tahmin; dolum yok (KARAR 3 istisnası), mum hattı yok. */
+  seferTanimi() {
+    return { baslangicP1x: 0, hedefTur: 1, aralik: '-' };
+  },
   /** P10-PLAN §4 S5: sefer = `ROUND` ölçülen tahmin (pilot 5) · günlük kapanış. */
   kartTahmin: (s) => ({ sayi: tamsayi(s, 'ROUND') }),
+  gorunurDurum: (s, tur) => ikiliGorunurDurum(ikiliSabitleri(s), tur),
+  onizleme: ikiliOnizlemesi,
+  /**
+   * Oyuncu çift + pencere + sürgü adımını kilitler; sunucu iki seriyi okur ve aynı istekte ölçer (seri yoksa tahmin
+   * `bekliyor`). Kapılar seri okumadan ÖNCE de sorulur (geçersiz istek Binance'e gitmez); kalıp aynı kapıyı yazımda
+   * yeniden sorar (tur kilidi altında, `kararVer`). Tahmin kimliği = istemcinin tekrar anahtarı (aynı anahtar no-op).
+   * Sefer = 1 tur: tur terminalse yeni kilit 400 `TUR_DOLU`.
+   */
+  async istemciTurAc(b) {
+    const g = IkiliKararGovdesiSemasi.safeParse(b.karar);
+    if (!g.success) throw gecersiz('Invalid guess body', { sorunlar: g.error.issues.map((i) => i.path.join('.')) });
+    const sb = ikiliSabitleri(b.sabitler);
+    const turlar = await b.turlar();
+    const id = b.anahtar ?? randomUUID();
+    const tekrar = turlar.find((t) => tahminleri(t.durumVerisi).some((x) => x.id === id));
+    const son = turlar[turlar.length - 1];
+    const k = { a: g.data.a, b: g.data.b, pencereMs: g.data.pencereMs, tahminAdim: g.data.tahminAdim, tahmin: tahminDegeri(sb, g.data.tahminAdim) };
+    const n = turlar.reduce((t, x) => t + tahminleri(x.durumVerisi).length, 0) + 1;
+    if (tekrar) return { eylem: 'karar', turId: tekrar.id, karar: { id, ...k, baglam: { simdiMs: b.simdiMs, n, sonuc: { olcum: null, eksik: 'ikisi' } } } }; // aynı tahmin: kalıp no-op
+    if (son && TERMINAL_TUR_DURUMLARI.has(son.durum)) throw ikiliReddi({ tamam: false, neden: 'TUR_DOLU' }, sb, b.simdiMs);
+    const onKapi = ikiliKapisi(sb, son ? tahminleri(son.durumVerisi) : [], k, b.simdiMs);
+    if (!onKapi.tamam) throw ikiliReddi(onKapi, sb, b.simdiMs);
+    const [hamA, hamB] = await ikiliSerileri((sym) => b.kapanmisMumlar(sym, sb.IV, ikiliMumSayisi(sb)), k.a, k.b);
+    const karar = { id, ...k, baglam: { simdiMs: b.simdiMs, n, sonuc: seridenOlc(sb, hamA, hamB, k.pencereMs) } };
+    if (son) return { eylem: 'karar', turId: son.id, karar };
+    return { eylem: 'ac', karar, idemKey: `ikili:${b.seferId}:${id}` };
+  },
+  /** `POST /tur/:id/karar` oyuncuya kapalı: iç karar sunucu bağlamı (ölçüm) taşır (§3.11). Kilit yalnız `POST /sefer/:id/tur`dan. */
+  istemciKarari: () => {
+    throw gecersiz('Guesses lock through the campaign round endpoint');
+  },
+  /** (f): istemciye yalnız oyuncunun seçimi; ölçüm ve bölge `gorunurDurum`da. */
+  kararGorunur: (k) => ({ a: k.a, b: k.b, tahmin: k.tahmin }),
+  /** (g): tablo oyuncunun BÜTÜN P10 tahminlerinden (pilot kare 4). */
+  dersTurlariGerekir: true,
+  karne(s, g) {
+    const sb = ikiliSabitleri(s);
+    const xs = (t: SeferTurOzeti) => tahminleri(t.durumVerisi);
+    const tumu = g.dersTurlari.flatMap(xs);
+    const turX = g.turlar.flatMap(xs);
+    const tur = ikiliTurKarnesi(sb, turX);
+    const olc = olculenler(tumu);
+    const kapandi = ikiliTurSonu(sb, turX) === 'KAPANDI';
+    const sure = g.durum === 'SURESI_DOLDU' ? ikiliSureSabitleri(s) : null;
+    const turBolumu = { ...tur, tahminler: ikiliGorunurDurum(sb, { durumVerisi: { tahminler: turX } }).tahminler };
+    return {
+      tur: sure
+        ? { ...turBolumu, rozet: 'SURESI_DOLDU', sureSatiri: { anahtar: 'train:p10.sure.kapandi', degerler: { p1: sayi(tur.olculen), p2: sayi(GUN_SAY(sure.IDLE_CLOSE_MS)) } } }
+        : turBolumu,
+      ders: {
+        tablo: ikiliTablosu(tumu),
+        tahminSayisi: olc.length,
+        isabetOrani: olc.length ? olc.filter((x) => tahminSonucu(sb, x).isabet).length / olc.length : null,
+        ortFark: olc.length ? olc.reduce((t, x) => t + Math.abs(x.tahmin - x.olcum!.ort), 0) / olc.length : null,
+        void: tumu.filter((x) => x.st === 'void').length,
+        // Cümle yalnız tur KAPANDI'da (ROUND ölçülen; pilot `done`).
+        cumle: kapandi ? ikiliCumleleri({ n: tur.olculen, hits: tur.isabet, lazy: tur.tembel, gap: tur.ortFark!, sh: tur.kisaUzaklik!, kazandi: tur.kazandi }) : null,
+      },
+      puan: null,
+    };
+  },
+  /** (j): yalnız GECİKMELİ olaylar (bekliyor → olculdu/void) zile bir kayıt; anlık ölçümde zil yok (§4 S10). Push yok (KARAR 138). */
+  olayZilleri(s, onceki, sonraki) {
+    const sb = ikiliSabitleri(s);
+    const eski = new Map(tahminleri(onceki).map((x) => [x.id, x.st]));
+    return tahminleri(sonraki)
+      .filter((x) => x.gecikmeli && x.st !== 'bekliyor' && eski.get(x.id) === 'bekliyor')
+      .sort((p, q) => (p.sonucMs ?? 0) - (q.sonucMs ?? 0) || p.n - q.n)
+      .flatMap((x) => {
+        const cumle = ikiliOlayCumlesi(sb, x);
+        return cumle ? [{ olay: `ikili:${x.id}:${x.st}`, cumle, ...(x.sonucMs === null ? {} : { anMs: x.sonucMs }), veri: { tahminId: x.id, tahminDurumu: x.st } }] : [];
+      });
+  },
+  /**
+   * '-' aralıkta kaçan serinin yeniden deneme anı (sözleşme §3, tek arayüz istisnası). Zamanı gelmiş bekleyen tahmin yoksa
+   * ağ çağrısı YOK, null. Varsa iki seri `kaynak`tan pencereyle okunur (Binance 1d, startTime = pencere başı) ve adım döner;
+   * motor adımı tur kilidi altında, iç durum değişmediyse yazar.
+   */
+  async bekleyenleriDene(b) {
+    const sb = ikiliSabitleri(b.sabitler);
+    const x = tahminleri(b.tur.durumVerisi).find((t) => denemeZamani(sb, t, b.simdiMs));
+    if (!x) return null;
+    const bas = pencereBasiMs(sb, x.pencereMs);
+    const [hamA, hamB] = await ikiliSerileri((sym) => b.kaynak.getir(sym, sb.IV, bas, sb.NMAX), x.a, x.b);
+    return ikiliDenemeAdimi(sb, { durum: b.tur.durum, durumVerisi: b.tur.durumVerisi as IkiliTurDurumu }, seridenOlc(sb, hamA, hamB, x.pencereMs), b.simdiMs);
+  },
+  /**
+   * (i) Süre tavanı: P09 EXPIRE d1 birebir (son kilitten 7 gün tek dönüş zili · 14 gün SURESI_DOLDU), bekleyen tahmin
+   * varken işlemez. KARAR 149: P10 süre yolu ders yayına girene dek kapalı (`sureYalnizYayinda`, motor ders durumunu okur).
+   */
+  /** (h) KARAR 32: seri günü = ROUND'uncu ölçülen tahminin kilit anı (gecikmeli ölçümde de kilit, ölçüm anı değil). */
+  turKararAni: (s, dv) => turKararAni(ikiliSabitleri(s), tahminleri(dv)),
+  sureYalnizYayinda: true,
+  sureTavani(s, dv, simdi) {
+    const t = ikiliSureSabitleri(s);
+    const d = ikiliSureDurumu(t, tahminleri(dv), simdi);
+    return sureTavaniOlaylari('ikili', 'p10', 'olculen', t, d && { ...d, adet: olculenler(tahminleri(dv)).length });
+  },
 };
 
 // ─── KAYIT ──────────────────────────────────────────────────────────────────

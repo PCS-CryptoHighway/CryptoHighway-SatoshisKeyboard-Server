@@ -319,7 +319,7 @@ function carpanDegeri(v: number, altSinir: boolean): CumleDegeri {
   const c = d('carpan', v, v >= 10 ? 0 : 1);
   return altSinir ? { ...c, sinir: '>' } : c;
 }
-const metinDegeri = (v: string): CumleDegeri => ({ tur: 'metin', deger: v, ondalik: 0 });
+export const metinDegeri = (v: string): CumleDegeri => ({ tur: 'metin', deger: v, ondalik: 0 });
 
 /** Bir likidite turunun cümleye giren alanları (`LikiditeTurSonucu` · `kalip/likidite.ts`). */
 export interface LikiditeCumleGirdisi {
@@ -458,6 +458,32 @@ export function rejimCumleleri(r: RejimCumleSatirGirdisi): CumleSatiri[] {
     default:
       return out;
   }
+}
+
+// ─── P10 (pilot `renderK5` :632-:633) ─────────────────────────────────────
+
+export interface IkiliCumleSatirGirdisi {
+  n: number
+  hits: number
+  lazy: number
+  gap: number
+  sh: number
+  kazandi: boolean
+}
+
+/**
+ * S-P10-2 (g): P10 tur cümlesi, pilot sırasıyla — 1. satır isabet + tembel (`k5-c1`), 2. satır ortalama fark + 15 gün
+ * uzaklığı (`k5-c2`; pilot `dec(…, 2)` iki ondalık), sonra turun hükmü (karnedeki ROUND WON satırının cümlesi). Yalnız
+ * tur KAPANDI'da (ROUND ölçülen); şablonlar ders metninde (`p10.json` › `sonucCumleleri`, C-P10).
+ */
+export function ikiliCumleleri(r: IkiliCumleSatirGirdisi): CumleSatiri[] {
+  return [
+    satir('isabet', { n: sayi(r.n), hits: sayi(r.hits) }),
+    satir('tembel', { lazy: sayi(r.lazy) }),
+    satir('fark', { gap: d('sayi', r.gap, 2) }),
+    satir('kisa', { sh: d('sayi', r.sh, 2) }),
+    satir(r.kazandi ? 'kazandi' : 'kazanilmadi'),
+  ];
 }
 
 /** Şablondaki `{{ad}}` tutucuları (nöbet: her satırın değer anahtarı şablonun tutucularıyla birebir). */
