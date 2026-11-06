@@ -570,5 +570,22 @@
  "p11.voidSayisi": "VOID: {{p1}}",
  "p11.kalan_one": "{{p1}} tur kaldı. Defter günler arasında saklar.",
  "p11.kalan_other": "{{p1}} tur kaldı. Defter günler arasında saklar.",
- "p11.defterDolu": "Defterin doldu. Yeni seferden önce oku."
+ "p11.defterDolu": "Defterin doldu. Yeni seferden önce oku.",
+ "p14.adim": "ADIM",
+ "p14.baslangic": "HIZLI PLAN BAŞLANGICI",
+ "p14.baslangic.yetis": "YETİŞ",
+ "p14.baslangic.yumusak": "YUMUŞAK",
+ "p14.bolge.orta": "ORTA",
+ "p14.bolge.pahali": "PAHALI",
+ "p14.bolge.ucuz": "UCUZ",
+ "p14.gosterge.baslik": "DEĞERLEME GÖSTERGESİ · GÜNLÜK KAPANIŞ",
+ "p14.gosterge.deger": "gösterge {{p1}} · {{p2}} gün",
+ "p14.gostergeYok": "Gösterge yok: günlük kapanışlar gelmedi. BAŞLAT kilitli.",
+ "p14.iskelet": "Ders yayına girince iki plan açılır.",
+ "p14.nakit": "NAKİT · VIRTUAL $",
+ "p14.plan.duz": "DÜZ",
+ "p14.plan.hizli": "HIZLI",
+ "p14.serit.orta": "ORTA · ALIM YOK",
+ "p14.serit.pahali": "PAHALI",
+ "p14.serit.ucuz": "UCUZ · ALIM BÖLGESİ"
 }

@@ -1,5 +1,25 @@
 # DURUM — Server
 
+## 2026-11-06 · 542 · S-P14-1 — P14 gösterge DTO'su + önizleme şeması + 17 `train:p14.*` sözü (544 I-P14 iskeleti) · dal `sk-p14` ← sk cb6a7dfe
+- **Şema** (`train.schema.ts`; P06 şemaları aynen, diff 0):
+  - `P14GostergeSemasi {puan 0–100, bolge 'cheap'|'mid'|'exp', gun int > 0, pay {gentle, catch} 0–100}` (pilot `band`/`curveRate`; istemci hesaplamaz).
+  - `P14OnizlemeDtoSemasi`: `kip: 'p14'` ayırıcı; plan `{sembol, tutar, adim, aralik, baslangic}`, `secenekler.adimlar/baslangiclar`, `duzUsd`, `gosterge | null` (ara hâl 2), `canli`. SEÇİM önizlemede yok (varsayılansız, pilot :551).
+  - `P14OnizlemeSorgusuSemasi`: `adim`, `baslangic`.
+  - `gorunurDurum` / `sonuc` / karne alanları S-P14-2'de (kalıpla aynı commit).
+- **i18n:** 17 anahtar, EN + TR. Manifest üreteçle 1519 → 1536; `--denetle` fark 0, ihlal 0.
+  - 16'sı pilot P14 baytı, TR Onay 132 satırlarıyla aynı bayt (test satır numarasıyla sabitler).
+  - `gostergeYok` ve `gosterge.deger` pilot baytıyla. 544'ün EN sözü pilottan farklıydı; orkestra 544'e bildirdi.
+  - Yeni söz `p14.iskelet` («Both plans open when the lesson goes live.» · «Ders yayına girince iki plan açılır.») → `onaysiz.tr` + soz-374 defteri, **Onay 224 bekliyor**.
+  - `gosterge.deger` çoğul değil: gün ≥ `GOSTERGE_PENCERE` min (60), tekil hâl yok.
+- **Test değişikliği:** `sk-train-etiket` onay 220 testi «defter boş» diyordu; artık yalnız P10 sözünü sayar (P14 sözü kendi Onay'ını bekler).
+- **Testler:** yeni `sk-train-p14-sozlesme` (6): gösterge sınırları, `.strict()`, P14 cevabı P06 şemasına uymaz, sorgu, 16 bayt + 17 anahtar kümesi, onaysız defter = manifest.
+- **Mutasyon 4/4 öldü:** gösterge strict yok · yüzde tavanı yok · `kip` ayırıcısı isteğe bağlı · TR baytı kayar.
+- **Tam `tests/sk` (kilitli):**
+  - 17:42: 2 kırmızı. `sk-train-etiket` benim TS7006'm (düzeltildi). `sk-kusanma` bayrak 404'ü; 552'nin koşusuyla çakıştı (orkestra uyarısı).
+  - 17:59: 194/194 süit, 3847 geçti. Orkestraya göre bu koşu da 552'nin koşusuyla çakıştı.
+  - 18:19 teyit koşusu: 4 Train dışı süit kırmızı, 21 test. Hepsi bayrak kapalı → 404 imzası (`sk-buyume` hediye/davet · `sk-m4-bag` arena · `sk-lfk-uclar` · `sk-train-sozlesme` R kapısı). Ortak Redis 6380'de başka yazar var.
+  - Aynı 4 süit hemen tek başına: **105/105 yeşil** (18:25, yük 21).
+- **iOS tam nöbet** (iOS origin/sk 4c15a766): dal 535/536 — yalnız `sk_i18n_ayna_guard` kırmızı (fark 34 = 17 anahtar × 2 dil). **Beklenen «iOS geride»:** 544 `ayna.py --i18n` ile çekince kapanır. Taban 536/536.
 ## 2026-11-06 · 536 · S-P15-M — `usdm-perp-islem` piyasası (P15 motoru; mark yok) · dal `sk-536-p15-0` (S-P15-0 üstü; sk bc7ec890 ucuna rebase, ilk 90284de5 ← cb6a7dfe) · Opus 5.5 · orkestra local_938ef051 · **iniş orkestranın**
 - **Neden:** `P15-PLAN-2026-11-06.md` d1 §3 ders 10 (E1 · E2 b · K3) + kabul S-P15-M. P15 perp SON İŞLEM fiyatı ve 15m son-işlem mumuyla puanlanır; bugünkü `usdm-perp` dalları P08 anlamı taşır (1m MARK + funding). Yeni değer, eski `=== 'usdm-perp'` karşılaştırmalarına dokunmaz → **P08 diff 0**.
 - **Değişen:**

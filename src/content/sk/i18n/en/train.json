@@ -570,5 +570,22 @@
  "p11.voidSayisi": "VOID: {{p1}}",
  "p11.kalan_one": "{{p1}} round left. The ledger keeps your rounds across days.",
  "p11.kalan_other": "{{p1}} rounds left. The ledger keeps your rounds across days.",
- "p11.defterDolu": "Your ledger is full. Read it before the next campaign."
+ "p11.defterDolu": "Your ledger is full. Read it before the next campaign.",
+ "p14.adim": "STEPS",
+ "p14.baslangic": "PACED START",
+ "p14.baslangic.yetis": "CATCH-UP",
+ "p14.baslangic.yumusak": "GENTLE",
+ "p14.bolge.orta": "MIDDLE",
+ "p14.bolge.pahali": "EXPENSIVE",
+ "p14.bolge.ucuz": "CHEAP",
+ "p14.gosterge.baslik": "VALUATION GAUGE · DAILY CLOSES",
+ "p14.gosterge.deger": "gauge {{p1}} · {{p2}} days",
+ "p14.gostergeYok": "No gauge yet: daily closes have not arrived. START is locked.",
+ "p14.iskelet": "Both plans open when the lesson goes live.",
+ "p14.nakit": "CASH · VIRTUAL $",
+ "p14.plan.duz": "FLAT",
+ "p14.plan.hizli": "PACED",
+ "p14.serit.orta": "MIDDLE · NO BUY",
+ "p14.serit.pahali": "EXPENSIVE",
+ "p14.serit.ucuz": "CHEAP · BUY ZONE"
 }

@@ -891,6 +891,80 @@ export const ZamanaYaymaOnizlemeDtoSemasi = z
   .strict();
 export type ZamanaYaymaOnizlemeDto = z.infer<typeof ZamanaYaymaOnizlemeDtoSemasi>;
 
+// ─── P14 (zamana-yayma `p14` kipi; P14-PLAN §3 Uçlar · S-P14-1) ─────────────
+// P06 şemaları yukarıda AYNEN (diff 0). Kip sabitlerden (`zamanaYaymaKipi`); P14 önizlemesi ayrı şema, `kip: 'p14'` ayırıcı.
+
+/** Değerleme göstergesi bölgesi (pilot `band` ham değerleri): ≤ ALIM_BOLGESI ucuz · ≥ 100 − ALIM_BOLGESI pahalı · arası orta. */
+export const P14_GOSTERGE_BOLGELERI = ['cheap', 'mid', 'exp'] as const;
+export type P14GostergeBolgesi = (typeof P14_GOSTERGE_BOLGELERI)[number];
+/** Hızlı plan başlangıcı (pilot YUMUŞAK / YETİŞ; ders sabiti `BASLANGICLAR`). */
+export const P14_BASLANGICLARI = ['gentle', 'catch'] as const;
+export type P14Baslangici = (typeof P14_BASLANGICLARI)[number];
+
+const yuzde = z.number().finite().min(0).max(100);
+
+/**
+ * Değerleme göstergesi (Server ölçer; istemci puan hesaplamaz, T1). `puan` 0–100 (kapanmış günlük kapanışlardan),
+ * `gun` = puana giren kapanmış gün sayısı (en az `GOSTERGE_PENCERE` min), `pay` = hızlı planın bu adımda kalan nakitten
+ * harcayacağı yüzde, iki başlangıç için (pilot `curveRate`; alım bölgesi dışında 0). Gösterge yoksa alan `null`
+ * (kapanmış gün az ya da günlük kapanış okunamadı → BAŞLAT kilitli, ara hâl 2).
+ */
+export const P14GostergeSemasi = z
+  .object({
+    puan: yuzde,
+    bolge: z.enum(P14_GOSTERGE_BOLGELERI),
+    gun: z.number().int().positive(),
+    pay: z.object({ gentle: yuzde, catch: yuzde }).strict(),
+  })
+  .strict();
+export type P14Gostergesi = z.infer<typeof P14GostergeSemasi>;
+
+/** `GET /sefer/:id/onizleme` sorgusu (P14): kurulum seçimi; verilmeyen alan ders sabiti `CFG_*` (başlangıç: ilk `BASLANGICLAR`). */
+export const P14OnizlemeSorgusuSemasi = z
+  .object({
+    sembol: z.string().min(1).optional(),
+    tutar: z.coerce.number().int().positive().optional(),
+    adim: z.coerce.number().int().positive().optional(),
+    aralik: z.string().min(1).optional(),
+    baslangic: z.enum(P14_BASLANGICLARI).optional(),
+  })
+  .strict();
+
+const P14PlanSecimiSemasi = z
+  .object({ sembol: z.string().min(1), tutar: z.number().int().positive(), adim: z.number().int().positive(), aralik: z.string().min(1), baslangic: z.enum(P14_BASLANGICLARI) })
+  .strict();
+
+/**
+ * `GET /sefer/:id/onizleme` cevabı (P14 kipi; pilot kare 1–2, tur açılmadan). `duzUsd` = düz planın adım tutarı
+ * (nakit ÷ adım; son adım kalanı alır). Hızlı planın tutarı göstergeye bağlı, önizlemede yalnız `gosterge.pay`.
+ * `canli` ders sembolleri başına son taze fiyat (bayat → null = OFFLINE; BAŞLAT kilitli). SEÇİM (düz/hızlı) önizlemede yok:
+ * varsayılansızdır (pilot :551), tur gövdesinde zorunlu.
+ */
+export const P14OnizlemeDtoSemasi = z
+  .object({
+    kalip: z.literal('zamana-yayma'),
+    kip: z.literal('p14'),
+    plan: P14PlanSecimiSemasi,
+    varsayilan: P14PlanSecimiSemasi,
+    secenekler: z
+      .object({
+        semboller: z.array(z.string().min(1)).min(1),
+        tutarlar: z.array(z.number().int().positive()).min(1),
+        adimlar: z.array(z.number().int().positive()).min(1),
+        araliklar: z.array(z.string().min(1)).min(1),
+        baslangiclar: z.array(z.enum(P14_BASLANGICLARI)).min(1),
+      })
+      .strict(),
+    duzUsd: pozitif,
+    ucretOrani: z.number().finite().nonnegative(),
+    aralikMs: z.number().int().positive(),
+    bitisMs: ms,
+    gosterge: P14GostergeSemasi.nullable(),
+    canli: z.record(z.object({ fiyat, zamanMs: ms }).strict().nullable()),
+  })
+  .strict();
+export type P14OnizlemeDto = z.infer<typeof P14OnizlemeDtoSemasi>;
+
 /**
  * S-P07 · `TurDto.gorunurDurum` — kalıp `likidite` (pilot kare 2 tanıma turu). `sira` = karışık GÖSTERİM sırası
  * (sütunlar bu sırayla; grup sırası — derin → sığ — istemciye gitmez, cevabı sızdırırdı). Kilitten önce
