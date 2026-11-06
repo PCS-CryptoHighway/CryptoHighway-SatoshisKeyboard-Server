@@ -1,5 +1,14 @@
 # DURUM — Server
 
+## 2026-11-06 · 552 · S-P11-1r — 541'in S-P11-1'i sk cb6a7dfe üstüne (orkestra: 541 bağlam dolu) · dal `sk-p11-1r` ← sk cb6a7dfe
+- **Rebase:** `sk-p11-1` 34fdb12a..1ef1fb00 (4 commit: d7067260 şema + i18n · 881539e3 Onay 223 · 22e6b2be EN `p11.kalan_other` · 1ef1fb00 DURUM) → 860b70e7 · 81b3ed1b · b817d72e · 5dddc7b0. Eski SHA'lar `sk-p11-1`'de kayıtlı kalır.
+- **Çakışmalar:** DURUM.md (blok sırası, iki taraf korundu) · `tests/sk/sk-train-k.test.ts` import satırı (542 P14 E4 `kartYaymasi` + `zamanaYaymaKipi` ∪ S-P11-1 `kartMumSecimi`). Kod kendiliğinden birleşti (`kalip.kayit.ts` zamanaYaymaEki · `tur.service.ts` kartYayma imzası).
+- **Kanıt (5dddc7b0):**
+  - tsc 0 · test tipleri 0 · `i18n-tohum --denetle` 1557 anahtar, fark 0, ihlal 0.
+  - `tests/sk/` tam koşusu (kilit 17:47:14, tek başına): **193/193** · 3846 geçti · 1 atlandı · 0 kırmızı.
+  - **iOS tam nöbet** (547 `sk-p11a-1` 14f1ff19, `SK_SUNUCU_WORKTREE=Server-552b`): **539 nöbet, kırmızı yok**.
+- **Not (kilit olayı 11-06 17:59):** bu koşudan sonraki S-P11-2r koşusunda kilidim zsh EXIT tuzağı yüzünden erken düştü (orkestraya bildirildi). Bu koşu 17:47–17:53'te, kilit sağlamken bitti.
+
 ## 2026-11-06 · 541 · S-P11-1 Onay 223 mührü · dal `sk-p11-1` (S-P11-1 üstü, C-P11 34fdb12a tabanı)
 - **Onay 223** (`DENETIM-TR-ONAY-223.md`, başka göz): **38/38 ONAY**, bayt aynen → mühür `sk-train-etiket` «onay 223» (TR 3d125e863e55 · EN f4435839b4cf, ONAY_220 biçimi); `index.json` onaysız 0 · `soz-374` L4 `[]` · `tr-dilim-166` C4 adlı istisna kalktı.
 - **EN KARAR (orkestra 11-06):** `p11.kalan_one` «them» belirsizliği → «{{p1}} round left. The ledger keeps your rounds across days.» (EN-only; TR değişmez).
