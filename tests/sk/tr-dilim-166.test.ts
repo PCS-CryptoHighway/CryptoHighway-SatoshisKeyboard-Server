@@ -171,6 +171,10 @@ const COGUL_BEKLENEN: Record<string, string> = {
   'train:kart.yayma.1h': 'p1',
   'train:kart.yayma.4h': 'p1',
   'train:kart.yayma.1d': 'p1',
+  // S-P14-2c (K7; Onay 229 bekliyor, TR one = other): P14 kart adım sayısı (p1) — P06 `kart.yayma` biçimi, «STEP / ADIM».
+  'train:kart.adim.1m': 'p1',
+  'train:kart.adim.1h': 'p1',
+  'train:kart.adim.1d': 'p1',
   // KUYRUK (Onay 200, yalnız EN tekil): Events başlığı açık piyasa sayısı; «1 OPEN MARKETS» → «1 OPEN MARKET».
   'events:acikSayisi': 'p1',
   // S-P09-1 (Onay 210, TR one = other): P09 kart okuma sayısı · SPACE kalan mum · cümle eşiği (p1 sayı).
@@ -194,7 +198,7 @@ const COGUL_BEKLENEN: Record<string, string> = {
 describe('Blok 166 · C — çoğul', () => {
   const man = JSON.parse(fs.readFileSync(path.join(SK, 'index.json'), 'utf8')).i18n;
 
-  it('C1 manifest cogul = 25 anahtar + sayı yer tutucusu; bicim.cogul açıklaması', () => {
+  it('C1 manifest cogul = 28 anahtar + sayı yer tutucusu; bicim.cogul açıklaması', () => {
     expect(man.cogul).toEqual(COGUL_BEKLENEN);
     expect(man.bicim.cogul).toMatch(/_one/);
     expect(man.bicim.cogul).toMatch(/stringsdict/);
@@ -230,6 +234,8 @@ describe('Blok 166 · C — çoğul', () => {
       ['train:kart.yayma.4h', { p1: 14, count: 14 }, '14 SLICES · 1 EVERY 4 HOURS'],
       ['train:kart.yayma.1d', { p1: 1, count: 1 }, '1 DAY · 1 SLICE A DAY'],
       ['train:kart.yayma.1d', { p1: 7, count: 7 }, '7 DAYS · 1 SLICE A DAY'],
+      ['train:kart.adim.1d', { p1: 1, count: 1 }, '1 DAY · 1 STEP A DAY'],
+      ['train:kart.adim.1d', { p1: 30, count: 30 }, '30 DAYS · 1 STEP A DAY'],
       ['events:acikSayisi', { p1: 1, count: 1 }, '1 OPEN MARKET'],
       ['events:acikSayisi', { p1: 12, count: 12 }, '12 OPEN MARKETS'],
       ['train:p10.karne.bos', { p1: 1, count: 1 }, 'No round finished yet. Rewards come after 1 measured guess.'],
@@ -260,6 +266,7 @@ describe('Blok 166 · C — çoğul', () => {
       ['train:kart.yayma.4h', { p1: 14, count: 14 }, '14 PARÇA · 4 SAATTE 1'],
       ['train:kart.yayma.1d', { p1: 1, count: 1 }, '1 GÜN · GÜNDE 1 PARÇA'],
       ['train:kart.yayma.1d', { p1: 7, count: 7 }, '7 GÜN · GÜNDE 1 PARÇA'],
+      ['train:kart.adim.1d', { p1: 30, count: 30 }, '30 GÜN · GÜNDE 1 ADIM'],
       ['events:acikSayisi', { p1: 1, count: 1 }, '1 AÇIK PİYASA'],
       ['events:acikSayisi', { p1: 12, count: 12 }, '12 AÇIK PİYASA'],
       ['train:p10.karne.bos', { p1: 1, count: 1 }, 'Henüz biten tur yok. Ödül 1 ölçülen tahminden sonra gelir.'],
@@ -289,7 +296,10 @@ describe('Blok 166 · C — çoğul', () => {
     // S-P12-1: `train:p12.turSayisi` + `train:p12.kalan` yeni doğdu; `_one` + `_other` TR'si Onay 226'ya kadar defterdeydi (adlı
     // istisna). Onay 226 ONAY → satırlar defterden çıktı, istisna kalktı.
     const d: string[] = man.onaysiz.tr;
-    const okunmus = Object.keys(COGUL_BEKLENEN);
+    // S-P14-2c: P14 kart sözü Onay 229'u bekler (onaysız defterde) — mühürde bu dar bekleme kalkar, liste yalnız daralır.
+    const ONAY_229_BEKLEYEN = ['train:kart.adim.1m', 'train:kart.adim.1h', 'train:kart.adim.1d'];
+    expect(ONAY_229_BEKLEYEN.flatMap((gk) => [`${gk}_one`, `${gk}_other`]).every((b) => d.includes(b))).toBe(true); // bekleme bayatlarsa kırmızı
+    const okunmus = Object.keys(COGUL_BEKLENEN).filter((gk) => !ONAY_229_BEKLEYEN.includes(gk));
     expect(okunmus.map((gk) => `${gk}_one`).filter((b) => d.includes(b))).toEqual([]);
     expect(okunmus.map((gk) => `${gk}_other`).filter((b) => d.includes(b))).toEqual([]);
   });

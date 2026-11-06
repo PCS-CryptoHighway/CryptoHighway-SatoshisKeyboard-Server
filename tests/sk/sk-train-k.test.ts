@@ -838,7 +838,10 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     expect(okuma).toEqual({ P01: null, P02: null, P03: null, P04: null, P05: null, P06: null, P07: null, P08: null, P09: { sayi: 3, pencereSaat: 4 }, P10: null, P11: null, P14: null, P15: null });
     // P06 kapanış Z1: parçalı kalıbın süresi `yayma`da (pilot kare 1 «7 DAYS · 1 SLICE A DAY» = CFG_N × CFG_IV); öteki dersler null.
     const yayma = Object.fromEntries((await svc.dersler(UID, 'en')).map((d) => [d.id, d.yayma]));
-    expect(yayma).toEqual({ P01: null, P02: null, P03: null, P04: null, P05: null, P06: { parca: 7, aralik: '1d' }, P07: null, P08: null, P09: null, P10: null, P11: null, P14: { parca: 30, aralik: '1d' }, P15: null });
+    expect(yayma).toEqual({ P01: null, P02: null, P03: null, P04: null, P05: null, P06: { parca: 7, aralik: '1d' }, P07: null, P08: null, P09: null, P10: null, P11: null, P14: null, P15: null });
+    // S-P14-2c (K7, denetim N5): P14 kartı P06'nın «SLICE» sözünü basmaz — kendi `adim`ı («30 DAYS · 1 STEP A DAY» = CFG_N × CFG_IV); öteki dersler null.
+    const adim = Object.fromEntries((await svc.dersler(UID, 'en')).map((d) => [d.id, d.adim]));
+    expect(adim).toEqual({ P01: null, P02: null, P03: null, P04: null, P05: null, P06: null, P07: null, P08: null, P09: null, P10: null, P11: null, P14: { sayi: 30, aralik: '1d' }, P15: null });
     // P07 kapanış K1: tur başına kalıbın süresi `turSuresi`de (pilot kare 1 «ONE ROUND ~1 MIN»; «— CANDLES · 3 ROUNDS» değil)
     const turSuresi = Object.fromEntries((await svc.dersler(UID, 'en')).map((d) => [d.id, d.turSuresi]));
     expect(turSuresi).toEqual({ P01: null, P02: null, P03: null, P04: null, P05: null, P06: null, P07: { yaklasikDk: 1 }, P08: null, P09: null, P10: null, P11: null, P14: null, P15: null });

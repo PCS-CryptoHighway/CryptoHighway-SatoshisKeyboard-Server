@@ -13,6 +13,7 @@ P = 'src/features/sk-train/kalip/zamana-yayma-p14.ts'
 Z = 'src/features/sk-train/kalip/zamana-yayma.ts'
 K = 'src/features/sk-train/kalip.kayit.ts'
 C = 'src/features/sk-train/sonuc.cumlesi.ts'
+TS = 'src/features/sk-train/tur.service.ts'
 T = ['tests/sk/sk-train-kalip-p14.test.ts']
 TK = ['tests/sk/sk-train-k.test.ts']
 G = ['tests/sk/sk-train-p14-gorunur.test.ts']
@@ -90,6 +91,15 @@ MUTANTLAR = [
      '    const usd = plan.tutar / plan.adim', T + D),
     ('u02-duz-ucret-float', P, '    duzUcretP1x += Math.round(usd * s.fee * 100)',
      '    duzUcretP1x += usd * s.fee * 100', T + D),
+    # c: S-P14-2c kart sözü (K7)
+    ('c01-kart-yayma-p14te-dolu', K, "      return p14KipiMi(s) ? null : { parca: tamsayi(s, 'CFG_N'), aralik: metin(s, 'CFG_IV') };",
+     "      return { parca: tamsayi(s, 'CFG_N'), aralik: metin(s, 'CFG_IV') };", T + TK),
+    ('c02-kart-adim-p06da-dolu', K, "      return p14KipiMi(s) ? { sayi: tamsayi(s, 'CFG_N'), aralik: metin(s, 'CFG_IV') } : null;",
+     "      return { sayi: tamsayi(s, 'CFG_N'), aralik: metin(s, 'CFG_IV') };", T + TK),
+    ('c03-kart-suresi-adimi-saymaz', TS, "|| mumSecimi !== null || adim !== null ? null",
+     "|| mumSecimi !== null ? null", TK),
+    ('c04-kart-adim-araligi-denetlenmez', K, "!(ADIM_ARALIKLARI as readonly string[]).includes(a.aralik)",
+     "false", T),
 ]
 
 

@@ -74,7 +74,7 @@ import { binancePerpKaynagi, markAraligi, perpGirdisi, perpIslemMumKaynagi, type
 import { perpSonIslemFiyati } from './p15.perp';
 import { trainIcerigi, type TrainIcerigi } from './icerik.yukleyici';
 import { ustalikDurumu } from './ilerleme.service';
-import { kartBolgesi, kartMumSecimi, kartOkumasi, kartTahmini, kartYaymasi, sunucuAcarMi, trainKalipKaydi } from './kalip.kayit';
+import { kartAdimi, kartBolgesi, kartMumSecimi, kartOkumasi, kartTahmini, kartYaymasi, sunucuAcarMi, trainKalipKaydi } from './kalip.kayit';
 import type { CumleSatiri } from './sonuc.cumlesi';
 import { olayZilMetni, zilMetni } from './zil.metni';
 import { turYeriAta } from './tur.atama';
@@ -310,6 +310,8 @@ export interface KalipEki {
    * `kalip.kayit.ts` › `kartMumSecimi` (iki kart üreticisi).
    */
   kartMumSecimi?(sabitler: DersSabitleri): { tur: number; araliklar: string[] } | null;
+  /** S-P14-2c (K7): `zamana-yayma` P14 kipinin kart süresi (adım × aralık) → kart `adim`. null = bu kip değil. Atmaz (E4 b). */
+  kartAdim?(sabitler: DersSabitleri): { sayi: number; aralik: string } | null;
   /**
    * P10-PLAN §3 «Kaçan seri» (TRAIN-MIMARI :212 arayüz istisnası, gerekçe planda): '-' aralıklı turda `bekliyor` tahmini
    * yeniden deneme anı. Worker'ın her tikinde `kopusTara` ile aynı tikte, yalnız bekleyen tahmini olan açık turlar için
@@ -915,6 +917,7 @@ export class TurServisi implements HatServisi {
     const bolge = kartBolgesi(o.kalip, ders.sabitler);
     const tahmin = kartTahmini(o.kalip, ders.sabitler);
     const mumSecimi = kartMumSecimi(o.kalip, ders.sabitler);
+    const adim = kartAdimi(o.kalip, ders.sabitler);
     return {
       id: ders.id,
       baslik: ders.metin[dil].baslik,
@@ -923,7 +926,7 @@ export class TurServisi implements HatServisi {
       tur: ders.tur,
       yol: ders.yol,
       // KARAR 39: null → kart süresi yok · Z1: parçalı kalıpta süre `yayma`da
-      sure: tanim.hedefTur === null || yayma !== null || turSuresi !== null || okuma !== null || bolge !== null || tahmin !== null || mumSecimi !== null ? null : { aralik: tanim.aralik, tur: tanim.hedefTur },
+      sure: tanim.hedefTur === null || yayma !== null || turSuresi !== null || okuma !== null || bolge !== null || tahmin !== null || mumSecimi !== null || adim !== null ? null : { aralik: tanim.aralik, tur: tanim.hedefTur },
       yayma,
       turSuresi, // P07 K1: tur başına kalıpta süre burada
       bitis, // S-P08: koşulla biten sefer (KARAR 39)
@@ -931,6 +934,7 @@ export class TurServisi implements HatServisi {
       bolge, // S-P04k: mum aralığı · en çok bölge
       tahmin, // P10 §4 S5: ölçülen tahmin sayısı
       mumSecimi, // P11 §4 S5: tur sayısı · oyuncunun seçtiği iki mum
+      adim, // S-P14-2c K7: P14 adım sayısı · aralık
       kaynakIzleri: [...new Set(Object.values(ders.sabitler).map((x) => x.kaynakIzi))].sort(),
       oyuncuDurumu: kilitli ? 'kilitli' : s?.acik ? 'devam' : s?.biten ? 'bitti' : 'acik',
       kosul: kilitli ? kilit.kosul?.[dil] ?? null : null,

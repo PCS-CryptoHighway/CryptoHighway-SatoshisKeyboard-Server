@@ -1,5 +1,5 @@
 # S-P14-2a/2b mutasyon karnesi (tools/nobet/train_p14_mutasyon.py) · 2026-11-06 · Server-p07 sk-p14-2b
-# önce tsc (derlenmeyen öldü sayılmaz), sonra hedef test; 35 mutant: 15 kalıp (2a) · 18 görünür/karne/cümle/zil (2b) · 2 kare 2 ücret
+# önce tsc (derlenmeyen öldü sayılmaz), sonra hedef test; 39 mutant: 15 kalıp (2a) · 18 görünür/karne/cümle/zil (2b) · 2 kare 2 ücret · 4 kart sözü (2c, ayrı koşu)
 m01-gelecege-bakis-t-t	ÖLDÜ
 m02-orneklem-sigma-n-1	ÖLDÜ
 m03-alim-bolgesi-sinir-dahil-degil	ÖLDÜ
@@ -35,4 +35,8 @@ b17-zil-void-adimi-fiyatli	ÖLDÜ
 b18-gorunur-kip-dagitimi-yok	ÖLDÜ
 u01-duz-ucret-son-adim-kalani-almaz	EŞDEĞER — dersin 12 tutar × adım seçeneğinde (1000/5000/10000 × 7/14/30/60) son adım kalanı ile eşit dilim dolum başına cent ücrette 0 fark verir (ölçüldü, node); kural yine pilotun (:543 kalıbın dolum kuralı)
 u02-duz-ucret-float	ÖLDÜ
-öldü 34 / 35 · eşdeğer 1 · yaşayan 0
+c01-kart-yayma-p14te-dolu	ÖLDÜ
+c02-kart-adim-p06da-dolu	ÖLDÜ
+c03-kart-suresi-adimi-saymaz	ÖLDÜ
+c04-kart-adim-araligi-denetlenmez	ÖLDÜ
+öldü 38 / 39 · eşdeğer 1 · yaşayan 0

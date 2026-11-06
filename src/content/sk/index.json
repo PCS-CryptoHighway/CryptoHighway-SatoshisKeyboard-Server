@@ -26,7 +26,7 @@
    "en",
    "tr"
   ],
-  "anahtar": 1688,
+  "anahtar": 1694,
   "grup": {
    "bar": 9,
    "deneme": 22,
@@ -55,13 +55,20 @@
    "caravan": 7,
    "ors": 88,
    "paket": 63,
-   "train": 703
+   "train": 709
   },
   "bekleyen": {
    "tr": []
   },
   "onaysiz": {
-   "tr": []
+   "tr": [
+    "train:kart.adim.1d_one",
+    "train:kart.adim.1d_other",
+    "train:kart.adim.1h_one",
+    "train:kart.adim.1h_other",
+    "train:kart.adim.1m_one",
+    "train:kart.adim.1m_other"
+   ]
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",
@@ -78,6 +85,9 @@
    "train:kart.yayma.1h": "p1",
    "train:kart.yayma.4h": "p1",
    "train:kart.yayma.1d": "p1",
+   "train:kart.adim.1m": "p1",
+   "train:kart.adim.1h": "p1",
+   "train:kart.adim.1d": "p1",
    "train:p02.olcum": "p1",
    "train:p05.mum": "p1",
    "train:kart.okuma": "p1",
@@ -2502,6 +2512,54 @@
     ]
    },
    "train:p15.ucret": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:kart.adim.1m_one": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:kart.adim.1m_other": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:kart.adim.1h_one": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:kart.adim.1h_other": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:kart.adim.1d_one": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:kart.adim.1d_other": {
     "en": [
      "%@"
     ],

@@ -12,7 +12,7 @@ import path from 'path'
 
 import type { Mum } from '../../src/features/market/klines.service'
 import { TrainHatasi, type DersSabitleri } from '../../src/features/sk-train/kalip.arayuz'
-import { trainKalipKaydi } from '../../src/features/sk-train/kalip.kayit'
+import { kartAdimi, trainKalipKaydi } from '../../src/features/sk-train/kalip.kayit'
 import { zamanaYaymaKalibi } from '../../src/features/sk-train/kalip/zamana-yayma'
 import { p14KipiMi, zamanaYaymaKipi } from '../../src/features/sk-train/kalip/zamana-yayma-kip'
 import {
@@ -254,6 +254,18 @@ describe('K · kurallar', () => {
     expect(ek.olayZilleri!(S, null, dv).map((z) => z.cumle.anahtar)).toEqual(['train:p14.olay.adim.iki'])
     expect(ek.karne!(S, { turlar: [] } as Herhangi)).toBeNull()
     expect(ek.kararGorunur!({ sembol: 'BTCUSDT', gunler: [[1, 2]] })).toEqual({ sembol: 'BTCUSDT' })
+  })
+
+  it('S-P14-2c (K7): kart kancaları — P14 kipinde `yayma` null, `adim` = CFG_N × CFG_IV; P06 kipinde tersi; kip çözülmezse ikisi de atmaz (E4 b)', () => {
+    const ek = trainKalipKaydi().find((x) => x.id === 'zamana-yayma')!
+    expect([ek.kartYayma!(S), ek.kartAdim!(S)]).toEqual([null, { sayi: 30, aralik: '1d' }])
+    const P06 = { FEE: s(0.001), CFG_N: s(7), CFG_IV: s('1d'), PARCALAR: s('4,7,10,14'), KUR_MUM_IV: s('1h'), KUR_MUM_N: s(24) }
+    expect([ek.kartYayma!(P06), ek.kartAdim!(P06)]).toEqual([{ parca: 7, aralik: '1d' }, null])
+    expect(() => [ek.kartYayma!({ ...S, PARCALAR: s('4,7') }), ek.kartAdim!({ ...S, PARCALAR: s('4,7') }), ek.kartAdim!({})]).not.toThrow()
+    expect(ek.kartAdim!({ ...S, PARCALAR: s('4,7') })).toBeNull()
+    // kartın anahtar kümesi dışında aralık (P14 `ARALIKLAR` 1m · 1h · 1d) → hata: anahtarsız süre yok
+    expect(() => kartAdimi({ kartAdim: () => ({ sayi: 7, aralik: '4h' }) }, S)).toThrow(RangeError)
+    expect(kartAdimi({ kartAdim: () => ({ sayi: 7, aralik: '1h' }) }, S)).toEqual({ sayi: 7, aralik: '1h' })
   })
 
   it('gösterge `gun` hiç pencere alt sınırının (60) altında değil: 59 gün → null, 60 → gun 60 (DTO şeması sınırı dersten bağımsız; Server üretmez)', () => {

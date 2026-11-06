@@ -89,6 +89,8 @@ import {
   type ZamanaYaymaGorunurDurum,
   type ZamanaYaymaOnizlemeDto,
   YAYMA_ARALIKLARI,
+  ADIM_ARALIKLARI,
+  type AdimAraligi,
   IkiliGorunurDurumSemasi,
   IkiliKararGovdesiSemasi,
   IkiliOnizlemeDtoSemasi,
@@ -749,7 +751,15 @@ const zamanaYaymaEki: KalipEki = {
   // E4 (b): kart kancası atmaz — sabit okunamazsa null (Home kartı açık seferden kurulurken liste/ana sayfa 500 olmaz).
   kartYayma(s) {
     try {
-      return { parca: tamsayi(s, 'CFG_N'), aralik: metin(s, 'CFG_IV') };
+      // S-P14-2c (K7): P14 kipinde P06'nın «SLICE / PARÇA» sözü yok (`kartAdim`); kip çözülmezse de null (E4 b).
+      return p14KipiMi(s) ? null : { parca: tamsayi(s, 'CFG_N'), aralik: metin(s, 'CFG_IV') };
+    } catch {
+      return null;
+    }
+  },
+  kartAdim(s) {
+    try {
+      return p14KipiMi(s) ? { sayi: tamsayi(s, 'CFG_N'), aralik: metin(s, 'CFG_IV') } : null;
     } catch {
       return null;
     }
@@ -1674,6 +1684,17 @@ export function kartMumSecimi(kalip: Pick<KalipEki, 'kartMumSecimi'> | null | un
     throw new RangeError(`train: kart mum seçimi ${m.tur} · ${m.araliklar.join(',')}`);
   }
   return { tur: m.tur, araliklar: [...m.araliklar] };
+}
+
+/**
+ * S-P14-2c (K7): ders kartının `adim`ı — kalıp ekinin `kartAdim(sabitler)`ı; tanımlı değilse ya da null ise null. Aralık kartın
+ * anahtar kümesinde değilse (`ADIM_ARALIKLARI`) hata: anahtarsız süre yok.
+ */
+export function kartAdimi(kalip: Pick<KalipEki, 'kartAdim'> | null | undefined, sabitler: DersSabitleri): { sayi: number; aralik: AdimAraligi } | null {
+  const a = kalip?.kartAdim?.(sabitler);
+  if (!a) return null;
+  if (!Number.isInteger(a.sayi) || a.sayi < 1 || !(ADIM_ARALIKLARI as readonly string[]).includes(a.aralik)) throw new RangeError(`train: kart adım ${a.sayi} · ${a.aralik}`);
+  return { sayi: a.sayi, aralik: a.aralik as AdimAraligi };
 }
 
 let kayit: readonly KayitliKalip[] | null = null;

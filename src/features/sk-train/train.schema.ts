@@ -191,6 +191,10 @@ export type KartBitisi = (typeof KART_BITISLERI)[number];
 export const YAYMA_ARALIKLARI = ['1m', '1h', '4h', '1d'] as const;
 export type YaymaAraligi = (typeof YAYMA_ARALIKLARI)[number];
 
+/** S-P14-2c (P14-PLAN d1 K7): ders kartı `adim.aralik` değerleri = `train:kart.adim.<aralik>` anahtarları (P14 `ARALIKLAR`). */
+export const ADIM_ARALIKLARI = ['1m', '1h', '1d'] as const;
+export type AdimAraligi = (typeof ADIM_ARALIKLARI)[number];
+
 export const OYUNCU_DERS_DURUMLARI = ['bitti', 'devam', 'acik', 'kilitli'] as const;
 
 export const DersKartiDtoSemasi = z
@@ -246,6 +250,13 @@ export const DersKartiDtoSemasi = z
      * tanımadığı aralık «—» (KARAR 149 güvenlik ağı, d1 K8). Doluysa `sure` null; bu dersler dışında null.
      */
     mumSecimi: z.object({ tur: z.number().int().min(1), araliklar: z.array(TrainAralikSemasi).length(2) }).strict().nullable(),
+    /**
+     * S-P14-2c (P14-PLAN d1 K7; denetim N5): `zamana-yayma` P14 kipinin kart süresi — varsayılan plan `sayi` adım × `aralik`
+     * (`CFG_N` · `CFG_IV`). P06'nın «SLICE / PARÇA» sözü P14'te yanlış olurdu (hızlı plan her adımda almaz) → P14'ün kendi
+     * anahtarı `train:kart.adim.<aralik>` («30 DAYS · 1 STEP A DAY / 30 GÜN · GÜNDE 1 ADIM»), `p1 = sayi` (çoğul `sayi`da).
+     * P14'te `yayma` null (eski build P06 sözünü basmaz); doluysa `sure` null; bu kip dışında null.
+     */
+    adim: z.object({ sayi: z.number().int().min(1), aralik: z.enum(ADIM_ARALIKLARI) }).strict().nullable(),
     kaynakIzleri: z.array(z.string()),
     oyuncuDurumu: z.enum(OYUNCU_DERS_DURUMLARI),
     /** Kilitliyse açılma koşulu (tek satır, KARAR 15). */

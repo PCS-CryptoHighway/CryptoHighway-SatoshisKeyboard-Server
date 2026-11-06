@@ -91,6 +91,19 @@ describe('S-P14-1 · 17 `train:p14.*` sözü', () => {
     'p14.serit.pay': ['paced buys {{p1}} of cash', 'hızlı: nakitten {{p1}}'],
     'p14.serit.payYok': ['paced buys nothing', 'hızlı: alım yok'],
   }
+  /** S-P14-2c (K7, denetim N5): P14 ders kartı sözü — P06 `kart.yayma` biçimi, «SLICE / PARÇA» yerine pilotun «STEP / ADIM»ı (pilot :66, Onay 132 satır 6). */
+  const KART_2C: Record<string, [string, string]> = {
+    'kart.adim.1m_one': ['{{p1}} MINUTE · 1 STEP A MINUTE', '{{p1}} DAKİKA · DAKİKADA 1 ADIM'],
+    'kart.adim.1m_other': ['{{p1}} MINUTES · 1 STEP A MINUTE', '{{p1}} DAKİKA · DAKİKADA 1 ADIM'],
+    'kart.adim.1h_one': ['{{p1}} HOUR · 1 STEP AN HOUR', '{{p1}} SAAT · SAATTE 1 ADIM'],
+    'kart.adim.1h_other': ['{{p1}} HOURS · 1 STEP AN HOUR', '{{p1}} SAAT · SAATTE 1 ADIM'],
+    'kart.adim.1d_one': ['{{p1}} DAY · 1 STEP A DAY', '{{p1}} GÜN · GÜNDE 1 ADIM'],
+    'kart.adim.1d_other': ['{{p1}} DAYS · 1 STEP A DAY', '{{p1}} GÜN · GÜNDE 1 ADIM'],
+  }
+  it('S-P14-2c kart sözü EN + TR baytı; kart anahtar ailesi P14 aralıklarının tamamı (1m · 1h · 1d)', () => {
+    for (const [k, [en, tr]] of Object.entries(KART_2C)) expect([k, EN[k], TR[k]]).toEqual([k, en, tr])
+    expect(Object.keys(EN).filter((k) => k.startsWith('kart.adim.')).sort()).toEqual(Object.keys(KART_2C).sort())
+  })
   /** Onay 228 mührü: TR · EN sha256[:12] (bayt değişirse yeni onay). */
   const ONAY_228: Record<string, [string, string]> = {
     'p14.olay.adim.duz': ['bb3d03a196db', 'f9e9a445854d'],
@@ -102,11 +115,11 @@ describe('S-P14-1 · 17 `train:p14.*` sözü', () => {
     'p14.serit.pay': ['e793dfd126e1', 'ae93cb155445'],
     'p14.serit.payYok': ['4ff3c1f2a504', '61900a0e5e6e'],
   }
-  it('anahtar kümesi: S-P14-1 17 + S-P14-2b 8; Onay 224 + Onay 228 sonrası onaysız defter boş (manifest + soz-374 aynı)', () => {
+  it('anahtar kümesi: S-P14-1 17 + S-P14-2b 8; Onay 224 + Onay 228 sonrası P14 sözü onaysız değil — defterde yalnız S-P14-2c\'nin 6 kart sözü, Onay 229 bekler (manifest + soz-374 aynı)', () => {
     const tum = [...Object.keys(ONAYLI), 'p14.iskelet', ...Object.keys(P14_2B)].sort()
     expect(Object.keys(EN).filter((k) => k.startsWith('p14.')).sort()).toEqual(tum)
     expect(Object.keys(TR).filter((k) => k.startsWith('p14.')).sort()).toEqual(tum)
-    expect(MANIFEST.i18n.onaysiz.tr).toEqual([])
+    expect(MANIFEST.i18n.onaysiz.tr).toEqual(Object.keys(KART_2C).map((k) => `train:${k}`).sort())
     expect(SOZ_374_I18N_ONAYSIZ).toEqual(MANIFEST.i18n.onaysiz.tr)
   })
   it('onay 228 mührü (DENETIM-TR-ONAY-228.md, başka göz): 8 sözün TR + EN sha256[:12]; `p14.olay.adim.duz` TR DEĞİŞTİR → «düz plan … hızlı plan» (bağlamsız zilde «hızlı almadı» «çabuk almadı» okunurdu)', () => {
