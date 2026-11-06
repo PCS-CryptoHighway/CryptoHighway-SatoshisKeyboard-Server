@@ -61,14 +61,7 @@
    "tr": []
   },
   "onaysiz": {
-   "tr": [
-    "train:kart.adim.1d_one",
-    "train:kart.adim.1d_other",
-    "train:kart.adim.1h_one",
-    "train:kart.adim.1h_other",
-    "train:kart.adim.1m_one",
-    "train:kart.adim.1m_other"
-   ]
+   "tr": []
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",

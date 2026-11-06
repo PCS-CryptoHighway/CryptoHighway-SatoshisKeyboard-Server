@@ -158,12 +158,5 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // `SKPiyasaHatasi`) BÜYÜK harfti, ders sebepleri cümle biçimi — aynı rol iki yazım. 17 `m3:` sözü (15 `piyasa.hata.*` + `piyasa.form.eksik`
 // + `piyasa.emir.eksik`) cümle biçimine döndü, anlam ve sayılar aynı → defterde, Onay 230'u bekliyor. Yazan onaylamaz (KARAR 81 c).
 // Onay 230 (`DENETIM-TR-ONAY-230.md`, başka göz): 17/17 ONAY, değişiklik yok → mühür `m3-sebep-rol` R6 ONAY_230 (+ EN); defter yine boş.
-// S-P14-2c (K7, denetim N5): P14 ders kartı sözü `kart.adim.<aralik>` (P06 «SLICE» yerine «STEP»; pilot «1 STEP A DAY / GÜNDE 1 ADIM», Onay 132 satır 6). Onay 229 bekler.
-export const SOZ_374_I18N_ONAYSIZ: string[] = [
-  'train:kart.adim.1d_one',
-  'train:kart.adim.1d_other',
-  'train:kart.adim.1h_one',
-  'train:kart.adim.1h_other',
-  'train:kart.adim.1m_one',
-  'train:kart.adim.1m_other',
-];
+// Onay 229 (DENETIM-TR-ONAY-229.md, başka göz): S-P14-2c'nin 6 kart sözü ONAY, değişiklik yok → defter boş.
+export const SOZ_374_I18N_ONAYSIZ: string[] = [];

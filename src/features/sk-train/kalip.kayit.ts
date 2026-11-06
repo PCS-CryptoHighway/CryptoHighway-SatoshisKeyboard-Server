@@ -759,7 +759,10 @@ const zamanaYaymaEki: KalipEki = {
   },
   kartAdim(s) {
     try {
-      return p14KipiMi(s) ? { sayi: tamsayi(s, 'CFG_N'), aralik: metin(s, 'CFG_IV') } : null;
+      if (!p14KipiMi(s)) return null;
+      // Onay 229 notu: kart yalnız kipin aralıklarından (1m · 1h · 1d; `p14Sabitleri` 4h'yi reddeder) — CFG_IV listede değilse null.
+      const iv = metin(s, 'CFG_IV');
+      return p14Sabitleri(s).araliklar.includes(iv) ? { sayi: tamsayi(s, 'CFG_N'), aralik: iv } : null;
     } catch {
       return null;
     }

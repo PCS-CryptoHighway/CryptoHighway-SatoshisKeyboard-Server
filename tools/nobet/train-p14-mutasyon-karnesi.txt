@@ -36,7 +36,7 @@ b18-gorunur-kip-dagitimi-yok	ÖLDÜ
 u01-duz-ucret-son-adim-kalani-almaz	EŞDEĞER — dersin 12 tutar × adım seçeneğinde (1000/5000/10000 × 7/14/30/60) son adım kalanı ile eşit dilim dolum başına cent ücrette 0 fark verir (ölçüldü, node); kural yine pilotun (:543 kalıbın dolum kuralı)
 u02-duz-ucret-float	ÖLDÜ
 c01-kart-yayma-p14te-dolu	ÖLDÜ
-c02-kart-adim-p06da-dolu	ÖLDÜ
+c02-kart-adim-4h-uretir	ÖLDÜ (S-P14-2cm; önceki c02 «P06'da dolu» kanca daraltılınca eşdeğer oldu — P06 sabitleri p14Sabitleri'nde atar → null)
 c03-kart-suresi-adimi-saymaz	ÖLDÜ
 c04-kart-adim-araligi-denetlenmez	ÖLDÜ
 öldü 38 / 39 · eşdeğer 1 · yaşayan 0

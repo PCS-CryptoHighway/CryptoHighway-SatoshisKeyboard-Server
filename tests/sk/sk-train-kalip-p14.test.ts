@@ -20,6 +20,7 @@ import {
   gostergeBolgesi,
   hizPayi,
   normCdf,
+  P14_ARALIK_MS,
   p14IstemciTurAc,
   p14Kalibi,
   p14Gostergesi,
@@ -30,7 +31,7 @@ import {
   type P14IcKarari,
   type P14Sonucu,
 } from '../../src/features/sk-train/kalip/zamana-yayma-p14'
-import { P14GorunurDurumSemasi, P14OnizlemeDtoSemasi } from '../../src/features/sk-train/train.schema'
+import { ADIM_ARALIKLARI, P14GorunurDurumSemasi, P14OnizlemeDtoSemasi } from '../../src/features/sk-train/train.schema'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Herhangi = any
@@ -266,6 +267,12 @@ describe('K · kurallar', () => {
     // kartın anahtar kümesi dışında aralık (P14 `ARALIKLAR` 1m · 1h · 1d) → hata: anahtarsız süre yok
     expect(() => kartAdimi({ kartAdim: () => ({ sayi: 7, aralik: '4h' }) }, S)).toThrow(RangeError)
     expect(kartAdimi({ kartAdim: () => ({ sayi: 7, aralik: '1h' }) }, S)).toEqual({ sayi: 7, aralik: '1h' })
+    // Onay 229 notu (4h adım anahtarı yok): P14 kodu 4h ÜRETMEZ — kip aralıkları 1m · 1h · 1d (`P14_ARALIK_MS`), 4h'li ders sabiti
+    // `p14Sabitleri`nde reddedilir, kart kancası null döner (atmaz). Kart anahtar kümesi = kip aralıkları, tam.
+    expect(Object.keys(P14_ARALIK_MS).sort()).toEqual([...ADIM_ARALIKLARI].sort())
+    expect(() => p14Sabitleri({ ...S, ARALIKLAR: s('1m,1h,4h,1d') })).toThrow(RangeError)
+    expect([ek.kartAdim!({ ...S, CFG_IV: s('4h') }), ek.kartAdim!({ ...S, ARALIKLAR: s('1m,1h,4h,1d'), CFG_IV: s('4h') })]).toEqual([null, null]) // kanca 4h üretmez, atmaz
+    expect(kartAdimi(ek, { ...S, CFG_IV: s('4h') })).toBeNull() // kart üreticisi de (GET /dersler 500 olmaz)
   })
 
   it('gösterge `gun` hiç pencere alt sınırının (60) altında değil: 59 gün → null, 60 → gun 60 (DTO şeması sınırı dersten bağımsız; Server üretmez)', () => {

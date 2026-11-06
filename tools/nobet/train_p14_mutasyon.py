@@ -94,8 +94,8 @@ MUTANTLAR = [
     # c: S-P14-2c kart sözü (K7)
     ('c01-kart-yayma-p14te-dolu', K, "      return p14KipiMi(s) ? null : { parca: tamsayi(s, 'CFG_N'), aralik: metin(s, 'CFG_IV') };",
      "      return { parca: tamsayi(s, 'CFG_N'), aralik: metin(s, 'CFG_IV') };", T + TK),
-    ('c02-kart-adim-p06da-dolu', K, "      return p14KipiMi(s) ? { sayi: tamsayi(s, 'CFG_N'), aralik: metin(s, 'CFG_IV') } : null;",
-     "      return { sayi: tamsayi(s, 'CFG_N'), aralik: metin(s, 'CFG_IV') };", T + TK),
+    ('c02-kart-adim-4h-uretir', K, "      return p14Sabitleri(s).araliklar.includes(iv) ? { sayi: tamsayi(s, 'CFG_N'), aralik: iv } : null;",
+     "      return { sayi: tamsayi(s, 'CFG_N'), aralik: iv };", T + TK),
     ('c03-kart-suresi-adimi-saymaz', TS, "|| mumSecimi !== null || adim !== null ? null",
      "|| mumSecimi !== null ? null", TK),
     ('c04-kart-adim-araligi-denetlenmez', K, "!(ADIM_ARALIKLARI as readonly string[]).includes(a.aralik)",
