@@ -74,7 +74,7 @@ import { binancePerpKaynagi, markAraligi, perpGirdisi, perpIslemMumKaynagi, type
 import { perpSonIslemFiyati } from './p15.perp';
 import { trainIcerigi, type TrainIcerigi } from './icerik.yukleyici';
 import { ustalikDurumu } from './ilerleme.service';
-import { kartAdimi, kartBolgesi, kartMumSecimi, kartOkumasi, kartTahmini, kartYaymasi, sunucuAcarMi, trainKalipKaydi } from './kalip.kayit';
+import { kartAdimi, kartBolgesi, kartItkisi, kartMumSecimi, kartOkumasi, kartTahmini, kartYaymasi, sunucuAcarMi, trainKalipKaydi } from './kalip.kayit';
 import type { CumleSatiri } from './sonuc.cumlesi';
 import { olayZilMetni, zilMetni } from './zil.metni';
 import { turYeriAta } from './tur.atama';
@@ -304,6 +304,11 @@ export interface KalipEki {
    * Tek kaynak: `kalip.kayit.ts` › `kartTahmini` (iki kart üreticisi).
    */
   kartTahmin?(sabitler: DersSabitleri): { sayi: number };
+  /**
+   * S-P16-M (P16-PLAN d1 E1): sefer itki çağrısıyla biter (`hedefTur` null) → kart `itki` {sayi, sembol, aralik}. Tek kaynak:
+   * `kalip.kayit.ts` › `kartItkisi` (iki kart üreticisi); kanca atsa ya da bozuk sayı verse kart `itki` null (ATMAZ).
+   */
+  kartItki?(sabitler: DersSabitleri): { sayi: number; sembol: number; aralik: string };
   /**
    * P11-PLAN §4 S5: tur başına mumu oyuncu seçer → kart `mumSecimi` (`train:kart.mumSecimi`). Kalıp düzeyinde değil DERS
    * düzeyinde (`tp-sl-tur` P01 · P05 · P11): null = bu ders mum seçtirmiyor. Doluysa `sure` null. Tek kaynak:
@@ -918,6 +923,7 @@ export class TurServisi implements HatServisi {
     const tahmin = kartTahmini(o.kalip, ders.sabitler);
     const mumSecimi = kartMumSecimi(o.kalip, ders.sabitler);
     const adim = kartAdimi(o.kalip, ders.sabitler);
+    const itki = kartItkisi(o.kalip, ders.sabitler);
     return {
       id: ders.id,
       baslik: ders.metin[dil].baslik,
@@ -935,6 +941,7 @@ export class TurServisi implements HatServisi {
       tahmin, // P10 §4 S5: ölçülen tahmin sayısı
       mumSecimi, // P11 §4 S5: tur sayısı · oyuncunun seçtiği iki mum
       adim, // S-P14-2c K7: P14 adım sayısı · aralık
+      itki, // S-P16-M: itki çağrısı sayısı · coin · mum
       kaynakIzleri: [...new Set(Object.values(ders.sabitler).map((x) => x.kaynakIzi))].sort(),
       oyuncuDurumu: kilitli ? 'kilitli' : s?.acik ? 'devam' : s?.biten ? 'bitti' : 'acik',
       kosul: kilitli ? kilit.kosul?.[dil] ?? null : null,

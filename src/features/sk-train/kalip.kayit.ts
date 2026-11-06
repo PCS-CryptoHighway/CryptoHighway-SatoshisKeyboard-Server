@@ -1677,6 +1677,22 @@ export function kartTahmini(kalip: Pick<KalipEki, 'kartTahmin'> | null | undefin
 }
 
 /**
+ * S-P16-M (P16-PLAN d1 E1 · kabul a): ders kartının `itki`si — kalıp ekinin `kartItki(sabitler)`ı; tanımlı değilse null.
+ * İki kart üreticisi bu tek yerden okur. `GET /dersler` `try`'sız (P14 E4 b): kanca ATARSA ya da sayılar tamsayı ≥ 1 / aralık
+ * tanınan mum değilse null döner — kart «—» der, sayı uydurulmaz, liste düşmez.
+ */
+export function kartItkisi(kalip: Pick<KalipEki, 'kartItki'> | null | undefined, sabitler: DersSabitleri): { sayi: number; sembol: number; aralik: string } | null {
+  try {
+    const t = kalip?.kartItki?.(sabitler);
+    if (!t) return null;
+    if (!Number.isInteger(t.sayi) || t.sayi < 1 || !Number.isInteger(t.sembol) || t.sembol < 1 || aralikMs(t.aralik) === null) return null;
+    return { sayi: t.sayi, sembol: t.sembol, aralik: t.aralik };
+  } catch {
+    return null;
+  }
+}
+
+/**
  * P11-PLAN §4 S5 (S-P11-1): ders kartının `mumSecimi`i — kalıp ekinin `kartMumSecimi(sabitler)`ı; tanımlı değilse ya da
  * ders mum seçtirmiyorsa null. İki kart üreticisi bu tek yerden okur. Tur tamsayı ≥ 1, iki aralık da tanınan mum olmalı (uydurma yok).
  */

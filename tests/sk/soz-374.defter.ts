@@ -159,4 +159,6 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // + `piyasa.emir.eksik`) cümle biçimine döndü, anlam ve sayılar aynı → defterde, Onay 230'u bekliyor. Yazan onaylamaz (KARAR 81 c).
 // Onay 230 (`DENETIM-TR-ONAY-230.md`, başka göz): 17/17 ONAY, değişiklik yok → mühür `m3-sebep-rol` R6 ONAY_230 (+ EN); defter yine boş.
 // Onay 229 (DENETIM-TR-ONAY-229.md, başka göz): S-P14-2c'nin 6 kart sözü ONAY, değişiklik yok → defter boş.
-export const SOZ_374_I18N_ONAYSIZ: string[] = [];
+// S-P16-M (orkestra KARARI 11-07, KARAR 138): P16 itki çağrısı push başlığı kod içinden i18n kataloğuna doğdu
+// (`train:push.baslik.p16`; P15'inki S-P15-3a'da) → defterde, iki başlık tek Onay 231'de okunur. Yazan onaylamaz (KARAR 81 c).
+export const SOZ_374_I18N_ONAYSIZ: string[] = ['train:push.baslik.p16'];

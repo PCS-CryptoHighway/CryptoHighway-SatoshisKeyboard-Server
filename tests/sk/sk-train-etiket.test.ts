@@ -560,6 +560,26 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     expect([p03.en.baslik, p05.en.baslik]).toEqual(['Train · range break', 'Train · move flagged']);
   });
 
+  it('S-P16-M · P16 itki çağrısı push başlığı kendi metni (P16-PLAN §4 S13; Onay bekler); P03/P05 başlık ve gövde baytı aynı', () => {
+    const an = new Date('2026-10-08T10:15:42Z');
+    expect(turOlayiPushMetni('itki', 'P16', 'SHORT', 'ETHUSDT', an)).toEqual({
+      en: { baslik: 'Train · impulse call', govde: 'P16 · SHORT ETHUSDT · until 10:15:42 UTC' },
+      tr: { baslik: 'Train · itki çağrısı', govde: "P16 · SHORT ETHUSDT · 10:15:42 UTC'ye kadar" },
+    });
+    // KARAR 138 (orkestra 11-07): başlık i18n kataloğundan (`train:push.baslik.p16`), TR Onay 231'e dek onaysız defterde
+    expect([EN['push.baslik.p16'], TR['push.baslik.p16']]).toEqual(['Train · impulse call', 'Train · itki çağrısı']);
+    const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
+    expect(manifest.i18n.onaysiz.tr).toEqual(['train:push.baslik.p16']);
+    expect(turOlayiPushMetni('cagri', 'P03', 'LONG', 'BTCUSDT', an)).toEqual({
+      en: { baslik: 'Train · range break', govde: 'P03 · LONG BTCUSDT · until 10:15:42 UTC' },
+      tr: { baslik: 'Train · kırılım', govde: "P03 · LONG BTCUSDT · 10:15:42 UTC'ye kadar" },
+    });
+    expect(turOlayiPushMetni('isaret', 'P05', 'LONG', 'BTCUSDT', an)).toEqual({
+      en: { baslik: 'Train · move flagged', govde: 'P05 · LONG BTCUSDT · until 10:15 UTC' },
+      tr: { baslik: 'Train · hareket işaretlendi', govde: "P05 · LONG BTCUSDT · 10:15 UTC'ye kadar" },
+    });
+  });
+
   it('R3 ZAYIF #1: kart.sure çoğulu tur sayısında (p2); EN one tekil ROUND, TR iki biçimde de onaylı tek bayt', () => {
     const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8')).i18n;
     expect(manifest.cogul['train:kart.sure']).toBe('p2');

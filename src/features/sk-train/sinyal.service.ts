@@ -108,7 +108,8 @@ export interface TrainTurOlayiBildirimi {
   turId: string;
   dersId: string;
   /** S-P15-2: `sikisma` = P15 perp kırılım çağrısı (P03 metni ve baytı değişmez, d1 K8). */
-  tur: 'cagri' | 'isaret' | 'sikisma';
+  /** S-P16-M: `itki` = P16 itki çağrısı (metni i18n `train:push.baslik.p16`). */
+  tur: 'cagri' | 'isaret' | 'sikisma' | 'itki';
   yon: 'LONG' | 'SHORT';
   sembol: string;
   /** Kararın gerçek son anı (P03 `sonKararMs` · P05 `pencereBitisMs`). */

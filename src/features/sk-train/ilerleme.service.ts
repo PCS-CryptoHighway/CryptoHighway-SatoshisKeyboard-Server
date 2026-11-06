@@ -49,7 +49,7 @@ import type { Dil } from '../sk-ilerleme/ilerleme.metin.tr';
 import { etkinSeri } from '../sk-ilerleme/seri.service';
 import { trainIcerigi, type TrainIcerigi } from './icerik.yukleyici';
 import { bitenDeneyimMi } from './kalip.arayuz';
-import { kartAdimi, kartBolgesi, kartMumSecimi, kartOkumasi, kartTahmini, kartYaymasi, sunucuAcarMi, trainKalipKaydi } from './kalip.kayit';
+import { kartAdimi, kartBolgesi, kartItkisi, kartMumSecimi, kartOkumasi, kartTahmini, kartYaymasi, sunucuAcarMi, trainKalipKaydi } from './kalip.kayit';
 import { P02TeklifSemasi, girisGecikmesiMs, kisiselSureOzeti } from './kalip/sinyal-seferi';
 import { KOSUL_ANAHTARI, ODUL_ANAHTARI, USTALIK_ANAHTARI, YOL_ANAHTARI, odulYaz, rozetKazanildiMi } from './odul';
 import { TRAIN_ODUL_OLAYLARI, odulSatiri, odulTablosu, type OdulTablosu } from './odul.okuyucu';
@@ -280,6 +280,7 @@ export function dersKarti(
     tahmin: kartTahmini(trainKalipKaydi().find((k) => k.id === d.kalip), d.sabitler),
     mumSecimi: kartMumSecimi(trainKalipKaydi().find((k) => k.id === d.kalip), d.sabitler),
     adim: kartAdimi(trainKalipKaydi().find((k) => k.id === d.kalip), d.sabitler),
+    itki: kartItkisi(trainKalipKaydi().find((k) => k.id === d.kalip), d.sabitler),
     kaynakIzleri: [...new Set(Object.values(d.sabitler).map((s) => s.kaynakIzi))].sort(),
     oyuncuDurumu,
     kosul,

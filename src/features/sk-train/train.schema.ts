@@ -257,6 +257,11 @@ export const DersKartiDtoSemasi = z
      * P14'te `yayma` null (eski build P06 sözünü basmaz); doluysa `sure` null; bu kip dışında null.
      */
     adim: z.object({ sayi: z.number().int().min(1), aralik: z.enum(ADIM_ARALIKLARI) }).strict().nullable(),
+    /**
+     * S-P16-M (P16-PLAN d1 E1): sefer = `sayi` itki çağrısı (P16: `ROUND`), `sembol` coin sayısı, `aralik` mum (pilot kare 1
+     * «6 İTKİ · 3 COIN · 15DK»). Kalıp `kartItki` kancasından; sabit eksik/bozuksa null (kart kancası ATMAZ, P14 E4 b). Bu kalıp dışında null.
+     */
+    itki: z.object({ sayi: z.number().int().min(1), sembol: z.number().int().min(1), aralik: TrainAralikSemasi }).strict().nullable(),
     kaynakIzleri: z.array(z.string()),
     oyuncuDurumu: z.enum(OYUNCU_DERS_DURUMLARI),
     /** Kilitliyse açılma koşulu (tek satır, KARAR 15). */

@@ -25,6 +25,8 @@
  */
 import { NotificationTopic, type PrismaClient } from '@prisma/client';
 
+import trainEn from '../../content/sk/i18n/en/train.json';
+import trainTr from '../../content/sk/i18n/tr/train.json';
 import logger from '../../core/config/logger';
 import type { Mum } from '../market/klines.service';
 import { ATR_GECMISI } from './atr';
@@ -79,6 +81,8 @@ export interface SunucuIsiSonucu {
   p15: number;
   /** S-P15-2: akışı sunucunun yazdığı (seçimsiz) P15 çağrısı. */
   p15Akis: number;
+  /** S-P16-M: açılan P16 itki çağrısı (dal iskeleti; kural S-P16-2). */
+  p16: number;
 }
 
 /** P02 penceresi push metni: olgu (yön · sembol · gerçek son süre), vaat yok (KARAR 14c · 37). */
@@ -94,12 +98,14 @@ export function sinyalPushMetni(dersId: string, yon: 'LONG' | 'SHORT', sembol: s
  * Blok 533 · KARAR 138: P03 kırılım çağrısı / P05 işaret push metni — P02 ile aynı biçim (olgu: yön · sembol ·
  * gerçek son süre; vaat ve uydurma aciliyet yok). P03 penceresi 60 sn → saniyeli saat.
  */
-export function turOlayiPushMetni(tur: 'cagri' | 'isaret' | 'sikisma', dersId: string, yon: 'LONG' | 'SHORT', sembol: string, bitis: Date) {
+export function turOlayiPushMetni(tur: 'cagri' | 'isaret' | 'sikisma' | 'itki', dersId: string, yon: 'LONG' | 'SHORT', sembol: string, bitis: Date) {
   const saat = bitis.toISOString().slice(11, tur === 'isaret' ? 16 : 19);
   const baslik = tur === 'cagri'
     ? { en: 'Train · range break', tr: 'Train · kırılım' }
     : tur === 'sikisma'
       ? { en: 'Train · perp range break', tr: 'Train · perp kırılım' } // S-P15-2 (d1 K8): P15 metni; P03 baytı aynı
+      : tur === 'itki'
+        ? { en: trainEn['push.baslik.p16'], tr: trainTr['push.baslik.p16'] } // S-P16-M (P16-PLAN §4 S13): i18n kataloğu, Onay 231
       : { en: 'Train · move flagged', tr: 'Train · hareket işaretlendi' };
   return {
     en: { baslik: baslik.en, govde: `${dersId} · ${yon} ${sembol} · until ${saat} UTC` },
@@ -156,7 +162,7 @@ export class TrainSunucuIsleri {
    * ortak bütçe). Yön, sembol ve gerçek son süre turun görünür durumundan (P03 `sonKararMs`, P05
    * `pencereBitisMs`); bildirim düşerse tur açılmış kalır (bildirim defter değildir).
    */
-  private async olayBildir(userId: string, dersId: string, tur: 'cagri' | 'isaret' | 'sikisma', t: TurDto): Promise<void> {
+  private async olayBildir(userId: string, dersId: string, tur: 'cagri' | 'isaret' | 'sikisma' | 'itki', t: TurDto): Promise<void> {
     if (!this.o.bildirici.turOlayiAcildi) return;
     try {
       const g = (t.gorunurDurum ?? {}) as { sonKararMs?: unknown; pencereBitisMs?: unknown; yon?: unknown };
@@ -181,8 +187,8 @@ export class TrainSunucuIsleri {
   }
 
   async tikle(an: Date): Promise<SunucuIsiSonucu> {
-    const sonuc: SunucuIsiSonucu = { p02: 0, p05: 0, p03: 0, p15: 0, p15Akis: 0 };
-    for (const [ad, f] of [['p02', () => this.p02(an, sonuc)], ['p05', () => this.p05(an, sonuc)], ['p03', () => this.p03(an, sonuc)], ['p15', () => this.p15(an, sonuc)]] as const) {
+    const sonuc: SunucuIsiSonucu = { p02: 0, p05: 0, p03: 0, p15: 0, p15Akis: 0, p16: 0 };
+    for (const [ad, f] of [['p02', () => this.p02(an, sonuc)], ['p05', () => this.p05(an, sonuc)], ['p03', () => this.p03(an, sonuc)], ['p15', () => this.p15(an, sonuc)], ['p16', () => this.p16(an, sonuc)]] as const) {
       try {
         await f();
       } catch (error) {
@@ -372,5 +378,15 @@ export class TrainSunucuIsleri {
         logger.warn('sk.train.p15_akis_yazilamadi', { turId: x.id, kod: error instanceof TrainHatasi ? error.kod : String((error as Error)?.message ?? error) });
       }
     }
+  }
+
+  // ── P16 (S-P16-M iskelet) ───────────────────────────────────────────────
+  /**
+   * P16-PLAN §4 S4 · d1 E1: itki çağrısını sunucu açar, 15m kapanışta (P05 deseni). Bu dilim yalnız dalı ve sayacı
+   * kurar; kural (`itkiOlc` · `itkiAcilabilirMi` · `itkiAc`, idemKey `p16:<sefer>:<sym>:<mum>`) ve push S-P16-2'de.
+   * Kalıp kayıtta hazır değilken (`seferTanimi` null) oynanabilir `itki` dersi yok → kaynağa istek gitmez.
+   */
+  private async p16(_an: Date, _sonuc: SunucuIsiSonucu): Promise<void> {
+    await this.dersler('itki');
   }
 }

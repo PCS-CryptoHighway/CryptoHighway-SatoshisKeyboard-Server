@@ -42,7 +42,7 @@ export async function tikle(hat: MumHatti, now: Date = new Date(), isler?: Train
   const bas = Date.now();
   const s = await hat.tikle(now);
   const i = isler ? await isler.tikle(now) : null;
-  if (s.sorgu > 0 || s.kopusVoid > 0 || (i && i.p02 + i.p03 + i.p05 + i.p15 + i.p15Akis > 0)) logger.info('sk.train.tick.duration', { durationMs: Date.now() - bas, ...s, ...(i ?? {}) });
+  if (s.sorgu > 0 || s.kopusVoid > 0 || (i && i.p02 + i.p03 + i.p05 + i.p15 + i.p15Akis + i.p16 > 0)) logger.info('sk.train.tick.duration', { durationMs: Date.now() - bas, ...s, ...(i ?? {}) });
   return { ...s, ...(i ?? {}) };
 }
 

@@ -32,7 +32,7 @@ import { hamDefterCevir } from '../../src/features/sk-train/derinlik';
 import { isaretliSanalDolar } from '../../src/features/sk-train/zil.metni';
 import { trainIcerigiOku, trainSemaJson, type TrainIcerigi } from '../../src/features/sk-train/icerik.yukleyici';
 import { BellekTurMotoru, TRAIN_HATA_HTTP, TrainHatasi, type CanliFiyat, type DersSabitleri } from '../../src/features/sk-train/kalip.arayuz';
-import { KALIP_BAGLARI, kartMumSecimi, kartOkumasi, kartTahmini, kartYaymasi, trainKalipKaydi } from '../../src/features/sk-train/kalip.kayit';
+import { KALIP_BAGLARI, kartItkisi, kartMumSecimi, kartOkumasi, kartTahmini, kartYaymasi, trainKalipKaydi } from '../../src/features/sk-train/kalip.kayit';
 import { zamanaYaymaKipi } from '../../src/features/sk-train/kalip/zamana-yayma-kip';
 import { BOLGE_SABITLERI } from '../../src/features/sk-train/kalip/bolge';
 import { P03_SABITLERI, cagriKalibi } from '../../src/features/sk-train/kalip/cagri';
@@ -381,6 +381,20 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     expect(Object.keys(s).filter((a) => /^(TP_SL_|STOP_)/.test(a) || ['FLAG_MS', 'IVLER', 'SERIES', 'SYMS'].includes(a))).toEqual([]);
   });
 
+  it('S-P16-M · kart `itki`: kanca sabitlerden {sayi, sembol, aralik}; kanca atar ya da sayı bozuksa null (ATMAZ, P14 E4 b); bugün hiçbir kalıp vermez; DTO alanı katı', () => {
+    const S = { ROUND: { deger: 6, kaynakIzi: 'X' } } as unknown as DersSabitleri;
+    expect(kartItkisi({ kartItki: () => ({ sayi: 6, sembol: 3, aralik: '15m' }) }, S)).toEqual({ sayi: 6, sembol: 3, aralik: '15m' });
+    for (const bozuk of [
+      () => { throw new RangeError('train: sayı sabiti yok: ROUND'); },
+      () => ({ sayi: 0, sembol: 3, aralik: '15m' }), () => ({ sayi: 2.5, sembol: 3, aralik: '15m' }), () => ({ sayi: 6, sembol: 0, aralik: '15m' }),
+      () => ({ sayi: 6, sembol: 3, aralik: '7m' }), () => ({ sayi: Number.NaN, sembol: 3, aralik: '15m' }),
+    ]) expect(kartItkisi({ kartItki: bozuk as never }, S)).toBeNull();
+    expect([kartItkisi(undefined, S), kartItkisi({}, S)]).toEqual([null, null]);
+    expect(trainKalipKaydi().filter((x) => x.kartItki).map((x) => x.id)).toEqual([]);
+    expect(DersKartiDtoSemasi.shape.itki.safeParse({ sayi: 6, sembol: 3, aralik: '15m' }).success).toBe(true);
+    for (const x of [{ sayi: 0, sembol: 3, aralik: '15m' }, { sayi: 6, sembol: 3, aralik: '15m', fazla: 1 }, { sayi: 6, aralik: '15m' }]) expect(DersKartiDtoSemasi.shape.itki.safeParse(x).success).toBe(false);
+    expect(DersKartiDtoSemasi.shape.itki.safeParse(null).success).toBe(true);
+  });
   it('S-P10-1 · sözleşme: önizleme `r`/`ort`/`bolge` taşımaz; coin kodu USDT\'siz; tahmin adımı tamsayı; görünür durum katı; PENCERE_ESKI 409', () => {
     // önizleme: kilitten önce ölçüm yok (P10-PLAN §4 S8) — alan kümesi birebir, sızıntı alanı reddedilir
     expect(Object.keys(IkiliOnizlemeDtoSemasi.shape).sort()).toEqual(['a', 'b', 'canli', 'eksik', 'kalip', 'kilitAcik', 'neden', 'okunduMs', 'pencereMs', 'seri'].sort());
@@ -1740,6 +1754,7 @@ describe('R3 · Blok 542 · GET /sefer/:id bekleme alanları (KARAR 146; kalıp 
     expect([satir(sefer.p05Olcer).esikteMi, satir(sefer.p05Olcer).ust, satir(sefer.p05Olcer).yon]).toEqual([true, true, ilk.dir > 0 ? 'LONG' : 'SHORT']);
     expect(satir(sefer.p05Olcer).hareketAtr).toBeCloseTo(satir(sefer.p05Olcer).oran * Number(sabitler('P05').TH!.deger), 12);
     expect((await isler().tikle(new Date(simdi))).p05).toBe(1); // worker aynı ölçümle işaret açtı
+    expect((await isler().tikle(new Date(simdi))).p16).toBe(0); // S-P16-M: P16 dalı iskelet — oynanabilir `itki` dersi yok, çağrı açılmaz
     const s = await svc.sefer(UID, sefer.id);
     expect(s.turlar).toHaveLength(1);
     expect(s.p05Olcer).toEqual(sefer.p05Olcer);

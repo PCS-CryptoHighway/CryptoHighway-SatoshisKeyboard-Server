@@ -707,5 +707,6 @@
  "p15.karne.baslik": "Sıkışma turu",
  "p15.karne.akisTuttu": "ZORUNLU AKIŞ · TUTTU",
  "p15.karne.akissizTuttu": "AKIŞSIZ · TUTTU",
- "p15.karakter.bekliyor": "Cümle 5 sayılan kırılımdan sonra, senin kırılım ve seçimlerinle gelir."
+ "p15.karakter.bekliyor": "Cümle 5 sayılan kırılımdan sonra, senin kırılım ve seçimlerinle gelir.",
+ "push.baslik.p16": "Train · itki çağrısı"
 }
