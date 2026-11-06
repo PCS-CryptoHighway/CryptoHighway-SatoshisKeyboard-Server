@@ -10,7 +10,8 @@
  *                     emsali), okuma hatası nöbeti düşürmez (o parça null / boş).
  */
 import logger from '../../core/config/logger';
-import { perpTakerPayi, type TakerPayi } from './perp.kaynak';
+import { perpTakerPayiBellekli } from './p15.perp';
+import type { TakerPayi } from './perp.kaynak';
 import type { AkisRozeti } from './train.schema';
 import { akisRozeti } from './kalip/sikisma';
 import { LIQ_SYMS, type LiqSym } from './zorunlu-akis.kayit';
@@ -30,7 +31,8 @@ const liqSym = (s: string): s is LiqSym => (LIQ_SYMS as readonly string[]).inclu
 export function varsayilanP15Okuyuculari(): P15Okuyuculari {
   return {
     akisOku: async (s, yon, from, to, simdi) => (liqSym(s) ? akisOku(s, yon, from, to, simdi) : null),
-    takerPayi: (s, aralik, acilisMs) => perpTakerPayi(s, aralik, acilisMs),
+    // S-P15-M2: 3 sn ortak bellek + IP bütçesi (`p15.perp.ts`); ağırlık 1/okuma.
+    takerPayi: (s, aralik, acilisMs) => perpTakerPayiBellekli(s, aralik, acilisMs, Date.now()),
     sonEmirler: (ss, n, simdi) => sonZorunluEmirler(ss.filter(liqSym), n, simdi),
   };
 }
@@ -56,6 +58,25 @@ export async function p15IcKarari(
     o.takerPayi(c.sembol, aralik, c.kirilimMumMs).catch(() => null),
   ]);
   return { akis: akisRozeti(okuma), takerPayi: taker ? taker.pay : null };
+}
+
+const ROZET_MEMO_MS = 1000;
+let rozetMemo = new WeakMap<P15Okuyuculari, Map<string, { anMs: number; p: Promise<P15IcKarari> }>>();
+
+/**
+ * S-P15-M2 (denetim N3 · d1 E2 c): açık çağrının CANLI rozeti (bekleme) — pencere [kırılım mumu, şimdi]; aynı çağrı için
+ * 1 sn paylaşılır (her GET /sefer'de yeni Redis + taker okuması yok). Seçimde donan rozet bu bellekten GEÇMEZ (`p15IcKarari`).
+ */
+export function p15CanliRozet(o: P15Okuyuculari, c: { sembol: string; yon: 1 | -1; kirilimMumMs: number }, aralik: string, simdi: number): Promise<P15IcKarari> {
+  const m = rozetMemo.get(o) ?? new Map<string, { anMs: number; p: Promise<P15IcKarari> }>();
+  rozetMemo.set(o, m);
+  const anahtar = `${c.sembol}|${c.yon}|${c.kirilimMumMs}|${aralik}`;
+  const v = m.get(anahtar);
+  if (v && simdi - v.anMs < ROZET_MEMO_MS && simdi >= v.anMs) return v.p;
+  const p = p15IcKarari(o, c, aralik, simdi, simdi);
+  m.set(anahtar, { anMs: simdi, p });
+  for (const [k, x] of m) if (simdi - x.anMs > 60_000) m.delete(k);
+  return p;
 }
 
 export interface P15NobetAkisi {
@@ -108,4 +129,5 @@ export function p15Nobet(o: P15Okuyuculari, semboller: readonly string[], aralik
 /** Testler: paylaşılan nöbet belleğini boşalt. */
 export function p15NobetBelleginiSil(): void {
   nobetMemo.clear();
+  rozetMemo = new WeakMap();
 }

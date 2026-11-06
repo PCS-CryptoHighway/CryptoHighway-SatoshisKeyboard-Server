@@ -29,7 +29,7 @@ MUTANTLAR = [
     ('m14-pencere-sonu-simdi', KY, "p15IcKarari(o, dv, c.aralik, dv.secimMs, Math.max(b.saat(), dv.secimMs))", "p15IcKarari(o, dv, c.aralik, Math.max(b.saat(), dv.secimMs), Math.max(b.saat(), dv.secimMs))"),
     ('m15-karar-sonrasi-atar', KY, "      } catch (error) {\n        logger.warn('sk.train.p15_karar_sonrasi_failed'", "      } catch (error) {\n        if (error) throw error\n        logger.warn('sk.train.p15_karar_sonrasi_failed'"),
     ('m16-K2-karar-oncesi-mum', KY, "    piyasa: 'usdm-perp-islem',\n    canliSembol", "    piyasa: 'usdm-perp-islem',\n    kararOncesiMumlar: true,\n    canliSembol"),
-    ('m17-canli-rozet-pencere', KY, "const ic = await p15IcKarari(o, dv, c.aralik, b.simdiMs, b.simdiMs);", "const ic = await p15IcKarari(o, dv, c.aralik, dv.sonKararMs, b.simdiMs);"),
+    ('m17-canli-rozet-pencere', OK, "  const p = p15IcKarari(o, c, aralik, simdi, simdi);", "  const p = p15IcKarari(o, c, aralik, c.kirilimMumMs + 1, simdi);"),
     ('m18-taker-alici', OK, "return { akis: akisRozeti(okuma), takerPayi: taker ? taker.pay : null }", "return { akis: akisRozeti(okuma), takerPayi: taker ? taker.alici : null }"),
     ('m19-is-pencere-sonu-t', SI, "await p15IcKarari(ok, dv, aralik, dv.secimMs ?? dv.sonKararMs, t)", "await p15IcKarari(ok, dv, aralik, t, t)"),
     ('m20-is-bir-kez-degil', SI, "      if (dv.akis !== null || t < dv.sonKararMs) continue;", "      if (t < dv.sonKararMs) continue;"),

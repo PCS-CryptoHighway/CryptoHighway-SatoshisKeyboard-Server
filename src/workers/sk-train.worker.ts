@@ -28,7 +28,8 @@ import { redisCanliOrnekler } from '../features/sk-train/canli.fiyat';
 import prisma from '../core/config/db';
 import { trainIcerigi } from '../features/sk-train/icerik.yukleyici';
 import { MumHatti, binanceIslemKaydi, binanceMumKaynagi, type TikSonucu } from '../features/sk-train/mum.service';
-import { binancePerpKaynagi, perpHatKaynagi, perpIslemMumKaynagi } from '../features/sk-train/perp.kaynak';
+import { perpHatKaynagi, perpIslemMumKaynagi } from '../features/sk-train/perp.kaynak';
+import { perpSonIslemFiyati } from '../features/sk-train/p15.perp';
 import { redisCanliFiyat } from '../features/sk-train/canli.fiyat';
 import { TrainSunucuIsleri, trainSinyalBildirici, type SunucuIsiSonucu } from '../features/sk-train/sunucu.isleri';
 import { turServisi } from '../features/sk-train/tur.service';
@@ -55,14 +56,16 @@ export const varsayilanIsler = (): TrainSunucuIsleri =>
     perpIslem: p15PerpKaynagi(),
   });
 
-/** S-P15-2: P15 sunucu işinin perp kaynağı — son-işlem 15m mumları + son perp işlemi (mark okunmaz). */
+/**
+ * S-P15-2 · S-P15-M2: P15 sunucu işinin perp kaynağı — son-işlem 15m mumları + son perp işlemi (mark okunmaz). Fiyat
+ * `p15.perp.ts` ortak 1 sn belleğinden (API süreciyle Redis üzerinden paylaşılır; ağırlık 2/sn, IP bütçesine bağlı).
+ */
 function p15PerpKaynagi() {
-  const perp = binancePerpKaynagi();
   return {
     mumlar: perpIslemMumKaynagi(),
-    async canli(sembol: string) {
-      const i = await perp.sonIslem(sembol);
-      return i ? { sembol, fiyat: i.fiyat, zamanMs: i.zamanMs, kaynak: `perp-son-islem:${i.kimlik}` } : null;
+    async canli(sembol: string, simdiMs: number) {
+      const i = await perpSonIslemFiyati(sembol, simdiMs);
+      return i ? { sembol, fiyat: i.fiyat, zamanMs: i.zamanMs, kaynak: `perp-son-islem:${i.zamanMs}` } : null;
     },
   };
 }

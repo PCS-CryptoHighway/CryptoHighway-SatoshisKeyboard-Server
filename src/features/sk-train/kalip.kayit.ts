@@ -166,7 +166,7 @@ import {
   type SikismaAcilisi,
   type SikismaDurumu,
 } from './kalip/sikisma';
-import { p15IcKarari, p15Nobet, varsayilanP15Okuyuculari, type P15Okuyuculari } from './p15.okuma';
+import { p15CanliRozet, p15IcKarari, p15Nobet, varsayilanP15Okuyuculari, type P15Okuyuculari } from './p15.okuma';
 import { MUM_GECIKME_MS, aralikMs } from './mum.service';
 import { p02Ayari, p02GorunurDurum, p02Karnesi, sinyalSeferiKalibi, yeniSeferAcilisMs, type P02Durumu, type P02KarneIslemi, type P02Teklifi } from './kalip/sinyal-seferi';
 import {
@@ -1575,7 +1575,7 @@ export function sikismaEkiKur(o: P15Okuyuculari): KalipEki {
       let cagriRozeti = null;
       if (acik) {
         const dv = acik.durumVerisi as SikismaDurumu;
-        const ic = await p15IcKarari(o, dv, c.aralik, b.simdiMs, b.simdiMs);
+        const ic = await p15CanliRozet(o, dv, c.aralik, b.simdiMs); // S-P15-M2 (N3): 1 sn bellek
         cagriRozeti = { sembol: dv.sembol, kirilimMumMs: dv.kirilimMumMs, yon: dv.yon, akis: ic.akis, takerPayi: ic.takerPayi };
       }
       return { p15Izleme: P15IzlemeSemasi.parse({ satirlar, ...nobet, cagriRozeti }) };

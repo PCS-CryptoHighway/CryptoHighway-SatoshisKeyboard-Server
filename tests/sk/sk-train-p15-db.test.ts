@@ -107,6 +107,7 @@ const ortam = (): TurOrtami => ({
   mumlar: { getir: async () => (spotSoruldu.push('mum'), null) },
   perp,
   perpIslemMumlari: kaynak(),
+  perpIslemFiyati: async (s: string) => (s === 'BTCUSDT' && perpFiyat !== null ? { fiyat: perpFiyat, zamanMs: simdi - perpYasMs } : null),
 })
 const svc = new TurServisi(ortam())
 const bildirimler: TrainTurOlayiBildirimi[] = []
