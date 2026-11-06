@@ -569,7 +569,7 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     // KARAR 138 (orkestra 11-07): başlık i18n kataloğundan (`train:push.baslik.p16`), TR Onay 231'e dek onaysız defterde
     expect([EN['push.baslik.p16'], TR['push.baslik.p16']]).toEqual(['Train · impulse call', 'Train · itki çağrısı']);
     const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
-    expect(manifest.i18n.onaysiz.tr).toEqual(['train:p15.karne.bos', 'train:push.baslik.p15', 'train:push.baslik.p16']); // Onay 231 üç satır (S-P16-M + S-P15-3a)
+    expect(manifest.i18n.onaysiz.tr).toEqual([]); // Onay 231 ONAY (üç satır mühürlü, «onay 231»)
     expect(turOlayiPushMetni('cagri', 'P03', 'LONG', 'BTCUSDT', an)).toEqual({
       en: { baslik: 'Train · range break', govde: 'P03 · LONG BTCUSDT · until 10:15:42 UTC' },
       tr: { baslik: 'Train · kırılım', govde: "P03 · LONG BTCUSDT · 10:15:42 UTC'ye kadar" },
@@ -755,6 +755,17 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     }
   });
 
+  it('onay 231: P15 karne boş satırı + P15/P16 push başlıkları TR + EN onaylı baytta (tek mühür; «squeeze/sıkışma» KARAR 10 sapması kabul); defter boş', () => {
+    // `DENETIM-TR-ONAY-231.md` (başka göz): 3/3 ONAY, değişiklik yok. Mühür = sha256[:12] of JSON [[anahtar, değer], …] anahtar sırasıyla.
+    const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
+    const ks = ['p15.karne.bos', 'push.baslik.p15', 'push.baslik.p16'];
+    const muhur = (j: Record<string, string>) => sha(JSON.stringify(ks.map((k) => [k, j[k]])));
+    expect([muhur(TR), muhur(EN)]).toEqual(['3d30c3c92c1f', '28ba9959bb03']);
+    expect([TR['push.baslik.p15'], TR['push.baslik.p16']]).toEqual(['Train · sıkışma kırılımı', 'Train · itki çağrısı']);
+    const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
+    expect(ks.filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
+  });
+
   it('onay 227: P15 (S-P15-1) 53 satır TR + EN onaylı baytta (tek mühür; `p15.cevrimdisi` TR DÜZELT «verisi»); defter boş', () => {
     // `DENETIM-TR-ONAY-227.md` (başka göz): 53 ONAY, 1 bayt: «akışı» → «verisi» («akış» bu derste ölçülen sınıfın adı; ÇEVRİMDIŞI
     // hâli rozetle karışmasın). Mühür = sha256[:12] of JSON [[anahtar, değer], …] anahtar sırasıyla (ONAY_220 biçimi).
@@ -769,7 +780,7 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
     expect(p15(TR).filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
     // Onay 231 bekleyen tam liste (S-P15-3a): P15 karne boş satırı + P15 push başlığı (P16 başlığı S-P16-M ile gelir)
-    expect(manifest.i18n.onaysiz.tr.filter((k: string) => k === 'train:p15.karne.bos' || k.startsWith('train:push.baslik.'))).toEqual(['train:p15.karne.bos', 'train:push.baslik.p15', 'train:push.baslik.p16']);
+    expect(manifest.i18n.onaysiz.tr.filter((k: string) => k === 'train:p15.karne.bos' || k.startsWith('train:push.baslik.'))).toEqual([]); // Onay 231 ONAY
     expect([EN['p15.karne.bos'], TR['p15.karne.bos']]).toEqual(['No round finished yet. Rewards come after 5 counted breaks.', 'Henüz biten tur yok. Ödül 5 sayılan kırılımdan sonra gelir.']);
   });
 

@@ -1,5 +1,9 @@
 # DURUM — Server
 
+## 2026-11-07 · 536 · S-P15-3am — Onay 231 mührü (P15 karne boş · P15/P16 push başlıkları) · dal `sk-536-p15-3am` ← S-P15-3a · Opus 5.5 · orkestra local_938ef051
+- **Onay 231** (`DENETIM-TR-ONAY-231.md`, başka göz): 3/3 ONAY, değişiklik yok; P15 başlığının «squeeze/sıkışma» sapması KABUL (KARAR 10: çağrı açılırken akış ölçülmemiştir; P15 planına d-notu orkestrada).
+- **Mühür:** `sk-train-etiket` «onay 231» — `p15.karne.bos` · `push.baslik.p15` · `push.baslik.p16` TR 3d30c3c92c1f · EN 28ba9959bb03; onaysız defter boş (`index.json` üreteçle + soz-374 L4).
+
 ## 2026-11-07 · 536 · S-P15-3a (metin + M2 notları) — P15 push başlığı i18n'e · `p15.karne.bos` · kaynak öneki ayrımı · `p15.perp` mutantları · dal `sk-536-p15-3a` ← S-P16-M `sk-536-p16-m` ← sk 988f4c38 (tek zincir, DENETIM-INIS-SP16-M) · worktree `../Server-536b` · Opus 5.5 · orkestra local_938ef051 · **iniş orkestranın (S-P16-M ile aynı Onay 231 mührü)**
 - **Neden:** orkestra KARARI 11-07 (KARAR 138: push başlığı i18n + TR Onay; Onay 231 = `push.baslik.p16` + `push.baslik.p15` + `p15.karne.bos`) · `DENETIM-INIS-SP15-2.md` N1 · `DENETIM-INIS-SP15-M2.md` N1 + N2.
 - **Push başlığı:** `turOlayiPushMetni('sikisma')` kod içi sabit yerine `train:push.baslik.p15` (katalog, `zil.metni` emsali). Metin EN «Train · squeeze break» · TR «Train · sıkışma kırılımı» (plan §4 S12 «P15 kendi metni»; push çağrı AÇILIRKEN gider, akış henüz ölçülmemiştir → «forced flow» demek doğrulanmamış iddia olurdu (KARAR 10); onaylı nöbet sözü SIKIŞMA NÖBETİ ile aynı kök). P03/P05 baytı aynı.

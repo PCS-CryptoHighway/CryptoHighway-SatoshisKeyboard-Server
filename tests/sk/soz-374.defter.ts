@@ -164,4 +164,6 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // S-P15-3a (orkestra KARARI 11-07, KARAR 138 · DENETIM-INIS-SP15-2 N1): P15 push başlığı kod içinden i18n kataloğuna doğdu
 // (`train:push.baslik.p15`, S12 «kendi metni»; çağrı açılışında akış ölçülmemiş → «squeeze/sıkışma», nöbet sözüyle aynı kök) +
 // `train:p15.karne.bos` (pilot baytı, iOS I-P15b) → defterde, P16 push başlığıyla tek Onay 231. Yazan onaylamaz (KARAR 81 c).
-export const SOZ_374_I18N_ONAYSIZ: string[] = ['train:p15.karne.bos', 'train:push.baslik.p15', 'train:push.baslik.p16'];
+// Onay 231 (`DENETIM-TR-ONAY-231.md`, başka göz): 3/3 ONAY, değişiklik yok («squeeze/sıkışma» sapması KABUL, KARAR 10) → mühür
+// `sk-train-etiket` «onay 231» (+ EN); defter yine boş.
+export const SOZ_374_I18N_ONAYSIZ: string[] = [];
