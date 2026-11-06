@@ -137,5 +137,7 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // S-P14-1 (542, 11-06): 17 `train:p14.*` sözü 544'ün I-P14 iskeleti için. 16'sı pilot P14 baytı, TR Onay 132 (+ 136) ile onaylı
 // (ADIM · HIZLI PLAN BAŞLANGICI · YETİŞ · YUMUŞAK · ORTA · PAHALI · UCUZ · DEĞERLEME GÖSTERGESİ · GÜNLÜK KAPANIŞ · gösterge … gün ·
 // «Gösterge yok: günlük kapanışlar gelmedi. BAŞLAT kilitli.» · NAKİT · VIRTUAL $ · DÜZ · HIZLI · şerit üçlüsü). Yeni tek söz
-// `p14.iskelet` (pilotta yok) → defterde, Onay 224 bekliyor (yazan onaylamaz, KARAR 81 c).
-export const SOZ_374_I18N_ONAYSIZ: string[] = ['train:p14.iskelet'];
+// `p14.iskelet` (pilotta yok) → defterde, Onay 224 bekledi (yazan onaylamaz, KARAR 81 c). Onay 224 (`DENETIM-TR-ONAY-224.md`, başka göz):
+// `p14.iskelet` ONAY (EN orkestra KARARI «goes live» → «is released», LIVE rozetiyle karışmasın; TR aynı) · `p14.nakit` TR RED
+// «NAKİT · VIRTUAL $» → «NAKİT · SANAL $» (KARAR 52 g / 57; Onay 132 NOT-1) → mühür `sk-train-p14-sozlesme` ONAY_224; defter yine boş.
+export const SOZ_374_I18N_ONAYSIZ: string[] = [];

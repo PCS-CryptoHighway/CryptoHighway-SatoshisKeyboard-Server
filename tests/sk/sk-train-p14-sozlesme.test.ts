@@ -5,6 +5,7 @@
  * - P14 önizlemesi ayrı şema (`kip: 'p14'`); P06 önizleme şeması aynen (P06'nın cevabı `kip` taşımaz, P14'ünki P06 şemasına uymaz).
  * - i18n: 16 söz pilot P14 baytı, TR Onay 132 (+ 136) satırlarıyla aynı bayt; `p14.iskelet` yeni → onaysız defterde.
  */
+import { createHash } from 'crypto'
 import fs from 'fs'
 import path from 'path'
 import { P14GostergeSemasi, P14OnizlemeDtoSemasi, P14OnizlemeSorgusuSemasi, ZamanaYaymaOnizlemeDtoSemasi } from '../../src/features/sk-train/train.schema'
@@ -68,7 +69,8 @@ describe('S-P14-1 · 17 `train:p14.*` sözü', () => {
     'p14.gosterge.baslik': ['VALUATION GAUGE · DAILY CLOSES', 'DEĞERLEME GÖSTERGESİ · GÜNLÜK KAPANIŞ', 13],
     'p14.gosterge.deger': ['gauge {{p1}} · {{p2}} days', 'gösterge {{p1}} · {{p2}} gün', 56],
     'p14.gostergeYok': ['No gauge yet: daily closes have not arrived. START is locked.', 'Gösterge yok: günlük kapanışlar gelmedi. BAŞLAT kilitli.', 69],
-    'p14.nakit': ['CASH · VIRTUAL $', 'NAKİT · VIRTUAL $', 17],
+    // Onay 224 RED → «SANAL $» (KARAR 52 g / 57; Onay 132 NOT-1 «üründe SANAL $»): TR satırı pilot baytı değil, onaylı ürün baytı
+    'p14.nakit': ['CASH · VIRTUAL $', 'NAKİT · SANAL $', 17],
     'p14.plan.duz': ['FLAT', 'DÜZ', 26],
     'p14.plan.hizli': ['PACED', 'HIZLI', 27],
     'p14.serit.orta': ['MIDDLE · NO BUY', 'ORTA · ALIM YOK', 15],
@@ -78,11 +80,17 @@ describe('S-P14-1 · 17 `train:p14.*` sözü', () => {
   it('16 onaylı söz: EN pilot baytı, TR Onay 132 baytı', () => {
     for (const [k, [en, tr]] of Object.entries(ONAYLI)) expect([k, EN[k], TR[k]]).toEqual([k, en, tr])
   })
-  it('anahtar kümesi tam 17; yeni söz `p14.iskelet` onaysız defterde (manifest + soz-374 aynı)', () => {
+  it('anahtar kümesi tam 17; Onay 224 sonrası onaysız defter boş (manifest + soz-374 aynı)', () => {
     expect(Object.keys(EN).filter((k) => k.startsWith('p14.')).sort()).toEqual([...Object.keys(ONAYLI), 'p14.iskelet'].sort())
     expect(Object.keys(TR).filter((k) => k.startsWith('p14.')).sort()).toEqual([...Object.keys(ONAYLI), 'p14.iskelet'].sort())
-    expect([EN['p14.iskelet'], TR['p14.iskelet']]).toEqual(['Both plans open when the lesson goes live.', 'Ders yayına girince iki plan açılır.'])
-    expect(MANIFEST.i18n.onaysiz.tr).toContain('train:p14.iskelet')
+    expect(MANIFEST.i18n.onaysiz.tr).toEqual([])
     expect(SOZ_374_I18N_ONAYSIZ).toEqual(MANIFEST.i18n.onaysiz.tr)
+  })
+  it('ONAY_224 mührü (DENETIM-TR-ONAY-224.md, başka göz): `p14.iskelet` ONAY (EN orkestra KARARI «is released» — LIVE rozetiyle karışmaz) · `p14.nakit` TR RED → «SANAL $»', () => {
+    const sha = (x: string) => createHash('sha256').update(x, 'utf8').digest('hex').slice(0, 12)
+    const ONAY_224: Record<string, [string, string]> = { 'p14.iskelet': ['25ec17b3adf3', '0089c15b2553'], 'p14.nakit': ['feca0976fe73', '21e57155b393'] }
+    expect(Object.fromEntries(Object.keys(ONAY_224).map((k) => [k, [sha(TR[k] ?? ''), sha(EN[k] ?? '')]]))).toEqual(ONAY_224)
+    expect([EN['p14.iskelet'], TR['p14.iskelet']]).toEqual(['Both plans open when the lesson is released.', 'Ders yayına girince iki plan açılır.'])
+    expect(Object.entries(TR).filter(([k, v]) => k.startsWith('p14.') && v.includes('VIRTUAL'))).toEqual([]) // tr/ P14'te VIRTUAL $ yok
   })
 })

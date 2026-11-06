@@ -1,5 +1,15 @@
 # DURUM — Server
 
+## 2026-11-06 · 542 · S-P14-1 Onay 224 — `p14.iskelet` mühürlendi · `p14.nakit` TR «SANAL $» · dal `sk-p14-onay224` ← e3dbcb74
+- **Onay 224** (`DENETIM-TR-ONAY-224.md`, başka göz):
+  - `p14.iskelet` ONAY. EN orkestra KARARI: «goes live» → «Both plans open when the lesson is released.» (LIVE rozetiyle karışmasın). TR değişmedi.
+  - `train:p14.nakit` TR RED → «NAKİT · SANAL $» (KARAR 52 g / 57; Onay 132 NOT-1). `tr/` P14'te VIRTUAL $ kalmadı.
+- **Mühür:** `sk-train-p14-sozlesme` ONAY_224, iki anahtarın TR + EN sha256[:12]'si: `p14.iskelet` 25ec17b3adf3 / 0089c15b2553 · `p14.nakit` feca0976fe73 / 21e57155b393.
+- **Defter:** onaysız defter boş (`index.json` + soz-374). Manifest üreteçle; `--denetle` fark 0, onaysız 0.
+- **Kanıt:**
+  - Hedefli (p14-sozlesme · soz-374 · etiket · canli-dil · tr-dilim-166 · ek-391 · i18n-tohum-ayna): 265/265.
+  - Tam `tests/sk` tek başına, kilitli (19:15–19:21): 194/194 süit, 3848 geçti, 1 skip, kırmızı yok (yük 12 → 50).
+
 ## 2026-11-06 · 542 · S-P14-1 — P14 gösterge DTO'su + önizleme şeması + 17 `train:p14.*` sözü (544 I-P14 iskeleti) · dal `sk-p14` ← sk cb6a7dfe
 - **Şema** (`train.schema.ts`; P06 şemaları aynen, diff 0):
   - `P14GostergeSemasi {puan 0–100, bolge 'cheap'|'mid'|'exp', gun int > 0, pay {gentle, catch} 0–100}` (pilot `band`/`curveRate`; istemci hesaplamaz).

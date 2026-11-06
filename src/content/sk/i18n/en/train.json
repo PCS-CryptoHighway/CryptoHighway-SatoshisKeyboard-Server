@@ -581,7 +581,7 @@
  "p14.gosterge.baslik": "VALUATION GAUGE · DAILY CLOSES",
  "p14.gosterge.deger": "gauge {{p1}} · {{p2}} days",
  "p14.gostergeYok": "No gauge yet: daily closes have not arrived. START is locked.",
- "p14.iskelet": "Both plans open when the lesson goes live.",
+ "p14.iskelet": "Both plans open when the lesson is released.",
  "p14.nakit": "CASH · VIRTUAL $",
  "p14.plan.duz": "FLAT",
  "p14.plan.hizli": "PACED",
