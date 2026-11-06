@@ -32,7 +32,7 @@
   "READER_KARARI": "oyunun kendi kuralı; kaynak = Reader KARARI + dosya:satır"
  },
  "olcum": {
-  "kayit": 176,
+  "kayit": 177,
   "kod_cakismasi": 0,
   "govde_cakismasi_oneksiz": 0,
   "anahtar_cakismasi": 0
@@ -40,7 +40,7 @@
  "sayim": {
   "UYUSMUYOR": 20,
   "DOGRULANDI": 60,
-  "DOGRULANAMADI": 59,
+  "DOGRULANAMADI": 60,
   "READER_KARARI": 37
  },
  "kayitlar": [
@@ -212,6 +212,15 @@
      "satir": 16,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "C-P11 2026-11-06; P11-PLAN-2026-11-06 d2 §3 «Ders sabitleri»."
+    },
+    {
+     "no": 811,
+     "kalem": "Train P12 ders sabiti (tp-sl-tur)",
+     "deger": "ATRN = 14 (Wilder)",
+     "dosya": "Server/src/content/sk/train/dersler/p12.json",
+     "satir": 15,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "C-P12 2026-11-06; P12-PLAN-2026-11-06 §3 «Ders sabitleri»."
     }
    ],
    "balon": {
@@ -573,7 +582,7 @@
    "kategori": "bakiye_para",
    "tur": "OYUN_KURALI",
    "durum": "DOGRULANAMADI",
-   "olgu": "Pilot sanal tutarları: P01 ve P11 risk 100 $, P02/P05 başlangıç 10.000 $, P03/P05 işlem 1.000 $, P07 satış 10.000 $ ve 100–100.000 $ kaydırıcı, P06 tutarlar 1.000/5.000/10.000 $, P08 teminat 50/100/250 $",
+   "olgu": "Pilot sanal tutarları: P01, P11 ve P12 risk 100 $, P02/P05 başlangıç 10.000 $, P03/P05 işlem 1.000 $, P07 satış 10.000 $ ve 100–100.000 $ kaydırıcı, P06 tutarlar 1.000/5.000/10.000 $, P08 teminat 50/100/250 $",
    "gercek_deger": null,
    "kaynak": {
     "ad": null,
@@ -736,6 +745,15 @@
      "satir": 12,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "C-P11 2026-11-06; P11-PLAN-2026-11-06 d2 §3 «Ders sabitleri»."
+    },
+    {
+     "no": 809,
+     "kalem": "Train P12 ders sabiti (tp-sl-tur)",
+     "deger": "RISK = 100",
+     "dosya": "Server/src/content/sk/train/dersler/p12.json",
+     "satir": 12,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "C-P12 2026-11-06; P12-PLAN-2026-11-06 §3 «Ders sabitleri»."
     }
    ],
    "balon": {
@@ -5563,6 +5581,15 @@
      "satir": 24,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "C-P11 2026-11-06; P11-PLAN-2026-11-06 d2 §3 «Ders sabitleri»."
+    },
+    {
+     "no": 812,
+     "kalem": "Train P12 ders sabiti (tp-sl-tur)",
+     "deger": "SEMBOL = BTCUSDT",
+     "dosya": "Server/src/content/sk/train/dersler/p12.json",
+     "satir": 20,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "C-P12 2026-11-06; P12-PLAN-2026-11-06 §3 «Ders sabitleri»."
     }
    ],
    "balon": {
@@ -8120,6 +8147,15 @@
      "satir": 14,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "C-P11 2026-11-06; P11-PLAN-2026-11-06 d2 §3 «Ders sabitleri»."
+    },
+    {
+     "no": 810,
+     "kalem": "Train P12 ders sabiti (tp-sl-tur)",
+     "deger": "IV = 15m",
+     "dosya": "Server/src/content/sk/train/dersler/p12.json",
+     "satir": 14,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "C-P12 2026-11-06; P12-PLAN-2026-11-06 §3 «Ders sabitleri»."
     }
    ],
    "balon": {
@@ -10622,6 +10658,15 @@
      "satir": 11,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "C-P11 2026-11-06; P11-PLAN-2026-11-06 d2 §3 «Ders sabitleri»."
+    },
+    {
+     "no": 808,
+     "kalem": "Train P12 ders sabiti (tp-sl-tur)",
+     "deger": "FEE = 0.001",
+     "dosya": "Server/src/content/sk/train/dersler/p12.json",
+     "satir": 11,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "C-P12 2026-11-06; P12-PLAN-2026-11-06 §3 «Ders sabitleri»."
     }
    ],
    "balon": {
@@ -11949,6 +11994,55 @@
     "kisa": {
      "en": "Fees inside R: ten long rounds, 1-minute or 15-minute candles, a stop from 0.5 to 3 ATR, and TP fixed at twice the stop.",
      "tr": "R içindeki ücret: on long tur, 1 ya da 15 dakikalık mum, 0,5–3 ATR stop ve stop mesafesinin iki katında sabit TP."
+    },
+    "kaynak": {
+     "en": "Game setting · no decision record",
+     "tr": "Oyun ayarı · karar kaydı yok"
+    },
+    "oyunda": null,
+    "gercekte": null
+   }
+  },
+  {
+   "kod": "EP6642J8",
+   "anahtar": "p12-kayip-aynasi-parametreleri",
+   "kategori": "esik_parametre",
+   "tur": "OYUN_KURALI",
+   "durum": "DOGRULANAMADI",
+   "olgu": "P12: sefer 10 tur, her tur LONG, 15m mum; stop = 1 × ATR ve TP = 2 × stop, ikisi sabit; oyuncunun tek kararı açık turu elle kapatmak (ŞİMDİ KAPAT); elle kapanan turun TP/SL'si kapanıştan sonra izlenir",
+   "gercek_deger": null,
+   "kaynak": {
+    "ad": null,
+    "url": null,
+    "erisim_tarihi": null,
+    "canli_olcum": null,
+    "karar_satiri": null
+   },
+   "kanit": "oyun ayarı · türetildi. Ders (dersin kendi kampüsü, KARAR 16 süreci; yol P12-PLAN §4 S8) kavramı verir: kayıp aynı büyüklükteki kazançtan ağır gelir, kapatma anında görünür; sayı vermez. Stop ve TP'nin sabitlenmesi tek değişkene (kapatma anı) indirgeme seçimidir; sayılar P01/P11 kaydırıcısının varsayılanıyla aynı. Karar kaydı satırı yok.",
+   "kullanim": [
+    {
+     "no": 813,
+     "kalem": "P12 pilot türetilmiş sayılar",
+     "deger": "RISK=100 · N=10 · K=2 · B=1 · TF='15m'",
+     "dosya": "icerik/pilotlar/P12-T067-kayip-aynasi.html",
+     "satir": 320,
+     "oyuncu_gordugu_yer": "kare 1 «Ten live rounds»; kare 2 stop 1 ATR · TP 2R; ⓘ HOW IT WORKS",
+     "not": "Pilotun kendi notu: K = TP ÷ stop, B = stop ÷ ATR; ikisi sabit."
+    },
+    {
+     "no": 814,
+     "kalem": "Train P12 ders sabitleri (tp-sl-tur)",
+     "deger": "N = 10 · SL_ATR = 1 · TP_KAT = 2 · ELLE_KAPANIS = 1 · YON = LONG",
+     "dosya": "Server/src/content/sk/train/dersler/p12.json",
+     "satir": 13,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "C-P12 2026-11-06; adlar TP_SL_* / STOP_* / IVLER / FLAG_MS değil (eski build P01 ya da P11 kipini açmasın, P12-PLAN §3 ders 9 · DENETIM-P12-PLAN E4)."
+    }
+   ],
+   "balon": {
+    "kisa": {
+     "en": "Loss mirror: ten long rounds on 15-minute candles, stop at 1 ATR and TP at twice the stop; your only choice is when to close by hand.",
+     "tr": "Kayıp aynası: 15 dakikalık mumda on long tur, stop 1 ATR, TP stop mesafesinin iki katı; tek seçimin elle ne zaman kapatacağın."
     },
     "kaynak": {
      "en": "Game setting · no decision record",

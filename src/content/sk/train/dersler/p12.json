@@ -1,0 +1,147 @@
+{
+ "id": "P12",
+ "kavramlar": ["T067", "T203"],
+ "tur": "KARAR",
+ "kalip": "tp-sl-tur",
+ "yol": null,
+ "durum": "denetimli",
+ "durumTr": "pending",
+ "icerikSurumu": 1,
+ "sabitler": {
+  "FEE": { "deger": 0.001, "kaynakIzi": "UCT88WB1" },
+  "RISK": { "deger": 100, "kaynakIzi": "BK69CW0G" },
+  "N": { "deger": 10, "kaynakIzi": "EP6642J8" },
+  "IV": { "deger": "15m", "kaynakIzi": "MAVJMJWV" },
+  "ATRN": { "deger": 14, "kaynakIzi": "AT5HM347" },
+  "SL_ATR": { "deger": 1, "kaynakIzi": "EP6642J8" },
+  "TP_KAT": { "deger": 2, "kaynakIzi": "EP6642J8" },
+  "ELLE_KAPANIS": { "deger": 1, "kaynakIzi": "EP6642J8" },
+  "YON": { "deger": "LONG", "kaynakIzi": "EP6642J8" },
+  "SEMBOL": { "deger": "BTCUSDT", "kaynakIzi": "FKFSJ7D8" }
+ },
+ "metin": {
+  "en": {
+   "baslik": "Loss mirror",
+   "vaat": "Ten rounds. See how long you hold each side.",
+   "nasilCalisir": [
+    "Price: live BTCUSDT trades from Binance.",
+    "Chart and ATR: 15-minute candles.",
+    "Every round opens long at the live price.",
+    "Stop sits 1 ATR below, TP 2 ATR above.",
+    "No round changes these two levels.",
+    "Each round risks VIRTUAL $100 at SL.",
+    "Fees are included; the size follows from it.",
+    "Every fill pays a 0.1% fee in VIRTUAL $.",
+    "Your only choice: CLOSE NOW or hold.",
+    "CLOSE NOW: the first live trade after your tap.",
+    "Hold, and the first trade at TP or SL closes it.",
+    "TP fills at its level.",
+    "SL fills at the trade that set it off.",
+    "After a hand close, TP and SL stay on watch.",
+    "The ledger writes which one price reached later.",
+    "A round can run for hours.",
+    "Leave the app: the server keeps it running.",
+    "Ten rounds make a campaign.",
+    "After round 10 the mirror compares hold times.",
+    "No connection: OFFLINE, and no round opens.",
+    "No hand close while OFFLINE."
+   ],
+   "sonucCumleleri": {
+    "oran": "You held losing rounds {{k}} as long as wins.",
+    "oranSureler": "{{hl}} in losses, {{hw}} in wins.",
+    "hepsiKazanc": "All {{n}} rounds closed with a gain.",
+    "kazancTutma": "They were held {{hw}} on average.",
+    "kayipYok": "There is no losing side to compare yet.",
+    "hepsiKayip": "All {{n}} rounds closed with a loss.",
+    "kayipTutma": "They were held {{hl}} on average.",
+    "kazancYok": "There is no winning side to compare yet.",
+    "elleYok": "You never closed by hand.",
+    "fiyatKapatti": "Price closed every round at TP or SL.",
+    "elleKazancTp": "{{tp}} of {{n}} hand-closed wins went on to TP.",
+    "elleKayipSl": "{{sl}} of {{n}} hand-closed losses went on to SL.",
+    "izleniyor": "{{n}} are still on watch."
+   }
+  },
+  "tr": {
+   "baslik": "Kayıp aynası",
+   "vaat": "On tur. İki tarafı ne kadar tuttuğunu gör.",
+   "nasilCalisir": [
+    "Fiyat: Binance'ten canlı BTCUSDT işlemleri.",
+    "Grafik ve ATR: 15 dakikalık mumlar.",
+    "Her tur canlı fiyattan long açılır.",
+    "Stop 1 ATR altta, TP 2 ATR üstte.",
+    "Her turda aynıdır.",
+    "Her tur SL'de sanal $100 riske eder.",
+    "Ücret dahildir; büyüklük buna göre çıkar.",
+    "Her dolum %0,1 ücret öder (sanal $).",
+    "Tek seçimin: ŞİMDİ KAPAT ya da tut.",
+    "ŞİMDİ KAPAT: dokunuştan sonraki ilk canlı işlem.",
+    "Tutarsan TP'ye ya da SL'ye ilk dokunan kapatır.",
+    "TP kendi seviyesinden dolar.",
+    "SL onu tetikleyen işlemin fiyatından dolar.",
+    "Elle kapanıştan sonra TP ve SL izlenir.",
+    "Defter, fiyatın sonra hangisine vardığını yazar.",
+    "Bir tur saatler sürebilir.",
+    "Uygulamadan çık: turu sunucu sürdürür.",
+    "On tur bir seferdir.",
+    "Ayna, 10. turdan sonra tutmaları karşılaştırır.",
+    "Bağlantı yoksa: ÇEVRİMDIŞI, tur açılmaz.",
+    "ÇEVRİMDIŞI iken elle kapanış olmaz."
+   ],
+   "sonucCumleleri": {
+    "oran": "Kayıp turlarını kazançların {{k}} katı tuttun.",
+    "oranSureler": "Kayıpta {{hl}}, kazançta {{hw}}.",
+    "hepsiKazanc": "{{n}} turun hepsi kazançla kapandı.",
+    "kazancTutma": "Ortalama {{hw}} tutuldu.",
+    "kayipYok": "Karşılaştıracak kayıp tarafı henüz yok.",
+    "hepsiKayip": "{{n}} turun hepsi kayıpla kapandı.",
+    "kayipTutma": "Ortalama {{hl}} tutuldu.",
+    "kazancYok": "Karşılaştıracak kazanç tarafı henüz yok.",
+    "elleYok": "Hiç elle kapatmadın.",
+    "fiyatKapatti": "Her turu fiyat TP ya da SL'de kapattı.",
+    "elleKazancTp": "{{n}} elle kazancın {{tp}} tanesi TP'ye vardı.",
+    "elleKayipSl": "{{n}} elle kaybın {{sl}} tanesi SL'ye vardı.",
+    "izleniyor": "{{n}} tanesi hâlâ izleniyor."
+   }
+  }
+ },
+ "sorular": [
+  {
+   "id": "elle-dolum",
+   "bicim": "karar-ani",
+   "kurulum": {
+    "aralik": "15m",
+    "kosul": "tur-acilisi"
+   },
+   "soru": {
+    "en": "You tap CLOSE NOW. Which price fills the round?",
+    "tr": "ŞİMDİ KAPAT'a dokundun. Tur hangi fiyattan dolar?"
+   },
+   "secenekler": [
+    {
+     "id": "sonraki-islem",
+     "metin": {
+      "en": "First live trade after the tap",
+      "tr": "Dokunuştan sonraki ilk işlem"
+     }
+    },
+    {
+     "id": "son-fiyat",
+     "metin": {
+      "en": "The last price on screen",
+      "tr": "Ekrandaki son fiyat"
+     }
+    }
+   ],
+   "puanlama": {
+    "kural": "p12-elle-dolum"
+   },
+   "neden": {
+    "en": "A hand close fills at the next real trade.",
+    "tr": "Elle kapanış sonraki gerçek işlemden dolar."
+   }
+  }
+ ],
+ "telif": { "skor": 0, "bayrakli": 0, "adIsabeti": 0, "olcumTarihi": "2026-11-06" },
+ "pilotKaynagi": "icerik/pilotlar/P12-T067-kayip-aynasi.html"
+}
