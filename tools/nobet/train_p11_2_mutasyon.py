@@ -31,7 +31,8 @@ MUTANTLAR = [
     ('o01-tablo-secili-atr', TP, '        const p = p11Plani(s, c.fiyat, olc[x.iv]!.atr, x.slAtr)', '        const p = p11Plani(s, c.fiyat, olcum!.atr, x.slAtr)', T),
     ('o02-tablo-eksik-mumla', TP, '  const ayniUcret = c && satirlar.every((x) => olc[x.iv])', '  const ayniUcret = c && olcum && satirlar.some((x) => olc[x.iv])', T + TD),
     ('gd1-gorunur-oran-yok', TP, "    ucretOrani: karar?.ders === 'P11' && d.faz === 'pozisyon' ? p11UcretOrani(s, p11Plani(s, d.giris, d.atr, karar.slAtr)) : null,", '    ucretOrani: null,', T + TD),
-    ('gd2-gorunur-plan-yok', TP, "  if (d.ders === 'P11') {\n    if (!karar || karar.ders !== 'P11') return null\n    const pl = p11Plani(s, d.giris, d.atr, karar.slAtr)", "  if (d.ders === 'P11') {\n    if (karar) return null\n    const pl = p11Plani(s, d.giris, d.atr, karar!.slAtr)", T + TD),
+    # gd2 ilk biçimi (`if (karar) return null` + `karar!`) DERLENMEDİ → derlenen eşdeğeri: P11 görünür plan hep null
+    ('gd2-gorunur-plan-yok', TP, "    if (!karar || karar.ders !== 'P11') return null\n    const pl = p11Plani(s, d.giris, d.atr, karar.slAtr)", "    if (!karar || karar.ders !== 'P11' || karar.slAtr > 0) return null\n    const pl = p11Plani(s, d.giris, d.atr, karar.slAtr)", T + TD),
     ('k01-kayip-sifir-dahil', TP, '    kayip: r.filter((x) => sayi(x.brutP1x) > 0 && x.pnl < 0).length,', '    kayip: r.filter((x) => sayi(x.brutP1x) > 0 && x.pnl <= 0).length,', T),
     ('k02-ort1m-yanlis-mum', TP, "    ort: ort(paylar), ort1m: ort(mum('1m').map(pay))", "    ort: ort(paylar), ort1m: ort(mum('15m').map(pay))", T),
     ('k03-void-sayilmaz', TP, "    void: turlar.filter((t) => t.durum === 'VOID').length,\n    turlar: r.map", '    void: 0,\n    turlar: r.map', T),
