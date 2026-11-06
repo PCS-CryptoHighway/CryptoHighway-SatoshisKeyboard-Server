@@ -265,7 +265,7 @@ export interface KalipEki {
    * P06 kapanış Z1: kart süresi mumla değil parçayla ölçülür (varsayılan plan). Tanımlıysa kartın `sure`si
    * null, `yayma` bu değer; tanımlı değilse `yayma` null.
    */
-  kartYayma?(sabitler: DersSabitleri): { parca: number; aralik: string };
+  kartYayma?(sabitler: DersSabitleri): { parca: number; aralik: string } | null;
   /** P07 kapanış K1: kart süresi tur başına yaklaşık dakika (mumla/parçayla ölçülmez). Tanımlıysa `sure` null. */
   kartTurSuresi?(sabitler: DersSabitleri): { yaklasikDk: number };
   /** S-P08 · §4 S2: sefer bir koşulla biter (tur/mum sayısı yok) → kart `bitis` (`train:kart.bitis.<bitis>`). */

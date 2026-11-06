@@ -1,5 +1,24 @@
 # DURUM — Server
 
+## 2026-11-06 · 542 · S-P14-E4 — zamana-yayma kipi sabitlerden + canlı uç koruması (P14-PLAN §6 E4) · dal `sk-p14` ← sk 34fdb12a
+- **Neden:** `DENETIM-P14-PLAN` E4. `zamanaYaymaEki.seferTanimi` sabit okumuyordu. Kipi çözülemeyen bir `yayinda` ders listeye girer, önizleme/tur ucunda 500 verirdi. Kart kancası atarsa `GET /dersler` ya da `/home` bütünüyle 500 olurdu. Bu commit P06 için de güvenliktir.
+- **Değişen:**
+  - Yeni `kalip/zamana-yayma-kip.ts`: `zamanaYaymaKipi(sabitler)` → `'p06' | 'p14'`.
+    - P06 = `PARCALAR · KUR_MUM_IV · KUR_MUM_N` hepsi var ∧ P14 anahtarı yok.
+    - P14 = `ADIMLAR · GOSTERGE_PENCERE · HIZ_EGRISI · ALIM_BOLGESI · YETIS_KAT · MIN_DOLUM · BASLANGICLAR` hepsi var ∧ P06 anahtarı yok.
+    - Karışım ya da hiçbiri → RangeError. Yalnız kendi alanı sayılır.
+  - (a) `zamanaYaymaEki.seferTanimi` kipi sorar. Atarsa `hazirlik` loglar, ders listede olmaz, detay/sefer 404 `LESSON_NOT_FOUND`.
+  - (b) `kartYayma` atmaz, sabit okunamazsa `null`. `KalipEki.kartYayma` tipi `| null` (tek satır, `tur.service.ts`).
+  - `zamana-yayma.ts` **bayt bayt aynı** (P06 gövdeleri dokunulmadı).
+- **Testler:**
+  - Yeni `sk-train-zamana-yayma-kip` (d): P06 → p06, P14 → p14; her P14 anahtarı P06'ya katılınca ve tersi RangeError; her ayırt edici anahtar eksikken RangeError; kalıtılmış anahtar sayılmaz; `seferTanimi` iki kipte aynı tanım, karışım/hiçbiri atar.
+  - `sk-train-k` E4 (a)(b): bozuk P06 (karışım · hiçbiri) → liste öteki dersleri aynen verir (500 yok), detay + sefer 404; `kartYaymasi` sabitsiz `null`, `dersKarti` atmaz.
+  - `sk-train-k` E4 (c): içerikteki her zamana-yayma dersi tek kipe çözülür (bugün P06 → p06; C-P14 gelince P14 → p14 beklenir).
+- **Mutasyon 5/5 öldü:** `seferTanimi` kip sormaz · kart kancası atar · p06 dalı P14 anahtarına bakmaz · p14 dalı eksik anahtara bakmaz · kalıtılmış anahtar sayılır.
+- **Hedefli:** kip + `sk-train-k` + P06 üç süit (`kalip-p06`, `p06-db`, `p06-gorunur`) + `sk-train-tur`: 237/237.
+- **Tam `tests/sk` (kilitli, 17:19–17:25):** 193/193 süit, 3841 geçti, 1 skip, kırmızı yok (yük 49 → 108).
+- **iOS tam nöbet** (iOS origin/sk 4c15a766, detached `IOS-542-p01`): `SK_SUNUCU_WORKTREE=Server-p07` 536/536 yeşil; taban (`Server` = 34fdb12a) 536/536 yeşil.
+
 ## 2026-11-06 · 552 · P11 KUYRUK K4 (Y3) — tek açık tur kapısı sefer kilidi İÇİNDE · dal `sk-acik-tur-kilit` ← sk 706e46e1
 - **Yarış (ölçüldü, kod okuması):** P01 (706e46e1) ve P08 (`kalip.kayit.ts` tasfiye) «açık tur var mı?» sorusunu `istemciTurAc`ta, tur açma işleminin DIŞINDA soruyordu. Eşzamanlı iki istek ikisi de geçip iki tur açıyordu.
   - P01'de `hedefTur` yalnız hedefi sayar.

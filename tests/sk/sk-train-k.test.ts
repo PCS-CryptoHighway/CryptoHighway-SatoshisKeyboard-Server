@@ -32,7 +32,8 @@ import { hamDefterCevir } from '../../src/features/sk-train/derinlik';
 import { isaretliSanalDolar } from '../../src/features/sk-train/zil.metni';
 import { trainIcerigiOku, trainSemaJson, type TrainIcerigi } from '../../src/features/sk-train/icerik.yukleyici';
 import { BellekTurMotoru, TRAIN_HATA_HTTP, TrainHatasi, type CanliFiyat, type DersSabitleri } from '../../src/features/sk-train/kalip.arayuz';
-import { KALIP_BAGLARI, kartOkumasi, kartTahmini, trainKalipKaydi } from '../../src/features/sk-train/kalip.kayit';
+import { KALIP_BAGLARI, kartOkumasi, kartTahmini, kartYaymasi, trainKalipKaydi } from '../../src/features/sk-train/kalip.kayit';
+import { zamanaYaymaKipi } from '../../src/features/sk-train/kalip/zamana-yayma-kip';
 import { BOLGE_SABITLERI } from '../../src/features/sk-train/kalip/bolge';
 import { P03_SABITLERI, cagriKalibi } from '../../src/features/sk-train/kalip/cagri';
 import { likiditeKalibi, type DerinlikSonucu, type LikiditeTurSonucu } from '../../src/features/sk-train/kalip/likidite';
@@ -701,6 +702,41 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     const [a, b] = await Promise.all([0, 1].map(() => new TurServisi(ortam()).turAc(UID, sefer.id, { kalip: 'tp-sl-tur', karar: { tpAtr: 1, slAtr: 1 } }, 'ikiz')));
     expect([a!.tur.id === b!.tur.id, [a!.yeni, b!.yeni].sort()]).toEqual([true, [false, true]]);
     expect(await prisma.skTrainTur.count({ where: { seferId: sefer.id } })).toBe(1);
+  });
+
+  it('P14-PLAN E4 (a)(b): zamana-yayma kipi çözülmeyen ders (karışım · hiçbiri) listede yok, uçları 404 — 500 yolu yok; kart kancası atmaz', async () => {
+    const p06 = ICERIK.dersler.get('P06')!;
+    const bozuk = (sabitler: DersSabitleri): TrainIcerigi => ({ ...ICERIK, dersler: new Map([...ICERIK.dersler].map(([id, d]) => [id, id === 'P06' ? { ...d, sabitler } : d])) });
+    const { PARCALAR: _parcalar, ...parcasiz } = p06.sabitler;
+    const vakalar: Array<[string, DersSabitleri]> = [
+      ['karışım (P06 + ADIMLAR)', { ...p06.sabitler, ADIMLAR: { deger: '7,14,30,60', kaynakIzi: p06.sabitler.FEE!.kaynakIzi } }],
+      ['hiçbiri (PARCALAR yok)', parcasiz],
+    ];
+    const tamListe = (await svc.dersler(UID, 'en')).map((d) => d.id);
+    expect(tamListe).toContain('P06');
+    for (const [ad, sabitler] of vakalar) {
+      const icerik = bozuk(sabitler);
+      const s2 = new TurServisi({ ...ortam(), icerik: () => icerik });
+      const liste = (await s2.dersler(UID, 'en')).map((d) => d.id);
+      expect([ad, liste]).toEqual([ad, tamListe.filter((id) => id !== 'P06')]); // öteki dersler aynen (liste 500 değil)
+      for (const f of [() => s2.ders(UID, 'P06', 'en'), () => s2.seferAc(UID, 'P06', 'en')]) {
+        const h = await f().then(() => null, (e: Herhangi) => e);
+        expect([ad, h?.statusCode, h?.code]).toEqual([ad, 404, 'LESSON_NOT_FOUND']);
+      }
+    }
+    // (b) kart kancası: sabit okunamazsa null (Home kartı açık seferden kurulurken de atmaz); P06 sabitleriyle değer aynen
+    const ek = trainKalipKaydi().find((k) => k.id === 'zamana-yayma')!;
+    const { CFG_N: _n, ...cfgsiz } = p06.sabitler;
+    expect([kartYaymasi(ek, p06.sabitler), kartYaymasi(ek, cfgsiz)]).toEqual([{ parca: 7, aralik: '1d' }, null]);
+    expect(dersKarti({ ...p06, sabitler: cfgsiz }, 'en', 'acik', null, null)!.yayma).toBeNull();
+  });
+
+  it('P14-PLAN E4 (c): her zamana-yayma dersi tek kipe çözülür (içerik)', () => {
+    const kipler = Object.fromEntries([...ICERIK.dersler.values()].filter((d) => d.kalip === 'zamana-yayma').map((d) => [d.id, zamanaYaymaKipi(d.sabitler)]));
+    // C-P14 (538) P14'ü eklediğinde beklenen: P14 → 'p14'. Bugün içerikte yalnız P06.
+    const beklenen: Record<string, string> = { P06: 'p06', P14: 'p14' };
+    expect(Object.keys(kipler).length).toBeGreaterThan(0);
+    for (const [id, kip] of Object.entries(kipler)) expect([id, kip]).toEqual([id, beklenen[id]]);
   });
 
   it('P04: sunucu turu seçer — ilk çizim tur açar, ikincisi aynı tura eklenir (hedefTur 1); aynı anahtar tekrar no-op', async () => {

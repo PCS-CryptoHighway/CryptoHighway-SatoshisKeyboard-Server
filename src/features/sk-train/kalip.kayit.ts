@@ -183,6 +183,7 @@ import {
   zamanaYaymaKarneNotu,
 } from './sonuc.cumlesi';
 import { ARALIK_MS, zamanaYaymaAnlik, zamanaYaymaKalibi, zamanaYaymaSiradakiOlayMs, type ParcaDolumu, type ZamanaYaymaDurumu, type ZamanaYaymaSonucu } from './kalip/zamana-yayma';
+import { zamanaYaymaKipi } from './kalip/zamana-yayma-kip';
 import type { IstemciTurBaglami, IstemciTurEylemi, KalipEki, KalipZilOlayi, KarneGirdisi, KayitliKalip, OnizlemeBaglami, SeferTurOzeti } from './tur.service';
 import type { SureSabitDegerleri, YarimTurSuresi } from './kalip/sure.tavani';
 
@@ -624,9 +625,18 @@ export function zamanaYaymaOlayZilleri(onceki: unknown, sonraki: unknown): Kalip
 }
 
 const zamanaYaymaEki: KalipEki = {
-  seferTanimi: () => ({ baslangicP1x: 0, hedefTur: 1, aralik: '-' }),
+  // P14-PLAN §6 E4 (a): kip sabitlerden çözülmezse (P06 + P14 karışımı ya da hiçbiri) RangeError → `hazirlik` loglar,
+  // ders listede olmaz (404); önizleme/tur ucunda 500 yolu yok. Kip çözülürse tanım iki kipte aynı (sefer = tek tur).
+  seferTanimi: (s) => (zamanaYaymaKipi(s), { baslangicP1x: 0, hedefTur: 1, aralik: '-' }),
   // P06 kapanış Z1: kart süresi varsayılan plandan (pilot kare 1 «7 DAYS · 1 SLICE A DAY» = CFG_N × CFG_IV).
-  kartYayma: (s) => ({ parca: tamsayi(s, 'CFG_N'), aralik: metin(s, 'CFG_IV') }),
+  // E4 (b): kart kancası atmaz — sabit okunamazsa null (Home kartı açık seferden kurulurken liste/ana sayfa 500 olmaz).
+  kartYayma(s) {
+    try {
+      return { parca: tamsayi(s, 'CFG_N'), aralik: metin(s, 'CFG_IV') };
+    } catch {
+      return null;
+    }
+  },
   // TS-1b: bırakma canlı fiyat istemez (409 değil); başlatma ister.
   kararCanliFiyatGerekir: (k) => (k as { eylem?: unknown } | null)?.eylem !== 'birak',
   siradakiOlayMs: (_s, dv) => zamanaYaymaSiradakiOlayMs(dv as ZamanaYaymaDurumu),
