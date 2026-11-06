@@ -181,12 +181,14 @@ const COGUL_BEKLENEN: Record<string, string> = {
   'train:kart.bolge': 'p2',
   // S-P10-1 (Onay 220 bekliyor, TR one = other): P10 kart tahmin sayısı (p1).
   'train:kart.tahmin': 'p1',
+  // P10 KUYRUK K10 (546; EN one yeni bayt yalnız «guess», TR one = other onaylı bayt): boş karnenin ölçülen tahmin eşiği (p1).
+  'train:p10.karne.bos': 'p1',
 };
 
 describe('Blok 166 · C — çoğul', () => {
   const man = JSON.parse(fs.readFileSync(path.join(SK, 'index.json'), 'utf8')).i18n;
 
-  it('C1 manifest cogul = 20 anahtar + sayı yer tutucusu; bicim.cogul açıklaması', () => {
+  it('C1 manifest cogul = 21 anahtar + sayı yer tutucusu; bicim.cogul açıklaması', () => {
     expect(man.cogul).toEqual(COGUL_BEKLENEN);
     expect(man.bicim.cogul).toMatch(/_one/);
     expect(man.bicim.cogul).toMatch(/stringsdict/);
@@ -224,6 +226,8 @@ describe('Blok 166 · C — çoğul', () => {
       ['train:kart.yayma.1d', { p1: 7, count: 7 }, '7 DAYS · 1 SLICE A DAY'],
       ['events:acikSayisi', { p1: 1, count: 1 }, '1 OPEN MARKET'],
       ['events:acikSayisi', { p1: 12, count: 12 }, '12 OPEN MARKETS'],
+      ['train:p10.karne.bos', { p1: 1, count: 1 }, 'No round finished yet. Rewards come after 1 measured guess.'],
+      ['train:p10.karne.bos', { p1: 5, count: 5 }, 'No round finished yet. Rewards come after 5 measured guesses.'],
     ];
     expect(tablo.map(([k, o]) => t('en', k, o))).toEqual(tablo.map(([, , b]) => b));
   });
@@ -252,6 +256,8 @@ describe('Blok 166 · C — çoğul', () => {
       ['train:kart.yayma.1d', { p1: 7, count: 7 }, '7 GÜN · GÜNDE 1 PARÇA'],
       ['events:acikSayisi', { p1: 1, count: 1 }, '1 AÇIK PİYASA'],
       ['events:acikSayisi', { p1: 12, count: 12 }, '12 AÇIK PİYASA'],
+      ['train:p10.karne.bos', { p1: 1, count: 1 }, 'Henüz biten tur yok. Ödül 1 ölçülen tahminden sonra gelir.'],
+      ['train:p10.karne.bos', { p1: 5, count: 5 }, 'Henüz biten tur yok. Ödül 5 ölçülen tahminden sonra gelir.'],
     ];
     expect(tablo.map(([k, o]) => t('tr', k, o))).toEqual(tablo.map(([, , b]) => b));
   });

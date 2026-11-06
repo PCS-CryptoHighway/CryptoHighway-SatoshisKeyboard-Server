@@ -26,7 +26,7 @@
    "en",
    "tr"
   ],
-  "anahtar": 1518,
+  "anahtar": 1519,
   "grup": {
    "bar": 9,
    "deneme": 22,
@@ -55,7 +55,7 @@
    "caravan": 7,
    "ors": 88,
    "paket": 63,
-   "train": 533
+   "train": 534
   },
   "bekleyen": {
    "tr": []
@@ -73,6 +73,7 @@
    "ors:adalet.tutmuyor": "p2",
    "ors:merdiven.seviye": "p1",
    "train:kart.sure": "p2",
+   "train:p10.karne.bos": "p1",
    "train:kart.yayma.1m": "p1",
    "train:kart.yayma.1h": "p1",
    "train:kart.yayma.4h": "p1",
@@ -2114,7 +2115,15 @@
      "%@"
     ]
    },
-   "train:p10.karne.bos": {
+   "train:p10.karne.bos_one": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p10.karne.bos_other": {
     "en": [
      "%@"
     ],
