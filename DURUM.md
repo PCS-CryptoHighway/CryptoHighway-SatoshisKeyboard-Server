@@ -1,5 +1,32 @@
 # DURUM — Server
 
+## 2026-11-06 · 552 · S-P11-2 — P11 kalıp mantığı (`tp-sl-tur` P11 dalı) · dal `sk-p11-2` ← 541 `sk-p11-1` 1ef1fb00 (S-P11-1 + iniş düzeltmesi 22e6b2be) · orkestra local_938ef051 · **iniş orkestranın**
+- **Kaynak:** `P11-PLAN-2026-11-06.md` §3 Kural + kapı sırası + Uçlar · kabul S-P11-2 (a)–(l) · §6 (Koşul 1, Y1, Y2) · 541 devir notu (`~/Library/Application Support/Claude/side-session-notes/…/541-S-P11-2-devir.md`; ilk aramada yoktu, sonra yazıldı; liste plana uyuyor).
+- **Yalnız ekleme** (P01/P05 fonksiyonları değişmedi; istisna `TP_SL_DERSLERI` + karar birliği):
+  - `tp-sl-tur.ts`:
+    - `P11OyuncuGovdesiSemasi {iv, slAtr}` strict · iç P11 kararı (`tpAtr = TP_KAT × stop`, `atrAraligi = iv`) · `p11Plani` = `p01Plani(TP_KAT·b, b)` · `p11UcretOrani` = fSl ÷ RISK · `p11Esik` = pilot `minStop` (`basaBas` değil, d1 E1) · `p11AyniUcretSatirlari` (`AYNI_UCRET`).
+    - Kapılar 5–8 `p11GovdeCoz` / `p11KararKur`: strict → `LISTE_DISI` → `IZGARA_DISI` → seçili mumun ATR'si (409 MARKET_OFFLINE).
+    - `p11Onizleme`: iki ATR; null kuralı P01 ile aynı.
+    - `ac` izleme aralığı `'1s'` (d2 Y2).
+    - Görünür durum `iv` + `ucretOrani` + P01 biçimli `plan` (d2 Y1; şema S-P11-1'in).
+    - `pozisyonKapat` P11: P01 kapanışı + `iv` · `ucretOrani` (ödenen ücret P1X ÷ RISK P1X) · `stopYuzde`.
+    - `p11Karne`: `kayip` = brüt > 0 ∧ net < 0 · `ort`/`ort1m`/`ort15m` + adet · `enDar`/`enGenis` · `void` · `turlar[]`.
+    - P11 turuna tur içi karar 400.
+  - `kalip.kayit.ts` tpSlEki P11 dalları: `seferTanimi` (N kapanan tur, aralık IV) · `istemciTurAc` · `onizleme` · `karne` (cümle yalnız BITTI) · `kararGorunur {iv, slAtr}` yalnız P11 (P01/P05 kararı aynen).
+  - `sonuc.cumlesi.ts` `p11Cumleleri`: pilot `sentence` dalları; şablon anahtarları `p11.json` `sonucCumleleri`.
+- **Q6 (ölçüldü ve düzeltildi, `tur.service.ts › onizlemeMumlari`):** memo her çağrıda sınırı farklı BÜTÜN kayıtları siliyordu. İki aralık okuyan P11 önizlemesi her istekte öbür aralığın memosunu düşürüp iki kline isteğini yineliyordu (ikinci önizleme 2 okuma). Artık yalnız aynı kaynak · sembol · aralığın eski sınırı silinir; tek aralıklı kalıplarda davranış aynı. Okunamayan (null) sonuç bilerek memoda kalmaz (yeniden denenir).
+- **Testler:**
+  - `sk-train-kalip-p11` (saf, 17): vektör birebir — 8 plan, eşik + işaret sınaması (%1 altı/sınır/üstü), «aynı ücret» tablosu, **96 gerçek tur** motorla kapanır. 10'u kanıtın tamamıyla, 86'sı kayıttaki dokunan gerçek işlemle. Net P1X birebir, brüt ±1, `ucretOrani` ±1e-4 (cent). 3 defter karnesi = pilot `stats`, cümle dalları + yüzdeler = pilot `sentence`. Kapılar 5–8 + sıra. 1m/15m ATR seçimi gerçek mumla. Kayıt yolu cümle yalnız BITTI. Kart `sure` null (gerçek P11).
+  - `sk-train-p11-db` (DB, 7): kapı sırası 1–9 (her biri tek başına; 4 mum okunmadan) · 15m turda ATR · `'1s'` · karar DTO `{iv, slAtr}` · görünür durum · önizleme okuma sayısı ≤ 2, 15m memodan, eksik 1m yeniden denenir · VOID sefer ACIK, bitenTur 0.
+  - **Ölçülemedi (DB'de):** 1m turun açılışı. Vektörlerde 500 bitişik gerçek 1m mum yok ve servis `ATR_GECMISI` bitişik mum ister. DB'de 1m dalı dürüst 409 + istenen aralık '1m' ile sınandı; 1m ATR seçimi saf testte gerçek 1m mumla.
+  - `sk-train-k` kart envanterleri P11'i alır.
+- **Mutasyon** `tools/nobet/train_p11_2_mutasyon.py`: **26/26 öldü** (gd2 ilk biçimi derlenmedi, derlenen eşdeğeriyle değişti; ilk koşu 25/26).
+- **Kanıt:** ilk tam koşu dd5246bd (taban 881539e3): 194/194 · 3860 · 0 kırmızı. iOS tam nöbet (547 `sk-p11a-1` 14f1ff19) 538 nöbet · 2 kırmızı (`ayna_178` · `sk_i18n_ayna`): taban 881539e3'ün eski EN `p11.kalan_other` baytı. 541'in 1ef1fb00'ı ile ikisi de yeşil → dal 1ef1fb00'a taşındı (S-P11-2 `src/content` farkı 0). Son kanıt:
+  - **6470e0a2 (taban 1ef1fb00):** gd2 mutantı öldü (26/26).
+  - `tests/sk/` tam koşusu (kilit 17:25:42, tek başına): **194/194** · 3860 geçti · 1 atlandı · 0 kırmızı.
+  - **iOS tam nöbet** (547 `sk-p11a-1` 14f1ff19, kendi detached worktree'm, `SK_SUNUCU_WORKTREE=Server-552`): **538 nöbet, kırmızı yok**.
+- **S-P12-0 notu (orkestra 11-06, DENETIM-P13-PLAN E1):** `kararAniKilitte` **ders başına** ayar (kalıp geneli değil; P13 P12 karar yolunu kullanır, P01/P05 etkilenmez) · `dersTurlariGerekir` kalıp genelinde açılmaz.
+
 ## 2026-11-06 · 552 · S-P11-1r — 541'in S-P11-1'i sk cb6a7dfe üstüne (orkestra: 541 bağlam dolu) · dal `sk-p11-1r` ← sk cb6a7dfe
 - **Rebase:** `sk-p11-1` 34fdb12a..1ef1fb00 (4 commit: d7067260 şema + i18n · 881539e3 Onay 223 · 22e6b2be EN `p11.kalan_other` · 1ef1fb00 DURUM) → 860b70e7 · 81b3ed1b · b817d72e · 5dddc7b0. Eski SHA'lar `sk-p11-1`'de kayıtlı kalır.
 - **Çakışmalar:** DURUM.md (blok sırası, iki taraf korundu) · `tests/sk/sk-train-k.test.ts` import satırı (542 P14 E4 `kartYaymasi` + `zamanaYaymaKipi` ∪ S-P11-1 `kartMumSecimi`). Kod kendiliğinden birleşti (`kalip.kayit.ts` zamanaYaymaEki · `tur.service.ts` kartYayma imzası).
