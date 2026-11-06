@@ -128,11 +128,79 @@ describe('S-P14-1 · 17 `train:p14.*` sözü', () => {
     'p14.serit.pay': ['e793dfd126e1', 'ae93cb155445'],
     'p14.serit.payYok': ['4ff3c1f2a504', '61900a0e5e6e'],
   }
-  it('anahtar kümesi: S-P14-1 17 + S-P14-2b 8 (+ S-P14-2c 6 kart sözü); Onay 224 + 228 + 229 sonrası onaysız defter boş (manifest + soz-374 aynı)', () => {
-    const tum = [...Object.keys(ONAYLI), 'p14.iskelet', ...Object.keys(P14_2B)].sort()
+  /** S-P14-2d (orkestra 11-07, 544 I-P14b): kare 3 · kare 4 · giriş durumunun eksik pilot sözleri — pilot P14 satırı · EN · TR (pilot baytı). Onay 233 bekler. */
+  const P14_2D: Record<string, [string, string, string]> = {
+    'p14.gosterge.bos': ['gauge: —', 'gösterge: —', ':526'],
+    'p14.gosterge.kisa': ['VALUATION GAUGE', 'DEĞERLEME GÖSTERGESİ', 'kare 3 statik'],
+    'p14.kur.aktif': ['A campaign is live. See the next screen.', 'Bir sefer sürüyor. Sonraki ekrana bak.', ':548'],
+    'p14.kur.cevrimdisi': ['OFFLINE: no live price, START is locked.', 'ÇEVRİMDIŞI: canlı fiyat yok, BAŞLAT kilitli.', ':549'],
+    'p14.kur.aliniyor': ['Buying at the live price…', 'Canlı fiyattan alınıyor…', ':558'],
+    'p14.kur.alimYokCanli': ['OFFLINE: could not get a live price. Nothing was bought.', 'ÇEVRİMDIŞI: canlı fiyat alınamadı. Alım yapılmadı.', ':561'],
+    'p14.kur.alimYokGosterge': ['No gauge: daily closes missing. Nothing was bought.', 'Gösterge yok: günlük kapanışlar eksik. Alım yapılmadı.', ':561'],
+    'p14.kosu.seferYok': ['NO CAMPAIGN YET', 'HENÜZ SEFER YOK', ':575'],
+    'p14.kosu.siradaki': ['NEXT STEP IN', 'SIRADAKİ ADIM', ':576 · :587'],
+    'p14.kosu.planla': ['Plan it first, then tap START.', 'Önce planla, sonra BAŞLAT\'a dokun.', ':579'],
+    'p14.kosu.adimNN': ['STEP {{p1}} / {{p2}}', 'ADIM {{p1}} / {{p2}}', ':583'],
+    'p14.kosu.seferTamam': ['CAMPAIGN COMPLETE', 'SEFER TAMAM', ':585 · :666'],
+    'p14.kosu.karneOk': ['SCORECARD →', 'KARNE →', ':585'],
+    'p14.kosu.adimAni': ['STEP DUE', 'ADIM ANI', ':586'],
+    'p14.kosu.bitisAni': ['END DUE', 'BİTİŞ ANI', ':586'],
+    'p14.kosu.cevrimdisiBekliyor': ['OFFLINE · WAITING', 'ÇEVRİMDIŞI · BEKLİYOR', ':586'],
+    'p14.kosu.cevrimdisiAdim': ['Offline: the step waits. Offline time does not count.', 'ÇEVRİMDIŞI: adım bekler; bu süre sayılmaz.', ':592'],
+    'p14.kosu.bitti': ['Ended {{p1}}', 'Bitti {{p1}}', ':604'],
+    'p14.kosu.bitisKayittan': ['end price from record', 'bitiş fiyatı kayıttan', ':604'],
+    'p14.kosu.fark': ['PACED VS FLAT · NET', 'HIZLI - DÜZ · NET', 'kare 3 statik'],
+    'p14.kosu.grafikBos': ['Starts with START', 'BAŞLAT ile başlar', ':635'],
+    'p14.defter.baslik': ['FILL LOG', 'DOLUM DEFTERİ', 'kare 3 statik'],
+    'p14.defter.adim': ['Step {{p1}}', 'Adım {{p1}}', ':613'],
+    'p14.defter.gosterge': ['gauge {{p1}}', 'gösterge {{p1}}', ':611'],
+    'p14.defter.gostergeYok': ['gauge —', 'gösterge —', ':611'],
+    'p14.defter.void': ['VOID · no record', 'VOID · kayıt yok', ':609'],
+    'p14.defter.not.nobuy': ['paced: no buy', 'hızlı: alım yok', ':612'],
+    'p14.defter.not.dry': ['paced: cash gone', 'hızlı: nakit tükendi', ':612'],
+    'p14.defter.not.nogauge': ['paced: no gauge', 'hızlı: gösterge yok', ':612'],
+    'p14.secimRozet': ['PICK', 'SEÇİM', ':618'],
+    'p14.karne.kalanNakit': ['CASH LEFT', 'KALAN NAKİT', ':658 · :674'],
+    'p14.karne.dolum': ['FILLS', 'DOLUM', ':625 · :658'],
+    'p14.karne.bos': ['No campaign finished yet.', 'Henüz biten sefer yok.', ':656'],
+    'p14.karne.ucuzAdim': ['CHEAP STEPS', 'UCUZ ADIM', ':659 · :678'],
+    'p14.karne.voidAdim': ['VOID STEPS', 'VOID ADIM', ':659 · :679'],
+    'p14.karne.nakitTukendi': ['cash gone at step {{p1}}', 'nakit tükendi, adım {{p1}}', ':678'],
+    'p14.karne.kayittan': ['from record {{p1}}', 'kayıttan {{p1}}', ':679'],
+    'p14.karne.ikiPlan': ['TWO PLANS', 'İKİ PLAN', ':661'],
+    'p14.karne.not': ['The result is what the market gave in this campaign. It does not say which plan is better in general.', 'Sonuç, bu seferde piyasanın verdiğidir. Hangi planın genel olarak daha iyi olduğunu söylemez.', 'kare 4 statik'],
+    'p14.giris.suruyor': ['IN PROGRESS', 'SÜRÜYOR', ':719'],
+    'p14.giris.adimSiradaki': ['Step {{p1}}/{{p2}} · next in {{p3}}', 'Adım {{p1}}/{{p2}} · sıradaki {{p3}}', ':720'],
+    'p14.giris.tumAdimlar': ['All steps in · ends in {{p1}}', 'Tüm adımlar alındı · bitiş {{p1}}', ':720'],
+    'p14.giris.karneHazir': ['Scorecard is ready.', 'Karne hazır.', ':721'],
+    'p14.giris.baslamadi': ['NOT STARTED', 'BAŞLAMADI', ':722'],
+    'p14.giris.seferYok': ['No campaign yet.', 'Henüz sefer yok.', ':722'],
+  }
+  /** Aynı rol aynı söz (KARAR 57): pilotun bu sözleri katalogda zaten var — yeni anahtar açılmadı (pilot satırı · anahtar · EN). */
+  const YENIDEN: Array<[string, string, string]> = [
+    [':526', 'p14.gosterge.deger', 'gauge {{p1}} · {{p2}} days'],
+    [':528', 'p14.serit.pay', 'paced buys {{p1}} of cash'],
+    [':586', 'ikiplan.fiyatBekleniyor', 'WAITING FOR PRICE'],
+    [':604', 'ikiplan.biter', 'Ends {{p1}}'],
+    [':663', 'ikiplan.bekleyenCumle', "The sentence comes when your campaign ends, from both plans' real fills."],
+    [':670', 'ikiplan.tutarBitis', 'on {{p1}} · end price {{p2}}'],
+    [':721', 'durum.bitti', 'DONE'],
+    ['kare 3', 'ikiplan.bastanBeri', 'SINCE START'],
+  ]
+  it('S-P14-2d 45 söz EN + TR baytı (pilot); yer tutucu kümesi iki dilde aynı; yeniden kullanılan rol sözleri katalogda', () => {
+    const tut = (x: string) => [...x.matchAll(/\{\{p(\d+)\}\}/g)].map((m) => m[1]).sort().join(',')
+    for (const [k, [en, tr]] of Object.entries(P14_2D)) {
+      expect([k, EN[k], TR[k]]).toEqual([k, en, tr])
+      expect([k, tut(EN[k]!)]).toEqual([k, tut(TR[k]!)])
+    }
+    expect(Object.keys(P14_2D)).toHaveLength(45)
+    for (const [, k, en] of YENIDEN) expect([k, EN[k]]).toEqual([k, en])
+  })
+  it('anahtar kümesi: S-P14-1 17 + S-P14-2b 8 + S-P14-2d 45 (+ S-P14-2c 6 kart sözü); Onay 224 + 228 + 229 sonrası defterde yalnız S-P14-2d\'nin 45 sözü, Onay 233 bekler (manifest + soz-374 aynı)', () => {
+    const tum = [...Object.keys(ONAYLI), 'p14.iskelet', ...Object.keys(P14_2B), ...Object.keys(P14_2D)].sort()
     expect(Object.keys(EN).filter((k) => k.startsWith('p14.')).sort()).toEqual(tum)
     expect(Object.keys(TR).filter((k) => k.startsWith('p14.')).sort()).toEqual(tum)
-    expect(MANIFEST.i18n.onaysiz.tr.filter((k: string) => k.startsWith('train:p14.'))).toEqual([]) // S-P15-3a: defterde yalnız Onay 231 adayları
+    expect(MANIFEST.i18n.onaysiz.tr.filter((k: string) => k.startsWith('train:p14.'))).toEqual(Object.keys(P14_2D).map((k) => `train:${k}`).sort()) // S-P14-2d: Onay 233 bekler
     expect(SOZ_374_I18N_ONAYSIZ).toEqual(MANIFEST.i18n.onaysiz.tr)
   })
   it('onay 228 mührü (DENETIM-TR-ONAY-228.md, başka göz): 8 sözün TR + EN sha256[:12]; `p14.olay.adim.duz` TR DEĞİŞTİR → «düz plan … hızlı plan» (bağlamsız zilde «hızlı almadı» «çabuk almadı» okunurdu)', () => {
