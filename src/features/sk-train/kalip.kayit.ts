@@ -187,7 +187,8 @@ import {
   zamanaYaymaKarneNotu,
 } from './sonuc.cumlesi';
 import { ARALIK_MS, zamanaYaymaAnlik, zamanaYaymaKalibi, zamanaYaymaSiradakiOlayMs, type ParcaDolumu, type ZamanaYaymaDurumu, type ZamanaYaymaSonucu } from './kalip/zamana-yayma';
-import { zamanaYaymaKipi } from './kalip/zamana-yayma-kip';
+import { p14KipiMi, zamanaYaymaKipi } from './kalip/zamana-yayma-kip';
+import { p14IstemciTurAc, p14Onizlemesi, p14SiradakiOlayMs, type P14Durumu } from './kalip/zamana-yayma-p14';
 import type { IstemciTurBaglami, IstemciTurEylemi, KalipEki, KalipZilOlayi, KarneGirdisi, KayitliKalip, OnizlemeBaglami, SeferTurOzeti } from './tur.service';
 import type { SureSabitDegerleri, YarimTurSuresi } from './kalip/sure.tavani';
 
@@ -670,12 +671,23 @@ const zamanaYaymaEki: KalipEki = {
   },
   // TS-1b: bırakma canlı fiyat istemez (409 değil); başlatma ister.
   kararCanliFiyatGerekir: (k) => (k as { eylem?: unknown } | null)?.eylem !== 'birak',
-  siradakiOlayMs: (_s, dv) => zamanaYaymaSiradakiOlayMs(dv as ZamanaYaymaDurumu),
-  gorunurDurum: (_s, tur, canli) => zamanaYaymaGorunurDurum(tur.durumVerisi as ZamanaYaymaDurumu, canli, tur.durum === 'ACIK', tur.kapandiMs ?? null),
+  // S-P14-2a: P14 kipi kendi dosyasından (`zamana-yayma-p14.ts`); P06 dalları aynen.
+  siradakiOlayMs: (s, dv) => (p14KipiMi(s) ? p14SiradakiOlayMs(dv as P14Durumu) : zamanaYaymaSiradakiOlayMs(dv as ZamanaYaymaDurumu)),
+  // S-P14-2b: P14 görünür durum, zil ve karne (şema + i18n ile) — o dilime dek P14'te null/boş (ders `yayinda` değil).
+  gorunurDurum: (s, tur, canli) =>
+    p14KipiMi(s) ? null : zamanaYaymaGorunurDurum(tur.durumVerisi as ZamanaYaymaDurumu, canli, tur.durum === 'ACIK', tur.kapandiMs ?? null),
   canliGorunur: true,
-  onizleme: zamanaYaymaOnizlemesi,
-  olayZilleri: (_s, onceki, sonraki) => zamanaYaymaOlayZilleri(onceki, sonraki),
-  karne(_s, g) {
+  onizleme: (b) => (p14KipiMi(b.sabitler) ? p14Onizlemesi(b) : zamanaYaymaOnizlemesi(b)),
+  olayZilleri: (s, onceki, sonraki) => (p14KipiMi(s) ? [] : zamanaYaymaOlayZilleri(onceki, sonraki)),
+  // S-P14-2a: P14 iç kararı kapanmış günleri taşır (sunucunun ölçümü) — istemciye yalnız oyuncunun seçimi. P06 kararında alan yok.
+  kararGorunur: (k) => Object.fromEntries(Object.entries(k).filter(([a]) => a !== 'gunler')),
+  // S-P14-2a (KARAR A): P14 turu açılırken kapanmış 1d kapanışlar okunur (istemci veremez); P06 gövdesi aynen geçer.
+  async istemciTurAc(b) {
+    if (p14KipiMi(b.sabitler)) return p14IstemciTurAc(b);
+    return { eylem: 'ac', karar: b.karar };
+  },
+  karne(s, g) {
+    if (p14KipiMi(s)) return null;
     const plan = g.turlar.find(kapandi);
     if (!plan) return null;
     // S-P06 · KARAR 10: cümle plan bitince (pilot kare 5), iki planın gerçek dolumlarından; not = kare 4 sabit satırı.

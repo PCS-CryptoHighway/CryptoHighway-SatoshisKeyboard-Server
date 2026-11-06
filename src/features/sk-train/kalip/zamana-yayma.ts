@@ -62,6 +62,8 @@ import { z } from 'zod'
 
 import type { Mum } from '../../market/klines.service'
 import { TurAcGovdesiSemasi, KararGovdesiSemasi } from '../train.schema'
+import { p14KipiMi } from './zamana-yayma-kip'
+import { p14Kalibi } from './zamana-yayma-p14'
 import {
   type CanliFiyat,
   type DersSabitleri,
@@ -420,6 +422,7 @@ export const zamanaYaymaKalibi: TrainKalibi<ZamanaYaymaKarari, ZamanaYaymaDurumu
   canliFiyatGerekir: true,
 
   dogrula(sabitler, karar) {
+    if (p14KipiMi(sabitler)) return p14Kalibi.dogrula(sabitler, karar) as never // P14-PLAN §6 K3: kip dağıtımı
     const k = ZamanaYaymaKarariSemasi.safeParse(karar)
     if (!k.success) throw new TrainHatasi('INVALID_DECISION', 'Invalid plan', { hatalar: k.error.issues.map((i) => i.path.join('.')) })
     const c = k.data
@@ -435,6 +438,7 @@ export const zamanaYaymaKalibi: TrainKalibi<ZamanaYaymaKarari, ZamanaYaymaDurumu
   },
 
   ac(sabitler, karar, canli): KalipAcilisi<ZamanaYaymaDurumu> {
+    if (p14KipiMi(sabitler)) return p14Kalibi.ac(sabitler, karar as never, canli) as never // K3: kip dağıtımı
     if (!canli) throw new TrainHatasi('MARKET_OFFLINE', 'No live price')
     if (canli.sembol !== karar.sembol) throw new RangeError(`train: canlı fiyat ${canli.sembol}, plan ${karar.sembol}`)
     const r = yeniSefer(karar, ARALIK_MS[karar.aralik]!, sayiSabiti(sabitler, 'FEE'), canli.fiyat, canli.zamanMs, 'canli-1s')
@@ -442,6 +446,7 @@ export const zamanaYaymaKalibi: TrainKalibi<ZamanaYaymaKarari, ZamanaYaymaDurumu
   },
 
   ilerlet(sabitler, tur, kayitlar): KalipAdimi<ZamanaYaymaDurumu> {
+    if (p14KipiMi(sabitler)) return p14Kalibi.ilerlet(sabitler, tur as never, kayitlar) as never // K3: kip dağıtımı
     const r = kopya(tur.durumVerisi)
     const yeni: ParcaDolumu[] = []
     // aynı anda örnek önce (dakika sınırındaki işlem o dakikanın mumundan önce/eşit)
@@ -484,6 +489,7 @@ export const zamanaYaymaKalibi: TrainKalibi<ZamanaYaymaKarari, ZamanaYaymaDurumu
   },
 
   kararVer(_sabitler, tur, karar, _canli, simdiMs): KalipAdimi<ZamanaYaymaDurumu> {
+    if (p14KipiMi(_sabitler)) return p14Kalibi.kararVer(_sabitler, tur as never, karar, _canli, simdiMs) as never // K3: kip dağıtımı
     const k = ZamanaYaymaTurIciKarariSemasi.safeParse(karar)
     if (!k.success) throw new TrainHatasi('INVALID_DECISION', 'Invalid decision')
     const r = tur.durumVerisi
@@ -493,6 +499,9 @@ export const zamanaYaymaKalibi: TrainKalibi<ZamanaYaymaKarari, ZamanaYaymaDurumu
       sonuc: { void: 'BIRAKILDI', birakmaMs: simdiMs, parca: r.B.fills.length, toplamParca: r.n },
     }
   },
+
+  /** K3 · KARAR 140 (P14-PLAN §6 S3): yalnız P14 kipinde adım VOID; P06'da null (motor bütün turu VOID eder, bugünkü gibi). */
+  kismiVoid: (sabitler, tur, neden, ayrinti) => (p14KipiMi(sabitler) ? (p14Kalibi.kismiVoid(sabitler, tur as never, neden, ayrinti) as never) : null),
 }
 
 // ─── UÇ İŞLEYİCİSİ (POST /sefer/:id/tur · POST /tur/:id/karar; mount TS-1) ──

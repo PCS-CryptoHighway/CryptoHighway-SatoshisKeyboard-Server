@@ -79,7 +79,7 @@ MUTANTLAR = [
     # z04 ilk koşuda sağ kaldı (test yalnız tam planı sınıyordu: dolum sayısı = toplam) → plan ortası beklentisi eklendi.
     ('z04-toplam-yanlis', KY, 'p2: sayi(s.n)', 'p2: sayi(s.B.fills.length)', T),
     ('z05-onceki-yok-1', KY, '?.B?.fills.length ?? 0;', '?.B?.fills.length ?? 1;', T),
-    ('z06-kanca-yok', KY, '  olayZilleri: (_s, onceki, sonraki) => zamanaYaymaOlayZilleri(onceki, sonraki),\n', '', T + TD),
+    ('z06-kanca-yok', KY, ' : zamanaYaymaOlayZilleri(onceki, sonraki)),', ' : []),', T + TD),
     ('z07-hepsi-yeniden', KY, 's.B.fills.slice(once).map', 's.B.fills.slice(0).map', T),
     ('z08-veri-yok', KY, "veri: { parca: String(k), toplamParca: String(s.n) },", "veri: { parca: String(k) },", T),
     # kurulum önizlemesi
@@ -99,24 +99,24 @@ MUTANTLAR = [
     ('d05-bellek-kapandi-yok', 'src/features/sk-train/kalip.arayuz.ts', '    tur.kapandiMs = this.ayar.saat()\n', '', T),
     ('d06-sema-gevsek', SCH, '    turBitisMs: ms.nullable(),', '    turBitisMs: ms.nullable().optional(),', T),
     # P06 kapanış Z1: kart süresi `yayma` (CFG_N × CFG_IV), `sure` null — iki kart yolu (dersler · Home)
-    ('z01-sure-yaymada-da', 'src/features/sk-train/tur.service.ts', 'tanim.hedefTur === null || yayma !== null ? null', 'tanim.hedefTur === null ? null', TK),
+    ('z01-sure-yaymada-da', 'src/features/sk-train/tur.service.ts', 'tanim.hedefTur === null || yayma !== null || turSuresi', 'tanim.hedefTur === null || turSuresi', TK),
     ('z02-yayma-gitmez', 'src/features/sk-train/tur.service.ts', '      yayma,\n', '      yayma: null,\n', TK + TT),
-    ('z03-parca-sabiti', KY, "kartYayma: (s) => ({ parca: tamsayi(s, 'CFG_N'), aralik: metin(s, 'CFG_IV') }),", "kartYayma: (s) => ({ parca: tamsayi(s, 'CFG_N') - 1, aralik: metin(s, 'CFG_IV') }),", TK),
-    ('z04-aralik-sabiti', KY, "kartYayma: (s) => ({ parca: tamsayi(s, 'CFG_N'), aralik: metin(s, 'CFG_IV') }),", "kartYayma: (s) => ({ parca: tamsayi(s, 'CFG_N'), aralik: metin(s, 'KUR_MUM_IV') }),", TK),
-    ('z05-kayit-kancasiz', KY, "  kartYayma: (s) => ({ parca: tamsayi(s, 'CFG_N'), aralik: metin(s, 'CFG_IV') }),\n", '', TK),
+    ('z03-parca-sabiti', KY, "      return { parca: tamsayi(s, 'CFG_N'), aralik: metin(s, 'CFG_IV') };", "      return { parca: tamsayi(s, 'CFG_N') - 1, aralik: metin(s, 'CFG_IV') };", TK),
+    ('z04-aralik-sabiti', KY, "      return { parca: tamsayi(s, 'CFG_N'), aralik: metin(s, 'CFG_IV') };", "      return { parca: tamsayi(s, 'CFG_N'), aralik: metin(s, 'KUR_MUM_IV') };", TK),
+    ('z05-kayit-kancasiz', KY, "  kartYayma(s) {\n    try {\n      return { parca: tamsayi(s, 'CFG_N'), aralik: metin(s, 'CFG_IV') };\n    } catch {\n      return null;\n    }\n  },\n", '', TK),
     ('z06-anahtarsiz-aralik-gecer', KY, "  if (!(YAYMA_ARALIKLARI as readonly string[]).includes(y.aralik)) throw new RangeError(`train: kart yayma aralığı ${y.aralik}`);\n", '', TT),
-    ('z07-home-sure-sizar', 'src/features/sk-train/ilerleme.service.ts', 't.hedefTur === null || k.kartYayma ? null', 't.hedefTur === null ? null', TK),
+    ('z07-home-sure-sizar', 'src/features/sk-train/ilerleme.service.ts', 't.hedefTur === null || k.kartYayma || k.kartTurSuresi', 't.hedefTur === null || k.kartTurSuresi', TK),
     ('z08-home-yayma-yok', 'src/features/sk-train/ilerleme.service.ts', '    yayma: kartYaymasi(trainKalipKaydi().find((k) => k.id === d.kalip), d.sabitler),\n', '    yayma: null,\n', TK),
     ('z09-anahtar-kumesi-eksik', SCH, "export const YAYMA_ARALIKLARI = ['1m', '1h', '4h', '1d'] as const;", "export const YAYMA_ARALIKLARI = ['1m', '1h', '1d'] as const;", TE),
     ('z10-sema-alansiz', SCH, '    yayma: z.object({ parca: z.number().int().min(1), aralik: z.enum(YAYMA_ARALIKLARI) }).strict().nullable(),\n', '', TT),
     ('o05-bitis-bir-eksik', KY, 'bitisMs: b.simdiMs + plan.parca * aralikMs', 'bitisMs: b.simdiMs + (plan.parca - 1) * aralikMs', T),
     ('o06-canli-sembolsuz', KY, 'c && c.sembol === x && c.fiyat > 0', 'c && c.fiyat > 0', T),
     ('o07-sorgu-gevsek', SCH, "    aralik: z.string().min(1).optional(),\n  })\n  .strict();", "    aralik: z.string().min(1).optional(),\n  })\n  .strip();", T),
-    ('o08-tutar-kesirli', SCH, '    tutar: z.coerce.number().int().positive().optional(),', '    tutar: z.coerce.number().positive().optional(),', T),
+    ('o08-tutar-kesirli', SCH, '    tutar: z.coerce.number().int().positive().optional(),\n    parca:', '    tutar: z.coerce.number().positive().optional(),\n    parca:', T),
     ('o09-p01-sorgu-dogrulanmaz', KY, 'return p01Onizleme(b.sabitler, q.data, mumlar, canli, b.simdiMs);', 'return p01Onizleme(b.sabitler, b.sorgu as { tpAtr?: number; slAtr?: number }, mumlar, canli, b.simdiMs);', TR),
     ('o10-ucret-orani', KY, 'ucretOrani: fee,', 'ucretOrani: 0,', T),
     ('o11-parca-secenekleri', KY, "parcalar: liste('PARCALAR').map(Number)", "parcalar: liste('TUTARLAR').map(Number)", T),
-    ('o12-kayit-onizleme-yok', KY, '  onizleme: zamanaYaymaOnizlemesi,\n', '', T + TD),
+    ('o12-kayit-onizleme-yok', KY, ' : zamanaYaymaOnizlemesi(b)),', ' : (null as never)),', T + TD),
 ]
 
 

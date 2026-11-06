@@ -937,7 +937,7 @@ const P14PlanSecimiSemasi = z
 /**
  * `GET /sefer/:id/onizleme` cevabı (P14 kipi; pilot kare 1–2, tur açılmadan). `duzUsd` = düz planın adım tutarı
  * (nakit ÷ adım; son adım kalanı alır). Hızlı planın tutarı göstergeye bağlı, önizlemede yalnız `gosterge.pay`.
- * `canli` ders sembolleri başına son taze fiyat (bayat → null = OFFLINE; BAŞLAT kilitli). SEÇİM (düz/hızlı) önizlemede yok:
+ * `canli` ders sembolleri başına son taze fiyat (taze değilse null = OFFLINE; BAŞLAT kilitli). SEÇİM (düz/hızlı) önizlemede yok:
  * varsayılansızdır (pilot :551), tur gövdesinde zorunlu.
  */
 export const P14OnizlemeDtoSemasi = z

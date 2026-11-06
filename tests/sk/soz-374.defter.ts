@@ -134,7 +134,7 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // metinleri (38 anahtar; pilotun onaylı baytları temel, Onay 128 ara hâl 5 yalnız sayısız ilk cümle) → defterde, Onay (orkestra
 // numara verir) bekliyor. Yazan onaylamaz (KARAR 81 c).
 // Onay 223 (`DENETIM-TR-ONAY-223.md`, başka göz): 38/38 ONAY, bayt aynen → mühür `sk-train-etiket` ONAY_223 (+ EN); defter yine boş.
-// S-P14-1 (542, 11-06): 17 `train:p14.*` sözü 544'ün I-P14 iskeleti için. 16'sı pilot P14 baytı, TR Onay 132 (+ 136) ile onaylı
+// S-P14-1 (542, 11-06; iniş d2bf76dd · ab1fe463): 17 `train:p14.*` sözü 544'ün I-P14 iskeleti için. 15'i pilot P14 baytı, TR Onay 132 (+ 136) ile onaylı; `p14.nakit` TR Onay 224 baytı («SANAL $»)
 // (ADIM · HIZLI PLAN BAŞLANGICI · YETİŞ · YUMUŞAK · ORTA · PAHALI · UCUZ · DEĞERLEME GÖSTERGESİ · GÜNLÜK KAPANIŞ · gösterge … gün ·
 // «Gösterge yok: günlük kapanışlar gelmedi. BAŞLAT kilitli.» · NAKİT · VIRTUAL $ · DÜZ · HIZLI · şerit üçlüsü). Yeni tek söz
 // `p14.iskelet` (pilotta yok) → defterde, Onay 224 bekledi (yazan onaylamaz, KARAR 81 c). Onay 224 (`DENETIM-TR-ONAY-224.md`, başka göz):

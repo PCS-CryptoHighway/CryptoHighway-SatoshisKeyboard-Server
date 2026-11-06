@@ -51,6 +51,7 @@ import {
   IkiliOnizlemeSorgusuSemasi,
   P11OnizlemeDtoSemasi,
   P11OnizlemeSorgusuSemasi,
+  P14OnizlemeDtoSemasi,
   TasfiyeKarnesiSemasi,
   TpSlGorunurDurumSemasi,
   TasfiyeSonucSemasi,
@@ -235,7 +236,11 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     expect([k.kararOncesiMumlar, k.canliGorunur, k.dersTurlariGerekir, k.turZiliAksiyon, k.sunucuAcar]).toEqual([true, true, true, undefined, undefined]);
   });
   it('Blok 536 · KARAR 140: kısmi VOID kancası P04 `bolge` ve P09 `rejim`de (okuma başına); öteki kalıplarda veri boşluğu bütün turu VOID eder (davranış değişmedi)', () => {
-    expect(trainKalipKaydi().filter((k) => typeof k.kismiVoid === 'function').map((k) => k.id)).toEqual(['bolge', 'rejim']);
+    // S-P14-2a (P14-PLAN §6 S3): `zamana-yayma` kancayı taşır ama yalnız P14 kipinde adım VOID — P06 sabitleriyle null (bugünkü gibi).
+    expect(trainKalipKaydi().filter((k) => typeof k.kismiVoid === 'function').map((k) => k.id)).toEqual(['bolge', 'zamana-yayma', 'rejim']);
+    const zy = trainKalipKaydi().find((k) => k.id === 'zamana-yayma')!;
+    const p06Tur = { durum: 'ACIK', durumVerisi: {}, sonIslenenMumMs: 60_000 } as Herhangi;
+    for (const ayrinti of [{ eksikMumMs: 120_000 }, { eksikMumMs: 120_000, kaynak: 'aggTrades' }]) expect(zy.kismiVoid!(sabitler('P06'), p06Tur, 'market-data-unavailable', ayrinti)).toBeNull();
   });
 });
 
@@ -820,6 +825,46 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     const { CFG_N: _n, ...cfgsiz } = p06.sabitler;
     expect([kartYaymasi(ek, p06.sabitler), kartYaymasi(ek, cfgsiz)]).toEqual([{ parca: 7, aralik: '1d' }, null]);
     expect(dersKarti({ ...p06, sabitler: cfgsiz }, 'en', 'acik', null, null)!.yayma).toBeNull();
+  });
+
+  it('S-P14-2a (DB): P14 kipli ders — önizleme göstergesi sunucudan; tur açılışı 1d kapanışlarını sunucu okur (istemci veremez), iç karar istemciye gün listesiz; gösterge yoksa 409', async () => {
+    const p06 = ICERIK.dersler.get('P06')!;
+    const ks = (deger: string | number) => ({ deger, kaynakIzi: p06.sabitler.FEE!.kaynakIzi });
+    const P14S: DersSabitleri = {
+      FEE: ks(0.001), SEMBOLLER: ks('BTCUSDT,ETHUSDT,SOLUSDT'), TUTARLAR: ks('1000,5000,10000'), ADIMLAR: ks('7,14,30,60'), ARALIKLAR: ks('1m,1h,1d'),
+      CFG_SYM: ks('BTCUSDT'), CFG_AMOUNT: ks(5000), CFG_N: ks(30), CFG_IV: ks('1d'), BERABERE: ks(0.001),
+      // pencere üst sınırı 120: motorun `kapanmisMumlar`ı n mumu tam ister (eksikse null, uydurma yok); vektörde 120 gerçek gün var (ürün 1000)
+      GOSTERGE_PENCERE: ks('60,120'), ALIM_BOLGESI: ks(25), HIZ_EGRISI: ks('0:10,10:5,25:1'), YETIS_KAT: ks(2), MIN_DOLUM: ks(1), BASLANGICLAR: ks('gentle,catch'),
+    };
+    const icerik: TrainIcerigi = { ...ICERIK, dersler: new Map([...ICERIK.dersler, ['P14', { ...p06, id: 'P14', sabitler: P14S }]]) };
+    const s2 = new TurServisi({ ...ortam(), icerik: () => icerik });
+    const G = 864e5;
+    // gerçek BTC 1d kapanışları (P10 vektörü) — gösterge geçmişi
+    const V = VEKTOR('p10.json');
+    const anahtar = Object.keys(V.seriler).filter((k: string) => k.startsWith('BTC|')).sort().pop()!;
+    const gunluk: Mum[] = V.seriler[anahtar].map(([o, c, T]: number[]) => ({ openTime: o, open: c, high: c, low: c, close: c, volume: 0, closeTime: T }));
+    simdi = gunluk[gunluk.length - 1]!.closeTime + 1 + 36e5;
+    seriler = { 'BTCUSDT|1d': gunluk };
+    canli = { BTCUSDT: { sembol: 'BTCUSDT', fiyat: gunluk[gunluk.length - 1]!.close, zamanMs: simdi - 300 } };
+    const { sefer } = await s2.seferAc(UID, 'P14', 'en');
+    const o = P14OnizlemeDtoSemasi.parse(await s2.onizleme(UID, sefer.id, { baslangic: 'catch' }));
+    expect([o.kip, o.plan.baslangic, o.gosterge?.gun]).toEqual(['p14', 'catch', 120]);
+    // istemci gün listesi gönderemez
+    const govde = { kalip: 'zamana-yayma', karar: { sembol: 'BTCUSDT', tutar: 5000, adim: 7, aralik: '1d', baslangic: 'catch', secim: 'paced' } };
+    expect((await hata(() => s2.turAc(UID, sefer.id, { ...govde, karar: { ...govde.karar, gunler: [[1, 2]] } }))).kod).toBe('INVALID_DECISION');
+    // gösterge yoksa (1d okunamadı) tur açılmaz → 409 (memosuz servis; önizlemenin memosu kullanılmaz), tur yazılmaz
+    const sakli = seriler;
+    seriler = {};
+    const h = await hata(() => new TurServisi({ ...ortam(), icerik: () => icerik }).turAc(UID, sefer.id, govde, 'p14-ac-0'));
+    expect([h.kod, h.http, (h.ayrinti as Herhangi).neden]).toEqual(['MARKET_OFFLINE', 409, 'GOSTERGE_YOK']);
+    expect(await prisma.skTrainTur.count({ where: { seferId: sefer.id } })).toBe(0);
+    seriler = sakli;
+    const { tur } = await s2.turAc(UID, sefer.id, govde, 'p14-ac-1');
+    expect([tur.durum, tur.aralik, (tur.karar as Herhangi).gunler, (tur.karar as Herhangi).secim]).toEqual(['ACIK', '1m', undefined, 'paced']);
+    const t = await prisma.skTrainTur.findUniqueOrThrow({ where: { id: tur.id } });
+    const dv = motorOku(t.sonucJson).durumVerisi as Herhangi;
+    expect([dv.kip, dv.k, dv.gunler.length, dv.adimlar[0].gun, dv.adimlar[0].puan]).toEqual(['p14', 1, 120, 120, o.gosterge!.puan]);
+    expect((t.kararJson as Herhangi).gunler.length).toBe(120); // denetim izi: sunucunun ölçtüğü günler DB'de
   });
 
   it('P14-PLAN E4 (c): her zamana-yayma dersi tek kipe çözülür (içerik)', () => {

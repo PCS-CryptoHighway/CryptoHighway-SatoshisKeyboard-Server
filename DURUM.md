@@ -1,5 +1,16 @@
 # DURUM — Server
 
+## 2026-11-06 · 542 · S-P14-2a — `zamana-yayma` P14 kipi: değerleme göstergesi, hızlı pay eğrisi, adım VOID'i, önizleme · dal `sk-p14` ← ab1fe463 · **iniş orkestranın**
+- **Yeni** `kalip/zamana-yayma-p14.ts`: sabit okuyucu (`GOSTERGE_PENCERE`, `HIZ_EGRISI`), saf `normCdf` · `degerlemePuani` (kapanış zamanı < dolum, ≥ 60 ve ≤ son 1000 gün, popülasyon σ, `!(sd>0)` → null) · `hizPayi` · `gostergeBolgesi`; `P14KarariSemasi` (strict, `secim` zorunlu); `p14Kalibi {dogrula, ac, ilerlet, kararVer, kismiVoid}`; `p14IstemciTurAc` · `p14Gostergesi` · `p14Onizlemesi`.
+- **KARAR A (günlük geçmiş):** tur açılışında `kapanmisMumlar(sym,'1d',1000)` → `durumVerisi.gunler`; kampanyada kapanan gün = günün son 1m mumu. O dakika VOID-atlanmışsa gün eksik (sayılmaz, uydurulmaz). Gün yetmez / okunamaz → 409 MARKET_OFFLINE `{neden:'GOSTERGE_YOK'}`.
+- **S3 / E2:** adım VOID yalnız `kismiVoid` ile, yalnız P14 kipinde (P06 → null, KARAR 140 listesi `bolge, zamana-yayma, rejim`). Bitiş örneği eksik → bütün tur VOID.
+- **Yönlendirme:** `zamanaYaymaKalibi` giriş noktaları `p14KipiMi` ile P14'e (kayıt tek nesne, K3). `kalip.kayit.ts`: `siradakiOlayMs` · `onizleme` · `istemciTurAc` P14'e; `kararGorunur` `gunler`i gizler; `gorunurDurum` / `karne` P14'te null, `olayZilleri` [] → **S-P14-2b** (N1 alanları + T9 probu orada).
+- **Pilot eşdeğerliği:** `tools/sk-icerik/p14-kural-uret.cjs` pilot fonksiyonlarını vm'de koşar (gerçek BTC 1d, P10 vektörü) → `tests/sk/train/p14-kural.json` (5 vaka, pilot sha e86b9414…).
+- **Denetim notları (orkestra):** N2 gösterge `gun` 59 → null, 60 → 60, 1200 → 1000 testi · N4 S-P14-1 DURUM + soz-374 yorumu rebase sonrası sayı/sha · N5 şema yorumunda «bayat» → «taze değilse». N3 değişiklik yok (p14-sozlesme defterin bütününü hâlâ iddia ediyor). `en_cogul_istisna.txt` Server'da yok (iOS tarafı).
+- **Testler:** yeni `sk-train-kalip-p14` 25/25; `sk-train-k` DB testi (enjekte P14 dersi, gerçek P10 BTC 1d: memo'suz 409, sonra açılış, `karar.gunler` gizli, `kararJson`da 120 gün).
+- **Mutasyon:** P14 15/15 öldü · `train_p06_mutasyon.py` çapaları tazelendi 86/86.
+- **Tam `tests/sk` (kilitli, tek başına, 22:19–22:24):** 200/200 süit, 3931 geçti, 1 skip, kırmızı yok (yük 13.7 → 16.2).
+- **iOS tam nöbet** (IOS-542-p01 = fc90d555): dal 540/541 · taban 540/541 — ikisinde aynı tek kırmızı `sk_train_guard` T7: Server kalıp listesinde `sikisma` var, iOS'ta yok (başka hattın inişi; dalımdan bağımsız). `sk_i18n_ayna_guard` yeşil.
 ## 2026-11-06 · 540 · C-P15 — P15 «sıkışan taraf» ders içeriği + kaynak izi + vektör · dal `sk-c-p15` ← sk b8a17515 (C-P14 f1b31b75 · S-P12-0 üstü; ilk taban bc7ec890 + S-P15-0 kopyası) · worktree `../Server-540g` · orkestra 938ef051 · **iniş orkestranın**
 - **`p15.json`:** T099 · KARAR · `sikisma` · `denetimli` · `yol: null` · `durumTr: pending`. Sabitler P03 değerleri (FEE · IV 15m · N 20 · M 5 · CALL_S 60 · ROUND 5 · SIZE · SYMS BTCUSDT,ETHUSDT,SOLUSDT) + AKIS_PENCERESI `kirilim-mumu`. 27 `nasilCalisir` satırı EN/TR · 8 `sonucCumleleri` · soru `zorunlu-akis` (2 seçenek, kural `p15-zorunlu-akis`).
 - **Kaynak izi:** yeni **EPHQTNS7** (`p15-sikisma-parametreleri`, DOGRULANAMADI, «türetildi»; sayısal eşik yok) · yeni **FK9NED8F** (`binance-usdm-perp-semboller-p15`, GERCEK_DUNYA DOGRULANDI; canlı `fapi/v1/exchangeInfo` 2026-11-06 19:47:18 UTC: 3/3 TRADING · PERPETUAL · USDT; oyuncuya giden TR sonuç dili «3/3 işlemde · perpetual · USDT teminatlı», KARAR 103 `sk_tr_islem_sozu_guard`, ham değer kanıtta). İniş denetimi notu: SYMS ilk hâlde spot kaydı FKFSJ7D8'e bağlıydı (balon «Binance spot»); o kayıt P01–P14'ün 15 spot kullanımını taşıdığı için balonu değiştirilmedi, P15 SYMS satırı (823) perp kaydına taşındı. Kullanım **821–828** (C-P14'ün 815–820'sinden sonra). Kayıt **180** (DOGRULANDI 61 · DOGRULANAMADI 62).
@@ -46,7 +57,7 @@
 - **Kanıt:** tam `tests/sk` (kilit) **199/199** (3910 test, 1 atlanan; ab1fe463 üstünde, S-P14-1 + Onay 224 dahil; 7f15ca5f 197/197 · 2d4f230b 196/196; önceki tabanlar 8906243f 195/195 · cb6a7dfe 193/193 · 34fdb12a 192/192) · `sk_train_icerik_guard` yeşil (ders 12).
 - **Açık / sıradaki:** TR onayı (yeni TR baytları; temel Onay 132 + 136) · S-P14-1/2 (542): P14 kipinin tur/önizleme/karne kancaları (bugün P14 sefer açılabiliyor ama P14 dalı yok; denetimli olduğu için oyuncuya görünmez) · kart sözü K7 · C-P12 indi, sayaçlar ve kullanım numaraları onun ardında.
 
-## 2026-11-06 · 542 · S-P14-1 Onay 224 — `p14.iskelet` mühürlendi · `p14.nakit` TR «SANAL $» · dal `sk-p14-onay224` ← e3dbcb74
+## 2026-11-06 · 542 · S-P14-1 Onay 224 — `p14.iskelet` mühürlendi · `p14.nakit` TR «SANAL $» · dal `sk-p14-onay224` ← e3dbcb74 (iniş: orkestra cherry-pick → ab1fe463 ← d2bf76dd ← c18a99b8)
 - **Onay 224** (`DENETIM-TR-ONAY-224.md`, başka göz):
   - `p14.iskelet` ONAY. EN orkestra KARARI: «goes live» → «Both plans open when the lesson is released.» (LIVE rozetiyle karışmasın). TR değişmedi.
   - `train:p14.nakit` TR RED → «NAKİT · SANAL $» (KARAR 52 g / 57; Onay 132 NOT-1). `tr/` P14'te VIRTUAL $ kalmadı.
@@ -56,13 +67,13 @@
   - Hedefli (p14-sozlesme · soz-374 · etiket · canli-dil · tr-dilim-166 · ek-391 · i18n-tohum-ayna): 265/265.
   - Tam `tests/sk` tek başına, kilitli (19:15–19:21): 194/194 süit, 3848 geçti, 1 skip, kırmızı yok (yük 12 → 50).
 
-## 2026-11-06 · 542 · S-P14-1 — P14 gösterge DTO'su + önizleme şeması + 17 `train:p14.*` sözü (544 I-P14 iskeleti) · dal `sk-p14` ← sk cb6a7dfe
+## 2026-11-06 · 542 · S-P14-1 — P14 gösterge DTO'su + önizleme şeması + 17 `train:p14.*` sözü (544 I-P14 iskeleti) · dal `sk-p14` ← sk cb6a7dfe (rebase 8906243f → bc7ec890 → 2d4f230b; iniş d2bf76dd)
 - **Şema** (`train.schema.ts`; P06 şemaları aynen, diff 0):
   - `P14GostergeSemasi {puan 0–100, bolge 'cheap'|'mid'|'exp', gun int > 0, pay {gentle, catch} 0–100}` (pilot `band`/`curveRate`; istemci hesaplamaz).
   - `P14OnizlemeDtoSemasi`: `kip: 'p14'` ayırıcı; plan `{sembol, tutar, adim, aralik, baslangic}`, `secenekler.adimlar/baslangiclar`, `duzUsd`, `gosterge | null` (ara hâl 2), `canli`. SEÇİM önizlemede yok (varsayılansız, pilot :551).
   - `P14OnizlemeSorgusuSemasi`: `adim`, `baslangic`.
   - `gorunurDurum` / `sonuc` / karne alanları S-P14-2'de (kalıpla aynı commit).
-- **i18n:** 17 anahtar, EN + TR. Manifest üreteçle 1519 → 1536; `--denetle` fark 0, ihlal 0.
+- **i18n:** 17 anahtar, EN + TR. Manifest üreteçle 1519 → 1536 (ilk taban); rebase sonrası 1557 → 1574 (P11 + terim tabanında); `--denetle` fark 0, ihlal 0.
   - 16'sı pilot P14 baytı, TR Onay 132 satırlarıyla aynı bayt (test satır numarasıyla sabitler).
   - `gostergeYok` ve `gosterge.deger` pilot baytıyla. 544'ün EN sözü pilottan farklıydı; orkestra 544'e bildirdi.
   - Yeni söz `p14.iskelet` («Both plans open when the lesson goes live.» · «Ders yayına girince iki plan açılır.») → `onaysiz.tr` + soz-374 defteri, **Onay 224 bekliyor**.

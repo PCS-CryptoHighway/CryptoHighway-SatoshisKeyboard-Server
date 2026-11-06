@@ -26,3 +26,15 @@ export function zamanaYaymaKipi(sabitler: DersSabitleri): ZamanaYaymaKipi {
   if (p14.length === P14_AYIRT_EDICI.length && p06.length === 0) return 'p14'
   throw new RangeError(`train: zamana-yayma kipi çözülemedi (p06 anahtarları: ${p06.join(',') || '-'} · p14 anahtarları: ${p14.join(',') || '-'})`)
 }
+
+/**
+ * Dağıtım yüklemi: kip AÇIKÇA `p14` mü? Çözülemeyen sabitler (karışım/hiçbiri, ya da testlerin P06 referans tablosu gibi
+ * eksik küme) P06 yoluna gider — bugünkü davranış. Kipi zorlayan tek yer `seferTanimi` (E4 a: ders yayına giremez).
+ */
+export function p14KipiMi(sabitler: DersSabitleri): boolean {
+  try {
+    return zamanaYaymaKipi(sabitler) === 'p14'
+  } catch {
+    return false
+  }
+}
