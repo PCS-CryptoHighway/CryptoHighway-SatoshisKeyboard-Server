@@ -211,7 +211,8 @@ const BEKLENEN: Record<string, number> = {
 };
 
 /** Pilotta TR = EN olan terim satırı (çeviri değil, terim): `R:R · NET` (P01-T024:101 `data-tr="R:R · NET"`) · `NET` (P05-T030:689 `T('NET','NET')`). */
-const TERIM_AYNI = new Set(['p01.rrNet', 'etiket.netKisa']);
+// P11 (547 önerisi, orkestra 11-06): `p11.sutun.tpNet` «TP · NET» · `p11.voidSayisi` «VOID: {{p1}}» iki dilde aynı terim (P01 `rrNet` emsali; onaylı bayt, Onay 223).
+const TERIM_AYNI = new Set(['p01.rrNet', 'etiket.netKisa', 'p11.sutun.tpNet', 'p11.voidSayisi']);
 
 /**
  * Blok 530 · Onay 155 (`DENETIM-TR-ONAY-155-2026-10-27.md`, başka göz): 15 ONAY + 2 DÜZELT (p03.puan «PUANLANIYOR»,
