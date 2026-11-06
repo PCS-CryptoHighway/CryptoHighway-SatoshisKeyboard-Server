@@ -5432,3 +5432,4 @@ CREATE UNIQUE INDEX "SkTrainIzleme_turId_key" ON "SkTrainIzleme"("turId");
 CREATE INDEX "SkTrainIzleme_durum_idx" ON "SkTrainIzleme"("durum");
 CREATE INDEX "SkTrainIzleme_seferId_idx" ON "SkTrainIzleme"("seferId");
 ALTER TABLE "SkTrainIzleme" ADD CONSTRAINT "SkTrainIzleme_turId_fkey" FOREIGN KEY ("turId") REFERENCES "SkTrainTur"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "SkTrainIzleme" ADD CONSTRAINT "SkTrainIzleme_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;

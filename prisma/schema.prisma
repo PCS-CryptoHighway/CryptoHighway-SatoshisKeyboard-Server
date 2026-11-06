@@ -269,6 +269,7 @@ model User {
   // TRAIN · TS-0 (sk-train): sefer · tur · ders ilerlemesi.
   skTrainSeferler        SkTrainSefer[]
   skTrainTurlar          SkTrainTur[]
+  skTrainIzlemeler       SkTrainIzleme[]
   skTrainIlerlemeler     SkTrainIlerleme[]
 
   // MİSAFİR S1 — kapı + budama sorguları bu bayrağı tarar.
@@ -6453,7 +6454,9 @@ model SkTrainIzleme {
   durum        SkTrainIzlemeDurum  @default(IZLENIYOR)
   olusturuldu  DateTime            @default(now())
 
-  tur SkTrainTur @relation(fields: [turId], references: [id], onDelete: Cascade)
+  tur  SkTrainTur @relation(fields: [turId], references: [id], onDelete: Cascade)
+  /// Hesap silinince satır SİLİNİR (öteki SkTrain* tablolarıyla aynı kova; `tests/user/fksiz-tablo-kapsami.test.ts`).
+  user User       @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([durum])
   @@index([seferId])

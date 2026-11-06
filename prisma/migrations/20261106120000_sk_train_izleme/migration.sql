@@ -37,3 +37,9 @@ DO $$ BEGIN
     ALTER TABLE "SkTrainIzleme" ADD CONSTRAINT "SkTrainIzleme_turId_fkey" FOREIGN KEY ("turId") REFERENCES "SkTrainTur"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
+
+-- Hesap silinince izleme de silinir (User FK, öteki SkTrain* tablolarıyla aynı kova).
+DO $$ BEGIN
+    ALTER TABLE "SkTrainIzleme" ADD CONSTRAINT "SkTrainIzleme_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
