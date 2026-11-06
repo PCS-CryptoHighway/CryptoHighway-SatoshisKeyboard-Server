@@ -628,7 +628,10 @@ export class MumHatti {
     const t = simdi.getTime();
     const onceki = this.kayitBekleyen.get(tur.id);
     const d: GrupDurumu = onceki && onceki.eksikMs === mumMs ? { ...onceki } : { eksikMs: mumMs, denemeler: 0, sonrakiDenemeMs: 0 };
+    // S-P17-M (iniş denetimi notu): mum yalnız BU denemeden gelir — önceki denemenin mumu aynı ms'de başka bir
+    // yoldan (olay örneği · perp) gelen eksikliğe taşınmaz.
     if (eksikMum) d.eksikMum = eksikMum;
+    else delete d.eksikMum;
     d.denemeler += 1;
     sonuc.dusenDeneme += 1;
     logger.warn('sk.train.islem_kaydi_eksik', { turId: tur.id, sembol: tur.sembol, aralik: tur.aralik, mumMs, deneme: d.denemeler });
