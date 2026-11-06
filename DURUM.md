@@ -1,5 +1,30 @@
 # DURUM — Server
 
+## 2026-11-06 · 552 · P10 KUYRUK K10 — `p10.karne.bos` i18next çoğulu (546 isteği) · dal `sk-p10-karne-bos` ← sk cb093f5e
+- **Değişen:** `train:p10.karne.bos` → `_one` / `_other` (emsal `kart.sure`, Onay 193).
+  - EN `_other` = bugünkü bayt «No round finished yet. Rewards come after {{p1}} measured guesses.»
+  - EN `_one` = «… {{p1}} measured guess.» Bugünkü metinden tek farkı «guesses» → «guess» (betikle doğrulandı). **Yeni EN baytı → Onay bekliyor.**
+  - TR `_one` = `_other` = onaylı bayt «Henüz biten tur yok. Ödül {{p1}} ölçülen tahminden sonra gelir.» Yeni TR baytı yok; `onaysiz.tr` boş.
+- **Eski anahtar kardeş olarak KALAMADI (orkestra talimatından sapma, gerekçeli):** üreteç (`i18n-tohum.mjs` › `cogulDefteri`) iki şeyi reddediyor:
+  - `cogul`da ilanlı anahtarın çıplak kökünün diskte durmasını («yalnız _one/_other olur»);
+  - ilansız `_one`/`_other`'u.
+  Emsaller `kart.sure` ve `events:acikSayisi` kökü kaldırdı. iOS anahtarı `sk.train.p10.karne.bos` (çoğul kökü) değişmez: ayna `.strings` K = `_other` + stringsdict one/other yazar. Ayna bağı iOS'ta (546).
+- **Manifest üreteçle:**
+  - 1518 → 1519 anahtar;
+  - `cogul` + `train:p10.karne.bos: p1`;
+  - `yerTutucu` `_one`/`_other` (`%@`);
+  - `--denetle` fark 0 · ihlal 0. iOS çalışma ağacı geride (rapor; kırmızı değil).
+- **Testler:**
+  - `sk-train-etiket` Onay 220: 63'lük mühür aynen; mühür kökü `_other` baytı. Eklenen iddialar: kök yok · cogul p1 · EN one tekil · TR one = other · defter boş.
+  - `tr-dilim-166`: C1 21 anahtar; C2 EN 1/5 «guess/guesses»; C3 TR 1/5.
+  - Hedefli i18n 53 süit 1315/1315.
+  - El mutantı ×2: cogul kaydı silinir → `--denetle` rc 1 + 7 kırmızı; EN one «guesses» → 2 kırmızı.
+- **Kanıt (7db28354):** tsc 0 · `tests/sk/` tam koşusu (kilit 03:16:07, yük 13,3, tek başına): **192/192 süit yeşil** · 3825 geçti · 1 atlandı · 0 kırmızı.
+- **iOS tam nöbet süiti** (orkestra isteği; iOS sk ucu e35cc815, kendi detached worktree'm `IOS-552-nobet`, `SK_SUNUCU_WORKTREE=Server-552b`): **535 nöbetten 3 kırmızı, başka kırmızı yok.** Taban kıyası `SK_SUNUCU_WORKTREE=Server` (sk cb093f5e) ile yapıldı.
+  - `sk_i18n_ayna_guard`: çoğul stringsdict girişi Server `_one`/`_other` ile aynı değil, kaynak değişmiş, ayna bayat (`ayna.py --i18n`). Tabanda yeşil. **Beklenen «iOS geride».**
+  - `ayna_178_guard`: C1 en/tr stringsdict'te `sk.train.p10.karne.bos` yok (ayna bayat) · C2 `SKP10Karnesi.swift:179` `AppLocale.plural(` çağrısı değil. Tabanda yeşil. **Beklenen; iOS bağlama işi (546).**
+  - `sk_p10_karne_guard`: tabanda da kırmızı (R çivisi `isabetOrani` biçimi, cb093f5e; 546 düzeltiyor). Bu dalda ayrıca `KeyError: 'p10.karne.bos'` (`kahin` :195 çıplak anahtarı okuyor) → iOS nöbeti `_one`/`_other`'u sayıyla okumalı (546, aynı dosya).
+
 ## 2026-11-06 · 552 · P10 KUYRUK K3 (önizleme canlı fiyatı JUP/PAXG) + K10 (karne isabet sayısı) · dal `sk-p10-k3k10` ← sk a4815c52
 - **K3 kökü (ölçüldü 11-06 02:5x, yerel Redis 6380 salt okuma, son 10 dk):** sembol akışta VAR (WS adresi + `SYMBOL_MAP` + `coin-kapsami` beş coin), eşleme doğru. Yazıcı (`flushPricesToRedis`) bir sembolü yalnız o 500 ms'de işlem gördüyse yazar; seyrek işlemde son tik 5 sn tazelik sınırını (`TAZE_MS`) aşar ve önizleme null döner.
   - JUP 47 tik · en uzun boşluk 49,7 sn · sürenin %67'si 5 sn'den eski.
