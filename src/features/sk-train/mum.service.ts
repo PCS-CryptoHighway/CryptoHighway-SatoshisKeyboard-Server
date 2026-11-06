@@ -322,6 +322,68 @@ export function binanceIslemKaydi(istek: AggIstegi = axiosAggIstegi(), sayfaBoyu
   };
 }
 
+/**
+ * S-P17-M2 (OLCUM-P17-YUK-2026-11-06 · orkestra 11-06 KARAR · P17-PLAN §8 X11): turlar arası işlem kaydı önbelleği.
+ * Aynı sembolün aynı penceresini isteyen N tur (oynak dakikada fiyat birçok bölgeden aynı anda geçer) tek
+ * `getir` paylaşır — ölçüm: N = 50, en ağır dakikada önbelleksiz ağırlık bütçenin %60'ı, önbellekle %1,2.
+ * Davranış diff 0 kuralları:
+ *  · yalnız TAM sonuç tutulur (`tamamMs ≥ sonMs`): geçmiş işlem kaydı değişmez; null (ağ) ve eksik (yayımlanmamış)
+ *    sonuç TUTULMAZ → çağıran her seferinde kaynağa gider (deneme sayacı aynı işler)
+ *  · istenen `sayfaTavani` tutulan sonucun sayfa sayısından küçükse önbellek atlanır (kaynak o tavanda eksik dönerdi)
+ *  · aynı anda süren istek paylaşılır (aynı pencere için tek ağ isteği)
+ *  · kısa ömür (`omurMs`) + toplam işlem tavanı (`ornekTavani`, bellek): eskiyen/aşan en eski girdi düşer
+ *  · dönen dizi kopyadır (çağıranın sıralaması tutulan veriyi değiştirmez)
+ */
+export const ISLEM_KAYDI_ONBELLEK_OMRU_MS = 5 * 60_000;
+export const ISLEM_KAYDI_ONBELLEK_ORNEK_TAVANI = 200_000;
+
+export function onbellekliIslemKaydi(
+  kaynak: IslemKaydiKaynagi,
+  ayar: { omurMs?: number; ornekTavani?: number; saat?: () => number } = {},
+): IslemKaydiKaynagi & { boyut(): { girdi: number; ornek: number } } {
+  const omurMs = ayar.omurMs ?? ISLEM_KAYDI_ONBELLEK_OMRU_MS;
+  const tavan = ayar.ornekTavani ?? ISLEM_KAYDI_ONBELLEK_ORNEK_TAVANI;
+  const saat = ayar.saat ?? Date.now;
+  const tutulan = new Map<string, { kayit: IslemKaydi; t: number }>();
+  const suren = new Map<string, Promise<IslemKaydi | null>>();
+  let ornek = 0;
+  const dusur = (k: string) => {
+    const v = tutulan.get(k);
+    if (v) ornek -= v.kayit.ornekler.length;
+    tutulan.delete(k);
+  };
+  const kopya = (k: IslemKaydi): IslemKaydi => ({ ...k, ornekler: [...k.ornekler] });
+  return {
+    boyut: () => ({ girdi: tutulan.size, ornek }),
+    async getir(sembol, basMs, sonMs, sayfaTavani) {
+      const anahtar = `${sembol}|${basMs}|${sonMs}`;
+      const simdi = saat();
+      for (const [k, v] of tutulan) if (simdi - v.t > omurMs) dusur(k); else break; // ekleme sırası = yaş sırası
+      const v = tutulan.get(anahtar);
+      if (v && v.kayit.sayfa <= sayfaTavani) return kopya(v.kayit);
+      const bekleyen = suren.get(anahtar);
+      if (bekleyen) {
+        const r = await bekleyen;
+        if (r && r.sayfa <= sayfaTavani && r.tamamMs >= sonMs) return kopya(r);
+      }
+      const p = kaynak.getir(sembol, basMs, sonMs, sayfaTavani);
+      suren.set(anahtar, p);
+      try {
+        const r = await p;
+        if (r && r.tamamMs >= sonMs && r.ornekler.length <= tavan) {
+          dusur(anahtar);
+          tutulan.set(anahtar, { kayit: r, t: saat() });
+          ornek += r.ornekler.length;
+          for (const k of tutulan.keys()) { if (ornek <= tavan) break; dusur(k) }
+        }
+        return r ? kopya(r) : r;
+      } finally {
+        if (suren.get(anahtar) === p) suren.delete(anahtar);
+      }
+    },
+  };
+}
+
 /** Canlı örnek okuyucu (`canli.fiyat.ts › redisCanliOrnekler`): [basMs, sonMs] içindeki örnekler; Redis hatası → null. */
 export interface CanliOrnekKaynagi {
   ornekler(sembol: string, basMs: number, sonMs: number): Promise<FiyatOrnegi[] | null>;

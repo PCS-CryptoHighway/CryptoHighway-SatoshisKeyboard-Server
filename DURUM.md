@@ -1,5 +1,17 @@
 # DURUM — Server
 
+## 2026-11-06 · S-P17-M2 · turlar arası işlem kaydı önbelleği (P17-PLAN §8 X11 · `OLCUM-P17-YUK-2026-11-06.md` · orkestra 938ef051 KARAR) · dal `sk-p17-m2` ← sk 2d4f230b · worktree `../Server-p17-0` · Opus 5.5 · **push yok, iniş orkestranın**
+- **Neden (ölçüm):** P17'de işlem kaydı yalnız değme / dönme eşiği dakikasında gerekiyor (tur başına en çok 6); yük oynak dakikada yığılıyor. N = 50 tur aynı dakikada: önbelleksiz ağırlık bütçenin %16,7 (p95 dk) – %60 (en ağır dk) → kapı (< %10) tutmadı. Önbellekle N'den bağımsız %1,2.
+- **Yapılan:** `mum.service.ts` › `onbellekliIslemKaydi(kaynak, {omurMs, ornekTavani, saat})`: anahtar `sembol|basMs|sonMs`. **Davranış diff 0 kuralları:**
+  - Yalnız TAM sonuç tutulur (`tamamMs ≥ sonMs`); null ve eksik sonuç tutulmaz → deneme sayacı aynı.
+  - İstenen `sayfaTavani` tutulan `sayfa`dan küçükse önbellek atlanır.
+  - Aynı anda süren istek paylaşılır.
+  - Ömür 5 dk; toplam işlem tavanı 200.000 (en eski düşer; tavandan büyük tek sonuç tutulmaz); dönen dizi kopya.
+  - Üretimde yalnız `varsayilanOrtam().islemKaydi` (TurServisi mum içi kayıt yolu: P17 + P01/P05) sarıldı; hat (`MumHatti`) örnek akışı değişmedi. `tur.service.ts` farkı: import + o satır. 30 sayfa tavanı DEĞİŞMEDİ (ölçülen en çok 18).
+- **Tik kararı (orkestra 11-06):** ağır dakikada tek `getir` sayfaları sıralı ~7,4 sn sürüyor; önbellek bunu çözmez. **(i) kabul:** tik binmesi (`mesgul` sıradaki tiki atlar; sonuç doğru, gecikmeli; P01/P05 emsali). **(ii)** arka planda önden çekim → P17-PLAN §8 **X13** KUYRUK (mimari, ayrı plan). Not plana (§5) yazıldı.
+- **Test:** yeni `sk-train-islem-onbellek` (DB'siz) **8/8**. Kapsadığı: N çağrı tek istek + kopya · sembol/pencere ayrımı · null ve eksik tutulmaz · düşük tavan atlar · ömür · işlem tavanı tahliyesi · eşzamanlı paylaşım · üretim sarması.
+- **Mutasyon 8/8 öldü:** eksik de tutulur · tavan kapısı yok · kopya yok · ömür yok · tahliye yok · süren paylaşılmaz · anahtarda sembol yok · üretim sarılmaz.
+
 ## 2026-11-06 · S-P17-0b + S-P17-M · P17 Dalga 0 (P17-PLAN d1 §6, orkestra local_938ef051) · dal `sk-p17-0` ← sk cb6a7dfe · worktree `../Server-p17-0` · Opus 5.5 · **push yok, iniş orkestranın**
 - **S-P17-0b · çekirdek tip daraltması:** `bolge.ts` yalnız dört imza: `bolgeSekli(Pick<…, 'MINH'|'MAXH'|'TAPH'>)` · `bolgeYargisi(Pick<…, 'MAXZ'|'MINGAP'>)` · `fiyatOlayi(Pick<…, 'IVMS'|'AWAY'|'EXPIRE'>)` · `kapanisOlayi(Pick<…, 'K'>)` — alan listesi gövdeden ölçüldü (`s.X` taraması: bunlardan başkası okunmuyor). `bolgeKismiVoid` imzası DEĞİŞMEDİ (d1 E1/K6). Gövde bayt bayt (diff 4+/4−, yalnız imza satırları).
 - **Kanıt (K6):** tsc emit önce/sonra (`--outDir` scratchpad) `features/sk-train/kalip/bolge.js` **sha256 aynı (815ccfc0…), `cmp` farkı 0**; bütün emit ağacında fark yalnız `bolge.js.map` (sütun) + `tsconfig.tsbuildinfo`. P04 testleri değişmeden: izole kalip-p04 · sure-p04 · tr-onay-216/218-p04 · k **190/190**.

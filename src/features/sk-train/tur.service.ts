@@ -102,6 +102,7 @@ import {
   binanceMumKaynagi,
   ilkMumMs,
   kapanmisMumlar as kapanmisMumAraligi,
+  onbellekliIslemKaydi,
   sonHazirMumMs,
   sonKapanmisMumlar,
   uyananImlec,
@@ -700,7 +701,8 @@ export function varsayilanOrtam(): TurOrtami {
     pushIptal: (u, o) => bekleyenPushuIptalEt(u, o),
     yayinla: redisYayini,
     kancalar: varsayilanKancalar(),
-    islemKaydi: binanceIslemKaydi(),
+    // S-P17-M2: turlar arası dakika önbelleği (aynı pencere tek istek; yalnız tam sonuç tutulur).
+    islemKaydi: onbellekliIslemKaydi(binanceIslemKaydi()),
     mumlar: binanceMumKaynagi(),
     derinlik: (sembol, limit, secenek) => derinlikAl(sembol, limit, secenek),
     uyu: (ms) => new Promise((r) => setTimeout(r, ms)),
