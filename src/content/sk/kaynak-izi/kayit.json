@@ -12249,12 +12249,12 @@
      "sonuc": "3/3 TRADING · PERPETUAL · USDT",
      "sonuc_dil": {
       "en": "3/3 TRADING · PERPETUAL · USDT",
-      "tr": "3/3 TRADING · PERPETUAL · USDT"
+      "tr": "3/3 işlemde · perpetual · USDT teminatlı"
      }
     },
     "karar_satiri": null
    },
-   "kanit": "Canlı fapi exchangeInfo sorgusunda üç sembolün üçü de status TRADING, contractType PERPETUAL, quoteAsset ve marginAsset USDT döndü. Spot karşılığı FKFSJ7D8 (P01–P14 sembolleri) ayrı kayıttır; P15 perp piyasasında çalışır (S-P15-M usdm-perp-islem).",
+   "kanit": "Canlı fapi exchangeInfo sorgusunda üç sembolün üçü de status TRADING, contractType PERPETUAL, quoteAsset ve marginAsset USDT döndü. Spot karşılığı FKFSJ7D8 (P01–P14 sembolleri) ayrı kayıttır; P15 perp piyasasında çalışır (S-P15-M usdm-perp-islem). Ham borsa değeri: status TRADING · contractType PERPETUAL · quoteAsset/marginAsset USDT (3/3).",
    "kullanim": [
     {
      "no": 823,
