@@ -218,6 +218,7 @@ function akisGirdisi(olaylar, kapsam, sym, dir, from, to) {
       ...(siniflar.on ? {} : { akisOn: 'dinleme süresinde ZORUNLU AKIŞ (on) penceresi oluşmadı; kural S-P15-2 birim testinde' }),
       takerPayi: 'geçmişte okuma anındaki kısmi mum ([9]/[5]) yeniden kurulamaz; canlı okuma S-P15-2/canlı pencerede',
       voidOffline: 'canlı kopuş üretilmedi; kural (kopusVoidEdilirMi) S-P15-2 testinde',
+      secimsiz: 'seçimsiz çağrı (CALL_S dolar, yanıt yok) vektörde yok: turlar yalnız ride · fade · pass seçimleriyle kuruldu; seçimsiz akış (TurServisi.kararVerSunucu, sayılmaz) S-P15-2 testinde',
       kirilimAkis: kirilimlar.some((x) => x.akis) ? null : 'geçmiş kırılımların akış penceresi dinleme dışında → part (okuma yok, dürüst)',
     },
   }

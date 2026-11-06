@@ -15,7 +15,7 @@
   "CALL_S": { "deger": 60, "kaynakIzi": "SZ47FC7Q" },
   "ROUND": { "deger": 5, "kaynakIzi": "SZ47FC7Q" },
   "SIZE": { "deger": 1000, "kaynakIzi": "BK69CW0G" },
-  "SYMS": { "deger": "BTCUSDT,ETHUSDT,SOLUSDT", "kaynakIzi": "FKFSJ7D8" },
+  "SYMS": { "deger": "BTCUSDT,ETHUSDT,SOLUSDT", "kaynakIzi": "FK9NED8F" },
   "AKIS_PENCERESI": { "deger": "kirilim-mumu", "kaynakIzi": "EPHQTNS7" }
  },
  "metin": {

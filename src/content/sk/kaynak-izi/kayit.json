@@ -32,14 +32,14 @@
   "READER_KARARI": "oyunun kendi kuralı; kaynak = Reader KARARI + dosya:satır"
  },
  "olcum": {
-  "kayit": 179,
+  "kayit": 180,
   "kod_cakismasi": 0,
   "govde_cakismasi_oneksiz": 0,
   "anahtar_cakismasi": 0
  },
  "sayim": {
   "UYUSMUYOR": 20,
-  "DOGRULANDI": 60,
+  "DOGRULANDI": 61,
   "DOGRULANAMADI": 62,
   "READER_KARARI": 37
  },
@@ -5626,15 +5626,6 @@
      "satir": 17,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "C-P14 2026-11-06; P14-PLAN-2026-11-06 d1 §3 «Ders sabitleri»."
-    },
-    {
-     "no": 823,
-     "kalem": "Train P15 ders sabiti (sikisma)",
-     "deger": "SYMS = BTCUSDT,ETHUSDT,SOLUSDT (perp)",
-     "dosya": "Server/src/content/sk/train/dersler/p15.json",
-     "satir": 18,
-     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
-     "not": "C-P15 2026-11-06; P15-PLAN-2026-11-06 d1 §3 «Sözleşme» (P03 değerleri, perp piyasa)."
     }
    ],
    "balon": {
@@ -12235,6 +12226,54 @@
     "kaynak": {
      "en": "Game setting · no decision record",
      "tr": "Oyun ayarı · karar kaydı yok"
+    },
+    "oyunda": null,
+    "gercekte": null
+   }
+  },
+  {
+   "kod": "FK9NED8F",
+   "anahtar": "binance-usdm-perp-semboller-p15",
+   "kategori": "fiyat_kaynagi",
+   "tur": "GERCEK_DUNYA",
+   "durum": "DOGRULANDI",
+   "olgu": "P15 sembolleri BTCUSDT, ETHUSDT, SOLUSDT Binance USDⓈ-M perpetual olarak işlemde (contractType PERPETUAL, teminat USDT); P15 piyasası usdm-perp-islem: perp son işlem ve perp 15m mum, mark girmez",
+   "gercek_deger": null,
+   "kaynak": {
+    "ad": "Binance USDⓈ-M Futures API - exchangeInfo (canlı)",
+    "url": "https://fapi.binance.com/fapi/v1/exchangeInfo",
+    "erisim_tarihi": "2026-11-06",
+    "canli_olcum": {
+     "endpoint": "GET https://fapi.binance.com/fapi/v1/exchangeInfo (BTCUSDT · ETHUSDT · SOLUSDT süzüldü)",
+     "saat_utc": "2026-11-06 19:47:18",
+     "sonuc": "3/3 TRADING · PERPETUAL · USDT",
+     "sonuc_dil": {
+      "en": "3/3 TRADING · PERPETUAL · USDT",
+      "tr": "3/3 TRADING · PERPETUAL · USDT"
+     }
+    },
+    "karar_satiri": null
+   },
+   "kanit": "Canlı fapi exchangeInfo sorgusunda üç sembolün üçü de status TRADING, contractType PERPETUAL, quoteAsset ve marginAsset USDT döndü. Spot karşılığı FKFSJ7D8 (P01–P14 sembolleri) ayrı kayıttır; P15 perp piyasasında çalışır (S-P15-M usdm-perp-islem).",
+   "kullanim": [
+    {
+     "no": 823,
+     "kalem": "Train P15 ders sabiti (sikisma)",
+     "deger": "SYMS = BTCUSDT,ETHUSDT,SOLUSDT (perp)",
+     "dosya": "Server/src/content/sk/train/dersler/p15.json",
+     "satir": 18,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "C-P15 2026-11-06; P15-PLAN-2026-11-06 d1 §3 «Sözleşme» (P03 sembolleri, perp piyasa). İniş denetimi notu: spot kaydı FKFSJ7D8 yerine perp kaydı."
+    }
+   ],
+   "balon": {
+    "kisa": {
+     "en": "Trapped side: BTC, ETH and SOL trade as USDT perpetuals on Binance USDⓈ-M; the lesson uses their last trades and candles.",
+     "tr": "Sıkışan taraf: BTC, ETH ve SOL, Binance USDⓈ-M piyasasında USDT perpetual olarak işlem görür; ders son işlem ve mumlarını kullanır."
+    },
+    "kaynak": {
+     "en": "Binance Futures API · live exchange info",
+     "tr": "Binance Futures API · canlı borsa bilgisi"
     },
     "oyunda": null,
     "gercekte": null
