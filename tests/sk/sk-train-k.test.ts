@@ -345,7 +345,7 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     const kat = (d: string) => JSON.parse(fs.readFileSync(path.join(__dirname, '../../src/content/sk/i18n', d, 'train.json'), 'utf8')) as Record<string, string>;
     const EN = kat('en');
     const TR = kat('tr');
-    // S-P12-2 `p12.void` (orkestra 11-07) ayrı sayılır: Onay 226 sonrası doğdu, onaysız defterde (sk-train-etiket onay 226).
+    // S-P12-2 `p12.void` (orkestra 11-07) ayrı sayılır: Onay 226 sonrası doğdu; Onay 232 ONAY (mühür `sk-train-etiket` onay 232).
     const yeni = Object.keys(EN).filter((k) => k.startsWith('p12.') && k !== 'p12.void' && !k.startsWith('p12.cumle.'));
     expect(yeni.length).toBe(53);
     expect(Object.keys(TR).filter((k) => k.startsWith('p12.') && k !== 'p12.void' && !k.startsWith('p12.cumle.')).sort()).toEqual([...yeni].sort());

@@ -819,7 +819,20 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     ]);
     const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
     expect(p12(TR).filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
-    expect([EN['p12.void'], TR['p12.void'], manifest.i18n.onaysiz.tr.includes('train:p12.void')]).toEqual(['VOID', 'VOID', true]); // KARAR 57 terim ailesi, iki dilde aynı bayt
+    expect([EN['p12.void'], TR['p12.void']]).toEqual(['VOID', 'VOID']) // KARAR 57 terim ailesi, iki dilde aynı bayt (mühür: onay 232)
+  });
+
+  it('onay 232: S-P12-2 üç satırı (`p12.void` + `p12.cumle.izleniyor_one/_other`) TR + EN onaylı baytta (tek mühür); defter boş', () => {
+    // Onay 232 (`DENETIM-TR-ONAY-232.md`, başka göz): 3/3 ONAY, değişiklik yok (izleniyor pilot :515 bayt bayt). Mühür = sha256[:12]
+    // of JSON [[anahtar, değer], …] anahtar sırasıyla (ONAY_223 / 226 biçimi).
+    const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
+    const ANAHTAR = ['p12.cumle.izleniyor_one', 'p12.cumle.izleniyor_other', 'p12.void'];
+    const muhur = (j: Record<string, string>) => sha(JSON.stringify(ANAHTAR.map((k) => [k, j[k]])));
+    expect([muhur(TR), muhur(EN)]).toEqual(['2b969c2dc0fe', 'b4614efb7aff']);
+    expect(TR['p12.cumle.izleniyor_one']).toBe(TR['p12.cumle.izleniyor_other']); // TR one = other (Blok 166)
+    const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
+    expect(ANAHTAR.filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
+    expect(manifest.i18n.onaysiz.tr).toEqual([]);
   });
 
   it('onay 197: likidite dolum zili TR (DÜZELT «emir defteri») + EN onaylı baytta (sha256[:12]) ve onaysız defterde değil', () => {

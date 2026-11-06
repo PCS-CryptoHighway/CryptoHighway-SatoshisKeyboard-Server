@@ -193,7 +193,7 @@ const COGUL_BEKLENEN: Record<string, string> = {
   // S-P12-1 (Onay 226 ONAY, TR one = other): P12 ayna tur sayısı (p1) · kalan tur (p1).
   'train:p12.turSayisi': 'p1',
   'train:p12.kalan': 'p1',
-  // S-P12-2 (orkestra 11-07, TR one = other): P12 cümle 2 «n hâlâ izleniyor» (p1) — TR Onay 232 bekliyor (adlı istisna, C4).
+  // S-P12-2 (orkestra 11-07, TR one = other): P12 cümle 2 «n hâlâ izleniyor» (p1) — Onay 232 ONAY.
   'train:p12.cumle.izleniyor': 'p1',
 };
 
@@ -297,11 +297,10 @@ describe('Blok 166 · C — çoğul', () => {
     // istisna). Onay 223 ONAY → satırlar defterden çıktı, istisna kalktı.
     // S-P12-1: `train:p12.turSayisi` + `train:p12.kalan` yeni doğdu; `_one` + `_other` TR'si Onay 226'ya kadar defterdeydi (adlı
     // istisna). Onay 226 ONAY → satırlar defterden çıktı, istisna kalktı.
-    // S-P12-2: `train:p12.cumle.izleniyor` yeni doğdu; `_one` + `_other` TR'si Onay 232'ye kadar defterde (adlı istisna).
+    // S-P12-2: `train:p12.cumle.izleniyor` yeni doğdu; `_one` + `_other` TR'si Onay 232'ye kadar defterdeydi (adlı istisna).
+    // Onay 232 ONAY → satırlar defterden çıktı, istisna kalktı.
     const d: string[] = man.onaysiz.tr;
-    const BEKLEYEN = ['train:p12.cumle.izleniyor'];
-    expect(BEKLEYEN.flatMap((gk) => [`${gk}_one`, `${gk}_other`]).filter((b) => !d.includes(b))).toEqual([]);
-    const okunmus = Object.keys(COGUL_BEKLENEN).filter((gk) => !BEKLEYEN.includes(gk));
+    const okunmus = Object.keys(COGUL_BEKLENEN);
     expect(okunmus.map((gk) => `${gk}_one`).filter((b) => d.includes(b))).toEqual([]);
     expect(okunmus.map((gk) => `${gk}_other`).filter((b) => d.includes(b))).toEqual([]);
   });

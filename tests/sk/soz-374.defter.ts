@@ -169,4 +169,6 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // S-P12-2 (orkestra 11-07): `p12.void` «VOID» (EN = TR aynı bayt, KARAR 57 terim ailesi; pilot :535 defter SONRA hücresi + :628 ayna
 // «· 1 VOID») → defterde, S-P12-2'nin TR Onay'ını bekliyor. Yazan onaylamaz (KARAR 81 c).
 // S-P12-2 (orkestra 11-07): EN `izleniyor` çoğul çifti `p12.cumle.izleniyor_one/_other` (TR one = other) → Onay 232.
-export const SOZ_374_I18N_ONAYSIZ: string[] = ['train:p12.cumle.izleniyor_one', 'train:p12.cumle.izleniyor_other', 'train:p12.void'];
+// Onay 232 (`DENETIM-TR-ONAY-232.md`, başka göz): 3/3 ONAY, değişiklik yok (izleniyor pilot :515 bayt bayt) → mühür `sk-train-etiket`
+// «onay 232» (+ EN); defter yine boş.
+export const SOZ_374_I18N_ONAYSIZ: string[] = [];
