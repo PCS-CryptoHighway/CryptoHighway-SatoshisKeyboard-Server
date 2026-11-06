@@ -1,5 +1,11 @@
 # DURUM — Server
 
+## 2026-11-06 · 541 · S-P12-1m — Onay 226 mührü (P12 53 satır) · dal `sk-p12-1` sk f1b31b75 ucuna rebase (C-P14 + S-P14-1; ilk taban c18a99b8) · **push yok**
+- **Onay 226** (`DENETIM-TR-ONAY-226.md`, başka göz): 53/53 ONAY, değişiklik yok. Mühür `sk-train-etiket` «onay 226» testi: TR `e69affb52a99` · EN `d9c586029f74` (sha256[:12], ONAY_223 biçimi).
+- Defterler boş: `index.json i18n.onaysiz.tr` = [] · `soz-374.defter.ts SOZ_374_I18N_ONAYSIZ` = []. `tr-dilim-166` C2'deki P12 çoğul istisnası kalktı. `sk-train-k` i18n testi «defterde değil» iddiasına döndü.
+- **Rebase notu:** f1b31b75'e taşırken `soz-374.defter.ts` çatışması işaretleriyle birlikte ilk commit'e girdi. Kilitli hedefli koşuda 3 süit «suite failed to run» verdi; onarım feat commit'ine katlandı (autosquash). `tsconfig.tests.json` tsc 0.
+- 375 pt sığma (Onay 226 A-12: `stopAtr` · `oran` · `elleKazancTp`) → I-P12 karesinde; bu dilimde ölçülemedi.
+
 ## 2026-11-06 · 541 · S-P12-1 — P12 şema + i18n (`kapatIstegiMs` · `kayipAynasi` · 53 `p12.*` anahtarı) · dal `sk-p12-1` ← sk c18a99b8 · worktree `../Server-p12-1` · Opus 5.5 · orkestra local_938ef051 · **push yok**
 - **Kaynak:** `P12-PLAN-2026-11-06.md` §3 «Uçlar» + dalga S-P12-1 + kabul «S-P12-1 + I-P12a-1» · §2 rol notları ve ara hâller · `DEVIR-S-P12-1-HAZIRLIK.md` (t-2) · `DENETIM-P12-PLAN-2026-11-06.md`.
 - **Şema (`train.schema.ts`):**

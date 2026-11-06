@@ -251,7 +251,7 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     expect(IlerlemeDtoSemasi.safeParse(aynasiz).success).toBe(false);
   });
 
-  it('S-P12-1 · i18n: P12 metinleri Server kataloğunda EN + TR doğar (pilot baytları, rol sözleri KARAR 57); iki sayılı söz çoğul çifti; Onay 226 bekliyor → defterde', () => {
+  it('S-P12-1 · i18n: P12 metinleri Server kataloğunda EN + TR doğar (pilot baytları, rol sözleri KARAR 57); iki sayılı söz çoğul çifti; Onay 226 ONAY → defterde değil (mühür `sk-train-etiket` onay 226)', () => {
     const kat = (d: string) => JSON.parse(fs.readFileSync(path.join(__dirname, '../../src/content/sk/i18n', d, 'train.json'), 'utf8')) as Record<string, string>;
     const EN = kat('en');
     const TR = kat('tr');
@@ -275,7 +275,8 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     // Ortak tuş bileşeninin VoiceOver etiketi çağırandan (ders 3): iki tuşun ikisi de P12 anahtarı taşır.
     for (const k of ['p12.kapat.a11y', 'p12.tut.a11y']) expect([k, typeof EN[k], typeof TR[k]]).toEqual([k, 'string', 'string']);
     const man = JSON.parse(fs.readFileSync(path.join(__dirname, '../../src/content/sk/index.json'), 'utf8')).i18n;
-    expect(yeni.filter((k) => !man.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
+    // Onay 226 ONAY → hiçbiri defterde değil (mühür `sk-train-etiket` onay 226).
+    expect(yeni.filter((k) => man.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
     expect([man.cogul['train:p12.turSayisi'], man.cogul['train:p12.kalan']]).toEqual(['p1', 'p1']);
     // Ara hâl 5 sayısız (P11 d1 E3 emsali): deneme / kalan süre sayısı yok.
     expect(`${EN['p12.kayitOkunuyor']} ${TR['p12.kayitOkunuyor']}`).not.toMatch(/\d|\{\{/);

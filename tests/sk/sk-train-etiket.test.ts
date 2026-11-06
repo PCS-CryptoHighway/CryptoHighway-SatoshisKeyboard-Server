@@ -755,6 +755,22 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     expect(p11(TR).filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
   });
 
+  it('onay 226: P12 (S-P12-1) 53 satır TR + EN onaylı baytta (tek mühür); defter boş', () => {
+    // `DENETIM-TR-ONAY-226.md` (başka göz): 53/53 ONAY, değişiklik yok (pilot dışı satırlar gerekçeli: iki VoiceOver, `elleKapandi`,
+    // `kalan` EN'i). Mühür = sha256[:12] of JSON [[anahtar, değer], …] anahtar sırasıyla (ONAY_223 biçimi).
+    const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
+    const p12 = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p12.')).sort();
+    expect(p12(TR)).toEqual(p12(EN));
+    expect(p12(TR)).toHaveLength(53);
+    const muhur = (j: Record<string, string>) => sha(JSON.stringify(p12(j).map((k) => [k, j[k]])));
+    expect([muhur(TR), muhur(EN)]).toEqual(['e69affb52a99', 'd9c586029f74']);
+    expect([TR['p12.kapat'], TR['p12.tut'], TR['p12.tutma'], TR['p12.ayna'], TR['p12.kapaniyor']]).toEqual([
+      'ŞİMDİ KAPAT', 'TUT', 'TUTMA', 'Kayıp aynası', 'Sonraki canlı işlemden kapanıyor…',
+    ]);
+    const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
+    expect(p12(TR).filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
+  });
+
   it('onay 197: likidite dolum zili TR (DÜZELT «emir defteri») + EN onaylı baytta (sha256[:12]) ve onaysız defterde değil', () => {
     const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
     expect(Object.fromEntries(Object.keys(ONAY_197).map((k) => [k, sha(TR[k] ?? '')]))).toEqual(ONAY_197);

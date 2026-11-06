@@ -186,7 +186,7 @@ const COGUL_BEKLENEN: Record<string, string> = {
   // S-P11-1 (Onay 223 ONAY, TR one = other): P11 kart tur sayısı (p1) · kalan tur (p1).
   'train:kart.mumSecimi': 'p1',
   'train:p11.kalan': 'p1',
-  // S-P12-1 (Onay 226 bekliyor, TR one = other): P12 ayna tur sayısı (p1) · kalan tur (p1).
+  // S-P12-1 (Onay 226 ONAY, TR one = other): P12 ayna tur sayısı (p1) · kalan tur (p1).
   'train:p12.turSayisi': 'p1',
   'train:p12.kalan': 'p1',
 };
@@ -286,8 +286,9 @@ describe('Blok 166 · C — çoğul', () => {
     // ONAY → satırlar defterden çıktı, istisna kalktı.
     // S-P11-1: `train:kart.mumSecimi` + `train:p11.kalan` yeni doğdu; `_one` + `_other` TR'si Onay 223'e kadar defterdeydi (adlı
     // istisna). Onay 223 ONAY → satırlar defterden çıktı, istisna kalktı.
-    // S-P12-1: `train:p12.turSayisi` + `train:p12.kalan` yeni doğdu; `_one` + `_other` TR'si Onay 226'ya kadar defterde (adlı istisna).
-    const d: string[] = man.onaysiz.tr.filter((k: string) => !['train:p12.turSayisi_one', 'train:p12.turSayisi_other', 'train:p12.kalan_one', 'train:p12.kalan_other'].includes(k));
+    // S-P12-1: `train:p12.turSayisi` + `train:p12.kalan` yeni doğdu; `_one` + `_other` TR'si Onay 226'ya kadar defterdeydi (adlı
+    // istisna). Onay 226 ONAY → satırlar defterden çıktı, istisna kalktı.
+    const d: string[] = man.onaysiz.tr;
     const okunmus = Object.keys(COGUL_BEKLENEN);
     expect(okunmus.map((gk) => `${gk}_one`).filter((b) => d.includes(b))).toEqual([]);
     expect(okunmus.map((gk) => `${gk}_other`).filter((b) => d.includes(b))).toEqual([]);
