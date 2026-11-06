@@ -1,0 +1,41 @@
+S-P12-2 · train_p12_2_mutasyon.py · hedef: sk-train-kalip-p12 + sk-train-p12-db · süit kilidi altında, migrate deploy (reset yok)
+1. koşu 2026-11-07 00:37–00:53 (yük 176 → 13): 32/35 — sağ kalan m13 · m18 · m34 (test boşluğu)
+  → testler eklendi: dogrula sabit denetimi · VOID elle KAZANÇ izlemesinde (hw tarafı) · ACIK seferin yazılı karnesi aynaya girmez
+2. koşu m13 · m34 ÖLDÜ; m18 ilk eklemede SAĞ (VOID kayıp turundaydı) → VOID kazanç turuna taşındı → ÖLDÜ
+SON: 35/35 ÖLDÜ
+---
+m01-hand-kurali-yok	ÖLDÜ
+m02-hand-T-buyuk	ÖLDÜ
+m03-hand-seviyeden-once	ÖLDÜ
+m04-hand-fiyati-giris	ÖLDÜ
+m05-istek-mumu-void-yok	ÖLDÜ
+m06-islem-kaydi-sorusu-yok	ÖLDÜ
+m07-izlemeAc-yok	ÖLDÜ
+m08-izlemeAc-her-kapanista	ÖLDÜ
+m09-sonuc-izleme-yok	ÖLDÜ
+m10-ikinci-istek-yazar	ÖLDÜ
+m11-ic-karar-strict-yok	ÖLDÜ
+m12-gorunur-istek-null	ÖLDÜ
+m13-dogrula-sabit-yok	ÖLDÜ (2. koşu)
+m14-govde-strict-yok	ÖLDÜ
+m15-kazanc-sifir-dahil	ÖLDÜ
+m16-oran-hw-sifir	ÖLDÜ
+m17-bitti-void-dahil	ÖLDÜ
+m18-izleniyor-void-dahil	ÖLDÜ (3. koşu)
+m19-kalan-sabit	ÖLDÜ
+m20-izleme-eslesmesi-yok	ÖLDÜ
+m21-plan-kat	ÖLDÜ
+m22-onizleme-plan-null	ÖLDÜ
+m23-kilitte-kapali	ÖLDÜ
+m24-izleme-dersi-kapali	ÖLDÜ
+m25-tek-acik-tur-p12-yok	ÖLDÜ
+m26-karar-gorunur-ic	ÖLDÜ
+m27-cumle-bitti-disi	ÖLDÜ
+m28-cumle-hepsi-kazanc-dali	ÖLDÜ
+m29-cumle-izleniyor-yok	ÖLDÜ
+m30-cumle-oran-carpan	ÖLDÜ
+m31-cumle-elle-kazanc-hep	ÖLDÜ
+m32-ayna-null	ÖLDÜ
+m33-ayna-ilk-biten	ÖLDÜ
+m35-kapi5-mumdan-sonra	ÖLDÜ
+m34-ayna-suren-sefer	ÖLDÜ (2. koşu)

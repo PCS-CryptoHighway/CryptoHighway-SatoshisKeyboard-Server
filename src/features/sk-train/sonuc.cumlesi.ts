@@ -112,6 +112,34 @@ export function p11Cumleleri(s: P11CumleGirdisi): CumleSatiri[] {
   return out;
 }
 
+// ─── P12 (pilot `sentence(s)` P12-T067:507-518; Onay 131 DÜZELT-1) ───────────
+
+export interface P12CumleGirdisi {
+  n: number; w: number; hw: number | null; hl: number | null; oran: number | null;
+  h: number; hwN: number; hlN: number; hwTp: number; hlSl: number; izleniyor: number;
+}
+
+/**
+ * İki cümle (pilot dalları birebir; ürün şablonları bütçe için bölünmüş satırlar, `p12.json` `sonucCumleleri`):
+ * (a) oran var → `oran` + `oranSureler` · hepsi kazanç → `hepsiKazanc` + `kazancTutma` + `kayipYok` · yoksa `hepsiKayip` + `kayipTutma` +
+ * `kazancYok` · (b) elle yok → `elleYok` + `fiyatKapatti`; varsa (`hwN` > 0) `elleKazancTp` · (`hlN` > 0) `elleKayipSl` · (izlenen > 0)
+ * `izleniyor`. Oran pilot `toFixed(1)` → `kat` 1 hane (TR «2,1 katı»: × yok, Onay 131 DÜZELT-1); süreler ms (`sure`).
+ */
+export function p12Cumleleri(s: P12CumleGirdisi): CumleSatiri[] {
+  const sure = (v: number | null) => d('sure', v, 0);
+  const out: CumleSatiri[] = [];
+  if (s.oran !== null) out.push(satir('oran', { k: d('kat', s.oran, 1) }), satir('oranSureler', { hl: sure(s.hl), hw: sure(s.hw) }));
+  else if (s.w === s.n) out.push(satir('hepsiKazanc', { n: sayi(s.n) }), satir('kazancTutma', { hw: sure(s.hw) }), satir('kayipYok'));
+  else out.push(satir('hepsiKayip', { n: sayi(s.n) }), satir('kayipTutma', { hl: sure(s.hl) }), satir('kazancYok'));
+  if (s.h === 0) out.push(satir('elleYok'), satir('fiyatKapatti'));
+  else {
+    if (s.hwN) out.push(satir('elleKazancTp', { tp: sayi(s.hwTp), n: sayi(s.hwN) }));
+    if (s.hlN) out.push(satir('elleKayipSl', { sl: sayi(s.hlSl), n: sayi(s.hlN) }));
+    if (s.izleniyor) out.push(satir('izleniyor', { n: sayi(s.izleniyor) }));
+  }
+  return out;
+}
+
 // ─── P02 (pilot `sentence(s,status)` P02:415-442 + bitiş satırı) ───────────
 
 export interface P02CumleGirdisi {

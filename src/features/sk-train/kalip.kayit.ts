@@ -59,6 +59,7 @@ import {
   OnizlemeSorgusuSemasi,
   P02GorunurDurumSemasi,
   P11OnizlemeSorgusuSemasi,
+  P12OnizlemeSorgusuSemasi,
   ZamanaYaymaGorunurDurumSemasi,
   ZamanaYaymaOnizlemeDtoSemasi,
   ZamanaYaymaOnizlemeSorgusuSemasi,
@@ -187,7 +188,7 @@ import {
   teminatSecenekleri,
   type P08Durum,
 } from './kalip/tasfiye';
-import { p01KararKur, p01Karne, p01Onizleme, p05IsaretDersiMi, p05Karne, p05Olcer, p11GovdeCoz, p11Ivleri, p11KararKur, p11Karne, p11Onizleme, tpSlGorunurDurum, tpSlIslemKaydiGerekir, tpSlKalibi, type TpSlDurumu, type TpSlKarari } from './kalip/tp-sl-tur';
+import { p01KararKur, p01Karne, p01Onizleme, p05IsaretDersiMi, p05Karne, p05Olcer, p11GovdeCoz, p11Ivleri, p11KararKur, p11Karne, p11Onizleme, p12GovdeDogrula, p12KararKur, p12Karne, p12Onizleme, tpSlGorunurDurum, tpSlIslemKaydiGerekir, tpSlKalibi, type TpSlDurumu, type TpSlKarari } from './kalip/tp-sl-tur';
 import {
   bolgeCumleSatirlari,
   type CumleDegeri,
@@ -199,6 +200,7 @@ import {
   type TasfiyeCumleGirdisi,
   p01Cumleleri,
   p11Cumleleri,
+  p12Cumleleri,
   p02BitisSatirlari,
   p02Cumleleri,
   p03Cumleleri,
@@ -263,6 +265,8 @@ const tpSlEki: KalipEki = {
     if (dersId === 'P01') return { baslangicP1x: 0, hedefTur: tamsayi(s, 'N'), aralik: metin(s, 'IV'), sembol: metin(s, 'SEMBOL') };
     // S-P11-2: P01 gibi — oyuncu açar, sefer `N` KAPANAN tur (VOID sayılmaz), aralık = varsayılan mum `IV`.
     if (dersId === 'P11') return { baslangicP1x: 0, hedefTur: tamsayi(s, 'N'), aralik: metin(s, 'IV'), sembol: metin(s, 'SEMBOL') };
+    // S-P12-2 §3 Uçlar: P01 gibi — oyuncu açar, sefer `N` KAPANAN tur (VOID sayılmaz; HAND sayılır), aralık `IV`.
+    if (dersId === 'P12') return { baslangicP1x: 0, hedefTur: tamsayi(s, 'N'), aralik: metin(s, 'IV'), sembol: metin(s, 'SEMBOL') };
     throw new RangeError(`train: tp-sl-tur dersi değil: ${dersId}`);
   },
   // Blok 532: P05 turunu sunucu açar (canlı işaret); P01'i oyuncu.
@@ -278,8 +282,19 @@ const tpSlEki: KalipEki = {
   },
   // P11 denetimi (p01-tek-tur) · Y3: bilet tek — açık tur varken ikinci tur yok; kapıyı motor kilit içinde sorar (mum okunmadan da).
   // P11-PLAN §3 kapı 4 (S-P11-1, orkestra 11-06): P11 de oyuncunun açtığı tek biletli ders → aynı ortak kapı, aynı söz (bir rol bir söz).
-  tekAcikTur: (dersId) => (dersId === 'P01' || dersId === 'P11' ? 'A round is already open' : null),
+  // P12-PLAN §3 kapı 4 (S-P12-2): P12 de tek biletli, oyuncunun açtığı ders → aynı kapı, aynı söz (d1 K11).
+  tekAcikTur: (dersId) => (dersId === 'P01' || dersId === 'P11' || dersId === 'P12' ? 'A round is already open' : null),
+  // S-P12-2 (d1 E3): ŞİMDİ KAPAT isteğinin anı sefer kilidi ALINDIKTAN sonra (hattın son tiki < istek; KARAR 42 a). P01 · P05 · P11 kapalı.
+  kararAniKilitte: (dersId) => dersId === 'P12',
+  // S-P12-2 (d1 E1 · S1-a): yalnız P12'nin HAND turları sonrası izlenir; karne girdisine izlemeler yalnız P12'de gelir.
+  izlemeDersi: (dersId) => dersId === 'P12',
   async istemciTurAc(b): Promise<IstemciTurEylemi> {
+    if (b.dersId === 'P12') {
+      // P12-PLAN §3 kapılar 5–6 (1–4 · 7 motorda): iç karar `{}` strict (mum okunmadan) → `IV` ATR'si (409 MARKET_OFFLINE).
+      p12GovdeDogrula(b.karar);
+      const mumlar = await mumlarYaDaKapali(b, metin(b.sabitler, 'SEMBOL'), metin(b.sabitler, 'IV'), ATR_GECMISI);
+      return { eylem: 'ac', karar: p12KararKur(b.sabitler, b.karar, mumlar, b.simdiMs) };
+    }
     if (b.dersId === 'P11') {
       // P11-PLAN §3 kapılar 5–8 (1–4 motorda): gövde strict → LISTE_DISI → IZGARA_DISI → seçili mumun ATR'si (409 MARKET_OFFLINE).
       const g = p11GovdeCoz(b.sabitler, b.karar);
@@ -295,9 +310,18 @@ const tpSlEki: KalipEki = {
   // Blok 533: açık K/Z (P01/P05) ve P05 ENTRY DELAY son taze fiyatla (DENETIM-KAYIP P01 #25 · P05 #17).
   canliGorunur: true,
   // S-P11-2 §3 Uçlar: P11 istemciye yalnız oyuncunun seçimi `{iv, slAtr}` (iç ATR alanları süzülür); P01 · P05 kararı AYNEN.
-  kararGorunur: (k) => (k.ders === 'P11' ? { iv: k.iv, slAtr: k.slAtr } : k),
+  // S-P12-2 §3 Uçlar: P12 kararında oyuncu alanı yok → `{}` (iç ATR alanları süzülür).
+  kararGorunur: (k) => (k.ders === 'P11' ? { iv: k.iv, slAtr: k.slAtr } : k.ders === 'P12' ? {} : k),
   /** Blok 528: P01 tur açılmadan TP/SL fiyatı + ATR (canlı veriden; yoksa null). P05 turu sunucu açar → önizleme yok. */
   async onizleme(b) {
+    if (b.dersId === 'P12') {
+      // P12 §3 Uçlar: seçim yok (boş sorgu); `IV` kapanmış mumları (ATR) + canlı fiyat → P01 plan alanları.
+      const q = P12OnizlemeSorgusuSemasi.safeParse(b.sorgu);
+      if (!q.success) throw gecersiz('query: none (P12 has no selection)', { alanlar: q.error.issues.map((i) => i.path.join('.')) });
+      const sembol = metin(b.sabitler, 'SEMBOL');
+      const [mumlar, canli] = await Promise.all([b.kapanmisMumlar(sembol, metin(b.sabitler, 'IV'), ATR_GECMISI), b.canli(sembol)]);
+      return p12Onizleme(b.sabitler, mumlar, canli, b.simdiMs);
+    }
     if (b.dersId === 'P11') {
       // P11 §3 Uçlar: iki aralığın kapanmış mumları (ATR + «aynı ücret» tablosu; servis aralık başına memolar) + canlı fiyat.
       const q = P11OnizlemeSorgusuSemasi.safeParse(b.sorgu);
@@ -328,6 +352,11 @@ const tpSlEki: KalipEki = {
     if (g.dersId === 'P05') {
       const k = p05Karne(s, g.turlar);
       return { ...k, cumle: k.cumleHazir ? p05Cumleleri(k) : null, puan: null };
+    }
+    if (g.dersId === 'P12') {
+      // P12-PLAN S-P12-2 (h)–(j): ayna (izleme verisi `g.izlemeler`'den, E1); cümle yalnız sefer BITTI'de; `puan` YOK (d1 K3).
+      const k = p12Karne(s, g.turlar, g.izlemeler ?? []);
+      return { ...k, cumle: g.durum === 'BITTI' && k.n > 0 ? p12Cumleleri(k) : null };
     }
     if (g.dersId === 'P11') {
       // Pilot «10. turdan sonra»: cümle yalnız sefer BITTI'de (N kapanan tur); önce iOS bekleme satırı (P01 emsali).

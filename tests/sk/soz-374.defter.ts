@@ -166,4 +166,6 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // `train:p15.karne.bos` (pilot baytı, iOS I-P15b) → defterde, P16 push başlığıyla tek Onay 231. Yazan onaylamaz (KARAR 81 c).
 // Onay 231 (`DENETIM-TR-ONAY-231.md`, başka göz): 3/3 ONAY, değişiklik yok («squeeze/sıkışma» sapması KABUL, KARAR 10) → mühür
 // `sk-train-etiket` «onay 231» (+ EN); defter yine boş.
-export const SOZ_374_I18N_ONAYSIZ: string[] = [];
+// S-P12-2 (orkestra 11-07): `p12.void` «VOID» (EN = TR aynı bayt, KARAR 57 terim ailesi; pilot :535 defter SONRA hücresi + :628 ayna
+// «· 1 VOID») → defterde, S-P12-2'nin TR Onay'ını bekliyor. Yazan onaylamaz (KARAR 81 c).
+export const SOZ_374_I18N_ONAYSIZ: string[] = ['train:p12.void'];

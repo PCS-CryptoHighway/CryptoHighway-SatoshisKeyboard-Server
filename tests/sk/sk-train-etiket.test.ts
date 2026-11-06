@@ -808,7 +808,8 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     // `DENETIM-TR-ONAY-226.md` (başka göz): 53/53 ONAY, değişiklik yok (pilot dışı satırlar gerekçeli: iki VoiceOver, `elleKapandi`,
     // `kalan` EN'i). Mühür = sha256[:12] of JSON [[anahtar, değer], …] anahtar sırasıyla (ONAY_223 biçimi).
     const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
-    const p12 = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p12.')).sort();
+    // S-P12-2 `p12.void` (orkestra 11-07) Onay 226'dan sonra doğdu: mühür onun 53 satırını taşır; yeni satır kendi Onay'ını bekler.
+    const p12 = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p12.') && k !== 'p12.void').sort();
     expect(p12(TR)).toEqual(p12(EN));
     expect(p12(TR)).toHaveLength(53);
     const muhur = (j: Record<string, string>) => sha(JSON.stringify(p12(j).map((k) => [k, j[k]])));
@@ -818,6 +819,7 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     ]);
     const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
     expect(p12(TR).filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
+    expect([EN['p12.void'], TR['p12.void'], manifest.i18n.onaysiz.tr.includes('train:p12.void')]).toEqual(['VOID', 'VOID', true]); // KARAR 57 terim ailesi, iki dilde aynı bayt
   });
 
   it('onay 197: likidite dolum zili TR (DÜZELT «emir defteri») + EN onaylı baytta (sha256[:12]) ve onaysız defterde değil', () => {

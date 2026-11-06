@@ -968,6 +968,28 @@ export const P11OnizlemeDtoSemasi = z
   .strict();
 export type P11OnizlemeDto = z.infer<typeof P11OnizlemeDtoSemasi>;
 
+/** `GET /sefer/:id/onizleme` sorgusu (P12, P12-PLAN §3 Uçlar): oyuncu seçimi YOK (stop 1 ATR, TP 2R ders sabiti) → yalnız boş sorgu. */
+export const P12OnizlemeSorgusuSemasi = z.object({}).strict();
+
+/**
+ * `GET /sefer/:id/onizleme` cevabı (P12, S-P12-2; P12-PLAN §3 Uçlar): `ders` · `sembol` · `canli` · `atr` · `plan` (P01 alanları:
+ * `giris` · `tp` · `sl` · `adet` · `hedefNetP1x` · `stopNetP1x` · `ucretTpP1x` · `ucretSlP1x`). Null kuralı P01 ile aynı (409 değil, dürüst
+ * boşluk): canlı taze değilse `canli` null; `IV` ATR'si ölçülemezse `atr` null; ikisinden biri null → `plan` null. Kaydırıcı yok.
+ */
+export const P12OnizlemeDtoSemasi = z
+  .object({
+    ders: z.literal('P12'),
+    sembol: z.string(),
+    canli: z.object({ fiyat, zaman }).strict().nullable(),
+    atr: z.object({ deger: fiyat, aralik: z.string(), mumSayisi: z.number().int().positive(), sonMumMs: ms }).strict().nullable(),
+    plan: z
+      .object({ giris: fiyat, tp: fiyat, sl: fiyat, adet: z.number().finite().positive(), hedefNetP1x: p1x, stopNetP1x: p1x, ucretTpP1x: p1x, ucretSlP1x: p1x })
+      .strict()
+      .nullable(),
+  })
+  .strict();
+export type P12OnizlemeDto = z.infer<typeof P12OnizlemeDtoSemasi>;
+
 /** `GET /sefer/:id/onizleme` sorgusu (zamana-yayma): kurulum seçimi; verilmeyen alan ders sabiti `CFG_*`. */
 export const ZamanaYaymaOnizlemeSorgusuSemasi = z
   .object({

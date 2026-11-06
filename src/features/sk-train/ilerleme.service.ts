@@ -431,6 +431,21 @@ function karneNesnesi(j: Prisma.JsonValue | null): Record<string, unknown> | nul
   return j as Record<string, unknown>;
 }
 
+/** «Kayıp aynası» alanları (`KayipAynasiDtoSemasi`; P12 karnesinin alt kümesi, d1 K9). */
+const AYNA_ALANLARI = ['n', 'w', 'l', 'hw', 'hl', 'oran', 'h', 'hwTp', 'hwBitti', 'hwIzleniyor', 'hwVoid', 'hlSl', 'hlBitti', 'hlIzleniyor', 'hlVoid', 'netP1x', 'ucretP1x'] as const;
+
+/**
+ * S-P12-2 (P12-PLAN §3 Uçlar · d1 K9): SON BİTEN P12 seferinin karnesinden ayna; biten P12 seferi yoksa null. Süren sefer ilerleme
+ * yolunda gösterilmez (yalnız `karneJson` okunur, okuma katmanı bindirme yok). «Son» = en geç `bitti`.
+ */
+function kayipAynasi(seferler: ReadonlyArray<{ id: string; dersId: string; durum: string; bitti: Date | null; karneJson: Prisma.JsonValue | null }>): Record<string, unknown> | null {
+  const biten = seferler.filter((s) => s.dersId === 'P12' && s.durum === 'BITTI' && s.bitti !== null && s.karneJson !== null);
+  if (biten.length === 0) return null;
+  const son = biten.reduce((a, b) => (b.bitti!.getTime() > a.bitti!.getTime() ? b : a));
+  const k = karneNesnesi(son.karneJson)!;
+  return { ...Object.fromEntries(AYNA_ALANLARI.map((a) => [a, k[a]])), seferId: son.id };
+}
+
 /** GET /ilerleme (§3.4): sefer geçmişi · ders başına ilerleme · P02 kişisel süre (≥ 5 ölçüm). */
 export async function trainIlerleme(uid: string): Promise<IlerlemeDto> {
   const [seferler, dersler, girisler] = await Promise.all([
@@ -459,8 +474,8 @@ export async function trainIlerleme(uid: string): Promise<IlerlemeDto> {
     })),
     dersler: dersler.map(ilerlemeDersDto),
     kisiselSure,
-    // S-P12-1: P12 «Kayıp aynası» alanı (sözleşme); son biten P12 seferinden bağı S-P12-2'de (`karneJson` alt kümesi).
-    kayipAynasi: null,
+    // S-P12-1/2: P12 «Kayıp aynası» = son biten P12 seferinin `karneJson` alt kümesi (tek kaynak; izleme çözülünce karne yeniden yazılır, S3).
+    kayipAynasi: kayipAynasi(seferler),
   });
 }
 

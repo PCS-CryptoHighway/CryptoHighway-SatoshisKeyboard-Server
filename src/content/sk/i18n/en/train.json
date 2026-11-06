@@ -648,6 +648,7 @@
  "p12.ucret": "FEE",
  "p12.defter": "Round ledger",
  "p12.sutun.sonra": "AFTER",
+ "p12.void": "VOID",
  "p12.defter.acik": "open",
  "p12.turSayisi_one": "{{p1}} round",
  "p12.turSayisi_other": "{{p1}} rounds",
