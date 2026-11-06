@@ -1,5 +1,18 @@
 # DURUM — Server
 
+## 2026-11-06 · 542 · S-P14-2a' — K4b plan kapısına dar, gerekçeli `normCdf` istisnası (orkestra KARARI) · dal `sk-inis-p14-2a` ← 66231a2c · **iniş orkestranın**
+- **Neden:** pre-push plan kapısı K4b (`tools/nobet/sk_saf_kural_guard.py`) `zamana-yayma-p14.ts`te `normCdf`i «kurgusal piyasa servise girmiş» diye durdurdu. Orkestra KARARI: burada `normCdf` gerçek 1d kapanışlardan z → Φ dönüşümü (pilot P14 `riskOf` :377-383, değerleme göstergesi), prototipin kurgusal olay fiyatlaması (`lineYesCents`) değil; `--no-verify` YOK, dar istisna + girdi testi.
+- **Kapı:** `K4B_ISTISNA = {(zamana-yayma-p14.ts, normCdf): 2}` — yalnız bu dosya, yalnız bu ad, TAM 2 kod geçişi (tanım + `degerlemePuani` içindeki tek çağrı). Üçüncü geçiş, eksik geçiş, başka dosya, aynı dosyada başka yasaklı ad ve bayat istisna satırı (dosya yok) kırmızı. Elle mutasyon 5/5 kırmızı (g1 üçüncü geçiş · g2 `kalip.kayit.ts`te `normCdf` · g3 aynı dosyada `lineYesCents` · g4 çağrı silindi · g5 bayat yol); bugünkü ağaç yeşil.
+- **Test** `tests/sk/sk-train-p14-normcdf-istisna.test.ts` (5/5): (1) `normCdf` src'de (`.rules.ts` dışı) yalnız P14 dosyasında, 2 geçiş, `degerlemePuani` içinde tek çağrı · (2) puan/gösterge girdisi yalnız `r.gunler`/`gunler`/`gunlukKapanislar(…)`; gün listesine tek yazım `gunEkle` (açılışta sunucunun doldurduğu `karar.gunler`, kampanyada `kt === 'mum'` dalında günün son 1m mumu) · (3a) oyuncu kararı `.strict()`, gün gönderemez · (3b) açılış listesi = `kapanmisMumlar`ın şimdiden önce kapanmış, pozitif mumları · (3c) günün son anındaki fiyat örneği gün eklemez, 1m mum ekler. Mutasyon: m1 (örnek de gün ekler) öldü (2 test) · m3 (kapanmamış mum sayılır) öldü · m2 (istemci `gunler`i geçer) EŞDEĞER — `.strict()` şema onu daha önce reddeder (3a).
+- **Kanıt:** `bash tools/hooks/pre-push < /dev/null` (push yok) çıkış 0: tsc 907 src + 115 scripts, **27 KAPI KIRMIZI YOK**, 26 DB'siz nöbet 862/862. Worktree'de `prisma generate` (kendi `node_modules`u, symlink değil; b8a17515 `SkTrainIzleme` istemcisi eskiydi).
+- **Açık istisnalar:**
+
+| istisna | yer | gerekçe | kapanış |
+|---|---|---|---|
+| K4b `normCdf` (2 geçiş) | `src/features/sk-train/kalip/zamana-yayma-p14.ts` | P14 değerleme göstergesi: gerçek 1d kapanışlardan Φ(z) (pilot :377); kurgusal piyasa değil | kapı adı yerine kaynağı (kurgusal olay) denetlerse kalkar; liste yalnız daralır |
+
+- **Denetim notları N3 (60–999 gün sembol) · N4 (1m ilk adım VOID) · N6 (olmayan dosya yorumu) → S-P14-2b.**
+
 ## 2026-11-06 · 542 · S-P14-2a — `zamana-yayma` P14 kipi: değerleme göstergesi, hızlı pay eğrisi, adım VOID'i, önizleme · dal `sk-p14` ← ab1fe463 · **iniş orkestranın**
 - **Yeni** `kalip/zamana-yayma-p14.ts`: sabit okuyucu (`GOSTERGE_PENCERE`, `HIZ_EGRISI`), saf `normCdf` · `degerlemePuani` (kapanış zamanı < dolum, ≥ 60 ve ≤ son 1000 gün, popülasyon σ, `!(sd>0)` → null) · `hizPayi` · `gostergeBolgesi`; `P14KarariSemasi` (strict, `secim` zorunlu); `p14Kalibi {dogrula, ac, ilerlet, kararVer, kismiVoid}`; `p14IstemciTurAc` · `p14Gostergesi` · `p14Onizlemesi`.
 - **KARAR A (günlük geçmiş):** tur açılışında `kapanmisMumlar(sym,'1d',1000)` → `durumVerisi.gunler`; kampanyada kapanan gün = günün son 1m mumu. O dakika VOID-atlanmışsa gün eksik (sayılmaz, uydurulmaz). Gün yetmez / okunamaz → 409 MARKET_OFFLINE `{neden:'GOSTERGE_YOK'}`.

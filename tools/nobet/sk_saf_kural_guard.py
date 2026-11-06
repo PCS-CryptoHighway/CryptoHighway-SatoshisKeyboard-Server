@@ -71,6 +71,13 @@ SERVISE_GIRMEZ = ("demoMarkets", "demoYesCents", "lineYesCents", "normCdf")
 #   lansmanı, 15 saniyelik sniper penceresi). Çıplak ad aranır; bunlar
 #   kural dosyasında başka anlamda geçmez.
 SAHTE_KALABALIK_SABITI = ("PANIC_SHARE", "LAUNCH_EVERY_MS", "SNIPE_MS")
+# K4b — DAR, GEREKÇELİ İSTİSNA (S-P14-2a', orkestra KARARI 2026-11-06; DURUM açık istisnalar). P14 «değerleme
+#   göstergesi» (pilot P14 `riskOf` :377-383) gerçek 1d kapanışlardan z → Φ dönüşümü yapar: girdi yalnız sunucunun
+#   okuduğu gerçek mum kapanışları (`kapanmisMumlar` · günün son 1m mumu; istemci gün gönderemez — test
+#   `sk-train-p14-normcdf-istisna`). Prototipin kurgusal olay fiyatlaması (`lineYesCents`) DEĞİL. Yalnız bu dosya,
+#   yalnız bu ad ve TAM bu kadar kod geçişi (tanım + `degerlemePuani` içindeki tek çağrı): üçüncü geçiş, başka dosya
+#   ya da başka yasaklı ad yine kırmızı. Kapanış: kapı adı yerine kaynağı (kurgusal olay) denetlerse kalkar; liste yalnız daralır.
+K4B_ISTISNA = {("src/features/sk-train/kalip/zamana-yayma-p14.ts", "normCdf"): 2}
 
 
 def yorumsuz(metin: str) -> str:
@@ -146,8 +153,19 @@ def main() -> int:
     for q in servisler:
         kod = yorumsuz(q.read_text(encoding="utf-8"))
         for ad in SERVISE_GIRMEZ:
-            if re.search(rf"\b{re.escape(ad)}\b", kod):
+            gecis = len(re.findall(rf"\b{re.escape(ad)}\b", kod))
+            izin = K4B_ISTISNA.get((str(q.relative_to(KOK)), ad))
+            if izin is not None:
+                if gecis != izin:
+                    ihlaller.append(f"K4b {q.relative_to(KOK)}: `{ad}` istisnası {izin} geçişe dar, {gecis} bulundu")
+                continue
+            if gecis:
                 ihlaller.append(f"K4b {q.relative_to(KOK)}: kurgusal piyasa `{ad}` servise girmiş")
+
+    gorulen = {str(q.relative_to(KOK)) for q in servisler}
+    for (yol, ad) in K4B_ISTISNA:
+        if yol not in gorulen:
+            ihlaller.append(f"K4b istisnası bayat: {yol} (`{ad}`) servis dosyaları arasında yok — satırı sil")
 
     print(f"ⓘ SK SAF KURAL: {len(dosyalar)} dosya · {ithal_sayisi} ithal denetlendi · K4b {len(servisler)} servis dosyası")
     if ihlaller:
