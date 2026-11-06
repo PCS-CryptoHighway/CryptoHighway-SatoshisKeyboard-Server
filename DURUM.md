@@ -16,6 +16,11 @@
   - `sk_i18n_ayna_guard`: `sk.train.p10.defter.bos` iOS «Henüz tahmin yok.» ≠ Server.
   - `sk_p10_karne_guard`: S «defter.bos aynası Server kataloğundan farklı».
   - iOS `ayna.py --i18n` ile kapanır (546). Başka kırmızı yok.
+- **Onay 222 (`DENETIM-TR-ONAY-222.md`, başka göz): 1/1 ONAY**, bayt aynen (hex `48656ec3bc7a…` diskle eşit) → 24545838:
+  - mühür `ONAY_222` `p10.defter.bos: b6f8ae678eb9` (Onay 220 testi);
+  - `onaysiz.tr` ve `SOZ_374_I18N_ONAYSIZ` boş, iki beklenti `[]`; 63'lük Onay 220 mührü aynen;
+  - `--denetle` fark 0 · onaysız 0 · ihlal 0 · i18n 53 süit 1315/1315;
+  - `tests/sk/` tam koşusu (kilit 14:35:12, tek başına): **192/192** · 3825 geçti · 0 kırmızı.
 
 ## 2026-11-06 · 552 · P10 KUYRUK K10 — `p10.karne.bos` i18next çoğulu (546 isteği) · dal `sk-p10-karne-bos` ← sk cb093f5e
 - **Değişen:** `train:p10.karne.bos` → `_one` / `_other` (emsal `kart.sure`, Onay 193).
