@@ -32,7 +32,7 @@
   "READER_KARARI": "oyunun kendi kuralı; kaynak = Reader KARARI + dosya:satır"
  },
  "olcum": {
-  "kayit": 175,
+  "kayit": 176,
   "kod_cakismasi": 0,
   "govde_cakismasi_oneksiz": 0,
   "anahtar_cakismasi": 0
@@ -40,7 +40,7 @@
  "sayim": {
   "UYUSMUYOR": 20,
   "DOGRULANDI": 60,
-  "DOGRULANAMADI": 58,
+  "DOGRULANAMADI": 59,
   "READER_KARARI": 37
  },
  "kayitlar": [
@@ -203,6 +203,15 @@
      "satir": 25,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "Pilottan aynen: icerik/pilotlar/P09-T012-trend-yatay.html:256 (C-P09 2026-11-02). Pilot watr(a, n=14) varsayılanı; Wilder (KARAR 34)."
+    },
+    {
+     "no": 803,
+     "kalem": "Train P11 ders sabiti (tp-sl-tur)",
+     "deger": "ATRN = 14 (Wilder)",
+     "dosya": "Server/src/content/sk/train/dersler/p11.json",
+     "satir": 16,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "C-P11 2026-11-06; P11-PLAN-2026-11-06 d2 §3 «Ders sabitleri»."
     }
    ],
    "balon": {
@@ -564,7 +573,7 @@
    "kategori": "bakiye_para",
    "tur": "OYUN_KURALI",
    "durum": "DOGRULANAMADI",
-   "olgu": "Pilot sanal tutarları: P01 risk 100 $, P02/P05 başlangıç 10.000 $, P03/P05 işlem 1.000 $, P07 satış 10.000 $ ve 100–100.000 $ kaydırıcı, P06 tutarlar 1.000/5.000/10.000 $, P08 teminat 50/100/250 $",
+   "olgu": "Pilot sanal tutarları: P01 ve P11 risk 100 $, P02/P05 başlangıç 10.000 $, P03/P05 işlem 1.000 $, P07 satış 10.000 $ ve 100–100.000 $ kaydırıcı, P06 tutarlar 1.000/5.000/10.000 $, P08 teminat 50/100/250 $",
    "gercek_deger": null,
    "kaynak": {
     "ad": null,
@@ -718,6 +727,15 @@
      "satir": 17,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "Pilottan aynen: icerik/pilotlar/P08-T004-tasfiye.html (TS-3 2026-10-02)."
+    },
+    {
+     "no": 801,
+     "kalem": "Train P11 ders sabiti (tp-sl-tur)",
+     "deger": "RISK = 100",
+     "dosya": "Server/src/content/sk/train/dersler/p11.json",
+     "satir": 12,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "C-P11 2026-11-06; P11-PLAN-2026-11-06 d2 §3 «Ders sabitleri»."
     }
    ],
    "balon": {
@@ -5536,6 +5554,15 @@
      "satir": 20,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "Pilottan aynen: icerik/pilotlar/P07-A017-likidite.html (TS-3 2026-10-02)."
+    },
+    {
+     "no": 804,
+     "kalem": "Train P11 ders sabiti (tp-sl-tur)",
+     "deger": "SEMBOL = BTCUSDT",
+     "dosya": "Server/src/content/sk/train/dersler/p11.json",
+     "satir": 24,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "C-P11 2026-11-06; P11-PLAN-2026-11-06 d2 §3 «Ders sabitleri»."
     }
    ],
    "balon": {
@@ -8084,6 +8111,15 @@
      "satir": 12,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "Pilottan aynen: icerik/pilotlar/P09-T012-trend-yatay.html:256 (C-P09 2026-11-02). KARAR 6 varsayılanı 15dk (pilot yan panel «Neden 15dk»)."
+    },
+    {
+     "no": 802,
+     "kalem": "Train P11 ders sabiti (tp-sl-tur)",
+     "deger": "IV = 15m (varsayılan mum; KARAR 6)",
+     "dosya": "Server/src/content/sk/train/dersler/p11.json",
+     "satir": 14,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "C-P11 2026-11-06; P11-PLAN-2026-11-06 d2 §3 «Ders sabitleri»."
     }
    ],
    "balon": {
@@ -10577,6 +10613,15 @@
      "satir": 11,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "Pilottan aynen: icerik/pilotlar/P08-T004-tasfiye.html (TS-3 2026-10-02)."
+    },
+    {
+     "no": 800,
+     "kalem": "Train P11 ders sabiti (tp-sl-tur)",
+     "deger": "FEE = 0.001",
+     "dosya": "Server/src/content/sk/train/dersler/p11.json",
+     "satir": 11,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "C-P11 2026-11-06; P11-PLAN-2026-11-06 d2 §3 «Ders sabitleri»."
     }
    ],
    "balon": {
@@ -11846,6 +11891,64 @@
     "kisa": {
      "en": "Correlation lesson: slider steps of 0.05, rounds of 5 guesses, a chosen coin list, and a 10-try / 5-minute wait for a missing series.",
      "tr": "Korelasyon dersi: sürgü 0,05 adımlı, tur 5 tahmin, seçili coin listesi; eksik seri için 10 deneme / 5 dakika bekleme."
+    },
+    "kaynak": {
+     "en": "Game setting · no decision record",
+     "tr": "Oyun ayarı · karar kaydı yok"
+    },
+    "oyunda": null,
+    "gercekte": null
+   }
+  },
+  {
+   "kod": "EPGP1Q31",
+   "anahtar": "p11-ucret-r-parametreleri",
+   "kategori": "esik_parametre",
+   "tur": "OYUN_KURALI",
+   "durum": "DOGRULANAMADI",
+   "olgu": "P11: sefer 10 tur, her tur LONG; mum tur başına 1m ya da 15m (varsayılan 15m); stop 0,5–3 × ATR, adım 0,25, varsayılan 1; TP = 2 × stop mesafesi (2R, sabit); kare 3 «aynı ücret» tablosu 1m·1× · 1m·3× · 15m·1× · 15m·3×",
+   "gercek_deger": null,
+   "kaynak": {
+    "ad": null,
+    "url": null,
+    "erisim_tarihi": null,
+    "canli_olcum": null,
+    "karar_satiri": null
+   },
+   "kanit": "oyun ayarı · türetildi. Ders (dersin kendi kampüsü, KARAR 16 süreci; yol P11-PLAN §4 S2) kavramı verir: sabit maliyet küçük R'nin büyük kesridir, dar bantlar ücretle net eksiye döner; sayı vermez. TP = 2R tek değişkene indirgeme seçimidir (P11-PLAN §4 S1); 1m seçeneği KARAR 6'nın yasaklamadığı karşılaştırmadır (§4 S2); kaydırıcı P01 ile aynı aralık. Karar kaydı satırı yok.",
+   "kullanim": [
+    {
+     "no": 805,
+     "kalem": "P11 pilot türetilmiş sayılar",
+     "deger": "RISK=100 · N=10 · K=2 · TFS=['1m','15m']",
+     "dosya": "icerik/pilotlar/P11-T130-ucret-r.html",
+     "satir": 342,
+     "oyuncu_gordugu_yer": "kare 1 «Ten live rounds»; kare 2 CANDLE 1M/15M ve «TP = 2R»",
+     "not": "Pilotun kendi notu: K = TP ÷ stop mesafesi, 2R sabit."
+    },
+    {
+     "no": 806,
+     "kalem": "P11 pilot stop kaydırıcısı",
+     "deger": "min 0.5 · max 3 · step 0.25 · value 1",
+     "dosya": "icerik/pilotlar/P11-T130-ucret-r.html",
+     "satir": 92,
+     "oyuncu_gordugu_yer": "kare 2 STOP DISTANCE kaydırıcısı",
+     "not": "P01 kaydırıcısıyla aynı aralık (EKFC0HVF)."
+    },
+    {
+     "no": 807,
+     "kalem": "Train P11 ders sabitleri (tp-sl-tur)",
+     "deger": "N = 10 · IVLER = 1m,15m · STOP_MIN = 0.5 · STOP_MAX = 3 · STOP_ADIM = 0.25 · STOP_VARSAYILAN = 1 · TP_KAT = 2 · AYNI_UCRET = 1m:1,1m:3,15m:1,15m:3 · YON = LONG",
+     "dosya": "Server/src/content/sk/train/dersler/p11.json",
+     "satir": 13,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "C-P11 2026-11-06; adlar TP_SL_* değil (eski build P01 kipini açmasın, P11-PLAN §4 S7)."
+    }
+   ],
+   "balon": {
+    "kisa": {
+     "en": "Fees inside R: ten long rounds, 1-minute or 15-minute candles, a stop from 0.5 to 3 ATR, and TP fixed at twice the stop.",
+     "tr": "R içindeki ücret: on long tur, 1 ya da 15 dakikalık mum, 0,5–3 ATR stop ve stop mesafesinin iki katında sabit TP."
     },
     "kaynak": {
      "en": "Game setting · no decision record",

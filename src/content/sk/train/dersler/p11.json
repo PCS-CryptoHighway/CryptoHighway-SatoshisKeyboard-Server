@@ -1,0 +1,143 @@
+{
+ "id": "P11",
+ "kavramlar": ["T130"],
+ "tur": "KARAR",
+ "kalip": "tp-sl-tur",
+ "yol": null,
+ "durum": "denetimli",
+ "durumTr": "pending",
+ "icerikSurumu": 1,
+ "sabitler": {
+  "FEE": { "deger": 0.001, "kaynakIzi": "UCT88WB1" },
+  "RISK": { "deger": 100, "kaynakIzi": "BK69CW0G" },
+  "N": { "deger": 10, "kaynakIzi": "EPGP1Q31" },
+  "IV": { "deger": "15m", "kaynakIzi": "MAVJMJWV" },
+  "IVLER": { "deger": "1m,15m", "kaynakIzi": "EPGP1Q31" },
+  "ATRN": { "deger": 14, "kaynakIzi": "AT5HM347" },
+  "STOP_MIN": { "deger": 0.5, "kaynakIzi": "EPGP1Q31" },
+  "STOP_MAX": { "deger": 3, "kaynakIzi": "EPGP1Q31" },
+  "STOP_ADIM": { "deger": 0.25, "kaynakIzi": "EPGP1Q31" },
+  "STOP_VARSAYILAN": { "deger": 1, "kaynakIzi": "EPGP1Q31" },
+  "TP_KAT": { "deger": 2, "kaynakIzi": "EPGP1Q31" },
+  "AYNI_UCRET": { "deger": "1m:1,1m:3,15m:1,15m:3", "kaynakIzi": "EPGP1Q31" },
+  "YON": { "deger": "LONG", "kaynakIzi": "EPGP1Q31" },
+  "SEMBOL": { "deger": "BTCUSDT", "kaynakIzi": "FKFSJ7D8" }
+ },
+ "metin": {
+  "en": {
+   "baslik": "Fees inside R",
+   "vaat": "Ten live rounds. See what the fee takes.",
+   "nasilCalisir": [
+    "Price: live BTCUSDT trades from Binance.",
+    "Each round: 1-minute or 15-minute candles.",
+    "ATR is computed from the candles you pick.",
+    "Every round opens long at the live price.",
+    "You set the stop from 0.5 to 3 ATR.",
+    "TP follows at twice the stop distance: 2R.",
+    "Each round risks VIRTUAL $100 at SL.",
+    "Fees are included; the size follows from it.",
+    "Every fill pays a 0.1% fee in VIRTUAL $.",
+    "Shrink the stop: the size grows to keep R.",
+    "The fee grows with it and takes more of R.",
+    "FEE ÷ R shows that part before you start.",
+    "Below a certain stop, even TP ends in a loss.",
+    "The first trade that touches TP or SL closes it.",
+    "TP fills at its level.",
+    "SL fills at the trade that set it off.",
+    "A 15-minute round can run for hours.",
+    "Leave the app: the server keeps it running.",
+    "Ten rounds make a campaign.",
+    "No connection: OFFLINE, and no round opens."
+   ],
+   "sonucCumleleri": {
+    "tpYok": "None of your {{n}} rounds reached TP.",
+    "ikiUcret": "Every exit paid two fees.",
+    "ucretleEksi": "{{lost}} of {{tp}} TP hits lost money after fees.",
+    "hepsiKarda": "All {{tp}} TP hits kept a profit after fees.",
+    "netToplam": "Net total: {{net}}, fees {{fee}} included.",
+    "ikiMum1m": "Fee share of R on 1-minute rounds: {{f1}}.",
+    "ikiMum15m": "On 15-minute rounds: {{f15}}.",
+    "tekMumOrt": "Fees took {{fr}} of R on average.",
+    "enDar": "Your tightest stop paid {{max}}.",
+    "enGenis": "Your widest paid {{min}}."
+   }
+  },
+  "tr": {
+   "baslik": "R içindeki ücret",
+   "vaat": "On canlı tur. Ücretin ne aldığını gör.",
+   "nasilCalisir": [
+    "Fiyat: Binance'ten canlı BTCUSDT işlemleri.",
+    "Her tur: 1 ya da 15 dakikalık mum.",
+    "ATR seçtiğin mumlardan hesaplanır.",
+    "Her tur canlı fiyattan long açılır.",
+    "Stop mesafesini 0,5–3 ATR arası seçersin.",
+    "TP stop mesafesinin iki katında: 2R.",
+    "Her tur SL'de sanal $100 riske eder.",
+    "Ücret dahildir; büyüklük buna göre çıkar.",
+    "Her dolum %0,1 ücret öder (sanal $).",
+    "Stop daraldıkça büyüklük artar.",
+    "Ücret de onunla büyür, R'nin daha çoğunu alır.",
+    "ÜCRET ÷ R bu payı başlamadan gösterir.",
+    "Stop bir eşiğin altındaysa TP bile zarar eder.",
+    "TP'ye ya da SL'ye dokunan ilk işlem turu kapatır.",
+    "TP kendi seviyesinden dolar.",
+    "SL onu tetikleyen işlemin fiyatından dolar.",
+    "15 dakikalık bir tur saatler sürebilir.",
+    "Uygulamadan çık: turu sunucu sürdürür.",
+    "On tur bir seferdir.",
+    "Bağlantı yoksa: ÇEVRİMDIŞI, tur açılmaz."
+   ],
+   "sonucCumleleri": {
+    "tpYok": "{{n}} turun hiçbiri TP'ye varmadı.",
+    "ikiUcret": "Her çıkış iki ücret ödedi.",
+    "ucretleEksi": "{{tp}} TP'den {{lost}} tanesi ücretle zararda.",
+    "hepsiKarda": "{{tp}} TP isabetinin hepsi ücret sonrası kârda.",
+    "netToplam": "Net toplam: {{net}}, {{fee}} ücret dahil.",
+    "ikiMum1m": "Ücretin R payı, 1 dakikalık turlarda: {{f1}}.",
+    "ikiMum15m": "15 dakikalık turlarda: {{f15}}.",
+    "tekMumOrt": "Ücretin R içindeki payı ortalama {{fr}}.",
+    "enDar": "En dar stop: {{max}}.",
+    "enGenis": "En geniş stop: {{min}}."
+   }
+  }
+ },
+ "sorular": [
+  {
+   "id": "net-tp-esigi",
+   "bicim": "karar-ani",
+   "kurulum": {
+    "aralik": "1m",
+    "kosul": "tur-acilisi"
+   },
+   "soru": {
+    "en": "1-minute candles, stop 1× ATR. If TP hits, net?",
+    "tr": "1 dakikalık mum, stop 1× ATR. TP gelirse net?"
+   },
+   "secenekler": [
+    {
+     "id": "tp-net-arti",
+     "metin": {
+      "en": "Net profit after fees",
+      "tr": "Ücret sonrası net kâr"
+     }
+    },
+    {
+     "id": "tp-net-eksi",
+     "metin": {
+      "en": "Net loss even at TP",
+      "tr": "TP'de bile net zarar"
+     }
+    }
+   ],
+   "puanlama": {
+    "kural": "p11-net-tp-esigi"
+   },
+   "neden": {
+    "en": "The live fee threshold for the stop decides.",
+    "tr": "Stop için canlı ücret eşiği karar verir."
+   }
+  }
+ ],
+ "telif": { "skor": 0, "bayrakli": 0, "adIsabeti": 0, "olcumTarihi": "2026-11-06" },
+ "pilotKaynagi": "icerik/pilotlar/P11-T130-ucret-r.html"
+}
