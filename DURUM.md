@@ -1,5 +1,11 @@
 # DURUM — Server
 
+## 2026-11-07 · 541 · M3-sebep-m — Onay 230 mührü (m3 17 satır) · dal `sk-m3-sebep` sk e5acedb2 ucuna rebase (P15 1m + 2; ilk taban 8a8384f1) · **push yok**
+- **Onay 230** (`DENETIM-TR-ONAY-230.md`, başka göz): 17/17 ONAY, değişiklik yok. Mühür `m3-sebep-rol` R6: TR `2865a68fd826` · EN `180fca26ec34` (sha256[:12], `JSON.stringify(sıralı [anahtar, değer])`, `sk-train-etiket` biçimi). R4 «defterde değil»e döndü.
+- Defterler boş: `index.json i18n.onaysiz.tr` = [] · `SOZ_374_I18N_ONAYSIZ` = []. `sk-train-p14-sozlesme` yine tam «defter boş» iddiası (geçici daraltma kalktı). `tr-onay-213-m3` yorumları yeni mühre işaret eder.
+- **Rebase:** `DURUM.md`, `soz-374.defter.ts`, `sk-train-p14-sozlesme.test.ts` çatışmaları iki taraf korunarak çözüldü (P14-2b Onay 228 + P15 Onay 227 blokları yerinde). Manifest üreteçle: EN 1688 anahtar · onaysız 0 · `--denetle` fark 0 · iOS ihlal 0 (iOS m3 + train «geride», ayna işi 544'ün).
+- **Kanıt:** `tsconfig.tests.json` tsc 0 · kilitli hedefli 39 süit **574/574** yeşil (01:30–01:31) · R6 mutantı (TR `talepBugun` bir bayt) **öldü**, yalnız R6 kırmızı.
+
 ## 2026-11-07 · 541 · M3-sebep — piyasa kilit/hata sebebi cümle biçimi (544 bulgusu, rol kuralı) · dal `sk-m3-sebep` ← sk 8a8384f1 · worktree `../Server-m3-sebep` · **push yok**
 - **Bulgu:** `SKPiyasaBirincilTus`/`SKPiyasaIkincilTus` kapalıyken altına tek satır sebep yazar. Ders sebepleri (`train:p09.kilit.*`, `p10.kilit.*`, `paket:hata.*`) cümle biçimi; M3 piyasa sebepleri (`SKPiyasaHatasi.metin` → `m3:piyasa.hata.*`, `piyasa.form.eksik`, `piyasa.emir.eksik`) BÜYÜK harf + « · ». Aynı rol, iki yazım.
 - **Değişiklik (EN+TR, 17 söz, anlam ve sayılar aynı):** 15 `piyasa.hata.*` + 2 `eksik` → büyük harfle başlayan, noktayla biten cümle; « · » → cümle sınırı. Örnek: «ONE OPEN POSITION PER TOKEN» → «One open position per token.» / «Token başına tek açık pozisyon.» · «NAME 2–24 · TICKER 2–8 FIRST» → «Enter a name (2–24) and a ticker (2–8) first.» / «Önce ad (2–24) ve ticker (2–8) gir.» · «EXPIRED · NO TRADE FOR 6 H · SELLING STAYS OPEN» → «Expired. No trade for 6 h; selling stays open.»

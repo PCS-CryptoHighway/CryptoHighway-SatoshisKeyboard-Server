@@ -5,15 +5,18 @@
  * Neden: `SKPiyasaBirincilTus` / `SKPiyasaIkincilTus` kapalıyken altına tek satır SEBEP yazar. Ders
  * sebepleri (`train:p09.kilit.*`, `train:p10.kilit.*`, `paket:hata.*`) cümle biçimindeydi; M3 piyasa
  * sebepleri (`SKPiyasaHatasi.metin` → `m3:piyasa.hata.*`, form/emir `eksik`) BÜYÜK harf + « · » —
- * aynı rol iki yazım. 17 söz cümle biçimine döndü; anlam ve sayılar aynı. TR Onay 230'u bekler.
+ * aynı rol iki yazım. 17 söz cümle biçimine döndü; anlam ve sayılar aynı. TR Onay 230 ONAY (17/17, 2026-11-07).
  *
  *   R1 17 sözün her biri EN + TR: büyük harfle başlar, küçük harf taşır (BÜYÜK HARF satır değil),
  *      nokta ile biter, « · » ayırıcısı yok; iki dilde aynı cümle sayısı
  *   R2 `piyasa.hata.*` ailesinin TAMAMI bu listede (yeni hata sözü büyük harfle doğamaz)
  *   R3 sayılar korunur: EN ve TR aynı sayı kümesi (2–24 · 2–8 · 6)
- *   R4 Onay 230 bekleyişi: 17 anahtar `index.json` + `soz-374.defter` onaysız listelerinde, ikisi eşit
+ *   R4 Onay 230 sonrası: 17 anahtar `index.json` + `soz-374.defter` onaysız listelerinde DEĞİL, ikisi eşit
  *   R5 `durum.*` (bağlantı durumu rozeti, başka rol) büyük harf kalır
+ *   R6 Onay 230 mührü (`DENETIM-TR-ONAY-230.md`, başka göz: 17/17 ONAY, değişiklik yok): TR + EN sha256[:12]
+ *      (`JSON.stringify(sıralı [anahtar, değer])`, `sk-train-etiket` biçimi); bayt değişirse yeni Onay gerekir
  */
+import { createHash } from 'crypto';
 import fs from 'fs';
 import path from 'path';
 
@@ -62,11 +65,11 @@ describe('SK M3-sebep · piyasa sebebi cümle biçimi', () => {
     expect(sayilar(EN['piyasa.hata.bitti']!)).toBe('6');
   });
 
-  it('R4 Onay 230 bekleyişi: iki onaysız defterde, eşit', () => {
+  it('R4 Onay 230 sonrası: onaysız defterlerde değil, iki defter eşit', () => {
     const defter: string[] = oku('index.json').i18n.onaysiz.tr;
     for (const k of SEBEP) {
-      expect(defter).toContain(`m3:${k}`);
-      expect(SOZ_374_I18N_ONAYSIZ).toContain(`m3:${k}`);
+      expect(defter).not.toContain(`m3:${k}`);
+      expect(SOZ_374_I18N_ONAYSIZ).not.toContain(`m3:${k}`);
     }
     expect([...SOZ_374_I18N_ONAYSIZ].sort()).toEqual([...defter].sort());
   });
@@ -78,5 +81,13 @@ describe('SK M3-sebep · piyasa sebebi cümle biçimi', () => {
       expect([k, EN[k]]).toEqual([k, EN[k]!.toUpperCase()]);
       expect([k, TR[k]]).toEqual([k, TR[k]!.toLocaleUpperCase('tr')]);
     }
+  });
+
+  it('R6 Onay 230 mührü: 17 sözün TR + EN baytı', () => {
+    const muhur = (d: Record<string, string>) =>
+      createHash('sha256').update(JSON.stringify([...SEBEP].sort().map((k) => [k, d[k]])), 'utf8').digest('hex').slice(0, 12);
+    expect([muhur(TR), muhur(EN)]).toEqual(['2865a68fd826', '180fca26ec34']);
+    expect(TR['piyasa.hata.pozisyonAcik']).toBe('Token başına tek açık pozisyon.');
+    expect(TR['piyasa.form.eksik']).toBe('Önce ad (2–24) ve ticker (2–8) gir.');
   });
 });

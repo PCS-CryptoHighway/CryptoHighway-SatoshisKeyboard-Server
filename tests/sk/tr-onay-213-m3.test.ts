@@ -8,7 +8,7 @@
  *
  *   M1 TR + EN onaylı baytta (sha256[:12]); satır değişirse kırmızı (yeni Onay gerekir)
  *   M2 rol ailesi: `durum` ailesi büyük harf, ayırıcısız. `piyasa.hata` M3-sebep'ten (2026-11-07, 544 bulgusu) beri
- *      ders sebepleriyle aynı rol → cümle biçimi; `piyasa.hata.istekReddi` yeni baytıyla Onay 230'u bekler (mühürden çıktı)
+ *      ders sebepleriyle aynı rol → cümle biçimi; `piyasa.hata.istekReddi` yeni baytı Onay 230'da mühürlendi (`m3-sebep-rol` R6)
  *   M3 onaysız defterlerde değil (`index.json` + `soz-374.defter`)
  */
 import { createHash } from 'crypto';
@@ -23,7 +23,7 @@ const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').
 const EN: Record<string, string> = oku('i18n/en/m3.json');
 const TR: Record<string, string> = oku('i18n/tr/m3.json');
 
-// M3-sebep: `piyasa.hata.istekReddi` («İSTEK · KABUL EDİLMEDİ» 5889cb991157 / b791b5e42f0e) cümle biçimine döndü → Onay 230.
+// M3-sebep: `piyasa.hata.istekReddi` («İSTEK · KABUL EDİLMEDİ» 5889cb991157 / b791b5e42f0e) cümle biçimine döndü → Onay 230 ONAY; yeni mühür `m3-sebep-rol` R6.
 const ONAY_213_M3: Record<string, string> = { 'durum.istekReddi': '9f245c2a9303' };
 const ONAY_213_M3_EN: Record<string, string> = { 'durum.istekReddi': '237370318330' };
 
