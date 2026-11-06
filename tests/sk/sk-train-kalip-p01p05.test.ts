@@ -569,12 +569,29 @@ describe('U · uç işleyicileri (Zod gövde, 400/409)', () => {
     expect(k.motor.turlar.size).toBe(0)
   })
   it('kaydırıcının iki ucu ve adımları kabul (0,5 … 3, adım 0,25)', async () => {
-    const k = hazir()
     let i = 0
     for (const x of [0.5, 0.75, 1, 2.25, 3]) {
+      const k = hazir() // p01-tek-tur: sefer başına tek açık tur → her değer kendi seferinde
       const t = await tpSlTurAcUcu(k.b, k.sefer.id, { kalip: 'tp-sl-tur', karar: { tpAtr: x, slAtr: 3.5 - x } }, `u${i++}`)
       expect(t.durum).toBe('ACIK')
     }
+  })
+  it('p01-tek-tur (ikiz): açık tur varken ikinci tur 400 INVALID_DECISION, mum okunmadan; tur bitince sıradaki açılır', async () => {
+    const k = kur(P01_SABITLERI, 'P01', 10, { BTCUSDT: P01_15M })
+    k.saat(v.giris.zamanMs + 400)
+    k.canli({ sembol: 'BTCUSDT', fiyat: v.giris.fiyat, zamanMs: v.giris.zamanMs })
+    const a = await tpSlTurAcUcu(k.b, k.sefer.id, { kalip: 'tp-sl-tur', karar: { tpAtr: 1, slAtr: 1 } }, 't1')
+    let okuma = 0
+    const b = { ...k.b, mumlar15m: (s: string) => (okuma++, s === 'BTCUSDT' ? P01_15M : []) }
+    const h = await hataAsync(() => tpSlTurAcUcu(b, k.sefer.id, { kalip: 'tp-sl-tur', karar: { tpAtr: 2, slAtr: 1 } }, 't2'))
+    expect([h.kod, h.http, h.message, okuma, k.motor.turlar.size]).toEqual(['INVALID_DECISION', 400, 'A round is already open', 0, 1])
+    // kapı seferle sınırlı: başka seferin açık turu engellemez
+    const s2 = k.motor.seferAc({ userId: 'u2', dersId: 'P01', icerikSurumu: 1, baslangicP1x: 1_000_000, hedefTur: 10, sabitler: P01_SABITLERI })
+    expect((await tpSlTurAcUcu(b, s2.id, { kalip: 'tp-sl-tur', karar: { tpAtr: 1, slAtr: 1 } }, 's2')).durum).toBe('ACIK')
+    okuma = 0
+    k.motor.turlar.get(a.id)!.durum = 'KAPANDI'
+    const t2 = await tpSlTurAcUcu(b, k.sefer.id, { kalip: 'tp-sl-tur', karar: { tpAtr: 2, slAtr: 1 } }, 't2')
+    expect([t2.durum, t2.sira, t2.seferId, okuma]).toEqual(['ACIK', 2, k.sefer.id, 1])
   })
   it('ATR ölçülemiyorsa (kapanmış mum < 15) ya da canlı fiyat bayatsa → 409 MARKET_OFFLINE', async () => {
     const k = kur(P01_SABITLERI, 'P01', 10, { BTCUSDT: P01_15M.filter((m) => m.closeTime < v.giris.zamanMs).slice(-14) })

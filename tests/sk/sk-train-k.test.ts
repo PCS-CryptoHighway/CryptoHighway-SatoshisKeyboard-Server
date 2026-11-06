@@ -616,8 +616,35 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     expect(dv.tp).toBeCloseTo(v.beklenen.plan.tp, 9);
     // eksik mum geçmişi → MARKET_OFFLINE (uydurma mum yok). P09 tur hızı: aynı mum sınırında servis kapanmış mumları memodan
     // verir (kapanmış mum sınır içinde değişmez) → kaynağın veremediği durum, memosu boş servisle ölçülür.
+    // p01-tek-tur: açık tur varken ikinci tur mumdan önce 400 → mum kapısını ölçmek için ilk tur terminal.
+    await prisma.skTrainTur.update({ where: { id: tur.id }, data: { durum: 'KAPANDI', kapandi: new Date(simdi) } });
     seriler = { 'BTCUSDT|15m': seriler['BTCUSDT|15m']!.slice(0, -1) }; // son kapanmış mum yok
     expect((await hata(() => new TurServisi(ortam()).turAc(UID, sefer.id, { kalip: 'tp-sl-tur', karar: { tpAtr: 1, slAtr: 1 } }))).kod).toBe('MARKET_OFFLINE');
+  });
+
+  it('P01 tek tur (P11 denetimi): açık tur varken ikinci tur 400 INVALID_DECISION, mum okunmadan; tur bitince sıradaki açılır', async () => {
+    const V = VEKTOR('p01.json');
+    const v = V.vakalar.find((x: Herhangi) => x.ad === 'p01-tp-1x1x');
+    const kapanmis = V.atrMumlari.mumlar.map(mum).filter((m: Mum) => m.closeTime < v.giris.zamanMs);
+    seriler = { 'BTCUSDT|15m': kapanmis };
+    simdi = v.giris.zamanMs + 1;
+    canli = { BTCUSDT: { sembol: 'BTCUSDT', fiyat: v.giris.fiyat, zamanMs: v.giris.zamanMs } };
+    const { sefer } = await svc.seferAc(UID, 'P01', 'en');
+    const a = await svc.turAc(UID, sefer.id, { kalip: 'tp-sl-tur', karar: { tpAtr: 1, slAtr: 1 } }, 'tek-tur-a');
+    expect(a.tur.durum).toBe('ACIK');
+    // ikinci istek (başka anahtar = başka dokunuş/cihaz): kapı mumdan önce — mum kaynağı boş, memosuz servis yine 400 der (409 MARKET_OFFLINE değil)
+    seriler = {};
+    const h = await hata(() => new TurServisi(ortam()).turAc(UID, sefer.id, { kalip: 'tp-sl-tur', karar: { tpAtr: 2, slAtr: 1 } }, 'tek-tur-b'));
+    expect([h.kod, h.http, h.message]).toEqual(['INVALID_DECISION', 400, 'A round is already open']);
+    expect(await prisma.skTrainTur.count({ where: { seferId: sefer.id } })).toBe(1);
+    // aynı anahtarın tekrarı kapıya takılmaz: ilk tur döner (idem)
+    expect((await svc.turAc(UID, sefer.id, { kalip: 'tp-sl-tur', karar: { tpAtr: 1, slAtr: 1 } }, 'tek-tur-a')).tur.id).toBe(a.tur.id);
+    // tur terminal → sıradaki tur açılır (sira 2)
+    seriler = { 'BTCUSDT|15m': kapanmis };
+    await prisma.skTrainTur.update({ where: { id: a.tur.id }, data: { durum: 'KAPANDI', kapandi: new Date(simdi) } });
+    const b = await svc.turAc(UID, sefer.id, { kalip: 'tp-sl-tur', karar: { tpAtr: 2, slAtr: 1 } }, 'tek-tur-b');
+    expect([b.yeni, b.tur.durum]).toEqual([true, 'ACIK']);
+    expect((await prisma.skTrainTur.findMany({ where: { seferId: sefer.id }, orderBy: { sira: 'asc' } })).map((t) => [t.sira, t.durum])).toEqual([[1, 'KAPANDI'], [2, 'ACIK']]);
   });
 
   it('P04: sunucu turu seçer — ilk çizim tur açar, ikincisi aynı tura eklenir (hedefTur 1); aynı anahtar tekrar no-op', async () => {

@@ -82,6 +82,7 @@ import type { FiyatOrnegi, OrnekKaynagi } from '../mum.service'
 import { dolardanP1x } from '../../sk-cekirdek/para.rules'
 import { ATR_GECMISI, ATR_KAYNAK_IZI, wilderAtr } from '../atr'
 import {
+  TERMINAL_TUR_DURUMLARI,
   TrainHatasi,
   dolumUcretiP1x,
   sayiSabiti,
@@ -1138,6 +1139,8 @@ export async function tpSlTurAcUcu(b: TpSlUcBaglami, seferId: string, govde: unk
   if (!g.success || g.data.kalip !== 'tp-sl-tur') gecersiz('Body: { kalip: "tp-sl-tur", karar: { … } }')
   const { ders, sabitler } = seferDersi(b.motor, seferId)
   if (ders !== 'P01') gecersiz('P05 rounds open from a live flag, not from a request')
+  // p01-tek-tur: açık tur varken ikinci tur yok (ikiz = DB yolu `tpSlEki.istemciTurAc`; mum okunmadan).
+  if ([...b.motor.turlar.values()].some((t) => t.seferId === seferId && !TERMINAL_TUR_DURUMLARI.has(t.durum))) gecersiz('A round is already open')
   const sembol = metinSabiti(sabitler, 'SEMBOL')
   const simdi = b.saat()
   const karar = p01KararKur(sabitler, g.data.karar, await b.mumlar15m(sembol), simdi)

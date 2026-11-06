@@ -240,6 +240,8 @@ const tpSlEki: KalipEki = {
   },
   async istemciTurAc(b): Promise<IstemciTurEylemi> {
     if (b.dersId !== 'P01') throw gecersiz('P05 rounds open from a live flag, not from a request');
+    // P11 denetimi (p01-tek-tur): bilet tek — açık tur varken ikinci tur yok (P08 emsali, mum okunmadan; motor yalnız hedefTur'u sayar).
+    if ((await b.turlar()).some((t) => !TERMINAL_TUR_DURUMLARI.has(t.durum))) throw gecersiz('A round is already open');
     const mumlar = await mumlarYaDaKapali(b, metin(b.sabitler, 'SEMBOL'), metin(b.sabitler, 'IV'), ATR_GECMISI);
     return { eylem: 'ac', karar: p01KararKur(b.sabitler, b.karar, mumlar, b.simdiMs) };
   },

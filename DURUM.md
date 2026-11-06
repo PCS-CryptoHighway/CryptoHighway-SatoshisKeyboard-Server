@@ -1,5 +1,20 @@
 # DURUM — Server
 
+## 2026-11-06 · 542 · P01 tek tur (P11 plan denetimi) · dal `sk-p01-tek-tur` ← sk e0d2fdff, rebase dd95d4ca
+- **Bulgu (gerçek test, yerel test DB `chw-test-` önekli):** P01 seferinde açık tur (ACIK) varken ikinci `POST /sefer/:id/tur` (başka anahtar) **açılıyordu**. Prob çıktısı: `turlar [[1,"ACIK"],[2,"ACIK"]]`. Neden: motor (`tur.service` `turAcIc`) yalnız `bitenTur + açık ≥ hedefTur`u reddeder, P01'de `hedefTur` = N (10). P08'in kendi kapısı vardı (`tasfiyeEki.istemciTurAc`), P01'in yoktu.
+- **Düzeltme:** `tpSlEki.istemciTurAc` (P01) açık tur varken mum okunmadan `INVALID_DECISION` «A round is already open». Bellek ikizi `tpSlTurAcUcu` da aynı kapıyı aldı (sefer sınırlı).
+  - **Kod 400, 409 değil (orkestra isteğinden sapma, gerekçeli):** istenen «P08 emsali» 400 `INVALID_DECISION`dır (`gecersiz`). Mevcut 409 kodlarının iOS metni yanlış cümle olurdu: `CAMPAIGN_CLOSED` «This campaign has already ended.», `ROUND_CLOSED` «This round is already closed.», `WINDOW_CLOSED` «The decision window has closed.» (`SKTrainServisi.swift:127-130`, ccba38a3). Yeni ham değer yok (KARAR 149).
+  - iOS P01 tuşu açık turda zaten kapalı (`p01Tus … acikTur`). Kapı ikinci dokunuşu ya da ikinci cihazı tutar.
+- **Testler:**
+  - `sk-train-k` DB: ikinci tur 400 + DB'de 1 tur; boş mum kaynağı + memosuz servis yine 400 (kapı mumdan önce); aynı anahtar ilk turu döner; tur KAPANDI → sıra 2 ACIK. Eski P01 testinin MARKET_OFFLINE adımı artık ilk turu kapatıp ölçer.
+  - `sk-train-kalip-p01p05` ikiz: aynı vakalar + mum okuma sayısı 0 + başka seferin turu engellemez. «Kaydırıcının iki ucu» testi her değeri kendi seferinde açar.
+- **Mutasyon 5/5 öldü:** DB kapısı yok · kapı mumdan sonra · ters (terminal sayar) · ikiz kapısı yok · ikiz başka sefer sayar.
+- **Tam `tests/sk` (kilitli):** 192/192 süit, 3827 geçti, 1 skip, kırmızı yok (yük 380 → 643, 14:41–14:55).
+  - **Rebase sonrası (dd95d4ca, tek başına, kilit 14:59):** 192/192 süit, 3827 geçti, 1 skip, kırmızı yok (yük 687 → 620). 15:08–15:09'da 552'nin hedefli `sk-train-k`si ortak Redis 6380'de koştu; kırmızı çıkmadı.
+- **iOS tam nöbet** (iOS sk ccba38a3, kendi detached worktree'm `IOS-542-p01`): `SK_SUNUCU_WORKTREE=Server-p07` 535/535 yeşil; taban (`Server` = e0d2fdff) 535/535 yeşil.
+  - **Rebase sonrası** (iOS sk 8c0d9b0e): dal 535/535 yeşil; taban (`Server` = dd95d4ca) 535/535 yeşil.
+- **Açık (öneri, kod yok):** kapı P08 gibi işlem dışında (`istemciTurAc`, sefer kilidinden önce). Aynı milisaniyede iki cihazdan gelen iki istek ikisi de geçebilir. Kesin kapı motor işleminde (`turAcIc`, `kilitle` sonrası `acik` sayısı) kalıp bayrağıyla olur; P01 + P08 birlikte.
+
 ## 2026-11-06 · 552 · P10 KUYRUK K23 — TR boş defter alt satırı başlığı tekrarlamaz (Onay 222 bekliyor) · dal `sk-p10-k23` ← sk e0d2fdff
 - **Sorun:** aynı ekranda (`SKKalipIkili:185` `EmptyListView` başlık + alt satır) iki TR satırı aynı sözdü: başlık `p10.tahminYok` «HENÜZ TAHMİN YOK», alt satır `p10.defter.bos` «Henüz tahmin yok.». EN'de iki ayrı söz: «NO GUESS YET» ve «No guesses yet.».
 - **Değişen (yalnız TR alt satır):** `p10.defter.bos` → «Henüz bir tahmin kilitlemedin.»
