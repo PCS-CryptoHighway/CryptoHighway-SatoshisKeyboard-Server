@@ -20,9 +20,9 @@
  */
 import logger from '../../core/config/logger';
 import redisClient from '../../core/config/redis';
-import { coinKapsamda } from '../market/coin-kapsami';
+import { ILAN_EDILEN_COINLER, coinKapsamda } from '../market/coin-kapsami';
 import { tikCoz } from '../sk-onboarding/strike.fiyat';
-import type { CanliFiyat } from './kalip.arayuz';
+import { canliTazeMi, type CanliFiyat } from './kalip.arayuz';
 import { canliOrnegi, type CanliOrnekKaynagi, type FiyatOrnegi } from './mum.service';
 
 export const TIK_ONEKI = 'market:ticks';
@@ -38,6 +38,37 @@ export function sembolTabani(sembol: string): string | null {
 export interface CanliFiyatKaynagi {
   /** `simdiMs` anında ya da öncesindeki SON tik (gelecekten örnek dönmez); yoksa null. */
   son(sembol: string, simdiMs: number): Promise<CanliFiyat | null>;
+}
+
+/**
+ * `market:ticks:<TABAN>:1s` saklama süresi (`binance.service.ts` › `TICK_RETENTION['1s']`, 10 dk; eşitlik nöbette).
+ * Burada ayrı sayı: o modül WS istemcisini yükler, okuyucu yüklemez.
+ */
+export const SON_ISLEM_OMRU_MS = 10 * 60_000;
+
+/**
+ * P10 KUYRUK K3 (2026-11-06) · SON GERÇEK İŞLEM — yalnız GÖSTERİM (P10 önizleme üst satırı; ölçüme ve giriş fiyatına
+ * girmez, onlar `canliTazeMi`de kalır).
+ *
+ * KÖK (ölçüldü 11-06, yerel Redis, 10 dk): yazıcı bir sembolü yalnız o 500 ms içinde İŞLEM gördüyse yazar
+ * (`flushPricesToRedis` › `priceBuffer`). Seyrek işlem gören sembolde son tik `TAZE_MS`i aşar: JUP 47 işlem, en uzun
+ * boşluk 49,7 sn, sürenin %67'si 5 sn'den eski; PAXG 150 işlem, %28 (BTC/ETH %0). Akış ölü değildir — beş sembol TEK
+ * Binance bağlantısındadır (`binance.service.ts` WS adresi = `ILAN_EDILEN_COINLER`, coin-kapsami nöbeti); işlem yoksa
+ * Binance'in son fiyatı hâlâ son işlemdir.
+ *
+ * Kural: sembolün kendi tiki tazeyse o. Değilse bağlantı canlıysa (ilan edilen kümeden en az bir sembolün tiki taze)
+ * ve sembolün son işlemi `SON_ISLEM_OMRU_MS` içindeyse o işlem. Fiyat ve zaman GERÇEK işlemindir; yaş bilinir
+ * (KARAR 97). Bağlantı ölü, ömür içinde işlem yok ya da okuma hatası → null (dürüst «—»). Uydurma yok, zaman damgası
+ * yeniden yazılmaz.
+ */
+export async function sonIslemFiyati(k: CanliFiyatKaynagi, sembol: string, simdiMs: number, tazeMs: number): Promise<CanliFiyat | null> {
+  if (!sembolTabani(sembol)) return null;
+  const oku = (s: string) => k.son(s, simdiMs).catch(() => null);
+  const c = await oku(sembol);
+  if (canliTazeMi(c, simdiMs, tazeMs)) return c;
+  if (!canliTazeMi(c, simdiMs, SON_ISLEM_OMRU_MS)) return null;
+  const digerleri = await Promise.all(ILAN_EDILEN_COINLER.map((x) => `${x}${PARITE}`).filter((s) => s !== sembol).map(oku));
+  return digerleri.some((x) => canliTazeMi(x, simdiMs, tazeMs)) ? c : null;
 }
 
 type ZRangeIstemcisi = Pick<typeof redisClient, 'zRange'>;

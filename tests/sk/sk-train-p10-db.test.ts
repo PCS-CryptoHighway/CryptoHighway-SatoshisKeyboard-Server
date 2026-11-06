@@ -9,9 +9,11 @@ import path from 'path';
 
 import prisma from '../../src/core/config/db';
 import redisClient from '../../src/core/config/redis';
+import { TICK_RETENTION } from '../../src/features/market/binance.service';
 import type { Mum } from '../../src/features/market/klines.service';
 import { TAZE_MS } from '../../src/features/sk-onboarding/strike.fiyat';
 import { bildir } from '../../src/features/sk-train/bildirim';
+import { SON_ISLEM_OMRU_MS, redisCanliFiyat, type CanliFiyatKaynagi } from '../../src/features/sk-train/canli.fiyat';
 import { trainIcerigiOku, type TrainIcerigi } from '../../src/features/sk-train/icerik.yukleyici';
 import { turKapanisi } from '../../src/features/sk-train/ilerleme.service';
 import { trainKalipKaydi } from '../../src/features/sk-train/kalip.kayit';
@@ -69,12 +71,12 @@ const kaynak: MumKaynagi = {
   },
 };
 const kapanislar: Herhangi[] = [];
-function kur(icerik: TrainIcerigi = YAYIN) {
+function kur(icerik: TrainIcerigi = YAYIN, canli: CanliFiyatKaynagi = { son: async () => null }) {
   const ortam: TurOrtami = {
     db: prisma,
     saat: () => simdi,
     tazeMs: TAZE_MS,
-    canli: { son: async () => null },
+    canli,
     kaliplar: trainKalipKaydi,
     icerik: () => icerik,
     bildir: (b, an) => bildir(b, an, { tercih: async () => true, cihazlar: async () => [{ id: 'cihaz-p10', locale: 'en-US', timezone: 'Etc/UTC' }] }),
@@ -246,6 +248,8 @@ describe('P10 · DB uçtan uca', () => {
     const s = SeferDtoSemasi.parse(await svc.sefer(UID, sefer.id));
     const k = s.karne as Herhangi;
     expect([k.tur.olculen, k.tur.kazandi, k.tur.isabet <= k.tur.tembel, k.ders.cumle.map((c: Herhangi) => c.anahtar)]).toEqual([5, false, true, ['isabet', 'tembel', 'fark', 'kisa', 'kazanilmadi']]);
+    // K10: isabet SAYISI sunucudan; oran = sayı / ölçülen (istemci geri türetmez).
+    expect([k.ders.isabet, k.ders.tahminSayisi, k.ders.isabetOrani]).toEqual([4, 5, 0.8]);
     const son = await kilit(svc, sefer.id, 'BTC', 'ETH', 1, 'g6').then(() => null, (e) => [e.kod, e.ayrinti]);
     expect(son).toEqual(['CAMPAIGN_CLOSED', { durum: 'BITTI' }]); // sefer = 1 tur: motor kalıba ulaşmadan reddeder (kalıbın TUR_DOLU dalı savunma)
   }, 60_000);
@@ -264,6 +268,70 @@ describe('P10 · DB uçtan uca', () => {
     await tik(acik, kilitMs + 14 * GUN + 1);
     const t = await prisma.skTrainTur.findUniqueOrThrow({ where: { id: tur.id }, include: { sefer: true } });
     expect([t.durum, t.sefer.durum, kapanislar.length]).toEqual(['SURESI_DOLDU', 'SURESI_DOLDU', 0]);
+  }, 60_000);
+});
+
+describe('P10 · KUYRUK K3 · önizleme canlı fiyatı (seyrek işlem gören JUP/PAXG)', () => {
+  /**
+   * Kök (ölçüldü 11-06, yerel Redis 10 dk): yazıcı sembolü yalnız işlem gördüğü 500 ms'de yazar; JUP en uzun boşluk
+   * 49,7 sn (%67 süre 5 sn'den eski), PAXG %28. Gerçek okuyucu (`redisCanliFiyat`) testin kendi önekinde: canlı
+   * `market:ticks:*` anahtarına yazılmaz.
+   */
+  const ONEK = `sk_test_p10k3_${process.pid}:ticks`;
+  const yaz = async (coin: string, yasMs: number, fiyat: number) => {
+    const at = simdi - yasMs;
+    await redisClient.zAdd(`${ONEK}:${coin}:1s`, { score: at, value: `${at}:${fiyat}` });
+  };
+  afterEach(async () => {
+    const k = await redisClient.keys(`${ONEK}:*`);
+    if (k.length) await redisClient.del(k);
+  });
+  const onizle = async (svc: TurServisi, seferId: string, a: string, b: string) => IkiliOnizlemeDtoSemasi.parse(await svc.onizleme(UID, seferId, { a, b })).canli;
+
+  it('ömür = yazıcının 1s saklama süresi (tek sayı)', () => {
+    expect(SON_ISLEM_OMRU_MS).toBe(TICK_RETENTION['1s'] * 1000);
+  });
+
+  it('bağlantı canlı (BTC taze): PAXG 40 sn · JUP 9 dk önceki son işlem GERÇEK zamanıyla döner; işlemi hiç olmayan coin null', async () => {
+    const svc = kur(YAYIN, redisCanliFiyat(redisClient, ONEK));
+    const { sefer } = await svc.seferAc(UID, 'P10', 'en');
+    await yaz('BTC', 1_000, 101_000.5);
+    await yaz('PAXG', 40_000, 3_990.1);
+    await yaz('JUP', 9 * 60_000, 0.4321);
+    expect(await onizle(svc, sefer.id, 'BTC', 'PAXG')).toEqual({ a: { fiyat: 101_000.5, zamanMs: simdi - 1_000 }, b: { fiyat: 3_990.1, zamanMs: simdi - 40_000 } });
+    expect(await onizle(svc, sefer.id, 'SOL', 'JUP')).toEqual({ a: null, b: { fiyat: 0.4321, zamanMs: simdi - 9 * 60_000 } });
+  }, 60_000);
+
+  it('ömür dışı (10 dk + 1 ms) son işlem null — yazıcı silmemiş olsa da', async () => {
+    const svc = kur(YAYIN, redisCanliFiyat(redisClient, ONEK));
+    const { sefer } = await svc.seferAc(UID, 'P10', 'en');
+    await yaz('BTC', 0, 101_000);
+    await yaz('JUP', SON_ISLEM_OMRU_MS, 0.43);
+    await yaz('PAXG', SON_ISLEM_OMRU_MS + 1, 3_990);
+    expect(await onizle(svc, sefer.id, 'SOL', 'JUP')).toEqual({ a: null, b: { fiyat: 0.43, zamanMs: simdi - SON_ISLEM_OMRU_MS } });
+    expect((await onizle(svc, sefer.id, 'BTC', 'PAXG')).b).toBeNull();
+  }, 60_000);
+
+  it('bağlantı ölü (hiçbir sembol taze değil) → eski son işlem canlı diye yazılmaz: ikisi de null (KARAR 97)', async () => {
+    const svc = kur(YAYIN, redisCanliFiyat(redisClient, ONEK));
+    const { sefer } = await svc.seferAc(UID, 'P10', 'en');
+    for (const c of ['BTC', 'ETH', 'SOL', 'JUP']) await yaz(c, TAZE_MS + 1, 1);
+    await yaz('PAXG', 40_000, 3_990);
+    expect(await onizle(svc, sefer.id, 'BTC', 'PAXG')).toEqual({ a: null, b: null });
+    // Tazelik sınırı dahil: tam TAZE_MS yaşındaki tik bağlantıyı canlı sayar.
+    await yaz('ETH', TAZE_MS, 2);
+    expect((await onizle(svc, sefer.id, 'BTC', 'PAXG')).b).toEqual({ fiyat: 3_990, zamanMs: simdi - 40_000 });
+  }, 60_000);
+
+  it('okuma hatası → null (sessiz sabit fiyat yok); gelecekten tik dönmez', async () => {
+    const hatali: CanliFiyatKaynagi = { son: async () => { throw new Error('redis down'); } };
+    const svc = kur(YAYIN, hatali);
+    const { sefer } = await svc.seferAc(UID, 'P10', 'en');
+    expect(await onizle(svc, sefer.id, 'BTC', 'PAXG')).toEqual({ a: null, b: null });
+    const svc2 = kur(YAYIN, redisCanliFiyat(redisClient, ONEK));
+    await yaz('BTC', 0, 101_000);
+    await yaz('PAXG', -1, 3_990); // simdi + 1 ms
+    expect((await onizle(svc2, sefer.id, 'BTC', 'PAXG')).b).toBeNull();
   }, 60_000);
 });
 

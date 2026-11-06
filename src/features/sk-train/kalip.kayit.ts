@@ -1230,8 +1230,9 @@ export async function ikiliOnizlemesi(b: OnizlemeBaglami): Promise<IkiliOnizleme
   if (!liste.tamam && (liste.neden === 'LISTE_DISI' || liste.neden === 'AYNI_COIN')) throw ikiliReddi(liste, sb, b.simdiMs);
   const [[hamA, hamB], ca, cb, acikTur] = await Promise.all([
     ikiliSerileri((sym) => b.kapanmisMumlar(sym, sb.IV, ikiliMumSayisi(sb, pencereMs, b.simdiMs)), a, ikinci),
-    b.canli(ikiliSembol(a)).catch(() => null),
-    b.canli(ikiliSembol(ikinci)).catch(() => null),
+    // K3: üst satır gösterimdir (ölçüme girmez) → seyrek işlem gören JUP/PAXG'de son gerçek işlem (`sonIslem`).
+    (b.sonIslem ?? b.canli)(ikiliSembol(a)).catch(() => null),
+    (b.sonIslem ?? b.canli)(ikiliSembol(ikinci)).catch(() => null),
     b.acikTur ? b.acikTur() : Promise.resolve(null),
   ]);
   const pa = hamA ? pencereMumlari(sb, hamA, pencereMs) : null;
@@ -1302,6 +1303,7 @@ const ikiliEki: KalipEki = {
     const turX = g.turlar.flatMap(xs);
     const tur = ikiliTurKarnesi(sb, turX);
     const olc = olculenler(tumu);
+    const isabet = olc.filter((x) => tahminSonucu(sb, x).isabet).length;
     const kapandi = ikiliTurSonu(sb, turX) === 'KAPANDI';
     const sure = g.durum === 'SURESI_DOLDU' ? ikiliSureSabitleri(s) : null;
     const turBolumu = { ...tur, tahminler: ikiliGorunurDurum(sb, { durumVerisi: { tahminler: turX } }).tahminler };
@@ -1312,7 +1314,9 @@ const ikiliEki: KalipEki = {
       ders: {
         tablo: ikiliTablosu(tumu),
         tahminSayisi: olc.length,
-        isabetOrani: olc.length ? olc.filter((x) => tahminSonucu(sb, x).isabet).length / olc.length : null,
+        // K10 (I-P10b HIT RATE): isabet SAYISI sunucudan (istemci orandan geri türetmez).
+        isabet,
+        isabetOrani: olc.length ? isabet / olc.length : null,
         ortFark: olc.length ? olc.reduce((t, x) => t + Math.abs(x.tahmin - x.olcum!.ort), 0) / olc.length : null,
         void: tumu.filter((x) => x.st === 'void').length,
         // Cümle yalnız tur KAPANDI'da (ROUND ölçülen; pilot `done`).

@@ -69,7 +69,7 @@ import type { DerinlikSonucu } from './kalip/likidite';
 import { bayrakAcikMi } from '../sk/sk.service';
 import { SK_WS_KARE_TURU, SK_YAYIN_KANALI } from '../sk/sk.yayin';
 import { TRAIN_VARISI, bekleyenPushuIptalEt, bildir, turOlayiAnahtari, type TrainBildirimi, type TrainBildirimMetni, type TrainDil } from './bildirim';
-import { redisCanliFiyat, sembolTabani, type CanliFiyatKaynagi } from './canli.fiyat';
+import { redisCanliFiyat, sembolTabani, sonIslemFiyati, type CanliFiyatKaynagi } from './canli.fiyat';
 import { binancePerpKaynagi, markAraligi, perpGirdisi, type PerpKaynagi } from './perp.kaynak';
 import { trainIcerigi, type TrainIcerigi } from './icerik.yukleyici';
 import { ustalikDurumu } from './ilerleme.service';
@@ -383,6 +383,11 @@ export interface OnizlemeBaglami {
   simdiMs: number;
   kapanmisMumlar(sembol: string, aralik: string, n: number): Promise<Mum[] | null>;
   canli(sembol: string): Promise<CanliFiyat | null>;
+  /**
+   * P10 KUYRUK K3: yalnız GÖSTERİM için son GERÇEK işlem (`canli.fiyat.ts` › `sonIslemFiyati`) — seyrek işlem gören
+   * sembolde bağlantı canlıyken son işlem (gerçek zamanıyla); bağlantı ölü ya da 10 dk işlem yok → null.
+   */
+  sonIslem?(sembol: string): Promise<CanliFiyat | null>;
   /** S-P07: seferin açık (terminal olmayan) son turu — iç durum, yalnız sunucu okur; yoksa null. */
   acikTur?(): Promise<{ durum: TrainTurDurumu; durumVerisi: unknown } | null>;
   /** S-P07: gerçek defter (`derinlik.ts`); `enErkenMs`ten önce alınmış önbellek defteri kullanılmaz. */
@@ -1061,6 +1066,7 @@ export class TurServisi implements HatServisi {
       kapanmisMumlar: (sembol, aralik, n) => this.onizlemeMumlari(sembol, aralik, n, simdi, kaynak, perpMi ? 'mark' : 'spot'),
       perpCanli: (sembol) => this.perpCanliPaylasimli(sembol, simdi),
       canli: (sembol) => this.canliVarsa(sembol, simdi),
+      sonIslem: (sembol) => sonIslemFiyati(this.o.canli, sembol, simdi, this.o.tazeMs),
       // S-P07: açık turun iç durumu (P07 gösterim sırası) + defter ve 24 saat özeti (kalıp sorar; öteki kalıplar okumaz).
       acikTur: async () => {
         const t = await this.o.db.skTrainTur.findFirst({ where: { seferId: sefer.id, durum: { notIn: [...TERMINAL_TUR_DURUMLARI] } }, orderBy: { sira: 'desc' } });

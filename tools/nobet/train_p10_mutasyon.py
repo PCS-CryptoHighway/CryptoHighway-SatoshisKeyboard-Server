@@ -12,6 +12,7 @@ KY = 'src/features/sk-train/kalip.kayit.ts'
 SC = 'src/features/sk-train/sonuc.cumlesi.ts'
 TS = 'src/features/sk-train/tur.service.ts'
 MS = 'src/features/sk-train/mum.service.ts'
+CF = 'src/features/sk-train/canli.fiyat.ts'
 T = ['tests/sk/sk-train-kalip-p10.test.ts']
 TD = ['tests/sk/sk-train-p10-db.test.ts']
 TK = ['tests/sk/sk-train-k.test.ts']
@@ -73,6 +74,14 @@ MUTANTLAR = [
     ('z5a-ic-durum-korumasiz', TS, "          if (JSON.stringify(m2.durumVerisi) !== x.okunan) return null; // arada yazım: koşul tutmadı, sonraki tik\n", '', TD),
     ('z5b-durum-korumasiz', TS, "          if (t2.durum !== 'ACIK') return null;\n          const m2 = motorOku(t2.sonucJson);\n          if (JSON.stringify(m2.durumVerisi) !== x.okunan)", "          const m2 = motorOku(t2.sonucJson);\n          if (JSON.stringify(m2.durumVerisi) !== x.okunan)", TD),
     ('z5c-tur-sonu-bekleyenle', IK, "  return olculenler(t).length >= s.ROUND && !bekleyenVar(t) ? 'KAPANDI' : null", "  return olculenler(t).length >= s.ROUND ? 'KAPANDI' : null", T),
+    # KUYRUK K3 (önizleme canlı fiyatı, seyrek işlem) · K10 (karne isabet sayısı)
+    ('k3a-yalniz-taze', KY, '    (b.sonIslem ?? b.canli)(ikiliSembol(a)).catch(() => null),\n    (b.sonIslem ?? b.canli)(ikiliSembol(ikinci)).catch(() => null),', '    b.canli(ikiliSembol(a)).catch(() => null),\n    b.canli(ikiliSembol(ikinci)).catch(() => null),', TD),
+    ('k3b-baglanti-sorulmaz', CF, '  return digerleri.some((x) => canliTazeMi(x, simdiMs, tazeMs)) ? c : null;', '  return c;', TD),
+    ('k3c-omur-yok', CF, '  if (!canliTazeMi(c, simdiMs, SON_ISLEM_OMRU_MS)) return null;', '  if (!c) return null;', TD),
+    ('k3d-baglanti-gevsek', CF, '  return digerleri.some((x) => canliTazeMi(x, simdiMs, tazeMs)) ? c : null;', '  return digerleri.some((x) => canliTazeMi(x, simdiMs, tazeMs + 1)) ? c : null;', TD),
+    ('k3e-omur-11dk', CF, 'export const SON_ISLEM_OMRU_MS = 10 * 60_000;', 'export const SON_ISLEM_OMRU_MS = 11 * 60_000;', TD),
+    ('k3f-servis-baglamaz', TS, '      sonIslem: (sembol) => sonIslemFiyati(this.o.canli, sembol, simdi, this.o.tazeMs),\n', '', TD),
+    ('k10a-isabet-olculen', KY, '        isabet,\n', '        isabet: olc.length,\n', TD),
     ('z6a-cift-zil', TS, '      !(olayZili > 0 && this.kalip(tur.kalip)?.olayTurZiliniKarsilar === true);', '      true;', TD),
 ]
 
