@@ -1,5 +1,22 @@
 # DURUM — Server
 
+## 2026-11-06 · 552 · P10 KUYRUK K23 — TR boş defter alt satırı başlığı tekrarlamaz (Onay 222 bekliyor) · dal `sk-p10-k23` ← sk e0d2fdff
+- **Sorun:** aynı ekranda (`SKKalipIkili:185` `EmptyListView` başlık + alt satır) iki TR satırı aynı sözdü: başlık `p10.tahminYok` «HENÜZ TAHMİN YOK», alt satır `p10.defter.bos` «Henüz tahmin yok.». EN'de iki ayrı söz: «NO GUESS YET» ve «No guesses yet.».
+- **Değişen (yalnız TR alt satır):** `p10.defter.bos` → «Henüz bir tahmin kilitlemedin.»
+  - Açıklayıcı cümle; EN anlamına sadık, çünkü P10'da tahmin yalnız kilitlenince var olur.
+  - Fiil P10/P09 «kilitle» sözünden (`p09.ipucu` «Kilitlediğin an…»).
+  - Başlık aynen kalır (kısa, büyük harf, onaylı). EN değişmez. Karnede (`SKP10Karnesi:148`) aynı satır tek başına da okunur.
+- **Defter (KARAR 81 c, yazan onaylamaz):** `onaysiz.tr` + `SOZ_374_I18N_ONAYSIZ` = [`train:p10.defter.bos`] → **Onay 222 bekliyor**. Onay 220'nin 63'lük mührü bu satırın onaylı ESKİ baytıyla hesaplanır, öteki 62 satır aynen. Yeni bayt testte ayrıca çivili; başlıkla aynı söz değil (büyük harf karşılaştırması).
+- **Manifest üreteçle:** 1519 anahtar · TR onaysız 1 · `--denetle` fark 0 · ihlal 0.
+- **Kanıt (19d401cd):**
+  - hedefli i18n 53 süit 1315/1315;
+  - el mutantı 2/2 (eski bayt → etiket kırmızı · defter boşaltılır → 2 kırmızı);
+  - `tests/sk/` tam koşusu (kilit 14:22:51, yük 344, tek başına): **192/192** · 3825 geçti · 0 kırmızı.
+- **iOS tam nöbet** (iOS sk a2d14b27, kendi detached worktree'm, `SK_SUNUCU_WORKTREE=Server-552b`): 535 nöbetten **2 kırmızı**, ikisi de tek değişen TR satırının iOS aynasında eski kalması. Taban sk e0d2fdff ile ikisi de yeşil. **Beklenen «iOS geride».**
+  - `sk_i18n_ayna_guard`: `sk.train.p10.defter.bos` iOS «Henüz tahmin yok.» ≠ Server.
+  - `sk_p10_karne_guard`: S «defter.bos aynası Server kataloğundan farklı».
+  - iOS `ayna.py --i18n` ile kapanır (546). Başka kırmızı yok.
+
 ## 2026-11-06 · 552 · P10 KUYRUK K10 — `p10.karne.bos` i18next çoğulu (546 isteği) · dal `sk-p10-karne-bos` ← sk cb093f5e
 - **Değişen:** `train:p10.karne.bos` → `_one` / `_other` (emsal `kart.sure`, Onay 193).
   - EN `_other` = bugünkü bayt «No round finished yet. Rewards come after {{p1}} measured guesses.»
