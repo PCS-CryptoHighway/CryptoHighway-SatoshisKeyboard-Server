@@ -455,8 +455,25 @@ let seriler: Record<string, Mum[]> = {};
 let derinlik: (s: string, l: number, o: { enErkenMs?: number }) => Promise<DerinlikSonucu> = async () => ({ durum: 'OFFLINE', sebep: 'BAG' });
 const zil: unknown[] = [];
 
+/**
+ * Y3 yarış engeli: kurulunca her mum okuması, `hedef` sayıda okuma gelene dek bekler. Böylece eşzamanlı iki tur açma isteğinin
+ * İKİSİ DE kilit dışı ön kapıyı geçmiş olur, ancak sonra ikisi birlikte tur açma işlemine girer (yarış kesin, zamanlamaya bağlı değil).
+ */
+let engel: { gelen: number; hedef: number; bekleyen: Array<() => void> } | null = null;
+async function engeldenGec(): Promise<void> {
+  const e = engel;
+  if (!e) return;
+  e.gelen += 1;
+  if (e.gelen >= e.hedef) {
+    engel = null;
+    e.bekleyen.splice(0).forEach((f) => f());
+    return;
+  }
+  await new Promise<void>((r) => e.bekleyen.push(r));
+}
 const mumKaynagi: MumKaynagi = {
   async getir(sembol, aralik, bas, limit) {
+    await engeldenGec();
     return (seriler[`${sembol}|${aralik}`] ?? []).filter((m) => m.openTime >= bas).slice(0, limit);
   },
 };
@@ -471,7 +488,7 @@ const perpSonrakiFunding = () => fundingKayitlari?.find((f) => f.anMs > simdi)?.
 const perpKaynagi: PerpKaynagi = {
   sonIslem: async () => (perpIslemSayisi++, perpIslem),
   mark: async () => (perpMark ? { ...perpMark, sonrakiFundingMs: perpSonrakiFunding() ?? perpMark.sonrakiFundingMs } : null),
-  markMumlari: { getir: async (sembol, aralik, bas, limit) => (seriler[`${sembol}|mark-${aralik}`] ?? []).filter((m) => m.openTime >= bas).slice(0, limit) },
+  markMumlari: { getir: async (sembol, aralik, bas, limit) => (await engeldenGec(), (seriler[`${sembol}|mark-${aralik}`] ?? []).filter((m) => m.openTime >= bas).slice(0, limit)) },
   fundingKayitlari: async (_s, bas, son) => (fundingKayitlari === null ? null : fundingKayitlari.filter((f) => f.kayitMs >= bas && f.kayitMs <= son)),
 };
 /** Blok 533: `pushIptal` çağrıları (KARAR 138 · 14c «oyuncu harekete geçince bekleyen push iptal»). */
@@ -522,6 +539,7 @@ afterAll(async () => {
   await prisma.$disconnect();
 });
 beforeEach(async () => {
+  engel = null;
   await prisma.skTrainDolum.deleteMany({});
   await prisma.skTrainTur.deleteMany({});
   await prisma.skTrainSefer.deleteMany({});
@@ -575,6 +593,16 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
       expect([id, h.kod, h.http]).toEqual([id, 'INVALID_DECISION', 400]);
     }
     expect(await prisma.skTrainTur.count()).toBe(0);
+  });
+
+  it('Y3: tek açık tur kapısı yalnız oyuncunun açtığı derste — P05 (aynı kalıp) açık tur varken de kendi reddini verir', async () => {
+    simdi = Date.parse('2026-10-01T12:00:10Z');
+    const { sefer } = await svc.seferAc(UID, 'P05', 'en');
+    // sunucunun açtığı P05 turu (işaret) — kapı sayımı yalnız satırı okur
+    await prisma.skTrainTur.create({ data: { seferId: sefer.id, userId: UID, sira: 1, kalip: 'tp-sl-tur', durum: 'ACIK', sembol: 'BTCUSDT', aralik: '1s', kararJson: {}, oyuncuKarari: false, idemKey: `y3-p05-${sefer.id}` } });
+    const h = await hata(() => svc.turAc(UID, sefer.id, { kalip: 'tp-sl-tur', karar: {} }));
+    expect([h.kod, h.message]).toEqual(['INVALID_DECISION', 'P05 rounds open from a live flag, not from a request']);
+    expect(trainKalipKaydi().find((k) => k.id === 'tp-sl-tur')!.tekAcikTur!('P05')).toBeNull();
   });
 
   it('Blok 532 · ders kartı `sunucuAcar` = kalıp kaydından (P02 sinyal · P03 kırılım · P05 işaret); oyuncunun açamadığı derslerle aynı küme', async () => {
@@ -645,6 +673,34 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     const b = await svc.turAc(UID, sefer.id, { kalip: 'tp-sl-tur', karar: { tpAtr: 2, slAtr: 1 } }, 'tek-tur-b');
     expect([b.yeni, b.tur.durum]).toEqual([true, 'ACIK']);
     expect((await prisma.skTrainTur.findMany({ where: { seferId: sefer.id }, orderBy: { sira: 'asc' } })).map((t) => [t.sira, t.durum])).toEqual([[1, 'KAPANDI'], [2, 'ACIK']]);
+  });
+
+  it('Y3 (P11 KUYRUK K4) P01: eşzamanlı iki ilk tur isteği (ayrı anahtar, ayrı servis) — kapı kilit İÇİNDE: biri açar, öbürü 400, tek tur', async () => {
+    const V = VEKTOR('p01.json');
+    const v = V.vakalar.find((x: Herhangi) => x.ad === 'p01-tp-1x1x');
+    seriler = { 'BTCUSDT|15m': V.atrMumlari.mumlar.map(mum).filter((m: Mum) => m.closeTime < v.giris.zamanMs) };
+    simdi = v.giris.zamanMs + 1;
+    canli = { BTCUSDT: { sembol: 'BTCUSDT', fiyat: v.giris.fiyat, zamanMs: v.giris.zamanMs } };
+    const { sefer } = await svc.seferAc(UID, 'P01', 'en');
+    engel = { gelen: 0, hedef: 2, bekleyen: [] }; // ikisi de ön kapıyı geçip mum okumada buluşur
+    const sonuc = await Promise.allSettled(['yaris-a', 'yaris-b'].map((k) => new TurServisi(ortam()).turAc(UID, sefer.id, { kalip: 'tp-sl-tur', karar: { tpAtr: 1, slAtr: 1 } }, k)));
+    expect(engel).toBeNull(); // engel açıldı = iki istek de ön kapıyı geçti (yarış gerçekten kuruldu)
+    const red = sonuc.filter((x): x is PromiseRejectedResult => x.status === 'rejected').map((x) => [x.reason.kod, x.reason.http, x.reason.message]);
+    expect([sonuc.filter((x) => x.status === 'fulfilled').length, red]).toEqual([1, [['INVALID_DECISION', 400, 'A round is already open']]]);
+    expect((await prisma.skTrainTur.findMany({ where: { seferId: sefer.id } })).map((t) => [t.sira, t.durum])).toEqual([[1, 'ACIK']]);
+  });
+
+  it('Y3 P01: aynı anahtarla eşzamanlı iki istek (ikiz) — ikisi de AYNI turu alır, 400 yok, tek tur', async () => {
+    const V = VEKTOR('p01.json');
+    const v = V.vakalar.find((x: Herhangi) => x.ad === 'p01-tp-1x1x');
+    seriler = { 'BTCUSDT|15m': V.atrMumlari.mumlar.map(mum).filter((m: Mum) => m.closeTime < v.giris.zamanMs) };
+    simdi = v.giris.zamanMs + 1;
+    canli = { BTCUSDT: { sembol: 'BTCUSDT', fiyat: v.giris.fiyat, zamanMs: v.giris.zamanMs } };
+    const { sefer } = await svc.seferAc(UID, 'P01', 'en');
+    engel = { gelen: 0, hedef: 2, bekleyen: [] };
+    const [a, b] = await Promise.all([0, 1].map(() => new TurServisi(ortam()).turAc(UID, sefer.id, { kalip: 'tp-sl-tur', karar: { tpAtr: 1, slAtr: 1 } }, 'ikiz')));
+    expect([a!.tur.id === b!.tur.id, [a!.yeni, b!.yeni].sort()]).toEqual([true, [false, true]]);
+    expect(await prisma.skTrainTur.count({ where: { seferId: sefer.id } })).toBe(1);
   });
 
   it('P04: sunucu turu seçer — ilk çizim tur açar, ikincisi aynı tura eklenir (hedefTur 1); aynı anahtar tekrar no-op', async () => {
@@ -897,6 +953,21 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     seriler = { 'BTCUSDT|mark-1h': [...h1, olusan], 'BTCUSDT|mark-1m': m1.filter((x) => x.closeTime < simdi) };
     fundingKayitlari = V.funding.map((f: Herhangi) => ({ kayitMs: f.kayitMs, anMs: f.anMs, oran: f.oran, markPrice: f.markPrice }));
   }
+
+  it('Y3 (P11 KUYRUK K4) P08: eşzamanlı iki pozisyon açma isteği — kapı kilit İÇİNDE: biri açar, öbürü 400 «A position is already open», tek tur', async () => {
+    const V = p08V();
+    const g = V.vektorler.find((x: Herhangi) => x.ad === 'funding-teminattan-cizgi-kayar').girdi;
+    p08An(V, g, g.girisMs);
+    const { sefer } = await svc.seferAc(UID, 'P08', 'en');
+    await prisma.skTrainSefer.update({ where: { id: sefer.id }, data: { bakiyeP1x: BigInt(g.bakiyeP1x) } });
+    const karar = { yon: g.yon, kaldirac: g.kaldirac, teminat: g.teminat };
+    engel = { gelen: 0, hedef: 2, bekleyen: [] };
+    const sonuc = await Promise.allSettled(['p08-a', 'p08-b'].map((k) => new TurServisi(ortam()).turAc(UID, sefer.id, { kalip: 'tasfiye', karar }, k)));
+    expect(engel).toBeNull();
+    const red = sonuc.filter((x): x is PromiseRejectedResult => x.status === 'rejected').map((x) => [x.reason.kod, x.reason.http, x.reason.message]);
+    expect([sonuc.filter((x) => x.status === 'fulfilled').length, red]).toEqual([1, [['INVALID_DECISION', 400, 'A position is already open']]]);
+    expect(await prisma.skTrainTur.count({ where: { seferId: sefer.id } })).toBe(1);
+  });
 
   it('P08-perp: bağlam sunucuda (bakiye + 59 kapanmış MARK 1h + oluşan saat); açıkken ikinci pozisyon 400; kapat öncesi kapanmış mark 1m + funding (teminattan) işlenir; net = kâhin', async () => {
     const V = p08V();

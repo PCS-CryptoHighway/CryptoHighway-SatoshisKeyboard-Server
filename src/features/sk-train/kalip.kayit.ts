@@ -238,10 +238,10 @@ const tpSlEki: KalipEki = {
     const d = tur.durumVerisi as TpSlDurumu;
     return d.faz === 'isaret' && simdi < d.isaret.flagT + sayiSabiti(s, 'FLAG_MS');
   },
+  // P11 denetimi (p01-tek-tur) · Y3: bilet tek — açık tur varken ikinci tur yok; kapıyı motor kilit içinde sorar (mum okunmadan da).
+  tekAcikTur: (dersId) => (dersId === 'P01' ? 'A round is already open' : null),
   async istemciTurAc(b): Promise<IstemciTurEylemi> {
     if (b.dersId !== 'P01') throw gecersiz('P05 rounds open from a live flag, not from a request');
-    // P11 denetimi (p01-tek-tur): bilet tek — açık tur varken ikinci tur yok (P08 emsali, mum okunmadan; motor yalnız hedefTur'u sayar).
-    if ((await b.turlar()).some((t) => !TERMINAL_TUR_DURUMLARI.has(t.durum))) throw gecersiz('A round is already open');
     const mumlar = await mumlarYaDaKapali(b, metin(b.sabitler, 'SEMBOL'), metin(b.sabitler, 'IV'), ATR_GECMISI);
     return { eylem: 'ac', karar: p01KararKur(b.sabitler, b.karar, mumlar, b.simdiMs) };
   },
@@ -943,8 +943,9 @@ export function tasfiyeKarnesi(g: Pick<KarneGirdisi, 'baslangicP1x' | 'turlar'>)
 const tasfiyeEki: KalipEki = {
   // KARAR 39: hedefTur null — sefer kalıpla biter (IFLAS · BITTI = canlı açılış ∧ açıkken kaldıraç değişti ∧ kapandı).
   seferTanimi: (s) => ({ baslangicP1x: p08BaslangicP1x(s), hedefTur: null, aralik: metin(s, 'MUM_ARALIK'), sembol: metin(s, 'SYM') }),
+  // Y3: tek açık pozisyon — kapıyı motor kilit içinde sorar (mum okunmadan da).
+  tekAcikTur: () => 'A position is already open',
   async istemciTurAc(b) {
-    if ((await b.turlar()).some((t) => !TERMINAL_TUR_DURUMLARI.has(t.durum))) throw gecersiz('A position is already open');
     const sym = metin(b.sabitler, 'SYM');
     const aralik = metin(b.sabitler, 'ATR_ARALIK');
     const kapanmis = await mumlarYaDaKapali(b, sym, aralik, tamsayi(b.sabitler, 'ATR_LIMIT') - 1);

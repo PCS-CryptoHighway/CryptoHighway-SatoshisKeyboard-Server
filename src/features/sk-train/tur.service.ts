@@ -214,6 +214,14 @@ export interface KalipEki {
    * yeni tur mu açık tura ekleme mi seçer (`eylem: 'karar'`). Yoksa gövde aynen.
    */
   istemciTurAc?(b: IstemciTurBaglami): Promise<IstemciTurEylemi>;
+  /**
+   * P11 KUYRUK K4 (Y3): sefer başına tek AÇIK oyuncu turu; değer = red mesajı (400 `INVALID_DECISION`). Kapıyı motor sorar,
+   * tek yardımcıyla (`tekAcikTurKapisi`) iki kez: `istemciTurAc`tan ÖNCE (mum okunmadan hızlı ret) ve tur açma işleminin
+   * sefer KİLİDİ İÇİNDE (eşzamanlı iki istek: ikincisi kilidi bekler, birincinin turunu görür, reddedilir). Kalıp ayrıca
+   * okumaz. Yalnız oyuncunun açtığı tur (`turAc`); sunucunun açtığı turlar (P05 işaret, P02 sinyal) kapıya girmez. Kalıbı
+   * paylaşan derslerden yalnız oyuncunun açtığı ders mesaj döner (P01 evet, P05 null: P05'in kendi reddi aynen kalır).
+   */
+  tekAcikTur?(dersId: string): string | null;
   /** TS-K · POST /tur/:id/karar: oyuncunun verebileceği kararı iç karara çevirir (P07 `kilit`; `dolum` yalnız sunucunun; P04 hep 400 — 541-c). */
   istemciKarari?(karar: unknown): unknown;
   /** TS-K · Oyuncu kararından SONRA aynı istekte sunucunun işi (P07: KILIT_SN bekle → gerçek defterle doldur ya da VOID). */
@@ -756,6 +764,15 @@ const HAZIR_DEGIL = 'hazir-degil' as const;
 
 const ACIK_DURUMLAR: TrainTurDurumu[] = ['BEKLIYOR', 'ACIK'];
 
+/**
+ * P11 KUYRUK K4 (Y3) · tek açık tur kapısı — TEK yardımcı (`KalipEki.tekAcikTur`). `db` işlem nesnesi (`tx`) ise sefer kilidi
+ * (`kilitle` › `FOR UPDATE`) altında okunur; kilit dışı çağrı yalnız hızlı rettir (yarışı kilit içi çağrı kapatır).
+ */
+export async function tekAcikTurKapisi(db: Pick<Tx, 'skTrainTur'>, seferId: string, mesaj: string): Promise<void> {
+  const acik = await db.skTrainTur.findFirst({ where: { seferId, durum: { in: ACIK_DURUMLAR } }, select: { id: true } });
+  if (acik) throw new TrainHatasi('INVALID_DECISION', mesaj, { acikTurId: acik.id });
+}
+
 export class TurServisi implements HatServisi {
   constructor(private readonly o: TurOrtami = varsayilanOrtam()) {}
 
@@ -1208,13 +1225,15 @@ export class TurServisi implements HatServisi {
       // TS-K uç bağı: kalıp oyuncu gövdesini iç karara çevirir (sunucu bağlamı eklenir) ya da 400.
       const onceki = idemKey ? await this.o.db.skTrainTur.findUnique({ where: { idemKey }, include: { dolumlar: true } }) : null;
       if (onceki) return { tur: this.dto(onceki), yeni: false };
+      const tekAcikTur = o.kalip.tekAcikTur?.(sefer.dersId) ?? null;
+      if (tekAcikTur) await tekAcikTurKapisi(this.o.db, sefer.id, tekAcikTur); // hızlı ret: mum okunmadan (kilit içinde yeniden)
       const e = await o.kalip.istemciTurAc(this.istemciBaglami(o, sefer, g.data.karar, istemciAnahtari ?? null));
       if (e.eylem === 'karar') {
         // Blok 541-c: `e.karar` sunucunun kurduğu iç karardır (bağlam ölçüldü) → `istemciKarari` süzgeci uygulanmaz.
         const tur = await this.kararVerIc(userId, e.turId, e.karar, { oyuncu: true, icKarar: true });
         return { tur, yeni: false };
       }
-      return this.turAcIc({ sefer, kalipId: g.data.kalip, karar: e.karar, idemKey: e.idemKey ?? idemKey, oyuncuKarari: e.oyuncuKarari ?? true, sinyalId: null });
+      return this.turAcIc({ sefer, kalipId: g.data.kalip, karar: e.karar, idemKey: e.idemKey ?? idemKey, oyuncuKarari: e.oyuncuKarari ?? true, sinyalId: null, tekAcikTur });
     }
     return this.turAcIc({ sefer, kalipId: g.data.kalip, karar: g.data.karar, idemKey, oyuncuKarari: true, sinyalId: null });
   }
@@ -1253,7 +1272,7 @@ export class TurServisi implements HatServisi {
     return this.turAcIc({ sefer, kalipId: o?.ders.kalip ?? '', karar: g.karar, idemKey: g.idemKey, oyuncuKarari: false, sinyalId: g.sinyalId ?? null });
   }
 
-  private async turAcIc(g: { sefer: SkTrainSefer; kalipId: string; karar: unknown; idemKey: string | null; oyuncuKarari: boolean; sinyalId: string | null }): Promise<{ tur: TurDto; yeni: boolean }> {
+  private async turAcIc(g: { sefer: SkTrainSefer; kalipId: string; karar: unknown; idemKey: string | null; oyuncuKarari: boolean; sinyalId: string | null; tekAcikTur?: string | null }): Promise<{ tur: TurDto; yeni: boolean }> {
     const { sefer } = g;
     const simdi = this.o.saat();
     const tekrar = async () => {
@@ -1277,6 +1296,8 @@ export class TurServisi implements HatServisi {
         await this.kilitle(tx, sefer.id);
         const s = await tx.skTrainSefer.findUniqueOrThrow({ where: { id: sefer.id } });
         if (s.durum !== 'ACIK') throw new TrainHatasi('CAMPAIGN_CLOSED', 'Campaign is closed', { durum: s.durum });
+        if (g.idemKey && (await tx.skTrainTur.findUnique({ where: { idemKey: g.idemKey }, select: { id: true } }))) return null; // aynı anahtar ikizi kilidi bekledi: ilk tur döner
+        if (g.tekAcikTur) await tekAcikTurKapisi(tx, s.id, g.tekAcikTur); // Y3: kapı kilit İÇİNDE (birincinin turu görünür)
         const acik = await tx.skTrainTur.count({ where: { seferId: s.id, durum: { in: ACIK_DURUMLAR } } });
         if (s.hedefTur !== null && s.bitenTur + acik >= s.hedefTur) throw new TrainHatasi('CAMPAIGN_CLOSED', 'Campaign has all its rounds', { neden: 'hedef-tur', hedefTur: s.hedefTur });
         const son = await tx.skTrainTur.aggregate({ where: { seferId: s.id }, _max: { sira: true } });
@@ -1299,6 +1320,7 @@ export class TurServisi implements HatServisi {
         await jsonbYaz(tx, t.id, { karar: jsonKopya(karar), sonuc: sonucNesnesi(motor, null) });
         return t.id;
       });
+      if (turId === null) return (await tekrar())!;
       const t = await this.o.db.skTrainTur.findUniqueOrThrow({ where: { id: turId }, include: { dolumlar: true } });
       return { tur: this.dto(t), yeni: true };
     } catch (error) {
