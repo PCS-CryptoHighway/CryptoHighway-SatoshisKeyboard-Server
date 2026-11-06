@@ -159,8 +159,9 @@ describe('İ2 · kalıp ve tür', () => {
     P09: ['T012', 'ALGI'], P10: ['Y014', 'ALGI'], P11: ['T130', 'KARAR'], P12: ['T067', 'KARAR'],
   };
 
-  it('S-P09-0 · S-P10-0 · kalıp adları: tablodaki kalıplar + `ikili` (P10; dersi C-P10 ile doğar) = TRAIN_KALIPLARI (iOS T7 kaynağı)', () => {
-    expect([...new Set([...Object.values(KALIP), 'ikili'])].sort()).toEqual([...TRAIN_KALIPLARI].sort());
+  it('S-P09-0 · S-P10-0 · S-P15-0 · kalıp adları: tablodaki kalıplar + `ikili` (P10) + `sikisma` (P15; dersi C-P15 ile doğar) = TRAIN_KALIPLARI (iOS T7 kaynağı)', () => {
+    expect([...new Set([...Object.values(KALIP), 'ikili', 'sikisma'])].sort()).toEqual([...TRAIN_KALIPLARI].sort());
+    expect(DERSLER.filter((d) => d.kalip === 'sikisma').map((d) => d.id)).toEqual(DERSLER.some((d) => d.id === 'P15') ? ['P15'] : []);
     expect(DERSLER.filter((d) => d.kalip === 'ikili').map((d) => d.id)).toEqual(DERSLER.some((d) => d.id === 'P10') ? ['P10'] : []);
     expect(DERSLER.filter((d) => d.kalip === 'rejim').map((d) => d.id)).toEqual(DERSLER.some((d) => d.id === 'P09') ? ['P09'] : []);
   });

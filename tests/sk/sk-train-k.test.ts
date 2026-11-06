@@ -109,6 +109,13 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     }
     expect(KALIP_BAGLARI.map(([k]) => k)).toEqual(expect.arrayContaining([tpSlKalibi, cagriKalibi, likiditeKalibi, tasfiyeKalibi]));
   });
+  it('S-P15-0 · `sikisma` iskeleti: kayıtta, ders hazır değil (`seferTanimi` null), her bağ 400 INVALID_DECISION', () => {
+    const k = trainKalipKaydi().find((x) => x.id === 'sikisma')!;
+    expect(k.seferTanimi!({}, 'P15')).toBeNull();
+    for (const bag of [() => k.dogrula({}, {}), () => k.ac({}, undefined as never, null), () => k.ilerlet({}, undefined as never, [])]) {
+      expect(bag).toThrow(expect.objectContaining({ kod: 'INVALID_DECISION', http: 400 }));
+    }
+  });
   it('S-P10-2 · `ikili` kayıtta: sefer 0 · 1 · "-" (tur = sefer); iç karar strict (istemci gövdesi 400); ilerlet durumu aynen; kopuş/kısmi VOID/uyku yok', () => {
     const k = trainKalipKaydi().find((x) => x.id === 'ikili')!;
     expect(k.seferTanimi!({}, 'P10')).toEqual({ baslangicP1x: 0, hedefTur: 1, aralik: '-' });

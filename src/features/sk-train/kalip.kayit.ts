@@ -2,7 +2,7 @@
  * TRAIN · KALIP KAYDI + BAĞLAR (TS-K, 2026-10-02) — TEK YAZAR.
  * TRAIN-MIMARI-NOTU §3.4 · §3.6 · §3.11 · DERSLER KARAR 39 · 42.
  *
- * Saf kalıplar (TS-2a…g · P09 `rejim` · P10 `ikili`) kendi dosyalarında kalır; DB tur makinesine
+ * Saf kalıplar (TS-2a…g · P09 `rejim` · P10 `ikili` · P15 `sikisma`) kendi dosyalarında kalır; DB tur makinesine
  * (`tur.service`) bağlandıkları yer BURASI — kalıp başına:
  *  · `seferTanimi` — KARAR 39 tablosu (başlangıç P1X · hedefTur · aralık):
  *      P01 0 · N · IV            P02 START × 100 · TOTAL · IV     P03 0 · ROUND · IV
@@ -10,6 +10,7 @@
  *      P07 0 · TUR · "-"         P08 BAL0 × 100 · null (kalıp bitirir) · MUM_ARALIK (1m)
  *      P09 iskelet: null (ders hazır değil; S-P09-2)
  *      P10 iskelet: null (ders hazır değil; S-P10-2)
+ *      P15 iskelet: null (ders hazır değil; S-P15-2)
  *    Sayılar ders sabitlerinden okunur (koda gömülmez); başlangıcı pilotta
  *    olmayan derste 0 = kararlaşmış sıfır ("bu derste taşınan bakiye yok").
  *  · uç bağı (`istemciTurAc` / `istemciKarari` / `kararSonrasi`) — oyuncu
@@ -144,6 +145,7 @@ import {
   type IkiliTahmin,
   type IkiliTurDurumu,
 } from './kalip/ikili';
+import { sikismaKalibi } from './kalip/sikisma';
 import { MUM_GECIKME_MS, aralikMs } from './mum.service';
 import { p02Ayari, p02GorunurDurum, p02Karnesi, sinyalSeferiKalibi, yeniSeferAcilisMs, type P02Durumu, type P02KarneIslemi, type P02Teklifi } from './kalip/sinyal-seferi';
 import {
@@ -1411,6 +1413,13 @@ const ikiliEki: KalipEki = {
   },
 };
 
+// ─── P15 · sikisma (S-P15-0 iskelet) ────────────────────────────────────────
+
+/** P15-PLAN §3 Dalga 0: yalnız ad. `seferTanimi` null → ders HAZIR DEĞİL (listede yok); bağlar S-P15-2'de. */
+const sikismaEki: KalipEki = {
+  seferTanimi: () => null,
+};
+
 // ─── KAYIT ──────────────────────────────────────────────────────────────────
 
 /** Kalıp → bağları. Kalıp nesnesi değişmez; kayıt onu eklerle birleştirir. */
@@ -1424,6 +1433,7 @@ export const KALIP_BAGLARI: ReadonlyArray<readonly [HerhangiKalip, KalipEki]> = 
   [tasfiyeKalibi, tasfiyeEki],
   [rejimKalibi, rejimEki],
   [ikiliKalibi, ikiliEki],
+  [sikismaKalibi, sikismaEki],
 ];
 
 /**

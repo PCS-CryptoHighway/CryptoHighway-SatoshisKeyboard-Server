@@ -1,5 +1,9 @@
 # DURUM — Server
 
+## 2026-11-06 · 536 · S-P15-0 — P15 ad çifti: `sikisma` TRAIN_KALIPLARI'na · dal `sk-536-p15-0` ← sk 92f35fc7 (ef692fa3 cherry-pick; ilk taban cb6a7dfe) · worktree `../Server-536` · Opus 5.5 · orkestra local_938ef051 · **iOS eşi I-P15a-0 (546) aynı saatte iner (T7)**
+- **Değişen** (`P15-PLAN-2026-11-06.md` §3 Dalga 0 + §6 S1 · K9, S-P10-0 `1eac0314` emsali birebir): `kalip.arayuz.ts` `TRAIN_KALIPLARI` + `'sikisma'` · `sema.json` `kalip` enum aynası · yeni `kalip/sikisma.ts` iskelet (her bağ 400 `INVALID_DECISION`; saf) · `kalip.kayit.ts` `KALIP_BAGLARI` + `[sikismaKalibi, sikismaEki]` (`seferTanimi` null → ders hazır değil, listede yok; bağlar S-P15-2, motor dalları S-P15-M).
+- **Test:** `sk-train-icerik` ad kümesi = tablodaki kalıplar + `ikili` + `sikisma` (P15 KALIP satırı C-P15'te, `p15.json` doğunca) · `sk-train-k` R: `sikisma` iskeleti kayıtta, `seferTanimi` null, üç bağ 400.
+- **Orkestra kararları (11-06, hazırlık notu `536-sp15-hazirlik.md`):** piyasa değeri `usdm-perp-islem` (P08 diff 0) · S-P15-0 ayrı iniş · seçimsiz akış `TurServisi.kararVerSunucu`.
 ## 2026-11-06 · S-P17-M2b · önbellek iniş notları (DENETIM-INIS-SP17-M2, İNER; engel değil) · dal `sk-p17-m2b` ← sk 3353539c · **push yok**
 - **(a) Dürüst cümle:** «yayımlanmamış kayıt tutulmaz» yanlıştı. `binanceIslemKaydi` 1000'den kısa sayfayı pencerenin sonu sayıyor (ölçüldü: `tamam = pencereSonu`), borsanın son işlemleri henüz yayımlamadığını göremiyor. Mum kapanışından `MUM_GECIKME_MS` (5 sn) sonra kayıt hâlâ eksikse sonuç TAM görünüyor. Önbelleksiz hâlde de ilk tur aynı eksik kaydı alırdı; önbellek onu ömrü (5 dk) boyunca aynı pencereyi isteyen öteki turlara da veriyor. **Önbellek riski yaratmıyor, yayıyor.** `mum.service.ts` yorumu (SINIR maddesi) ve S-P17-M2 satırı düzeltildi. Kod davranışı değişmedi.
 - **(b) İki test boşluğu kapatıldı** (`sk-train-islem-onbellek` **12/12**):
