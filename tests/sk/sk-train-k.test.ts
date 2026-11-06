@@ -84,6 +84,12 @@ import {
   RejimGorunurDurumSemasi,
   RejimOnizlemeDtoSemasi,
   AkisRozetiSemasi,
+  ItkiGorunurDurumSemasi,
+  ItkiKarariSemasi,
+  ItkiKarnesiSemasi,
+  ItkiOnizlemeDtoSemasi,
+  ItkiSonucSemasi,
+  P16IzlemeSemasi,
   P15IzlemeSemasi,
   SeferDtoSemasi,
   SikismaGorunurDurumSemasi,
@@ -135,6 +141,46 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     expect(() => k.seferTanimi!({}, 'P15')).toThrow(RangeError);
     expect(() => k.dogrula(sabitler('P03'), {})).toThrow(expect.objectContaining({ kod: 'INVALID_DECISION', http: 400 }));
     expect([k.canliFiyatGerekir, k.piyasa, typeof k.kararVer]).toEqual([true, 'usdm-perp-islem', 'function']);
+  });
+  it('S-P16-1 · sözleşme: karar gövdesi dört yol (katı); görünür durum · önizleme · nöbet (son itki ≤ 3) · sonuç · karne (puan null) katı', () => {
+    for (const yol of ['DOGRUDAN', 'GERI_TEST', 'DINLENME', 'BASARISIZ']) expect(ItkiKarariSemasi.safeParse({ yol }).success).toBe(true);
+    for (const g of [{ yol: 'KARARSIZ' }, { yol: 'YOK' }, { yol: 'GIT' }, { yol: 'DOGRUDAN', fazla: 1 }, {}]) expect(ItkiKarariSemasi.safeParse(g).success).toBe(false);
+    const ol = { aralikBirim: 1.8, hacimKati: 1.4, govdeYuzdesi: 82 };
+    const gd = { sym: 'BTCUSDT', yon: 1, itkiMumMs: 1793836800000, ol, sonKararMs: 1793837760000, yol: null, mumSayisi: 0, kayitBekleniyor: false, turYeri: null };
+    expect(ItkiGorunurDurumSemasi.safeParse(gd).success).toBe(true);
+    expect(ItkiGorunurDurumSemasi.safeParse({ ...gd, yol: 'YOK', mumSayisi: 12, turYeri: { turNo: 1, yer: 6 } }).success).toBe(true);
+    for (const x of [{ ...gd, yol: 'KARARSIZ' }, { ...gd, ol: { ...ol, govdeYuzdesi: 101 } }, { ...gd, fazla: 1 }]) expect(ItkiGorunurDurumSemasi.safeParse(x).success).toBe(false);
+    const satir = { sembol: 'BTCUSDT', mumMs: 1793836800000, yon: -1, yol: 'GERI_TEST', cagri: true };
+    expect(ItkiOnizlemeDtoSemasi.safeParse({ kalip: 'itki', sonItki: satir, buMum: ol, piyasaYollari: { DOGRUDAN: 3, GERI_TEST: 2, DINLENME: 1, BASARISIZ: 4, KARARSIZ: 1, bekleyen: 1 } }).success).toBe(true);
+    expect(ItkiOnizlemeDtoSemasi.safeParse({ kalip: 'itki', sonItki: null, buMum: null, piyasaYollari: null }).success).toBe(true);
+    const iz = [{ sembol: 'BTCUSDT', aralikBirim: 210.5, fiyat: 84000, ortHacim: 120, buMum: null, sonItkiler: [satir, satir, satir] }];
+    expect(P16IzlemeSemasi.safeParse(iz).success).toBe(true);
+    expect(P16IzlemeSemasi.safeParse([{ ...iz[0], sonItkiler: [satir, satir, satir, satir] }]).success).toBe(false);
+    expect([SeferDtoSemasi.shape.p16Izleme.safeParse(null).success, SeferDtoSemasi.shape.p16Izleme.safeParse(iz).success]).toEqual([true, true]);
+    const sonuc = { sonucTuru: 'GERI_TEST', sayilir: true, yol: 'GERI_TEST', secim: 'DOGRUDAN', isabet: false, j: 3, yon: 1, itkiMumMs: 1793836800000, ust: 84500, alt: 83600, kapanis: 84450, ol, kaynakIzi: 'EKEHBYKZ' };
+    expect(ItkiSonucSemasi.safeParse(sonuc).success).toBe(true);
+    expect(ItkiSonucSemasi.safeParse({ ...sonuc, sonucTuru: 'KARARSIZ', yol: 'KARARSIZ', isabet: null, j: null }).success).toBe(true);
+    for (const x of [{ ...sonuc, netP1x: 0 }, { ...sonuc, secim: 'KARARSIZ' }]) expect(ItkiSonucSemasi.safeParse(x).success).toBe(false);
+    const s0 = { n: 0, isabet: 0, iska: 0 };
+    const karne = { puanlanan: 6, isabet: 3, tembel: { yol: 'BASARISIZ', isabet: 2 }, kararsiz: 1, kazandi: true, secim: { DOGRUDAN: { n: 2, isabet: 1, iska: 1 }, GERI_TEST: s0, DINLENME: s0, BASARISIZ: { n: 4, isabet: 2, iska: 2 }, YOK: s0 }, void: { n: 0 }, cumle: null, puan: null };
+    expect(ItkiKarnesiSemasi.safeParse(karne).success).toBe(true);
+    for (const x of [{ ...karne, puan: 1 }, { ...karne, tembel: { yol: 'KARARSIZ', isabet: 1 } }, { ...karne, odul: {} }]) expect(ItkiKarnesiSemasi.safeParse(x).success).toBe(false);
+  });
+  it('S-P16-1 · i18n: 56 P16 anahtarı EN + TR aynı yer tutucularla, onay defterinde; ortak rol sözleri P10 karne · P09 · P15 · P03 anahtarlarında (kopya yok)', () => {
+    const oku = (d: string) => JSON.parse(fs.readFileSync(path.join(__dirname, `../../src/content/sk/i18n/${d}/train.json`), 'utf8')) as Record<string, string>;
+    const [EN, TR] = [oku('en'), oku('tr')];
+    const p16 = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p16.')).sort();
+    expect(p16(EN)).toEqual(p16(TR));
+    expect(p16(EN)).toHaveLength(56);
+    const yt = (v: string) => (v.match(/\{\{p\d\}\}/g) ?? []).sort();
+    for (const k of p16(EN)) expect([k, yt(TR[k]!)]).toEqual([k, yt(EN[k]!)]);
+    const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '../../src/content/sk/index.json'), 'utf8'));
+    expect(p16(TR).map((k) => `train:${k}`).filter((k) => !manifest.i18n.onaysiz.tr.includes(k))).toEqual([]);
+    expect([EN['p16.yol.DOGRUDAN'], EN['p16.yol.BASARISIZ'], TR['p16.yol.GERI_TEST'], TR['p16.yol.DINLENME']]).toEqual(['STRAIGHT ON', 'IT FAILS', 'GERİ TEST, DEVAM', 'DİNLENME, DEVAM']);
+    for (const k of ['p10.karne.puanlanan', 'p10.karne.isabetin', 'p10.karne.tembel', 'p10.karne.kazandi', 'p10.karne.evet', 'p10.karne.hayir', 'p10.karne.baslik', 'p10.isabet', 'p10.iska', 'p10.isabetOrani', 'p09.durum.mixed', 'p15.fiyat', 'p15.ust', 'p15.alt', 'p15.secimYok', 'p15.sectin', 'p15.kayitBekleniyor', 'p15.sekme.kayit', 'p15.secHerYerde', 'p15.griSatir', 'p15.basla', 'p15.tur', 'p03.secilmedi', 'p03.tablo.secim', 'p03.karakter.sayilan', 'durum.void', 'p07.cevrimdisiKisa'])
+      expect([k, typeof EN[k], typeof TR[k]]).toEqual([k, 'string', 'string']);
+    const p16Degerleri = new Set(p16(EN).map((k) => EN[k]));
+    for (const ortak of ['HIT', 'MISS', 'SCORED', 'LAZY HITS', 'ROUND WON', 'UNDECIDED', 'NO CHOICE', 'OFFLINE', 'VOID · NO DATA', 'START WATCH', 'PRICE']) expect([ortak, p16Degerleri.has(ortak)]).toEqual([ortak, false]);
   });
   it('S-P15-1 · sözleşme: akış rozeti sınıfı sayılarla tutarlı (pilot sırası); oyuncu gövdesi rozet taşıyamaz; görünür durum katı', () => {
     const R = (sinif: string, s: number | null, k: number | null, kismi: boolean) =>

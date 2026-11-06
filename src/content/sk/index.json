@@ -26,7 +26,7 @@
    "en",
    "tr"
   ],
-  "anahtar": 1751,
+  "anahtar": 1807,
   "grup": {
    "bar": 9,
    "deneme": 22,
@@ -55,13 +55,70 @@
    "caravan": 7,
    "ors": 88,
    "paket": 63,
-   "train": 766
+   "train": 822
   },
   "bekleyen": {
    "tr": []
   },
   "onaysiz": {
-   "tr": []
+   "tr": [
+    "train:p16.aralikBirim",
+    "train:p16.aralikNotu",
+    "train:p16.asagi",
+    "train:p16.buMum",
+    "train:p16.cagri.baslik",
+    "train:p16.cagri.olcu",
+    "train:p16.cagriYok",
+    "train:p16.cagrisiz",
+    "train:p16.cevrimdisi",
+    "train:p16.defter.cagri",
+    "train:p16.defter.piyasa",
+    "train:p16.defter.son",
+    "train:p16.defterBos",
+    "train:p16.durum.kararsiz",
+    "train:p16.durum.kayit",
+    "train:p16.durum.puan",
+    "train:p16.durum.yol",
+    "train:p16.itki",
+    "train:p16.itkiYok",
+    "train:p16.karne.baslik",
+    "train:p16.karne.bos",
+    "train:p16.karne.tembelSecim",
+    "train:p16.kart.buMum",
+    "train:p16.kart.sonItki",
+    "train:p16.kart.ucGundeYok",
+    "train:p16.kayitBorsa",
+    "train:p16.mum",
+    "train:p16.nobet",
+    "train:p16.olcu.aralik",
+    "train:p16.olcu.govde",
+    "train:p16.olcu.hacim",
+    "train:p16.olcuNotu",
+    "train:p16.ortHacim",
+    "train:p16.piyasa",
+    "train:p16.sart.aralik",
+    "train:p16.sart.govde",
+    "train:p16.sart.hacim",
+    "train:p16.secTalimat",
+    "train:p16.secimsiz",
+    "train:p16.sonItkiler",
+    "train:p16.tablo.mum",
+    "train:p16.tablo.pay",
+    "train:p16.tablo.yol",
+    "train:p16.ucCoin",
+    "train:p16.void.nodata",
+    "train:p16.void.offline",
+    "train:p16.yol.BASARISIZ",
+    "train:p16.yol.DINLENME",
+    "train:p16.yol.DOGRUDAN",
+    "train:p16.yol.GERI_TEST",
+    "train:p16.yolKisa.BASARISIZ",
+    "train:p16.yolKisa.DINLENME",
+    "train:p16.yolKisa.DOGRUDAN",
+    "train:p16.yolKisa.GERI_TEST",
+    "train:p16.yukari",
+    "train:p16.yukleniyor"
+   ]
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",
@@ -2676,6 +2733,38 @@
     "tr": [
      "%1$@",
      "%2$@"
+    ]
+   },
+   "train:p16.itki": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p16.mum": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p16.durum.puan": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p16.durum.yol": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
     ]
    }
   }

@@ -463,6 +463,36 @@ export const P15IzlemeSemasi = z
   .strict();
 export type P15Izleme = z.infer<typeof P15IzlemeSemasi>;
 
+// ─── itki (P16) nöbet — S-P16-1 (P16-PLAN §3 «Uçlar») ───────────────────────
+
+/** P16 dört yol (pilot STRAIGHT ON · RETEST, THEN GO · REST, THEN GO · IT FAILS); piyasanın yolu ayrıca `KARARSIZ` olabilir. */
+export const ITKI_YOLLARI = ['DOGRUDAN', 'GERI_TEST', 'DINLENME', 'BASARISIZ'] as const;
+export const ITKI_SONUC_YOLLARI = [...ITKI_YOLLARI, 'KARARSIZ'] as const;
+const itkiOran = z.number().finite().nonnegative();
+/** Üç ölçü (pilot «bu mum» `x× · x× · %`): aralık ÷ ATR · hacim ÷ ort. hacim · gövde ÷ aralık × 100. */
+export const ItkiOlcuSemasi = z.object({ aralikBirim: itkiOran, hacimKati: itkiOran, govdeYuzdesi: z.number().finite().min(0).max(100) }).strict();
+
+/** Son itki satırı (nöbet ≤ 3, önizleme 1): itki mumu, yön, piyasanın yolu (henüz yoksa null), bu sefere çağrı açıldı mı. */
+export const ItkiSatiriSemasi = z
+  .object({ sembol: z.string(), mumMs: z.number().int().nonnegative(), yon: z.union([z.literal(1), z.literal(-1)]), yol: z.enum(ITKI_SONUC_YOLLARI).nullable(), cagri: z.boolean() })
+  .strict();
+
+/**
+ * S-P16-1 · `SeferDto.p16Izleme` — itki nöbeti (pilot kare 2): sembol başına aralık birimi (ATR, $) · son fiyat · ort. hacim
+ * (önceki VOL_N) · oluşan mumun canlı ölçüsü (`buMum`, çağrı yalnız kapanışta) · son itkiler ≤ 3. Taze veri yoksa alan null (OFFLINE).
+ */
+export const P16IzlemeSatiriSemasi = z
+  .object({
+    sembol: z.string(),
+    aralikBirim: z.number().finite().positive(),
+    fiyat: z.number().finite().positive(),
+    ortHacim: z.number().finite().nonnegative(),
+    buMum: ItkiOlcuSemasi.nullable(),
+    sonItkiler: z.array(ItkiSatiriSemasi).max(3),
+  })
+  .strict();
+export const P16IzlemeSemasi = z.array(P16IzlemeSatiriSemasi);
+
 export const SeferDtoSemasi = z
   .object({
     id: z.string(),
@@ -494,6 +524,8 @@ export const SeferDtoSemasi = z
     p03Izleme: z.array(P03IzlemeSatiriSemasi).nullable(),
     /** S-P15-1 · P15 sıkışma nöbeti (aralıklar + son zorunlu emirler + bu mum + açık çağrının canlı rozeti). Aynı null kuralı. */
     p15Izleme: P15IzlemeSemasi.nullable(),
+    /** S-P16-1 · P16 itki nöbeti (sembol başına aralık birimi · fiyat · ort. hacim · bu mum · son itkiler). Aynı null kuralı. */
+    p16Izleme: P16IzlemeSemasi.nullable(),
     odul: OdulDtoSemasi.optional(),
   })
   .strict();
@@ -1608,6 +1640,88 @@ export const SikismaKarnesiSemasi = z
   .strict();
 export type SikismaKarnesi = z.infer<typeof SikismaKarnesiSemasi>;
 
+// ─── itki (P16) — S-P16-1 (P16-PLAN §3 «Sözleşme» · «Tur içi» · «Uçlar») ──────
+
+const itkiSecimi = z.enum([...ITKI_YOLLARI, 'YOK'] as const);
+/** Oyuncunun karar gövdesi: dört yoldan biri (`KararGovdesiSemasi.karar`); seçimsiz `YOK`u yalnız motor yazar. */
+export const ItkiKarariSemasi = z.object({ yol: z.enum(ITKI_YOLLARI) }).strict();
+
+/**
+ * `TurDto.gorunurDurum` — kalıp `itki` (senkron). `yol` = oyuncunun seçimi (seçimsizde `YOK`, karar bekleyende null);
+ * `mumSayisi` puanlanan kapanmış mum (0…M); `kayitBekleniyor` = sıradaki mum motor tavanında bekleniyor (sayısız ara hâl).
+ */
+export const ItkiGorunurDurumSemasi = z
+  .object({
+    sym: z.string(),
+    yon: z.union([z.literal(1), z.literal(-1)]),
+    itkiMumMs: ms,
+    ol: ItkiOlcuSemasi,
+    sonKararMs: ms,
+    yol: itkiSecimi.nullable(),
+    mumSayisi: z.number().int().min(0),
+    kayitBekleniyor: z.boolean(),
+    turYeri: TurYeriSemasi.nullable(),
+  })
+  .strict();
+export type ItkiGorunurDurum = z.infer<typeof ItkiGorunurDurumSemasi>;
+
+/** GET /sefer/:id/onizleme — kalıp `itki`: son itki · oluşan mumun ölçüsü · piyasanın yolları (son PIYASA_PENCERESI mum). */
+export const ItkiOnizlemeDtoSemasi = z
+  .object({
+    kalip: z.literal('itki'),
+    sonItki: ItkiSatiriSemasi.nullable(),
+    buMum: ItkiOlcuSemasi.nullable(),
+    piyasaYollari: z
+      .object({ DOGRUDAN: z.number().int().min(0), GERI_TEST: z.number().int().min(0), DINLENME: z.number().int().min(0), BASARISIZ: z.number().int().min(0), KARARSIZ: z.number().int().min(0), bekleyen: z.number().int().min(0) })
+      .strict()
+      .nullable(),
+  })
+  .strict();
+export type ItkiOnizlemeDto = z.infer<typeof ItkiOnizlemeDtoSemasi>;
+
+/**
+ * `TurDto.sonuc` — kalıp `itki` (puanlama bitince). `yol` piyasanın yolu (KARARSIZ = M mumda karar yok); `isabet` = seçim = yol
+ * (KARARSIZ ve seçimsizde null); `j` yolu belirleyen mum (KARARSIZ'da null). Dolum yok → P1X alanı yok (K5: `netP1x` 0).
+ */
+export const ItkiSonucSemasi = z
+  .object({
+    sonucTuru: z.enum(ITKI_SONUC_YOLLARI),
+    sayilir: z.boolean(),
+    yol: z.enum(ITKI_SONUC_YOLLARI),
+    secim: itkiSecimi,
+    isabet: z.boolean().nullable(),
+    j: z.number().int().min(1).nullable(),
+    yon: z.union([z.literal(1), z.literal(-1)]),
+    itkiMumMs: ms,
+    ust: fiyat,
+    alt: fiyat,
+    kapanis: fiyat,
+    ol: ItkiOlcuSemasi,
+    kaynakIzi: z.string().regex(/^[A-Z0-9]{8}$/),
+  })
+  .strict();
+export type ItkiSonucu = z.infer<typeof ItkiSonucSemasi>;
+
+const itkiSecimSatiri = z.object({ n: z.number().int().min(0), isabet: z.number().int().min(0), iska: z.number().int().min(0) }).strict();
+/**
+ * `SeferDto.karne` / `araKarne` — kalıp `itki` (pilot kare 4–5). `tembel` = puanlanan kartlarda en sık yol (eşitlikte DOGRUDAN →
+ * GERI_TEST → DINLENME → BASARISIZ) ve onun isabeti; `kazandi = isabet > tembel.isabet` (yalnız karnede, ödül yolu diff 0).
+ */
+export const ItkiKarnesiSemasi = z
+  .object({
+    puanlanan: z.number().int().min(0),
+    isabet: z.number().int().min(0),
+    tembel: z.object({ yol: z.enum(ITKI_YOLLARI), isabet: z.number().int().min(0) }).strict().nullable(),
+    kararsiz: z.number().int().min(0),
+    kazandi: z.boolean().nullable(),
+    secim: z.object({ DOGRUDAN: itkiSecimSatiri, GERI_TEST: itkiSecimSatiri, DINLENME: itkiSecimSatiri, BASARISIZ: itkiSecimSatiri, YOK: itkiSecimSatiri }).strict(),
+    void: z.object({ n: z.number().int().min(0) }).strict(),
+    cumle: z.array(CumleSatiriSemasi).nullable(),
+    puan: z.null(),
+  })
+  .strict();
+export type ItkiKarnesi = z.infer<typeof ItkiKarnesiSemasi>;
+
 /** Gövdeyi şemayla doğrular, verilen nesneyi AYNEN döndürür (Zod çıktısı anahtar sırasını şemaya çevirirdi — ham değer değişmesin). */
 export function sozlesmeyle<T>(sema: z.ZodType<unknown>, govde: T): T {
   sema.parse(govde);
@@ -1940,7 +2054,7 @@ export function seferDto(
   odul?: OdulDto,
   gorunurDurum?: (t: SkTrainTur) => Record<string, unknown> | null,
   araKarne: Record<string, unknown> | null = null,
-  bekleme: { p05Olcer: SeferDto['p05Olcer']; p03Izleme: SeferDto['p03Izleme']; p15Izleme?: SeferDto['p15Izleme'] } = { p05Olcer: null, p03Izleme: null },
+  bekleme: { p05Olcer: SeferDto['p05Olcer']; p03Izleme: SeferDto['p03Izleme']; p15Izleme?: SeferDto['p15Izleme']; p16Izleme?: SeferDto['p16Izleme'] } = { p05Olcer: null, p03Izleme: null },
 ): SeferDto {
   return SeferDtoSemasi.parse({
     id: s.id, dersId: s.dersId, durum: s.durum, baslangicP1x: guvenliSayi(s.baslangicP1x), bakiyeP1x: guvenliSayi(s.bakiyeP1x),
@@ -1949,6 +2063,7 @@ export function seferDto(
     karne: nesne(s.karneJson), araKarne: s.durum === 'ACIK' ? araKarne : null, siradakiTur: iso(siradakiTur),
     p05Olcer: s.durum === 'ACIK' ? bekleme.p05Olcer : null, p03Izleme: s.durum === 'ACIK' ? bekleme.p03Izleme : null,
     p15Izleme: s.durum === 'ACIK' ? (bekleme.p15Izleme ?? null) : null,
+    p16Izleme: s.durum === 'ACIK' ? (bekleme.p16Izleme ?? null) : null,
     ...(odul ? { odul } : {}),
   });
 }
