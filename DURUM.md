@@ -1,5 +1,27 @@
 # DURUM — Server
 
+## 2026-11-06 · 552 · P10 KUYRUK K3 (önizleme canlı fiyatı JUP/PAXG) + K10 (karne isabet sayısı) · dal `sk-p10-k3k10` ← sk a4815c52
+- **K3 kökü (ölçüldü 11-06 02:5x, yerel Redis 6380 salt okuma, son 10 dk):** sembol akışta VAR (WS adresi + `SYMBOL_MAP` + `coin-kapsami` beş coin), eşleme doğru. Yazıcı (`flushPricesToRedis`) bir sembolü yalnız o 500 ms'de işlem gördüyse yazar; seyrek işlemde son tik 5 sn tazelik sınırını (`TAZE_MS`) aşar ve önizleme null döner.
+  - JUP 47 tik · en uzun boşluk 49,7 sn · sürenin %67'si 5 sn'den eski.
+  - PAXG 150 tik · en uzun 18,1 sn · %28.
+  - SOL %1 · BTC/ETH %0.
+- **Düzeltme (yalnız gösterim; ölçüm ve giriş fiyatı `canliTazeMi`de kalır):** `canli.fiyat.ts` › `sonIslemFiyati`. Beş sembol tek Binance bağlantısında olduğundan işlem yoksa son işlem hâlâ Binance'in son fiyatıdır.
+  - Sembolün kendi tiki tazeyse o tik döner.
+  - Değilse bağlantı canlıysa (ilan edilen kümeden en az bir sembol taze) ve son işlem `SON_ISLEM_OMRU_MS` (= `TICK_RETENTION['1s']`, 10 dk, nöbette eşit) içindeyse o işlem döner. Fiyat ve zaman gerçek işlemindir; yaş bilinir (KARAR 97).
+  - Bağlantı ölü, ömür dışı ya da okuma hatası → null (dürüst «—»).
+  - Bağlam `OnizlemeBaglami.sonIslem` (isteğe bağlı); yalnız `ikiliOnizlemesi` kullanır, öteki kalıplar değişmedi.
+- **K10:** karne `ders.isabet` = isabet sayısı (tam sayı); `isabetOrani = isabet / tahminSayisi`. iOS HIT RATE sayıyı buradan alır (ayna işi iOS'ta).
+- **Testler (`sk-train-p10-db`, 16/16):** K3 bloğu gerçek `redisCanliFiyat` + test öneki (canlı `market:ticks:*`e yazılmaz):
+  - Bağlantı canlı: PAXG 40 sn ve JUP 9 dk önceki işlem gerçek zamanıyla döner; tiki olmayan SOL null.
+  - Ömür sınırı: tam 10 dk dahil, 10 dk + 1 ms null.
+  - Bağlantı ölü (hepsi TAZE_MS + 1) → ikisi null; tam TAZE_MS canlı sayılır.
+  - Okuma hatası → null; gelecekten tik dönmez.
+  - Ömür = `TICK_RETENTION`.
+  - (h) karne `[isabet, tahminSayisi, isabetOrani]` = `[4, 5, 0.8]`.
+- **Mutasyon:** `train_p10_mutasyon.py` +7 (k3a–k3f, k10a) **7/7 öldü**; 57 çapanın hepsi tekil (eski 50 değişmedi).
+- **Kanıt (5031ea0b):** tsc 0 · eslint 0 hata · `tests/sk/` tam koşusu (kilit 03:02:23, yük 59,5, tek başına): **192/192 süit yeşil** · 3825 geçti (+5) · 1 atlandı · 0 kırmızı.
+- **iOS notu:** `canli.{a,b}.zamanMs` = son gerçek işlemin zamanı. iOS bugün yalnız `fiyat`ı okuyor (`SKKalipIkili:247`); «son işlem n sn önce» gösterimi istenirse ayrı iOS işi.
+
 ## 2026-11-05 · 552 · P10 K2 — `p10.kilitleniyor` Server'da doğar (ara hâl 5 «tuş meşgul») · dal `sk-p10-kilitleniyor` ← sk d9d334f3
 - EN «LOCKING…» · TR «KİLİTLENİYOR…» = onaylı `p09.kilitleniyor` baytı (yeni bayt yok; Onay 220 ek, rol tek söz KARAR 57). `train.json` EN/TR `p10.kilitle`nin altına.
 - Manifest üreteçle (`node tools/sk-icerik/i18n-tohum.mjs`): 1517 → 1518, `--denetle` fark 0 · ihlal 0; parite 1518/1518.
