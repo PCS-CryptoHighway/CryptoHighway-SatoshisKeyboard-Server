@@ -1,0 +1,20 @@
+# S-P12-1 mutasyon karnesi (tools/nobet/train_p12_1_mutasyon.py) · 2026-11-06
+# tek koşu, tam süit kilidi altında (22:00–22:05), migrate reset yok; 17 mutant
+s1-ders-p12-yok	ÖLDÜ
+s2-kapat-istege-bagli	ÖLDÜ
+s3-kapat-ms-degil	ÖLDÜ
+s4-ayna-katı-degil	ÖLDÜ
+s5-oran-eksi-gecer	ÖLDÜ
+s6-ilerleme-ayna-istege-bagli	ÖLDÜ
+s7-seferId-yok	ÖLDÜ
+s8-sayac-kesirli	ÖLDÜ
+s9-sure-eksi-gecer	ÖLDÜ
+p1-uretici-kapat-yok	ÖLDÜ
+p2-ilerleme-ayna-yok	ÖLDÜ
+i1-tr-eksik	ÖLDÜ
+i2-ara-hal-5-sayili	ÖLDÜ
+i3-ucret-gomulu	ÖLDÜ
+i4-rol-sozu-kaydi	ÖLDÜ
+i5-tr-cogul-ekli	ÖLDÜ
+i6-defterde-degil	ÖLDÜ
+öldü 17 / 17

@@ -794,6 +794,8 @@ export function tpSlGorunurDurum(
     // S-P11-2: P11 turunun mumu + bilet ÜCRET ÷ R (kilitli plandan, `fSl ÷ RISK`); P01 · P05 null.
     iv: karar?.ders === 'P11' ? karar.iv : null,
     ucretOrani: karar?.ders === 'P11' && d.faz === 'pozisyon' ? p11UcretOrani(s, p11Plani(s, d.giris, d.atr, karar.slAtr)) : null,
+    // S-P12-1: ŞİMDİ KAPAT isteğinin anı (P12-PLAN §3); üretici P12 dalı S-P12-2'de. P01 · P05 · P11 null.
+    kapatIstegiMs: null,
   }
   const baslangic = d.ders === 'P05' ? (d.faz === 'isaret' ? d.isaret.origin : d.p05!.isaret.origin) : null
   if (d.faz === 'isaret') {

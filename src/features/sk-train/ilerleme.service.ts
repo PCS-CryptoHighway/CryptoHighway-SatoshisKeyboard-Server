@@ -457,6 +457,8 @@ export async function trainIlerleme(uid: string): Promise<IlerlemeDto> {
     })),
     dersler: dersler.map(ilerlemeDersDto),
     kisiselSure,
+    // S-P12-1: P12 «Kayıp aynası» alanı (sözleşme); son biten P12 seferinden bağı S-P12-2'de (`karneJson` alt kümesi).
+    kayipAynasi: null,
   });
 }
 

@@ -448,6 +448,26 @@ export const IlerlemeDersDtoSemasi = z
  */
 export const KisiselSureDtoSemasi = z.object({ olcum: z.number().int().min(5), ortalamaMs: z.number(), medyanMs: z.number() }).strict();
 
+/**
+ * P12-PLAN §3 «Uçlar» · İlerleme (S-P12-1, d1 K9): «Kayıp aynası» — SON BİTEN P12 seferinin karnesinin ayna alt kümesi
+ * (`karneJson`'dan; süren sefer ilerleme yolunda gösterilmez). Süreler ms; `hw`/`hl` o taraf yoksa null; `oran` = hl ÷ hw
+ * yalnız `hw > 0 ∧ hl != null` (NOT-5), yoksa null. `*Bitti` = çözülen izleme (TP/SL), `*Izleniyor` = süren, `*Void` ayrı
+ * ve paydaya girmez (DÜZELT-1). İzleme durumu ham değer olarak çıkmaz (KARAR 149). Biten P12 seferi yoksa alan null.
+ */
+const sayac = z.number().int().nonnegative();
+const tutmaMs = z.number().finite().nonnegative();
+export const KayipAynasiDtoSemasi = z
+  .object({
+    n: sayac, w: sayac, l: sayac,
+    hw: tutmaMs.nullable(), hl: tutmaMs.nullable(), oran: z.number().finite().nonnegative().nullable(),
+    h: sayac,
+    hwTp: sayac, hwBitti: sayac, hwIzleniyor: sayac, hwVoid: sayac,
+    hlSl: sayac, hlBitti: sayac, hlIzleniyor: sayac, hlVoid: sayac,
+    netP1x: p1x, ucretP1x: p1x,
+    seferId: z.string().min(1),
+  })
+  .strict();
+
 export const IlerlemeDtoSemasi = z
   .object({
     seferler: z.array(
@@ -459,6 +479,8 @@ export const IlerlemeDtoSemasi = z
     dersler: z.array(IlerlemeDersDtoSemasi),
     /** P02 kişisel süre (sinyalden girişe) — ≥ 5 ölçümden sonra; öncesi null (KARAR 14). */
     kisiselSure: KisiselSureDtoSemasi.nullable(),
+    /** P12 «Kayıp aynası» (üst düzey, P02 `kisiselSure` emsali; `dersler[]` içinde değil) — biten P12 seferi yoksa null. */
+    kayipAynasi: KayipAynasiDtoSemasi.nullable(),
   })
   .strict();
 
@@ -489,7 +511,7 @@ const ms = z.number().int().nonnegative();
  */
 export const TpSlGorunurDurumSemasi = z
   .object({
-    ders: z.enum(['P01', 'P05', 'P11']),
+    ders: z.enum(['P01', 'P05', 'P11', 'P12']),
     faz: z.enum(['isaret', 'pozisyon', 'birak']),
     sembol: z.string(),
     yon: z.enum(['LONG', 'SHORT']),
@@ -548,6 +570,12 @@ export const TpSlGorunurDurumSemasi = z
      * Server (KARAR 61); istemci bölme yapmaz, çubuk genişliği bu sayıdan. P01 · P05 null.
      */
     ucretOrani: z.number().finite().min(0).nullable(),
+    /**
+     * P12-PLAN §3 «Uçlar» (S-P12-1): ŞİMDİ KAPAT isteğinin anı — Server kendi saatiyle, sefer kilidi içinde yazar
+     * (`kararAniKilitte`, d1 E3); dolum mum hattında, istekten sonraki ilk işlemden. Ara hâl 6 («CLOSING / KAPANIYOR»)
+     * bu alan dolu ∧ tur ACIK iken. İstek yok → null; P01 · P05 · P11 her zaman null (alan zorunlu, `.strict()`).
+     */
+    kapatIstegiMs: ms.nullable(),
   })
   .strict();
 export type TpSlGorunurDurum = z.infer<typeof TpSlGorunurDurumSemasi>;

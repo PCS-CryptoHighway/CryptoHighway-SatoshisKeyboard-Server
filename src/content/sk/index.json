@@ -26,7 +26,7 @@
    "en",
    "tr"
   ],
-  "anahtar": 1574,
+  "anahtar": 1627,
   "grup": {
    "bar": 9,
    "deneme": 22,
@@ -55,13 +55,67 @@
    "caravan": 7,
    "ors": 88,
    "paket": 63,
-   "train": 589
+   "train": 642
   },
   "bekleyen": {
    "tr": []
   },
   "onaysiz": {
-   "tr": []
+   "tr": [
+    "train:p12.acikKz",
+    "train:p12.ayna",
+    "train:p12.baslatNotu",
+    "train:p12.bilet",
+    "train:p12.buyukluk",
+    "train:p12.canliSonuc",
+    "train:p12.defter",
+    "train:p12.defter.acik",
+    "train:p12.defterDolu",
+    "train:p12.elle",
+    "train:p12.elleKapanan",
+    "train:p12.elleKapandi",
+    "train:p12.elleKayipSl",
+    "train:p12.elleKazancTp",
+    "train:p12.elleYok",
+    "train:p12.girisLong",
+    "train:p12.izleniyor",
+    "train:p12.kalan_one",
+    "train:p12.kalan_other",
+    "train:p12.kapandi",
+    "train:p12.kapaniyor",
+    "train:p12.kapaniyorNot",
+    "train:p12.kapat",
+    "train:p12.kapat.a11y",
+    "train:p12.karAl",
+    "train:p12.kararNotu",
+    "train:p12.kayitOkunuyor",
+    "train:p12.netSonuc",
+    "train:p12.oran",
+    "train:p12.riskSl",
+    "train:p12.sonTur",
+    "train:p12.sonraOkunamadi",
+    "train:p12.sonraVardi",
+    "train:p12.stopAtr",
+    "train:p12.sutun.sonra",
+    "train:p12.turBekler",
+    "train:p12.turSatiri",
+    "train:p12.turSayisi_one",
+    "train:p12.turSayisi_other",
+    "train:p12.turVoid",
+    "train:p12.tut",
+    "train:p12.tut.a11y",
+    "train:p12.tutma",
+    "train:p12.tutmaKayip",
+    "train:p12.tutmaKazanc",
+    "train:p12.ucret",
+    "train:p12.ucretYuzde",
+    "train:p12.voidSayisi",
+    "train:p12.yol.acik",
+    "train:p12.yol.acikDegil",
+    "train:p12.yol.kapaniyor",
+    "train:p12.yukleniyor",
+    "train:p12.zararDurdur"
+   ]
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",
@@ -86,7 +140,9 @@
    "train:kart.bolge": "p2",
    "train:kart.tahmin": "p1",
    "train:kart.mumSecimi": "p1",
-   "train:p11.kalan": "p1"
+   "train:p11.kalan": "p1",
+   "train:p12.turSayisi": "p1",
+   "train:p12.kalan": "p1"
   },
   "yerTutucu": {
    "deneme:acilim.aria": {
@@ -2293,6 +2349,124 @@
     "tr": [
      "%1$@",
      "%2$@"
+    ]
+   },
+   "train:p12.ucretYuzde": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p12.turVoid": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p12.kapandi": {
+    "en": [
+     "%1$@",
+     "%2$@",
+     "%3$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@",
+     "%3$@"
+    ]
+   },
+   "train:p12.izleniyor": {
+    "en": [
+     "%1$@",
+     "%2$@",
+     "%3$@",
+     "%4$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@",
+     "%3$@",
+     "%4$@"
+    ]
+   },
+   "train:p12.sonraVardi": {
+    "en": [
+     "%1$@",
+     "%2$@",
+     "%3$@",
+     "%4$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@",
+     "%4$@",
+     "%3$@"
+    ]
+   },
+   "train:p12.sonraOkunamadi": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p12.turSatiri": {
+    "en": [
+     "%1$@",
+     "%2$@",
+     "%3$@",
+     "%4$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@",
+     "%3$@",
+     "%4$@"
+    ]
+   },
+   "train:p12.turSayisi_one": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p12.turSayisi_other": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p12.kalan_one": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p12.kalan_other": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p12.voidSayisi": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
     ]
    }
   }
