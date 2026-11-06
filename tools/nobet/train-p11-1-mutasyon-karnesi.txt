@@ -1,0 +1,22 @@
+# S-P11-1 mutasyon karnesi (tools/nobet/train_p11_1_mutasyon.py) · 2026-11-06
+# koşu 1: 18 mutant (k3 çapası derlenmedi; s7 esik.x nullable öncesi) · koşu 2: s7 + k3 yeni çapayla
+s1-ders-p11-yok	ÖLDÜ
+s2-iv-istege-bagli	ÖLDÜ
+s3-ucret-orani-eksi	ÖLDÜ
+s4-sorgu-tpAtr-gecer	ÖLDÜ
+s5-plan-ucretOrani-yok	ÖLDÜ
+s6-ayniUcret-bos-gecer	ÖLDÜ
+s8-kart-tek-aralik	ÖLDÜ
+k1-kanca-yok	ÖLDÜ
+k2-kanca-hep-dolu	ÖLDÜ
+k4-servis-sure-dolu	ÖLDÜ
+k5-servis-alan-yok	ÖLDÜ
+k6-ilerleme-sure-dolu	ÖLDÜ
+k7-ilerleme-alan-yok	ÖLDÜ
+k8-p01-null-alan-yok	ÖLDÜ
+i1-tr-eksik	ÖLDÜ
+i2-ara-hal-5-sayili	ÖLDÜ
+s7-esik-sifir-gecer	ÖLDÜ (koşu 2)
+k3-denetim-yok	ÖLDÜ (koşu 2)
+g1-p11-kapisi-yok	ÖLDÜ (koşu 3, 24aa2465 üstü)
+öldü 19 / 19

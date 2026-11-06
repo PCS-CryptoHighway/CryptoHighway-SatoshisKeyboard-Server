@@ -655,6 +655,7 @@ export function tpSlGorunurDurum(
     ders: d.ders, faz: d.faz, sembol: d.sembol, yon: d.yon > 0 ? 'LONG' : 'SHORT', atr: d.atr, iz,
     plan: d.faz === 'pozisyon' ? tpSlPlani(s, d, karar ?? null) : null,
     canli: canli === undefined ? null : tpSlCanliDurum(s, d, canli),
+    iv: null, ucretOrani: null, // S-P11-1: P11 alanları (P01 · P05 null; P11 değeri S-P11-2'de)
   }
   const baslangic = d.ders === 'P05' ? (d.faz === 'isaret' ? d.isaret.origin : d.p05!.isaret.origin) : null
   if (d.faz === 'isaret') {

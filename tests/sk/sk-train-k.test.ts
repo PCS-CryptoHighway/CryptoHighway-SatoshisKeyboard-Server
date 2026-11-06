@@ -32,7 +32,7 @@ import { hamDefterCevir } from '../../src/features/sk-train/derinlik';
 import { isaretliSanalDolar } from '../../src/features/sk-train/zil.metni';
 import { trainIcerigiOku, trainSemaJson, type TrainIcerigi } from '../../src/features/sk-train/icerik.yukleyici';
 import { BellekTurMotoru, TRAIN_HATA_HTTP, TrainHatasi, type CanliFiyat, type DersSabitleri } from '../../src/features/sk-train/kalip.arayuz';
-import { KALIP_BAGLARI, kartOkumasi, kartTahmini, kartYaymasi, trainKalipKaydi } from '../../src/features/sk-train/kalip.kayit';
+import { KALIP_BAGLARI, kartMumSecimi, kartOkumasi, kartTahmini, kartYaymasi, trainKalipKaydi } from '../../src/features/sk-train/kalip.kayit';
 import { zamanaYaymaKipi } from '../../src/features/sk-train/kalip/zamana-yayma-kip';
 import { BOLGE_SABITLERI } from '../../src/features/sk-train/kalip/bolge';
 import { P03_SABITLERI, cagriKalibi } from '../../src/features/sk-train/kalip/cagri';
@@ -49,7 +49,10 @@ import {
   IkiliKilitReddiSemasi,
   IkiliOnizlemeDtoSemasi,
   IkiliOnizlemeSorgusuSemasi,
+  P11OnizlemeDtoSemasi,
+  P11OnizlemeSorgusuSemasi,
   TasfiyeKarnesiSemasi,
+  TpSlGorunurDurumSemasi,
   TasfiyeSonucSemasi,
 } from '../../src/features/sk-train/train.schema';
 import { PERP_ONIZLEME_MEMO_MS, TurServisi, kaliplariYukle, motorBaslangicSonucu, motorOku, type TurOrtami } from '../../src/features/sk-train/tur.service';
@@ -130,6 +133,73 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     expect(DersKartiDtoSemasi.shape.tahmin.safeParse({ sayi: 5 }).success).toBe(true);
     expect(DersKartiDtoSemasi.shape.tahmin.safeParse({ sayi: 0 }).success).toBe(false);
   });
+  it('S-P11-1 · kart `mumSecimi`: ders düzeyi (tp-sl-tur yalnız `IVLER` taşıyan derste); P01 · P05 null; iki kart üreticisinde `sure` null', () => {
+    const k = trainKalipKaydi().find((x) => x.id === 'tp-sl-tur')!;
+    const S = (iv: string, n: unknown = 10) => ({ IVLER: { deger: iv, kaynakIzi: 'X' }, N: { deger: n, kaynakIzi: 'X' } }) as unknown as DersSabitleri;
+    expect(kartMumSecimi(k, S('1m,15m'))).toEqual({ tur: 10, araliklar: ['1m', '15m'] });
+    for (const d of ['P01', 'P05']) expect(kartMumSecimi(k, ICERIK.dersler.get(d)!.sabitler)).toBeNull();
+    // Gerçek P11 (C-P11 `p11.json`, `denetimli`): `N` 10 · `IVLER` "1m,15m" → kart satırı sabitlerden (gömülü «1m/15m» yok).
+    expect(kartMumSecimi(k, ICERIK.dersler.get('P11')!.sabitler)).toEqual({ tur: 10, araliklar: ['1m', '15m'] });
+    expect(trainKalipKaydi().filter((x) => x.kartMumSecimi).map((x) => x.id)).toEqual(['tp-sl-tur']);
+    for (const kotu of [S('1m,7x'), S('1m'), S('1m,15m,1h'), S('1m,15m', 2.5)]) expect(() => kartMumSecimi(k, kotu)).toThrow(RangeError);
+    expect(DersKartiDtoSemasi.shape.mumSecimi.safeParse({ tur: 10, araliklar: ['1m', '15m'] }).success).toBe(true);
+    for (const x of [{ tur: 0, araliklar: ['1m', '15m'] }, { tur: 10, araliklar: ['1m'] }, { tur: 10, araliklar: ['1m', '7x'] }, { tur: 10, araliklar: ['1m', '15m'], sure: 1 }]) {
+      expect(DersKartiDtoSemasi.shape.mumSecimi.safeParse(x).success).toBe(false);
+    }
+    // İki kart üreticisi (`ilerleme.service › dersKarti` + `kalipSuresi`): P01 kopyası + `IVLER` → `sure` null, `mumSecimi` dolu; P01 aynen.
+    // (Kopya P01 kimliğini taşır: P11 `seferTanimi` S-P11-2'de doğar; bugün yalnız kart kuralı sınanır.)
+    const p01 = ICERIK.dersler.get('P01')!;
+    const ivli = { ...p01, sabitler: { ...p01.sabitler, IVLER: { deger: '1m,15m', kaynakIzi: 'MAVJMJWV' } } } as typeof p01;
+    expect(kalipSuresi(ivli)).toBeNull();
+    expect(dersKarti(ivli, 'en', 'acik', null, kalipSuresi(ivli))).toMatchObject({ id: 'P01', sure: null, mumSecimi: { tur: 10, araliklar: ['1m', '15m'] } });
+    expect(dersKarti(p01, 'en', 'acik', null, kalipSuresi(p01))).toMatchObject({ id: 'P01', sure: { aralik: '15m', tur: 10 }, mumSecimi: null });
+  });
+
+  it('S-P11-1 · sözleşme: gorunurDurum `ders` P11 + `iv`/`ucretOrani` (P01 · P05 null, alan zorunlu) · P11 önizleme sorgusu `tpAtr` taşımaz · DTO katı', () => {
+    const g = {
+      ders: 'P01', faz: 'pozisyon', sembol: 'BTCUSDT', yon: 'LONG', atr: 200, giris: 76000, girisMs: 1, tp: 76400, sl: 75800, bitisMs: null, pencereBitisMs: null,
+      baslangic: null, iz: null, plan: null, canli: null, iv: null, ucretOrani: null,
+    };
+    expect(TpSlGorunurDurumSemasi.safeParse(g).success).toBe(true);
+    expect(TpSlGorunurDurumSemasi.safeParse({ ...g, ders: 'P11', iv: '1m', ucretOrani: 0.81 }).success).toBe(true);
+    const { iv: _iv, ...ivsiz } = g;
+    for (const x of [ivsiz, { ...g, ders: 'P12' }, { ...g, iv: '7x' }, { ...g, ucretOrani: -0.1 }]) expect(TpSlGorunurDurumSemasi.safeParse(x).success).toBe(false);
+    expect(P11OnizlemeSorgusuSemasi.parse({ iv: '15m', slAtr: '1.25' })).toEqual({ iv: '15m', slAtr: 1.25 });
+    expect(P11OnizlemeSorgusuSemasi.parse({})).toEqual({});
+    for (const q of [{ tpAtr: '2' }, { iv: '7x' }, { slAtr: 'x' }]) expect(P11OnizlemeSorgusuSemasi.safeParse(q).success).toBe(false);
+    const plan = { giris: 76006.11, tp: 76076.55, sl: 75970.89, adet: 1.5, hedefNetP1x: -4361, stopNetP1x: -10000, rrBrut: 2, rrNet: -0.4, ucretTpP1x: 22811, ucretSlP1x: 8100, basaBas: { d: 152.16, p: 0.2, x: 4.32 }, ucretOrani: 0.81 };
+    const dto = {
+      ders: 'P11', sembol: 'BTCUSDT', iv: '1m', slAtr: 1, kaydirici: { min: 0.5, max: 3, adim: 0.25, varsayilan: 1 },
+      canli: { fiyat: 76006.11, zaman: '2026-10-01T11:14:00.000Z' }, atr: { deger: 35.22, aralik: '1m', mumSayisi: 500, sonMumMs: 1 }, plan,
+      esik: { d: 76.08, p: 0.1, x: 2.16 }, ayniUcret: [{ iv: '1m', slAtr: 1, stopYuzde: 0.046, ucretOrani: 0.81, hedefNetP1x: -4361 }], secenekler: { sl: [{ kat: 1, fiyat: 75970.89 }] },
+    };
+    expect(P11OnizlemeDtoSemasi.safeParse(dto).success).toBe(true);
+    expect(P11OnizlemeDtoSemasi.safeParse({ ...dto, canli: null, atr: null, plan: null, esik: null, ayniUcret: null, secenekler: null }).success).toBe(true);
+    expect(P11OnizlemeDtoSemasi.safeParse({ ...dto, atr: null, plan: null, esik: { d: 76.08, p: 0.1, x: null }, ayniUcret: null, secenekler: null }).success).toBe(true); // ATR yok: eşik $ ve % var, × ATR yok
+    for (const x of [{ ...dto, ders: 'P01' }, { ...dto, tpAtr: 2 }, { ...dto, plan: { ...plan, ucretOrani: undefined } }, { ...dto, ayniUcret: [] }, { ...dto, secenekler: { sl: [], tp: [] } }, { ...dto, esik: { d: 0, p: 0, x: 0 } }]) {
+      expect(P11OnizlemeDtoSemasi.safeParse(x).success).toBe(false);
+    }
+  });
+
+  it('S-P11-1 · i18n: P11 metinleri Server kataloğunda EN + TR doğar; sayılı iki söz çoğul çifti; hepsi onaysız defterde (yazan onaylamaz)', () => {
+    const kat = (d: string) => JSON.parse(fs.readFileSync(path.join(__dirname, '../../src/content/sk/i18n', d, 'train.json'), 'utf8')) as Record<string, string>;
+    const EN = kat('en');
+    const TR = kat('tr');
+    const yeni = Object.keys(EN).filter((k) => k.startsWith('p11.') || k.startsWith('kart.mumSecimi'));
+    expect(yeni.length).toBe(38);
+    for (const k of yeni) expect([k, typeof TR[k]]).toEqual([k, 'string']);
+    for (const c of ['kart.mumSecimi', 'p11.kalan']) {
+      expect([EN[`${c}_one`], EN[`${c}_other`]].every((x) => x?.includes('{{p1}}'))).toBe(true);
+      expect(EN[c]).toBeUndefined();
+    }
+    expect(EN['kart.mumSecimi_one']).toMatch(/\{\{p2\}\}.*\{\{p3\}\}/);
+    const man = JSON.parse(fs.readFileSync(path.join(__dirname, '../../src/content/sk/index.json'), 'utf8')).i18n;
+    expect(yeni.filter((k) => !man.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
+    expect(man.cogul['train:kart.mumSecimi']).toBe('p1');
+    // Ara hâl 5 sayısız (d1 E3): deneme / kalan süre sayısı yok.
+    expect(`${EN['p11.kayitOkunuyor']} ${TR['p11.kayitOkunuyor']}`).not.toMatch(/\d|\{\{/);
+  });
+
   it('S-P10-1 · sözleşme: önizleme `r`/`ort`/`bolge` taşımaz; coin kodu USDT\'siz; tahmin adımı tamsayı; görünür durum katı; PENCERE_ESKI 409', () => {
     // önizleme: kilitten önce ölçüm yok (P10-PLAN §4 S8) — alan kümesi birebir, sızıntı alanı reddedilir
     expect(Object.keys(IkiliOnizlemeDtoSemasi.shape).sort()).toEqual(['a', 'b', 'canli', 'eksik', 'kalip', 'kilitAcik', 'neden', 'okunduMs', 'pencereMs', 'seri'].sort());
@@ -550,6 +620,16 @@ beforeEach(async () => {
 });
 
 describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
+  it('S-P11-1 · `TurServisi` kartı (GET /dersler): `IVLER` taşıyan tp-sl-tur dersinde `mumSecimi` dolu, `sure` null; P05 aynen', async () => {
+    const p01 = ICERIK.dersler.get('P01')!;
+    const ivli = { ...p01, sabitler: { ...p01.sabitler, IVLER: { deger: '1m,15m', kaynakIzi: 'MAVJMJWV' } } } as typeof p01;
+    const icerik = { ...ICERIK, dersler: new Map([...ICERIK.dersler].map(([id, d]) => [id, id === 'P01' ? ivli : d])) } as TrainIcerigi;
+    const kartlar = await new TurServisi({ ...ortam(), icerik: () => icerik }).dersler(UID, 'en');
+    const k = Object.fromEntries(kartlar.map((d) => [d.id, d]));
+    expect(k.P01).toMatchObject({ sure: null, mumSecimi: { tur: 10, araliklar: ['1m', '15m'] } });
+    expect(k.P05).toMatchObject({ sure: { aralik: '15m', tur: 5 }, mumSecimi: null });
+  });
+
   it('ders kartı süresi + sefer açılış değerleri = KARAR 39 (P08 süre yok, hedef null)', async () => {
     simdi = Date.parse('2026-10-01T12:00:10Z');
     canli = { BTCUSDT: { sembol: 'BTCUSDT', fiyat: 84000, zamanMs: simdi - 500 } };
@@ -604,6 +684,8 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     const h = await hata(() => svc.turAc(UID, sefer.id, { kalip: 'tp-sl-tur', karar: {} }));
     expect([h.kod, h.message]).toEqual(['INVALID_DECISION', 'P05 rounds open from a live flag, not from a request']);
     expect(trainKalipKaydi().find((k) => k.id === 'tp-sl-tur')!.tekAcikTur!('P05')).toBeNull();
+    // S-P11-1 · P11-PLAN §3 kapı 4: P11 aynı ortak kapıdan, P01 ile aynı sözle (kendi ayrı kontrolü yok).
+    expect(trainKalipKaydi().find((k) => k.id === 'tp-sl-tur')!.tekAcikTur!('P11')).toBe('A round is already open');
   });
 
   it('Blok 532 · ders kartı `sunucuAcar` = kalıp kaydından (P02 sinyal · P03 kırılım · P05 işaret); oyuncunun açamadığı derslerle aynı küme', async () => {

@@ -725,7 +725,8 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     // Onay 220 ek (2 satır, aynı denetim dosyasının sonu): onaydan sonra değişen iki satır bayt aynen ONAY → ayrı mühür, defter boş.
     const EK: Record<string, [string, string]> = { 'p10.voidAciklama': ['c560d01ad794', 'bc2e19fdb527'], 'p10.yukleniyor': ['4604a80b8d67', '76e83e3988f2'] };
     expect(Object.fromEntries(BEKLER.map((k) => [k, [sha(TR[k] ?? ''), sha(EN[k] ?? '')]]))).toEqual(EK);
-    expect(manifest.i18n.onaysiz.tr).toEqual([]); // K23 Onay 222 ONAY → defter boş
+    // S-P11-1: defterde yalnız P11 adayları bekler (Onay bekliyor; tam liste `soz-374` L4'te) — P10 satırı yok (K23 Onay 222 ONAY → P10 defteri boş).
+    expect(manifest.i18n.onaysiz.tr.filter((k: string) => !k.startsWith('train:p11.') && !k.startsWith('train:kart.mumSecimi'))).toEqual([]);
     // P10 K2 (plan :150 ara hâl 5): tuş meşgul sözü P09'un onaylı baytıyla birebir — rol tek söz (KARAR 57).
     for (const [k, kardes] of Object.entries(KARDES)) {
       expect([k, EN[k], TR[k]]).toEqual([k, EN[kardes], TR[kardes]]);

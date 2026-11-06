@@ -1,5 +1,21 @@
 # DURUM — Server
 
+## 2026-11-06 · 541 · S-P11-1 — P11 şema + i18n (şema çifti; I-P11a-1 ile AYNI SAATTE iner) · dal `sk-p11-1` ← sk e0d2fdff → rebase C-P11 34fdb12a (24aa2465 üstü) · Opus 5.5 · orkestra local_938ef051 · **iniş orkestranın** · C-P11 (540) + d2 gelince üstüne rebase
+- **Kaynak:** `P11-PLAN-2026-11-06.md` §3 Dalga 1 «S-P11-1» + Sözleşme + Onay listesi · §6 orkestra kararı (Y1) · denetim 1 K2/K8.
+- **Şema (`train.schema.ts`):**
+  - `TpSlGorunurDurumSemasi`: `ders` + `'P11'` (d1 K2) · yeni zorunlu alanlar `iv` (turun mumu) + `ucretOrani` (bilet ÜCRET ÷ R, 0…) — P01 · P05 null (`tp-sl-tur.ts` ortak satırda null; değer S-P11-2).
+  - `P11OnizlemeSorgusuSemasi` `{iv?, slAtr?}` katı (`tpAtr` yok) · `P11OnizlemeDtoSemasi` (§3 Uçlar tablosu birebir: `kaydirici` · `canli` · `atr` · `plan` P01 alanları + `ucretOrani` · `esik {d,p,x}` > 0 · `ayniUcret[]` ≥ 1 · `secenekler.sl[]`; null kuralı P01 ile aynı, `plan.basaBas` P11 biletinde çizilmez — Y1).
+  - Kart `mumSecimi {tur, araliklar[2]}` (§4 S5) — doluysa `sure` null.
+- **Kart kancası** `KalipEki.kartMumSecimi` (ders düzeyi: `tp-sl-tur` yalnız `IVLER` taşıyan derste dolu; P01 · P05 null) · tek okuyucu `kalip.kayit › kartMumSecimi` (tur ≥ 1, iki tanınan aralık) · iki kart üreticisi (`tur.service › kart` · `ilerleme.service › dersKarti` + `kalipSuresi`).
+- **i18n (Server'da doğar; iOS `ayna.py --i18n` ile çeker — I-P11a-1):** 38 anahtar EN + TR (pilotun onaylı baytları; ara hâl 5 yalnız sayısız ilk cümle — d1 E3). Çoğul çift: `kart.mumSecimi` (p1 tur; p2/p3 = `p11.mum.<aralik>`) · `p11.kalan`. P01'le aynı rol taşıyanlar yeniden kullanılır (yeni anahtar yok): `p01.tus.*` · `p01.karakter.*` · `etiket.ucret/brut/net/brutKisa/netKisa` · `eylem.yeniSefer` · `p01.defter` · `sk.terminal.tp/sl` · `sk.m3.piyasa.grafik.giris`. Hepsi onaysız defterde (`index.json` + `soz-374` L4) — **TR Onay 223** (orkestra 11-06; bağımsız denetim `DENETIM-TR-ONAY-223.md`, 4c44e2b8 üstünde). Manifest üreteçle (`i18n-tohum.mjs`): 1557 anahtar · onaysız 38 · fark 0 · iOS ihlal 0 (iOS train aynası geride = beklenen, I-P11a-1).
+- **Mutasyon** `tools/nobet/train_p11_1_mutasyon.py` **19/19 öldü** (şema 8 · kanca/üretici 8 · kapı 1 · i18n 2; karne `train-p11-1-mutasyon-karnesi.txt`).
+- **Sözleşme:** 547 iOS şekli (I-P11a-1) ile hizalandı; tek fark `esik.x` nullable (eşik yalnız canlı fiyat ister) 547'den alındı.
+- **Kapı 4 (açık tur, orkestra 11-06):** 552'nin ortak kancası `tpSlEki.tekAcikTur`a P11 eklendi (P01 ile aynı söz «A round is already open»; ayrı kontrol yok). Gerçek sefer testi `p11.json` (C-P11) + `istemciTurAc` P11 (S-P11-2) gelince.
+- **TR bayt notu:** pilotun «Aynı ücret, başka stop'lar»ı KARAR 121 dalga 2 donuğuna takıldı (`ek_391` Y3: İngilizce cins isim + TR ek) → TR «Aynı ücret, başka stop mesafeleri» (rol sözü STOP MESAFESİ, KARAR 57); Onay'da okunur.
+- **Ara tam koşu** (`tests/sk`, b56d730f · taban 706e46e1, kilit 16:07–16:13, yük 250): 191/192 süit · 3814 geçti · 1 atlandı. Tek kırmızı `sk-train-ilerleme`: test değil, jest worker SIGSEGV (ortam); süit tek başına **17/17** yeşil. Son tam koşu C-P11 üstünde (aşağıda).
+- **iOS tam nöbet** (547 dalı db6b239b, kendi detached worktree `IOS-541-nobet`, `SK_SUNUCU_WORKTREE=Server-p11`): 423 nöbet · 3 kırmızı — `sk_train_guard` T4 + `sk_dil_kapsami_guard` (iOS p11.* anahtarları, ayna henüz çekilmedi) + `kap_zemini_guard` (mandal `--yaz`); üçü ana `Server` (706e46e1) ile de kırmızı → iOS tarafı (547).
+- **Test:** `sk-train-k` S-P11-1 ×4 (kart kancası — gerçek `p11.json` (C-P11) sabitlerinden `{tur 10, [1m,15m]}` — + iki üretici · sözleşme · i18n · servis kartı) · fikstürler `mumSecimi: null` (`sk-train-ilerleme` · `sk-train-tur`) · `tr-dilim-166` C1 23 + C4 adlı istisna · `sk-train-etiket` onay 220 defter iddiası P10'a daraltıldı · `sk-train-tpsl-gorunur` P01/P05 fikstürleri iki null alanla.
+
 ## 2026-11-06 · 542 · S-P14-E4 — zamana-yayma kipi sabitlerden + canlı uç koruması (P14-PLAN §6 E4) · dal `sk-p14` ← sk 34fdb12a
 - **Neden:** `DENETIM-P14-PLAN` E4. `zamanaYaymaEki.seferTanimi` sabit okumuyordu. Kipi çözülemeyen bir `yayinda` ders listeye girer, önizleme/tur ucunda 500 verirdi. Kart kancası atarsa `GET /dersler` ya da `/home` bütünüyle 500 olurdu. Bu commit P06 için de güvenliktir.
 - **Değişen:**

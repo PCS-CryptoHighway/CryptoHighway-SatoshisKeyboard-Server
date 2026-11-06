@@ -223,6 +223,8 @@ export const LIKIDITE_ASKI_PAYI_MS = 2 * DERINLIK_ZAMAN_ASIMI_MS;
 // ─── P01 · P05 (tp-sl-tur) ──────────────────────────────────────────────────
 
 const tpSlEki: KalipEki = {
+  /** P11-PLAN §4 S5: mumu oyuncu seçen ders (P11: `IVLER` sabiti) · `N` tur. P01 · P05'te `IVLER` yok → null (kartları değişmez). */
+  kartMumSecimi: (s) => (s.IVLER ? { tur: tamsayi(s, 'N'), araliklar: metin(s, 'IVLER').split(',') } : null),
   seferTanimi(s, dersId) {
     if (dersId === 'P05') return { baslangicP1x: dolardanP1x(sayiSabiti(s, 'START_BAL')), hedefTur: tamsayi(s, 'SERIES'), aralik: metin(s, 'IV') };
     if (dersId === 'P01') return { baslangicP1x: 0, hedefTur: tamsayi(s, 'N'), aralik: metin(s, 'IV'), sembol: metin(s, 'SEMBOL') };
@@ -240,7 +242,8 @@ const tpSlEki: KalipEki = {
     return d.faz === 'isaret' && simdi < d.isaret.flagT + sayiSabiti(s, 'FLAG_MS');
   },
   // P11 denetimi (p01-tek-tur) · Y3: bilet tek — açık tur varken ikinci tur yok; kapıyı motor kilit içinde sorar (mum okunmadan da).
-  tekAcikTur: (dersId) => (dersId === 'P01' ? 'A round is already open' : null),
+  // P11-PLAN §3 kapı 4 (S-P11-1, orkestra 11-06): P11 de oyuncunun açtığı tek biletli ders → aynı ortak kapı, aynı söz (bir rol bir söz).
+  tekAcikTur: (dersId) => (dersId === 'P01' || dersId === 'P11' ? 'A round is already open' : null),
   async istemciTurAc(b): Promise<IstemciTurEylemi> {
     if (b.dersId !== 'P01') throw gecersiz('P05 rounds open from a live flag, not from a request');
     const mumlar = await mumlarYaDaKapali(b, metin(b.sabitler, 'SEMBOL'), metin(b.sabitler, 'IV'), ATR_GECMISI);
@@ -1447,6 +1450,19 @@ export function kartTahmini(kalip: Pick<KalipEki, 'kartTahmin'> | null | undefin
   if (!t) return null;
   if (!Number.isInteger(t.sayi) || t.sayi < 1) throw new RangeError(`train: kart tahmin ${t.sayi}`);
   return { sayi: t.sayi };
+}
+
+/**
+ * P11-PLAN §4 S5 (S-P11-1): ders kartının `mumSecimi`i — kalıp ekinin `kartMumSecimi(sabitler)`ı; tanımlı değilse ya da
+ * ders mum seçtirmiyorsa null. İki kart üreticisi bu tek yerden okur. Tur tamsayı ≥ 1, iki aralık da tanınan mum olmalı (uydurma yok).
+ */
+export function kartMumSecimi(kalip: Pick<KalipEki, 'kartMumSecimi'> | null | undefined, sabitler: DersSabitleri): { tur: number; araliklar: string[] } | null {
+  const m = kalip?.kartMumSecimi?.(sabitler);
+  if (!m) return null;
+  if (!Number.isInteger(m.tur) || m.tur < 1 || m.araliklar.length !== 2 || m.araliklar.some((a) => aralikMs(a) === null)) {
+    throw new RangeError(`train: kart mum seçimi ${m.tur} · ${m.araliklar.join(',')}`);
+  }
+  return { tur: m.tur, araliklar: [...m.araliklar] };
 }
 
 let kayit: readonly KayitliKalip[] | null = null;

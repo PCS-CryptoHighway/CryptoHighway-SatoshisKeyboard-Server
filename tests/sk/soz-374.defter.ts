@@ -130,4 +130,46 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // «Henüz bir tahmin kilitlemedin.» (EN «No guesses yet.» anlamı; P10'da tahmin kilitlenince var olur) → defterde, Onay 222 bekledi.
 // Onay 222 (`DENETIM-TR-ONAY-222.md`, başka göz): 1/1 ONAY, bayt aynen → mühür `sk-train-etiket` onay 220 testinin `ONAY_222`i;
 // defter yine boş.
-export const SOZ_374_I18N_ONAYSIZ: string[] = [];
+// S-P11-1 (P11-PLAN §3 Dalga 1, Onay listesi): P11 kart `mumSecimi` + iOS tuş/etiket/bilet/«aynı ücret»/defter/karne/ara hâl
+// metinleri (38 anahtar; pilotun onaylı baytları temel, Onay 128 ara hâl 5 yalnız sayısız ilk cümle) → defterde, Onay (orkestra
+// numara verir) bekliyor. Yazan onaylamaz (KARAR 81 c).
+export const SOZ_374_I18N_ONAYSIZ: string[] = [
+  'train:kart.mumSecimi_one',
+  'train:kart.mumSecimi_other',
+  'train:p11.ayniUcret',
+  'train:p11.bilet',
+  'train:p11.buyukluk',
+  'train:p11.cevrimdisi',
+  'train:p11.defter.mum',
+  'train:p11.defterDolu',
+  'train:p11.esik',
+  'train:p11.girisLong',
+  'train:p11.kalan_one',
+  'train:p11.kalan_other',
+  'train:p11.karAl',
+  'train:p11.kayitOkunuyor',
+  'train:p11.kilitli',
+  'train:p11.mum',
+  'train:p11.mum.15m',
+  'train:p11.mum.1m',
+  'train:p11.mumStop',
+  'train:p11.odulTp',
+  'train:p11.ort.15m',
+  'train:p11.ort.1m',
+  'train:p11.riskSl',
+  'train:p11.slGelirse',
+  'train:p11.stopMesafesi',
+  'train:p11.sutun.stop',
+  'train:p11.sutun.tpNet',
+  'train:p11.tp2r',
+  'train:p11.tpGelirse',
+  'train:p11.tpIsabeti',
+  'train:p11.turBekler',
+  'train:p11.turVoid',
+  'train:p11.ucretR',
+  'train:p11.ucretRKisa',
+  'train:p11.ucretleEksi',
+  'train:p11.voidSayisi',
+  'train:p11.yukleniyor',
+  'train:p11.zararDurdur',
+];

@@ -73,7 +73,7 @@ import { redisCanliFiyat, sembolTabani, sonIslemFiyati, type CanliFiyatKaynagi }
 import { binancePerpKaynagi, markAraligi, perpGirdisi, type PerpKaynagi } from './perp.kaynak';
 import { trainIcerigi, type TrainIcerigi } from './icerik.yukleyici';
 import { ustalikDurumu } from './ilerleme.service';
-import { kartBolgesi, kartOkumasi, kartTahmini, kartYaymasi, sunucuAcarMi, trainKalipKaydi } from './kalip.kayit';
+import { kartBolgesi, kartMumSecimi, kartOkumasi, kartTahmini, kartYaymasi, sunucuAcarMi, trainKalipKaydi } from './kalip.kayit';
 import type { CumleSatiri } from './sonuc.cumlesi';
 import { olayZilMetni, zilMetni } from './zil.metni';
 import { turYeriAta } from './tur.atama';
@@ -286,6 +286,12 @@ export interface KalipEki {
    * Tek kaynak: `kalip.kayit.ts` › `kartTahmini` (iki kart üreticisi).
    */
   kartTahmin?(sabitler: DersSabitleri): { sayi: number };
+  /**
+   * P11-PLAN §4 S5: tur başına mumu oyuncu seçer → kart `mumSecimi` (`train:kart.mumSecimi`). Kalıp düzeyinde değil DERS
+   * düzeyinde (`tp-sl-tur` P01 · P05 · P11): null = bu ders mum seçtirmiyor. Doluysa `sure` null. Tek kaynak:
+   * `kalip.kayit.ts` › `kartMumSecimi` (iki kart üreticisi).
+   */
+  kartMumSecimi?(sabitler: DersSabitleri): { tur: number; araliklar: string[] } | null;
   /**
    * P10-PLAN §3 «Kaçan seri» (TRAIN-MIMARI :212 arayüz istisnası, gerekçe planda): '-' aralıklı turda `bekliyor` tahmini
    * yeniden deneme anı. Worker'ın her tikinde `kopusTara` ile aynı tikte, yalnız bekleyen tahmini olan açık turlar için
@@ -873,6 +879,7 @@ export class TurServisi implements HatServisi {
     const okuma = kartOkumasi(o.kalip, ders.sabitler);
     const bolge = kartBolgesi(o.kalip, ders.sabitler);
     const tahmin = kartTahmini(o.kalip, ders.sabitler);
+    const mumSecimi = kartMumSecimi(o.kalip, ders.sabitler);
     return {
       id: ders.id,
       baslik: ders.metin[dil].baslik,
@@ -881,13 +888,14 @@ export class TurServisi implements HatServisi {
       tur: ders.tur,
       yol: ders.yol,
       // KARAR 39: null → kart süresi yok · Z1: parçalı kalıpta süre `yayma`da
-      sure: tanim.hedefTur === null || yayma !== null || turSuresi !== null || okuma !== null || bolge !== null || tahmin !== null ? null : { aralik: tanim.aralik, tur: tanim.hedefTur },
+      sure: tanim.hedefTur === null || yayma !== null || turSuresi !== null || okuma !== null || bolge !== null || tahmin !== null || mumSecimi !== null ? null : { aralik: tanim.aralik, tur: tanim.hedefTur },
       yayma,
       turSuresi, // P07 K1: tur başına kalıpta süre burada
       bitis, // S-P08: koşulla biten sefer (KARAR 39)
       okuma, // P09 §4 S4: okuma sayısı · puanlama penceresi
       bolge, // S-P04k: mum aralığı · en çok bölge
       tahmin, // P10 §4 S5: ölçülen tahmin sayısı
+      mumSecimi, // P11 §4 S5: tur sayısı · oyuncunun seçtiği iki mum
       kaynakIzleri: [...new Set(Object.values(ders.sabitler).map((x) => x.kaynakIzi))].sort(),
       oyuncuDurumu: kilitli ? 'kilitli' : s?.acik ? 'devam' : s?.biten ? 'bitti' : 'acik',
       kosul: kilitli ? kilit.kosul?.[dil] ?? null : null,

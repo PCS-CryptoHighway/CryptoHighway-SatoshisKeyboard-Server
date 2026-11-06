@@ -240,6 +240,12 @@ export const DersKartiDtoSemasi = z
      * `p1 = sayi` ile çizer (çoğul `sayi`da). Doluysa `sure` null; bu kalıp dışında null.
      */
     tahmin: z.object({ sayi: z.number().int().min(1) }).strict().nullable(),
+    /**
+     * P11-PLAN §4 S5: tur başına mumu oyuncu seçer (P11: `N` tur · `IVLER`) — «10 × 15M» yanlış söz olurdu (1M de oynanır).
+     * İstemci `train:kart.mumSecimi` anahtarını `p1 = tur`, `p2`/`p3` = `train:p11.mum.<aralik>` ile çizer (çoğul `tur`da);
+     * tanımadığı aralık «—» (KARAR 149 güvenlik ağı, d1 K8). Doluysa `sure` null; bu dersler dışında null.
+     */
+    mumSecimi: z.object({ tur: z.number().int().min(1), araliklar: z.array(TrainAralikSemasi).length(2) }).strict().nullable(),
     kaynakIzleri: z.array(z.string()),
     oyuncuDurumu: z.enum(OYUNCU_DERS_DURUMLARI),
     /** Kilitliyse açılma koşulu (tek satır, KARAR 15). */
@@ -468,7 +474,7 @@ export const KararGovdesiSemasi = z.object({ karar: z.record(z.unknown()) }).str
 /** GET /dersler?yol= */
 export const DerslerSorgusuSemasi = z.object({ yol: z.string().regex(YOL_ID_DESENI).optional() }).strict();
 
-// ─── tp-sl-tur (P01 · P05) görünür durum + P01 önizleme (Blok 528) ──────────
+// ─── tp-sl-tur (P01 · P05 · P11) görünür durum + P01 önizleme (Blok 528) ──────────
 // İstemci TP/SL çizgisini bu sayılarla çizer; hiçbirini kendisi hesaplamaz (§3.11).
 
 const fiyat = z.number().finite().positive();
@@ -483,7 +489,7 @@ const ms = z.number().int().nonnegative();
  */
 export const TpSlGorunurDurumSemasi = z
   .object({
-    ders: z.enum(['P01', 'P05']),
+    ders: z.enum(['P01', 'P05', 'P11']),
     faz: z.enum(['isaret', 'pozisyon', 'birak']),
     sembol: z.string(),
     yon: z.enum(['LONG', 'SHORT']),
@@ -532,6 +538,16 @@ export const TpSlGorunurDurumSemasi = z
       })
       .strict()
       .nullable(),
+    /**
+     * P11-PLAN §3 (S-P11-1): turun mumu — oyuncunun seçtiği, ATR'nin ölçüldüğü aralık (`IVLER`'den). P01 · P05 null
+     * (aralık ders sabiti `IV`). Grafik aralığı tur varken bu (I-P11a).
+     */
+    iv: TrainAralikSemasi.nullable(),
+    /**
+     * P11-PLAN §0 «Ücret ÷ R»: bilet ÜCRET ÷ R = SL çıkışındaki iki dolumun ücreti ÷ RISK (`ucretSlP1x / RISK`, 0…1). Tek sahip
+     * Server (KARAR 61); istemci bölme yapmaz, çubuk genişliği bu sayıdan. P01 · P05 null.
+     */
+    ucretOrani: z.number().finite().min(0).nullable(),
   })
   .strict();
 export type TpSlGorunurDurum = z.infer<typeof TpSlGorunurDurumSemasi>;
@@ -768,6 +784,68 @@ export const P01OnizlemeDtoSemasi = z
   })
   .strict();
 export type P01OnizlemeDto = z.infer<typeof P01OnizlemeDtoSemasi>;
+
+/**
+ * `GET /sefer/:id/onizleme` sorgusu (P11, P11-PLAN §3 Uçlar): mum + stop çarpanı; verilmeyen alan ders sabiti
+ * (`IV` · `STOP_VARSAYILAN`). `iv ∉ IVLER` → 400 `LISTE_DISI`, `slAtr` ızgara dışı → 400 `IZGARA_DISI` (kalıp, S-P11-2).
+ * `tpAtr` YOK: TP = `TP_KAT` × stop Server'da (`.strict()` reddeder).
+ */
+export const P11OnizlemeSorgusuSemasi = z
+  .object({ iv: TrainAralikSemasi.optional(), slAtr: z.coerce.number().finite().optional() })
+  .strict();
+
+const p11AtrSemasi = z.object({ deger: fiyat, aralik: z.string(), mumSayisi: z.number().int().positive(), sonMumMs: ms }).strict();
+
+/**
+ * `GET /sefer/:id/onizleme` cevabı (P11, tur açılmadan ve açık turda — bilet değişmez, «aynı ücret» tablosu canlı).
+ * Null kuralı P01 ile aynı (409 değil, dürüst boşluk): canlı fiyat taze değilse `canli` null; seçili mumun ATR'si
+ * ölçülemezse `atr` null; ikisinden biri null → `plan` · `secenekler` null. `esik` yalnız canlı fiyat ister (ATR yoksa `x` null; 547 şekli). `ayniUcret` iki aralığın ATR'sini
+ * ister: biri eksikse null (pilot D-F: dolum sürerken «—»). Sayıların hepsi Server'da (KARAR 61, T1).
+ * - `plan` = P01 plan alanları + `ucretOrani` (= `ucretSlP1x / RISK`, bilet); `plan.basaBas` TP'nin brüt başa baş hareketi,
+ *   P11 bileti onu ÇİZMEZ (orkestra Y1) — eşik `esik`tedir.
+ * - `esik` = `p11Esik` = pilot `minStop` (d1 E1): net TP için en küçük stop mesafesi `d` ($) · `p` (%) · `x` (× ATR).
+ * - `ayniUcret` = `AYNI_UCRET` sabitinin satırları, sırası korunur; `stopYuzde` = stop mesafesi ÷ giriş × 100.
+ */
+export const P11OnizlemeDtoSemasi = z
+  .object({
+    ders: z.literal('P11'),
+    sembol: z.string(),
+    iv: TrainAralikSemasi,
+    slAtr: z.number(),
+    kaydirici: z.object({ min: z.number(), max: z.number(), adim: z.number(), varsayilan: z.number() }).strict(),
+    canli: z.object({ fiyat, zaman }).strict().nullable(),
+    atr: p11AtrSemasi.nullable(),
+    plan: z
+      .object({
+        giris: fiyat,
+        tp: fiyat,
+        sl: fiyat,
+        adet: z.number().finite().positive(),
+        hedefNetP1x: p1x,
+        stopNetP1x: p1x,
+        rrBrut: z.number().finite(),
+        rrNet: z.number().finite(),
+        ucretTpP1x: p1x,
+        ucretSlP1x: p1x,
+        basaBas: z.object({ d: z.number().finite(), p: z.number().finite(), x: z.number().finite().nullable() }).strict(),
+        ucretOrani: z.number().finite().min(0),
+      })
+      .strict()
+      .nullable(),
+    esik: z.object({ d: z.number().finite().positive(), p: z.number().finite().positive(), x: z.number().finite().positive().nullable() }).strict().nullable(),
+    ayniUcret: z
+      .array(
+        z
+          .object({ iv: TrainAralikSemasi, slAtr: z.number(), stopYuzde: z.number().finite().positive(), ucretOrani: z.number().finite().min(0), hedefNetP1x: p1x })
+          .strict(),
+      )
+      .min(1)
+      .nullable(),
+    /** Kaydırıcının her adımı için SL çizgi fiyatı (sürüklerken istek atmadan çizim; TP = giriş + `TP_KAT` × mesafe). */
+    secenekler: z.object({ sl: z.array(fiyatKati) }).strict().nullable(),
+  })
+  .strict();
+export type P11OnizlemeDto = z.infer<typeof P11OnizlemeDtoSemasi>;
 
 /** `GET /sefer/:id/onizleme` sorgusu (zamana-yayma): kurulum seçimi; verilmeyen alan ders sabiti `CFG_*`. */
 export const ZamanaYaymaOnizlemeSorgusuSemasi = z

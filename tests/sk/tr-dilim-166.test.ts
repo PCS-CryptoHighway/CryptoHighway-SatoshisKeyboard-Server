@@ -183,12 +183,15 @@ const COGUL_BEKLENEN: Record<string, string> = {
   'train:kart.tahmin': 'p1',
   // P10 KUYRUK K10 (546; EN one yeni bayt yalnız «guess», TR one = other onaylı bayt): boş karnenin ölçülen tahmin eşiği (p1).
   'train:p10.karne.bos': 'p1',
+  // S-P11-1 (Onay bekliyor, TR one = other): P11 kart tur sayısı (p1) · kalan tur (p1).
+  'train:kart.mumSecimi': 'p1',
+  'train:p11.kalan': 'p1',
 };
 
 describe('Blok 166 · C — çoğul', () => {
   const man = JSON.parse(fs.readFileSync(path.join(SK, 'index.json'), 'utf8')).i18n;
 
-  it('C1 manifest cogul = 21 anahtar + sayı yer tutucusu; bicim.cogul açıklaması', () => {
+  it('C1 manifest cogul = 23 anahtar + sayı yer tutucusu; bicim.cogul açıklaması', () => {
     expect(man.cogul).toEqual(COGUL_BEKLENEN);
     expect(man.bicim.cogul).toMatch(/_one/);
     expect(man.bicim.cogul).toMatch(/stringsdict/);
@@ -278,7 +281,8 @@ describe('Blok 166 · C — çoğul', () => {
     // → satırlar defterden çıktı, istisna kalktı.
     // S-P10-1: `train:kart.tahmin` yeni doğdu; `_one` + `_other` TR'si Onay 220'ye kadar defterdeydi (adlı istisna). Onay 220
     // ONAY → satırlar defterden çıktı, istisna kalktı.
-    const d: string[] = man.onaysiz.tr;
+    // S-P11-1: `train:kart.mumSecimi` + `train:p11.kalan` yeni doğdu; `_one` + `_other` TR'si Onay'a kadar defterde (adlı istisna).
+    const d: string[] = man.onaysiz.tr.filter((k: string) => !['train:kart.mumSecimi_one', 'train:kart.mumSecimi_other', 'train:p11.kalan_one', 'train:p11.kalan_other'].includes(k));
     const okunmus = Object.keys(COGUL_BEKLENEN);
     expect(okunmus.map((gk) => `${gk}_one`).filter((b) => d.includes(b))).toEqual([]);
     expect(okunmus.map((gk) => `${gk}_other`).filter((b) => d.includes(b))).toEqual([]);

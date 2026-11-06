@@ -89,7 +89,7 @@ describe('G · tp-sl-tur gorunurDurum (sunucunun sayıları; istemci hesaplamaz)
     const g = ek('tp-sl-tur').gorunurDurum!(s, gor(ac.durumVerisi))!;
     expect(g).toEqual({
       ders: 'P05', faz: 'isaret', sembol: v.isaret.sembol, yon: v.isaret.dir > 0 ? 'LONG' : 'SHORT', atr: v.isaret.atr,
-      giris: null, girisMs: null, tp: null, sl: null, bitisMs: null, pencereBitisMs: v.isaret.flagT + 15 * 60_000, baslangic: v.isaret.origin, plan: null, canli: null,
+      giris: null, girisMs: null, tp: null, sl: null, bitisMs: null, pencereBitisMs: v.isaret.flagT + 15 * 60_000, baslangic: v.isaret.origin, plan: null, canli: null, iv: null, ucretOrani: null,
       iz: { originT: v.isaret.originT, origin: v.isaret.origin, flagT: v.isaret.flagT, flagP: v.isaret.flagP, decT: null, decP: null, enIyiP: v.isaret.flagP }, // 542-c: yeni açılmış işaret → iz ucu = işaret fiyatı
     });
   });
@@ -113,13 +113,13 @@ describe('G · tp-sl-tur gorunurDurum (sunucunun sayıları; istemci hesaplamaz)
     const adim = tpSlKalibi.kararVer!(s, { ...gor(ac.durumVerisi), durum: 'BEKLIYOR' }, { secim: 'birak' }, { sembol: v.isaret.sembol, fiyat: v.karar.decP, zamanMs: v.karar.decT }, v.karar.decT);
     expect(ek('tp-sl-tur').gorunurDurum!(s, gor(adim.durumVerisi))).toEqual({
       ders: 'P05', faz: 'birak', sembol: v.isaret.sembol, yon: 'SHORT', atr: v.isaret.atr, giris: v.karar.decP, girisMs: v.karar.decT,
-      tp: null, sl: null, bitisMs: v.karar.decT + 120 * 60_000, pencereBitisMs: null, baslangic: v.isaret.origin, plan: null, canli: null,
+      tp: null, sl: null, bitisMs: v.karar.decT + 120 * 60_000, pencereBitisMs: null, baslangic: v.isaret.origin, plan: null, canli: null, iv: null, ucretOrani: null,
       iz: { originT: v.isaret.originT, origin: v.isaret.origin, flagT: v.isaret.flagT, flagP: v.isaret.flagP, decT: v.karar.decT, decP: v.karar.decP, enIyiP: Math.min(v.isaret.flagP, v.karar.decP) }, // 542-c: SHORT → en düşük
     });
   });
 
   it('şema katı: fazla alan ya da negatif fiyat kırmızı', () => {
-    const ok = { ders: 'P01', faz: 'pozisyon', sembol: 'BTCUSDT', yon: 'LONG', atr: 1, giris: 2, girisMs: 3, tp: 4, sl: 1, bitisMs: null, pencereBitisMs: null, baslangic: null, plan: null, canli: null, iz: null };
+    const ok = { ders: 'P01', faz: 'pozisyon', sembol: 'BTCUSDT', yon: 'LONG', atr: 1, giris: 2, girisMs: 3, tp: 4, sl: 1, bitisMs: null, pencereBitisMs: null, baslangic: null, plan: null, canli: null, iz: null, iv: null, ucretOrani: null }; // S-P11-1: P01 · P05 iki alanı null taşır
     expect(TpSlGorunurDurumSemasi.safeParse(ok).success).toBe(true);
     expect(TpSlGorunurDurumSemasi.safeParse({ ...ok, fazla: 1 }).success).toBe(false);
     expect(TpSlGorunurDurumSemasi.safeParse({ ...ok, tp: -1 }).success).toBe(false);
