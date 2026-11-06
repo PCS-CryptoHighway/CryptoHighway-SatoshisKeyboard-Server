@@ -569,6 +569,6 @@
  "p11.turVoid": "Round {{p1}} void: the missed trades could not be read.",
  "p11.voidSayisi": "VOID: {{p1}}",
  "p11.kalan_one": "{{p1}} round left. The ledger keeps your rounds across days.",
- "p11.kalan_other": "{{p1}} rounds left. The ledger keeps them across days.",
+ "p11.kalan_other": "{{p1}} rounds left. The ledger keeps your rounds across days.",
  "p11.defterDolu": "Your ledger is full. Read it before the next campaign."
 }

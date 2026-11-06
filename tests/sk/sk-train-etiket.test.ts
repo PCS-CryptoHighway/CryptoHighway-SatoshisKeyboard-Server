@@ -735,17 +735,18 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
 
   it('onay 223: P11 (S-P11-1) 38 satır TR + EN onaylı baytta (tek mühür); defter boş', () => {
     // `DENETIM-TR-ONAY-223.md` (başka göz): 38/38 ONAY, bayt aynen. Mühür = sha256[:12] of JSON [[anahtar, değer], …] anahtar
-    // sırasıyla (ONAY_220 biçimi). EN `p11.kalan_one` onaydan sonra KARAR (orkestra 11-06, «them» belirsizliği) ile «your rounds»
-    // oldu — EN-only, TR değişmedi; mühür bugünkü EN baytıyla.
+    // sırasıyla (ONAY_220 biçimi). EN `p11.kalan_one` + `_other` onaydan sonra KARAR (orkestra 11-06, «them» belirsizliği; iniş
+    // denetimi: çift tutarlı) ile «your rounds» oldu — EN-only, TR değişmedi; mühür bugünkü EN baytıyla.
     const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
     const p11 = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p11.') || k.startsWith('kart.mumSecimi')).sort();
     expect(p11(TR)).toEqual(p11(EN));
     expect(p11(TR)).toHaveLength(38);
     const muhur = (j: Record<string, string>) => sha(JSON.stringify(p11(j).map((k) => [k, j[k]])));
-    expect([muhur(TR), muhur(EN)]).toEqual(['3d125e863e55', 'f4435839b4cf']);
-    expect([TR['p11.ayniUcret'], EN['p11.kalan_one'], TR['p11.kayitOkunuyor']]).toEqual([
+    expect([muhur(TR), muhur(EN)]).toEqual(['3d125e863e55', '744f1dc2ca1b']);
+    expect([TR['p11.ayniUcret'], EN['p11.kalan_one'], EN['p11.kalan_other'], TR['p11.kayitOkunuyor']]).toEqual([
       'Aynı ücret, başka stop mesafeleri',
       '{{p1}} round left. The ledger keeps your rounds across days.',
+      '{{p1}} rounds left. The ledger keeps your rounds across days.',
       'Kaçan işlemler kayıttan okunuyor.',
     ]);
     const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
