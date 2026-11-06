@@ -1,5 +1,12 @@
 # DURUM — Server
 
+## 2026-11-06 · 541 · S-P11-1 Onay 223 mührü · dal `sk-p11-1` (S-P11-1 üstü, C-P11 34fdb12a tabanı)
+- **Onay 223** (`DENETIM-TR-ONAY-223.md`, başka göz): **38/38 ONAY**, bayt aynen → mühür `sk-train-etiket` «onay 223» (TR 3d125e863e55 · EN f4435839b4cf, ONAY_220 biçimi); `index.json` onaysız 0 · `soz-374` L4 `[]` · `tr-dilim-166` C4 adlı istisna kalktı.
+- **EN KARAR (orkestra 11-06):** `p11.kalan_one` «them» belirsizliği → «{{p1}} round left. The ledger keeps your rounds across days.» (EN-only; TR değişmez).
+- **İniş kanıtı (S-P11-1 + Onay 223, e0cae0da, taban C-P11 34fdb12a):** `tests/sk` TAM (kilit, 16:22–16:26, yük 69): **192/192 süit · 3839 geçti · 1 atlandı · kırmızı 0** (önceki ara koşudaki `sk-train-ilerleme` SIGSEGV tekrarlamadı). Mutasyon 19/19 · tsc 0 · ad taraması 0.
+- **iOS tam nöbet** (547 ucu `sk-p11a-1` aa5ff9b8, kendi detached worktree `IOS-541-nobet`, `SK_SUNUCU_WORKTREE=Server-p11`): 423 nöbet · 3 kırmızı, üçü iOS tarafı: `sk_train_guard` T4 + `sk_dil_kapsami_guard` (iOS `sk.train.p11.*` katalogda yok — ayna henüz çekilmedi, 547 `ayna.py --i18n` bu daldan) · `kap_zemini_guard` (mandal `--yaz`). Üçü ana `Server` ile de kırmızı (ölçüldü); Server kaynaklı kırmızı 0.
+- **Rol taraması:** TR «Aynı ücret, başka stop mesafeleri» ↔ C-P11 `p11.json` «stop mesafesi» aynı rol sözü; `rol-sozu-241/321` · `ek-391` · `sk-train-icerik` yeşil — çatışma yok.
+
 ## 2026-11-06 · 541 · S-P11-1 — P11 şema + i18n (şema çifti; I-P11a-1 ile AYNI SAATTE iner) · dal `sk-p11-1` ← sk e0d2fdff → rebase C-P11 34fdb12a (24aa2465 üstü) · Opus 5.5 · orkestra local_938ef051 · **iniş orkestranın** · C-P11 (540) + d2 gelince üstüne rebase
 - **Kaynak:** `P11-PLAN-2026-11-06.md` §3 Dalga 1 «S-P11-1» + Sözleşme + Onay listesi · §6 orkestra kararı (Y1) · denetim 1 K2/K8.
 - **Şema (`train.schema.ts`):**

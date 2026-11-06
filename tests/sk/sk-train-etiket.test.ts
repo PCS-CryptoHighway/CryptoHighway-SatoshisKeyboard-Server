@@ -725,13 +725,31 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     // Onay 220 ek (2 satır, aynı denetim dosyasının sonu): onaydan sonra değişen iki satır bayt aynen ONAY → ayrı mühür, defter boş.
     const EK: Record<string, [string, string]> = { 'p10.voidAciklama': ['c560d01ad794', 'bc2e19fdb527'], 'p10.yukleniyor': ['4604a80b8d67', '76e83e3988f2'] };
     expect(Object.fromEntries(BEKLER.map((k) => [k, [sha(TR[k] ?? ''), sha(EN[k] ?? '')]]))).toEqual(EK);
-    // S-P11-1: defterde yalnız P11 adayları bekler (Onay bekliyor; tam liste `soz-374` L4'te) — P10 satırı yok (K23 Onay 222 ONAY → P10 defteri boş).
-    expect(manifest.i18n.onaysiz.tr.filter((k: string) => !k.startsWith('train:p11.') && !k.startsWith('train:kart.mumSecimi'))).toEqual([]);
+    expect(manifest.i18n.onaysiz.tr).toEqual([]); // K23 Onay 222 ONAY · S-P11-1 Onay 223 ONAY → defter boş
     // P10 K2 (plan :150 ara hâl 5): tuş meşgul sözü P09'un onaylı baytıyla birebir — rol tek söz (KARAR 57).
     for (const [k, kardes] of Object.entries(KARDES)) {
       expect([k, EN[k], TR[k]]).toEqual([k, EN[kardes], TR[kardes]]);
       expect([EN[k], TR[k]]).toEqual(['LOCKING…', 'KİLİTLENİYOR…']);
     }
+  });
+
+  it('onay 223: P11 (S-P11-1) 38 satır TR + EN onaylı baytta (tek mühür); defter boş', () => {
+    // `DENETIM-TR-ONAY-223.md` (başka göz): 38/38 ONAY, bayt aynen. Mühür = sha256[:12] of JSON [[anahtar, değer], …] anahtar
+    // sırasıyla (ONAY_220 biçimi). EN `p11.kalan_one` onaydan sonra KARAR (orkestra 11-06, «them» belirsizliği) ile «your rounds»
+    // oldu — EN-only, TR değişmedi; mühür bugünkü EN baytıyla.
+    const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
+    const p11 = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p11.') || k.startsWith('kart.mumSecimi')).sort();
+    expect(p11(TR)).toEqual(p11(EN));
+    expect(p11(TR)).toHaveLength(38);
+    const muhur = (j: Record<string, string>) => sha(JSON.stringify(p11(j).map((k) => [k, j[k]])));
+    expect([muhur(TR), muhur(EN)]).toEqual(['3d125e863e55', 'f4435839b4cf']);
+    expect([TR['p11.ayniUcret'], EN['p11.kalan_one'], TR['p11.kayitOkunuyor']]).toEqual([
+      'Aynı ücret, başka stop mesafeleri',
+      '{{p1}} round left. The ledger keeps your rounds across days.',
+      'Kaçan işlemler kayıttan okunuyor.',
+    ]);
+    const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
+    expect(p11(TR).filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
   });
 
   it('onay 197: likidite dolum zili TR (DÜZELT «emir defteri») + EN onaylı baytta (sha256[:12]) ve onaysız defterde değil', () => {

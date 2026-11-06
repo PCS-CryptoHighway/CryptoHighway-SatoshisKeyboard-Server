@@ -181,7 +181,7 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     }
   });
 
-  it('S-P11-1 · i18n: P11 metinleri Server kataloğunda EN + TR doğar; sayılı iki söz çoğul çifti; hepsi onaysız defterde (yazan onaylamaz)', () => {
+  it('S-P11-1 · i18n: P11 metinleri Server kataloğunda EN + TR doğar; sayılı iki söz çoğul çifti; Onay 223 ONAY → defterde değil (mühür `sk-train-etiket` onay 223)', () => {
     const kat = (d: string) => JSON.parse(fs.readFileSync(path.join(__dirname, '../../src/content/sk/i18n', d, 'train.json'), 'utf8')) as Record<string, string>;
     const EN = kat('en');
     const TR = kat('tr');
@@ -194,7 +194,7 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     }
     expect(EN['kart.mumSecimi_one']).toMatch(/\{\{p2\}\}.*\{\{p3\}\}/);
     const man = JSON.parse(fs.readFileSync(path.join(__dirname, '../../src/content/sk/index.json'), 'utf8')).i18n;
-    expect(yeni.filter((k) => !man.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
+    expect(yeni.filter((k) => man.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
     expect(man.cogul['train:kart.mumSecimi']).toBe('p1');
     // Ara hâl 5 sayısız (d1 E3): deneme / kalan süre sayısı yok.
     expect(`${EN['p11.kayitOkunuyor']} ${TR['p11.kayitOkunuyor']}`).not.toMatch(/\d|\{\{/);
