@@ -728,6 +728,7 @@ describe('G · mum hattı (sınır + 5 sn, geri dolum, VOID)', () => {
     const t = await turSatiri(tur.id);
     expect(t.durum).toBe('VOID');
     expect(herkeseAcikSonuc(t.sonucJson)).toMatchObject({ void: VOID_NEDENI, eksikMumMs: C(20).openTime, deneme: GERI_DOLUM_DENEME, sembol: 'BTCUSDT', aralik: '15m' });
+    expect(herkeseAcikSonuc(t.sonucJson)).not.toHaveProperty('eksikMum'); // S-P17-M: mum boşluğunda yok
     expect(zil.map((z) => z.olay)).toEqual([`tur:${tur.id}:void`]);
     expect((await seferSatiri(s.id)).bakiyeP1x).toBe(1_000_000n);
   });
@@ -1348,6 +1349,7 @@ describe('W · 1m worker — gerçek BTCUSDT 1m mumlar (B7)', () => {
     simdi = bas + 120_000;
     expect(await hat.tikle(new Date(simdi))).toMatchObject({ dusenDeneme: 1, voidEdilen: 1 });
     expect(herkeseAcikSonuc((await turSatiri(tur.id)).sonucJson)).toMatchObject({ void: VOID_NEDENI, aralik: '1m', eksikMumMs: M(0).openTime, deneme: 3 });
+    expect(herkeseAcikSonuc((await turSatiri(tur.id)).sonucJson)).not.toHaveProperty('eksikMum'); // S-P17-M: mum boşluğunda yok
   });
 });
 
@@ -1515,7 +1517,11 @@ describe('A · mum içi gerçek sıra (islemKaydiGerekir, gerçek PAXG 22:00 mum
     simdi = bas + 120_000;
     expect(await hat.tikle(new Date(simdi))).toMatchObject({ dusenDeneme: 1, voidEdilen: 1 });
     t = await turSatiri(tur.id);
-    expect([t.durum, herkeseAcikSonuc(t.sonucJson)]).toEqual(['VOID', { void: VOID_NEDENI, sembol: 'PAXGUSDT', aralik: '1m', eksikMumMs: m0.openTime, kaynak: 'aggTrades', deneme: 3 }]);
+    // S-P17-M (P17-PLAN d1 E1): işlem kaydı VOID'i kaydı alınamayan mumun OHLC'sini taşır.
+    expect([t.durum, herkeseAcikSonuc(t.sonucJson)]).toEqual(['VOID', {
+      void: VOID_NEDENI, sembol: 'PAXGUSDT', aralik: '1m', eksikMumMs: m0.openTime, kaynak: 'aggTrades', deneme: 3,
+      eksikMum: { o: m0.open, h: m0.high, l: m0.low, c: m0.close },
+    }]);
   });
 });
 
@@ -1791,6 +1797,7 @@ describe('A · olay saatli kalıp (P06): olaydan sonraki ilk gerçek fiyat örne
       expect(await hat.tikle(new Date(simdi))).toMatchObject({ dusenDeneme: 1, voidEdilen: k === 2 ? 1 : 0 });
     }
     expect(herkeseAcikSonuc((await turSatiri(tur.id)).sonucJson)).toMatchObject({ void: VOID_NEDENI, eksikMumMs: OLAYLAR[0], kaynak: 'aggTrades', deneme: 3 });
+    expect(herkeseAcikSonuc((await turSatiri(tur.id)).sonucJson)).not.toHaveProperty('eksikMum'); // S-P17-M: olay örneği yolunda mum yok
   });
 });
 

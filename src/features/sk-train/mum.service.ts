@@ -374,13 +374,27 @@ export interface HatServisi {
 /**
  * Mum içi işlem kaydı (aggTrades) alınamadı — VERİ EKSİĞİ (KARAR 33: deneme,
  * sonra VOID), kalıp kusuru değil. `tur.service › mumlariIsle` atar, hat yakalar.
+ * S-P17-M (P17-PLAN d1 E1): kaydı alınamayan MUMUN kendisini taşır → VOID ayrıntısı
+ * `eksikMum {o,h,l,c}` (kalıbın `kismiVoid`i yalnız o dakikaya uzanan bölgeyi düşürebilsin).
  */
 export class IslemKaydiYok extends Error {
-  constructor(readonly mumMs: number) {
-    super(`train: işlem kaydı alınamadı (${mumMs})`);
+  constructor(readonly mum: Pick<Mum, 'openTime' | 'open' | 'high' | 'low' | 'close'>) {
+    super(`train: işlem kaydı alınamadı (${mum.openTime})`);
     this.name = 'IslemKaydiYok';
     Object.setPrototypeOf(this, new.target.prototype);
   }
+
+  get mumMs(): number {
+    return this.mum.openTime;
+  }
+}
+
+/** S-P17-M: işlem kaydı VOID'inin ayrıntısındaki eksik mum (yalnız `IslemKaydiYok`tan; mum boşluğunda yok). */
+export interface EksikMum {
+  o: number;
+  h: number;
+  l: number;
+  c: number;
 }
 
 /**
@@ -405,6 +419,8 @@ interface GrupDurumu {
   eksikMs: number;
   denemeler: number;
   sonrakiDenemeMs: number;
+  /** S-P17-M: işlem kaydı eksik mumun OHLC'si (yalnız `IslemKaydiYok` yolunda). */
+  eksikMum?: EksikMum;
 }
 
 export interface TikSonucu {
@@ -608,10 +624,11 @@ export class MumHatti {
   }
 
   /** Turun işlem kaydı / olay örneği alınamadı: deneme sayacı (KARAR 33), tavanda VOID. */
-  private async kayitEksigi(tur: HatTuru, mumMs: number, simdi: Date, sonuc: TikSonucu, kaynak = 'aggTrades'): Promise<void> {
+  private async kayitEksigi(tur: HatTuru, mumMs: number, simdi: Date, sonuc: TikSonucu, kaynak = 'aggTrades', eksikMum?: EksikMum): Promise<void> {
     const t = simdi.getTime();
     const onceki = this.kayitBekleyen.get(tur.id);
     const d: GrupDurumu = onceki && onceki.eksikMs === mumMs ? { ...onceki } : { eksikMs: mumMs, denemeler: 0, sonrakiDenemeMs: 0 };
+    if (eksikMum) d.eksikMum = eksikMum;
     d.denemeler += 1;
     sonuc.dusenDeneme += 1;
     logger.warn('sk.train.islem_kaydi_eksik', { turId: tur.id, sembol: tur.sembol, aralik: tur.aralik, mumMs, deneme: d.denemeler });
@@ -621,7 +638,12 @@ export class MumHatti {
       return;
     }
     this.kayitBekleyen.delete(tur.id);
-    await this.voidEt(tur.id, { sembol: tur.sembol, aralik: tur.aralik, eksikMumMs: mumMs, kaynak, deneme: d.denemeler }, simdi, sonuc);
+    await this.voidEt(
+      tur.id,
+      { sembol: tur.sembol, aralik: tur.aralik, eksikMumMs: mumMs, kaynak, deneme: d.denemeler, ...(d.eksikMum ? { eksikMum: d.eksikMum } : {}) },
+      simdi,
+      sonuc,
+    );
   }
 
   /** Bir tura girdi ver; kalıp kusuru → bekleme, işlem kaydı yok → deneme sayacı (sonra VOID). */
@@ -633,7 +655,8 @@ export class MumHatti {
       sonuc.islenen += 1;
     } catch (error) {
       if (error instanceof IslemKaydiYok) {
-        await this.kayitEksigi(tur, error.mumMs, simdi, sonuc);
+        const m = error.mum;
+        await this.kayitEksigi(tur, error.mumMs, simdi, sonuc, 'aggTrades', { o: m.open, h: m.high, l: m.low, c: m.close });
         return;
       }
       this.hataliTurlar.set(tur.id, t + denemeAraligiMs(tur.aralik));

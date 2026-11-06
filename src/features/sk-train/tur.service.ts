@@ -1540,7 +1540,7 @@ export class TurServisi implements HatServisi {
       if (!r.bekleyen || r.yazim?.terminal) break;
       const x = r.bekleyen;
       const kayit = await this.o.islemKaydi.getir(t0.sembol, x.openTime, x.closeTime, ISLEM_KAYDI_SAYFA_TAVANI);
-      if (!kayit || kayit.tamamMs < x.closeTime) throw new IslemKaydiYok(x.openTime);
+      if (!kayit || kayit.tamamMs < x.closeTime) throw new IslemKaydiYok(x);
       const r2 = await this.isle(t0, kalip, kayit.ornekler, simdi, null, x);
       if (r2.yazim) await this.sonrasi(r2.yazim, simdi);
       if (!r2.yazim || r2.yazim.terminal) break;
