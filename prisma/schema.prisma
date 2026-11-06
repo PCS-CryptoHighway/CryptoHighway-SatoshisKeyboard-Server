@@ -6348,6 +6348,14 @@ enum SkTrainTurDurum {
 }
 
 /// Turu kim kapattı: oyuncunun kendi eylemi mi, oyuncu yokken sunucu mu (KARAR 5).
+/// S-P12-0: izleme tek geçiş (`IZLENIYOR` → biri).
+enum SkTrainIzlemeDurum {
+  IZLENIYOR
+  TP
+  SL
+  VOID
+}
+
 enum SkTrainKapatan {
   OYUNCU
   SUNUCU
@@ -6416,10 +6424,39 @@ model SkTrainTur {
   user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   sinyal   SkTrainSinyal? @relation(fields: [sinyalId], references: [id], onDelete: SetNull)
   dolumlar SkTrainDolum[]
+  /// S-P12-0 (P12-PLAN d1 E1 · S1-a): elle kapanan turun sonrası izlemesi (yalnız `izlemeAc` adımı açar).
+  izleme   SkTrainIzleme?
 
   @@unique([seferId, sira])
   @@index([durum])
   @@index([userId, olusturuldu])
+}
+
+/// S-P12-0 (P12-PLAN d1 E1 · S1-a · K6): kapanan turun SONRASI — `t1Ms`ten sonraki ilk işlem TP'ye mi SL'ye mi değdi.
+/// Tur ve sefer değişmez; yalnız karne yeniden yazılır (K2). Fiyatlar Decimal, anlar BigInt (Json değil: 16 hane kırpması).
+/// Durum tek geçiş (`IZLENIYOR` → `TP`/`SL`/`VOID`, koşullu yazım); istemciye çıkmaz.
+model SkTrainIzleme {
+  id           String              @id @default(cuid())
+  turId        String              @unique
+  userId       String
+  seferId      String
+  sembol       String
+  tp           Decimal
+  sl           Decimal
+  /// Turun kapanış işleminin anı (epoch ms); `T ≤ t1Ms` işlemler sayılmaz.
+  t1Ms         BigInt
+  /// Hattın bu izlemeye verdiği son kanıtın anı (epoch ms; imleç).
+  sonIslenenMs BigInt
+  /// 'TP' · 'SL' · 'VOID'; izlenirken null.
+  sonra        String?
+  sonraMs      BigInt?
+  durum        SkTrainIzlemeDurum  @default(IZLENIYOR)
+  olusturuldu  DateTime            @default(now())
+
+  tur SkTrainTur @relation(fields: [turId], references: [id], onDelete: Cascade)
+
+  @@index([durum])
+  @@index([seferId])
 }
 
 /// Dolum (fill). KARAR 3: her dolum kendi %0,1 ücretini taşır (P04 dolumsuz → ücretsiz).

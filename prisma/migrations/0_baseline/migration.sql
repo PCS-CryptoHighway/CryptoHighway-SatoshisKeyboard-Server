@@ -5408,3 +5408,27 @@ CREATE TABLE "SeferKalibrasyon" (
 );
 
 ALTER TABLE "SeferKalibrasyon" ADD CONSTRAINT "SeferKalibrasyon_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- S-P12-0 (20261106120000_sk_train_izleme aynası)
+CREATE TYPE "SkTrainIzlemeDurum" AS ENUM ('IZLENIYOR', 'TP', 'SL', 'VOID');
+CREATE TABLE "SkTrainIzleme" (
+    "id" TEXT NOT NULL,
+    "turId" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "seferId" TEXT NOT NULL,
+    "sembol" TEXT NOT NULL,
+    "tp" DECIMAL(65,30) NOT NULL,
+    "sl" DECIMAL(65,30) NOT NULL,
+    "t1Ms" BIGINT NOT NULL,
+    "sonIslenenMs" BIGINT NOT NULL,
+    "sonra" TEXT,
+    "sonraMs" BIGINT,
+    "durum" "SkTrainIzlemeDurum" NOT NULL DEFAULT 'IZLENIYOR',
+    "olusturuldu" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "SkTrainIzleme_pkey" PRIMARY KEY ("id")
+);
+CREATE UNIQUE INDEX "SkTrainIzleme_turId_key" ON "SkTrainIzleme"("turId");
+CREATE INDEX "SkTrainIzleme_durum_idx" ON "SkTrainIzleme"("durum");
+CREATE INDEX "SkTrainIzleme_seferId_idx" ON "SkTrainIzleme"("seferId");
+ALTER TABLE "SkTrainIzleme" ADD CONSTRAINT "SkTrainIzleme_turId_fkey" FOREIGN KEY ("turId") REFERENCES "SkTrainTur"("id") ON DELETE CASCADE ON UPDATE CASCADE;
