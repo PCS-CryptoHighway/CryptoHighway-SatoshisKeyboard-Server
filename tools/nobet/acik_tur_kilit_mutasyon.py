@@ -21,7 +21,8 @@ MUTANTLAR = [
     ('a05-p05-de-kapi', KY, "  tekAcikTur: (dersId) => (dersId === 'P01' ? 'A round is already open' : null),", "  tekAcikTur: () => 'A round is already open',", TK),
     ('a06-p01-kapisiz', KY, "  tekAcikTur: (dersId) => (dersId === 'P01' ? 'A round is already open' : null),\n", '', TK),
     ('a07-p08-kapisiz', KY, "  tekAcikTur: () => 'A position is already open',\n", '', TK),
-    ('a08-kapi-tersine', TS, '  if (acik) throw new TrainHatasi', '  if (!acik) throw new TrainHatasi', TK),
+    # a08 ilk biçimi (`if (!acik)`) DERLENMEDİ (acik.id null olabilir) → derlenen eşdeğeri: kapı açık turu değil kapanmışı sayar
+    ('a08-kapi-kapanmisi-sayar', TS, "  const acik = await db.skTrainTur.findFirst({ where: { seferId, durum: { in: ACIK_DURUMLAR } }, select: { id: true } });", "  const acik = await db.skTrainTur.findFirst({ where: { seferId, durum: { in: ['KAPANDI'] } }, select: { id: true } });", TK),
 ]
 
 
