@@ -43,7 +43,8 @@ const KOK = path.join(__dirname, '../..');
 
 // ─── C-P12 vektörü (gerçek BTCUSDT aggTrades; `tests/sk/train/uretec/p12-vektor-uret.cjs`) ─────────
 
-type Agg = [string, number, number, number]; // ['a', T, p, a]
+/** Kanıt satırı: `['a', T, p, a]` aggTrade (gerçek sıra) · `['m', t, o, h, l, c, v, T]` dokunmayan kapanmış 1m mum (vektör sıkıştırması). */
+type Agg = [string, ...number[]];
 interface VTur {
   ad: string;
   kip: string;
@@ -52,30 +53,49 @@ interface VTur {
   plan: { tp: number; sl: number };
   cikis: { res: string; dokunan: { a: number; p: number; T: number } };
   sonuc: { res: string; t1: number };
-  izleme?: { sonra: 'TP' | 'SL' | 'VOID'; sonraMs: number; dokunan: { a: number; p: number; T: number } | null; kanit: Agg[] };
+  izleme?: { sonra: 'TP' | 'SL' | 'VOID'; sonraMs: number; dokunan: { a: number; p: number; T: number } | null; kanit: Agg[] | null; kanitSayisi: number };
 }
 const VEKTOR = JSON.parse(fs.readFileSync(path.join(KOK, 'tests/sk/train/vektorler/p12.json'), 'utf-8')) as {
   turlar: VTur[];
   sinirlar: { izlemeVoid: { kaynakTur: string; kanit: Agg[]; beklenen: string } };
 };
 const IZLEMELI = VEKTOR.turlar.filter((t) => t.sonuc.res === 'HAND' && t.izleme);
-const islem = ([, T, p, a]: Agg): FiyatOrnegi => aggTradeOrnegi({ a, p, q: 0, T })!;
+/** Kanıtın işlemleri; `'m'` mumu atlanır ama önce seviyeye DEĞMEDİĞİ doğrulanır (sıkıştırma doğru mu). */
+function islemler(k: Agg[], tp: number, sl: number): FiyatOrnegi[] {
+  const out: FiyatOrnegi[] = [];
+  for (const x of k) {
+    if (x[0] === 'a') out.push(aggTradeOrnegi({ a: x[3], p: x[2], q: 0, T: x[1] })!);
+    else if (x[0] === 'm') {
+      const [, , , h, l] = x as number[] & [string, number, number, number, number];
+      if (!(h! < tp && l! > sl)) throw new Error(`vektör: 'm' mumu seviyeye değiyor (${x[1]})`);
+    } else throw new Error(`vektör: bilinmeyen kanıt satırı ${String(x[0])}`);
+  }
+  return out;
+}
 const dokunanIslem = (d: { a: number; p: number; T: number }): FiyatOrnegi => aggTradeOrnegi({ a: d.a, p: d.p, q: 0, T: d.T })!;
-const VSL = IZLEMELI.find((t) => t.izleme!.sonra === 'SL')!;
-const VTP = IZLEMELI.find((t) => t.izleme!.sonra === 'TP')!;
+const tamKanitli = (t: VTur) => t.izleme!.kanit !== null;
+const kanitOf = (t: VTur) => islemler(t.izleme!.kanit!, t.plan.tp, t.plan.sl);
+const VSL = IZLEMELI.find((t) => t.izleme!.sonra === 'SL' && tamKanitli(t))!;
+const VTP = IZLEMELI.find((t) => t.izleme!.sonra === 'TP' && tamKanitli(t))!;
 
 describe('S · saf izlemeAdimi', () => {
-  it('vakum: vektörde TP ve SL izlemeleri var', () => {
+  it('vakum: vektörde TP ve SL izlemeleri var; ikisinin tam kanıtı var', () => {
     expect(IZLEMELI.length).toBeGreaterThanOrEqual(20);
-    expect(IZLEMELI.some((t) => t.izleme!.sonra === 'TP')).toBe(true);
-    expect(IZLEMELI.some((t) => t.izleme!.sonra === 'SL')).toBe(true);
+    expect(VSL).toBeDefined();
+    expect(VTP).toBeDefined();
   });
 
-  it.each(IZLEMELI.map((t) => [t.ad, t] as const))('%s: vektörün sonrası birebir (gerçek kayıt)', (_ad, t) => {
+  it.each(IZLEMELI.filter(tamKanitli).map((t) => [t.ad, t] as const))('%s: tam gerçek kanıtla yeniden oynatma birebir', (_ad, t) => {
     const z = t.izleme!;
-    const a = izlemeAdimi({ tp: t.plan.tp, sl: t.plan.sl, t1Ms: t.sonuc.t1 }, z.kanit.map(islem));
-    expect(a).toEqual({ sonra: z.sonra, sonraMs: z.sonraMs });
+    const k = kanitOf(t);
+    expect(k.length).toBeGreaterThan(100);
+    expect(izlemeAdimi({ tp: t.plan.tp, sl: t.plan.sl, t1Ms: t.sonuc.t1 }, k)).toEqual({ sonra: z.sonra, sonraMs: z.sonraMs });
+  });
+
+  it.each(IZLEMELI.map((t) => [t.ad, t] as const))('%s: dokunan gerçek işlem birebir (yön + an)', (_ad, t) => {
+    const z = t.izleme!;
     expect(z.dokunan!.T).toBe(z.sonraMs);
+    expect(izlemeAdimi({ tp: t.plan.tp, sl: t.plan.sl, t1Ms: t.sonuc.t1 }, [dokunanIslem(z.dokunan!)])).toEqual({ sonra: z.sonra, sonraMs: z.sonraMs });
   });
 
   it('sınır: T == t1 sayılmaz · aynı ms\'de aggTrade sırası · canlı 1s kanıt değil · değmeyen → devam', () => {
@@ -95,7 +115,11 @@ describe('S · saf izlemeAdimi', () => {
     const v = VEKTOR.sinirlar.izlemeVoid;
     const t = VEKTOR.turlar.find((x) => x.ad === v.kaynakTur)!;
     expect(v.beklenen).toBe('VOID');
-    expect(izlemeAdimi({ tp: t.plan.tp, sl: t.plan.sl, t1Ms: t.sonuc.t1 }, v.kanit.map(islem))).toBe('devam');
+    // Değen dakika yalnız 1m mumla var (işlem kaydı yok) → sıra bilinemez; yalnız işlemler kanıttır.
+    const degenMum = v.kanit.filter((x) => x[0] === 'm' && ((x[3] as number) >= t.plan.tp || (x[4] as number) <= t.plan.sl));
+    expect(degenMum.length).toBeGreaterThanOrEqual(1);
+    const yalnizIslem = v.kanit.filter((x) => x[0] === 'a').map((x) => aggTradeOrnegi({ a: x[3] as number, p: x[2] as number, q: 0, T: x[1] as number })!);
+    expect(izlemeAdimi({ tp: t.plan.tp, sl: t.plan.sl, t1Ms: t.sonuc.t1 }, yalnizIslem)).toBe('devam');
   });
 });
 
@@ -163,7 +187,7 @@ describe('B · bellek ikizi', () => {
     const z0 = m.izlemeler.get(tur.id)!;
     expect(z0).toMatchObject({ durum: 'IZLENIYOR', t1Ms: VSL.sonuc.t1, tp: VSL.plan.tp, sl: VSL.plan.sl, sonra: null });
     ileri(VSL.izleme!.sonraMs + 5_000);
-    const z = m.izlemeIsle(tur.id, VSL.izleme!.kanit.map(islem));
+    const z = m.izlemeIsle(tur.id, kanitOf(VSL));
     expect(z).toMatchObject({ durum: VSL.izleme!.sonra, sonra: VSL.izleme!.sonra, sonraMs: VSL.izleme!.sonraMs });
     const once = { ...z };
     m.izlemeIsle(tur.id, [aggTradeOrnegi({ a: 1, p: 1e9, q: 0, T: VSL.izleme!.sonraMs + 1 })!]);
@@ -218,6 +242,7 @@ function icerikKur(dersler: Ders[]): TrainIcerigi {
 const ICERIK = icerikKur([ders('X12', SABITLER), ders('X13', { ...SABITLER, N: { deger: 1, kaynakIzi: 'EPPPYHXV' } })]);
 
 const UID = 'sk_train_izleme_oyuncu_01';
+let kalipYerine: KayitliKalip | null = null;
 let simdi = 0;
 let artanSaat: number[] | null = null;
 let canliFiyat: CanliFiyat | null = null;
@@ -234,7 +259,7 @@ const ortam = (): TurOrtami => ({
   },
   tazeMs: TAZE_MS,
   canli: { son: async () => canliFiyat },
-  kaliplar: () => [izleKalibi()],
+  kaliplar: () => [kalipYerine ?? izleKalibi()],
   icerik: () => ICERIK,
   bildir: async () => void (yayinSayisi.n += 1),
   pushIptal: async () => undefined,
@@ -279,6 +304,7 @@ beforeEach(async () => {
   kancalar.length = 0;
   yayinSayisi.n = 0;
   islemKaydi = { getir: async () => null };
+  kalipYerine = null;
 }, 60_000);
 
 describe('D · DB motoru', () => {
@@ -310,6 +336,19 @@ describe('D · DB motoru', () => {
     expect(s.bitenTur).toBe(0);
   });
 
+  it('izlemeAc KAPANDI geçişi dışında reddedilir; işlem geri alınır (tur ACIK, izleme yok)', async () => {
+    const k = izleKalibi();
+    kalipYerine = { ...k, ilerlet: (_s, tur) => ({ durum: 'ACIK', dolumlar: [], durumVerisi: tur.durumVerisi, izlemeAc: { tp: 1, sl: 1, t1Ms: 1 } }) };
+    simdi = VSL.giris.zamanMs + 1_000;
+    canliFiyat = { sembol: 'BTCUSDT', fiyat: VSL.giris.fiyat, zamanMs: simdi - 500 };
+    const { sefer } = await svc.seferAc(UID, 'X12', 'en');
+    const { tur } = await svc.turAc(UID, sefer.id, { kalip: 'tp-sl-tur', karar: { req: VSL.req, tp: VSL.plan.tp, sl: VSL.plan.sl } });
+    simdi = VSL.cikis.dokunan.T + 2_000;
+    await expect(svc.mumlariIsle(tur.id, [dokunanIslem(VSL.cikis.dokunan)], new Date(simdi))).rejects.toThrow(/izleme yalnız KAPANDI/);
+    expect((await prisma.skTrainTur.findUniqueOrThrow({ where: { id: tur.id } })).durum).toBe('ACIK');
+    expect(await prisma.skTrainIzleme.count()).toBe(0);
+  });
+
   it('tek geçiş: aynı kanıtla iki işleyici → bir çözüm, BITTI seferde bir karne yeniden yazımı; kanca/yayın yok (K2)', async () => {
     simdi = VSL.giris.zamanMs + 1_000;
     const tekTurluk = (await svc.seferAc(UID, 'X13', 'en')).sefer.id; // N = 1 → bu tur seferi bitirir
@@ -321,7 +360,7 @@ describe('D · DB motoru', () => {
     const yayin0 = yayinSayisi.n;
     const z = await prisma.skTrainIzleme.findUniqueOrThrow({ where: { turId } });
     simdi = VSL.izleme!.sonraMs + 5_000;
-    const kanit = VSL.izleme!.kanit.map(islem);
+    const kanit = kanitOf(VSL);
     await Promise.all([svc.izlemeIsle(z.id, kanit, new Date(simdi)), svc.izlemeIsle(z.id, kanit, new Date(simdi))]);
     const z2 = await prisma.skTrainIzleme.findUniqueOrThrow({ where: { id: z.id } });
     expect(z2).toMatchObject({ durum: VSL.izleme!.sonra, sonra: VSL.izleme!.sonra });
@@ -344,8 +383,8 @@ describe('D · DB motoru', () => {
     const zb = await prisma.skTrainIzleme.findUniqueOrThrow({ where: { turId: b.turId } });
     simdi = Math.max(VSL.izleme!.sonraMs, VTP.izleme!.sonraMs) + 5_000;
     await Promise.all([
-      svc.izlemeIsle(za.id, VSL.izleme!.kanit.map(islem), new Date(simdi)),
-      svc.izlemeIsle(zb.id, VTP.izleme!.kanit.map(islem), new Date(simdi)),
+      svc.izlemeIsle(za.id, kanitOf(VSL), new Date(simdi)),
+      svc.izlemeIsle(zb.id, kanitOf(VTP), new Date(simdi)),
     ]);
     const s = await prisma.skTrainSefer.findUniqueOrThrow({ where: { id: a.seferId } });
     const izl = (s.karneJson as { izlemeler: { turSira: number; sonra: string | null }[] }).izlemeler;
@@ -357,7 +396,7 @@ describe('D · DB motoru', () => {
     const z = await prisma.skTrainIzleme.findUniqueOrThrow({ where: { turId } });
     const k0 = karneYazimi;
     simdi = VSL.izleme!.sonraMs + 5_000;
-    await svc.izlemeIsle(z.id, VSL.izleme!.kanit.map(islem), new Date(simdi));
+    await svc.izlemeIsle(z.id, kanitOf(VSL), new Date(simdi));
     expect(karneYazimi).toBe(k0);
     expect((await prisma.skTrainIzleme.findUniqueOrThrow({ where: { id: z.id } })).sonra).toBe(VSL.izleme!.sonra);
   });
