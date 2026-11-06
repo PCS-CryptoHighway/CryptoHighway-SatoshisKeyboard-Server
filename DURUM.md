@@ -1,6 +1,35 @@
 # DURUM — Server
 
-## 2026-11-06 · 536 · S-P15-0 — P15 ad çifti: `sikisma` TRAIN_KALIPLARI'na · dal `sk-536-p15-0` ← sk 92f35fc7 (ef692fa3 cherry-pick; ilk taban cb6a7dfe) · worktree `../Server-536` · Opus 5.5 · orkestra local_938ef051 · **iOS eşi I-P15a-0 (546) aynı saatte iner (T7)**
+## 2026-11-06 · 536 · S-P15-M — `usdm-perp-islem` piyasası (P15 motoru; mark yok) · dal `sk-536-p15-0` (S-P15-0 üstü; sk bc7ec890 ucuna rebase, ilk 90284de5 ← cb6a7dfe) · Opus 5.5 · orkestra local_938ef051 · **iniş orkestranın**
+- **Neden:** `P15-PLAN-2026-11-06.md` d1 §3 ders 10 (E1 · E2 b · K3) + kabul S-P15-M. P15 perp SON İŞLEM fiyatı ve 15m son-işlem mumuyla puanlanır; bugünkü `usdm-perp` dalları P08 anlamı taşır (1m MARK + funding). Yeni değer, eski `=== 'usdm-perp'` karşılaştırmalarına dokunmaz → **P08 diff 0**.
+- **Değişen:**
+  - `perp.kaynak.ts`: `perpIslemMumKaynagi()` = `binanceMumKaynagi(fapi/v1/klines)` · `takerPayiSatiri` + `perpTakerPayi` (`klines?limit=1&startTime=açılış`, `[9] ÷ [5]`; açılış uyuşmazlığı / v = 0 / V > v / ağ hatası → null; paylaşılan `Mum` tipi genişlemedi, K3).
+  - `mum.service.ts`: `HatTuru.piyasa` birliği + `HatEki.perpIslem`. P15 turu genel grup yolunda kalır, grup anahtarı `perp-islem|` önekli (spot komşuyla grup paylaşmaz). Kaynak yoksa tur bekler (VOID yok). `perpTuru`'ya (1m mark) girmez — mutant m01.
+  - `tur.service.ts`: `KalipEki.piyasa` birliği · `TurOrtami.perpIslemMumlari?`. Dallar (taban cb6a7dfe satırları):
+    - bekleme kaynağı + canlı (:956)
+    - görünür canlı (:980)
+    - sefer açma tazeliği (:1045, `canliTaze`)
+    - önizleme kaynağı + `perpCanli` + memo etiketi `'perp'` (:1079)
+    - istemci bağlamı (:1245/:1250)
+    - sunucu tur açma (:1292)
+    - karar canlısı, `canliTaze` + `canliVarsa(piyasa)` (:1369)
+    - hat turu (:1499, zaten genel)
+    - `kopusTara` perp son-işlem tazeliği, önbellek anahtarı `piyasa|sembol` (:1640)
+    Yeni yardımcılar: `baglamMumKaynagi` · `memoEtiketi` · `perpIslemCanliVarsa` (yalnız `sonIslem`, mark okunmaz). Mark bayatlığı P15'i OFFLINE yapmaz. `:1363` `araBasMs` ve `:1420` `perpOncesiIsle` P08'e özel kaldı.
+  - Yeni `TurServisi.kararVerSunucu(turId, karar)` = `kararVerIc(null, …, {oyuncu:false, icKarar:true})` (`turAcSunucu` eşi; d1 E2 b). `kararVerIc`'te tek değişiklik: tazelik `canliVarsa(…, kalip.piyasa)` geçişi (plan :1369; DENETIM-INIS-SP15-M K1 — önceki «gövdesi diff 0» sözü yanlıştı). `BellekTurMotoru` değişmedi.
+  - `workers/sk-train.worker.ts`: hatta `perpIslem: perpIslemMumKaynagi()`.
+- **Test** `tests/sk/sk-train-p15-perp-islem.test.ts` **13/13**:
+  - A kaynak: uç `klines` (mark değil) · taker 5 vaka.
+  - H hat: spot komşuyla ayrı grup, mark yolu yok · kaynaksız VOID yok · eksik → 3 deneme → VOID «veri yok».
+  - S DB: her dal perp son işlem / perp-işlem mumu, mark ve spot hiç sorulmaz · perp bayat + spot taze → 409 · `kararVerSunucu` oyuncusuz, bayat → null (409 değil) · spot komşuyla memo ve kopuş önbelleği ayrı.
+  - Fikstür test ikizi; mumlar gerçek `atr.json`.
+- **Mutasyon** `tools/nobet/train_p15m_mutasyon.py` **20/20** (karne `train-p15m-mutasyon-karnesi.txt`). İlk koşu 18/20'ydi: m10 (kopuş önbelleği piyasasız) ve m20 (memo etiketi ortak) sağ kaldı, iki spot-komşu testiyle kapandı.
+- **Kanıt:** tsc src + tests 0 · P08 süitleri (`sk-train-p08-perp` · `sk-train-kalip-p08`) + `sk-train-tur` + `sk-train-k` **değişmeden yeşil** (5 süit 233/233).
+- **`tests/sk` TAM (kilitli):** d4d601b0'da, kilit `server-tam-suit.lock` 18:54–18:59, 5 dk yük 26 → **194 süit, 3855/3855** (1 skip). Önceki kilitli koşu (3208a825) 2 kırmızı verdi: `sk-saat-test` S6 (test dosyamdaki tırnaklı `2026-11-06` tarihi, «ileri tarih» nöbeti → `2026-10-02`) ve `sk-terminal-klavye` K1 (terminale dokunulmadı, bu koşuda yeşil). Kilitsiz 18:24 koşusu geçersiz: 542'nin tam süitiyle çakıştı, yarıda durduruldu.
+- **Ortam notu:** `.env.test` Server-536b'ye kopyalanamadı (izin kuralı). Testler kendi `../Server-536` worktree'mde commit detached açılarak koştu (orkestra onayı).
+- **Açık (S-P15-2'ye):** `perpTakerPayi` ve `kararVerSunucu`'yu kalıp/sunucu işi çağıracak. `akisOku` çağrısı S-P15-2'de. REST yükü (S3, `aggTrades?limit=1` × 3 sembol × tik) sunucu işi gelince ölçülür.
+
+## 2026-11-06 · 536 · S-P15-0 — P15 ad çifti: `sikisma` TRAIN_KALIPLARI'na · dal `sk-536-p15-0` ← sk bc7ec890 (ef692fa3 → 92f35fc7 → 8906243f → bc7ec890; ilk taban cb6a7dfe) · worktree `../Server-536` · Opus 5.5 · orkestra local_938ef051 · **iOS eşi I-P15a-0 (546) aynı saatte iner (T7)**
 - **Değişen** (`P15-PLAN-2026-11-06.md` §3 Dalga 0 + §6 S1 · K9, S-P10-0 `1eac0314` emsali birebir): `kalip.arayuz.ts` `TRAIN_KALIPLARI` + `'sikisma'` · `sema.json` `kalip` enum aynası · yeni `kalip/sikisma.ts` iskelet (her bağ 400 `INVALID_DECISION`; saf) · `kalip.kayit.ts` `KALIP_BAGLARI` + `[sikismaKalibi, sikismaEki]` (`seferTanimi` null → ders hazır değil, listede yok; bağlar S-P15-2, motor dalları S-P15-M).
 - **Test:** `sk-train-icerik` ad kümesi = tablodaki kalıplar + `ikili` + `sikisma` (P15 KALIP satırı C-P15'te, `p15.json` doğunca) · `sk-train-k` R: `sikisma` iskeleti kayıtta, `seferTanimi` null, üç bağ 400.
 - **Orkestra kararları (11-06, hazırlık notu `536-sp15-hazirlik.md`):** piyasa değeri `usdm-perp-islem` (P08 diff 0) · S-P15-0 ayrı iniş · seçimsiz akış `TurServisi.kararVerSunucu`.

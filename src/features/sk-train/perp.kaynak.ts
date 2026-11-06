@@ -226,3 +226,53 @@ export async function markAraligi(k: PerpKaynagi, sembol: string, basMs: number,
 export function perpHatKaynagi(k: PerpKaynagi = binancePerpKaynagi()): PerpHatKaynagi {
   return { girdi: (sembol, siradakiMs, olayMs, simdiMs) => perpGirdisi(k, sembol, siradakiMs, olayMs, simdiMs) };
 }
+
+// ─── P15 · son-işlem perp mumu (`usdm-perp-islem`, S-P15-M) ─────────────────
+
+/**
+ * P15-PLAN d1 §3 ders 10 (E1) · §4 S2: P15'in fiyatı ve mumu perp SON İŞLEM
+ * (`fapi/v1/klines`) — mark DEĞİL (mark P08'in tasfiye kuralıdır). Satır biçimi
+ * spot klines ile aynı (`binanceSatiri`: OHLCV + `closeTime` denetimi). Paylaşılan
+ * `Mum` tipi genişletilmez (CH ortak, d1 K3).
+ */
+export function perpIslemMumKaynagi(): MumKaynagi {
+  return binanceMumKaynagi(`${PERP_REST}/klines`);
+}
+
+/** Açık perp mumunun alıcı taker payı (P15 d1 K3; yalnız gösterim, puana girmez). */
+export interface TakerPayi {
+  /** Okunan mumun açılışı (kırılım mumu). */
+  acilisMs: number;
+  /** Alıcı taker baz hacmi (satır [9]). */
+  alici: number;
+  /** Baz hacim (satır [5]). */
+  hacim: number;
+  /** alici ÷ hacim (0…1). */
+  pay: number;
+}
+
+/**
+ * Klines satırı → taker payı: `[0]` açılış `acilisMs`e eşit olmalı; `[5]` (v) > 0 ve `[9]` (V) 0…v
+ * arasında sonlu olmalı. Değilse null («—»; v = 0 bölünmez, uydurma pay yok).
+ */
+export function takerPayiSatiri(satir: unknown, acilisMs: number): TakerPayi | null {
+  if (!Array.isArray(satir) || satir.length < 10) return null;
+  const ac = sayi(satir[0]), hacim = sayi(satir[5]), alici = sayi(satir[9]);
+  if (ac !== acilisMs || !Number.isFinite(hacim) || !Number.isFinite(alici)) return null;
+  if (!(hacim > 0) || alici < 0 || alici > hacim) return null;
+  return { acilisMs, alici, hacim, pay: alici / hacim };
+}
+
+/**
+ * Kırılım mumunun (açılışı `acilisMs`) okuma anına dek alıcı taker payı: `klines?limit=1&startTime=acilisMs`
+ * satırının `[9] ÷ [5]` (d1 K3: «kırılım mumu, şu ana dek»). Ağ hatası / bozuk / v = 0 → null.
+ */
+export async function perpTakerPayi(sembol: string, aralik: string, acilisMs: number): Promise<TakerPayi | null> {
+  try {
+    const d = await al('klines', { symbol: sembol, interval: aralik, startTime: acilisMs, limit: 1 });
+    return Array.isArray(d) ? takerPayiSatiri(d[0], acilisMs) : null;
+  } catch (error) {
+    logger.warn('sk.train.perp_taker_failed', { sembol, aralik, acilisMs, error: String((error as Error)?.message ?? error) });
+    return null;
+  }
+}

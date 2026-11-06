@@ -406,8 +406,11 @@ export interface HatTuru {
   ornekKaynagi?: OrnekKipi;
   /** Olay saatli kalıp (P06): sıradaki olayın anı; o andan sonraki ilk gerçek fiyat örneği verilir. */
   olayMs?: number | null;
-  /** P08-perp (KARAR 40/41): USDⓈ-M perp turu — mark mumları + funding olayı `HatEki.perp`ten (`perpTuru`). */
-  piyasa?: 'usdm-perp';
+  /**
+   * P08-perp (KARAR 40/41): `usdm-perp` — mark mumları + funding olayı `HatEki.perp`ten (`perpTuru`).
+   * P15 (S-P15-M): `usdm-perp-islem` — perp SON-İŞLEM mumları `HatEki.perpIslem`den, genel grup yolunda (mark yok).
+   */
+  piyasa?: 'usdm-perp' | 'usdm-perp-islem';
   /** 4a: mum bekleyen öğesi yok (`TrainKalibi.uykuda`) → hat bu turu işlemez: mum isteği yok, yazım yok. */
   uykuda?: true;
 }
@@ -480,6 +483,8 @@ export interface EksikMum {
 export const ORNEK_GECIKME_MS = 1_000;
 export const ORNEK_DENEME_ARALIGI_MS = KLINE_ARALIK_MS['1m'];
 export const ORNEK_TIK_BASI_SAYFA = 5;
+/** S-P15-M: perp son-işlem grubunun anahtar öneki (spot `sembol|aralık` grubuyla karışmaz). */
+export const PERP_ISLEM_ONEKI = 'perp-islem';
 
 interface GrupDurumu {
   eksikMs: number;
@@ -511,6 +516,8 @@ export interface HatEki {
   tazeMs?: number;
   /** P08-perp: USDⓈ-M mark mumları + funding kaydı. */
   perp?: PerpHatKaynagi;
+  /** P15 (`usdm-perp-islem`): USDⓈ-M perp son-işlem mumları (`fapi/v1/klines`). */
+  perpIslem?: MumKaynagi;
 }
 
 export class MumHatti {
@@ -556,7 +563,9 @@ export class MumHatti {
         await this.perpTuru(tur, simdi, sonuc); // tur başına (P08: oyuncu başına tek pozisyon)
         continue;
       }
-      const k = ornekAraligiMi(tur.aralik) ? `${tur.sembol}|${tur.aralik}|${tur.ornekKaynagi ?? 'canli'}` : `${tur.sembol}|${tur.aralik}`;
+      // S-P15-M: perp son-işlem turu genel grup yolunda, ama spot grubuyla AYNI anahtarı paylaşmaz (kaynak ayrı).
+      const onek = tur.piyasa === 'usdm-perp-islem' ? `${PERP_ISLEM_ONEKI}|` : '';
+      const k = ornekAraligiMi(tur.aralik) ? `${tur.sembol}|${tur.aralik}|${tur.ornekKaynagi ?? 'canli'}` : `${onek}${tur.sembol}|${tur.aralik}`;
       gruplar.set(k, [...(gruplar.get(k) ?? []), tur]);
     }
 
@@ -567,6 +576,11 @@ export class MumHatti {
         continue;
       }
       const { sembol, aralik } = turlar[0]!;
+      const kaynak = turlar[0]!.piyasa === 'usdm-perp-islem' ? this.ek.perpIslem : this.kaynak;
+      if (!kaynak) {
+        logger.error('sk.train.perp_islem_kaynagi_yok', { sembol, aralik, turlar: turlar.length }); // tur bekler, VOID edilmez
+        continue;
+      }
       const ms = iv(aralik);
       const sonHazir = sonHazirMumMs(aralik, t);
       const gerekli = Math.min(...turlar.map((x) => x.siradakiMumMs));
@@ -579,7 +593,7 @@ export class MumHatti {
       let eksikMs: number | null = null;
       if (gerekli <= sonHazir) {
         sonuc.sorgu += 1;
-        ({ mumlar, eksikMs } = await kapanmisMumlar(this.kaynak, sembol, aralik, gerekli, sonHazir, t));
+        ({ mumlar, eksikMs } = await kapanmisMumlar(kaynak, sembol, aralik, gerekli, sonHazir, t));
       }
       const sonraki = new Map<string, number>();
       for (const tur of turlar) {

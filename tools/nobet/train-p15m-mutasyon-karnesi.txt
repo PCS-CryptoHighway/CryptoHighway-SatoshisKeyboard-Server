@@ -1,0 +1,23 @@
+---
+m01-hat-p15-perpTuru	ÖLDÜ
+m02-hat-grup-anahtari-ortak	ÖLDÜ
+m03-hat-kaynak-spot	ÖLDÜ
+m04-hat-kaynak-yoksa-spot	ÖLDÜ
+m05-canliTaze-mark-ister	ÖLDÜ
+m06-canliTaze-spot	ÖLDÜ
+m07-canliVarsa-spot	ÖLDÜ
+m08-perpIslem-tazelik-yok	ÖLDÜ
+m09-kopusTara-spot	ÖLDÜ
+m10-kopus-anahtar-piyasasiz	ÖLDÜ
+m11-bekleme-kaynak-spot	ÖLDÜ
+m12-bekleme-canli-spot	ÖLDÜ
+m13-baglam-kaynak-spot	ÖLDÜ
+m14-gorunur-canli-spot	ÖLDÜ
+m15-onizleme-perpCanli-mark	ÖLDÜ
+m16-kararVerSunucu-oyuncu	ÖLDÜ
+m17-mum-ucu-mark	ÖLDÜ
+m18-taker-v0	ÖLDÜ
+m19-taker-acilis	ÖLDÜ
+m20-memo-etiketi-ortak	ÖLDÜ
+öldü 20 / 20
+toplam 20/20 öldü · tek koşu, betikteki çapalarla (hepsi tsc ile derlendi) · hedef tests/sk/sk-train-p15-perp-islem.test.ts · 2026-11-06 · 536 S-P15-M (ilk koşu 18/20: m10 kopuş önbelleği ve m20 memo etiketi spot komşu testleriyle kapandı)

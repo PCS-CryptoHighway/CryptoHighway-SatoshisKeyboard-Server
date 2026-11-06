@@ -28,7 +28,7 @@ import { redisCanliOrnekler } from '../features/sk-train/canli.fiyat';
 import prisma from '../core/config/db';
 import { trainIcerigi } from '../features/sk-train/icerik.yukleyici';
 import { MumHatti, binanceIslemKaydi, binanceMumKaynagi, type TikSonucu } from '../features/sk-train/mum.service';
-import { perpHatKaynagi } from '../features/sk-train/perp.kaynak';
+import { perpHatKaynagi, perpIslemMumKaynagi } from '../features/sk-train/perp.kaynak';
 import { redisCanliFiyat } from '../features/sk-train/canli.fiyat';
 import { TrainSunucuIsleri, trainSinyalBildirici, type SunucuIsiSonucu } from '../features/sk-train/sunucu.isleri';
 import { turServisi } from '../features/sk-train/tur.service';
@@ -46,7 +46,7 @@ export async function tikle(hat: MumHatti, now: Date = new Date(), isler?: Train
 }
 
 export const varsayilanHat = (): MumHatti =>
-  new MumHatti(turServisi(), binanceMumKaynagi(), { canli: redisCanliOrnekler(), islemKaydi: binanceIslemKaydi(), perp: perpHatKaynagi() });
+  new MumHatti(turServisi(), binanceMumKaynagi(), { canli: redisCanliOrnekler(), islemKaydi: binanceIslemKaydi(), perp: perpHatKaynagi(), perpIslem: perpIslemMumKaynagi() });
 
 export const varsayilanIsler = (): TrainSunucuIsleri =>
   new TrainSunucuIsleri({

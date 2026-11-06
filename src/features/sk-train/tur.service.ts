@@ -70,7 +70,7 @@ import { bayrakAcikMi } from '../sk/sk.service';
 import { SK_WS_KARE_TURU, SK_YAYIN_KANALI } from '../sk/sk.yayin';
 import { TRAIN_VARISI, bekleyenPushuIptalEt, bildir, turOlayiAnahtari, type TrainBildirimi, type TrainBildirimMetni, type TrainDil } from './bildirim';
 import { redisCanliFiyat, sembolTabani, sonIslemFiyati, type CanliFiyatKaynagi } from './canli.fiyat';
-import { binancePerpKaynagi, markAraligi, perpGirdisi, type PerpKaynagi } from './perp.kaynak';
+import { binancePerpKaynagi, markAraligi, perpGirdisi, perpIslemMumKaynagi, type PerpKaynagi } from './perp.kaynak';
 import { trainIcerigi, type TrainIcerigi } from './icerik.yukleyici';
 import { ustalikDurumu } from './ilerleme.service';
 import { kartBolgesi, kartMumSecimi, kartOkumasi, kartTahmini, kartYaymasi, sunucuAcarMi, trainKalipKaydi } from './kalip.kayit';
@@ -233,8 +233,11 @@ export interface KalipEki {
    * P08-perp · KARAR 40/41: kalıbın piyasası Binance USDⓈ-M perpetual. Canlı fiyat = perp son işlem + mark
    * (`perp.kaynak.ts`), bütün mumlar (bağlam, hat, karar öncesi) 1m/1h MARK mumu, `siradakiOlayMs` = funding
    * anı (olay = gerçek funding kaydı). Spot `market:ticks` bu kalıba hiç gitmez.
+   * P15 · S-P15-M (P15-PLAN d1 E1): `usdm-perp-islem` — canlı = YALNIZ perp son işlem (mark okunmaz, mark
+   * bayatlığı OFFLINE yapmaz), bütün mumlar (bağlam, önizleme, bekleme, hat) perp SON-İŞLEM mumu
+   * (`fapi/v1/klines`), kopuş taraması perp son-işlem tazeliği. `usdm-perp` dalları dokunulmaz (P08 diff 0).
    */
-  piyasa?: 'usdm-perp';
+  piyasa?: 'usdm-perp' | 'usdm-perp-islem';
   /**
    * TS-K · Sefer karnesi (BITTI|IFLAS anında, `karneJson`; istemci hesaplamaz §3.11).
    * `dersTurlari` = oyuncunun bu dersteki BÜTÜN turları (P04 ana cümlesi bütün bölgelerden).
@@ -634,6 +637,8 @@ export interface TurOrtami {
   mumlar?: MumKaynagi;
   /** P08-perp · USDⓈ-M perp kaynağı (varsayılan Binance fapi, anahtarsız). */
   perp?: PerpKaynagi;
+  /** P15 · `usdm-perp-islem`: perp son-işlem mum kaynağı (varsayılan Binance `fapi/v1/klines`, anahtarsız). */
+  perpIslemMumlari?: MumKaynagi;
   /** TS-K · P07 defteri (varsayılan `derinlik.ts › derinlikAl`). */
   derinlik?: (sembol: string, limit: number, secenek: { enErkenMs?: number }) => Promise<DerinlikSonucu>;
   /** S-P07 · P07 24 saat özeti (varsayılan `hacim24.ts › hacim24Al`). */
@@ -963,13 +968,14 @@ export class TurServisi implements HatServisi {
     const o = s.durum === 'ACIK' ? this.oynanabilir(s.dersId) : null;
     if (!o?.kalip.bekleme) return bos;
     const simdi = this.o.saat();
-    const kaynak = this.o.mumlar ?? binanceMumKaynagi();
+    const islemMi = o.kalip.piyasa === 'usdm-perp-islem'; // S-P15-M: P15 izleme perp son-işlem mumu + canlısı
+    const kaynak = islemMi ? this.perpIslemMumlari() : (this.o.mumlar ?? binanceMumKaynagi());
     try {
       return { ...bos, ...(await o.kalip.bekleme({
         dersId: o.ders.id, sabitler: o.ders.sabitler, simdiMs: simdi, tazeMs: this.o.tazeMs,
         turlar: s.turlar.map((t) => this.gorunum({ ...t, dolumlar: [] }, motorOku(t.sonucJson))),
-        kapanmisMumlar: (sembol, aralik, n) => this.onizlemeMumlari(sembol, aralik, n, simdi, kaynak),
-        canli: (sembol) => this.canliVarsa(sembol, simdi),
+        kapanmisMumlar: (sembol, aralik, n) => this.onizlemeMumlari(sembol, aralik, n, simdi, kaynak, islemMi ? 'perp' : 'spot'),
+        canli: (sembol) => this.canliVarsa(sembol, simdi, o.kalip.piyasa),
       })) };
     } catch (error) {
       logger.error('sk.train.bekleme_failed', { seferId: s.id, error: String((error as Error)?.message ?? error) });
@@ -989,6 +995,10 @@ export class TurServisi implements HatServisi {
         // S-P08 d1 · D1: önizlemeyle AYNI sembol memosu (1 sn) — 1 Hz GET /sefer × oyuncu Binance'e çarpılmaz.
         if (kalip.piyasa === 'usdm-perp') {
           out.set(t.id, await this.perpCanliPaylasimli(t.sembol, simdi));
+          continue;
+        }
+        if (kalip.piyasa === 'usdm-perp-islem') {
+          out.set(t.id, await this.perpIslemCanliVarsa(t.sembol, simdi)); // S-P15-M: yalnız son işlem, mark yok
           continue;
         }
         const c = await this.o.canli.son(t.sembol, simdi);
@@ -1086,13 +1096,12 @@ export class TurServisi implements HatServisi {
     if (!o?.kalip.onizleme) throw new HttpError(404, 'Preview not available', undefined, 'PREVIEW_NOT_FOUND');
     const simdi = this.o.saat();
     // S-P08: perp kalıbında ATR mumları da MARK mumu (açılış bağlamıyla aynı kaynak; memo anahtarı kaynağı taşır).
-    const perpMi = o.kalip.piyasa === 'usdm-perp';
-    const kaynak = perpMi ? this.perp().markMumlari : (this.o.mumlar ?? binanceMumKaynagi());
+    const kaynak = this.baglamMumKaynagi(o.kalip.piyasa);
     return o.kalip.onizleme({
       dersId: o.ders.id, sabitler: o.ders.sabitler, sorgu, simdiMs: simdi, bakiyeP1x: Number(sefer.bakiyeP1x),
-      kapanmisMumlar: (sembol, aralik, n) => this.onizlemeMumlari(sembol, aralik, n, simdi, kaynak, perpMi ? 'mark' : 'spot'),
-      perpCanli: (sembol) => this.perpCanliPaylasimli(sembol, simdi),
-      canli: (sembol) => this.canliVarsa(sembol, simdi),
+      kapanmisMumlar: (sembol, aralik, n) => this.onizlemeMumlari(sembol, aralik, n, simdi, kaynak, this.memoEtiketi(o.kalip.piyasa)),
+      perpCanli: (sembol) => (o.kalip.piyasa === 'usdm-perp-islem' ? this.perpIslemCanliVarsa(sembol, simdi) : this.perpCanliPaylasimli(sembol, simdi)),
+      canli: (sembol) => this.canliVarsa(sembol, simdi, o.kalip.piyasa),
       sonIslem: (sembol) => sonIslemFiyati(this.o.canli, sembol, simdi, this.o.tazeMs),
       // S-P07: açık turun iç durumu (P07 gösterim sırası) + defter ve 24 saat özeti (kalıp sorar; öteki kalıplar okumaz).
       acikTur: async () => {
@@ -1111,7 +1120,7 @@ export class TurServisi implements HatServisi {
    * atılır. Eksik veri (null) ya da hata memoda KALMAZ — sonraki istek yeniden dener (bayat/sahte yok).
    */
   private readonly onizlemeMemo = new Map<string, { son: number; p: Promise<Mum[] | null> }>();
-  private onizlemeMumlari(sembol: string, aralik: string, n: number, simdi: number, kaynak: MumKaynagi, tur: 'spot' | 'mark' = 'spot'): Promise<Mum[] | null> {
+  private onizlemeMumlari(sembol: string, aralik: string, n: number, simdi: number, kaynak: MumKaynagi, tur: 'spot' | 'mark' | 'perp' = 'spot'): Promise<Mum[] | null> {
     const son = sonHazirMumMs(aralik, simdi);
     // S-P11-2 (plan Q6): eskiyen kayıt yalnız AYNI kaynak · sembol · aralığın önceki sınırı. Önceden her çağrı sınırı farklı
     // BÜTÜN kayıtları siliyordu → iki aralık okuyan önizleme (P11: 1m + 15m) her istekte öbür aralığın memosunu düşürüp iki
@@ -1168,6 +1177,31 @@ export class TurServisi implements HatServisi {
     return this.o.perp ?? (this.perpOnbellegi ??= binancePerpKaynagi());
   }
 
+  private perpIslemOnbellegi: MumKaynagi | null = null;
+  /** S-P15-M: `usdm-perp-islem` mum kaynağı (perp son-işlem `fapi/v1/klines`). */
+  private perpIslemMumlari(): MumKaynagi {
+    return this.o.perpIslemMumlari ?? (this.perpIslemOnbellegi ??= perpIslemMumKaynagi());
+  }
+
+  /** Bağlam/önizleme mum kaynağı: P08 mark · P15 perp son işlem · öteki spot (P08 dalı bayt bayt eski davranış). */
+  private baglamMumKaynagi(piyasa: KalipEki['piyasa']): MumKaynagi {
+    if (piyasa === 'usdm-perp') return this.perp().markMumlari;
+    if (piyasa === 'usdm-perp-islem') return this.perpIslemMumlari();
+    return this.o.mumlar ?? binanceMumKaynagi();
+  }
+
+  /** Önizleme memo anahtarının kaynak etiketi (aynı sembol/aralık iki piyasada karışmaz). */
+  private memoEtiketi(piyasa: KalipEki['piyasa']): 'spot' | 'mark' | 'perp' {
+    return piyasa === 'usdm-perp' ? 'mark' : piyasa === 'usdm-perp-islem' ? 'perp' : 'spot';
+  }
+
+  /** S-P15-M: perp SON İŞLEM (mark okunmaz); `tazeMs` içinde değilse ya da okunamazsa null. */
+  private async perpIslemCanliVarsa(sembol: string, simdi: number): Promise<CanliFiyat | null> {
+    const islem = await this.perp().sonIslem(sembol).catch(() => null);
+    const c: CanliFiyat | null = islem ? { sembol, fiyat: islem.fiyat, zamanMs: islem.zamanMs, kaynak: `perp-son-islem:${islem.kimlik}` } : null;
+    return canliTazeMi(c, simdi, this.o.tazeMs) ? c : null;
+  }
+
   /**
    * P08-perp canlı fiyatı: borsanın son perp işlemi (dolum) + canlı mark (tetik, sıradaki funding anı);
    * ikisi de `tazeMs` içinde olmalı. `araBasMs` verilirse (tur içi karar) işlenmemiş dakikaların mark
@@ -1189,6 +1223,12 @@ export class TurServisi implements HatServisi {
 
   private async canliTaze(sembol: string, simdi: number, piyasa?: KalipEki['piyasa'], araBasMs: number | null = null): Promise<CanliFiyat> {
     if (piyasa === 'usdm-perp') return this.perpCanliTaze(sembol, simdi, araBasMs);
+    if (piyasa === 'usdm-perp-islem') {
+      // S-P15-M (d1 E1): yalnız son işlem; mark bayatlığı P15'i OFFLINE yapmaz.
+      const c = await this.perpIslemCanliVarsa(sembol, simdi);
+      if (!c) throw new TrainHatasi('MARKET_OFFLINE', 'Live price is stale', { neden: 'CANLI_BAYAT', piyasa });
+      return c;
+    }
     const c = await this.o.canli.son(sembol, simdi);
     if (!canliTazeMi(c, simdi, this.o.tazeMs)) {
       throw new TrainHatasi('MARKET_OFFLINE', 'Live price is stale', { yasMs: c ? simdi - c.zamanMs : null });
@@ -1196,7 +1236,9 @@ export class TurServisi implements HatServisi {
     return c!;
   }
 
-  private async canliVarsa(sembol: string, simdi: number): Promise<CanliFiyat | null> {
+  /** Taze canlı ya da null (409 değil). `usdm-perp-islem` → perp son işlem; öteki piyasalar (P08 dahil) spot — eski davranış. */
+  private async canliVarsa(sembol: string, simdi: number, piyasa?: KalipEki['piyasa']): Promise<CanliFiyat | null> {
+    if (piyasa === 'usdm-perp-islem') return this.perpIslemCanliVarsa(sembol, simdi);
     if (!sembolTabani(sembol)) return null;
     const c = await this.o.canli.son(sembol, simdi);
     return canliTazeMi(c, simdi, this.o.tazeMs) ? c : null;
@@ -1256,12 +1298,12 @@ export class TurServisi implements HatServisi {
   private istemciBaglami(o: OynanabilirDers, sefer: SkTrainSefer, karar: Record<string, unknown>, anahtar: string | null): IstemciTurBaglami {
     const simdi = this.o.saat();
     // P08-perp: ATR bağlamı da MARK mumlarından (tetik ve uyarı aynı fiyatla ölçülür).
-    const kaynak = o.kalip.piyasa === 'usdm-perp' ? this.perp().markMumlari : (this.o.mumlar ?? binanceMumKaynagi());
+    const kaynak = this.baglamMumKaynagi(o.kalip.piyasa);
     return {
       dersId: o.ders.id, seferId: sefer.id, sabitler: o.ders.sabitler, karar, simdiMs: simdi, bakiyeP1x: Number(sefer.bakiyeP1x), hedefTur: sefer.hedefTur, bitenTur: sefer.bitenTur, anahtar,
       // P09 tur hızı: kilit, önizlemeyle AYNI memodan okur (aynı `sonHazirMumMs` sınırında kapanmış mumlar aynıdır; önizleme
       // aynı `n`i ister) → oyuncu önizlemeyi görüp kilitlediğinde Binance'e yeni istek yok. Memo yoksa `sonKapanmisMumlar` aynen.
-      kapanmisMumlar: (sembol, aralik, n) => this.onizlemeMumlari(sembol, aralik, n, simdi, kaynak, o.kalip.piyasa === 'usdm-perp' ? 'mark' : 'spot'),
+      kapanmisMumlar: (sembol, aralik, n) => this.onizlemeMumlari(sembol, aralik, n, simdi, kaynak, this.memoEtiketi(o.kalip.piyasa)),
       olusanMum: async (sembol, aralik) => {
         const ms = aralikMs(aralik);
         if (ms === null) return null;
@@ -1354,6 +1396,15 @@ export class TurServisi implements HatServisi {
   }
 
   /**
+   * S-P15-M (P15-PLAN d1 §3 ders 10 b): sunucunun iç kararı — oyuncu yokken (P15 seçimsiz çağrının donmuş
+   * akış rozeti). `turAcSunucu` eşi; motorun kilit yolu (`kararVerIc`) aynen: süzgeç yok, oyuncu kararı
+   * sayılmaz, `kararSonrasi` yok. Kalıbın `kararVer`'i iç kararı kendisi doğrular.
+   */
+  async kararVerSunucu(turId: string, karar: unknown): Promise<TurDto> {
+    return this.kararVerIc(null, turId, karar, { oyuncu: false, icKarar: true });
+  }
+
+  /**
    * Tur içi karar. `oyuncu`: oyuncunun kararı (kalıbın `istemciKarari` süzgeci
    * uygulanır, tur oyuncu kararı sayılır, ardından `kararSonrasi`); değilse
    * aynı isteğin SUNUCU devamı (P07 dolumu: oyuncu kilitledi, sunucu gerçek
@@ -1380,7 +1431,7 @@ export class TurServisi implements HatServisi {
     const k = kalip.kararCanliFiyatGerekir;
     const gerekir = k === undefined ? kalip.canliFiyatGerekir : typeof k === 'function' ? k(karar) : k;
     // B2: gerekmiyorsa bayat fiyat 409 değildir — taze varsa verilir, yoksa null.
-    const canli = gerekir ? await this.canliTaze(t0.sembol, simdi, kalip.piyasa, araBasMs) : await this.canliVarsa(t0.sembol, simdi);
+    const canli = gerekir ? await this.canliTaze(t0.sembol, simdi, kalip.piyasa, araBasMs) : await this.canliVarsa(t0.sembol, simdi, kalip.piyasa);
 
     const sonuc = await this.o.db.$transaction(async (tx) => {
       await this.kilitle(tx, t0.seferId, t0.id);
@@ -1651,8 +1702,10 @@ export class TurServisi implements HatServisi {
       try {
         const kalip = kaliplar.find((k) => k.id === t.kalip)!;
         const m = motorOku(t.sonucJson);
-        if (!taze.has(t.sembol)) taze.set(t.sembol, (await this.canliVarsa(t.sembol, simdi)) !== null);
-        const canliTaze = taze.get(t.sembol)!;
+        // S-P15-M: tazelik turun piyasasında ölçülür (P15 perp son işlem); anahtar piyasayı taşır.
+        const tk = `${kalip.piyasa ?? 'spot'}|${t.sembol}`;
+        if (!taze.has(tk)) taze.set(tk, (await this.canliVarsa(t.sembol, simdi, kalip.piyasa)) !== null);
+        const canliTaze = taze.get(tk)!;
         if (!kalip.kopusVoidEdilirMi!(m.sabitler, this.gorunum(t, m), simdi, canliTaze)) continue;
         const v = await this.voidEt(t.id, KOPUS_VOID_NEDENI, { canliTaze }, an);
         if (v.durum === 'VOID' && v.kapandi?.getTime() === simdi) sayi += 1;
