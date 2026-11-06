@@ -164,7 +164,7 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     const iz = {
       satirlar: [satir], akisKapsam: { tam: true, kapsamBas: 1793836800000 }, sonEmirler: [emir, emir, emir, emir],
       buMum: [{ sembol: 'BTCUSDT', mumMs: 1793839500000, short$: 12000, long$: 0, nShort: 1, nLong: 0, kismi: false, takerPayi: 0.55 }],
-      cagriRozeti: { turId: 't1', sembol: 'BTCUSDT', yon: 1, akis: { sinif: 'on', sikisan$: 12000, karsi$: 0, nSikisan: 1, nKarsi: 0, kismi: false }, takerPayi: null },
+      cagriRozeti: { sembol: 'BTCUSDT', kirilimMumMs: 1793839500000, yon: 1, akis: { sinif: 'on', sikisan$: 12000, karsi$: 0, nSikisan: 1, nKarsi: 0, kismi: false }, takerPayi: null },
     };
     expect(P15IzlemeSemasi.safeParse(iz).success).toBe(true);
     for (const x of [{ ...iz, sonEmirler: [emir, emir, emir, emir, emir] }, { ...iz, sonEmirler: [{ ...emir, taraf: 'BUY' }] }, { ...iz, satirlar: [{ ...satir, hal: 'kayit' }] }, { ...iz, fazla: 1 }])
@@ -192,7 +192,7 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     for (const x of [{ ...karne, puan: 3 }, { ...karne, secim: { ...karne.secim, BEKLE: { n: 0, netP1x: null } } }, { ...karne, akis: { ...karne.akis, gap: say } }, { ...karne, bekleEngel: { n: 0 } }])
       expect(SikismaKarnesiSemasi.safeParse(x).success).toBe(false);
   });
-  it('S-P15-1 · i18n: 53 P15 anahtarı EN + TR aynı yer tutucularla; TR onay defterinde; ortak rol sözleri P03/P10/etiket anahtarlarında (kopya yok)', () => {
+  it('S-P15-1 · i18n: 53 P15 anahtarı EN + TR aynı yer tutucularla; Onay 227 ONAY → defterde değil; ortak rol sözleri P03/P10/etiket anahtarlarında (kopya yok)', () => {
     const oku = (d: string) => JSON.parse(fs.readFileSync(path.join(__dirname, `../../src/content/sk/i18n/${d}/train.json`), 'utf8')) as Record<string, string>;
     const [EN, TR] = [oku('en'), oku('tr')];
     const p15 = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p15.')).sort();
@@ -201,7 +201,7 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     const yt = (v: string) => (v.match(/\{\{p\d\}\}/g) ?? []).sort();
     for (const k of p15(EN)) expect([k, yt(TR[k]!)]).toEqual([k, yt(EN[k]!)]);
     const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '../../src/content/sk/index.json'), 'utf8'));
-    expect(p15(TR).map((k) => `train:${k}`).filter((k) => !manifest.i18n.onaysiz.tr.includes(k))).toEqual([]);
+    expect(p15(TR).map((k) => `train:${k}`).filter((k) => manifest.i18n.onaysiz.tr.includes(k))).toEqual([]);
     // pilot baytı: sınıf rozeti ve seçim tuşları (P15-T099:662 · :362-364)
     expect([EN['p15.akis.on'], EN['p15.akis.off'], EN['p15.akis.part'], TR['p15.akis.on'], TR['p15.akis.off'], TR['p15.akis.part']])
       .toEqual(['FORCED FLOW', 'NO FORCED FLOW', 'PART MEASURED', 'ZORUNLU AKIŞ', 'AKIŞ YOK', 'KISMEN ÖLÇÜLDÜ']);

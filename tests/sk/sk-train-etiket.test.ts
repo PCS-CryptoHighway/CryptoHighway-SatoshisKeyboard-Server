@@ -735,6 +735,20 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     }
   });
 
+  it('onay 227: P15 (S-P15-1) 53 satır TR + EN onaylı baytta (tek mühür; `p15.cevrimdisi` TR DÜZELT «verisi»); defter boş', () => {
+    // `DENETIM-TR-ONAY-227.md` (başka göz): 53 ONAY, 1 bayt: «akışı» → «verisi» («akış» bu derste ölçülen sınıfın adı; ÇEVRİMDIŞI
+    // hâli rozetle karışmasın). Mühür = sha256[:12] of JSON [[anahtar, değer], …] anahtar sırasıyla (ONAY_220 biçimi).
+    const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
+    const p15 = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p15.')).sort();
+    expect(p15(TR)).toEqual(p15(EN));
+    expect(p15(TR)).toHaveLength(53);
+    const muhur = (j: Record<string, string>) => sha(JSON.stringify(p15(j).map((k) => [k, j[k]])));
+    expect([muhur(TR), muhur(EN)]).toEqual(['0f16a6aaa25d', '1566f5a73c4b']);
+    expect(TR['p15.cevrimdisi']).toBe('Canlı fiyat da zorla çıkış verisi de yok; çağrı açılmaz. Veri gelince nöbet sürer.');
+    const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
+    expect(p15(TR).filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
+  });
+
   it('onay 223: P11 (S-P11-1) 38 satır TR + EN onaylı baytta (tek mühür); defter boş', () => {
     // `DENETIM-TR-ONAY-223.md` (başka göz): 38/38 ONAY, bayt aynen. Mühür = sha256[:12] of JSON [[anahtar, değer], …] anahtar
     // sırasıyla (ONAY_220 biçimi). EN `p11.kalan_one` + `_other` onaydan sonra KARAR (orkestra 11-06, «them» belirsizliği; iniş

@@ -419,7 +419,7 @@ export const P15IzlemeSemasi = z
     sonEmirler: z.array(P15SonEmirSemasi).max(4),
     buMum: z.array(P15BuMumSemasi),
     cagriRozeti: z
-      .object({ turId: z.string(), sembol: z.string(), yon: z.union([z.literal(1), z.literal(-1)]), akis: AkisRozetiSemasi, takerPayi: takerPayi.nullable() })
+      .object({ sembol: z.string(), kirilimMumMs: z.number().int().nonnegative(), yon: z.union([z.literal(1), z.literal(-1)]), akis: AkisRozetiSemasi, takerPayi: takerPayi.nullable() })
       .strict()
       .nullable(),
   })

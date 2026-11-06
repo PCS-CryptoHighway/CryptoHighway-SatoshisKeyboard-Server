@@ -1,6 +1,6 @@
 # DURUM — Server
 
-## 2026-11-06 · 536 · S-P15-1 — P15 şema + i18n (`sikisma` sözleşmesi) · dal `sk-536-p15-1` ← sk c18a99b8 (S-P15-0+M indi) · worktree `../Server-536` · Opus 5.5 · orkestra local_938ef051 · **iOS eşi I-P15a-1 (546) aynı saatte; iniş orkestranın**
+## 2026-11-06 · 536 · S-P15-1 — P15 şema + i18n (`sikisma` sözleşmesi) · dal `sk-536-p15-2` (1m `sk-536-p15-1m`) ← sk 8b2fc5a4 (S-P15-0+M indi; ilk taban c18a99b8) · worktree `../Server-536` · Opus 5.5 · orkestra local_938ef051 · **iOS eşi I-P15a-1 (546) aynı saatte; iniş orkestranın**
 - **Neden:** `P15-PLAN-2026-11-06.md` §3 Dalga 2 (S-P15-1) · «Sözleşme» · «Tur içi» · «Uçlar» · ders 2 (şema + i18n aynı saat) · ders 3 (ortak parça). Kalıp davranışı YOK (S-P15-2); yalnız sözleşme.
 - **`train.schema.ts`:**
   - `AKIS_SINIFLARI` · `AkisRozetiSemasi` (superRefine: sınıf sayılarla tutarlı — okuma yok → `part` + sayılar null + `kismi`; `kismi` → `part`; sıkışan > 0 ∧ > karşı → `on`; değilse `off`; pilot P15-T099:493) · `AkisKapsamSemasi`.
@@ -10,6 +10,7 @@
 - **Testler:** `sk-train-k` S-P15-1 ×3 (rozet tutarlılık 11 vaka, gövde/iç karar/görünür durum/önizleme, p15Izleme + SeferDto, sonuç alan kümesi, karne, i18n parite + rol); `sk-train-etiket` defter filtresi P15'e açıldı. Hedefli 6 süit 398/398 (21:03, kilit boşken).
 - **iOS eşine not:** `side-session-notes/…/536-sp15-1-sozlesme.md` (anahtar listesi + şema tablosu).
 - **Açık (orkestraya):** kart «akış kapsam satırı» (`DersKartiDto` alanı) bu dilimde yok; önizleme + `p15Izleme.akisKapsam` var.
+- **S-P15-1m · Onay 227 mühür** (`DENETIM-TR-ONAY-227.md`): 53 ONAY, 1 bayt — `p15.cevrimdisi` TR «zorla çıkış akışı» → «zorla çıkış verisi» («akış» bu derste ölçülen sınıfın adı). Mühür `sk-train-etiket` «onay 227» (TR 0f16a6aaa25d · EN 1566f5a73c4b); onaysız defter boş (`index.json` + `soz-374` L4). Kart akış satırı → KUYRUK S-P15-K (orkestra). · Sözleşme düzeltmesi: `p15Izleme.cagriRozeti` çağrıyı `turId` yerine `kirilimMumMs` ile tanır (bekleme bağlamı tur kimliği taşımaz; sembol + kırılım mumu çağrıyı tekil tanımlar).
 ## 2026-11-07 · 542 · S-P14-2bm — Onay 228 mührü (S-P14-2b'nin 8 TR sözü) · dal `sk-p14-2bm` ← ffede6b8 · **iniş orkestranın, 544 I-P14 aynasıyla aynı saatte**
 - **Onay 228** (`DENETIM-TR-ONAY-228.md`, başka göz): 7 ONAY · 1 DEĞİŞTİR. `train:p14.olay.adim.duz` TR «Adım {{p1}} / {{p2}}: düz {{p3}} fiyatından aldı, hızlı almadı.» → «Adım {{p1}} / {{p2}}: düz plan {{p3}} fiyatından aldı, hızlı plan almadı.» (zil bağlamsız okunur: «düz $…» fiyat sıfatı, «hızlı almadı» «çabuk almadı» sanılırdı; pilot :205 «Düz plan / Hızlı plan»). EN değişmedi.
 - **Tutarlılık (orkestra notu):** `iki` («iki plan da …») ve `void` («İki plan da almadı.») zaten «plan» sözünü taşıyor → değişiklik gerekmedi.

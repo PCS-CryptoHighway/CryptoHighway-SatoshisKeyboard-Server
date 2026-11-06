@@ -657,7 +657,7 @@
  "p15.alt": "ALT",
  "p15.yukleniyor": "Son 20 mum yükleniyor",
  "p15.aralikNotu": "Aralık yalnız kapanmış canlı mumlardan çizilir.",
- "p15.cevrimdisi": "Canlı fiyat da zorla çıkış akışı da yok; çağrı açılmaz. Veri gelince nöbet sürer.",
+ "p15.cevrimdisi": "Canlı fiyat da zorla çıkış verisi de yok; çağrı açılmaz. Veri gelince nöbet sürer.",
  "p15.zorlaCikan.baslik": "Zorla çıkan · bu mum",
  "p15.zorlaCikan.short": "ZORLA ÇIKAN SHORT",
  "p15.zorlaCikan.long": "ZORLA ÇIKAN LONG",
