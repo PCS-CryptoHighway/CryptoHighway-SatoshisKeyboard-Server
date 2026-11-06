@@ -10,6 +10,7 @@
  */
 import redisClient from '../../core/config/redis';
 import {
+  LIQ_KEEP_MS,
   LIQ_ONEK,
   MIKRO,
   dkKovalari,
@@ -95,3 +96,34 @@ export async function akisOku(
   return { sikisan$: s.usd, karsi$: c.usd, nSikisan: s.n, nKarsi: c.n, kismi, kapsamBas, altSinir: true };
 }
 
+
+/** S-P15-2 · son zorunlu emir (pilot P15:767-768): zorla kapanan TARAF (BUY = short çıktı, SELL = long çıktı). */
+export interface SonZorunluEmir {
+  sembol: LiqSym;
+  taraf: 'short' | 'long';
+  usd: number;
+  zamanMs: number;
+}
+
+/**
+ * S-P15-2 · nöbetin «son zorunlu emirler» satırları: semboller arası en yeni `n` ham olay (`[simdi − 3 sa, simdi]`,
+ * ham saklama). Okunamayan üye atlanır; sıra zamanı azalan. Toplam değil, tek emir büyüklüğü (alt sınır sözü yok).
+ */
+export async function sonZorunluEmirler(
+  semboller: readonly LiqSym[],
+  n: number,
+  simdi: number,
+  r: Pick<typeof redisClient, 'zRange'> = redisClient,
+  onek: string = LIQ_ONEK,
+): Promise<SonZorunluEmir[]> {
+  const k = liqAnahtar(onek);
+  const hepsi: SonZorunluEmir[] = [];
+  for (const sym of semboller) {
+    const uyeler = await r.zRange(k.ham(sym), simdi, simdi - LIQ_KEEP_MS, { BY: 'SCORE', REV: true, LIMIT: { offset: 0, count: n } });
+    for (const u of uyeler) {
+      const o = hamUyeCoz(u);
+      if (o) hepsi.push({ sembol: sym, taraf: o.S === 'BUY' ? 'short' : 'long', usd: o.usdMikro / MIKRO, zamanMs: o.T });
+    }
+  }
+  return hepsi.sort((a, b) => b.zamanMs - a.zamanMs || a.sembol.localeCompare(b.sembol)).slice(0, n);
+}

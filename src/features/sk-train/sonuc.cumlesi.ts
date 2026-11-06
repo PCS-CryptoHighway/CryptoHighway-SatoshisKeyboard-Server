@@ -198,6 +198,39 @@ export function p03Cumleleri(s: P03CumleGirdisi): CumleSatiri[] {
   return out;
 }
 
+// ─── P15 (pilot `sentence(list)` P15-T099:835-847) ─────────────────────────
+
+export interface P15CumleGirdisi {
+  /** Sayılan (seçimli) puanlanmış kırılım sayısı — pilot `counted()` listesi. */
+  kirilim: number;
+  akis: Record<'on' | 'off' | 'part', { n: number; tuttu: number }>;
+  secim: Record<'GIT' | 'TERS' | 'GEC', { n: number; netP1x: number | null }>;
+  ucretP1x: number;
+}
+
+/**
+ * Pilot iki cümlesi (P15-T099:835-847) satırlara bölünür; anahtarlar ve yer tutucular `p15.json › sonucCumleleri` (C-P15):
+ * `akisli` {n, on} · `akisliTuttu` {h} · `akissiz` {off, h} · `kismi` {p} (yalnız kısmen ölçülen varsa — pilot `if(part.length)`) ·
+ * `git` {r, net} · `ters` {f, net} · `gec` {p} · `ucret` {fee}. İşlem yoksa net `deger: null` → istemci «—» (pilot `netSum` null).
+ * Orkestra KARAR (DENETIM-INIS-SP15-2 N2; KARAR 10 dürüstlük): sıfırdan sıfır cümle YOK — bayrak kapalıyken her çağrı `part`
+ * olur ve pilot «0 of 0 held» basardı. `akisli` yalnız ölçülen (on/off) kırılım varsa, `akisliTuttu` yalnız on > 0, `akissiz`
+ * yalnız off > 0; ölçülemeyenler `kismi` satırında («n tanesi kısmen ölçüldü»).
+ */
+export function p15Cumleleri(s: P15CumleGirdisi): CumleSatiri[] {
+  const out: CumleSatiri[] = [];
+  if (s.akis.on.n + s.akis.off.n > 0) out.push(satir('akisli', { n: sayi(s.kirilim), on: sayi(s.akis.on.n) }));
+  if (s.akis.on.n > 0) out.push(satir('akisliTuttu', { h: sayi(s.akis.on.tuttu) }));
+  if (s.akis.off.n > 0) out.push(satir('akissiz', { off: sayi(s.akis.off.n), h: sayi(s.akis.off.tuttu) }));
+  if (s.akis.part.n > 0) out.push(satir('kismi', { p: sayi(s.akis.part.n) }));
+  out.push(
+    satir('git', { r: sayi(s.secim.GIT.n), net: para(s.secim.GIT.netP1x) }),
+    satir('ters', { f: sayi(s.secim.TERS.n), net: para(s.secim.TERS.netP1x) }),
+    satir('gec', { p: sayi(s.secim.GEC.n) }),
+    satir('ucret', { fee: tutar(s.ucretP1x) }),
+  );
+  return out;
+}
+
 // ─── P04 (pilot `sentence(zs)` P04:694-707 — dal `bolgeCumleleri`'nde) ─────
 
 export type BolgeCumlesiGirdisi =

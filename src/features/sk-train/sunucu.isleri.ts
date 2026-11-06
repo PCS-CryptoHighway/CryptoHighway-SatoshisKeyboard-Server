@@ -31,7 +31,7 @@ import { ATR_GECMISI } from './atr';
 import { TRAIN_VARISI, bildir, turOlayiAnahtari } from './bildirim';
 import type { CanliFiyatKaynagi } from './canli.fiyat';
 import type { TrainIcerigi } from './icerik.yukleyici';
-import { TERMINAL_TUR_DURUMLARI, TrainHatasi, canliTazeMi, type DersSabitleri } from './kalip.arayuz';
+import { TERMINAL_TUR_DURUMLARI, TrainHatasi, canliTazeMi, type CanliFiyat, type DersSabitleri } from './kalip.arayuz';
 import {
   YENI_IZLEYICI,
   aralikTazeMi,
@@ -43,8 +43,10 @@ import {
   type CagriDurumu,
   type KirilimIzleyici,
 } from './kalip/cagri';
+import { sikismaAc, type SikismaDurumu } from './kalip/sikisma';
 import { p05BeklemeBitisi, p05IsaretAra, p05IsaretDersiMi, type P05Kurulum } from './kalip/tp-sl-tur';
 import { sonHazirMumMs, sonKapanmisMumlar, type MumKaynagi } from './mum.service';
+import { p15IcKarari, varsayilanP15Okuyuculari, type P15Okuyuculari } from './p15.okuma';
 import { p02KapanistaIsle, type TrainSinyalBildirici } from './sinyal.service';
 import { motorOku, type TurServisi } from './tur.service';
 import type { TurDto } from './train.schema';
@@ -57,6 +59,13 @@ export interface SunucuIsleriOrtami {
   canli: CanliFiyatKaynagi;
   tazeMs: number;
   bildirici: TrainSinyalBildirici;
+  /**
+   * S-P15-2 · P15 (`usdm-perp-islem`): perp SON-İŞLEM 15m mumları + perp son işlem canlı fiyatı (mark yok). Yoksa
+   * P15 işi hiç çalışmaz (çağrı açılmaz; spot yedeğe DÜŞMEZ — d1 E1).
+   */
+  perpIslem?: { mumlar: MumKaynagi; canli(sembol: string, simdiMs: number): Promise<CanliFiyat | null> };
+  /** S-P15-2: P15 akış/taker okuyucuları (seçimsiz çağrının donmuş rozeti); yoksa üretim okuyucuları. */
+  p15Okuyuculari?: P15Okuyuculari;
 }
 
 export interface SunucuIsiSonucu {
@@ -66,6 +75,10 @@ export interface SunucuIsiSonucu {
   p05: number;
   /** Açılan P03 çağrısı. */
   p03: number;
+  /** S-P15-2: açılan P15 çağrısı. */
+  p15: number;
+  /** S-P15-2: akışı sunucunun yazdığı (seçimsiz) P15 çağrısı. */
+  p15Akis: number;
 }
 
 /** P02 penceresi push metni: olgu (yön · sembol · gerçek son süre), vaat yok (KARAR 14c · 37). */
@@ -81,9 +94,13 @@ export function sinyalPushMetni(dersId: string, yon: 'LONG' | 'SHORT', sembol: s
  * Blok 533 · KARAR 138: P03 kırılım çağrısı / P05 işaret push metni — P02 ile aynı biçim (olgu: yön · sembol ·
  * gerçek son süre; vaat ve uydurma aciliyet yok). P03 penceresi 60 sn → saniyeli saat.
  */
-export function turOlayiPushMetni(tur: 'cagri' | 'isaret', dersId: string, yon: 'LONG' | 'SHORT', sembol: string, bitis: Date) {
-  const saat = bitis.toISOString().slice(11, tur === 'cagri' ? 19 : 16);
-  const baslik = tur === 'cagri' ? { en: 'Train · range break', tr: 'Train · kırılım' } : { en: 'Train · move flagged', tr: 'Train · hareket işaretlendi' };
+export function turOlayiPushMetni(tur: 'cagri' | 'isaret' | 'sikisma', dersId: string, yon: 'LONG' | 'SHORT', sembol: string, bitis: Date) {
+  const saat = bitis.toISOString().slice(11, tur === 'isaret' ? 16 : 19);
+  const baslik = tur === 'cagri'
+    ? { en: 'Train · range break', tr: 'Train · kırılım' }
+    : tur === 'sikisma'
+      ? { en: 'Train · perp range break', tr: 'Train · perp kırılım' } // S-P15-2 (d1 K8): P15 metni; P03 baytı aynı
+      : { en: 'Train · move flagged', tr: 'Train · hareket işaretlendi' };
   return {
     en: { baslik: baslik.en, govde: `${dersId} · ${yon} ${sembol} · until ${saat} UTC` },
     tr: { baslik: baslik.tr, govde: `${dersId} · ${yon} ${sembol} · ${saat} UTC'ye kadar` },
@@ -128,6 +145,9 @@ export class TrainSunucuIsleri {
   /** `<dersId>|<sembol>` → P03 kırılım izleyicisi + o anki aralık. */
   private readonly p03Iz = new Map<string, KirilimIzleyici>();
   private readonly p03Aralik = new Map<string, { hazirMs: number; mumlar: Mum[]; aralik: CagriAraligi | null }>();
+  /** S-P15-2: `<dersId>|<sembol>` → P15 kırılım izleyicisi + perp son-işlem aralığı (P03'ünkinden ayrı). */
+  private readonly p15Iz = new Map<string, KirilimIzleyici>();
+  private readonly p15Aralik = new Map<string, { hazirMs: number; mumlar: Mum[]; aralik: CagriAraligi | null }>();
 
   constructor(private readonly o: SunucuIsleriOrtami) {}
 
@@ -136,13 +156,13 @@ export class TrainSunucuIsleri {
    * ortak bütçe). Yön, sembol ve gerçek son süre turun görünür durumundan (P03 `sonKararMs`, P05
    * `pencereBitisMs`); bildirim düşerse tur açılmış kalır (bildirim defter değildir).
    */
-  private async olayBildir(userId: string, dersId: string, tur: 'cagri' | 'isaret', t: TurDto): Promise<void> {
+  private async olayBildir(userId: string, dersId: string, tur: 'cagri' | 'isaret' | 'sikisma', t: TurDto): Promise<void> {
     if (!this.o.bildirici.turOlayiAcildi) return;
     try {
       const g = (t.gorunurDurum ?? {}) as { sonKararMs?: unknown; pencereBitisMs?: unknown; yon?: unknown };
-      const bitis = tur === 'cagri' ? g.sonKararMs : g.pencereBitisMs;
+      const bitis = tur === 'isaret' ? g.pencereBitisMs : g.sonKararMs;
       if (typeof bitis !== 'number') throw new RangeError('son süre yok');
-      const yon = tur === 'cagri' ? (Number((t.karar as { yon?: unknown }).yon) > 0 ? 'LONG' : 'SHORT') : g.yon === 'SHORT' ? 'SHORT' : 'LONG';
+      const yon = tur !== 'isaret' ? (Number((t.karar as { yon?: unknown }).yon) > 0 ? 'LONG' : 'SHORT') : g.yon === 'SHORT' ? 'SHORT' : 'LONG';
       await this.o.bildirici.turOlayiAcildi({ userId, turId: t.id, dersId, tur, yon, sembol: t.sembol, bitis: new Date(bitis) });
     } catch (error) {
       logger.warn('sk.train.olay_bildirim_failed', { turId: t.id, olay: turOlayiAnahtari(t.id), error: String((error as Error)?.message ?? error) });
@@ -161,8 +181,8 @@ export class TrainSunucuIsleri {
   }
 
   async tikle(an: Date): Promise<SunucuIsiSonucu> {
-    const sonuc: SunucuIsiSonucu = { p02: 0, p05: 0, p03: 0 };
-    for (const [ad, f] of [['p02', () => this.p02(an, sonuc)], ['p05', () => this.p05(an, sonuc)], ['p03', () => this.p03(an, sonuc)]] as const) {
+    const sonuc: SunucuIsiSonucu = { p02: 0, p05: 0, p03: 0, p15: 0, p15Akis: 0 };
+    for (const [ad, f] of [['p02', () => this.p02(an, sonuc)], ['p05', () => this.p05(an, sonuc)], ['p03', () => this.p03(an, sonuc)], ['p15', () => this.p15(an, sonuc)]] as const) {
       try {
         await f();
       } catch (error) {
@@ -276,6 +296,80 @@ export class TrainSunucuIsleri {
             logger.warn('sk.train.p03_cagri_acilamadi', { seferId: s.id, kod: error.kod });
           }
         }
+      }
+    }
+  }
+  // ── P15 (S-P15-2) ───────────────────────────────────────────────────────
+  /**
+   * P03 işinin perp kardeşi: perp son-işlem aralığı + perp son işlem fiyatıyla `kirilimAdimi`; kırılımda kapı açık
+   * seferlere çağrı (`sikismaAc`) + push (P15 metni). Akış yokluğu kırılımı DURDURMAZ (kabul g). Ayrıca karar
+   * penceresi biten ve akışı yazılmamış çağrılara (seçimsiz; ya da seçim sonrası okuması düşmüş) donmuş rozeti
+   * `kararVerSunucu` ile bir kez yazar — pencere sonu seçim anı, yoksa süre sonu (d1 E2 b).
+   */
+  private async p15(an: Date, sonuc: SunucuIsiSonucu): Promise<void> {
+    const p = this.o.perpIslem;
+    if (!p) return;
+    const t = an.getTime();
+    const ok = this.o.p15Okuyuculari ?? (this.p15OkuyucuOnbellegi ??= varsayilanP15Okuyuculari());
+    for (const d of await this.dersler('sikisma')) {
+      const c = cagriSabitleri(d.sabitler);
+      await this.p15Akislar(d, c.aralik, t, ok, sonuc);
+      for (const sym of c.semboller) {
+        const anahtar = `${d.id}|${sym}`;
+        const hazir = sonHazirMumMs(c.aralik, t);
+        let ar = this.p15Aralik.get(anahtar);
+        if (!ar || ar.hazirMs !== hazir) {
+          const mumlar = await sonKapanmisMumlar(sym, c.aralik, c.n, t, p.mumlar);
+          ar = { hazirMs: hazir, mumlar: mumlar ?? [], aralik: mumlar ? cagriAraligi(d.sabitler, mumlar) : null };
+          if (mumlar) this.p15Aralik.set(anahtar, ar);
+        }
+        const fiyat = await p.canli(sym, t).catch(() => null);
+        if (!canliTazeMi(fiyat, t, this.o.tazeMs) || !ar.aralik || !aralikTazeMi(d.sabitler, ar.aralik, fiyat!.zamanMs)) {
+          this.p15Iz.delete(anahtar); // pilot: bağlantı/aralık yoksa izleyici sıfırlanır
+          continue;
+        }
+        const adim = kirilimAdimi(this.p15Iz.get(anahtar) ?? YENI_IZLEYICI, ar.aralik, fiyat!.fiyat);
+        this.p15Iz.set(anahtar, adim.iz);
+        if (adim.yon === null) continue;
+        for (const s of d.seferler) {
+          const turlar = (await this.o.db.skTrainTur.findMany({ where: { seferId: s.id }, select: { sembol: true, durum: true, sonucJson: true } })).map((x) => ({
+            sembol: x.sembol, durum: x.durum, durumVerisi: motorOku(x.sonucJson).durumVerisi as SikismaDurumu,
+          }));
+          try {
+            const a = await sikismaAc(
+              { turAc: (g) => this.o.servis.turAcSunucu({ seferId: g.seferId, karar: g.karar, idemKey: g.idemKey }) },
+              { seferId: s.id, sabitler: d.sabitler, kapanmisMumlar: ar.mumlar, yon: adim.yon, canli: fiyat!, turlar },
+            );
+            const acilan = a ? await a : null;
+            if (acilan?.yeni) {
+              sonuc.p15 += 1;
+              await this.olayBildir(s.userId, d.id, 'sikisma', acilan.tur);
+            }
+          } catch (error) {
+            if (!(error instanceof TrainHatasi)) throw error;
+            logger.warn('sk.train.p15_cagri_acilamadi', { seferId: s.id, kod: error.kod });
+          }
+        }
+      }
+    }
+  }
+
+  private p15OkuyucuOnbellegi: P15Okuyuculari | null = null;
+
+  /** Karar penceresi biten (`t ≥ sonKararMs`), terminal olmayan, akışı yazılmamış P15 çağrıları → donmuş rozet. */
+  private async p15Akislar(d: { seferler: Array<{ id: string }> }, aralik: string, t: number, ok: P15Okuyuculari, sonuc: SunucuIsiSonucu): Promise<void> {
+    const turlar = await this.o.db.skTrainTur.findMany({
+      where: { seferId: { in: d.seferler.map((s) => s.id) }, kalip: 'sikisma', durum: { notIn: [...TERMINAL_TUR_DURUMLARI] } },
+      select: { id: true, sonucJson: true },
+    });
+    for (const x of turlar) {
+      const dv = motorOku(x.sonucJson).durumVerisi as SikismaDurumu;
+      if (dv.akis !== null || t < dv.sonKararMs) continue;
+      try {
+        await this.o.servis.kararVerSunucu(x.id, await p15IcKarari(ok, dv, aralik, dv.secimMs ?? dv.sonKararMs, t));
+        sonuc.p15Akis += 1;
+      } catch (error) {
+        logger.warn('sk.train.p15_akis_yazilamadi', { turId: x.id, kod: error instanceof TrainHatasi ? error.kod : String((error as Error)?.message ?? error) });
       }
     }
   }

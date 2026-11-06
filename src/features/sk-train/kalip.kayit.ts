@@ -10,7 +10,7 @@
  *      P07 0 · TUR · "-"         P08 BAL0 × 100 · null (kalıp bitirir) · MUM_ARALIK (1m)
  *      P09 iskelet: null (ders hazır değil; S-P09-2)
  *      P10 iskelet: null (ders hazır değil; S-P10-2)
- *      P15 iskelet: null (ders hazır değil; S-P15-2)
+ *      P15 0 · ROUND · IV (P03 sabitleri; piyasa usdm-perp-islem)
  *    Sayılar ders sabitlerinden okunur (koda gömülmez); başlangıcı pilotta
  *    olmayan derste 0 = kararlaşmış sıfır ("bu derste taşınan bakiye yok").
  *  · uç bağı (`istemciTurAc` / `istemciKarari` / `kararSonrasi`) — oyuncu
@@ -24,6 +24,7 @@
  */
 import { randomUUID } from 'crypto';
 
+import logger from '../../core/config/logger';
 import { HttpError } from '../../core/types/error';
 
 import type { Mum } from '../market/klines.service';
@@ -51,6 +52,10 @@ import { gecerliTurYeri, siraninTurYeri } from './tur.atama';
 import {
   BolgeGorunurDurumSemasi,
   CagriGorunurDurumSemasi,
+  P15IzlemeSemasi,
+  SikismaGorunurDurumSemasi,
+  SikismaKarnesiSemasi,
+  SikismaOnizlemeDtoSemasi,
   OnizlemeSorgusuSemasi,
   P02GorunurDurumSemasi,
   P11OnizlemeSorgusuSemasi,
@@ -150,7 +155,18 @@ import {
   type IkiliTahmin,
   type IkiliTurDurumu,
 } from './kalip/ikili';
-import { sikismaKalibi } from './kalip/sikisma';
+import {
+  sikismaGorunurDurum,
+  sikismaIstemciKarari,
+  sikismaIcKarariMi,
+  sikismaKalibi,
+  sikismaKarnesi,
+  sikismaKopusVoidEdilirMi,
+  sikismaTurAcIsle,
+  type SikismaAcilisi,
+  type SikismaDurumu,
+} from './kalip/sikisma';
+import { p15IcKarari, p15Nobet, varsayilanP15Okuyuculari, type P15Okuyuculari } from './p15.okuma';
 import { MUM_GECIKME_MS, aralikMs } from './mum.service';
 import { p02Ayari, p02GorunurDurum, p02Karnesi, sinyalSeferiKalibi, yeniSeferAcilisMs, type P02Durumu, type P02KarneIslemi, type P02Teklifi } from './kalip/sinyal-seferi';
 import {
@@ -184,6 +200,7 @@ import {
   p02BitisSatirlari,
   p02Cumleleri,
   p03Cumleleri,
+  p15Cumleleri,
   ikiliCumleleri,
   metinDegeri,
   p05Cumleleri,
@@ -1495,12 +1512,88 @@ const ikiliEki: KalipEki = {
   },
 };
 
-// ─── P15 · sikisma (S-P15-0 iskelet) ────────────────────────────────────────
+// ─── P15 · sikisma (S-P15-2) ────────────────────────────────────────────────
 
-/** P15-PLAN §3 Dalga 0: yalnız ad. `seferTanimi` null → ders HAZIR DEĞİL (listede yok); bağlar S-P15-2'de. */
-const sikismaEki: KalipEki = {
-  seferTanimi: () => null,
-};
+/**
+ * P15-PLAN §3 S-P15-2 · d1 E1/E2 · K2. Piyasa `usdm-perp-islem` (canlı + mumlar perp SON İŞLEM; mark yok).
+ * K2 (DENETIM-INIS-SP15-M): `kararOncesiMumlar` TANIMLANMAZ (karar yolu spot mum okurdu) · önizleme/bekleme
+ * `b.sonIslem` (spot) ÇAĞIRMAZ; perp canlı motorun `canli`/`perpCanli`sinden. Okumalar enjekte (`P15Okuyuculari`).
+ */
+export function sikismaEkiKur(o: P15Okuyuculari): KalipEki {
+  return {
+    seferTanimi(s) {
+      const c = cagriSabitleri(s);
+      return { baslangicP1x: 0, hedefTur: cagriSeferHedefi(s), aralik: c.aralik };
+    },
+    piyasa: 'usdm-perp-islem',
+    canliSembol: (_s, k) => String((k as { sembol: unknown }).sembol),
+    // Çağrıyı sunucu açar (perp aralık kırılımı); oyuncu açamaz.
+    sunucuAcar: () => true,
+    async istemciTurAc(b) {
+      return sikismaTurAcIsle(b.karar);
+    },
+    // Oyuncu gövdesi katı `{secim}`; rozet/taker yalnız sunucunun iç kararı.
+    istemciKarari: sikismaIstemciKarari,
+    // Seçim canlı perp fiyatı ister (GİT/TERS dolumu; GEÇ de tazelik kapısından geçer — P03 gibi); iç karar istemez
+    // (seçimsiz yazım OFFLINE'a takılmaz, kabul b).
+    kararCanliFiyatGerekir: (k) => !sikismaIcKarariMi(k),
+    /** d1 E2 a: seçimden sonra aynı istekte akış [kırılım mumu, seçim anı] + taker → `sunucuKarari`. İsteği düşürmez. */
+    async kararSonrasi(b) {
+      const dv = b.durumVerisi as SikismaDurumu;
+      if (dv.akis !== null || dv.secimMs === null) return;
+      try {
+        const c = cagriSabitleri(b.sabitler);
+        await b.sunucuKarari(await p15IcKarari(o, dv, c.aralik, dv.secimMs, Math.max(b.saat(), dv.secimMs)));
+      } catch (error) {
+        logger.warn('sk.train.p15_karar_sonrasi_failed', { turId: b.turId, error: String((error as Error)?.message ?? error) });
+      }
+    },
+    // Karar penceresinde perp tazeliği koptu → VOID offline (P03 yüklemi; tazelik `usdm-perp-islem` dalından).
+    kopusVoidEdilirMi: (_s, tur, simdi, taze) => !taze && sikismaKopusVoidEdilirMi(tur as { durum: typeof tur.durum; durumVerisi: SikismaDurumu }, simdi),
+    gorunurDurum: (s, tur) => SikismaGorunurDurumSemasi.parse(sikismaGorunurDurum(s, tur.durumVerisi as SikismaDurumu)),
+    async onizleme(b) {
+      const c = cagriSabitleri(b.sabitler);
+      const n = await p15Nobet(o, c.semboller, c.aralik, c.ivMs, b.simdiMs);
+      return SikismaOnizlemeDtoSemasi.parse({ kalip: 'sikisma', akisKapsam: n.akisKapsam });
+    },
+    /** P15 nöbeti: P03 ızgarası (aynı aralık kuralı, perp mumları) + akış kısmı + açık çağrının canlı rozeti (1 sn bellek). */
+    async bekleme(b) {
+      const c = cagriSabitleri(b.sabitler);
+      const turlar = b.turlar.filter((t) => t.kalip === 'sikisma');
+      const [mumlar, canli] = await Promise.all([Promise.all(c.semboller.map((x) => b.kapanmisMumlar(x, c.aralik, c.n))), Promise.all(c.semboller.map((x) => b.canli(x)))]);
+      const satirlar = p03Izleme(b.sabitler, {
+        araliklar: Object.fromEntries(c.semboller.map((x, i) => [x, mumlar[i] ? cagriAraligi(b.sabitler, mumlar[i]!) : null])),
+        canli: Object.fromEntries(c.semboller.map((x, i) => [x, canli[i]!])),
+        turlar: turlar.map((t) => ({
+          sembol: t.sembol, durum: t.durum, durumVerisi: t.durumVerisi as unknown as CagriDurumu, kirilimMumMs: (t.karar as SikismaAcilisi).kirilimMumMs,
+        })),
+        simdiMs: b.simdiMs, tazeMs: b.tazeMs,
+      });
+      if (!satirlar) return { p15Izleme: null };
+      const nobet = await p15Nobet(o, c.semboller, c.aralik, c.ivMs, b.simdiMs);
+      const acik = turlar.find((t) => sikismaKopusVoidEdilirMi({ durum: t.durum, durumVerisi: t.durumVerisi as SikismaDurumu }, b.simdiMs));
+      let cagriRozeti = null;
+      if (acik) {
+        const dv = acik.durumVerisi as SikismaDurumu;
+        const ic = await p15IcKarari(o, dv, c.aralik, b.simdiMs, b.simdiMs);
+        cagriRozeti = { sembol: dv.sembol, kirilimMumMs: dv.kirilimMumMs, yon: dv.yon, akis: ic.akis, takerPayi: ic.takerPayi };
+      }
+      return { p15Izleme: P15IzlemeSemasi.parse({ satirlar, ...nobet, cagriRozeti }) };
+    },
+    /** Pilot kare 4 + 5: akış × N/TUT/DÖN · seçim × N/NET; cümle sayılan çağrılardan (pilot `counted`), sefer bitince. */
+    karne(_s, g) {
+      const k = sikismaKarnesi(g.turlar);
+      const sayilan = sikismaKarnesi(g.turlar.filter((t) => t.sonuc?.sayilir === true));
+      const cumle = g.durum !== 'ACIK' && sayilan.kirilim > 0
+        ? p15Cumleleri({ kirilim: sayilan.kirilim, akis: sayilan.akis, secim: { GIT: sayilan.secim.GIT, TERS: sayilan.secim.TERS, GEC: sayilan.secim.GEC }, ucretP1x: sayilan.ucretP1x })
+        : null;
+      return SikismaKarnesiSemasi.parse({ ...k, cumle, puan: null });
+    },
+  };
+}
+
+/** Üretim eki (gerçek okuyucular). Kart kancası YOK (P14 E4 b: `GET /dersler` atmaz). */
+const sikismaEki: KalipEki = sikismaEkiKur(varsayilanP15Okuyuculari());
 
 // ─── KAYIT ──────────────────────────────────────────────────────────────────
 

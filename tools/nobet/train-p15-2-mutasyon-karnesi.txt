@@ -1,0 +1,28 @@
+S-P15-2 mutasyon karnesi (tools/nobet/train_p15_2_mutasyon.py · hedef: sk-train-kalip-p15 + sk-train-p15-db)
+koşu 1: 2026-11-06 23:17 (kilitli, e26581e2) — 21/22; m17 SAĞ KALDI (bekleme testinde canlı rozet okuması ile «bu mum» okuması aynı dizeyi üretiyordu)
+düzeltme: bekleme testi aşağı kırılımla (yön −1) — canlı rozet okuması ayırt edilir
+koşu 2: 23:41 (kilitli) m17 ÖLDÜ
+---
+m01-sinif-kismi-yok	ÖLDÜ
+m02-sinif-esitlik-on	ÖLDÜ
+m03-rozet-bekcisi-yok	ÖLDÜ
+m04-ic-karar-erken	ÖLDÜ
+m05-ters-ayni-yon	ÖLDÜ
+m06-delik-void-yok	ÖLDÜ
+m07-kirilim-mumu-sayilir	ÖLDÜ
+m08-yok-sayilir	ÖLDÜ
+m09-pnl-kirilim-yonu	ÖLDÜ
+m10-gec-canli-ister	ÖLDÜ
+m11-karne-rozetsiz-off	ÖLDÜ
+m12-ic-karar-canli-ister	ÖLDÜ
+m13-istemci-karari-yok	ÖLDÜ
+m14-pencere-sonu-simdi	ÖLDÜ
+m15-karar-sonrasi-atar	ÖLDÜ
+m16-K2-karar-oncesi-mum	ÖLDÜ
+m17-canli-rozet-pencere	ÖLDÜ (koşu 2)
+m18-taker-alici	ÖLDÜ
+m19-is-pencere-sonu-t	ÖLDÜ
+m20-is-bir-kez-degil	ÖLDÜ
+m21-push-p03-metni	ÖLDÜ
+m22-push-baslik-p03	ÖLDÜ
+öldü 22 / 22

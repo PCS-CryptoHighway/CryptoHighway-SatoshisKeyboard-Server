@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""S-P15-2 (P15-PLAN §3 kabul S-P15-2) elle mutasyon: `sikisma` kalıbı, kayıt eki, okumalar, sunucu işi.
+Her mutant tek tek uygulanır, `tsc` ile derlenir (derlenmeyen ÖLDÜ sayılmaz), hedef testler koşar, dosya geri yazılır.
+Kullanım: python3 train_p15_2_mutasyon.py <Server kökü (.env.test olan)> [mutant-adı ...]"""
+import subprocess, sys, os
+
+KOK = sys.argv[1]
+SEC = set(sys.argv[2:])
+KL = 'src/features/sk-train/kalip/sikisma.ts'
+KY = 'src/features/sk-train/kalip.kayit.ts'
+OK = 'src/features/sk-train/p15.okuma.ts'
+SI = 'src/features/sk-train/sunucu.isleri.ts'
+TEST = ['tests/sk/sk-train-kalip-p15.test.ts', 'tests/sk/sk-train-p15-db.test.ts']
+
+MUTANTLAR = [
+    ('m01-sinif-kismi-yok', KL, "  if (okuma.kismi) return 'part'", "  if (okuma.kismi && okuma.karsi$ < 0) return 'part'"),
+    ('m02-sinif-esitlik-on', KL, "okuma.sikisan$ > 0 && okuma.sikisan$ > okuma.karsi$ ? 'on'", "okuma.sikisan$ > 0 && okuma.sikisan$ >= okuma.karsi$ ? 'on'"),
+    ('m03-rozet-bekcisi-yok', KL, "      if (dv.akis !== null) return { durum: tur.durum, dolumlar: [], durumVerisi: dv }", "      if (dv.akis !== null && simdiMs < 0) return { durum: tur.durum, dolumlar: [], durumVerisi: dv }"),
+    ('m04-ic-karar-erken', KL, "      if (dv.secim === null && simdiMs < dv.sonKararMs) {", "      if (dv.secim === null && simdiMs < 0) {"),
+    ('m05-ters-ayni-yon', KL, "(secim === 'TERS' ? (-yon as CagriYonu) : yon)", "(secim === 'TERS' && yon < 0 ? (-yon as CagriYonu) : yon)"),
+    ('m06-delik-void-yok', KL, "      if (m.openTime !== beklenen) {", "      if (m.openTime !== beklenen && beklenen < 0) {"),
+    ('m07-kirilim-mumu-sayilir', KL, "      if (m.openTime === k.kirilimMumMs) continue", "      if (m.openTime === k.kirilimMumMs && m.openTime < 0) continue"),
+    ('m08-yok-sayilir', KL, "  const sayilir = secim !== 'YOK'", "  const sayilir = secim !== 'YOK' || dv.sonraki > 0"),
+    ('m09-pnl-kirilim-yonu', KL, "  const f = pilotDolumu(c, giris, cikis, pozYon)", "  const f = pilotDolumu(c, giris, cikis, k.yon)"),
+    ('m10-gec-canli-ister', KL, "    if (secim !== 'GEC') {", "    if (secim !== 'GEC' || canli === null) {"),
+    ('m11-karne-rozetsiz-off', KL, "?.sinif ?? 'part')", "?.sinif ?? 'off')"),
+    ('m12-ic-karar-canli-ister', KY, "kararCanliFiyatGerekir: (k) => !sikismaIcKarariMi(k),", "kararCanliFiyatGerekir: (k) => !sikismaIcKarariMi(k) || k !== null,"),
+    ('m13-istemci-karari-yok', KY, "    istemciKarari: sikismaIstemciKarari,\n", ""),
+    ('m14-pencere-sonu-simdi', KY, "p15IcKarari(o, dv, c.aralik, dv.secimMs, Math.max(b.saat(), dv.secimMs))", "p15IcKarari(o, dv, c.aralik, Math.max(b.saat(), dv.secimMs), Math.max(b.saat(), dv.secimMs))"),
+    ('m15-karar-sonrasi-atar', KY, "      } catch (error) {\n        logger.warn('sk.train.p15_karar_sonrasi_failed'", "      } catch (error) {\n        if (error) throw error\n        logger.warn('sk.train.p15_karar_sonrasi_failed'"),
+    ('m16-K2-karar-oncesi-mum', KY, "    piyasa: 'usdm-perp-islem',\n    canliSembol", "    piyasa: 'usdm-perp-islem',\n    kararOncesiMumlar: true,\n    canliSembol"),
+    ('m17-canli-rozet-pencere', KY, "const ic = await p15IcKarari(o, dv, c.aralik, b.simdiMs, b.simdiMs);", "const ic = await p15IcKarari(o, dv, c.aralik, dv.sonKararMs, b.simdiMs);"),
+    ('m18-taker-alici', OK, "return { akis: akisRozeti(okuma), takerPayi: taker ? taker.pay : null }", "return { akis: akisRozeti(okuma), takerPayi: taker ? taker.alici : null }"),
+    ('m19-is-pencere-sonu-t', SI, "await p15IcKarari(ok, dv, aralik, dv.secimMs ?? dv.sonKararMs, t)", "await p15IcKarari(ok, dv, aralik, t, t)"),
+    ('m20-is-bir-kez-degil', SI, "      if (dv.akis !== null || t < dv.sonKararMs) continue;", "      if (t < dv.sonKararMs) continue;"),
+    ('m21-push-p03-metni', SI, "await this.olayBildir(s.userId, d.id, 'sikisma', acilan.tur);", "await this.olayBildir(s.userId, d.id, 'cagri', acilan.tur);"),
+    ('m22-push-baslik-p03', SI, "      ? { en: 'Train · perp range break', tr: 'Train · perp kırılım' }", "      ? { en: 'Train · range break', tr: 'Train · kırılım' }"),
+]
+
+
+def kos():
+    r = subprocess.run(['bash', 'scripts/test-izole.sh'] + TEST, cwd=KOK, capture_output=True, text=True, env=dict(os.environ))
+    return r.returncode, (r.stdout + r.stderr)[-1500:]
+
+
+sonuc = []
+for ad, dosya, capa, mutant in MUTANTLAR:
+    if SEC and ad not in SEC:
+        continue
+    yol = os.path.join(KOK, dosya)
+    asil = open(yol, encoding='utf-8').read()
+    if asil.count(capa) != 1:
+        sonuc.append((ad, f'ÇAPA {asil.count(capa)}'))
+        print(ad, 'ÇAPA', asil.count(capa), flush=True)
+        continue
+    try:
+        open(yol, 'w', encoding='utf-8').write(asil.replace(capa, mutant))
+        tsc = subprocess.run(['npx', 'tsc', '--noEmit', '-p', '.'], cwd=KOK, capture_output=True, text=True)
+        if tsc.returncode != 0:
+            hk = 'DERLENMEDİ'
+            print(ad, hk, tsc.stdout[-600:], flush=True)
+        else:
+            rc, cikti = kos()
+            hk = 'ÖLDÜ' if rc != 0 else 'SAĞ KALDI'
+            print(ad, hk, flush=True)
+        sonuc.append((ad, hk))
+    finally:
+        open(yol, 'w', encoding='utf-8').write(asil)
+print('---')
+for ad, hk in sonuc:
+    print(f'{ad}\t{hk}')
+print('öldü', sum(1 for _, h in sonuc if h == 'ÖLDÜ'), '/', len(sonuc))

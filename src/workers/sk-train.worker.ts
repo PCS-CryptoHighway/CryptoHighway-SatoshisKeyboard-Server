@@ -28,7 +28,7 @@ import { redisCanliOrnekler } from '../features/sk-train/canli.fiyat';
 import prisma from '../core/config/db';
 import { trainIcerigi } from '../features/sk-train/icerik.yukleyici';
 import { MumHatti, binanceIslemKaydi, binanceMumKaynagi, type TikSonucu } from '../features/sk-train/mum.service';
-import { perpHatKaynagi, perpIslemMumKaynagi } from '../features/sk-train/perp.kaynak';
+import { binancePerpKaynagi, perpHatKaynagi, perpIslemMumKaynagi } from '../features/sk-train/perp.kaynak';
 import { redisCanliFiyat } from '../features/sk-train/canli.fiyat';
 import { TrainSunucuIsleri, trainSinyalBildirici, type SunucuIsiSonucu } from '../features/sk-train/sunucu.isleri';
 import { turServisi } from '../features/sk-train/tur.service';
@@ -41,7 +41,7 @@ export async function tikle(hat: MumHatti, now: Date = new Date(), isler?: Train
   const bas = Date.now();
   const s = await hat.tikle(now);
   const i = isler ? await isler.tikle(now) : null;
-  if (s.sorgu > 0 || s.kopusVoid > 0 || (i && i.p02 + i.p03 + i.p05 > 0)) logger.info('sk.train.tick.duration', { durationMs: Date.now() - bas, ...s, ...(i ?? {}) });
+  if (s.sorgu > 0 || s.kopusVoid > 0 || (i && i.p02 + i.p03 + i.p05 + i.p15 + i.p15Akis > 0)) logger.info('sk.train.tick.duration', { durationMs: Date.now() - bas, ...s, ...(i ?? {}) });
   return { ...s, ...(i ?? {}) };
 }
 
@@ -52,7 +52,20 @@ export const varsayilanIsler = (): TrainSunucuIsleri =>
   new TrainSunucuIsleri({
     db: prisma, servis: turServisi(), icerik: trainIcerigi, mumlar: binanceMumKaynagi(), canli: redisCanliFiyat(), tazeMs: TAZE_MS,
     bildirici: trainSinyalBildirici(),
+    perpIslem: p15PerpKaynagi(),
   });
+
+/** S-P15-2: P15 sunucu işinin perp kaynağı — son-işlem 15m mumları + son perp işlemi (mark okunmaz). */
+function p15PerpKaynagi() {
+  const perp = binancePerpKaynagi();
+  return {
+    mumlar: perpIslemMumKaynagi(),
+    async canli(sembol: string) {
+      const i = await perp.sonIslem(sembol);
+      return i ? { sembol, fiyat: i.fiyat, zamanMs: i.zamanMs, kaynak: `perp-son-islem:${i.kimlik}` } : null;
+    },
+  };
+}
 
 export function startSkTrainWorker(hat: MumHatti = varsayilanHat(), periyotMs = SK_TRAIN_TIK_MS, isler: TrainSunucuIsleri = varsayilanIsler()): () => void {
   let mesgul = false;
