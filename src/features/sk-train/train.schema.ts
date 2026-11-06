@@ -984,6 +984,12 @@ export const P14OnizlemeDtoSemasi = z
       })
       .strict(),
     duzUsd: pozitif,
+    /**
+     * S-P14-2b (orkestra KARARI, 544 bulgusu; pilot kare 2 :543 «per fill · flat … in all»): düz planın toplam ücreti (dolar),
+     * dolum başına cent'e yuvarlı (defterin `dolumUcretiP1x` kuralı; P06 `ucret.now/spread` emsali). Hızlı planın ücreti
+     * göstergeye bağlı, önizlemede yok.
+     */
+    ucret: z.object({ duz: z.number().finite().nonnegative() }).strict(),
     ucretOrani: z.number().finite().nonnegative(),
     aralikMs: z.number().int().positive(),
     bitisMs: ms,
@@ -992,6 +998,175 @@ export const P14OnizlemeDtoSemasi = z
   })
   .strict();
 export type P14OnizlemeDto = z.infer<typeof P14OnizlemeDtoSemasi>;
+
+// ─── S-P14-2b · P14 görünür durum · tur sonucu · karne (N1; T9 sözleşmesi) ────
+/** Defter notu (pilot `note`): gösterge yok · alım yok (pay 0) · nakit tükendi (dolum < MIN_DOLUM) · adım VOID (kayıt yok). */
+export const P14_ADIM_NOTLARI = ['nogauge', 'nobuy', 'dry', 'void'] as const;
+export const P14_PLAN_ANAHTARLARI = ['flat', 'paced'] as const;
+
+const P14KararSemasi = P14PlanSecimiSemasi.extend({ secim: z.enum(P14_PLAN_ANAHTARLARI) }).strict();
+
+/**
+ * Dolum defteri satırı (pilot kare 3 `row`). `planMs` = plan saati T_k; `zamanMs`/`fiyat` dolum örneği (VOID adımda null).
+ * `puan`/`gun` dolum anından ÖNCE kapanmış günlerle (gösterge yoksa null). `pay` hızlı planın payı (%); `aP1x`/`bP1x` iki
+ * planın bu adımda harcadığı tutar (cent; ücret hariç). `kaynak` motorun etiketi (`void` = kayıt gelmedi).
+ */
+export const P14AdimSatiriSemasi = z
+  .object({
+    k: z.number().int().nonnegative(),
+    planMs: ms,
+    zamanMs: ms.nullable(),
+    fiyat: fiyat.nullable(),
+    kaynak: z.string().min(1),
+    puan: yuzde.nullable(),
+    gun: z.number().int().positive().nullable(),
+    pay: yuzde,
+    aP1x: p1x.nonnegative(),
+    bP1x: p1x.nonnegative(),
+    not: z.enum(P14_ADIM_NOTLARI).nullable(),
+  })
+  .strict();
+
+/**
+ * Canlı tablonun plan satırı (pilot kare 3 `planTablo`: ORT. + ÜCRET · coin · KALAN NAKİT · DEĞER · NET K/Z). `ort` hiç
+ * alım yoksa null («—»). `kalanP1x`/`ucretP1x` defterden (dolum başına cent ücret). `deger`/`net` canlı fiyat ister: yoksa
+ * null. `enKotu`/`enIyi` işlenmiş yoldan (net, dolar).
+ */
+const P14PlanSatiriSemasi = z
+  .object({
+    ort: pozitif.nullable(),
+    adet: z.number().finite().nonnegative(),
+    kalanP1x: p1x.nonnegative(),
+    ucretP1x: p1x.nonnegative(),
+    deger: dolar.nullable(),
+    net: dolar.nullable(),
+    enKotu: dolar,
+    enIyi: dolar,
+    dolumSayisi: z.number().int().nonnegative(),
+  })
+  .strict();
+
+/**
+ * `TurDto.gorunurDurum` — `zamana-yayma` `p14` kipi (pilot kare 3). Sayılar sunucunun (istemci hesaplamaz, T1). Null kuralı
+ * P06'nınki: canlı fiyat yoksa ya da tur bittiyse `canli`, `planlar.*.deger`/`net`, `fark` ve `gosterge` null. `siradakiAdimMs`
+ * bütün adımlar işlenince null (bitiş `planBitisMs`'ten sonraki ilk gerçek örnekte). `gosterge` = canlı fiyatın şimdiki puanı
+ * (turun kapanmış günleriyle; gün az ya da σ = 0 → null).
+ */
+export const P14GorunurDurumSemasi = z
+  .object({
+    kip: z.literal('p14'),
+    plan: P14KararSemasi,
+    adim: z.number().int().nonnegative(),
+    toplamAdim: z.number().int().positive(),
+    baslangicMs: ms,
+    planBitisMs: ms,
+    turBitisMs: ms.nullable(),
+    siradakiAdimMs: ms.nullable(),
+    dip: fiyat,
+    tepe: fiyat,
+    planlar: z.object({ flat: P14PlanSatiriSemasi, paced: P14PlanSatiriSemasi }).strict(),
+    adimlar: z.array(P14AdimSatiriSemasi),
+    nakitTukendiAdim: z.number().int().nonnegative().nullable(),
+    fark: dolar.nullable(),
+    gosterge: P14GostergeSemasi.nullable(),
+    grafik: z.object({ aralik: z.enum(KOSU_GRAFIGI_ARALIKLARI), baslangicMs: ms }).strict(),
+    canli: z.object({ fiyat, zamanMs: ms }).strict().nullable(),
+  })
+  .strict();
+export type P14GorunurDurum = z.infer<typeof P14GorunurDurumSemasi>;
+
+const P14DolumKaydiSemasi = z
+  .object({ zamanMs: ms, fiyat, usd: pozitif, adet: pozitif, ucretP1x: p1x.nonnegative(), kaynak: z.string().min(1) })
+  .strict();
+
+/** Karnenin plan sütunu (pilot `ozetle` A/B + kare 4 satırları); `ort` hiç alım yoksa null. */
+const P14PlanSonucuSemasi = z
+  .object({
+    ort: pozitif.nullable(),
+    adet: z.number().finite().nonnegative(),
+    // Kayan nokta: düz plan son adımda kalanın tamamını alır → kalan 0 ya da ±1e-13 artığı (cent'i `kalanP1x`/defter).
+    kalanNakit: dolar,
+    sonDeger: dolar,
+    brut: dolar,
+    ucret: z.number().finite().nonnegative(),
+    net: dolar,
+    enKotu: dolar,
+    enIyi: dolar,
+    dolumSayisi: z.number().int().nonnegative(),
+    brutP1x: p1x,
+    ucretP1x: p1x.nonnegative(),
+    netP1x: p1x,
+    dolumlar: z.array(P14DolumKaydiSemasi),
+  })
+  .strict();
+
+const P14SonucAdimiSemasi = z
+  .object({
+    k: z.number().int().nonnegative(),
+    planMs: ms,
+    t: ms.nullable(),
+    p: fiyat.nullable(),
+    kaynak: z.string().min(1),
+    puan: yuzde.nullable(),
+    gun: z.number().int().positive().nullable(),
+    pay: yuzde,
+    aUsd: z.number().finite().nonnegative(),
+    bUsd: z.number().finite().nonnegative(),
+    not: z.enum(P14_ADIM_NOTLARI).nullable(),
+  })
+  .strict();
+
+/**
+ * Tur sonucu (`sonucJson`, `zamana-yayma-p14.ts › p14Sonucla`): iki planın sütunu + pilot `ozetle` sayaçları. `fark` = hızlı net −
+ * düz net (pilot kaydı, dolar); karne başlığı ve cümle DEFTERDEN (`p14DefterFarki`, cent). `netP1x`/`ucretP1x` seçilen planınki.
+ */
+export const P14SonucSemasi = z
+  .object({
+    kalip: z.literal('zamana-yayma'),
+    kip: z.literal('p14'),
+    plan: P14KararSemasi,
+    baslangicMs: ms,
+    planBitisMs: ms,
+    bitisMs: ms,
+    bitisFiyati: fiyat,
+    bitisKaynagi: z.string().min(1),
+    dip: fiyat,
+    tepe: fiyat,
+    planlar: z.object({ flat: P14PlanSonucuSemasi, paced: P14PlanSonucuSemasi }).strict(),
+    fark: dolar,
+    berabereEsigi: z.number().finite().nonnegative(),
+    onde: z.enum(P14_PLAN_ANAHTARLARI).nullable(),
+    secimOnde: z.boolean().nullable(),
+    adimSayisi: z.number().int().positive(),
+    ucuzAdim: z.number().int().nonnegative(),
+    voidAdim: z.number().int().nonnegative(),
+    kayittanAdim: z.number().int().nonnegative(),
+    nakitTukendiAdim: z.number().int().nonnegative().nullable(),
+    adimlar: z.array(P14SonucAdimiSemasi),
+    netP1x: p1x,
+    ucretP1x: p1x.nonnegative(),
+  })
+  .strict();
+export type P14SonucDto = z.infer<typeof P14SonucSemasi>;
+
+/**
+ * `SeferDto.karne` — `zamana-yayma` `p14` kipi (pilot kare 4–5). `defterFarki` = hızlı NET − düz NET (cent; |fark| ≤ berabere
+ * eşiği → `onde` null = NEREDEYSE BERABERE). `ucuzAdim`/`voidAdim` UCUZ ADIM n/N ve VOID ADIM satırları (n = `plan.adimSayisi`).
+ * `cumle` pilot `cumle()` dalları; `not` VOID adım varsa kare 4 notu, yoksa boş. `puan` yok (null; tek karne kaynağı).
+ */
+export const P14KarnesiSemasi = z
+  .object({
+    plan: P14SonucSemasi,
+    netP1x: p1x,
+    defterFarki: z.object({ farkP1x: p1x, onde: z.enum(P14_PLAN_ANAHTARLARI).nullable() }).strict(),
+    ucuzAdim: z.number().int().nonnegative(),
+    voidAdim: z.number().int().nonnegative(),
+    cumle: z.array(CumleSatiriSemasi),
+    not: z.array(CumleSatiriSemasi),
+    puan: z.null(),
+  })
+  .strict();
+export type P14Karnesi = z.infer<typeof P14KarnesiSemasi>;
 
 /**
  * S-P07 · `TurDto.gorunurDurum` — kalıp `likidite` (pilot kare 2 tanıma turu). `sira` = karışık GÖSTERİM sırası

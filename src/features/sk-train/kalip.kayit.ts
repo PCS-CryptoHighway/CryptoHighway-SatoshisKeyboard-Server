@@ -68,6 +68,11 @@ import {
   TasfiyeGorunurDurumSemasi,
   TasfiyeKarnesiSemasi,
   sozlesmeyle,
+  P14GorunurDurumSemasi,
+  P14KarnesiSemasi,
+  P14SonucSemasi,
+  type P14GorunurDurum,
+  type P14Karnesi,
   TasfiyeOnizlemeDtoSemasi,
   TasfiyeOnizlemeSorgusuSemasi,
   type TasfiyeGorunurDurum,
@@ -167,6 +172,7 @@ import {
 import { p01KararKur, p01Karne, p01Onizleme, p05IsaretDersiMi, p05Karne, p05Olcer, p11GovdeCoz, p11Ivleri, p11KararKur, p11Karne, p11Onizleme, tpSlGorunurDurum, tpSlIslemKaydiGerekir, tpSlKalibi, type TpSlDurumu, type TpSlKarari } from './kalip/tp-sl-tur';
 import {
   bolgeCumleSatirlari,
+  type CumleDegeri,
   type CumleSatiri,
   rejimCumleleri,
   likiditeCumleleri,
@@ -185,10 +191,13 @@ import {
   zamanaYaymaCumleleri,
   zamanaYaymaDefterFarki,
   zamanaYaymaKarneNotu,
+  p14Cumleleri,
+  p14DefterFarki,
+  p14KarneNotu,
 } from './sonuc.cumlesi';
 import { ARALIK_MS, zamanaYaymaAnlik, zamanaYaymaKalibi, zamanaYaymaSiradakiOlayMs, type ParcaDolumu, type ZamanaYaymaDurumu, type ZamanaYaymaSonucu } from './kalip/zamana-yayma';
 import { p14KipiMi, zamanaYaymaKipi } from './kalip/zamana-yayma-kip';
-import { p14IstemciTurAc, p14Onizlemesi, p14SiradakiOlayMs, type P14Durumu } from './kalip/zamana-yayma-p14';
+import { p14Gostergesi, p14IstemciTurAc, p14Onizlemesi, p14PlanAnlik, p14Sabitleri, p14SiradakiOlayMs, type P14Durumu, type P14Sonucu } from './kalip/zamana-yayma-p14';
 import type { IstemciTurBaglami, IstemciTurEylemi, KalipEki, KalipZilOlayi, KarneGirdisi, KayitliKalip, OnizlemeBaglami, SeferTurOzeti } from './tur.service';
 import type { SureSabitDegerleri, YarimTurSuresi } from './kalip/sure.tavani';
 
@@ -656,6 +665,65 @@ export function zamanaYaymaOlayZilleri(onceki: unknown, sonraki: unknown): Kalip
   });
 }
 
+// ─── P14 (zamana-yayma `p14` kipi; S-P14-2b) ────────────────────────────────
+
+/**
+ * S-P14-2b · pilot kare 3 (KARAR 146: sayılar sunucudan). Canlı fiyat yalnız açık turda ve aynı sembolde; yoksa değer/net,
+ * fark ve gösterge null (iskelet aynı). Gösterge turun kapanmış günleriyle (açılışta okunan + kampanyada kapanan; KARAR A).
+ */
+export function p14GorunurDurum(sabitler: DersSabitleri, d: P14Durumu, canli?: CanliFiyat | null, acik = false, kapandiMs: number | null = null): P14GorunurDurum {
+  const c = acik && canli && canli.sembol === d.sym && canli.fiyat > 0 ? canli : null;
+  const grafik = KOSU_GRAFIGI_ARALIGI[d.iv];
+  if (!grafik) throw new RangeError(`train: koşu grafiği aralığı yok: ${d.iv}`);
+  const flat = p14PlanAnlik(d, 'flat', c ? c.fiyat : null);
+  const paced = p14PlanAnlik(d, 'paced', c ? c.fiyat : null);
+  return P14GorunurDurumSemasi.parse({
+    kip: 'p14',
+    plan: { sembol: d.sym, tutar: d.amount, adim: d.n, aralik: d.iv, baslangic: d.start, secim: d.pick },
+    adim: d.k, toplamAdim: d.n, baslangicMs: d.startAt, planBitisMs: d.endAt, turBitisMs: acik ? null : kapandiMs,
+    siradakiAdimMs: d.k < d.n ? d.startAt + d.k * d.ivMs : null,
+    dip: c ? Math.min(d.low, c.fiyat) : d.low,
+    tepe: c ? Math.max(d.high, c.fiyat) : d.high,
+    planlar: { flat, paced },
+    adimlar: d.adimlar.map((a) => ({
+      k: a.k, planMs: a.planMs, zamanMs: a.t, fiyat: a.p, kaynak: a.kaynak, puan: a.puan, gun: a.gun, pay: a.pay,
+      aP1x: Math.round(a.aUsd * 100), bP1x: Math.round(a.bUsd * 100), not: a.not,
+    })),
+    nakitTukendiAdim: d.B.dry,
+    fark: c ? paced.net! - flat.net! : null,
+    gosterge: c ? p14Gostergesi(d.gunler, c, c.zamanMs, p14Sabitleri(sabitler)) : null,
+    grafik: { aralik: grafik, baslangicMs: d.startAt },
+    canli: c ? { fiyat: c.fiyat, zamanMs: c.zamanMs } : null,
+  });
+}
+
+/**
+ * S-P14-2b · P14-PLAN d1 K8 · §4 S10: her adım zile TEK kalıcı kayıt (push yok). P06'nın «Slice … bought at …» sözü
+ * hızlının almadığı adımda yanlış olurdu → P14 kendi anahtarları: iki plan aldı · yalnız düz aldı · VOID (kayıt yok).
+ * Adım 1 oyuncunun START dokunuşu (tur açılışı kancayı çağırmaz); olay `adim:<k>` tur içinde tekil.
+ */
+export function p14OlayZilleri(onceki: unknown, sonraki: unknown): KalipZilOlayi[] {
+  const s = sonraki as P14Durumu | null;
+  if (!s?.adimlar) return [];
+  const once = (onceki as P14Durumu | null)?.adimlar?.length ?? 0;
+  return s.adimlar.slice(once).map((a) => {
+    const k = a.k + 1;
+    const anahtar = a.not === 'void' ? 'train:p14.olay.adim.void' : a.bUsd > 0 ? 'train:p14.olay.adim.iki' : 'train:p14.olay.adim.duz';
+    const degerler: Record<string, CumleDegeri> = { p1: sayi(k), p2: sayi(s.n) };
+    if (a.p !== null) degerler.p3 = { tur: 'fiyat', deger: a.p, ondalik: 2 };
+    return { olay: `adim:${k}`, anMs: a.t ?? a.planMs, cumle: { anahtar, degerler }, veri: { adim: String(k), toplamAdim: String(s.n) } };
+  });
+}
+
+/** S-P14-2b · karne (pilot kare 4–5): plan sütunları sonuçtan, başlık farkı defterden, cümle pilotun dallarıyla; `puan` yok. */
+export function p14Karnesi(sonuc: Record<string, unknown>): P14Karnesi {
+  const r = P14SonucSemasi.parse(sonuc) as unknown as P14Sonucu;
+  return sozlesmeyle(P14KarnesiSemasi, {
+    plan: sonuc, netP1x: r.netP1x, defterFarki: p14DefterFarki(r), ucuzAdim: r.ucuzAdim, voidAdim: r.voidAdim,
+    cumle: p14Cumleleri(r), not: p14KarneNotu(r), puan: null,
+  }) as P14Karnesi;
+}
+
 const zamanaYaymaEki: KalipEki = {
   // P14-PLAN §6 E4 (a): kip sabitlerden çözülmezse (P06 + P14 karışımı ya da hiçbiri) RangeError → `hazirlik` loglar,
   // ders listede olmaz (404); önizleme/tur ucunda 500 yolu yok. Kip çözülürse tanım iki kipte aynı (sefer = tek tur).
@@ -673,12 +741,14 @@ const zamanaYaymaEki: KalipEki = {
   kararCanliFiyatGerekir: (k) => (k as { eylem?: unknown } | null)?.eylem !== 'birak',
   // S-P14-2a: P14 kipi kendi dosyasından (`zamana-yayma-p14.ts`); P06 dalları aynen.
   siradakiOlayMs: (s, dv) => (p14KipiMi(s) ? p14SiradakiOlayMs(dv as P14Durumu) : zamanaYaymaSiradakiOlayMs(dv as ZamanaYaymaDurumu)),
-  // S-P14-2b: P14 görünür durum, zil ve karne (şema + i18n ile) — o dilime dek P14'te null/boş (ders `yayinda` değil).
+  // S-P14-2b: P14 görünür durum, zil ve karne kendi şemalarıyla; P06 dalları aynen.
   gorunurDurum: (s, tur, canli) =>
-    p14KipiMi(s) ? null : zamanaYaymaGorunurDurum(tur.durumVerisi as ZamanaYaymaDurumu, canli, tur.durum === 'ACIK', tur.kapandiMs ?? null),
+    p14KipiMi(s)
+      ? p14GorunurDurum(s, tur.durumVerisi as P14Durumu, canli, tur.durum === 'ACIK', tur.kapandiMs ?? null)
+      : zamanaYaymaGorunurDurum(tur.durumVerisi as ZamanaYaymaDurumu, canli, tur.durum === 'ACIK', tur.kapandiMs ?? null),
   canliGorunur: true,
   onizleme: (b) => (p14KipiMi(b.sabitler) ? p14Onizlemesi(b) : zamanaYaymaOnizlemesi(b)),
-  olayZilleri: (s, onceki, sonraki) => (p14KipiMi(s) ? [] : zamanaYaymaOlayZilleri(onceki, sonraki)),
+  olayZilleri: (s, onceki, sonraki) => (p14KipiMi(s) ? p14OlayZilleri(onceki, sonraki) : zamanaYaymaOlayZilleri(onceki, sonraki)),
   // S-P14-2a: P14 iç kararı kapanmış günleri taşır (sunucunun ölçümü) — istemciye yalnız oyuncunun seçimi. P06 kararında alan yok.
   kararGorunur: (k) => Object.fromEntries(Object.entries(k).filter(([a]) => a !== 'gunler')),
   // S-P14-2a (KARAR A): P14 turu açılırken kapanmış 1d kapanışlar okunur (istemci veremez); P06 gövdesi aynen geçer.
@@ -687,9 +757,9 @@ const zamanaYaymaEki: KalipEki = {
     return { eylem: 'ac', karar: b.karar };
   },
   karne(s, g) {
-    if (p14KipiMi(s)) return null;
     const plan = g.turlar.find(kapandi);
     if (!plan) return null;
+    if (p14KipiMi(s)) return p14Karnesi(plan.sonuc as Record<string, unknown>);
     // S-P06 · KARAR 10: cümle plan bitince (pilot kare 5), iki planın gerçek dolumlarından; not = kare 4 sabit satırı.
     // S-P06 d1: başlık farkı + önde olan defterden (`defterFarki`, NET satırlarıyla aynı cent); `plan.fark/onde` pilot kaydı.
     const sonuc = plan.sonuc as unknown as ZamanaYaymaSonucu;

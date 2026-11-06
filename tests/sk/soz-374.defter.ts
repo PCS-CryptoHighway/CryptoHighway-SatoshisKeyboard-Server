@@ -144,4 +144,17 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // ayna / defter metinleri (53 anahtar; pilotun onaylı baytları temel, Onay 128 ara hâl 5 yalnız sayısız ilk cümle) → defterde,
 // Onay 226'yı bekledi. Yazan onaylamaz (KARAR 81 c).
 // Onay 226 (`DENETIM-TR-ONAY-226.md`, başka göz): 53/53 ONAY, değişiklik yok → mühür `sk-train-etiket` ONAY_226 (+ EN); defter yine boş.
-export const SOZ_374_I18N_ONAYSIZ: string[] = [];
+// S-P14-2b (P14-PLAN d1 K8): P14 kendi zil sözü — adım başına iki plan aldı · yalnız düz aldı · VOID. Yazan onaylamaz
+// (KARAR 81 c) → yeni TR Onay numarasını bekler.
+// S-P14-2b orkestra KARARI (544 bulgusu): P14 kare 2'nin eksik sözleri — gösterge şeridi pay satırı (pay > 0 · pay 0), özet HIZLI
+// satırı, özet ücret etiketi + değeri; pilot P14 :356 · :528 · :542-543 baytları. TR Onay 228 (orkestra ayırdı).
+export const SOZ_374_I18N_ONAYSIZ: string[] = [
+  'train:p14.olay.adim.duz',
+  'train:p14.olay.adim.iki',
+  'train:p14.olay.adim.void',
+  'train:p14.ozet.hizli',
+  'train:p14.ozet.ucret',
+  'train:p14.ozet.ucretDeger',
+  'train:p14.serit.pay',
+  'train:p14.serit.payYok',
+];

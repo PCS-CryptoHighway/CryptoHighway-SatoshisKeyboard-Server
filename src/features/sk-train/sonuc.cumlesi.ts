@@ -19,7 +19,7 @@
  *   r              R katı                           ("-0.53")
  *   sure           milisaniye → mm:ss / s:dd:ss
  *   metin          olduğu gibi (P04 bölge adı «S1»; sunucunun adı)
- *   plan           iki planlı kalıbın plan anahtarı (`now` · `spread`); istemci plan etiketine çevirir
+ *   plan           iki planlı kalıbın plan anahtarı (P06 `now` · `spread`; P14 `flat` · `paced`); istemci plan etiketine çevirir
  *   carpan         oran / sapma katı (pilot `CK.kx`)  ("2.3x" · "12x")
  * `ondalik` pilotun basamağıdır; `deger: null` → istemci «—» yazar (uydurma yok).
  * `sinir` (isteğe bağlı, S-P07): değerin önüne aynen yazılan sınır işareti — `<` gerçek değer daha küçük
@@ -325,6 +325,68 @@ export function zamanaYaymaCumleleri(r: ZamanaYaymaCumleGirdisi): CumleSatiri[] 
 /** Pilot kare 4 «YOUR PICK» altındaki sabit satır (P06:152): karnenin notu, cümle dalı değil. */
 export function zamanaYaymaKarneNotu(): CumleSatiri[] {
   return [satir('piyasaninVerdigi'), satir('genelHukumYok')];
+}
+
+// ─── zamana-yayma `p14` kipi (pilot P14 `cumle(r,d,kaz)` :690-714; şablonlar `p14.json` › `sonucCumleleri`, C-P14) ──
+// Pilotun tek paragraflık dalları ürün şablonlarında bütçe için bölünmüş satırlar; sıra ve dal koşulları birebir.
+// Para sayıları defterden (P06 d1 emsali): fark NET satırlarının cent'i, ücretler dolum başına cent, kalan nakit cent.
+
+interface P14PlanOzeti { ort: number | null; enKotu: number; dolumSayisi: number; ucretP1x: number; netP1x: number; kalanNakit: number }
+/** `P14Sonucu`nun cümleye giren alanları (sefer karnesi `plan`). */
+export interface P14CumleGirdisi {
+  plan: { tutar: number; secim: 'flat' | 'paced' };
+  berabereEsigi: number;
+  adimSayisi: number;
+  voidAdim: number;
+  planlar: { flat: P14PlanOzeti; paced: P14PlanOzeti };
+}
+
+/**
+ * Karne başlığı (BİTİŞTE ÖNDE / NEREDEYSE BERABERE) ve cümle farkı defterden: `farkP1x` = hızlı NET − düz NET (cent);
+ * |farkP1x| ≤ berabere eşiği (cent) → önde yok (pilot `Math.abs(d) <= tie`).
+ */
+export function p14DefterFarki(r: Pick<P14CumleGirdisi, 'berabereEsigi' | 'planlar'>): { farkP1x: number; onde: 'flat' | 'paced' | null } {
+  const farkP1x = r.planlar.paced.netP1x - r.planlar.flat.netP1x;
+  const onde = Math.abs(farkP1x) <= Math.round(r.berabereEsigi * 100) ? null : farkP1x > 0 ? 'paced' : 'flat';
+  return { farkP1x, onde };
+}
+
+const p14Plan = (p: 'flat' | 'paced'): CumleDegeri => ({ tur: 'plan', deger: p, ondalik: 0 });
+
+/** Dört blok (pilot sırası): sonuç dalı · en kötü an · ücret · seçim. */
+export function p14Cumleleri(r: P14CumleGirdisi): CumleSatiri[] {
+  const A = r.planlar.flat;
+  const B = r.planlar.paced;
+  const { farkP1x, onde } = p14DefterFarki(r);
+  const gap = d('tutar', Math.abs(farkP1x), 2);
+  const aA = d('fiyat', A.ort, 2);
+  const aB = d('fiyat', B.ort, 2);
+  const cB = d('tutar', usdP1x(B.kalanNakit), 2);
+  const mn = { m: sayi(B.dolumSayisi), n: sayi(r.adimSayisi) };
+  const out: CumleSatiri[] = [];
+  // Pilot: `r.B.fills === 0` dalı önde/berabere dallarından ÖNCE (hızlı hiç almadıysa fark ne olursa olsun bu dal).
+  if (B.dolumSayisi === 0) out.push(satir('hicUcuzDemedi'), satir('hizliHicAlmadi', { cB }), satir('duzHerAdim', { aA }), satir('beklemekSecim'));
+  else if (onde === 'paced') {
+    out.push(satir('hizliOnde', { gap }), satir('hizliAldi', mn), satir('enAgirUcuzda'), satir('ortalamalar', { aB, aA }), satir('halaNakitte', { cB }), satir('piyasaVerdi'), satir('duzYukseliste'));
+  } else if (onde === 'flat') {
+    out.push(satir('duzOnde', { gap }), satir('hizliBekledi'), satir('hizliAldi', mn), satir('fiyatBeklemedi'), satir('ortalamalar', { aB, aA }), satir('kalanNakit', { cB }), satir('tekBasinaKarYok'));
+  } else out.push(satir('berabere', { gap, amt: d('tutar', r.plan.tutar * 100, 0) }));
+  // Pilot `r2(r.B.worst - r.A.worst) > 0`: kenarda bekleyen nakit en kötü anı hafifletti mi (2 basamak = cent).
+  out.push(satir('enKotu', { wB: para(usdP1x(B.enKotu)), wA: para(usdP1x(A.enKotu)) }));
+  out.push(satir(Math.round((B.enKotu - A.enKotu) * 100) > 0 ? 'yumusatti' : 'yumusatmadi'));
+  out.push(satir('ucretler', { fA: para(-A.ucretP1x), fB: para(-B.ucretP1x) }), satir('dolumlar', { nA: sayi(A.dolumSayisi), nB: sayi(B.dolumSayisi) }));
+  out.push(satir('ucretAdim'), satir('ucretSonrasi'));
+  // Pilotta seçim her zaman var (SEÇİM zorunlu, :551) → `if(pk)` dalı daima.
+  out.push(satir('secimin', { pick: p14Plan(r.plan.secim) }));
+  if (onde === null) out.push(satir('netOndeYok'), satir('dersYol'));
+  else if (r.plan.secim === onde) out.push(satir('secimOnde'), satir('tekSefer'));
+  else out.push(satir('piyasaLehine', { fav: p14Plan(onde) }), satir('hukumDegil'));
+  return out;
+}
+
+/** Pilot kare 4 `kr-void` (:681): VOID adım varsa karnenin notu (ürün şablonu iki satır), yoksa boş. */
+export function p14KarneNotu(r: Pick<P14CumleGirdisi, 'voidAdim'>): CumleSatiri[] {
+  return r.voidAdim > 0 ? [satir('voidAdim', { v: sayi(r.voidAdim) }), satir('voidNakit')] : [];
 }
 
 // ─── likidite (P07; pilot `cumle(r)` P07:457-477) ───────────────────────────

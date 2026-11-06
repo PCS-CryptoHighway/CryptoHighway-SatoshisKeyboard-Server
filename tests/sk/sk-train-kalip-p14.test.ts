@@ -30,7 +30,7 @@ import {
   type P14IcKarari,
   type P14Sonucu,
 } from '../../src/features/sk-train/kalip/zamana-yayma-p14'
-import { P14OnizlemeDtoSemasi } from '../../src/features/sk-train/train.schema'
+import { P14GorunurDurumSemasi, P14OnizlemeDtoSemasi } from '../../src/features/sk-train/train.schema'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Herhangi = any
@@ -249,7 +249,10 @@ describe('K · kurallar', () => {
     const ek = trainKalipKaydi().find((x) => x.id === 'zamana-yayma')!
     const dv = p14Kalibi.ac(S, p14Kalibi.dogrula(S, { sembol: 'BTCUSDT', tutar: 5000, adim: 7, aralik: '1h', baslangic: 'gentle', secim: 'flat', gunler: seri(90, (i) => 100 + (i % 9), t0) }), { sembol: 'BTCUSDT', fiyat: 101, zamanMs: t0 }).durumVerisi
     expect(ek.siradakiOlayMs!(S, dv)).toBe(t0 + 36e5)
-    expect([ek.gorunurDurum!(S, turu({} as Herhangi, dv, null)), ek.olayZilleri!(S, null, dv), ek.karne!(S, { turlar: [] } as Herhangi)]).toEqual([null, [], null])
+    // S-P14-2b: görünür durum + zil P14 dalından (ayrıntı `sk-train-p14-gorunur`); kapanmış tur yoksa karne null.
+    expect(P14GorunurDurumSemasi.parse(ek.gorunurDurum!(S, turu({} as Herhangi, dv, null), null))).toMatchObject({ kip: 'p14', adim: 1, toplamAdim: 7, canli: null })
+    expect(ek.olayZilleri!(S, null, dv).map((z) => z.cumle.anahtar)).toEqual(['train:p14.olay.adim.iki'])
+    expect(ek.karne!(S, { turlar: [] } as Herhangi)).toBeNull()
     expect(ek.kararGorunur!({ sembol: 'BTCUSDT', gunler: [[1, 2]] })).toEqual({ sembol: 'BTCUSDT' })
   })
 
@@ -270,6 +273,8 @@ describe('K · kurallar', () => {
     expect(o.plan).toEqual({ sembol: 'BTCUSDT', tutar: 5000, adim: 14, aralik: '1d', baslangic: 'catch' })
     expect(o.gosterge).toEqual({ puan: g.puan, bolge: gostergeBolgesi(g.puan, 25), gun: 100, pay: { gentle: hizPayi(g.puan, false, p14Sabitleri(S)), catch: hizPayi(g.puan, true, p14Sabitleri(S)) } })
     expect([o.duzUsd, o.canli.ETHUSDT, o.bitisMs]).toEqual([5000 / 14, null, simdi + 14 * GUN])
+    // S-P14-2b: düz planın toplam ücreti defterin cent kuralıyla (14 × 36¢ = $5.04; pilot float $5.00 — kare 4 FEE satırı defterden, P06 d1 N6)
+    expect(o.ucret).toEqual({ duz: 5.04 })
     expect((await p14Onizlemesi(b(null))).gosterge).toBeNull()
     const h = await p14Onizlemesi(b(mumlar, { parca: '7' })).catch((x) => x)
     expect([h.kod, h.http]).toEqual(['INVALID_DECISION', 400])

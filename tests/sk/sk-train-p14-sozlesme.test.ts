@@ -23,7 +23,7 @@ const p14 = {
   plan: { sembol: 'BTCUSDT', tutar: 5000, adim: 30, aralik: '1d', baslangic: 'gentle' },
   varsayilan: { sembol: 'BTCUSDT', tutar: 5000, adim: 30, aralik: '1d', baslangic: 'gentle' },
   secenekler: { semboller: ['BTCUSDT', 'ETHUSDT', 'SOLUSDT'], tutarlar: [1000, 5000, 10000], adimlar: [7, 14, 30, 60], araliklar: ['1m', '1h', '1d'], baslangiclar: ['gentle', 'catch'] },
-  duzUsd: 5000 / 30, ucretOrani: 0.001, aralikMs: 864e5, bitisMs: 1_800_000_000_000, gosterge,
+  duzUsd: 5000 / 30, ucret: { duz: 5 }, ucretOrani: 0.001, aralikMs: 864e5, bitisMs: 1_800_000_000_000, gosterge,
   canli: { BTCUSDT: { fiyat: 84000, zamanMs: 1_799_999_999_000 }, ETHUSDT: null },
 }
 
@@ -80,11 +80,26 @@ describe('S-P14-1 · 17 `train:p14.*` sözü', () => {
   it('16 onaylı söz: EN pilot baytı, TR Onay 132 baytı', () => {
     for (const [k, [en, tr]] of Object.entries(ONAYLI)) expect([k, EN[k], TR[k]]).toEqual([k, en, tr])
   })
-  it('anahtar kümesi tam 17; Onay 224 sonrası onaysız defter boş (manifest + soz-374 aynı)', () => {
-    expect(Object.keys(EN).filter((k) => k.startsWith('p14.')).sort()).toEqual([...Object.keys(ONAYLI), 'p14.iskelet'].sort())
-    expect(Object.keys(TR).filter((k) => k.startsWith('p14.')).sort()).toEqual([...Object.keys(ONAYLI), 'p14.iskelet'].sort())
-    expect(MANIFEST.i18n.onaysiz.tr).toEqual([])
+  /** S-P14-2b sözleri: K8 zil (3) + orkestra KARARI kare 2 (5; pilot P14 :356 · :528 · :542-543 baytları, yer tutucu `{{p1}}`). Onay 228 bekler. */
+  const P14_2B: Record<string, [string, string]> = {
+    'p14.olay.adim.duz': ['Step {{p1}} / {{p2}}: flat bought at {{p3}}, paced did not.', 'Adım {{p1}} / {{p2}}: düz {{p3}} fiyatından aldı, hızlı almadı.'],
+    'p14.olay.adim.iki': ['Step {{p1}} / {{p2}}: both plans bought at {{p3}}.', 'Adım {{p1}} / {{p2}}: iki plan da {{p3}} fiyatından aldı.'],
+    'p14.olay.adim.void': ['Step {{p1}} / {{p2}}: no exchange record. Neither plan bought.', 'Adım {{p1}} / {{p2}}: borsa kaydı yok. İki plan da almadı.'],
+    'p14.ozet.hizli': ['share of cash left, by the gauge', 'kalan nakdin payı, göstergeye göre'],
+    'p14.ozet.ucret': ['FEE · {{p1}}', 'ÜCRET · {{p1}}'],
+    'p14.ozet.ucretDeger': ['per fill · flat {{p1}} in all', 'dolum başına · düz toplam {{p1}}'],
+    'p14.serit.pay': ['paced buys {{p1}} of cash', 'hızlı: nakitten {{p1}}'],
+    'p14.serit.payYok': ['paced buys nothing', 'hızlı: alım yok'],
+  }
+  it('anahtar kümesi: S-P14-1 17 + S-P14-2b 8; Onay 224 sonrası S-P14-1\'in hiçbiri onaysız değil — defterde tam S-P14-2b\'nin 8 sözü (manifest + soz-374 aynı)', () => {
+    const tum = [...Object.keys(ONAYLI), 'p14.iskelet', ...Object.keys(P14_2B)].sort()
+    expect(Object.keys(EN).filter((k) => k.startsWith('p14.')).sort()).toEqual(tum)
+    expect(Object.keys(TR).filter((k) => k.startsWith('p14.')).sort()).toEqual(tum)
+    expect(MANIFEST.i18n.onaysiz.tr).toEqual(Object.keys(P14_2B).map((k) => `train:${k}`).sort())
     expect(SOZ_374_I18N_ONAYSIZ).toEqual(MANIFEST.i18n.onaysiz.tr)
+  })
+  it('S-P14-2b sözleri EN + TR baytı (kare 2: pilot baytı; değer yer tutucusu sunucunun biçimlediği sayı)', () => {
+    for (const [k, [en, tr]] of Object.entries(P14_2B)) expect([k, EN[k], TR[k]]).toEqual([k, en, tr])
   })
   it('ONAY_224 mührü (DENETIM-TR-ONAY-224.md, başka göz): `p14.iskelet` ONAY (EN orkestra KARARI «is released» — LIVE rozetiyle karışmaz) · `p14.nakit` TR RED → «SANAL $»', () => {
     const sha = (x: string) => createHash('sha256').update(x, 'utf8').digest('hex').slice(0, 12)

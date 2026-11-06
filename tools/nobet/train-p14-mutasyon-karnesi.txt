@@ -1,0 +1,38 @@
+# S-P14-2a/2b mutasyon karnesi (tools/nobet/train_p14_mutasyon.py) · 2026-11-06 · Server-p07 sk-p14-2b
+# önce tsc (derlenmeyen öldü sayılmaz), sonra hedef test; 35 mutant: 15 kalıp (2a) · 18 görünür/karne/cümle/zil (2b) · 2 kare 2 ücret
+m01-gelecege-bakis-t-t	ÖLDÜ
+m02-orneklem-sigma-n-1	ÖLDÜ
+m03-alim-bolgesi-sinir-dahil-degil	ÖLDÜ
+m04-yetis-kati-yok	ÖLDÜ
+m05-duz-son-adim-kalani-almaz	ÖLDÜ
+m06-min-dolum-esigi-yok	ÖLDÜ
+m07-gun-kapanisi-1m-yolundan-eklenmez	ÖLDÜ
+m08-adim-void-yok-null	ÖLDÜ
+m09-bitis-da-adim-void-olur	ÖLDÜ
+m10-yol-dakikasi-atlanmaz	ÖLDÜ
+m11-istemci-gun-listesi-gonderebilir	ÖLDÜ
+m12-acilista-gosterge-kapisi-yok	ÖLDÜ
+m13-dogrula-kip-dagitimi-yok	ÖLDÜ
+m14-karar-gorunur-gunleri-tasir	ÖLDÜ
+m15-not-sirasi-nobuy-once	ÖLDÜ
+b01-berabere-esigi-dahil-degil	ÖLDÜ
+b02-hizli-hic-almadi-dali-yok	ÖLDÜ
+b03-yumusatti-esitlikte	ÖLDÜ
+b04-kalan-nakit-duz-planin	ÖLDÜ
+b05-piyasa-lehine-secimi-yazar	ÖLDÜ
+b06-void-notu-yok	ÖLDÜ
+b07-canli-yokken-deger	ÖLDÜ
+b08-siradaki-adim-kayik	ÖLDÜ
+b09-zil-anahtari-duz-tutara-bakar	ÖLDÜ
+b10-zil-acilis-adimini-da-yazar	ÖLDÜ
+b11-ucret-defterden-degil	ÖLDÜ
+b12-kalan-nakit-yerine-harcanan	ÖLDÜ
+b13-karne-kip-dagitimi-yok	ÖLDÜ
+b14-adim-tutari-asagi-yuvarlanir	ÖLDÜ
+b15-dolum-sayilari-yer-degistirir	ÖLDÜ
+b16-gosterge-canli-yokken	ÖLDÜ
+b17-zil-void-adimi-fiyatli	ÖLDÜ
+b18-gorunur-kip-dagitimi-yok	ÖLDÜ
+u01-duz-ucret-son-adim-kalani-almaz	EŞDEĞER — dersin 12 tutar × adım seçeneğinde (1000/5000/10000 × 7/14/30/60) son adım kalanı ile eşit dilim dolum başına cent ücrette 0 fark verir (ölçüldü, node); kural yine pilotun (:543 kalıbın dolum kuralı)
+u02-duz-ucret-float	ÖLDÜ
+öldü 34 / 35 · eşdeğer 1 · yaşayan 0

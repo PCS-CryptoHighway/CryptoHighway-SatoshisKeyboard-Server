@@ -1,6 +1,6 @@
 /**
  * P14 «Valuation pace / Değerleme hızı» — `zamana-yayma` kalıbının `p14` kipi (P14-PLAN §3 · §6 K3: ayrı dosya,
- * P06 gövdeleri bayt bayt aynı; giriş noktalarında yalnız kip dağıtımı `zamana-yayma-dagitim.ts`).
+ * P06 gövdeleri bayt bayt aynı; kip dağıtımı `zamana-yayma.ts` giriş noktalarında ve `kalip.kayit.ts` › `zamanaYaymaEki`te).
  *
  * Pilot `icerik/pilotlar/P14-Y032-degerleme-hizi.html` ile birebir (satır atıfları pilot):
  * - Değerleme puanı `riskOf` (:379-384): DOLUM ANINDAN önce kapanmış günlük kapanışlar (`c.T < t`, T = 1d closeTime),
@@ -297,6 +297,31 @@ function adimVoid(r: P14Durumu): void {
   r.k += 1
 }
 
+/** Pilot `yeniSefer` (:398): boş iki plan, adım 0; gün listesi boş (çağıran doldurur). */
+export function p14YeniDurum(karar: P14Karari, s: Pick<P14Sabitleri, 'fee'>, t: number, p: number): P14Durumu {
+  const ivMs = P14_ARALIK_MS[karar.aralik]
+  if (!ivMs) throw new RangeError(`train: P14 aralığı yok: ${karar.aralik}`)
+  const bos = (): P14Plani => ({ qty: 0, spent: 0, fee: 0, worst: 0, best: 0, fills: [] })
+  return {
+    kip: P14_KIP, sym: karar.sembol, amount: karar.tutar, n: karar.adim, iv: karar.aralik, ivMs, start: karar.baslangic, pick: karar.secim,
+    startAt: t, endAt: t + karar.adim * ivMs, fee: s.fee, k: 0, adimlar: [], A: bos(), B: { ...bos(), dry: null }, low: p, high: p,
+    gunler: [], bekleyen: null,
+  }
+}
+
+/** Saf adım fonksiyonları (vektör eşdeğerliği testi pilotun `dolum`/`voidAdim` sırasını bunlarla oynatır). */
+export { adimDoldur as p14AdimDoldur, adimVoid as p14AdimVoid }
+
+/** Bir planın o anki satırı (pilot `planTablo`): fiyat verilmezse değer/net null. Ücret defterden (dolum başına cent). */
+export function p14PlanAnlik(r: P14Durumu, plan: P14PlanId, p: number | null) {
+  const pl = plan === 'flat' ? r.A : r.B
+  const d = p === null ? null : deger(r, pl, p)
+  return {
+    ort: ort(pl), adet: pl.qty, kalanP1x: Math.round(nakit(r, pl) * 100), ucretP1x: pl.fills.reduce((a, f) => a + f.ucretP1x, 0),
+    deger: d, net: d === null ? null : d - r.amount - pl.fee, enKotu: pl.worst, enIyi: pl.best, dolumSayisi: pl.fills.length,
+  }
+}
+
 const siradakiOlay = (r: P14Durumu) => (r.k < r.n ? r.startAt + r.k * r.ivMs : r.endAt)
 
 /** Worker için: açık turun sıradaki olay saati (adım ya da bitiş). */
@@ -428,13 +453,8 @@ export const p14Kalibi = {
   ac(sabitler: DersSabitleri, karar: P14IcKarari, canli: CanliFiyat | null): KalipAcilisi<P14Durumu> {
     if (!canli) throw new TrainHatasi('MARKET_OFFLINE', 'No live price')
     if (canli.sembol !== karar.sembol) throw new RangeError(`train: canlı fiyat ${canli.sembol}, plan ${karar.sembol}`)
-    const s = p14Sabitleri(sabitler), ivMs = P14_ARALIK_MS[karar.aralik]!, t = canli.zamanMs, p = canli.fiyat
-    const bos = (): P14Plani => ({ qty: 0, spent: 0, fee: 0, worst: 0, best: 0, fills: [] })
-    const r: P14Durumu = {
-      kip: P14_KIP, sym: karar.sembol, amount: karar.tutar, n: karar.adim, iv: karar.aralik, ivMs, start: karar.baslangic, pick: karar.secim,
-      startAt: t, endAt: t + karar.adim * ivMs, fee: s.fee, k: 0, adimlar: [], A: bos(), B: { ...bos(), dry: null }, low: p, high: p,
-      gunler: [], bekleyen: null,
-    }
+    const s = p14Sabitleri(sabitler), t = canli.zamanMs, p = canli.fiyat
+    const r = p14YeniDurum(karar, s, t, p)
     for (const [T, c] of [...karar.gunler].sort((a, b) => a[0] - b[0])) if (T < t) gunEkle(r, T, c, s.pencere.max)
     // Pilot :550 · ara hâl 2: gösterge yoksa BAŞLAT kilitli (açılış anında kapanmış gün az ya da σ = 0) → 409, tur açılmaz.
     if (!degerlemePuani(r.gunler, p, t, s.pencere)) throw new TrainHatasi('MARKET_OFFLINE', 'No valuation gauge yet', { neden: 'GOSTERGE_YOK', gun: r.gunler.length })
@@ -579,10 +599,17 @@ export async function p14Onizlemesi(b: {
   }))
   const secili = canliHarita[plan.sembol] ? { sembol: plan.sembol, ...canliHarita[plan.sembol]! } : null
   const aralikMs = P14_ARALIK_MS[plan.aralik]!
+  // Düz planın ücreti (pilot :543): kalıbın dolum kuralı — adım tutarı nakit ÷ adım, son adım kalanı alır; ücret dolum başına cent.
+  let harcanan = 0, duzUcretP1x = 0
+  for (let k = 0; k < plan.adim; k += 1) {
+    const usd = k === plan.adim - 1 ? plan.tutar - harcanan : plan.tutar / plan.adim
+    harcanan += usd
+    duzUcretP1x += Math.round(usd * s.fee * 100)
+  }
   return P14OnizlemeDtoSemasi.parse({
     kalip: 'zamana-yayma', kip: P14_KIP, plan, varsayilan,
     secenekler: { semboller: s.semboller, tutarlar: s.tutarlar, adimlar: s.adimlar, araliklar: s.araliklar, baslangiclar: s.baslangiclar },
-    duzUsd: plan.tutar / plan.adim, ucretOrani: s.fee, aralikMs, bitisMs: b.simdiMs + plan.adim * aralikMs,
+    duzUsd: plan.tutar / plan.adim, ucret: { duz: duzUcretP1x / 100 }, ucretOrani: s.fee, aralikMs, bitisMs: b.simdiMs + plan.adim * aralikMs,
     gosterge: p14Gostergesi(gunlukKapanislar(mumlar, b.simdiMs), secili, b.simdiMs, s),
     canli: canliHarita,
   })
