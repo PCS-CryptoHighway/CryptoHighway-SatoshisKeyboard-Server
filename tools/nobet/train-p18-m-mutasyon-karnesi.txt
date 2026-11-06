@@ -1,0 +1,7 @@
+S-P18-M · fark okuyucu mutasyon karnesi · 2026-11-06 · tests/sk/sk-train-fark-okuyucu.test.ts (27 test)
+19/19 öldü (M5 ilk koşuda çapa iki yerde → tek çapayla ayrı koşuldu: öldü).
+M1 alan 10 · M2 ondalık gevşek · M3 kapanış denetimi yok · M4 sonHazir süzgeci yok · M5 gecikme payı yok
+M6 eksik tutulur · M7 isabet yok · M8 isabet kopyasız · M10 süren paylaşılmaz · M11 hiza süzgeci yok
+M12 ömür sınırı · M13 tahliye yok · M19 boş erken dönmez · M20 aralık dışı
+M14 istemci saati · M15 tik zaman aşımı yok · M16 bekleyen saati · M17 varsayılan tek değil · M21 üretim okuyucusu yok
+Hepsi: OLDU.

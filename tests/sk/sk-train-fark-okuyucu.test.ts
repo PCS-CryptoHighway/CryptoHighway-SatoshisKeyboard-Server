@@ -149,6 +149,11 @@ describe('S-P18-M (f) · önbellek sembol|aralık|basMs|n', () => {
     expect(b![0]).toEqual(mumu(W));
     expect(b!.map((m) => m.acilisMs)).toEqual(Array.from({ length: 15 }, (_, i) => W + i * DK));
     expect(o.boyut()).toEqual({ girdi: 1, mum: 15 });
+    b!.length = 0; // önbellekten dönen dizi de kopya
+    const c = await o.oku('BTCUSDT', '1m', W, 15, HAZIR);
+    c![3]!.hacim = '0';
+    expect((await o.oku('BTCUSDT', '1m', W, 15, HAZIR))![3]).toEqual(mumu(W + 3 * DK));
+    expect(cagri).toHaveLength(1);
   });
 
   it('sembol, aralık, başlangıç ya da n farklıysa ayrı istek', async () => {
