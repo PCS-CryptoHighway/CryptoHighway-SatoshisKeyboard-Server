@@ -351,6 +351,81 @@ export const P03IzlemeSatiriSemasi = z
   })
   .strict();
 
+// ─── sikisma (P15) izleme — S-P15-1 (P15-PLAN §3 «Uçlar») ───────────────────
+
+/** P15 akış sınıfı (pilot `flowClass` P15-T099:493): on ZORUNLU AKIŞ · off AKIŞ YOK · part KISMEN ÖLÇÜLDÜ. */
+export const AKIS_SINIFLARI = ['on', 'off', 'part'] as const;
+const akisUsd = z.number().finite().nonnegative();
+const akisAdet = z.number().int().nonnegative();
+/** Alıcı taker payı (açık perp kline `[9] ÷ [5]`, 0…1); hacim 0 ya da okuma yok → null («—»). Puana girmez (d1 K3). */
+const takerPayi = z.number().finite().min(0).max(1);
+
+/**
+ * S-P15-1 · akış rozeti — `akisOku` (`zorunlu-akis.okuyucu.ts`) okumasının sınıflı hâli; toplamlar ALT SINIR.
+ * Sınıf sayılarla tutarlı olmak ZORUNDA (pilot sırası): okuma yok/hata → `part`, sayılar null, `kismi` true ·
+ * `kismi` → `part` · `sikisan$ > 0 ∧ sikisan$ > karsi$` → `on` · değilse `off`. İstemci sınıf hesaplamaz.
+ */
+export const AkisRozetiSemasi = z
+  .object({
+    sinif: z.enum(AKIS_SINIFLARI),
+    sikisan$: akisUsd.nullable(),
+    karsi$: akisUsd.nullable(),
+    nSikisan: akisAdet.nullable(),
+    nKarsi: akisAdet.nullable(),
+    kismi: z.boolean(),
+  })
+  .strict()
+  .superRefine((a, ctx) => {
+    const sayilar = [a.sikisan$, a.karsi$, a.nSikisan, a.nKarsi];
+    const okumaYok = sayilar.every((x) => x === null);
+    if (!okumaYok && sayilar.some((x) => x === null)) ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'akış sayıları ya hep var ya hep null' });
+    const beklenen = okumaYok || a.kismi ? 'part' : a.sikisan$! > 0 && a.sikisan$! > a.karsi$! ? 'on' : 'off';
+    if (okumaYok && !a.kismi) ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'okuma yoksa kismi true' });
+    if (a.sinif !== beklenen) ctx.addIssue({ code: z.ZodIssueCode.custom, message: `akış sınıfı ${a.sinif} ≠ ${beklenen}` });
+  });
+export type AkisRozeti = z.infer<typeof AkisRozetiSemasi>;
+
+/** Önizleme / nöbet akış kapsamı (pilot :697 TAM · ALT SINIR / KISMİ · ALT SINIR); okunamazsa null («—»). */
+export const AkisKapsamSemasi = z.object({ tam: z.boolean(), kapsamBas: z.number().int().nonnegative().nullable() }).strict();
+
+/** Son zorunlu emir (pilot :767-768 «short çıktı / long çıktı»): zorla kapanan TARAF, emrin $'ı, borsa zamanı. */
+export const P15SonEmirSemasi = z
+  .object({ sembol: z.string(), taraf: z.enum(['short', 'long']), usd: akisUsd, zamanMs: z.number().int().nonnegative() })
+  .strict();
+
+/** «Bu mum» özeti (pilot :130-134): açık 15m mumun açılışından beri zorla çıkan short/long (alt sınır) + alıcı taker payı. */
+export const P15BuMumSemasi = z
+  .object({
+    sembol: z.string(),
+    mumMs: z.number().int().nonnegative(),
+    short$: akisUsd.nullable(),
+    long$: akisUsd.nullable(),
+    nShort: akisAdet.nullable(),
+    nLong: akisAdet.nullable(),
+    kismi: z.boolean(),
+    takerPayi: takerPayi.nullable(),
+  })
+  .strict();
+
+/**
+ * S-P15-1 · `SeferDto.p15Izleme` — sikisma nöbeti (pilot kare 2 + açık çağrının canlı rozeti, d1 E2 c). Satırlar P03
+ * ızgarasıyla AYNI şema (ortak parça, ders 3); sonEmirler en yeni önce ≤ 4; `cagriRozeti` yalnız karar bekleyen
+ * çağrıda (seçimden sonra rozet `gorunurDurum.akis`ta donar). Taze perp fiyatı ya da aralık yoksa alan null (OFFLINE).
+ */
+export const P15IzlemeSemasi = z
+  .object({
+    satirlar: z.array(P03IzlemeSatiriSemasi),
+    akisKapsam: AkisKapsamSemasi.nullable(),
+    sonEmirler: z.array(P15SonEmirSemasi).max(4),
+    buMum: z.array(P15BuMumSemasi),
+    cagriRozeti: z
+      .object({ turId: z.string(), sembol: z.string(), yon: z.union([z.literal(1), z.literal(-1)]), akis: AkisRozetiSemasi, takerPayi: takerPayi.nullable() })
+      .strict()
+      .nullable(),
+  })
+  .strict();
+export type P15Izleme = z.infer<typeof P15IzlemeSemasi>;
+
 export const SeferDtoSemasi = z
   .object({
     id: z.string(),
@@ -380,6 +455,8 @@ export const SeferDtoSemasi = z
     p05Olcer: z.array(P05OlcerSatiriSemasi).nullable(),
     /** R3-PLAN (g) · KARAR 146: P03 izleme ızgarası (sembol başına aralık · uzaklık · hal). Aynı null kuralı. */
     p03Izleme: z.array(P03IzlemeSatiriSemasi).nullable(),
+    /** S-P15-1 · P15 sıkışma nöbeti (aralıklar + son zorunlu emirler + bu mum + açık çağrının canlı rozeti). Aynı null kuralı. */
+    p15Izleme: P15IzlemeSemasi.nullable(),
     odul: OdulDtoSemasi.optional(),
   })
   .strict();
@@ -1364,6 +1441,104 @@ export const TasfiyeKarnesiSemasi = z
   .strict();
 export type TasfiyeKarnesi = z.infer<typeof TasfiyeKarnesiSemasi>;
 
+// ─── sikisma (P15) — S-P15-1 (P15-PLAN §3 «Sözleşme» · «Tur içi» · «Uçlar») ──
+
+/** P15 seçimleri (pilot RIDE · FADE · PASS → GİT · TERS · GEÇ); seçimsiz = `YOK` (P03 gibi, KACIRILDI_GECERLI). */
+export const SIKISMA_SECIMLERI = ['GIT', 'TERS', 'GEC'] as const;
+export const SIKISMA_SON_SECIMLERI = [...SIKISMA_SECIMLERI, 'YOK'] as const;
+const sikismaSecimi = z.enum(SIKISMA_SON_SECIMLERI);
+const sikismaPayi = z.number().finite().min(0).max(1);
+
+/** Oyuncunun karar gövdesi (`KararGovdesiSemasi.karar`). Katı: `akis` / `takerPayi` taşıyamaz (rozeti yalnız sunucu yazar). */
+export const SikismaKarariSemasi = z.object({ secim: z.enum(SIKISMA_SECIMLERI) }).strict();
+
+/**
+ * İç karar (YALNIZ sunucu: seçimde `kararSonrasi` › `sunucuKarari`, seçimsizde `kararVerSunucu`): pencere
+ * `[kirilimMumMs, secimMs | sonKararMs]` akış okuması + taker payı. Bir kez yazılır (kalıp bekçisi).
+ */
+export const SikismaIcKarariSemasi = z.object({ akis: AkisRozetiSemasi, takerPayi: sikismaPayi.nullable() }).strict();
+
+/**
+ * `TurDto.gorunurDurum` — kalıp `sikisma` (P15, senkron). `akis` seçimde DONAR (açıkken canlı rozet
+ * `SeferDto.p15Izleme.cagriRozeti`nde); `turYeri` P03 kuralı (karar verilmiş çağrının yeri; seçimsizde null).
+ */
+export const SikismaGorunurDurumSemasi = z
+  .object({
+    secim: sikismaSecimi.nullable(),
+    sonKararMs: ms,
+    puanlanan: z.number().int().min(0),
+    puanMumu: z.number().int().min(1),
+    akis: AkisRozetiSemasi.nullable(),
+    takerPayi: sikismaPayi.nullable(),
+    turYeri: TurYeriSemasi.nullable(),
+  })
+  .strict();
+export type SikismaGorunurDurum = z.infer<typeof SikismaGorunurDurumSemasi>;
+
+/** GET /sefer/:id/onizleme — kalıp `sikisma`: akış dinleyicisinin kapsamı (kart/nöbet satırı TAM · KISMİ · ALT SINIR). */
+export const SikismaOnizlemeDtoSemasi = z.object({ kalip: z.literal('sikisma'), akisKapsam: AkisKapsamSemasi.nullable() }).strict();
+export type SikismaOnizlemeDto = z.infer<typeof SikismaOnizlemeDtoSemasi>;
+
+/**
+ * `TurDto.sonuc` — kalıp `sikisma` puanlaması (M. kapanış). P03 `bitir` alanları − (`dogrulandi`, `ortHacim`,
+ * `kirilimHacmi`, `kirilimKapanisi`, `karsiOlgu`; P15'te BEKLE/hacim şartı ve «girseydin» yok) + `akis`, `takerPayi`.
+ * `giris` null = işlem yok (GEÇ / seçimsiz) → brüt/net null, ücretler 0. `yon` kırılım yönü; TERS'te pozisyon tersi.
+ */
+export const SikismaSonucSemasi = z
+  .object({
+    sonucTuru: z.enum(['tuttu', 'geriDondu']),
+    sayilir: z.boolean(),
+    secim: sikismaSecimi,
+    yon: z.union([z.literal(1), z.literal(-1)]),
+    seviye: fiyat,
+    ust: fiyat,
+    alt: fiyat,
+    kirilimFiyati: fiyat,
+    acildiMs: ms,
+    sonKararMs: ms,
+    secimMs: ms.nullable(),
+    giris: fiyat.nullable(),
+    cikis: fiyat,
+    cikisMumMs: ms,
+    tuttu: z.boolean(),
+    islem: z.boolean(),
+    brutP1x: p1x.nullable(),
+    ucretGirisP1x: p1x.nonnegative(),
+    ucretCikisP1x: p1x.nonnegative(),
+    netP1x: p1x.nullable(),
+    basaBasYuzdesi: z.number().finite().nonnegative(),
+    akis: AkisRozetiSemasi.nullable(),
+    takerPayi: sikismaPayi.nullable(),
+    kaynakIzi: z.string().regex(/^[A-Z0-9]{8}$/),
+  })
+  .strict();
+export type SikismaSonucu = z.infer<typeof SikismaSonucSemasi>;
+
+const sikismaSayim = z.object({ n: z.number().int().min(0), tuttu: z.number().int().min(0), geriDondu: z.number().int().min(0) }).strict();
+const sikismaSecimSatiri = z.object({ n: z.number().int().min(0), netP1x: p1x.nullable() }).strict();
+
+/**
+ * `SeferDto.karne` / `araKarne` — kalıp `sikisma` (pilot kare 4 iki tablo + kare 5). `akis` = puanlanan çağrılar akış
+ * sınıfına göre (N · TUT · DÖN); `secim` = seçime göre (N · NET; işlem yoksa null); toplamlar sunucuda (§3.11).
+ * `cumle` sefer sürerken null; `puan` yok (KARAR 32 a/148).
+ */
+export const SikismaKarnesiSemasi = z
+  .object({
+    akis: z.object({ on: sikismaSayim, off: sikismaSayim, part: sikismaSayim }).strict(),
+    secim: z.object({ GIT: sikismaSecimSatiri, TERS: sikismaSecimSatiri, GEC: sikismaSecimSatiri, YOK: sikismaSecimSatiri }).strict(),
+    kirilim: z.number().int().min(0),
+    tuttu: z.number().int().min(0),
+    geriDondu: z.number().int().min(0),
+    brutP1x: p1x,
+    ucretP1x: p1x.nonnegative(),
+    netP1x: p1x,
+    void: z.object({ n: z.number().int().min(0), ucretP1x: p1x.nonnegative() }).strict(),
+    cumle: z.array(CumleSatiriSemasi).nullable(),
+    puan: z.null(),
+  })
+  .strict();
+export type SikismaKarnesi = z.infer<typeof SikismaKarnesiSemasi>;
+
 /** Gövdeyi şemayla doğrular, verilen nesneyi AYNEN döndürür (Zod çıktısı anahtar sırasını şemaya çevirirdi — ham değer değişmesin). */
 export function sozlesmeyle<T>(sema: z.ZodType<unknown>, govde: T): T {
   sema.parse(govde);
@@ -1696,7 +1871,7 @@ export function seferDto(
   odul?: OdulDto,
   gorunurDurum?: (t: SkTrainTur) => Record<string, unknown> | null,
   araKarne: Record<string, unknown> | null = null,
-  bekleme: { p05Olcer: SeferDto['p05Olcer']; p03Izleme: SeferDto['p03Izleme'] } = { p05Olcer: null, p03Izleme: null },
+  bekleme: { p05Olcer: SeferDto['p05Olcer']; p03Izleme: SeferDto['p03Izleme']; p15Izleme?: SeferDto['p15Izleme'] } = { p05Olcer: null, p03Izleme: null },
 ): SeferDto {
   return SeferDtoSemasi.parse({
     id: s.id, dersId: s.dersId, durum: s.durum, baslangicP1x: guvenliSayi(s.baslangicP1x), bakiyeP1x: guvenliSayi(s.bakiyeP1x),
@@ -1704,6 +1879,7 @@ export function seferDto(
     turlar: [...s.turlar].sort((a, b) => a.sira - b.sira).map((t) => turDto(t, undefined, gorunurDurum ? gorunurDurum(t) : null)),
     karne: nesne(s.karneJson), araKarne: s.durum === 'ACIK' ? araKarne : null, siradakiTur: iso(siradakiTur),
     p05Olcer: s.durum === 'ACIK' ? bekleme.p05Olcer : null, p03Izleme: s.durum === 'ACIK' ? bekleme.p03Izleme : null,
+    p15Izleme: s.durum === 'ACIK' ? (bekleme.p15Izleme ?? null) : null,
     ...(odul ? { odul } : {}),
   });
 }

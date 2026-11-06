@@ -83,6 +83,15 @@ import {
   REJIM_KILIT_NEDENLERI,
   RejimGorunurDurumSemasi,
   RejimOnizlemeDtoSemasi,
+  AkisRozetiSemasi,
+  P15IzlemeSemasi,
+  SeferDtoSemasi,
+  SikismaGorunurDurumSemasi,
+  SikismaIcKarariSemasi,
+  SikismaKarariSemasi,
+  SikismaKarnesiSemasi,
+  SikismaOnizlemeDtoSemasi,
+  SikismaSonucSemasi,
   TrainHataKoduSemasi,
 } from '../../src/features/sk-train/train.schema';
 
@@ -120,6 +129,88 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     for (const bag of [() => k.dogrula({}, {}), () => k.ac({}, undefined as never, null), () => k.ilerlet({}, undefined as never, [])]) {
       expect(bag).toThrow(expect.objectContaining({ kod: 'INVALID_DECISION', http: 400 }));
     }
+  });
+  it('S-P15-1 · sözleşme: akış rozeti sınıfı sayılarla tutarlı (pilot sırası); oyuncu gövdesi rozet taşıyamaz; görünür durum katı', () => {
+    const R = (sinif: string, s: number | null, k: number | null, kismi: boolean) =>
+      ({ sinif, sikisan$: s, karsi$: k, nSikisan: s === null ? null : 1, nKarsi: k === null ? null : 1, kismi });
+    // pilot `flowClass` (P15-T099:493): okuma yok → part · kismi → part · sıkışan > 0 ∧ > karşı → on · değilse off
+    for (const [r, ok] of [
+      [R('part', null, null, true), true], [R('on', 5, 4, false), true], [R('off', 4, 4, false), true], [R('off', 0, 0, false), true],
+      [R('part', 9, 1, true), true], [R('on', 9, 1, true), false], [R('off', 9, 1, false), false], [R('on', 4, 4, false), false],
+      [R('part', null, null, false), false], [R('part', 5, null, true), false], [R('on', 0, 0, false), false],
+    ] as const) expect([r, AkisRozetiSemasi.safeParse(r).success]).toEqual([r, ok]);
+    expect(AkisRozetiSemasi.safeParse({ ...R('on', 5, 4, false), fazla: 1 }).success).toBe(false);
+    // oyuncu gövdesi: yalnız GIT · TERS · GEC; rozet/taker/YOK gönderemez (d1 E2: rozeti yalnız sunucu yazar)
+    for (const secim of ['GIT', 'TERS', 'GEC']) expect(SikismaKarariSemasi.safeParse({ secim }).success).toBe(true);
+    for (const g of [{ secim: 'YOK' }, { secim: 'GIR' }, { secim: 'BEKLE' }, { secim: 'GIT', akis: R('on', 5, 4, false) }, { secim: 'GIT', takerPayi: 0.5 }, {}])
+      expect(SikismaKarariSemasi.safeParse(g).success).toBe(false);
+    // iç karar: rozet + taker payı (0…1 ya da null)
+    expect(SikismaIcKarariSemasi.safeParse({ akis: R('part', null, null, true), takerPayi: null }).success).toBe(true);
+    for (const t of [-0.1, 1.01, Number.NaN]) expect(SikismaIcKarariSemasi.safeParse({ akis: R('off', 0, 0, false), takerPayi: t }).success).toBe(false);
+    // görünür durum (senkron, donmuş rozet)
+    expect(Object.keys(SikismaGorunurDurumSemasi.shape).sort()).toEqual(['akis', 'puanMumu', 'puanlanan', 'secim', 'sonKararMs', 'takerPayi', 'turYeri']);
+    const gd = { secim: 'TERS', sonKararMs: 1793840000000, puanlanan: 2, puanMumu: 5, akis: R('on', 5, 4, false), takerPayi: 0.62, turYeri: { turNo: 1, yer: 3 } };
+    expect(SikismaGorunurDurumSemasi.safeParse(gd).success).toBe(true);
+    expect(SikismaGorunurDurumSemasi.safeParse({ ...gd, secim: null, akis: null, takerPayi: null, turYeri: null }).success).toBe(true);
+    for (const x of [{ ...gd, secim: 'GIR' }, { ...gd, dogrulandi: true }, { ...gd, akis: R('on', 4, 4, false) }]) expect(SikismaGorunurDurumSemasi.safeParse(x).success).toBe(false);
+    // önizleme: yalnız akış kapsamı
+    expect(SikismaOnizlemeDtoSemasi.safeParse({ kalip: 'sikisma', akisKapsam: { tam: false, kapsamBas: 1793836800000 } }).success).toBe(true);
+    expect(SikismaOnizlemeDtoSemasi.safeParse({ kalip: 'sikisma', akisKapsam: null }).success).toBe(true);
+    expect(SikismaOnizlemeDtoSemasi.safeParse({ kalip: 'cagri', akisKapsam: null }).success).toBe(false);
+  });
+  it('S-P15-1 · sözleşme: `p15Izleme` (P03 ızgara satırı ortak, son emir ≤ 4) SeferDto\'da; sonuç P03\'ün BEKLE/karşı olgu alanlarını taşımaz; karne iki tablo + puan null', () => {
+    const satir = { sembol: 'BTCUSDT', ust: 101, alt: 99, fiyat: 100, yukariUzaklik: { yuzde: 1, fiyat: 1 }, asagiUzaklik: { yuzde: 1, fiyat: 1 }, hal: 'izliyor', disariYon: null, puanlanan: null, puanMumu: 5, olayMumuMs: null };
+    const emir = { sembol: 'BTCUSDT', taraf: 'short', usd: 12000, zamanMs: 1793840000000 };
+    const iz = {
+      satirlar: [satir], akisKapsam: { tam: true, kapsamBas: 1793836800000 }, sonEmirler: [emir, emir, emir, emir],
+      buMum: [{ sembol: 'BTCUSDT', mumMs: 1793839500000, short$: 12000, long$: 0, nShort: 1, nLong: 0, kismi: false, takerPayi: 0.55 }],
+      cagriRozeti: { turId: 't1', sembol: 'BTCUSDT', yon: 1, akis: { sinif: 'on', sikisan$: 12000, karsi$: 0, nSikisan: 1, nKarsi: 0, kismi: false }, takerPayi: null },
+    };
+    expect(P15IzlemeSemasi.safeParse(iz).success).toBe(true);
+    for (const x of [{ ...iz, sonEmirler: [emir, emir, emir, emir, emir] }, { ...iz, sonEmirler: [{ ...emir, taraf: 'BUY' }] }, { ...iz, satirlar: [{ ...satir, hal: 'kayit' }] }, { ...iz, fazla: 1 }])
+      expect(P15IzlemeSemasi.safeParse(x).success).toBe(false);
+    expect(SeferDtoSemasi.shape.p15Izleme.safeParse(null).success).toBe(true);
+    expect(SeferDtoSemasi.shape.p15Izleme.safeParse(iz).success).toBe(true);
+    // sonuç: P03 bitir alanları − (dogrulandi, ortHacim, kirilimHacmi, kirilimKapanisi, karsiOlgu) + akis, takerPayi
+    const sonuc = {
+      sonucTuru: 'tuttu', sayilir: true, secim: 'GIT', yon: 1, seviye: 101, ust: 101, alt: 99, kirilimFiyati: 101.2, acildiMs: 1793839600000,
+      sonKararMs: 1793839660000, secimMs: 1793839630000, giris: 101.3, cikis: 102, cikisMumMs: 1793843100000, tuttu: true, islem: true,
+      brutP1x: 691, ucretGirisP1x: 100, ucretCikisP1x: 101, netP1x: 490, basaBasYuzdesi: 0.2, akis: iz.cagriRozeti.akis, takerPayi: 0.55, kaynakIzi: 'EKEHBYKZ',
+    };
+    expect(SikismaSonucSemasi.safeParse(sonuc).success).toBe(true);
+    expect(SikismaSonucSemasi.safeParse({ ...sonuc, secim: 'YOK', sayilir: false, secimMs: null, giris: null, islem: false, brutP1x: null, ucretGirisP1x: 0, ucretCikisP1x: 0, netP1x: null, akis: null, takerPayi: null }).success).toBe(true);
+    for (const fazla of ['dogrulandi', 'ortHacim', 'kirilimHacmi', 'kirilimKapanisi', 'karsiOlgu']) expect(SikismaSonucSemasi.safeParse({ ...sonuc, [fazla]: null }).success).toBe(false);
+    expect(SikismaSonucSemasi.safeParse({ ...sonuc, secim: 'BEKLE' }).success).toBe(false);
+    // karne: akış × (N · TUT · DÖN), seçim × (N · NET), toplamlar sunucuda, puan null (KARAR 32 a/148)
+    const say = { n: 1, tuttu: 1, geriDondu: 0 };
+    const karne = {
+      akis: { on: say, off: { n: 0, tuttu: 0, geriDondu: 0 }, part: { n: 0, tuttu: 0, geriDondu: 0 } },
+      secim: { GIT: { n: 1, netP1x: 490 }, TERS: { n: 0, netP1x: null }, GEC: { n: 0, netP1x: null }, YOK: { n: 0, netP1x: null } },
+      kirilim: 1, tuttu: 1, geriDondu: 0, brutP1x: 691, ucretP1x: 201, netP1x: 490, void: { n: 0, ucretP1x: 0 }, cumle: null, puan: null,
+    };
+    expect(SikismaKarnesiSemasi.safeParse(karne).success).toBe(true);
+    for (const x of [{ ...karne, puan: 3 }, { ...karne, secim: { ...karne.secim, BEKLE: { n: 0, netP1x: null } } }, { ...karne, akis: { ...karne.akis, gap: say } }, { ...karne, bekleEngel: { n: 0 } }])
+      expect(SikismaKarnesiSemasi.safeParse(x).success).toBe(false);
+  });
+  it('S-P15-1 · i18n: 53 P15 anahtarı EN + TR aynı yer tutucularla; TR onay defterinde; ortak rol sözleri P03/P10/etiket anahtarlarında (kopya yok)', () => {
+    const oku = (d: string) => JSON.parse(fs.readFileSync(path.join(__dirname, `../../src/content/sk/i18n/${d}/train.json`), 'utf8')) as Record<string, string>;
+    const [EN, TR] = [oku('en'), oku('tr')];
+    const p15 = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p15.')).sort();
+    expect(p15(EN)).toEqual(p15(TR));
+    expect(p15(EN)).toHaveLength(53);
+    const yt = (v: string) => (v.match(/\{\{p\d\}\}/g) ?? []).sort();
+    for (const k of p15(EN)) expect([k, yt(TR[k]!)]).toEqual([k, yt(EN[k]!)]);
+    const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '../../src/content/sk/index.json'), 'utf8'));
+    expect(p15(TR).map((k) => `train:${k}`).filter((k) => !manifest.i18n.onaysiz.tr.includes(k))).toEqual([]);
+    // pilot baytı: sınıf rozeti ve seçim tuşları (P15-T099:662 · :362-364)
+    expect([EN['p15.akis.on'], EN['p15.akis.off'], EN['p15.akis.part'], TR['p15.akis.on'], TR['p15.akis.off'], TR['p15.akis.part']])
+      .toEqual(['FORCED FLOW', 'NO FORCED FLOW', 'PART MEASURED', 'ZORUNLU AKIŞ', 'AKIŞ YOK', 'KISMEN ÖLÇÜLDÜ']);
+    expect([TR['p15.git'], TR['p15.ters']]).toEqual(['KIRILIMLA GİT', 'TERSİNE OYNA']);
+    // rol tek söz (ders 3 · KARAR 57): P15'in GEÇ · TUTTU · GERİ DÖNDÜ · aralık · VOID · OFFLINE sözleri var olan anahtarlardan
+    for (const k of ['p03.gec', 'p03.secilmedi', 'p03.tuttu', 'p03.geriDondu', 'p03.aralikTepe', 'p03.aralikDip', 'p03.seviyeKisa', 'p03.brutNet', 'p03.tablo.secim', 'p03.tablo.tuttu', 'p03.tablo.geriDondu', 'p03.tablo.net', 'p03.uclu.kirilim', 'p03.sekme.kirilim', 'p03.sekme.puan', 'p03.sekme.disarida', 'p03.karakter.sayilan', 'durum.void', 'p07.cevrimdisiKisa', 'etiket.ucret', 'etiket.brutKisa', 'p10.karne.baslik', 'p10.sayac.tur', 'p10.sonrakiTur', 'kok.apple'])
+      expect([k, typeof EN[k], typeof TR[k]]).toEqual([k, 'string', 'string']);
+    const p15Degerleri = new Set(p15(EN).map((k) => EN[k]));
+    for (const ortak of ['PASS', 'HELD', 'FELL BACK', 'VOID · NO DATA', 'OFFLINE', 'GROSS → NET', 'NET P&L', 'CHOICE']) expect([ortak, p15Degerleri.has(ortak)]).toEqual([ortak, false]);
   });
   it('S-P10-2 · `ikili` kayıtta: sefer 0 · 1 · "-" (tur = sefer); iç karar strict (istemci gövdesi 400); ilerlet durumu aynen; kopuş/kısmi VOID/uyku yok', () => {
     const k = trainKalipKaydi().find((x) => x.id === 'ikili')!;

@@ -26,7 +26,7 @@
    "en",
    "tr"
   ],
-  "anahtar": 1635,
+  "anahtar": 1688,
   "grup": {
    "bar": 9,
    "deneme": 22,
@@ -55,13 +55,67 @@
    "caravan": 7,
    "ors": 88,
    "paket": 63,
-   "train": 650
+   "train": 703
   },
   "bekleyen": {
    "tr": []
   },
   "onaysiz": {
-   "tr": []
+   "tr": [
+    "train:p15.akis.off",
+    "train:p15.akis.on",
+    "train:p15.akis.part",
+    "train:p15.akisKisa.off",
+    "train:p15.akisKisa.on",
+    "train:p15.akisKisa.part",
+    "train:p15.alt",
+    "train:p15.aralikNotu",
+    "train:p15.basla",
+    "train:p15.cagri.baslik",
+    "train:p15.cevrimdisi",
+    "train:p15.defter.akis",
+    "train:p15.defter.secim",
+    "train:p15.defter.son",
+    "train:p15.defterBos",
+    "train:p15.dolumYok",
+    "train:p15.emirYok",
+    "train:p15.fiyat",
+    "train:p15.git",
+    "train:p15.griSatir",
+    "train:p15.kapsam.kismi",
+    "train:p15.kapsam.tam",
+    "train:p15.karakter.bekliyor",
+    "train:p15.karne.akisTuttu",
+    "train:p15.karne.akissizTuttu",
+    "train:p15.karne.baslik",
+    "train:p15.karsi",
+    "train:p15.karsiTaraf",
+    "train:p15.kayitBekleniyor",
+    "train:p15.kirilimYok",
+    "train:p15.longCikti",
+    "train:p15.nobet",
+    "train:p15.piyasa",
+    "train:p15.secHerYerde",
+    "train:p15.secimKisa.GIT",
+    "train:p15.secimKisa.TERS",
+    "train:p15.secimYok",
+    "train:p15.sectin",
+    "train:p15.sekme.kayit",
+    "train:p15.shortCikti",
+    "train:p15.sikisan",
+    "train:p15.sikisanTaraf",
+    "train:p15.takerPayi",
+    "train:p15.ters",
+    "train:p15.tur",
+    "train:p15.ucret",
+    "train:p15.ust",
+    "train:p15.void.nodata",
+    "train:p15.void.offline",
+    "train:p15.yukleniyor",
+    "train:p15.zorlaCikan.baslik",
+    "train:p15.zorlaCikan.long",
+    "train:p15.zorlaCikan.short"
+   ]
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",
@@ -2466,6 +2520,42 @@
     ]
    },
    "train:p14.ozet.ucretDeger": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p15.sectin": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p15.tur": {
+    "en": [
+     "%1$@",
+     "%2$@",
+     "%3$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@",
+     "%3$@"
+    ]
+   },
+   "train:p15.sekme.kayit": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p15.ucret": {
     "en": [
      "%@"
     ],
