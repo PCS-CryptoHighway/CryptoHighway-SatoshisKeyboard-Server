@@ -108,6 +108,7 @@ import {
   uyananImlec,
   kanitSirasi,
   kaynakBicimi,
+  ORNEK_ARALIGI,
   ornekAraligiMi,
   ornekMi,
   type HatServisi,
@@ -117,6 +118,7 @@ import {
   type MumKaynagi,
   type OrnekKipi,
 } from './mum.service';
+import { izlemeAdimi, type IzlemeSonrasi } from './izleme';
 import {
   DersDetayDtoSemasi,
   DersKartiDtoSemasi,
@@ -244,6 +246,17 @@ export interface KalipEki {
    * Karne `puan: number | null` taşır (0–100; pilotta puan yoksa null — uydurma yok).
    */
   karne?(sabitler: DersSabitleri, g: KarneGirdisi): Record<string, unknown> | null;
+  /**
+   * S-P12-0 (P12-PLAN d1 E3 · orkestra DENETIM-P13 E1): bu DERSİN tur içi kararında karar anı saati sefer + tur kilidi
+   * ALINDIKTAN SONRA okunur (hattın tiki kilidi tutarken imleç dokunuşu geçemez → «istekten sonraki ilk işlem», KARAR 42 a).
+   * Ders başına (kalıp geneli değil): kalıbı paylaşan öteki derslerde saat yeri değişmez. Canlı fiyat kapısı (409) yine kilitten önce.
+   */
+  kararAniKilitte?(dersId: string): boolean;
+  /**
+   * S-P12-0 (d1 E1 · S1-a): bu dersin turları sonrası izleme açabilir mi — karne girdisine `izlemeler` yalnız o zaman
+   * okunur (öteki derslerde ek sorgu yok; `dersTurlariGerekir` gibi kalıp geneline açılmaz).
+   */
+  izlemeDersi?(dersId: string): boolean;
   /**
    * Blok 533: karne `dersTurlari`ni (oyuncunun o dersteki BÜTÜN turları) okur mu — yalnız P04 (KARAR 39 ana cümle).
    * Okumayan kalıpta `dersTurlari` = seferin turları; tek sorgu (GET /sefer/:id `araKarne` maliyeti).
@@ -444,6 +457,18 @@ export interface KarneGirdisi {
   dersTurlari: readonly SeferTurOzeti[];
   /** Blok 542-b: açık karnenin hesaplandığı an (P02 `bugun`); sefer sonu karnesinde yok. */
   simdiMs?: number;
+  /** S-P12-0: seferin izleme kayıtları (tur sırasıyla); yalnız `izlemeDersi` derslerde dolu, ötekilerde yok. */
+  izlemeler?: readonly KarneIzlemesi[];
+}
+
+/** S-P12-0 · karnenin gördüğü izleme (DB `SkTrainIzleme`; durum istemciye çıkmaz, `sonra` null = izleniyor). */
+export interface KarneIzlemesi {
+  turSira: number;
+  tp: number;
+  sl: number;
+  t1Ms: number;
+  sonra: IzlemeSonrasi | null;
+  sonraMs: number | null;
 }
 
 /** POST /sefer/:id/tur bağlamı (sunucu ölçer; istemci veremez). */
@@ -1427,7 +1452,7 @@ export class TurServisi implements HatServisi {
       if (TERMINAL_TUR_DURUMLARI.has(t1.durum)) throw new TrainHatasi('ROUND_CLOSED', 'Round is closed', { durum: t1.durum });
       if (kalip.piyasa === 'usdm-perp') araBasMs = this.siradaki(t1.aralik, motorOku(t1.sonucJson));
     }
-    const simdi = this.o.saat();
+    let simdi = this.o.saat();
     const k = kalip.kararCanliFiyatGerekir;
     const gerekir = k === undefined ? kalip.canliFiyatGerekir : typeof k === 'function' ? k(karar) : k;
     // B2: gerekmiyorsa bayat fiyat 409 değildir — taze varsa verilir, yoksa null.
@@ -1435,6 +1460,11 @@ export class TurServisi implements HatServisi {
 
     const sonuc = await this.o.db.$transaction(async (tx) => {
       await this.kilitle(tx, t0.seferId, t0.id);
+      // S-P12-0 (d1 E3): dersin bayrağı açıksa karar anı kilit ALINDIKTAN sonra (hattın son tiki < simdi; KARAR 42 a).
+      if (kalip.kararAniKilitte) {
+        const { dersId } = await tx.skTrainSefer.findUniqueOrThrow({ where: { id: t0.seferId }, select: { dersId: true } });
+        if (kalip.kararAniKilitte(dersId)) simdi = this.o.saat();
+      }
       const t = await tx.skTrainTur.findUniqueOrThrow({ where: { id: t0.id }, include: { dolumlar: true } });
       if (TERMINAL_TUR_DURUMLARI.has(t.durum)) throw new TrainHatasi('ROUND_CLOSED', 'Round is closed', { durum: t.durum });
       // 4a: uykudaki tura yeni öğe → imleç bu yazımla hattın ulaşacağı yere atlar (aradaki mumlar işlenmez).
@@ -1568,7 +1598,65 @@ export class TurServisi implements HatServisi {
         logger.error('sk.train.tur_ic_durum_yok', { turId: t.id, error: String((error as Error)?.message ?? error) });
       }
     }
+    // S-P12-0 (d1 E1 · K5): izlemeler hatta AYRI grupla girer (`izleme: true` → `sembol|1s|islem|izleme`); kanıt yalnız işlem kaydı.
+    const izlemeler = await this.o.db.skTrainIzleme.findMany({ where: { durum: 'IZLENIYOR' }, select: { id: true, sembol: true, sonIslenenMs: true } });
+    for (const z of izlemeler) {
+      out.push({ id: z.id, sembol: z.sembol, aralik: ORNEK_ARALIGI, siradakiMumMs: Number(z.sonIslenenMs) + 1, ornekKaynagi: 'islem', izleme: true });
+    }
     return out;
+  }
+
+  /**
+   * S-P12-0 · izleme yolu (hat, `HatServisi.izlemeIsle`): imleçten sonraki işlem kanıtı saf `izlemeAdimi`ne gider.
+   * Değmediyse imleç ilerler (koşullu: çözülmüş ya da başka işleyicinin ilerlettiği satır değişmez). Değdiyse
+   * `izlemeCoz` (tek geçiş + kilit altında yeniden karne). Tur ve sefer DEĞİŞMEZ.
+   */
+  async izlemeIsle(izlemeId: string, ornekler: readonly Mum[], an: Date, secenek: MumIsleSecenegi = {}): Promise<void> {
+    const simdi = an.getTime();
+    const z = await this.o.db.skTrainIzleme.findUnique({ where: { id: izlemeId } });
+    if (!z || z.durum !== 'IZLENIYOR') return;
+    const imlec = Number(z.sonIslenenMs);
+    const yeni = ornekler.filter((o) => o.openTime > imlec && o.closeTime < simdi);
+    const a = izlemeAdimi({ tp: z.tp.toNumber(), sl: z.sl.toNumber(), t1Ms: Number(z.t1Ms) }, yeni);
+    if (a === 'devam') {
+      const son = Math.max(imlec, secenek.kapsamSonuMs ?? imlec, ...yeni.map((o) => o.openTime));
+      if (son > imlec) {
+        await this.o.db.skTrainIzleme.updateMany({ where: { id: z.id, durum: 'IZLENIYOR', sonIslenenMs: z.sonIslenenMs }, data: { sonIslenenMs: BigInt(son) } });
+      }
+      return;
+    }
+    await this.izlemeCoz(z, a.sonra, a.sonraMs);
+  }
+
+  /** S-P12-0 · izleme kanıtı alınamadı (hattın kopuş kuralı, S6 · KARAR 33): `sonra = VOID`; tur ve sefer değişmez. */
+  async izlemeVoidEt(izlemeId: string, neden: string, ayrinti: Record<string, unknown>, an: Date): Promise<void> {
+    const z = await this.o.db.skTrainIzleme.findUnique({ where: { id: izlemeId } });
+    if (!z || z.durum !== 'IZLENIYOR') return;
+    logger.warn('sk.train.izleme_void', { izlemeId, turId: z.turId, neden, ...ayrinti });
+    await this.izlemeCoz(z, 'VOID', an.getTime());
+  }
+
+  /**
+   * S-P12-0 · tek geçiş + yeniden karne (d1 E1 · K2 · KARAR 32 a / 148): SEFER KİLİDİ altında `IZLENIYOR` satırı koşullu
+   * çözülür (ikinci işleyici 0 satır, no-op). Sefer bittiyse karne aynı işlemde yeniden yazılır — kilit sırayla alındığı
+   * için aynı seferde aynı anda çözülen iki izlemeden SONRAKİ yazım ikisini de görür. Ödül/seri/push kancası YOK:
+   * `sonrasi` · `seferSonu` · `enIyiKarneyiYaz` · `odulYaz` bu yoldan çağrılmaz (nöbet).
+   */
+  private async izlemeCoz(z: { id: string; turId: string; seferId: string; sonIslenenMs: bigint }, sonra: IzlemeSonrasi, sonraMs: number): Promise<boolean> {
+    return this.o.db.$transaction(async (tx) => {
+      await this.kilitle(tx, z.seferId);
+      const r = await tx.skTrainIzleme.updateMany({
+        where: { id: z.id, durum: 'IZLENIYOR' },
+        data: { durum: sonra, sonra, sonraMs: BigInt(sonraMs), sonIslenenMs: BigInt(Math.max(Number(z.sonIslenenMs), sonraMs)) },
+      });
+      if (r.count !== 1) return false;
+      const sefer = await tx.skTrainSefer.findUniqueOrThrow({ where: { id: z.seferId } });
+      if (sefer.durum === 'BITTI' || sefer.durum === 'IFLAS' || sefer.durum === 'SURESI_DOLDU') {
+        const t = await tx.skTrainTur.findUniqueOrThrow({ where: { id: z.turId } });
+        await this.karneYaz(tx, t, sefer, sefer.durum);
+      }
+      return true;
+    });
   }
 
   /**
@@ -1921,6 +2009,13 @@ export class TurServisi implements HatServisi {
     if (r.count !== 1) throw new Error(`train: koşullu geçiş tutmadı (${t.id} ${onceki})`);
     await jsonbYaz(tx, t.id, { sonuc: sonucNesnesi(b.motor, b.terminal ? b.sonuc : null) });
     if (b.dolumlar.length) await tx.skTrainDolum.createMany({ data: b.dolumlar.map((d) => ({ turId: t.id, ...dolumVerisi(d) })) });
+    // S-P12-0 (d1 E1): KAPANDI ile izleme satırı AYNI işlemde — biri olmadan öteki yok (tekil `turId`).
+    if (b.terminal && b.durum === 'KAPANDI' && b.izlemeAc) {
+      const z = b.izlemeAc;
+      await tx.skTrainIzleme.create({
+        data: { turId: t.id, userId: t.userId, seferId: t.seferId, sembol: t.sembol, tp: z.tp, sl: z.sl, t1Ms: BigInt(z.t1Ms), sonIslenenMs: BigInt(z.t1Ms) },
+      });
+    }
 
     const sefer = await tx.skTrainSefer.findUniqueOrThrow({ where: { id: t.seferId } });
     let seferSonu: Yazim['seferSonu'] = null;
@@ -2031,11 +2126,24 @@ export class TurServisi implements HatServisi {
           where: { userId: sefer.userId, sefer: { dersId: sefer.dersId } }, orderBy: [{ olusturuldu: 'asc' }, { sira: 'asc' }], select: sec,
         })
         : turlar;
+      const izlemeler = kalip.izlemeDersi?.(sefer.dersId) ? await this.karneIzlemeleri(db, sefer.id) : null;
       return kalip.karne(sabitler, {
         dersId: sefer.dersId, durum, baslangicP1x: Number(sefer.baslangicP1x), turlar: turlar.map(ozet), dersTurlari: dersTurlari.map(ozet),
         ...(simdiMs === undefined ? {} : { simdiMs }),
+        ...(izlemeler === null ? {} : { izlemeler }),
       });
     }
+  }
+
+  /** S-P12-0: seferin izlemeleri, tur sırasıyla (karne girdisi). */
+  private async karneIzlemeleri(db: Tx | PrismaClient, seferId: string): Promise<KarneIzlemesi[]> {
+    const z = await db.skTrainIzleme.findMany({ where: { seferId }, include: { tur: { select: { sira: true } } } });
+    return z
+      .map((x) => ({
+        turSira: x.tur.sira, tp: x.tp.toNumber(), sl: x.sl.toNumber(), t1Ms: Number(x.t1Ms),
+        sonra: x.sonra as IzlemeSonrasi | null, sonraMs: x.sonraMs === null ? null : Number(x.sonraMs),
+      }))
+      .sort((a, b) => a.turSira - b.turSira);
   }
 
   /** İşlem SONRASI (commit'ten sonra; en iyi çaba): WS karesi + zil + TS-5 kancaları. */
@@ -2122,6 +2230,8 @@ export interface Birikim {
   netP1x: number | null;
   sonuc: Record<string, unknown> | null;
   seferSonu?: 'BITTI' | 'IFLAS' | 'SURESI_DOLDU';
+  /** S-P12-0: KAPANDI geçişinin izlemesi (yalnız kalıbın `izlemeAc` adımı). */
+  izlemeAc?: { tp: number; sl: number; t1Ms: number };
 }
 
 export function birikimBaslat(t: SkTrainTur, m: MotorDurumu): Birikim {
@@ -2142,6 +2252,10 @@ export function adimEkle(b: Birikim, adim: KalipAdimi<unknown>, mumMs?: number):
   if (adim.durum !== b.durum && !TUR_GECISLERI[b.durum].includes(adim.durum)) throw new RangeError(`train: izinsiz geçiş ${b.durum} → ${adim.durum}`);
   if (adim.durum === 'KAPANDI' && adim.durum !== b.durum && !Number.isSafeInteger(adim.netP1x)) throw new RangeError('train: KAPANDI tur tamsayı netP1x ister');
   if (adim.sonuc && MOTOR in adim.sonuc) throw new RangeError(`train: sonuç "${MOTOR}" anahtarını taşıyamaz (iç durum)`);
+  if (adim.izlemeAc && (adim.durum !== 'KAPANDI' || adim.durum === b.durum)) throw new RangeError('train: izleme yalnız KAPANDI geçişinde açılır');
+  if (adim.izlemeAc && ![adim.izlemeAc.tp, adim.izlemeAc.sl].every((x) => Number.isFinite(x) && x > 0) || adim.izlemeAc && !Number.isSafeInteger(adim.izlemeAc.t1Ms)) {
+    throw new RangeError('train: izleme seviyeleri pozitif sayı, t1Ms tamsayı ms');
+  }
   b.dolumlar.push(...adim.dolumlar.map(dolumDogrula));
   b.motor = { ...b.motor, durumVerisi: jsonKopya(adim.durumVerisi) };
   if (mumMs !== undefined) {
@@ -2156,6 +2270,7 @@ export function adimEkle(b: Birikim, adim: KalipAdimi<unknown>, mumMs?: number):
   b.kapanisMumMs = mumMs ?? null;
   if (adim.durum === 'KAPANDI') b.netP1x = adim.netP1x!;
   if (adim.seferSonu) b.seferSonu = adim.seferSonu;
+  if (adim.izlemeAc) b.izlemeAc = { ...adim.izlemeAc };
 }
 
 // ─── Dolum doğrulama ────────────────────────────────────────────────────────

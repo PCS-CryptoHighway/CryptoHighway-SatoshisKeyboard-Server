@@ -413,6 +413,12 @@ export interface HatTuru {
   piyasa?: 'usdm-perp' | 'usdm-perp-islem';
   /** 4a: mum bekleyen öğesi yok (`TrainKalibi.uykuda`) → hat bu turu işlemez: mum isteği yok, yazım yok. */
   uykuda?: true;
+  /**
+   * S-P12-0 (P12-PLAN d1 E1 · K5): bu öğe tur değil, kapanmış turun SONRASI izlemesi (`SkTrainIzleme`; `id` izlemenin).
+   * Ayrı hat grubunda (`sembol|aralık|kip|izleme`) — geride kalan izleme aynı sembolün açık turlarının imlecini
+   * (`K0 = min(imleç)`) geri çekmez. Girdi/VOID `HatServisi.izlemeIsle`/`izlemeVoidEt`e gider.
+   */
+  izleme?: true;
 }
 
 /**
@@ -438,6 +444,10 @@ export interface HatServisi {
   kopusTara?(simdi: Date): Promise<number>;
   /** S-P10-2 d1 (Z2): '-' aralıklı turların kaçan seri yeniden denemesi — tikin SONUNDA (mum işlemesi beklemez). */
   bekleyenTara?(simdi: Date): Promise<unknown>;
+  /** S-P12-0: izleme öğesinin kanıtı (yalnız `HatTuru.izleme`). */
+  izlemeIsle?(izlemeId: string, ornekler: readonly Mum[], simdi: Date, secenek?: MumIsleSecenegi): Promise<unknown>;
+  /** S-P12-0: izleme kanıtı alınamadı (deneme tavanı) → `sonra = VOID`; tur ve sefer değişmez. */
+  izlemeVoidEt?(izlemeId: string, neden: string, ayrinti: Record<string, unknown>, simdi: Date): Promise<unknown>;
 }
 
 /**
@@ -565,7 +575,7 @@ export class MumHatti {
       }
       // S-P15-M: perp son-işlem turu genel grup yolunda, ama spot grubuyla AYNI anahtarı paylaşmaz (kaynak ayrı).
       const onek = tur.piyasa === 'usdm-perp-islem' ? `${PERP_ISLEM_ONEKI}|` : '';
-      const k = ornekAraligiMi(tur.aralik) ? `${tur.sembol}|${tur.aralik}|${tur.ornekKaynagi ?? 'canli'}` : `${onek}${tur.sembol}|${tur.aralik}`;
+      const k = (ornekAraligiMi(tur.aralik) ? `${tur.sembol}|${tur.aralik}|${tur.ornekKaynagi ?? 'canli'}` : `${onek}${tur.sembol}|${tur.aralik}`) + (tur.izleme ? '|izleme' : '');
       gruplar.set(k, [...(gruplar.get(k) ?? []), tur]);
     }
 
@@ -637,7 +647,7 @@ export class MumHatti {
       this.gruplar.delete(anahtar);
       for (const tur of turlar) {
         if ((sonraki.get(tur.id) ?? tur.siradakiMumMs) > eksikMs) continue; // eksik mumu beklemiyor
-        await this.voidEt(tur.id, { sembol, aralik, eksikMumMs: eksikMs, deneme: yeni.denemeler }, simdi, sonuc);
+        await this.voidEt(tur, { sembol, aralik, eksikMumMs: eksikMs, deneme: yeni.denemeler }, simdi, sonuc);
       }
     }
     // S-P10-2 d1 (Z2): kaçan seri denemeleri en sonda — Binance askıdayken öteki derslerin mumları bu tikte işlenmiş olur.
@@ -694,9 +704,13 @@ export class MumHatti {
     return 'yok'; // bu tikin bütçesi bitti: sonraki tik (eksik sayılmaz)
   }
 
-  private async voidEt(turId: string, ayrinti: Record<string, unknown>, simdi: Date, sonuc: TikSonucu): Promise<void> {
+  private async voidEt(tur: Pick<HatTuru, 'id' | 'izleme'>, ayrinti: Record<string, unknown>, simdi: Date, sonuc: TikSonucu): Promise<void> {
+    const turId = tur.id;
     try {
-      await this.servis.voidEt(turId, VOID_NEDENI, ayrinti, simdi);
+      if (tur.izleme) {
+        if (!this.servis.izlemeVoidEt) return; // izleme yolu yapılandırılmadı: öğe bekler (VOID edilmez)
+        await this.servis.izlemeVoidEt(turId, VOID_NEDENI, ayrinti, simdi);
+      } else await this.servis.voidEt(turId, VOID_NEDENI, ayrinti, simdi);
       sonuc.voidEdilen += 1;
     } catch (error) {
       logger.error('sk.train.void_failed', { turId, error: String((error as Error)?.message ?? error) });
@@ -722,7 +736,7 @@ export class MumHatti {
     }
     this.kayitBekleyen.delete(tur.id);
     await this.voidEt(
-      tur.id,
+      tur,
       { sembol: tur.sembol, aralik: tur.aralik, eksikMumMs: mumMs, kaynak, deneme: d.denemeler, ...(d.eksikMum ? { eksikMum: d.eksikMum } : {}) },
       simdi,
       sonuc,
@@ -733,7 +747,10 @@ export class MumHatti {
   private async turuIsle(tur: HatTuru, girdi: readonly Mum[], simdi: Date, sonuc: TikSonucu, secenek?: MumIsleSecenegi): Promise<void> {
     const t = simdi.getTime();
     try {
-      await this.servis.mumlariIsle(tur.id, girdi, simdi, secenek);
+      if (tur.izleme) {
+        if (!this.servis.izlemeIsle) return; // izleme yolu yapılandırılmadı
+        await this.servis.izlemeIsle(tur.id, girdi, simdi, secenek);
+      } else await this.servis.mumlariIsle(tur.id, girdi, simdi, secenek);
       this.kayitBekleyen.delete(tur.id);
       sonuc.islenen += 1;
     } catch (error) {
@@ -843,7 +860,7 @@ export class MumHatti {
     this.gruplar.delete(anahtar);
     for (const tur of turlar) {
       if (tur.siradakiMumMs - 1 >= e.son) continue; // boşluğun ötesinde kanıtı var
-      await this.voidEt(tur.id, { sembol, aralik: ORNEK_ARALIGI, eksikMs: e.bas, eksikSonMs: e.son, kaynak: 'aggTrades', deneme: yeni.denemeler }, simdi, sonuc);
+      await this.voidEt(tur, { sembol, aralik: ORNEK_ARALIGI, eksikMs: e.bas, eksikSonMs: e.son, kaynak: 'aggTrades', deneme: yeni.denemeler }, simdi, sonuc);
     }
   }
 }

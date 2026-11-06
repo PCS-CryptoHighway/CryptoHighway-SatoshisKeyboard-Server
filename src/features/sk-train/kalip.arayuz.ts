@@ -33,6 +33,7 @@ import { turYeriAta } from './tur.atama'
 
 import { HttpError } from '../../core/types/error'
 import type { Mum } from '../market/klines.service'
+import { izlemeAdimi, type IzlemeSonrasi } from './izleme'
 import { dolardanP1x } from '../sk-cekirdek/para.rules'
 
 /** Bilinen kalıplar (§3.6 tablo). Yeni kalıp = yeni saf dosya + vektör + bu listeye satır (göç yok). */
@@ -233,6 +234,11 @@ export interface KalipAdimi<S> {
   sonuc?: Record<string, unknown>
   /** Kalıp seferi bu turla bitiriyorsa (ör. iflas çizgisi). Yoksa motor `hedefTur`a bakar. */
   seferSonu?: 'BITTI' | 'IFLAS' | 'SURESI_DOLDU'
+  /**
+   * S-P12-0 (P12-PLAN d1 E1 · S1-a): yalnız KAPANDI geçişinde — turun SONRASI izlenecek (P12 elle kapanış).
+   * Motor aynı işlemde izleme kaydını açar; `t1Ms` = kapanış işleminin anı (`T ≤ t1Ms` sayılmaz). Öteki adımlarda yok.
+   */
+  izlemeAc?: { tp: number; sl: number; t1Ms: number }
 }
 
 /**
@@ -357,6 +363,20 @@ export interface BellekTur {
   gecisler: Array<[TrainTurDurumu, TrainTurDurumu]>
 }
 
+/** S-P12-0: `SkTrainIzleme` ikizi (bellek motoru). */
+export interface BellekIzleme {
+  turId: string
+  seferId: string
+  sembol: string
+  tp: number
+  sl: number
+  t1Ms: number
+  sonIslenenMs: number
+  sonra: IzlemeSonrasi | null
+  sonraMs: number | null
+  durum: 'IZLENIYOR' | IzlemeSonrasi
+}
+
 export interface BellekMotorAyari {
   /** Enjekte saat (epoch ms). */
   saat: () => number
@@ -368,6 +388,8 @@ export interface BellekMotorAyari {
 export class BellekTurMotoru {
   readonly seferler = new Map<string, BellekSefer>()
   readonly turlar = new Map<string, BellekTur>()
+  /** S-P12-0: turId → izleme (DB `SkTrainIzleme` ikizi; tekil `turId`). */
+  readonly izlemeler = new Map<string, BellekIzleme>()
   private readonly idem = new Map<string, string>()
   private readonly kaliplar: ReadonlyMap<TrainKalipId, HerhangiKalip>
   private sayac = 0
@@ -451,6 +473,7 @@ export class BellekTurMotoru {
     if (adim.durum === 'KAPANDI' && adim.durum !== onceki && !Number.isInteger(adim.netP1x)) {
       throw new RangeError('train: KAPANDI tur tamsayı netP1x ister')
     }
+    if (adim.izlemeAc && (adim.durum !== 'KAPANDI' || adim.durum === onceki)) throw new RangeError('train: izleme yalnız KAPANDI geçişinde açılır')
     tur.dolumlar.push(...adim.dolumlar)
     tur.ucretP1x += adim.dolumlar.reduce((a, d) => a + d.ucretP1x, 0)
     tur.durumVerisi = adim.durumVerisi
@@ -469,6 +492,10 @@ export class BellekTurMotoru {
       tur.netP1x = adim.netP1x!
       sefer.bakiyeP1x += adim.netP1x!
       sefer.bitenTur += 1
+      if (adim.izlemeAc) {
+        const z = adim.izlemeAc
+        this.izlemeler.set(tur.id, { turId: tur.id, seferId: tur.seferId, sembol: tur.sembol, tp: z.tp, sl: z.sl, t1Ms: z.t1Ms, sonIslenenMs: z.t1Ms, sonra: null, sonraMs: null, durum: 'IZLENIYOR' })
+      }
     }
     // TS-K: DB ile hizalı (TS-1 farkı 1) — sefer durumu yalnız ACIK'tan değişir.
     if (sefer.durum !== 'ACIK') return tur
@@ -528,6 +555,34 @@ export class BellekTurMotoru {
       sonra.kararAniMs = simdi
     }
     return sonra
+  }
+
+  /**
+   * S-P12-0 · izleme (DB `TurServisi.izlemeIsle` ikizi): imleçten sonraki işlem kanıtı `izlemeAdimi`ne gider; değen
+   * seviye tek geçişle yazılır (çözülmüş izleme no-op). Tur ve sefer değişmez. `kapsamSonuMs`: kanıtın eksiksiz olduğu son an.
+   */
+  izlemeIsle(turId: string, islemler: readonly Mum[], kapsamSonuMs: number | null = null): BellekIzleme {
+    const z = this.izlemeler.get(turId)
+    if (!z) throw new RangeError(`train: izleme yok: ${turId}`)
+    if (z.durum !== 'IZLENIYOR') return z
+    const simdi = this.ayar.saat()
+    const yeni = islemler.filter((m) => m.openTime > z.sonIslenenMs && m.closeTime < simdi)
+    const a = izlemeAdimi(z, yeni)
+    if (a === 'devam') {
+      z.sonIslenenMs = Math.max(z.sonIslenenMs, kapsamSonuMs ?? z.sonIslenenMs, ...yeni.map((m) => m.openTime))
+      return z
+    }
+    Object.assign(z, { durum: a.sonra, sonra: a.sonra, sonraMs: a.sonraMs, sonIslenenMs: Math.max(z.sonIslenenMs, a.sonraMs) })
+    return z
+  }
+
+  /** S-P12-0 · izleme kanıtı alınamadı (kalıbın kopuş kuralı, S6): `sonra = VOID`; tur ve sefer değişmez. */
+  izlemeVoidEt(turId: string): BellekIzleme {
+    const z = this.izlemeler.get(turId)
+    if (!z) throw new RangeError(`train: izleme yok: ${turId}`)
+    if (z.durum !== 'IZLENIYOR') return z
+    Object.assign(z, { durum: 'VOID', sonra: 'VOID', sonraMs: this.ayar.saat() })
+    return z
   }
 
   /**

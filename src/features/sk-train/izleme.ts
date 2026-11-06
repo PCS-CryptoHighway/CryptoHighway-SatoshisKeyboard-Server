@@ -9,7 +9,6 @@
  * Saf: DB yok, saat yok. Motor (`tur.service.ts › izlemeIsle`) ve bellek ikizi (`kalip.arayuz.ts`) aynı fonksiyonu sorar.
  */
 import type { Mum } from '../market/klines.service';
-import { kanitSirasi, ornekMi } from './mum.service';
 
 export type IzlemeSonrasi = 'TP' | 'SL' | 'VOID';
 
@@ -23,10 +22,14 @@ export interface IzlemeKaydi {
 
 export type IzlemeAdimi = { sonra: 'TP' | 'SL'; sonraMs: number } | 'devam';
 
-/** İşlem sırasıyla ilk değen seviye; değen yoksa `devam`. Yalnız aggTrades örneği kanıttır. */
+/** aggTrades örneği (`mum.service.ts › aggTradeOrnegi`); bu modül saf kalsın diye yalnız alan okunur (axios/logger çekilmez). */
+type Islem = Mum & { ornek: 'gecmis-aggTrades'; sira: number };
+const islemMi = (m: Mum): m is Islem => (m as Partial<Islem>).ornek === 'gecmis-aggTrades' && Number.isSafeInteger((m as Partial<Islem>).sira);
+
+/** İşlem sırasıyla (zaman, aynı ms'de aggTrade kimliği `a`) ilk değen seviye; değen yoksa `devam`. Yalnız aggTrades kanıttır. */
 export function izlemeAdimi(kayit: IzlemeKaydi, islemler: readonly Mum[]): IzlemeAdimi {
-  for (const x of [...islemler].sort(kanitSirasi)) {
-    if (!ornekMi(x) || x.ornek !== 'gecmis-aggTrades') continue;
+  const sirali = islemler.filter(islemMi).sort((a, b) => a.openTime - b.openTime || a.sira - b.sira);
+  for (const x of sirali) {
     if (x.openTime <= kayit.t1Ms) continue;
     if (x.close >= kayit.tp) return { sonra: 'TP', sonraMs: x.openTime };
     if (x.close <= kayit.sl) return { sonra: 'SL', sonraMs: x.openTime };
