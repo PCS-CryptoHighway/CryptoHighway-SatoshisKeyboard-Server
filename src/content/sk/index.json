@@ -61,7 +61,9 @@
    "tr": []
   },
   "onaysiz": {
-   "tr": []
+   "tr": [
+    "train:p10.defter.bos"
+   ]
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",

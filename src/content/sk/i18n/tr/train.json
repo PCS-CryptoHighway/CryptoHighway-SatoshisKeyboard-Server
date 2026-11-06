@@ -499,7 +499,7 @@
  "p10.tablo.cift": "ÇİFT",
  "p10.tablo.bos": "İlk kilitli tahmine dek boş.",
  "p10.defter.baslik": "Tahminlerin",
- "p10.defter.bos": "Henüz tahmin yok.",
+ "p10.defter.bos": "Henüz bir tahmin kilitlemedin.",
  "p10.isabetOrani": "İSABET ORANI",
  "p10.ortalamaFark": "ORTALAMA FARK",
  "p10.void": "VOID · VERİ YOK",
