@@ -263,7 +263,7 @@ export function bolgeSabitleri(sabitler: DersSabitleri): BolgeSabitDegerleri {
 // ─── Pilot fonksiyonları (birebir; aritmetik sırası korunur) ─────────────────
 
 /** pilot `shape(a,b,tap)` :380 */
-export function bolgeSekli(s: BolgeSabitDegerleri, atr: number, a: number, b: number, dokunus: boolean): BolgeSekli {
+export function bolgeSekli(s: Pick<BolgeSabitDegerleri, 'MINH' | 'MAXH' | 'TAPH'>, atr: number, a: number, b: number, dokunus: boolean): BolgeSekli {
   const A = atr
   let y0 = Math.min(a, b)
   let y1 = Math.max(a, b)
@@ -296,7 +296,7 @@ export function donusSay(mumlar: readonly Mum[], atr: number, y0: number, y1: nu
 }
 
 /** pilot `judge(d)` :386 — `aktif` seferdeki açık bölge sayısı, `turns` sunucu sayımı. */
-export function bolgeYargisi(s: BolgeSabitDegerleri, atr: number, fiyatAn: number, d: BolgeSekli, aktif: number, turns: number): BolgeYargisi {
+export function bolgeYargisi(s: Pick<BolgeSabitDegerleri, 'MAXZ' | 'MINGAP'>, atr: number, fiyatAn: number, d: BolgeSekli, aktif: number, turns: number): BolgeYargisi {
   const A = atr
   const side: BolgeTarafi = (d.y0 + d.y1) / 2 < fiyatAn ? 'S' : 'R'
   const gap = side === 'S' ? fiyatAn - d.y1 : d.y0 - fiyatAn
@@ -325,7 +325,7 @@ export function bolgeSureDurumu(t: SureSabitDegerleri, bolgeler: readonly Bolge[
 export const bolgeSinandiMi = sinandiMi
 
 /** pilot `onPrice(p,tm)` :269 — bölgeleri yerinde günceller; değişen var mı döner. */
-export function fiyatOlayi(s: BolgeSabitDegerleri, bolgeler: Bolge[], p: number, tm: number): boolean {
+export function fiyatOlayi(s: Pick<BolgeSabitDegerleri, 'IVMS' | 'AWAY' | 'EXPIRE'>, bolgeler: Bolge[], p: number, tm: number): boolean {
   let degisti = false
   for (const z of bolgeler) {
     if (tm <= z.lockT) continue
@@ -369,7 +369,7 @@ export interface BesDakikaKapanisi {
 }
 
 /** pilot `onClose(c)` :283 */
-export function kapanisOlayi(s: BolgeSabitDegerleri, bolgeler: Bolge[], c: BesDakikaKapanisi): boolean {
+export function kapanisOlayi(s: Pick<BolgeSabitDegerleri, 'K'>, bolgeler: Bolge[], c: BesDakikaKapanisi): boolean {
   let degisti = false
   for (const z of bolgeler) {
     if (z.st !== 'eval' || c.t < z.touchOpen!) continue
