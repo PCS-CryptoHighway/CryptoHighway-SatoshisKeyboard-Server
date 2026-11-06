@@ -346,9 +346,9 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     const EN = kat('en');
     const TR = kat('tr');
     // S-P12-2 `p12.void` (orkestra 11-07) ayrı sayılır: Onay 226 sonrası doğdu, onaysız defterde (sk-train-etiket onay 226).
-    const yeni = Object.keys(EN).filter((k) => k.startsWith('p12.') && k !== 'p12.void');
+    const yeni = Object.keys(EN).filter((k) => k.startsWith('p12.') && k !== 'p12.void' && !k.startsWith('p12.cumle.'));
     expect(yeni.length).toBe(53);
-    expect(Object.keys(TR).filter((k) => k.startsWith('p12.') && k !== 'p12.void').sort()).toEqual([...yeni].sort());
+    expect(Object.keys(TR).filter((k) => k.startsWith('p12.') && k !== 'p12.void' && !k.startsWith('p12.cumle.')).sort()).toEqual([...yeni].sort());
     for (const c of ['p12.turSayisi', 'p12.kalan']) {
       expect([EN[`${c}_one`], EN[`${c}_other`], TR[`${c}_one`], TR[`${c}_other`]].every((x) => x?.includes('{{p1}}'))).toBe(true);
       expect([EN[c], TR[c]]).toEqual([undefined, undefined]);

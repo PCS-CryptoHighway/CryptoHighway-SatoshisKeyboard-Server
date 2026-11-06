@@ -649,6 +649,8 @@
  "p12.defter": "Round ledger",
  "p12.sutun.sonra": "AFTER",
  "p12.void": "VOID",
+ "p12.cumle.izleniyor_one": "{{p1}} is still on watch.",
+ "p12.cumle.izleniyor_other": "{{p1}} are still on watch.",
  "p12.defter.acik": "open",
  "p12.turSayisi_one": "{{p1}} round",
  "p12.turSayisi_other": "{{p1}} rounds",

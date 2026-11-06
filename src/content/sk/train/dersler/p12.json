@@ -47,7 +47,7 @@
     "No hand close while OFFLINE."
    ],
    "sonucCumleleri": {
-    "oran": "You held losing rounds {{k}} as long as wins.",
+    "oran": "You held losing rounds {{k}}x as long as wins.",
     "oranSureler": "{{hl}} in losses, {{hw}} in wins.",
     "hepsiKazanc": "All {{n}} rounds closed with a gain.",
     "kazancTutma": "They were held {{hw}} on average.",

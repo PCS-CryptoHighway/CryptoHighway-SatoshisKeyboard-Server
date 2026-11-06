@@ -809,7 +809,7 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     // `kalan` EN'i). Mühür = sha256[:12] of JSON [[anahtar, değer], …] anahtar sırasıyla (ONAY_223 biçimi).
     const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
     // S-P12-2 `p12.void` (orkestra 11-07) Onay 226'dan sonra doğdu: mühür onun 53 satırını taşır; yeni satır kendi Onay'ını bekler.
-    const p12 = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p12.') && k !== 'p12.void').sort();
+    const p12 = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p12.') && k !== 'p12.void' && !k.startsWith('p12.cumle.')).sort();
     expect(p12(TR)).toEqual(p12(EN));
     expect(p12(TR)).toHaveLength(53);
     const muhur = (j: Record<string, string>) => sha(JSON.stringify(p12(j).map((k) => [k, j[k]])));

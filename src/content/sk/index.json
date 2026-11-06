@@ -26,7 +26,7 @@
    "en",
    "tr"
   ],
-  "anahtar": 1698,
+  "anahtar": 1700,
   "grup": {
    "bar": 9,
    "deneme": 22,
@@ -55,13 +55,15 @@
    "caravan": 7,
    "ors": 88,
    "paket": 63,
-   "train": 713
+   "train": 715
   },
   "bekleyen": {
    "tr": []
   },
   "onaysiz": {
    "tr": [
+    "train:p12.cumle.izleniyor_one",
+    "train:p12.cumle.izleniyor_other",
     "train:p12.void"
    ]
   },
@@ -93,7 +95,8 @@
    "train:kart.mumSecimi": "p1",
    "train:p11.kalan": "p1",
    "train:p12.turSayisi": "p1",
-   "train:p12.kalan": "p1"
+   "train:p12.kalan": "p1",
+   "train:p12.cumle.izleniyor": "p1"
   },
   "yerTutucu": {
    "deneme:acilim.aria": {
@@ -2555,6 +2558,22 @@
     ]
    },
    "train:kart.adim.1d_other": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p12.cumle.izleniyor_one": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p12.cumle.izleniyor_other": {
     "en": [
      "%@"
     ],

@@ -46,7 +46,7 @@ MUTANTLAR = [
     ('m26-karar-gorunur-ic', KK, "k.ders === 'P12' ? {} : k),", "k.ders === 'P12' ? k : k),"),
     ('m27-cumle-bitti-disi', KK, "      return { ...k, cumle: g.durum === 'BITTI' && k.n > 0 ? p12Cumleleri(k) : null };", "      return { ...k, cumle: k.n > 0 ? p12Cumleleri(k) : null };"),
     ('m28-cumle-hepsi-kazanc-dali', SC, "  else if (s.w === s.n) out.push(satir('hepsiKazanc'", "  else if (s.w >= 0) out.push(satir('hepsiKazanc'"),
-    ('m29-cumle-izleniyor-yok', SC, "    if (s.izleniyor) out.push(satir('izleniyor', { n: sayi(s.izleniyor) }));\n", ''),
+    ('m29-cumle-izleniyor-yok', SC, "    if (s.izleniyor) out.push(satir('train:p12.cumle.izleniyor', { p1: sayi(s.izleniyor) }));\n", ''),
     ('m30-cumle-oran-carpan', SC, "satir('oran', { k: d('kat', s.oran, 1) })", "satir('oran', { k: d('carpan', s.oran, 1) })"),
     ('m31-cumle-elle-kazanc-hep', SC, "    if (s.hwN) out.push(satir('elleKazancTp'", "    if (s.h) out.push(satir('elleKazancTp'"),
     ('m32-ayna-null', IL, "    kayipAynasi: kayipAynasi(seferler),", "    kayipAynasi: null,"),

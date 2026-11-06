@@ -649,6 +649,8 @@
  "p12.defter": "Tur defteri",
  "p12.sutun.sonra": "SONRA",
  "p12.void": "VOID",
+ "p12.cumle.izleniyor_one": "{{p1}} tanesi hâlâ izleniyor.",
+ "p12.cumle.izleniyor_other": "{{p1}} tanesi hâlâ izleniyor.",
  "p12.defter.acik": "açık",
  "p12.turSayisi_one": "{{p1}} tur",
  "p12.turSayisi_other": "{{p1}} tur",

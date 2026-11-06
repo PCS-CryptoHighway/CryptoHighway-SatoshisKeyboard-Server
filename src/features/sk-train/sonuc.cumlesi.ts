@@ -123,7 +123,7 @@ export interface P12CumleGirdisi {
  * İki cümle (pilot dalları birebir; ürün şablonları bütçe için bölünmüş satırlar, `p12.json` `sonucCumleleri`):
  * (a) oran var → `oran` + `oranSureler` · hepsi kazanç → `hepsiKazanc` + `kazancTutma` + `kayipYok` · yoksa `hepsiKayip` + `kayipTutma` +
  * `kazancYok` · (b) elle yok → `elleYok` + `fiyatKapatti`; varsa (`hwN` > 0) `elleKazancTp` · (`hlN` > 0) `elleKayipSl` · (izlenen > 0)
- * `izleniyor`. Oran pilot `toFixed(1)` → `kat` 1 hane (TR «2,1 katı»: × yok, Onay 131 DÜZELT-1); süreler ms (`sure`).
+ * `train:p12.cumle.izleniyor` (katalog, çoğul). Oran pilot `toFixed(1)` → `kat` 1 hane (TR «2,1 katı»: × yok, Onay 131 DÜZELT-1); süreler ms (`sure`).
  */
 export function p12Cumleleri(s: P12CumleGirdisi): CumleSatiri[] {
   const sure = (v: number | null) => d('sure', v, 0);
@@ -135,7 +135,8 @@ export function p12Cumleleri(s: P12CumleGirdisi): CumleSatiri[] {
   else {
     if (s.hwN) out.push(satir('elleKazancTp', { tp: sayi(s.hwTp), n: sayi(s.hwN) }));
     if (s.hlN) out.push(satir('elleKayipSl', { sl: sayi(s.hlSl), n: sayi(s.hlN) }));
-    if (s.izleniyor) out.push(satir('izleniyor', { n: sayi(s.izleniyor) }));
+    // Orkestra 11-07: sayılı söz çoğul ister → i18n katalog satırı (`train:` öneki, KARAR 140 emsali; `_one/_other`, TR one = other).
+    if (s.izleniyor) out.push(satir('train:p12.cumle.izleniyor', { p1: sayi(s.izleniyor) }));
   }
   return out;
 }

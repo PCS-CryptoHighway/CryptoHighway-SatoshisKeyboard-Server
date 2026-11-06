@@ -473,9 +473,9 @@ describe('P12 · karne (h) + cümle (j) — pilot `stats` / `sentence`', () => {
       const s = d.stats
       const anahtar = c.map((x) => x.anahtar)
       const a = s.ratio !== null ? ['oran', 'oranSureler'] : s.w === s.n ? ['hepsiKazanc', 'kazancTutma', 'kayipYok'] : ['hepsiKayip', 'kayipTutma', 'kazancYok']
-      const b = s.h === 0 ? ['elleYok', 'fiyatKapatti'] : [...(s.hwN ? ['elleKazancTp'] : []), ...(s.hlN ? ['elleKayipSl'] : []), ...(s.wait ? ['izleniyor'] : [])]
+      const b = s.h === 0 ? ['elleYok', 'fiyatKapatti'] : [...(s.hwN ? ['elleKazancTp'] : []), ...(s.hlN ? ['elleKayipSl'] : []), ...(s.wait ? ['train:p12.cumle.izleniyor'] : [])]
       expect([d.ad, anahtar]).toEqual([d.ad, [...a, ...b]])
-      for (const x of c) for (const dil of ['en', 'tr']) expect([x.anahtar, dil, typeof DERS.metin[dil].sonucCumleleri[x.anahtar]]).toEqual([x.anahtar, dil, 'string'])
+      for (const x of c) if (!x.anahtar.startsWith('train:')) for (const dil of ['en', 'tr']) expect([x.anahtar, dil, typeof DERS.metin[dil].sonucCumleleri[x.anahtar]]).toEqual([x.anahtar, dil, 'string'])
       // pilot sayıları cümlenin İÇİNDE (EN): oran `toFixed(1)` · hwTp/hwN · hlSl/hlN
       const en = d.cumle.en.join(' ')
       for (const x of c) {
@@ -484,17 +484,26 @@ describe('P12 · karne (h) + cümle (j) — pilot `stats` / `sentence`', () => {
         if (x.anahtar === 'elleKayipSl') expect(en).toContain(`${x.degerler.sl!.deger} of your ${x.degerler.n!.deger} hand-closed losses`)
         if (x.anahtar === 'hepsiKazanc' || x.anahtar === 'hepsiKayip') expect(en).toContain(`All ${x.degerler.n!.deger} rounds`)
         for (const v of Object.values(x.degerler)) expect(['sayi', 'sure', 'kat']).toContain(v.tur)
-        for (const ad of Object.keys(x.degerler)) expect(sablon[x.anahtar]).toContain(`{{${ad}}}`)
+        if (!x.anahtar.startsWith('train:')) for (const ad of Object.keys(x.degerler)) expect(sablon[x.anahtar]).toContain(`{{${ad}}}`)
       }
       if (c[0]!.anahtar === 'oran') expect(c[0]!.degerler.k).toEqual({ tur: 'kat', deger: k.oran, ondalik: 1 }) // TR «2,1 katı»: × yok (Onay 131 DÜZELT-1)
     }
   })
 
-  it('izleniyor dalı (gerçek turda yok, ölçülemedi → sentetik): «n are still on watch» sayısı karnenin izleniyor\'u', () => {
+  it('izleniyor dalı (gerçek turda yok, ölçülemedi → sentetik): katalog çoğul satırı `train:p12.cumle.izleniyor` {p1 = izleniyor}; EN one/other, TR one = other', () => {
     expect(V.defterler.find((d: Herhangi) => d.ad === 'izleniyor').olculemedi).toBeTruthy()
     const c = p12Cumleleri({ n: 10, w: 4, hw: 1000, hl: 2000, oran: 2, h: 3, hwN: 1, hlN: 2, hwTp: 0, hlSl: 1, izleniyor: 2 })
-    expect(c.map((x) => x.anahtar)).toEqual(['oran', 'oranSureler', 'elleKazancTp', 'elleKayipSl', 'izleniyor'])
-    expect(c[4]!.degerler.n).toEqual({ tur: 'sayi', deger: 2, ondalik: 0 })
+    expect(c.map((x) => x.anahtar)).toEqual(['oran', 'oranSureler', 'elleKazancTp', 'elleKayipSl', 'train:p12.cumle.izleniyor'])
+    expect(c[4]!.degerler).toEqual({ p1: { tur: 'sayi', deger: 2, ondalik: 0 } })
+    const kat = (dil: string) => JSON.parse(fs.readFileSync(path.join(KOK, `src/content/sk/i18n/${dil}/train.json`), 'utf8'))
+    const EN = kat('en')
+    const TR = kat('tr')
+    expect([EN['p12.cumle.izleniyor_one'], EN['p12.cumle.izleniyor_other']]).toEqual(['{{p1}} is still on watch.', '{{p1}} are still on watch.'])
+    expect(TR['p12.cumle.izleniyor_one']).toBe(TR['p12.cumle.izleniyor_other'])
+    const man = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8')).i18n
+    expect(man.cogul['train:p12.cumle.izleniyor']).toBe('p1')
+    // EN oran şablonu pilota döndü («0.3x as long»; orkestra 11-07); TR mühürlü «{{k}} katı» (× yok)
+    expect([DERS.metin.en.sonucCumleleri.oran, DERS.metin.tr.sonucCumleleri.oran]).toEqual(['You held losing rounds {{k}}x as long as wins.', 'Kayıp turlarını kazançların {{k}} katı tuttun.'])
     expect(p12Cumleleri({ n: 10, w: 4, hw: 1000, hl: 2000, oran: 2, h: 0, hwN: 0, hlN: 0, hwTp: 0, hlSl: 0, izleniyor: 0 }).map((x) => x.anahtar)).toEqual(['oran', 'oranSureler', 'elleYok', 'fiyatKapatti'])
   })
 
