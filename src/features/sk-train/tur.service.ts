@@ -101,6 +101,7 @@ import {
   aralikMs,
   binanceIslemKaydi,
   binanceMumKaynagi,
+  farkOkuyucu,
   ilkMumMs,
   kapanmisMumlar as kapanmisMumAraligi,
   onbellekliIslemKaydi,
@@ -113,6 +114,8 @@ import {
   ORNEK_ARALIGI,
   ornekAraligiMi,
   ornekMi,
+  type FarkMumu,
+  type FarkOkuyucu,
   type HatServisi,
   type HatTuru,
   type IslemKaydiKaynagi,
@@ -331,7 +334,11 @@ export interface KalipEki {
    * yeniden deneme anı. Worker'ın her tikinde `kopusTara` ile aynı tikte, yalnız bekleyen tahmini olan açık turlar için
    * çağrılır; deneme yoksa null. Ağ çağrısı DB işleminin DIŞINDA, yazım kilit altında (S-P10-2).
    */
-  bekleyenleriDene?(b: { sabitler: DersSabitleri; tur: TurGorunumu<unknown, unknown>; simdiMs: number; kaynak: MumKaynagi; butce: BekleyenButcesi }): Promise<KalipAdimi<unknown> | null>;
+  bekleyenleriDene?(b: {
+    sabitler: DersSabitleri; tur: TurGorunumu<unknown, unknown>; simdiMs: number; kaynak: MumKaynagi; butce: BekleyenButcesi;
+    /** S-P18-M: kline alan 9'lu kapanmış mumlar (`IstemciTurBaglami.farkMumlari` ile aynı okuyucu; tik zaman aşımlı). */
+    farkMumlari(sembol: string, aralik: string, basMs: number, n: number): Promise<FarkMumu[] | null>;
+  }): Promise<KalipAdimi<unknown> | null>;
   /**
    * S-P10-2 d1 (denetim Z3): `bekleyenleriDene` taramasının DB süzgeci — yalnız iç durumu (`_motor` altında `yol`) `icerir`i
    * kapsayan (jsonb @>) açık turlar okunur. P10: `durumVerisi.tahminler` içinde `{st: 'bekliyor'}`.
@@ -509,6 +516,12 @@ export interface IstemciTurBaglami {
   kapanmisMumlar(sembol: string, aralik: string, n: number, kisaGecmis?: boolean): Promise<Mum[] | null>;
   /** Oluşan (kapanmamış) mum — yalnız bağlam (P08 saat mumu); yoksa null. */
   olusanMum(sembol: string, aralik: string): Promise<Mum | null>;
+  /**
+   * S-P18-M (P18-PLAN d1 E3): [basMs, basMs + (n − 1)·aralık] penceresinin KAPANMIŞ mumları, kline alan 9 (taker alış)
+   * ve ondalık dizgiyle (`mum.service.ts › farkOkuyucu`; `sonHazirMumMs` süzgeci, `sembol|aralık|basMs|n` önbelleği).
+   * Delik dizide eksik kalır; ağ hatası → null.
+   */
+  farkMumlari(sembol: string, aralik: string, basMs: number, n: number): Promise<FarkMumu[] | null>;
   derinlik(sembol: string, limit: number, secenek: { enErkenMs?: number }): Promise<DerinlikSonucu>;
   /** [0, 1) — yalnız gösterim sırası (P07). */
   rastgele(): number;
@@ -679,6 +692,8 @@ export interface TurOrtami {
   islemKaydi: IslemKaydiKaynagi;
   /** TS-K · uç bağlamı: kapanmış mum kaynağı (varsayılan Binance geçmiş kaydı, önbelleksiz). */
   mumlar?: MumKaynagi;
+  /** S-P18-M · fark okuyucu (kline alan 9; varsayılan `farkOkuyucu()` — Binance, önbellekli). Test taklidi buradan. */
+  farkMumlari?: FarkOkuyucu;
   /** P08-perp · USDⓈ-M perp kaynağı (varsayılan Binance fapi, anahtarsız). */
   perp?: PerpKaynagi;
   /** P15 · `usdm-perp-islem`: perp son-işlem mum kaynağı (varsayılan Binance `fapi/v1/klines`, anahtarsız). */
@@ -755,6 +770,8 @@ export function varsayilanOrtam(): TurOrtami {
     // S-P17-M2: turlar arası dakika önbelleği (aynı pencere tek istek; yalnız tam sonuç tutulur).
     islemKaydi: onbellekliIslemKaydi(binanceIslemKaydi()),
     mumlar: binanceMumKaynagi(),
+    // S-P18-M: süreç başına tek fark okuyucu (önbellek N oyuncuda paylaşılır).
+    farkMumlari: farkOkuyucu(),
     derinlik: (sembol, limit, secenek) => derinlikAl(sembol, limit, secenek),
     uyu: (ms) => new Promise((r) => setTimeout(r, ms)),
     rastgele: Math.random,
@@ -834,6 +851,12 @@ export async function tekAcikTurKapisi(db: Pick<Tx, 'skTrainTur'>, seferId: stri
 
 export class TurServisi implements HatServisi {
   constructor(private readonly o: TurOrtami = varsayilanOrtam()) {}
+
+  /** S-P18-M: ortamın fark okuyucusu; verilmemişse servis başına bir tane (önbellek çağrılar arası paylaşılır). */
+  private farkVarsayilani?: FarkOkuyucu;
+  private fark(): FarkOkuyucu {
+    return this.o.farkMumlari ?? (this.farkVarsayilani ??= farkOkuyucu());
+  }
 
   // ── Ders ────────────────────────────────────────────────────────────────
 
@@ -1369,6 +1392,7 @@ export class TurServisi implements HatServisi {
         const m = r?.[0];
         return m && m.openTime === bas && m.closeTime >= simdi ? m : null;
       },
+      farkMumlari: (sembol, aralik, basMs, n) => this.fark().oku(sembol, aralik, basMs, n, simdi),
       derinlik: this.o.derinlik ?? ((sembol, limit, sc) => derinlikAl(sembol, limit, sc)),
       rastgele: this.o.rastgele ?? Math.random,
       turlar: async () =>
@@ -1881,7 +1905,7 @@ export class TurServisi implements HatServisi {
         try {
           const kalip = kaliplar.find((k) => k.id === t.kalip)!;
           const m = motorOku(t.sonucJson);
-          const adim = await kalip.bekleyenleriDene!({ sabitler: m.sabitler, tur: this.gorunum(t, m), simdiMs: simdi, kaynak, butce });
+          const adim = await kalip.bekleyenleriDene!({ sabitler: m.sabitler, tur: this.gorunum(t, m), simdiMs: simdi, kaynak, butce, farkMumlari: (s, a, bas, n) => zamanAsimli(this.fark().oku(s, a, bas, n, simdi), BEKLEYEN_ZAMAN_ASIMI_MS) });
           return adim ? { t, adim, okunan: JSON.stringify(m.durumVerisi) } : null;
         } catch (error) {
           logger.error('sk.train.bekleyen_failed', { turId: t.id, error: String((error as Error)?.message ?? error) });

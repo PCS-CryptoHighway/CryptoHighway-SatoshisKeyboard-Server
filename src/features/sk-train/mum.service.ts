@@ -439,6 +439,137 @@ export function onbellekliIslemKaydi(
   };
 }
 
+// ─── S-P18-M · FARK OKUYUCU (P18-PLAN d1 E3 · §3 ders 10): kline alan 9 + ondalık dizgi + kapanmışlık süzgeci ───
+
+/**
+ * Binance kline satırının fark okuması. Ortak `Mum` / `binanceSatiri` DEĞİŞMEZ (sayıya çevirir, alan 9'u okumaz);
+ * burada alanlar Binance'in verdiği ONDALIK DİZGİ olarak kalır (P18 K3 kesin eşitlik: sayıya çevirme yalnız ölçüde).
+ * Binance alan sırası: 0 açılış ms · 1 o · 2 h · 3 l · 4 c · 5 hacim (taban) · 6 kapanış ms · 7 quote hacim ·
+ * 8 işlem sayısı · **9 taker alış hacmi (taban)** · 10 taker alış quote · 11 kullanılmaz.
+ */
+export interface FarkMumu {
+  acilisMs: number;
+  o: string;
+  h: string;
+  l: string;
+  c: string;
+  hacim: string;
+  takerAlis: string;
+}
+
+const ONDALIK_DIZGI = /^\d+(\.\d+)?$/;
+const ondalikMi = (v: unknown): v is string => typeof v === 'string' && ONDALIK_DIZGI.test(v);
+
+/** Binance satırı → FarkMumu; alan dizgi değilse, ondalık biçimde değilse ya da `kapanış ≠ açılış + aralık − 1` ise null. */
+export function farkSatiri(satir: unknown, aralik: string): FarkMumu | null {
+  if (!Array.isArray(satir) || satir.length < 10) return null;
+  const [acilisMs, o, h, l, c, hacim, kapanisMs, , , takerAlis] = satir as unknown[];
+  if (typeof acilisMs !== 'number' || !Number.isSafeInteger(acilisMs) || kapanisMs !== acilisMs + iv(aralik) - 1) return null;
+  if (!ondalikMi(o) || !ondalikMi(h) || !ondalikMi(l) || !ondalikMi(c) || !ondalikMi(hacim) || !ondalikMi(takerAlis)) return null;
+  return { acilisMs, o, h, l, c, hacim, takerAlis };
+}
+
+/** Ham kaynak: `startTime`dan itibaren en çok `limit` satır (oluşan mum dahil olabilir). Cevap yok/bozuk → null. */
+export interface FarkKaynagi {
+  getir(sembol: string, aralik: string, baslangicMs: number, limit: number): Promise<FarkMumu[] | null>;
+}
+
+/** Aynı anahtarsız public uç (`KLINES_KAYNAK_URL`); `binanceMumKaynagi` ile aynı ajan ve zaman aşımı, ayrı satır okuması. */
+export function binanceFarkKaynagi(url: string = KLINES_KAYNAK_URL): FarkKaynagi {
+  return {
+    async getir(sembol, aralik, baslangicMs, limit) {
+      try {
+        const { data } = await axios.get(url, {
+          params: { symbol: sembol, interval: aralik, startTime: baslangicMs, limit },
+          headers: { 'User-Agent': 'CryptoHighway-Server/Train' },
+          timeout: ISTEK_ZAMAN_ASIMI_MS,
+          httpsAgent: BINANCE_AJANI,
+        });
+        if (!Array.isArray(data)) return null;
+        const mumlar = data.map((s) => farkSatiri(s, aralik));
+        return mumlar.every((m): m is FarkMumu => m !== null) ? mumlar : null;
+      } catch (error) {
+        logger.warn('sk.train.fark_klines_failed', { sembol, aralik, baslangicMs, error: String((error as Error)?.message ?? error) });
+        return null;
+      }
+    },
+  };
+}
+
+/**
+ * Önbellek ömrü: bir pencerenin mumları kapanıştan sonra kart KAYIT (≤ `TRY_MS` 5 dk) + çağrı (60 sn) boyunca ve
+ * nöbet/piyasa tazelemesinde yeniden istenir; 20 dk bir 15m pencereyi kapanışından sonra da kapsar. Kapanmış mum
+ * değişmez (yalnız TAM sonuç tutulur), ömür yalnız belleği sınırlar.
+ */
+export const FARK_ONBELLEK_OMRU_MS = 20 * 60_000;
+/** Toplam tutulan mum tavanı (≈ 7 kısa dizgi/mum; 50 bin ≈ birkaç MB). Aşınca en eski girdi düşer. */
+export const FARK_ONBELLEK_MUM_TAVANI = 50_000;
+
+export interface FarkOkuyucu {
+  /**
+   * [basMs, basMs + (n − 1)·aralık] içindeki KAPANMIŞ mumlar (eskiden yeniye, tekil). Kapanmışlık İSTEK anına göre:
+   * yalnız `sonHazirMumMs(aralik, simdiMs)`e kadar (sınır + `MUM_GECIKME_MS`) — oluşan mum ve sınırdan 5 sn geçmemiş
+   * mum dönmez, yarım pencere ölçülmez. Hiçbiri henüz hazır değilse `[]` (ağa gidilmez). Borsa kaydındaki delik
+   * dizide EKSİK kalır (uydurulmaz; ardışıklığı ve sayıyı çağıran sınar). Ağ hatası / bozuk gövde → null.
+   * Önbellek anahtarı `sembol|aralık|basMs|n`; yalnız TAM sonuç (n mumun hepsi kapanmış ve boşluksuz) tutulur.
+   */
+  oku(sembol: string, aralik: string, basMs: number, n: number, simdiMs: number): Promise<FarkMumu[] | null>;
+  boyut(): { girdi: number; mum: number };
+}
+
+export function farkOkuyucu(
+  kaynak: FarkKaynagi = binanceFarkKaynagi(),
+  ayar: { omurMs?: number; mumTavani?: number; saat?: () => number } = {},
+): FarkOkuyucu {
+  const omurMs = ayar.omurMs ?? FARK_ONBELLEK_OMRU_MS;
+  const tavan = ayar.mumTavani ?? FARK_ONBELLEK_MUM_TAVANI;
+  const saat = ayar.saat ?? Date.now;
+  const tutulan = new Map<string, { mumlar: FarkMumu[]; t: number }>();
+  const suren = new Map<string, Promise<FarkMumu[] | null>>();
+  let mum = 0;
+  const dusur = (k: string) => {
+    const v = tutulan.get(k);
+    if (v) mum -= v.mumlar.length;
+    tutulan.delete(k);
+  };
+  const kopya = (a: readonly FarkMumu[]): FarkMumu[] => a.map((m) => ({ ...m }));
+  return {
+    boyut: () => ({ girdi: tutulan.size, mum }),
+    async oku(sembol, aralik, basMs, n, simdiMs) {
+      const ms = iv(aralik);
+      if (!Number.isInteger(n) || n < 1 || n > KLINE_LIMIT_UST) throw new RangeError(`train: fark mum sayısı ${n}`);
+      if (!Number.isSafeInteger(basMs) || basMs % ms !== 0) throw new RangeError(`train: fark penceresi hizasız ${basMs}`);
+      const anahtar = `${sembol}|${aralik}|${basMs}|${n}`;
+      const t0 = saat();
+      for (const [k, v] of tutulan) if (t0 - v.t > omurMs) dusur(k); else break; // ekleme sırası = yaş sırası
+      const v = tutulan.get(anahtar);
+      if (v) return kopya(v.mumlar);
+      const son = Math.min(basMs + (n - 1) * ms, sonHazirMumMs(aralik, simdiMs));
+      if (son < basMs) return [];
+      const limit = Math.floor((son - basMs) / ms) + 1;
+      const istek = `${anahtar}|${limit}`;
+      let p = suren.get(istek);
+      if (!p) {
+        const yeni = kaynak.getir(sembol, aralik, basMs, limit);
+        suren.set(istek, yeni);
+        void yeni.finally(() => { if (suren.get(istek) === yeni) suren.delete(istek) }).catch(() => undefined);
+        p = yeni;
+      }
+      const gelen = await p;
+      if (!gelen) return null;
+      const tekil = new Map<number, FarkMumu>();
+      for (const m of gelen) if (m.acilisMs >= basMs && m.acilisMs <= son && (m.acilisMs - basMs) % ms === 0 && !tekil.has(m.acilisMs)) tekil.set(m.acilisMs, m);
+      const sirali = [...tekil.values()].sort((a, b) => a.acilisMs - b.acilisMs);
+      if (sirali.length === n && n <= tavan && !tutulan.has(anahtar)) {
+        tutulan.set(anahtar, { mumlar: kopya(sirali), t: saat() });
+        mum += n;
+        for (const k of tutulan.keys()) { if (mum <= tavan) break; dusur(k) }
+      }
+      return kopya(sirali);
+    },
+  };
+}
+
 /** Canlı örnek okuyucu (`canli.fiyat.ts › redisCanliOrnekler`): [basMs, sonMs] içindeki örnekler; Redis hatası → null. */
 export interface CanliOrnekKaynagi {
   ornekler(sembol: string, basMs: number, sonMs: number): Promise<FiyatOrnegi[] | null>;
