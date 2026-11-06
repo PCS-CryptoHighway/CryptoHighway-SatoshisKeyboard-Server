@@ -96,7 +96,7 @@ import {
   type TrainKalibi,
   type TurGorunumu,
 } from '../kalip.arayuz'
-import { KararGovdesiSemasi, P01OnizlemeDtoSemasi, TpSlGorunurDurumSemasi, TurAcGovdesiSemasi, type P01OnizlemeDto, type TpSlGorunurDurum } from '../train.schema'
+import { KararGovdesiSemasi, P01OnizlemeDtoSemasi, P11OnizlemeDtoSemasi, TpSlGorunurDurumSemasi, TurAcGovdesiSemasi, type P01OnizlemeDto, type P11OnizlemeDto, type TpSlGorunurDurum } from '../train.schema'
 
 // ─── SABİTLER (pilottan aynen; ad = pilot kodundaki ad) ─────────────────────
 
@@ -140,7 +140,7 @@ export const TP_SL_IZLEME_ARALIGI = '1s'
 /** Wilder ATR için kapanmış mum geçmişi — Train'in tek sabiti `atr.ts › ATR_GECMISI` (TS-K). */
 export const TP_SL_ATR_GECMISI = ATR_GECMISI
 
-const TP_SL_DERSLERI = ['P01', 'P05'] as const
+const TP_SL_DERSLERI = ['P01', 'P05', 'P11'] as const
 export type TpSlDersi = (typeof TP_SL_DERSLERI)[number]
 
 /**
@@ -503,8 +503,15 @@ const P05IsaretSemasi = z
   .strict()
 /** `gorulduMs`: sunucu yazar (pencere içinde `GET /sefer/:id` — KARAR 42 d); istemci veremez (uç gövdesi işaret taşımaz). */
 const P05KarariSemasi = z.object({ ders: z.literal('P05'), isaret: P05IsaretSemasi, gorulduMs: zamanMs.nullable().optional() }).strict()
-const TpSlKarariSemasi = z.discriminatedUnion('ders', [P01KarariSemasi, P05KarariSemasi])
+/** S-P11-2 · oyuncunun P11 gövdesi: mum + stop çarpanı (ATR biriminde). TP = `TP_KAT` × stop Server'da — `tpAtr` YOK (`.strict()`). */
+export const P11OyuncuGovdesiSemasi = z.object({ iv: z.string(), slAtr: sonlu }).strict()
+/** İç P11 kararı: `atrAraligi` = seçili `iv` (ATR o mumdan); `tpAtr` = `TP_KAT` × `slAtr` (sunucu kurar, `dogrula` sınar). */
+const P11KarariSemasi = z
+  .object({ ders: z.literal('P11'), iv: z.string(), slAtr: sonlu, tpAtr: sonlu, atr: pozitif, atrMumMs: zamanMs, atrMumSayisi: z.number().int().positive(), atrAraligi: z.string() })
+  .strict()
+const TpSlKarariSemasi = z.discriminatedUnion('ders', [P01KarariSemasi, P05KarariSemasi, P11KarariSemasi])
 
+export type P11Karari = z.infer<typeof P11KarariSemasi>
 export type P01Karari = z.infer<typeof P01KarariSemasi>
 export type P05Karari = z.infer<typeof P05KarariSemasi>
 export type TpSlKarari = z.infer<typeof TpSlKarariSemasi>
@@ -583,6 +590,135 @@ export function p01Onizleme(s: DersSabitleri, sorgu: { tpAtr?: number; slAtr?: n
   })
 }
 
+// ─── P11 (pilot `P11-T130-ucret-r.html` :486-500 `plan` · `minStop` · `settle`; P01 hesabının `a = TP_KAT·b` hâli) ──
+//
+// Sabitler `p11.json` (C-P11): FEE · RISK · N · IV (varsayılan mum) · IVLER (oyuncunun seçebileceği iki mum) · ATRN ·
+// STOP_MIN/MAX/ADIM/VARSAYILAN (tek kaydırıcı, × ATR) · TP_KAT (TP = 2 × stop, türetildi §4 S1) · AYNI_UCRET (kare 3
+// tablosunun satırları) · YON · SEMBOL. Adlar `TP_SL_*` DEĞİL (eski iOS build P11'i P01 kipiyle çizmesin, §4 S7).
+// Hesabın hepsi Server'da (KARAR 61); P01 ve P05 fonksiyonları değişmez — P11 `p01Plani` / `p01Kapanis`'ı aynen çağırır.
+
+/** Oyuncunun seçebileceği mumlar (`IVLER` "1m,15m"; gömülü liste yok). */
+export function p11Ivleri(s: DersSabitleri): string[] {
+  return metinSabiti(s, 'IVLER').split(',')
+}
+
+/** Stop çarpanı tek kaydırıcının ızgarasında mı (`STOP_MIN`…`STOP_MAX`, `STOP_ADIM`). */
+function stopIzgaradaMi(s: DersSabitleri, v: number): boolean {
+  const MIN = sayiSabiti(s, 'STOP_MIN')
+  const MAX = sayiSabiti(s, 'STOP_MAX')
+  const ADIM = sayiSabiti(s, 'STOP_ADIM')
+  if (v < MIN - 1e-9 || v > MAX + 1e-9) return false
+  const k = (v - MIN) / ADIM
+  return Math.abs(k - Math.round(k)) < 1e-9
+}
+
+function stopIzgarasi(s: DersSabitleri): number[] {
+  const MIN = sayiSabiti(s, 'STOP_MIN')
+  const ADIM = sayiSabiti(s, 'STOP_ADIM')
+  const n = Math.round((sayiSabiti(s, 'STOP_MAX') - MIN) / ADIM)
+  return Array.from({ length: n + 1 }, (_, i) => MIN + i * ADIM)
+}
+
+/** Pilot `plan(e, atr, b)`: `d = b·ATR` · SL = e − d · TP = e + TP_KAT·d · qty = RISK ÷ (d + FEE·e + FEE·SL) = `p01Plani(…, TP_KAT·b, b)`. */
+export function p11Plani(s: DersSabitleri, e: number, atr: number, slAtr: number): P01Plani {
+  return p01Plani(s, e, atr, sayiSabiti(s, 'TP_KAT') * slAtr, slAtr)
+}
+
+/** Pilot `fr = fSl ÷ RISK`: SL çıkışındaki iki dolumun ücreti ÷ RISK (önizleme ve bilet ÜCRET ÷ R). */
+export function p11UcretOrani(s: DersSabitleri, pl: P01Plani): number {
+  return pl.fSl / sayiSabiti(s, 'RISK')
+}
+
+/**
+ * Pilot `minStop(e, atr)` (:496) birebir — NET TP İÇİN STOP ≥: `TP_KAT·d > FEE·(2e + TP_KAT·d)` ⇒
+ * `d = 2·FEE·e ÷ (TP_KAT·(1 − FEE))`. `basaBas` DEĞİL (d1 E1: o TP'nin brüt başa baş hareketi, bunun TP_KAT katı).
+ */
+export function p11Esik(s: DersSabitleri, giris: number, atr: number | null): { d: number; p: number; x: number | null } {
+  const FEE = sayiSabiti(s, 'FEE')
+  const d = (2 * FEE * giris) / (sayiSabiti(s, 'TP_KAT') * (1 - FEE))
+  return { d, p: (d / giris) * 100, x: atr ? d / atr : null }
+}
+
+/** `AYNI_UCRET` "1m:1,1m:3,…" → satırlar (sıra korunur); bozuk sabit hata (uydurma yok). */
+export function p11AyniUcretSatirlari(s: DersSabitleri): Array<{ iv: string; slAtr: number }> {
+  const ivler = p11Ivleri(s)
+  return metinSabiti(s, 'AYNI_UCRET').split(',').map((x) => {
+    const [iv, k] = x.split(':')
+    const slAtr = Number(k)
+    if (!iv || !ivler.includes(iv) || !Number.isFinite(slAtr) || !(slAtr > 0)) throw new RangeError(`train: AYNI_UCRET satırı bozuk: ${x}`)
+    return { iv, slAtr }
+  })
+}
+
+/**
+ * Kapılar 5–7 (P11-PLAN §3, sırayla): gövde `.strict()` (`tpAtr` gelirse 400) → `iv ∉ IVLER` 400 `LISTE_DISI` →
+ * `slAtr` ızgara dışı 400 `IZGARA_DISI`. Önizleme sorgusu aynı iki kapıdan geçer.
+ */
+export function p11GovdeCoz(s: DersSabitleri, govde: unknown): { iv: string; slAtr: number } {
+  const g = P11OyuncuGovdesiSemasi.safeParse(govde)
+  if (!g.success) gecersiz('P11 decision: { iv, slAtr } only', { alanlar: g.error.issues.map((i) => i.path.join('.')) })
+  return p11Secim(s, g.data.iv, g.data.slAtr)
+}
+
+function p11Secim(s: DersSabitleri, iv: string, slAtr: number): { iv: string; slAtr: number } {
+  if (!p11Ivleri(s).includes(iv)) gecersiz('P11 candle is not in the lesson', { neden: 'LISTE_DISI', iv })
+  if (!stopIzgaradaMi(s, slAtr)) gecersiz('P11 slAtr outside the slider', { neden: 'IZGARA_DISI', slAtr })
+  return { iv, slAtr }
+}
+
+/**
+ * Kapı 8: seçili `iv`'nin girişten önce KAPANMIŞ mumlarından Wilder ATR (1m turda 1m, 15m turda 15m); ölçülemiyorsa
+ * 409 MARKET_OFFLINE (`FK21ZV72`, pilot `canStart` `atr>0`). İç karar `tpAtr = TP_KAT × slAtr`.
+ */
+export function p11KararKur(s: DersSabitleri, g: { iv: string; slAtr: number }, mumlar: readonly Mum[], simdiMs: number): P11Karari {
+  const olcum = kapanmisAtr(mumlar, simdiMs, sayiSabiti(s, 'ATRN'))
+  if (!olcum) throw new TrainHatasi('MARKET_OFFLINE', 'ATR is not measurable from closed candles', { iv: g.iv })
+  return {
+    ders: 'P11', iv: g.iv, slAtr: g.slAtr, tpAtr: sayiSabiti(s, 'TP_KAT') * g.slAtr,
+    atr: olcum.atr, atrMumMs: olcum.sonMumMs, atrMumSayisi: olcum.mumSayisi, atrAraligi: g.iv,
+  }
+}
+
+/**
+ * P11 önizleme (tur açılmadan ve açık turda; §3 Uçlar). `mumlar` = `IVLER`'in her aralığının kapanmış mumları (yoksa
+ * null). Null kuralı P01 ile aynı (409 değil, dürüst boşluk): canlı yok → `canli` · `plan` · `esik` · `ayniUcret` ·
+ * `secenekler` null; seçili mumun ATR'si yok → `atr` · `plan` · `secenekler` null, `esik.x` null; «aynı ücret»
+ * satırının mumunun ATR'si yoksa tablo null (pilot D-F «—»).
+ */
+export function p11Onizleme(
+  s: DersSabitleri, sorgu: { iv?: string; slAtr?: number }, mumlar: Readonly<Record<string, readonly Mum[] | null>>, canli: CanliFiyat | null, simdiMs: number,
+): P11OnizlemeDto {
+  const { iv, slAtr } = p11Secim(s, sorgu.iv ?? metinSabiti(s, 'IV'), sorgu.slAtr ?? sayiSabiti(s, 'STOP_VARSAYILAN'))
+  const sembol = metinSabiti(s, 'SEMBOL')
+  const c = canli && canli.sembol === sembol && canli.fiyat > 0 ? canli : null
+  const ATRN = sayiSabiti(s, 'ATRN')
+  const olc = Object.fromEntries(p11Ivleri(s).map((x) => [x, mumlar[x] ? kapanmisAtr(mumlar[x]!, simdiMs, ATRN) : null]))
+  const olcum = olc[iv] ?? null
+  const pl = c && olcum ? p11Plani(s, c.fiyat, olcum.atr, slAtr) : null
+  const satirlar = p11AyniUcretSatirlari(s)
+  const ayniUcret = c && satirlar.every((x) => olc[x.iv])
+    ? satirlar.map((x) => {
+        const p = p11Plani(s, c.fiyat, olc[x.iv]!.atr, x.slAtr)
+        return { iv: x.iv, slAtr: x.slAtr, stopYuzde: ((c.fiyat - p.sl) / c.fiyat) * 100, ucretOrani: p11UcretOrani(s, p), hedefNetP1x: isaretliP1x(p.nTp) }
+      })
+    : null
+  return P11OnizlemeDtoSemasi.parse({
+    ders: 'P11', sembol, iv, slAtr,
+    kaydirici: { min: sayiSabiti(s, 'STOP_MIN'), max: sayiSabiti(s, 'STOP_MAX'), adim: sayiSabiti(s, 'STOP_ADIM'), varsayilan: sayiSabiti(s, 'STOP_VARSAYILAN') },
+    canli: c ? { fiyat: c.fiyat, zaman: new Date(c.zamanMs).toISOString() } : null,
+    atr: olcum ? { deger: olcum.atr, aralik: iv, mumSayisi: olcum.mumSayisi, sonMumMs: olcum.sonMumMs } : null,
+    plan: pl
+      ? {
+          giris: pl.entry, tp: pl.tp, sl: pl.sl, adet: pl.qty, hedefNetP1x: isaretliP1x(pl.nTp), stopNetP1x: isaretliP1x(pl.nSl), rrBrut: pl.rrG, rrNet: pl.rrN,
+          ucretTpP1x: isaretliP1x(pl.fTp), ucretSlP1x: isaretliP1x(pl.fSl), basaBas: basaBas(sayiSabiti(s, 'FEE'), pl.entry, 1, pl.atr), ucretOrani: p11UcretOrani(s, pl),
+        }
+      : null,
+    esik: c ? p11Esik(s, c.fiyat, olcum?.atr ?? null) : null,
+    ayniUcret,
+    secenekler: c && olcum ? { sl: stopIzgarasi(s).map((k) => ({ kat: k, fiyat: c.fiyat - k * olcum.atr })) } : null,
+  })
+}
+
 // ─── DURUM VERİSİ ───────────────────────────────────────────────────────────
 
 interface Ortak {
@@ -655,7 +791,9 @@ export function tpSlGorunurDurum(
     ders: d.ders, faz: d.faz, sembol: d.sembol, yon: d.yon > 0 ? 'LONG' : 'SHORT', atr: d.atr, iz,
     plan: d.faz === 'pozisyon' ? tpSlPlani(s, d, karar ?? null) : null,
     canli: canli === undefined ? null : tpSlCanliDurum(s, d, canli),
-    iv: null, ucretOrani: null, // S-P11-1: P11 alanları (P01 · P05 null; P11 değeri S-P11-2'de)
+    // S-P11-2: P11 turunun mumu + bilet ÜCRET ÷ R (kilitli plandan, `fSl ÷ RISK`); P01 · P05 null.
+    iv: karar?.ders === 'P11' ? karar.iv : null,
+    ucretOrani: karar?.ders === 'P11' && d.faz === 'pozisyon' ? p11UcretOrani(s, p11Plani(s, d.giris, d.atr, karar.slAtr)) : null,
   }
   const baslangic = d.ders === 'P05' ? (d.faz === 'isaret' ? d.isaret.origin : d.p05!.isaret.origin) : null
   if (d.faz === 'isaret') {
@@ -676,6 +814,12 @@ export function tpSlGorunurDurum(
  */
 export function tpSlPlani(s: DersSabitleri, d: PozisyonDurumu, karar: TpSlKarari | null) {
   const FEE = sayiSabiti(s, 'FEE')
+  // d2 Y1: P11 plan P01 alanlarıyla (`plan.basaBas` P01 anlamıyla dolu; P11 bileti onu çizmez — eşik önizlemede).
+  if (d.ders === 'P11') {
+    if (!karar || karar.ders !== 'P11') return null
+    const pl = p11Plani(s, d.giris, d.atr, karar.slAtr)
+    return { hedefNetP1x: isaretliP1x(pl.nTp), stopNetP1x: isaretliP1x(pl.nSl), rrBrut: pl.rrG, rrNet: pl.rrN, basaBas: basaBas(FEE, d.giris, 1, d.atr) }
+  }
   if (d.ders === 'P01') {
     if (!karar || karar.ders !== 'P01') return null
     const pl = p01Plani(s, d.giris, d.atr, karar.tpAtr, karar.slAtr)
@@ -703,6 +847,10 @@ export function tpSlCanliDurum(s: DersSabitleri, d: TpSlDurumu, canli: CanliFiya
   const p = canli.fiyat
   const temel = { fiyat: p, zamanMs: canli.zamanMs, acik: null, simdiGirersen: null, birakSonrasiAtr: null }
   if (d.faz === 'pozisyon') {
+    if (d.ders === 'P11') {
+      const k = p01Kapanis(s, { qty: d.adet, entry: d.giris }, p) // pilot `settle` = P01 kapanışı
+      return { ...temel, acik: { brutP1x: isaretliP1x(k.gross), ucretP1x: isaretliP1x(k.fee), netP1x: isaretliP1x(k.net), R: null } }
+    }
     if (d.ders === 'P01') {
       const k = p01Kapanis(s, { qty: d.adet, entry: d.giris }, p)
       return { ...temel, acik: { brutP1x: isaretliP1x(k.gross), ucretP1x: isaretliP1x(k.fee), netP1x: isaretliP1x(k.net), R: null } }
@@ -860,6 +1008,24 @@ function pozisyonKapat(s: DersSabitleri, tur: TurGorunumu<TpSlKarari, TpSlDurumu
   const girisUcreti = tur.dolumlar.reduce((a, x) => a + x.ucretP1x, 0)
   const sonDurum: PozisyonDurumu = { ...d, zirve, yaklasik }
   const ortak = { cikis: c.fiyat, cikisNedeni: c.neden, cikisKaynagi: kanitKaynagi(c.kanit), cikisFiyatiKurali: c.kural, yaklasik, cikisMs: c.zamanMs }
+  if (d.ders === 'P11') {
+    // Pilot `close`/`settle`: P01 kapanışı + mum (`iv`) + turun gerçek ödediği ücret ÷ RISK + stop mesafesi % (defter sütunları).
+    const k = tur.karar as P11Karari
+    const k1 = p01Kapanis(s, { qty: d.adet, entry: d.giris }, c.fiyat)
+    const netP1x = isaretliP1x(k1.net)
+    const pl = p11Plani(s, d.giris, d.atr, k.slAtr)
+    const ucretP1x = girisUcreti + cikisDolumu.ucretP1x
+    return {
+      durum: 'KAPANDI', dolumlar: [cikisDolumu], durumVerisi: sonDurum, netP1x,
+      sonuc: {
+        ...ortak, ders: 'P11', res: c.neden, entry: d.giris, atr: d.atr, a: pl.a, b: pl.b, tp: d.tp, sl: d.sl, qty: d.adet,
+        brutP1x: netP1x + ucretP1x, ucretP1x,
+        nTpP1x: isaretliP1x(pl.nTp), nSlP1x: isaretliP1x(pl.nSl), rrG: pl.rrG, rrN: pl.rrN, basaBas: basaBas(FEE, d.giris, 1, d.atr), t0: d.girisMs, t1: c.zamanMs,
+        sureS: (c.zamanMs - d.girisMs) / 1000,
+        iv: k.iv, ucretOrani: ucretP1x / dolardanP1x(sayiSabiti(s, 'RISK')), stopYuzde: ((d.giris - d.sl) / d.giris) * 100,
+      },
+    }
+  }
   if (d.ders === 'P01') {
     const k = p01Kapanis(s, { qty: d.adet, entry: d.giris }, c.fiyat)
     const netP1x = isaretliP1x(k.net)
@@ -899,6 +1065,12 @@ export const tpSlKalibi: TrainKalibi<TpSlKarari, TpSlDurumu> = {
     const r = TpSlKarariSemasi.safeParse(karar)
     if (!r.success) gecersiz('tp-sl-tur decision is invalid', { alanlar: r.error.issues.map((i) => i.path.join('.')) })
     const k = r.data
+    if (k.ders === 'P11') {
+      if (!p11Ivleri(s).includes(k.iv) || k.atrAraligi !== k.iv) gecersiz('P11 candle is not in the lesson', { neden: 'LISTE_DISI', iv: k.iv })
+      if (!stopIzgaradaMi(s, k.slAtr)) gecersiz('P11 slAtr outside the slider', { neden: 'IZGARA_DISI', slAtr: k.slAtr })
+      if (Math.abs(k.tpAtr - sayiSabiti(s, 'TP_KAT') * k.slAtr) > 1e-9) gecersiz('P11 TP is TP_KAT × stop', { tpAtr: k.tpAtr })
+      return k
+    }
     if (k.ders === 'P01') {
       if (!izgaradaMi(s, k.tpAtr) || !izgaradaMi(s, k.slAtr)) gecersiz('P01 TP/SL outside the slider')
     } else {
@@ -921,6 +1093,15 @@ export const tpSlKalibi: TrainKalibi<TpSlKarari, TpSlDurumu> = {
     }
     const sembol = metinSabiti(s, 'SEMBOL')
     if (!canli || canli.sembol !== sembol) throw new TrainHatasi('MARKET_OFFLINE', `Live ${sembol} price is required`)
+    if (karar.ders === 'P11') {
+      // d2 Y2: izleme aralığı `'1s'` sabit (kopuş tavanı P01 ile aynı); seçili `iv` yalnız ATR'de (`atrAraligi`).
+      const p = p11Plani(s, canli.fiyat, karar.atr, karar.slAtr)
+      return {
+        durum: 'ACIK', sembol, aralik: TP_SL_IZLEME_ARALIGI,
+        dolumlar: [dolum(canli.zamanMs, canli.fiyat, p.qty, true, sayiSabiti(s, 'FEE'), 'canli-1s')],
+        durumVerisi: { faz: 'pozisyon', ders: 'P11', sembol, yon: 1, atr: karar.atr, yaklasik: false, girisMs: canli.zamanMs, giris: canli.fiyat, tp: p.tp, sl: p.sl, adet: p.qty, bitisMs: null, zirve: canli.fiyat },
+      }
+    }
     const pl = p01Plani(s, canli.fiyat, karar.atr, karar.tpAtr, karar.slAtr)
     return {
       durum: 'ACIK', sembol, aralik: TP_SL_IZLEME_ARALIGI,
@@ -1031,6 +1212,7 @@ export const tpSlKalibi: TrainKalibi<TpSlKarari, TpSlDurumu> = {
 
   kararVer(s, tur, karar, canli, simdiMs): KalipAdimi<TpSlDurumu> {
     const d = tur.durumVerisi
+    if (d.ders === 'P11') gecersiz('P11 rounds take no in-round decision (the ticket is locked)')
     if (d.ders !== 'P05') gecersiz('P01 rounds take no in-round decision (the ticket is locked)')
     if (d.faz !== 'isaret') throw new TrainHatasi('WINDOW_CLOSED', 'Decision already made', { faz: d.faz })
     const k = P05OyuncuKarariSemasi.safeParse(karar)
@@ -1094,6 +1276,29 @@ export function p01Karne(turlar: readonly TpSlTurOzeti[]) {
     atrAvg: ort(r.map((x) => sayi(x.atr))), rr: ort(r.map((x) => sayi(x.rrG))), rrN: ort(r.map((x) => sayi(x.rrN))),
     beAvg: n ? { d: top(bes.map((b) => b.d)) / n, p: top(bes.map((b) => b.p)) / n, x: top(bes.map((b) => b.x ?? 0)) / n } : null,
     yaklasik: r.filter((x) => x.yaklasik === true).length,
+  }
+}
+
+/**
+ * P11 karnesi (pilot `stats(r)` :517-526): yalnız KAPANDI turlar, hepsi NET. `kayip` = brüt > 0 ∧ net < 0 (ÜCRETLE EKSİYE
+ * DÖNEN TP; net tam 0 kayıp değil). Pay = turun gerçek ödediği ücret ÷ RISK (`sonuc.ucretOrani`). `ort` tüm turların,
+ * `ort1m`/`ort15m` o mumla kapanan turların ortalaması (+ adet); `enDar` en büyük pay, `enGenis` en küçük pay. VOID sayılır,
+ * tur sayısına girmez. `turlar[]` = defter satırları, kapanış sırasıyla (`g.turlar` sefer sırası).
+ */
+export function p11Karne(turlar: readonly TpSlTurOzeti[]) {
+  const r = turlar.filter((t) => t.durum === 'KAPANDI' && t.sonuc && t.netP1x !== null).map(satir)
+  const n = r.length
+  const pay = (x: KarneSatiri) => sayi(x.ucretOrani)
+  const mum = (iv: string) => r.filter((x) => x.iv === iv)
+  const paylar = r.map(pay)
+  return {
+    n, tp: r.filter((x) => x.res === 'TP').length, sl: r.filter((x) => x.res !== 'TP').length,
+    kayip: r.filter((x) => sayi(x.brutP1x) > 0 && x.pnl < 0).length,
+    brutP1x: top(r.map((x) => sayi(x.brutP1x))), ucretP1x: top(r.map((x) => sayi(x.ucretP1x))), netP1x: top(r.map((x) => x.pnl)),
+    ort: ort(paylar), ort1m: ort(mum('1m').map(pay)), n1m: mum('1m').length, ort15m: ort(mum('15m').map(pay)), n15m: mum('15m').length,
+    enDar: n ? Math.max(...paylar) : null, enGenis: n ? Math.min(...paylar) : null,
+    void: turlar.filter((t) => t.durum === 'VOID').length,
+    turlar: r.map((x, i) => ({ i: i + 1, iv: x.iv, stopYuzde: sayi(x.stopYuzde), ucretOrani: pay(x), res: x.res, brutP1x: sayi(x.brutP1x), netP1x: x.pnl, sureS: sayi(x.sureS) })),
   }
 }
 

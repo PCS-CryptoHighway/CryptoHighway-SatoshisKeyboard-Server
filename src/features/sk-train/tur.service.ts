@@ -1111,8 +1111,12 @@ export class TurServisi implements HatServisi {
   private readonly onizlemeMemo = new Map<string, { son: number; p: Promise<Mum[] | null> }>();
   private onizlemeMumlari(sembol: string, aralik: string, n: number, simdi: number, kaynak: MumKaynagi, tur: 'spot' | 'mark' = 'spot'): Promise<Mum[] | null> {
     const son = sonHazirMumMs(aralik, simdi);
-    for (const [k, v] of this.onizlemeMemo) if (v.son !== son) this.onizlemeMemo.delete(k);
-    const anahtar = `${tur}|${sembol}|${aralik}|${n}|${son}`;
+    // S-P11-2 (plan Q6): eskiyen kayıt yalnız AYNI kaynak · sembol · aralığın önceki sınırı. Önceden her çağrı sınırı farklı
+    // BÜTÜN kayıtları siliyordu → iki aralık okuyan önizleme (P11: 1m + 15m) her istekte öbür aralığın memosunu düşürüp iki
+    // kline isteğini her 5 sn'de yineliyordu (ölçüldü: ikinci önizleme 2 okuma). Tek aralıklı kalıplarda davranış aynı.
+    const onek = `${tur}|${sembol}|${aralik}|`;
+    for (const [k, v] of this.onizlemeMemo) if (v.son !== son && k.startsWith(onek)) this.onizlemeMemo.delete(k);
+    const anahtar = `${onek}${n}|${son}`;
     const var_ = this.onizlemeMemo.get(anahtar);
     if (var_) return var_.p;
     const p = sonKapanmisMumlar(sembol, aralik, n, simdi, kaynak);

@@ -87,6 +87,31 @@ export function p01Cumleleri(s: P01CumleGirdisi): CumleSatiri[] {
   return out;
 }
 
+// ─── P11 (pilot `sentence(s)` P11-T130:529-537) ───────────────────────────
+
+export interface P11CumleGirdisi {
+  n: number; tp: number; kayip: number; netP1x: number; ucretP1x: number;
+  ort: number | null; ort1m: number | null; n1m: number; ort15m: number | null; n15m: number; enDar: number | null; enGenis: number | null;
+}
+
+/**
+ * İki cümle (pilot dalları birebir; ürün şablonları bütçe için bölünmüş satırlar, `p11.json` `sonucCumleleri`):
+ * (a) TP yok → `tpYok` + `ikiUcret` · ücretle eksiye dönen TP var → `ucretleEksi` · yoksa `hepsiKarda`; ardından `netToplam`
+ * (ücret pilot `sgn(-fee)`: eksi işaretle) · (b) iki mum da oynandıysa `ikiMum1m` + `ikiMum15m`, değilse `tekMumOrt` +
+ * `enDar` + `enGenis`. Pay = ücret ÷ R, pilot `pr`: × 100, tamsayı.
+ */
+export function p11Cumleleri(s: P11CumleGirdisi): CumleSatiri[] {
+  const pay = (v: number | null) => d('yuzde', v === null ? null : v * 100, 0);
+  const out: CumleSatiri[] = [];
+  if (s.tp === 0) out.push(satir('tpYok', { n: sayi(s.n) }), satir('ikiUcret'));
+  else if (s.kayip > 0) out.push(satir('ucretleEksi', { lost: sayi(s.kayip), tp: sayi(s.tp) }));
+  else out.push(satir('hepsiKarda', { tp: sayi(s.tp) }));
+  out.push(satir('netToplam', { net: para(s.netP1x), fee: para(-s.ucretP1x) }));
+  if (s.n1m > 0 && s.n15m > 0) out.push(satir('ikiMum1m', { f1: pay(s.ort1m) }), satir('ikiMum15m', { f15: pay(s.ort15m) }));
+  else out.push(satir('tekMumOrt', { fr: pay(s.ort) }), satir('enDar', { max: pay(s.enDar) }), satir('enGenis', { min: pay(s.enGenis) }));
+  return out;
+}
+
 // ─── P02 (pilot `sentence(s,status)` P02:415-442 + bitiş satırı) ───────────
 
 export interface P02CumleGirdisi {
