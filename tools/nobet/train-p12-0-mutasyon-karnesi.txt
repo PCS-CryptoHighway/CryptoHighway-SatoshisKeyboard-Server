@@ -1,0 +1,26 @@
+# S-P12-0 · izleme kaydı + motor — mutasyon karnesi (tools/nobet/train_p12_0_mutasyon.py)
+# Hedef test: tests/sk/sk-train-izleme.test.ts · paylaşılan test DB, Server tam süit kilidi altında (sıfırlama yok).
+#
+# Koşu 1 · taban 92f35fc7 · 2026-11-06 20:09–20:18 + 20:29 (m17 ikinci biçim): 17/17 öldü (m17 ilk biçimi DERLENMEDİ → derlenen eşdeğeri)
+# Koşu 2 · yeniden taban c18a99b8, uç 32364c74 · 21:47–21:5x:
+m01-yaz-izleme-yok	ÖLDÜ
+m02-coz-kosulsuz	ÖLDÜ
+m03-coz-karne-yok	ÖLDÜ
+m04-karne-izlemesiz	ÖLDÜ
+m05-grup-ortak	ÖLDÜ
+m06-saat-kilit-disi	ÖLDÜ
+m07-t1-dahil	ÖLDÜ
+m08-canli-kanit	ÖLDÜ
+m09-ayni-ms-sirasiz	ÖLDÜ
+m10-void-yolu-yok	ÖLDÜ
+m11-imlec-ilerlemez	ÖLDÜ
+m12-bellek-izleme-yok	ÖLDÜ
+m13-bellek-tek-gecis-yok	ÖLDÜ
+m14-db-adim-dogrulama-yok	ÖLDÜ
+m15-bellek-adim-dogrulama-yok	ÖLDÜ
+m16-coz-kilitsiz	SAĞ KALDI
+m17-coz-sefer-acikta-karne	ÖLDÜ
+öldü 16 / 17
+# → m16 (kilitsiz çözüm) yarışa bağlı test yüzünden sağ kaldı; yarışsız kilit testi eklendi («çözüm sefer kilidini bekler»).
+# Koşu 3 · 22:05–22:08 · yarışsız testle: m16-coz-kilitsiz ÖLDÜ (2/2 koşu) · izleme süiti 40/40 (3/3 koşu)
+# SONUÇ: 17/17 öldü.

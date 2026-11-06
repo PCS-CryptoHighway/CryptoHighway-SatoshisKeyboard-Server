@@ -391,6 +391,35 @@ describe('D · DB motoru', () => {
     expect(izl.map((x) => [x.turSira, x.sonra])).toEqual([[1, VSL.izleme!.sonra], [2, VTP.izleme!.sonra]]);
   });
 
+  it('çözüm sefer kilidini bekler: kilit başkasındayken tamamlanmaz, kilit bırakılınca çözülür (yarışsız)', async () => {
+    const { seferId, turId } = await kapat(VSL);
+    const z = await prisma.skTrainIzleme.findUniqueOrThrow({ where: { turId } });
+    let birak!: () => void;
+    const bekle = new Promise<void>((r) => (birak = r));
+    let kilitte!: () => void;
+    const kilitAlindi = new Promise<void>((r) => (kilitte = r));
+    const tutucu = prisma.$transaction(
+      async (tx) => {
+        await tx.$queryRaw`SELECT "id" FROM "SkTrainSefer" WHERE "id" = ${seferId} FOR UPDATE`;
+        kilitte();
+        await bekle;
+      },
+      { timeout: 20_000 },
+    );
+    await kilitAlindi;
+    simdi = VSL.izleme!.sonraMs + 5_000;
+    let bitti = false;
+    const is = svc.izlemeIsle(z.id, kanitOf(VSL), new Date(simdi)).then(() => void (bitti = true));
+    await new Promise((r) => setTimeout(r, 750));
+    expect(bitti).toBe(false);
+    expect((await prisma.skTrainIzleme.findUniqueOrThrow({ where: { id: z.id } })).durum).toBe('IZLENIYOR');
+    birak();
+    await tutucu;
+    await is;
+    expect(bitti).toBe(true);
+    expect((await prisma.skTrainIzleme.findUniqueOrThrow({ where: { id: z.id } })).durum).toBe(VSL.izleme!.sonra);
+  });
+
   it('sefer sürerken çözüm karne yazmaz (karne yalnız biten seferde; açık karne GET yolundan)', async () => {
     const { turId } = await kapat(VSL); // N = 2 → sefer ACIK
     const z = await prisma.skTrainIzleme.findUniqueOrThrow({ where: { turId } });

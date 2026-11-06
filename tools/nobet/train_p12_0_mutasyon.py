@@ -32,7 +32,7 @@ MUTANTLAR = [
     ('m13-bellek-tek-gecis-yok', KA, "    if (z.durum !== 'IZLENIYOR') return z\n    const simdi", "    const simdi"),
     ('m14-db-adim-dogrulama-yok', TS, "  if (adim.izlemeAc && (adim.durum !== 'KAPANDI' || adim.durum === b.durum)) throw new RangeError('train: izleme yalnız KAPANDI geçişinde açılır');\n", ''),
     ('m15-bellek-adim-dogrulama-yok', KA, "    if (adim.izlemeAc && (adim.durum !== 'KAPANDI' || adim.durum === onceki)) throw new RangeError('train: izleme yalnız KAPANDI geçişinde açılır')\n", ''),
-    # m16: kilitsiz çözüm → iki eşzamanlı izlemeden biri son karnede eksik kalabilir (yarışa bağlı; sağ kalırsa yazılır, gizlenmez)
+    # m16: kilitsiz çözüm — c18a99b8 tabanında yarışa bağlı test onu ıskaladı (16/17) → yarışsız kilit testi eklendi (D «çözüm sefer kilidini bekler»)
     ('m16-coz-kilitsiz', TS, "      await this.kilitle(tx, z.seferId);\n      const r = await tx.skTrainIzleme.updateMany", "      const r = await tx.skTrainIzleme.updateMany"),
     # m17 ilk biçimi (koşula `|| ACIK`) DERLENMEDİ (karneYaz durum tipi) → derlenen eşdeğeri: açık seferde de karne yazımı
     ('m17-coz-sefer-acikta-karne', TS, "        await this.karneYaz(tx, t, sefer, sefer.durum);\n      }\n      return true;", "        await this.karneYaz(tx, t, sefer, sefer.durum);\n      } else await this.karneYaz(tx, await tx.skTrainTur.findUniqueOrThrow({ where: { id: z.turId } }), sefer, 'BITTI');\n      return true;"),
