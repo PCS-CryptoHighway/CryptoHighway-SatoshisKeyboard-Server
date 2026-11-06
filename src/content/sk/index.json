@@ -61,16 +61,7 @@
    "tr": []
   },
   "onaysiz": {
-   "tr": [
-    "train:p14.olay.adim.duz",
-    "train:p14.olay.adim.iki",
-    "train:p14.olay.adim.void",
-    "train:p14.ozet.hizli",
-    "train:p14.ozet.ucret",
-    "train:p14.ozet.ucretDeger",
-    "train:p14.serit.pay",
-    "train:p14.serit.payYok"
-   ]
+   "tr": []
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",

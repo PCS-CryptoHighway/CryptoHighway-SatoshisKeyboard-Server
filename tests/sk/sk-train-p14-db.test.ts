@@ -174,7 +174,7 @@ describe('S-P14-2b · DB: P14 dersi uçtan uca (gerçek ETH 7 × 1h vektörü)',
     for (const [i, z] of adimZilleri.entries()) {
       const a = V.adimlar[i + 1]
       expect(z.metin.en.govde).toMatch(new RegExp(a.bP > 0 ? `^Step ${i + 2} / 7: both plans bought at \\$` : `^Step ${i + 2} / 7: flat bought at \\$.*, paced did not\\.$`))
-      expect(z.metin.tr.govde).toMatch(new RegExp(a.bP > 0 ? `^Adım ${i + 2} / 7: iki plan da \\$` : `^Adım ${i + 2} / 7: düz \\$.* hızlı almadı\\.$`))
+      expect(z.metin.tr.govde).toMatch(new RegExp(a.bP > 0 ? `^Adım ${i + 2} / 7: iki plan da \\$` : `^Adım ${i + 2} / 7: düz plan \\$.* hızlı plan almadı\\.$`))
       expect(z.veri).toMatchObject({ adim: String(i + 2), toplamAdim: '7', turId, seferId })
     }
     expect(adimZilleri.some((z) => /paced did not/.test(z.metin.en.govde))).toBe(true) // vektörde nobuy adımı var

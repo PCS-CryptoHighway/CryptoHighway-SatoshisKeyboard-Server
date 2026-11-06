@@ -80,9 +80,9 @@ describe('S-P14-1 · 17 `train:p14.*` sözü', () => {
   it('16 onaylı söz: EN pilot baytı, TR Onay 132 baytı', () => {
     for (const [k, [en, tr]] of Object.entries(ONAYLI)) expect([k, EN[k], TR[k]]).toEqual([k, en, tr])
   })
-  /** S-P14-2b sözleri: K8 zil (3) + orkestra KARARI kare 2 (5; pilot P14 :356 · :528 · :542-543 baytları, yer tutucu `{{p1}}`). Onay 228 bekler. */
+  /** S-P14-2b sözleri: K8 zil (3) + orkestra KARARI kare 2 (5; pilot P14 :356 · :528 · :542-543 baytları, yer tutucu `{{p1}}`). Onay 228 ONAY (1 bayt). */
   const P14_2B: Record<string, [string, string]> = {
-    'p14.olay.adim.duz': ['Step {{p1}} / {{p2}}: flat bought at {{p3}}, paced did not.', 'Adım {{p1}} / {{p2}}: düz {{p3}} fiyatından aldı, hızlı almadı.'],
+    'p14.olay.adim.duz': ['Step {{p1}} / {{p2}}: flat bought at {{p3}}, paced did not.', 'Adım {{p1}} / {{p2}}: düz plan {{p3}} fiyatından aldı, hızlı plan almadı.'],
     'p14.olay.adim.iki': ['Step {{p1}} / {{p2}}: both plans bought at {{p3}}.', 'Adım {{p1}} / {{p2}}: iki plan da {{p3}} fiyatından aldı.'],
     'p14.olay.adim.void': ['Step {{p1}} / {{p2}}: no exchange record. Neither plan bought.', 'Adım {{p1}} / {{p2}}: borsa kaydı yok. İki plan da almadı.'],
     'p14.ozet.hizli': ['share of cash left, by the gauge', 'kalan nakdin payı, göstergeye göre'],
@@ -91,12 +91,28 @@ describe('S-P14-1 · 17 `train:p14.*` sözü', () => {
     'p14.serit.pay': ['paced buys {{p1}} of cash', 'hızlı: nakitten {{p1}}'],
     'p14.serit.payYok': ['paced buys nothing', 'hızlı: alım yok'],
   }
-  it('anahtar kümesi: S-P14-1 17 + S-P14-2b 8; Onay 224 sonrası S-P14-1\'in hiçbiri onaysız değil — defterde tam S-P14-2b\'nin 8 sözü (manifest + soz-374 aynı)', () => {
+  /** Onay 228 mührü: TR · EN sha256[:12] (bayt değişirse yeni onay). */
+  const ONAY_228: Record<string, [string, string]> = {
+    'p14.olay.adim.duz': ['bb3d03a196db', 'f9e9a445854d'],
+    'p14.olay.adim.iki': ['61e29bbe798b', '64899dad9fb1'],
+    'p14.olay.adim.void': ['bb314caf7457', '4183c25c4642'],
+    'p14.ozet.hizli': ['7a4ec15d0827', 'd94642a69585'],
+    'p14.ozet.ucret': ['c6f7414567b2', 'c5002ff2447a'],
+    'p14.ozet.ucretDeger': ['6979887b0a7a', '440e9767f624'],
+    'p14.serit.pay': ['e793dfd126e1', 'ae93cb155445'],
+    'p14.serit.payYok': ['4ff3c1f2a504', '61900a0e5e6e'],
+  }
+  it('anahtar kümesi: S-P14-1 17 + S-P14-2b 8; Onay 224 + Onay 228 sonrası onaysız defter boş (manifest + soz-374 aynı)', () => {
     const tum = [...Object.keys(ONAYLI), 'p14.iskelet', ...Object.keys(P14_2B)].sort()
     expect(Object.keys(EN).filter((k) => k.startsWith('p14.')).sort()).toEqual(tum)
     expect(Object.keys(TR).filter((k) => k.startsWith('p14.')).sort()).toEqual(tum)
-    expect(MANIFEST.i18n.onaysiz.tr).toEqual(Object.keys(P14_2B).map((k) => `train:${k}`).sort())
+    expect(MANIFEST.i18n.onaysiz.tr).toEqual([])
     expect(SOZ_374_I18N_ONAYSIZ).toEqual(MANIFEST.i18n.onaysiz.tr)
+  })
+  it('onay 228 mührü (DENETIM-TR-ONAY-228.md, başka göz): 8 sözün TR + EN sha256[:12]; `p14.olay.adim.duz` TR DEĞİŞTİR → «düz plan … hızlı plan» (bağlamsız zilde «hızlı almadı» «çabuk almadı» okunurdu)', () => {
+    const sha = (x: string) => createHash('sha256').update(x, 'utf8').digest('hex').slice(0, 12)
+    expect(Object.fromEntries(Object.keys(ONAY_228).map((k) => [k, [sha(TR[k] ?? ''), sha(EN[k] ?? '')]]))).toEqual(ONAY_228)
+    expect(TR['p14.olay.adim.duz']).toBe('Adım {{p1}} / {{p2}}: düz plan {{p3}} fiyatından aldı, hızlı plan almadı.')
   })
   it('S-P14-2b sözleri EN + TR baytı (kare 2: pilot baytı; değer yer tutucusu sunucunun biçimlediği sayı)', () => {
     for (const [k, [en, tr]] of Object.entries(P14_2B)) expect([k, EN[k], TR[k]]).toEqual([k, en, tr])

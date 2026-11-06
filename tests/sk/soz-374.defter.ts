@@ -148,13 +148,5 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // (KARAR 81 c) → yeni TR Onay numarasını bekler.
 // S-P14-2b orkestra KARARI (544 bulgusu): P14 kare 2'nin eksik sözleri — gösterge şeridi pay satırı (pay > 0 · pay 0), özet HIZLI
 // satırı, özet ücret etiketi + değeri; pilot P14 :356 · :528 · :542-543 baytları. TR Onay 228 (orkestra ayırdı).
-export const SOZ_374_I18N_ONAYSIZ: string[] = [
-  'train:p14.olay.adim.duz',
-  'train:p14.olay.adim.iki',
-  'train:p14.olay.adim.void',
-  'train:p14.ozet.hizli',
-  'train:p14.ozet.ucret',
-  'train:p14.ozet.ucretDeger',
-  'train:p14.serit.pay',
-  'train:p14.serit.payYok',
-];
+// Onay 228 (DENETIM-TR-ONAY-228.md, başka göz): S-P14-2b'nin 8 sözü ONAY (1 bayt: `p14.olay.adim.duz` «düz plan … hızlı plan») → defter boş.
+export const SOZ_374_I18N_ONAYSIZ: string[] = [];

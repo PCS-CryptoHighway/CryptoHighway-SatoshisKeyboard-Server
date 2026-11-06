@@ -589,7 +589,7 @@
  "p14.serit.pahali": "PAHALI",
  "p14.serit.ucuz": "UCUZ · ALIM BÖLGESİ",
  "p14.olay.adim.iki": "Adım {{p1}} / {{p2}}: iki plan da {{p3}} fiyatından aldı.",
- "p14.olay.adim.duz": "Adım {{p1}} / {{p2}}: düz {{p3}} fiyatından aldı, hızlı almadı.",
+ "p14.olay.adim.duz": "Adım {{p1}} / {{p2}}: düz plan {{p3}} fiyatından aldı, hızlı plan almadı.",
  "p14.olay.adim.void": "Adım {{p1}} / {{p2}}: borsa kaydı yok. İki plan da almadı.",
  "p14.serit.pay": "hızlı: nakitten {{p1}}",
  "p14.serit.payYok": "hızlı: alım yok",
