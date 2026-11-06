@@ -228,7 +228,7 @@ function ders(id: string, sabitler: Ders): Ders {
   return {
     id, kavramlar: ['T024'], tur: 'KARAR', kalip: 'tp-sl-tur', yol: null, durum: 'yayinda', durumTr: 'onayli', icerikSurumu: 1, sabitler,
     metin: { en: metin('en'), tr: metin('tr') }, sorular: [],
-    telif: { skor: 0, bayrakli: 0, adIsabeti: 0, olcumTarihi: '2026-11-06' }, pilotKaynagi: null,
+    telif: { skor: 0, bayrakli: 0, adIsabeti: 0, olcumTarihi: '2026-10-02' }, pilotKaynagi: null,
   };
 }
 function icerikKur(dersler: Ders[]): TrainIcerigi {
