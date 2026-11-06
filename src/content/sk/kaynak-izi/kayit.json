@@ -32,7 +32,7 @@
   "READER_KARARI": "oyunun kendi kuralı; kaynak = Reader KARARI + dosya:satır"
  },
  "olcum": {
-  "kayit": 177,
+  "kayit": 178,
   "kod_cakismasi": 0,
   "govde_cakismasi_oneksiz": 0,
   "anahtar_cakismasi": 0
@@ -40,7 +40,7 @@
  "sayim": {
   "UYUSMUYOR": 20,
   "DOGRULANDI": 60,
-  "DOGRULANAMADI": 60,
+  "DOGRULANAMADI": 61,
   "READER_KARARI": 37
  },
  "kayitlar": [
@@ -582,7 +582,7 @@
    "kategori": "bakiye_para",
    "tur": "OYUN_KURALI",
    "durum": "DOGRULANAMADI",
-   "olgu": "Pilot sanal tutarları: P01, P11 ve P12 risk 100 $, P02/P05 başlangıç 10.000 $, P03/P05 işlem 1.000 $, P07 satış 10.000 $ ve 100–100.000 $ kaydırıcı, P06 tutarlar 1.000/5.000/10.000 $, P08 teminat 50/100/250 $",
+   "olgu": "Pilot sanal tutarları: P01, P11 ve P12 risk 100 $, P02/P05 başlangıç 10.000 $, P03/P05 işlem 1.000 $, P07 satış 10.000 $ ve 100–100.000 $ kaydırıcı, P06 tutarlar ve P14 nakit 1.000/5.000/10.000 $, P08 teminat 50/100/250 $",
    "gercek_deger": null,
    "kaynak": {
     "ad": null,
@@ -754,6 +754,15 @@
      "satir": 12,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "C-P12 2026-11-06; P12-PLAN-2026-11-06 §3 «Ders sabitleri»."
+    },
+    {
+     "no": 816,
+     "kalem": "Train P14 ders sabiti (zamana-yayma, P14 kipi)",
+     "deger": "TUTARLAR = 1000,5000,10000",
+     "dosya": "Server/src/content/sk/train/dersler/p14.json",
+     "satir": 14,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "C-P14 2026-11-06; P14-PLAN-2026-11-06 d1 §3 «Ders sabitleri»."
     }
    ],
    "balon": {
@@ -5590,6 +5599,15 @@
      "satir": 20,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "C-P12 2026-11-06; P12-PLAN-2026-11-06 §3 «Ders sabitleri»."
+    },
+    {
+     "no": 817,
+     "kalem": "Train P14 ders sabiti (zamana-yayma, P14 kipi)",
+     "deger": "SEMBOLLER = BTCUSDT,ETHUSDT,SOLUSDT",
+     "dosya": "Server/src/content/sk/train/dersler/p14.json",
+     "satir": 17,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "C-P14 2026-11-06; P14-PLAN-2026-11-06 d1 §3 «Ders sabitleri»."
     }
    ],
    "balon": {
@@ -10667,6 +10685,15 @@
      "satir": 11,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "C-P12 2026-11-06; P12-PLAN-2026-11-06 §3 «Ders sabitleri»."
+    },
+    {
+     "no": 815,
+     "kalem": "Train P14 ders sabiti (zamana-yayma, P14 kipi)",
+     "deger": "FEE = 0.001",
+     "dosya": "Server/src/content/sk/train/dersler/p14.json",
+     "satir": 13,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "C-P14 2026-11-06; P14-PLAN-2026-11-06 d1 §3 «Ders sabitleri»."
     }
    ],
    "balon": {
@@ -12043,6 +12070,64 @@
     "kisa": {
      "en": "Loss mirror: ten long rounds on 15-minute candles, stop at 1 ATR and TP at twice the stop; your only choice is when to close by hand.",
      "tr": "Kayıp aynası: 15 dakikalık mumda on long tur, stop 1 ATR, TP stop mesafesinin iki katı; tek seçimin elle ne zaman kapatacağın."
+    },
+    "kaynak": {
+     "en": "Game setting · no decision record",
+     "tr": "Oyun ayarı · karar kaydı yok"
+    },
+    "oyunda": null,
+    "gercekte": null
+   }
+  },
+  {
+   "kod": "EPG8RZZC",
+   "anahtar": "p14-degerleme-hizi-parametreleri",
+   "kategori": "esik_parametre",
+   "tur": "OYUN_KURALI",
+   "durum": "DOGRULANAMADI",
+   "olgu": "P14: iki plan (düz · hızlı) tek nakit yığınını coine boşaltır; adım 7/14/30/60, aralık 1m/1h/1d, varsayılan 30 × 1 gün BTCUSDT 5.000 $; değerleme göstergesi = Φ(z) × 100, z = (ln fiyat − ort. ln kapanış) ÷ σ, dolum anından önce kapanmış en az 60, en çok 1.000 günlük kapanış; ucuz bölge ≤ 25; hız eğrisi okuma 0 → %10, 10 → %5, 25 → %1 (arası doğrusal, 25 üstü 0); YETİŞ payı ×2 (tavan %100); $1 altı dolum atlanır (nakit tükendi); düz planın son adımı kalanı alır; berabere eşiği nakdin %0,1'i",
+   "gercek_deger": null,
+   "kaynak": {
+    "ad": null,
+    "url": null,
+    "erisim_tarihi": null,
+    "canli_olcum": null,
+    "karar_satiri": null
+   },
+   "kanit": "oyun ayarı · türetildi. Ders (dersin kendi kampüsü, KARAR 16 süreci; yol P14-PLAN §4 S2) yöntemi anlatır: 0–100 skala, 0–25 alım bölgesi, merkezde hız 0, günlük kadans, nakdin yüzdesi; formül ve eğri sayısı vermez. Düz z-puanı, Φ, pencere 60/1.000, eğri düğümleri, YETİŞ ×2 ve $1 alt sınır pilotta türetildi (P14-PLAN §0 · D1-d); 1.000 Binance klines uç sınırı. Berabere eşiği ve varsayılanlar P06 ile aynı değer, P14 balonuyla ayrı kayıt (SZ5ZQNBT balonu P06'nın parça sayılarını söyler). Karar kaydı satırı yok.",
+   "kullanim": [
+    {
+     "no": 818,
+     "kalem": "P14 pilot değerleme göstergesi sabitleri",
+     "deger": "GAUGE = {minDays 60 · maxDays 1000 · buyZone 25 · curve [[0,10],[10,5],[25,1]] · catchUp 2 · minFill 1}",
+     "dosya": "icerik/pilotlar/P14-Y032-degerleme-hizi.html",
+     "satir": 319,
+     "oyuncu_gordugu_yer": "kare 2 gösterge şeridi ve bölgeleri; kare 3 dolum defteri pay sütunu",
+     "not": "Pilotun kendi notu: sayılar türetildi (yan panel «Değerleme puanı · TÜRETİLDİ»)."
+    },
+    {
+     "no": 819,
+     "kalem": "P14 pilot sefer seçenekleri",
+     "deger": "AMTS = 1000,5000,10000 · NS = 7,14,30,60 · IVS 1m/1h/1d · STARTS gentle/catch · varsayılan BTCUSDT 5000 × 30 × 1d",
+     "dosya": "icerik/pilotlar/P14-Y032-degerleme-hizi.html",
+     "satir": 334,
+     "oyuncu_gordugu_yer": "kare 2 NAKİT · ADIM · ARALIK · HIZLI PLAN BAŞLANGICI seçicileri",
+     "not": "Aralıklar 1m,1h,1d: P14-PLAN §6 E3 (P06 emsali, eksiltme yasak)."
+    },
+    {
+     "no": 820,
+     "kalem": "Train P14 ders sabitleri (zamana-yayma, P14 kipi)",
+     "deger": "ADIMLAR = 7,14,30,60 · ARALIKLAR = 1m,1h,1d · BERABERE = 0.001 · CFG_SYM = BTCUSDT · CFG_AMOUNT = 5000 · CFG_N = 30 · CFG_IV = 1d · GOSTERGE_PENCERE = 60,1000 · ALIM_BOLGESI = 25 · HIZ_EGRISI = 0:10,10:5,25:1 · YETIS_KAT = 2 · MIN_DOLUM = 1 · BASLANGICLAR = gentle,catch",
+     "dosya": "Server/src/content/sk/train/dersler/p14.json",
+     "satir": 15,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "C-P14 2026-11-06; PARCALAR ve KUR_MUM_* yok (eski build P06 kipini açmasın, P14-PLAN §3 ders 9)."
+    }
+   ],
+   "balon": {
+    "kisa": {
+     "en": "Valuation pace: two plans drain one cash pile. Paced buys a share of the cash left only when a gauge of daily closes reads 25 or lower.",
+     "tr": "Değerleme hızı: iki plan tek nakit yığınını boşaltır. Hızlı plan yalnız günlük kapanış göstergesi 25 ve altındayken kalanın bir payını alır."
     },
     "kaynak": {
      "en": "Game setting · no decision record",
