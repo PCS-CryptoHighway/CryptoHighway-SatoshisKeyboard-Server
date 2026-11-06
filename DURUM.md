@@ -1,9 +1,17 @@
 # DURUM — Server
 
+## 2026-11-06 · S-P17-M2b · önbellek iniş notları (DENETIM-INIS-SP17-M2, İNER; engel değil) · dal `sk-p17-m2b` ← sk 3353539c · **push yok**
+- **(a) Dürüst cümle:** «yayımlanmamış kayıt tutulmaz» yanlıştı. `binanceIslemKaydi` 1000'den kısa sayfayı pencerenin sonu sayıyor (ölçüldü: `tamam = pencereSonu`), borsanın son işlemleri henüz yayımlamadığını göremiyor. Mum kapanışından `MUM_GECIKME_MS` (5 sn) sonra kayıt hâlâ eksikse sonuç TAM görünüyor. Önbelleksiz hâlde de ilk tur aynı eksik kaydı alırdı; önbellek onu ömrü (5 dk) boyunca aynı pencereyi isteyen öteki turlara da veriyor. **Önbellek riski yaratmıyor, yayıyor.** `mum.service.ts` yorumu (SINIR maddesi) ve S-P17-M2 satırı düzeltildi. Kod davranışı değişmedi.
+- **(b) İki test boşluğu kapatıldı** (`sk-train-islem-onbellek` **12/12**):
+  - önbellekten dönen sonuç da kopya (çağıran diziyi boşaltsa sonraki çağrı tam veri alır);
+  - paylaşılan istek null / yarım / tavanı aşan sayfa dönünce bekleyen çağıran kaynağa kendisi gidiyor (3 vaka).
+  - Hedef mutantlar **2/2 öldü**: önbellekten kopyasız dönüş · kullanılamayan paylaşılan sonucun dönmesi.
+- **Kanıt:** izole onbellek · eksik-mum · tur **92/92** · tsc temiz. Kilitli tam koşu gerekmedi (orkestra: ilgili dosyalar yeter).
+
 ## 2026-11-06 · S-P17-M2 · turlar arası işlem kaydı önbelleği (P17-PLAN §8 X11 · `OLCUM-P17-YUK-2026-11-06.md` · orkestra 938ef051 KARAR) · dal `sk-p17-m2` ← sk 2d4f230b · worktree `../Server-p17-0` · Opus 5.5 · **push yok, iniş orkestranın**
 - **Neden (ölçüm):** P17'de işlem kaydı yalnız değme / dönme eşiği dakikasında gerekiyor (tur başına en çok 6); yük oynak dakikada yığılıyor. N = 50 tur aynı dakikada: önbelleksiz ağırlık bütçenin %16,7 (p95 dk) – %60 (en ağır dk) → kapı (< %10) tutmadı. Önbellekle N'den bağımsız %1,2.
 - **Yapılan:** `mum.service.ts` › `onbellekliIslemKaydi(kaynak, {omurMs, ornekTavani, saat})`: anahtar `sembol|basMs|sonMs`. **Davranış diff 0 kuralları:**
-  - Yalnız TAM sonuç tutulur (`tamamMs ≥ sonMs`); null ve eksik sonuç tutulmaz → deneme sayacı aynı.
+  - Yalnız kaynağın TAM dediği sonuç tutulur (`tamamMs ≥ sonMs`); null ve eksik (`tamamMs < sonMs`) sonuç tutulmaz → deneme sayacı aynı. _(S-P17-M2b düzeltmesi: «yayımlanmamış kayıt tutulmaz» demek yanlıştı — aşağıdaki SINIR satırı.)_
   - İstenen `sayfaTavani` tutulan `sayfa`dan küçükse önbellek atlanır.
   - Aynı anda süren istek paylaşılır.
   - Ömür 5 dk; toplam işlem tavanı 200.000 (en eski düşer; tavandan büyük tek sonuç tutulmaz); dönen dizi kopya.

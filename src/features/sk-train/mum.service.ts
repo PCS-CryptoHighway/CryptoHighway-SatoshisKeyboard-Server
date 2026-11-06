@@ -327,8 +327,12 @@ export function binanceIslemKaydi(istek: AggIstegi = axiosAggIstegi(), sayfaBoyu
  * Aynı sembolün aynı penceresini isteyen N tur (oynak dakikada fiyat birçok bölgeden aynı anda geçer) tek
  * `getir` paylaşır — ölçüm: N = 50, en ağır dakikada önbelleksiz ağırlık bütçenin %60'ı, önbellekle %1,2.
  * Davranış diff 0 kuralları:
- *  · yalnız TAM sonuç tutulur (`tamamMs ≥ sonMs`): geçmiş işlem kaydı değişmez; null (ağ) ve eksik (yayımlanmamış)
- *    sonuç TUTULMAZ → çağıran her seferinde kaynağa gider (deneme sayacı aynı işler)
+ *  · yalnız kaynağın TAM dediği sonuç tutulur (`tamamMs ≥ sonMs`); null (ağ) ve eksik (`tamamMs < sonMs`: sayfa
+ *    tavanı ya da pencere bitmedi) sonuç TUTULMAZ → çağıran her seferinde kaynağa gider (deneme sayacı aynı işler)
+ *  · SINIR (S-P17-M2 iniş denetimi): kaynak «borsa son işlemleri henüz yayımlamadı»yı göremez — 1000'den kısa
+ *    sayfayı pencerenin sonu sayar (`binanceIslemKaydi`). Mum kapanışından `MUM_GECIKME_MS` (5 sn) sonra kayıt
+ *    hâlâ eksikse sonuç TAM görünür; önbelleksiz hâlde de ilk tur aynı eksik kaydı alırdı, önbellek onu ömrü
+ *    (5 dk) boyunca aynı pencereyi isteyen öteki turlara da verir. Yani önbellek bu riski yaratmaz, yayar.
  *  · istenen `sayfaTavani` tutulan sonucun sayfa sayısından küçükse önbellek atlanır (kaynak o tavanda eksik dönerdi)
  *  · aynı anda süren istek paylaşılır (aynı pencere için tek ağ isteği)
  *  · kısa ömür (`omurMs`) + toplam işlem tavanı (`ornekTavani`, bellek): eskiyen/aşan en eski girdi düşer

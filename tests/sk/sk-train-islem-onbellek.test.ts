@@ -47,6 +47,39 @@ describe('S-P17-M2 · onbellekliIslemKaydi', () => {
     expect(r.every((x) => x!.ornekler.length === 2)).toBe(true);
   });
 
+  it('S-P17-M2b · önbellekten dönen sonuç da kopya: çağıran diziyi boşaltsa/sıralasa sonraki çağrı tam veriyi alır', async () => {
+    const { k, cagri } = sahte([tam(3)]);
+    const o = onbellekliIslemKaydi(k, { saat: () => 0 });
+    await o.getir('BTCUSDT', G, SON, 30); // kaynaktan → önbelleğe
+    const onbellekten = await o.getir('BTCUSDT', G, SON, 30);
+    expect(cagri).toHaveLength(1); // ikinci çağrı önbellekten
+    onbellekten!.ornekler.length = 0;
+    onbellekten!.tamamMs = 0;
+    expect(await o.getir('BTCUSDT', G, SON, 30)).toEqual(tam(3));
+    expect(o.boyut()).toEqual({ girdi: 1, ornek: 3 });
+  });
+
+  it.each([
+    ['null (ağ)', null],
+    ['yarım (tamamMs < son)', { ornekler: [], tamamMs: SON - 1, sayfa: 1 } as IslemKaydi],
+    ['tavanı aşan sayfa', { ...tam(2, 40) }],
+  ])('S-P17-M2b · paylaşılan istek %s dönünce bekleyen çağıran kendi isteğini atar', async (_ad, ilk) => {
+    const coz: Array<(v: IslemKaydi | null) => void> = [];
+    const cagri: number[] = [];
+    const k: IslemKaydiKaynagi = { getir: (_s, _b, _e, t) => (cagri.push(t), new Promise((r) => coz.push(r))) };
+    const o = onbellekliIslemKaydi(k, { saat: () => 0 });
+    const birinci = o.getir('BTCUSDT', G, SON, 50);
+    const ikinci = o.getir('BTCUSDT', G, SON, 30); // aynı pencere, süren isteği bekler
+    await Promise.resolve();
+    expect(cagri).toEqual([50]);
+    coz[0]!(ilk);
+    await birinci;
+    for (let i = 0; i < 5 && coz.length < 2; i++) await Promise.resolve();
+    expect(cagri).toEqual([50, 30]); // paylaşılan sonuç kullanılamadı → ikinci çağıran kaynağa kendisi gitti
+    coz[1]!(tam(2));
+    expect(await ikinci).toEqual(tam(2));
+  });
+
   it('sembol ya da pencere farklıysa ayrı istek', async () => {
     const { k, cagri } = sahte([tam()]);
     const o = onbellekliIslemKaydi(k, { saat: () => 0 });
