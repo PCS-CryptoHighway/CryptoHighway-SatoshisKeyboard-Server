@@ -1,5 +1,30 @@
 # DURUM — Server
 
+## 2026-11-06 · 552 · P11 KUYRUK K4 (Y3) — tek açık tur kapısı sefer kilidi İÇİNDE · dal `sk-acik-tur-kilit` ← sk 706e46e1
+- **Yarış (ölçüldü, kod okuması):** P01 (706e46e1) ve P08 (`kalip.kayit.ts` tasfiye) «açık tur var mı?» sorusunu `istemciTurAc`ta, tur açma işleminin DIŞINDA soruyordu. Eşzamanlı iki istek ikisi de geçip iki tur açıyordu.
+  - P01'de `hedefTur` yalnız hedefi sayar.
+  - P08'de `hedefTur` null.
+- **Düzeltme:** `KalipEki.tekAcikTur(dersId) → red mesajı | null`. Motor tek yardımcıyı (`tekAcikTurKapisi`) iki kez sorar:
+  - `istemciTurAc`tan önce: mum okunmadan hızlı ret.
+  - `turAcIc` içinde, `kilitle` (sefer `FOR UPDATE`) sonrası: ikinci istek kilidi bekler, birincinin turunu görür ve 400 `INVALID_DECISION` alır.
+  - Kapı yalnız oyuncunun açtığı turda. P05 (aynı kalıp, sunucu açar) null döner ve kendi reddi aynen kalır.
+  - P01 ve P08'in kalıp içi kontrolleri alana taşındı. Mesajlar aynı: «A round is already open» / «A position is already open».
+  - Aynı anahtarlı ikiz istek kilidi bekledikten sonra ilk turu alır (önceden P2002 yolu).
+  - Bellek ikizleri (`tpSlTurAcUcu`, `tasfiye.ts:699`) tek iş parçacıklıdır, değişmedi.
+  - P11 gelince `tekAcikTur`'a kendi dersini ekler.
+- **Testler (`sk-train-k` U, gerçek DB):** yarış «engel» ile kesin: iki istek de ön kapıyı geçer, sonra birlikte tur açmaya girer (zamanlamaya bağlı değil).
+  - P01 iki anahtar → 1 tur + 400.
+  - P01 ikiz anahtar → aynı tur (yeni true/false), 400 yok.
+  - P08 → 1 pozisyon + 400.
+  - P05 açık turla → kendi reddi.
+- **Mutasyon** `tools/nobet/acik_tur_kilit_mutasyon.py` **8/8 öldü:** a01 kilit içi kapı yok · a02 ön kapı yok · a03 ikiz kontrolü yok · a04 kilit içine geçmez · a05 P05'te de kapı · a06 P01 kapısız · a07 P08 kapısız · a08 kapanmışı sayar. a08'in ilk biçimi `if (!acik)` derlenmedi, derlenen eşdeğeriyle değişti.
+- **Kanıt:**
+  - Hedefli 3 süit 185/185 (b264050f).
+  - Rebase 0d373770 → 706e46e1: kod farkı 0, yalnız DURUM.
+  - `tests/sk/` tam koşusu (kilit 15:59:26, tek başına, 14399ea1): **192/192** · 3831 geçti · 1 atlandı · 0 kırmızı. İlk koşu b264050f'te de 192/192 · 3831.
+  - **iOS tam nöbet** (iOS sk 50baabb0, kendi detached worktree'm, `SK_SUNUCU_WORKTREE=Server-552b`): **536 nöbet, kırmızı yok**.
+- **Kural ihlali (11-06 ≈15:08, raporlandı):** 542'nin tam süiti kilitteyken hedefli `sk-train-k` koştu. Kontrol «KILITLI» bastı ama komutu durdurmadı. Orkestra 542'ye iletti. Önlem: kilit kontrolü artık komutu durduruyor (memory `server-suite-lock`).
+
 ## 2026-11-06 · 542 · P01 tek tur (P11 plan denetimi) · dal `sk-p01-tek-tur` ← sk e0d2fdff, rebase dd95d4ca
 - **Bulgu (gerçek test, yerel test DB `chw-test-` önekli):** P01 seferinde açık tur (ACIK) varken ikinci `POST /sefer/:id/tur` (başka anahtar) **açılıyordu**. Prob çıktısı: `turlar [[1,"ACIK"],[2,"ACIK"]]`. Neden: motor (`tur.service` `turAcIc`) yalnız `bitenTur + açık ≥ hedefTur`u reddeder, P01'de `hedefTur` = N (10). P08'in kendi kapısı vardı (`tasfiyeEki.istemciTurAc`), P01'in yoktu.
 - **Düzeltme:** `tpSlEki.istemciTurAc` (P01) açık tur varken mum okunmadan `INVALID_DECISION` «A round is already open». Bellek ikizi `tpSlTurAcUcu` da aynı kapıyı aldı (sefer sınırlı).
