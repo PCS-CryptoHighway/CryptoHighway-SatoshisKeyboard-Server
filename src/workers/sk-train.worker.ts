@@ -29,7 +29,7 @@ import prisma from '../core/config/db';
 import { trainIcerigi } from '../features/sk-train/icerik.yukleyici';
 import { MumHatti, binanceIslemKaydi, binanceMumKaynagi, type TikSonucu } from '../features/sk-train/mum.service';
 import { perpHatKaynagi, perpIslemMumKaynagi } from '../features/sk-train/perp.kaynak';
-import { perpSonIslemFiyati } from '../features/sk-train/p15.perp';
+import { P15_KAYNAK_ONEKI, perpSonIslemFiyati } from '../features/sk-train/p15.perp';
 import { redisCanliFiyat } from '../features/sk-train/canli.fiyat';
 import { TrainSunucuIsleri, trainSinyalBildirici, type SunucuIsiSonucu } from '../features/sk-train/sunucu.isleri';
 import { turServisi } from '../features/sk-train/tur.service';
@@ -65,7 +65,7 @@ function p15PerpKaynagi() {
     mumlar: perpIslemMumKaynagi(),
     async canli(sembol: string, simdiMs: number) {
       const i = await perpSonIslemFiyati(sembol, simdiMs);
-      return i ? { sembol, fiyat: i.fiyat, zamanMs: i.zamanMs, kaynak: `perp-son-islem:${i.zamanMs}` } : null;
+      return i ? { sembol, fiyat: i.fiyat, zamanMs: i.zamanMs, kaynak: `${P15_KAYNAK_ONEKI}${i.zamanMs}` } : null;
     },
   };
 }

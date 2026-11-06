@@ -103,7 +103,7 @@ export function turOlayiPushMetni(tur: 'cagri' | 'isaret' | 'sikisma' | 'itki', 
   const baslik = tur === 'cagri'
     ? { en: 'Train · range break', tr: 'Train · kırılım' }
     : tur === 'sikisma'
-      ? { en: 'Train · perp range break', tr: 'Train · perp kırılım' } // S-P15-2 (d1 K8): P15 metni; P03 baytı aynı
+      ? { en: trainEn['push.baslik.p15'], tr: trainTr['push.baslik.p15'] } // S-P15-3a (KARAR 138): i18n kataloğu, Onay 231; P03 baytı aynı
       : tur === 'itki'
         ? { en: trainEn['push.baslik.p16'], tr: trainTr['push.baslik.p16'] } // S-P16-M (P16-PLAN §4 S13): i18n kataloğu, Onay 231
       : { en: 'Train · move flagged', tr: 'Train · hareket işaretlendi' };

@@ -251,8 +251,8 @@ describe('R · karne, cümle, görünür durum, push', () => {
   it('push (d1 K8): P15 başlığı kendi metni; P03 ve P05 baytı aynı', () => {
     const an = new Date('2026-10-08T10:15:42Z')
     expect(turOlayiPushMetni('sikisma', 'P15', 'LONG', 'BTCUSDT', an)).toEqual({
-      en: { baslik: 'Train · perp range break', govde: 'P15 · LONG BTCUSDT · until 10:15:42 UTC' },
-      tr: { baslik: 'Train · perp kırılım', govde: "P15 · LONG BTCUSDT · 10:15:42 UTC'ye kadar" },
+      en: { baslik: 'Train · squeeze break', govde: 'P15 · LONG BTCUSDT · until 10:15:42 UTC' },
+      tr: { baslik: 'Train · sıkışma kırılımı', govde: "P15 · LONG BTCUSDT · 10:15:42 UTC'ye kadar" },
     })
     expect(turOlayiPushMetni('cagri', 'P03', 'LONG', 'BTCUSDT', an)).toEqual({
       en: { baslik: 'Train · range break', govde: 'P03 · LONG BTCUSDT · until 10:15:42 UTC' },

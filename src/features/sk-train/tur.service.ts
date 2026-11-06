@@ -71,7 +71,7 @@ import { SK_WS_KARE_TURU, SK_YAYIN_KANALI } from '../sk/sk.yayin';
 import { TRAIN_VARISI, bekleyenPushuIptalEt, bildir, turOlayiAnahtari, type TrainBildirimi, type TrainBildirimMetni, type TrainDil } from './bildirim';
 import { redisCanliFiyat, sembolTabani, sonIslemFiyati, type CanliFiyatKaynagi } from './canli.fiyat';
 import { binancePerpKaynagi, markAraligi, perpGirdisi, perpIslemMumKaynagi, type PerpKaynagi } from './perp.kaynak';
-import { perpSonIslemFiyati } from './p15.perp';
+import { P15_KAYNAK_ONEKI, perpSonIslemFiyati } from './p15.perp';
 import { trainIcerigi, type TrainIcerigi } from './icerik.yukleyici';
 import { ustalikDurumu } from './ilerleme.service';
 import { kartAdimi, kartBolgesi, kartItkisi, kartMumSecimi, kartOkumasi, kartTahmini, kartYaymasi, sunucuAcarMi, trainKalipKaydi } from './kalip.kayit';
@@ -1238,7 +1238,7 @@ export class TurServisi implements HatServisi {
   private async perpIslemCanliVarsa(sembol: string, simdi: number): Promise<CanliFiyat | null> {
     // S-P15-M2 (Ş2): ağırlık 20'lik `aggTrades` değil — ortak 1 sn bellekli, bütçeli `ticker/price` (ağırlık 2, üç sembol tek istek).
     const islem = await (this.o.perpIslemFiyati ?? perpSonIslemFiyati)(sembol, simdi).catch(() => null);
-    const c: CanliFiyat | null = islem ? { sembol, fiyat: islem.fiyat, zamanMs: islem.zamanMs, kaynak: `perp-son-islem:${islem.zamanMs}` } : null;
+    const c: CanliFiyat | null = islem ? { sembol, fiyat: islem.fiyat, zamanMs: islem.zamanMs, kaynak: `${P15_KAYNAK_ONEKI}${islem.zamanMs}` } : null; // N2: P08 `perp-son-islem:<kimlik>`ten ayrı
     return canliTazeMi(c, simdi, this.o.tazeMs) ? c : null;
   }
 

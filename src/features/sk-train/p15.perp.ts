@@ -38,6 +38,11 @@ export const P15_TAKER_MEMO_MS = 3000;
 /** IP 2400/dk; 400 P08 perp hattına ve `mark-klines`'a pay (onların kendi tavanı 1200). */
 export const P15_FAPI_TAVANI = 2000;
 export const P15_FIYAT_ANAHTARI = 'sk:p15:perp-fiyat';
+/**
+ * DENETIM-INIS-SP15-M2 N2: P15 dolum/canlı kaynak öneki — değer borsanın SON İŞLEM ZAMANI (ms). P08'in
+ * `perp-son-islem:<aggTrade kimliği>` önekinden ayrı (iki anlam tek önekte yanlış eşleşme doğururdu; `tasfiye.canliAcilisMi`).
+ */
+export const P15_KAYNAK_ONEKI = 'perp-son-islem-t:';
 export const p15TakerAnahtari = (sembol: string, aralik: string, acilisMs: number) => `sk:p15:taker:${sembol}:${aralik}:${acilisMs}`;
 
 const DK = 60_000;

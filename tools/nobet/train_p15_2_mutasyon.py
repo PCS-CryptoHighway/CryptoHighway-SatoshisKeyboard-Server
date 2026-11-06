@@ -10,7 +10,8 @@ KL = 'src/features/sk-train/kalip/sikisma.ts'
 KY = 'src/features/sk-train/kalip.kayit.ts'
 OK = 'src/features/sk-train/p15.okuma.ts'
 SI = 'src/features/sk-train/sunucu.isleri.ts'
-TEST = ['tests/sk/sk-train-kalip-p15.test.ts', 'tests/sk/sk-train-p15-db.test.ts']
+PP = 'src/features/sk-train/p15.perp.ts'
+TEST = ['tests/sk/sk-train-kalip-p15.test.ts', 'tests/sk/sk-train-p15-db.test.ts', 'tests/sk/sk-train-p15-perp-butce.test.ts']
 
 MUTANTLAR = [
     ('m01-sinif-kismi-yok', KL, "  if (okuma.kismi) return 'part'", "  if (okuma.kismi && okuma.karsi$ < 0) return 'part'"),
@@ -34,7 +35,14 @@ MUTANTLAR = [
     ('m19-is-pencere-sonu-t', SI, "await p15IcKarari(ok, dv, aralik, dv.secimMs ?? dv.sonKararMs, t)", "await p15IcKarari(ok, dv, aralik, t, t)"),
     ('m20-is-bir-kez-degil', SI, "      if (dv.akis !== null || t < dv.sonKararMs) continue;", "      if (t < dv.sonKararMs) continue;"),
     ('m21-push-p03-metni', SI, "await this.olayBildir(s.userId, d.id, 'sikisma', acilan.tur);", "await this.olayBildir(s.userId, d.id, 'cagri', acilan.tur);"),
-    ('m22-push-baslik-p03', SI, "      ? { en: 'Train · perp range break', tr: 'Train · perp kırılım' }", "      ? { en: 'Train · range break', tr: 'Train · kırılım' }"),
+    ('m22-push-baslik-p03', SI, "? { en: trainEn['push.baslik.p15'], tr: trainTr['push.baslik.p15'] }", "? { en: 'Train · range break', tr: 'Train · kırılım' }"),
+    # S-P15-3a · DENETIM-INIS-SP15-M2 N1: `p15.perp.ts` bütçe/bellek kodu
+    ('p01-tavan-agirliksiz', PP, "if (Number.isFinite(kullanilan) && kullanilan + agirlik > P15_FAPI_TAVANI) {", "if (Number.isFinite(kullanilan) && kullanilan > P15_FAPI_TAVANI) {"),
+    ('p02-bekleme-okunmaz', PP, "if (Number.isFinite(bekle) && bekle > simdiMs) {", "if (Number.isFinite(bekle) && bekle > simdiMs + 1e12) {"),
+    ('p03-429-beklemesiz', PP, "    if (cevap.status === 429 || cevap.status === 418) {", "    if (cevap.status === 418) {"),
+    ('p04-borsa-basligi-yok', PP, "Math.max((Number.isFinite(once) ? once : 0) + agirlik, Number.isFinite(borsa) ? borsa : 0)", "Math.max((Number.isFinite(once) ? once : 0) + agirlik, 0)"),
+    ('p05-tek-ucus-yok', PP, "  if (s.ucus) return s.ucus;", "  if (s.ucus && simdiMs < 0) return s.ucus;"),
+    ('p06-ortak-bellek-yasi', PP, "        if (t && simdiMs - t.alindiMs < P15_FIYAT_MEMO_MS && simdiMs >= t.alindiMs) return (s.tablo = t);", "        if (t && simdiMs - t.alindiMs < 60_000 && simdiMs >= t.alindiMs) return (s.tablo = t);"),
 ]
 
 

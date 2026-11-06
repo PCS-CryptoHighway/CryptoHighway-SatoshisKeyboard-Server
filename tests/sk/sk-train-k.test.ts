@@ -194,7 +194,7 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
   it('S-P15-1 · i18n: 53 P15 anahtarı EN + TR aynı yer tutucularla; Onay 227 ONAY → defterde değil; ortak rol sözleri P03/P10/etiket anahtarlarında (kopya yok)', () => {
     const oku = (d: string) => JSON.parse(fs.readFileSync(path.join(__dirname, `../../src/content/sk/i18n/${d}/train.json`), 'utf8')) as Record<string, string>;
     const [EN, TR] = [oku('en'), oku('tr')];
-    const p15 = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p15.')).sort();
+    const p15 = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p15.') && k !== 'p15.karne.bos').sort(); // karne.bos: Onay 231 (S-P15-3a)
     expect(p15(EN)).toEqual(p15(TR));
     expect(p15(EN)).toHaveLength(53);
     const yt = (v: string) => (v.match(/\{\{p\d\}\}/g) ?? []).sort();

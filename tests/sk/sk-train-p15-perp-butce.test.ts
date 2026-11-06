@@ -11,8 +11,10 @@
  *      dakikalık ağırlık ölçülür; hedef ≤ %10 (240), eski yol 3600.
  */
 import { FAPI_BEKLE_ANAHTARI, fapiAgirlikAnahtari } from '../../src/features/market/mark-klines.service';
+import { canliAcilisMi } from '../../src/features/sk-train/kalip/tasfiye';
 import {
   P15_FAPI_TAVANI,
+  P15_KAYNAK_ONEKI,
   PERP_FIYAT_URL,
   PERP_KLINES_URL,
   perpSonFiyatlari,
@@ -74,6 +76,15 @@ describe('F · fiyat: tek istek, 1 sn ortak bellek', () => {
     expect(d).toEqual(['fiyat', 'fiyat'])
   })
 
+  it('ortak bellekteki okuma 1 sn’den eskiyse (başka süreç uzun TTL ile yazmış olsa da) kullanılmaz — yaş `alindiMs`ten ölçülür', async () => {
+    const simdi = T0 + 10_000
+    const r = new SahteRedis(() => simdi)
+    const d: string[] = []
+    await r.set('sk:p15:perp-fiyat', JSON.stringify({ alindiMs: simdi - 1_500, fiyatlar: { BTCUSDT: { fiyat: 1, zamanMs: simdi - 1_500 } } }), { PX: 60_000 })
+    expect(await perpSonIslemFiyati('BTCUSDT', simdi, ortam(r, d))).toEqual({ fiyat: 75871.2, zamanMs: 1793998886506 })
+    expect(d).toEqual(['fiyat'])
+  })
+
   it('aynı anda gelen istekler tek isteğe birleşir; bozuk gövde / 5xx → null (uydurma fiyat yok); listede olmayan sembol null', async () => {
     const simdi = T0 + 10_000
     const d: string[] = []
@@ -84,6 +95,13 @@ describe('F · fiyat: tek istek, 1 sn ortak bellek', () => {
     for (const bozuk of [{ status: 200, data: { hata: 1 } }, { status: 200, data: [{ symbol: 'BTCUSDT', price: 'x', time: 1 }] }, { status: 503, data: FIYATLAR }]) {
       expect(await perpSonFiyatlari(simdi, ortam(new SahteRedis(() => simdi), [], () => bozuk))).toBeNull()
     }
+  })
+})
+
+describe('Ö · kaynak öneki (DENETIM-INIS-SP15-M2 N2)', () => {
+  it('P15 öneki son işlem ZAMANI taşır ve P08 önekinden (aggTrade kimliği) ayrı: P08 `canliAcilisMi` P15 kaynağını tanımaz', () => {
+    expect(P15_KAYNAK_ONEKI).toBe('perp-son-islem-t:')
+    expect([canliAcilisMi('perp-son-islem:3473920107'), canliAcilisMi(`${P15_KAYNAK_ONEKI}1793998886506`)]).toEqual([true, false])
   })
 })
 

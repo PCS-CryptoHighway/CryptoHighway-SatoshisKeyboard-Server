@@ -569,7 +569,7 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     // KARAR 138 (orkestra 11-07): başlık i18n kataloğundan (`train:push.baslik.p16`), TR Onay 231'e dek onaysız defterde
     expect([EN['push.baslik.p16'], TR['push.baslik.p16']]).toEqual(['Train · impulse call', 'Train · itki çağrısı']);
     const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
-    expect(manifest.i18n.onaysiz.tr).toEqual(['train:push.baslik.p16']);
+    expect(manifest.i18n.onaysiz.tr).toEqual(['train:p15.karne.bos', 'train:push.baslik.p15', 'train:push.baslik.p16']); // Onay 231 üç satır (S-P16-M + S-P15-3a)
     expect(turOlayiPushMetni('cagri', 'P03', 'LONG', 'BTCUSDT', an)).toEqual({
       en: { baslik: 'Train · range break', govde: 'P03 · LONG BTCUSDT · until 10:15:42 UTC' },
       tr: { baslik: 'Train · kırılım', govde: "P03 · LONG BTCUSDT · 10:15:42 UTC'ye kadar" },
@@ -759,7 +759,8 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     // `DENETIM-TR-ONAY-227.md` (başka göz): 53 ONAY, 1 bayt: «akışı» → «verisi» («akış» bu derste ölçülen sınıfın adı; ÇEVRİMDIŞI
     // hâli rozetle karışmasın). Mühür = sha256[:12] of JSON [[anahtar, değer], …] anahtar sırasıyla (ONAY_220 biçimi).
     const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
-    const p15 = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p15.')).sort();
+    // S-P15-3a: `p15.karne.bos` Onay 227'den sonra doğdu (pilot baytı, iOS I-P15b) → mühür dışında, Onay 231'e dek onaysız defterde.
+    const p15 = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p15.') && k !== 'p15.karne.bos').sort();
     expect(p15(TR)).toEqual(p15(EN));
     expect(p15(TR)).toHaveLength(53);
     const muhur = (j: Record<string, string>) => sha(JSON.stringify(p15(j).map((k) => [k, j[k]])));
@@ -767,6 +768,9 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     expect(TR['p15.cevrimdisi']).toBe('Canlı fiyat da zorla çıkış verisi de yok; çağrı açılmaz. Veri gelince nöbet sürer.');
     const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
     expect(p15(TR).filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
+    // Onay 231 bekleyen tam liste (S-P15-3a): P15 karne boş satırı + P15 push başlığı (P16 başlığı S-P16-M ile gelir)
+    expect(manifest.i18n.onaysiz.tr.filter((k: string) => k === 'train:p15.karne.bos' || k.startsWith('train:push.baslik.'))).toEqual(['train:p15.karne.bos', 'train:push.baslik.p15', 'train:push.baslik.p16']);
+    expect([EN['p15.karne.bos'], TR['p15.karne.bos']]).toEqual(['No round finished yet. Rewards come after 5 counted breaks.', 'Henüz biten tur yok. Ödül 5 sayılan kırılımdan sonra gelir.']);
   });
 
   it('onay 223: P11 (S-P11-1) 38 satır TR + EN onaylı baytta (tek mühür); defter boş', () => {

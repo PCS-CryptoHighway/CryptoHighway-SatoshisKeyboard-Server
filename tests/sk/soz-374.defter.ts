@@ -161,4 +161,7 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // Onay 229 (DENETIM-TR-ONAY-229.md, başka göz): S-P14-2c'nin 6 kart sözü ONAY, değişiklik yok → defter boş.
 // S-P16-M (orkestra KARARI 11-07, KARAR 138): P16 itki çağrısı push başlığı kod içinden i18n kataloğuna doğdu
 // (`train:push.baslik.p16`; P15'inki S-P15-3a'da) → defterde, iki başlık tek Onay 231'de okunur. Yazan onaylamaz (KARAR 81 c).
-export const SOZ_374_I18N_ONAYSIZ: string[] = ['train:push.baslik.p16'];
+// S-P15-3a (orkestra KARARI 11-07, KARAR 138 · DENETIM-INIS-SP15-2 N1): P15 push başlığı kod içinden i18n kataloğuna doğdu
+// (`train:push.baslik.p15`, S12 «kendi metni»; çağrı açılışında akış ölçülmemiş → «squeeze/sıkışma», nöbet sözüyle aynı kök) +
+// `train:p15.karne.bos` (pilot baytı, iOS I-P15b) → defterde, P16 push başlığıyla tek Onay 231. Yazan onaylamaz (KARAR 81 c).
+export const SOZ_374_I18N_ONAYSIZ: string[] = ['train:p15.karne.bos', 'train:push.baslik.p15', 'train:push.baslik.p16'];

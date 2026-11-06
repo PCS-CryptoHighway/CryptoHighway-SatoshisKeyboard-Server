@@ -1,5 +1,12 @@
 # DURUM — Server
 
+## 2026-11-07 · 536 · S-P15-3a (metin + M2 notları) — P15 push başlığı i18n'e · `p15.karne.bos` · kaynak öneki ayrımı · `p15.perp` mutantları · dal `sk-536-p15-3a` ← S-P16-M `sk-536-p16-m` ← sk 988f4c38 (tek zincir, DENETIM-INIS-SP16-M) · worktree `../Server-536b` · Opus 5.5 · orkestra local_938ef051 · **iniş orkestranın (S-P16-M ile aynı Onay 231 mührü)**
+- **Neden:** orkestra KARARI 11-07 (KARAR 138: push başlığı i18n + TR Onay; Onay 231 = `push.baslik.p16` + `push.baslik.p15` + `p15.karne.bos`) · `DENETIM-INIS-SP15-2.md` N1 · `DENETIM-INIS-SP15-M2.md` N1 + N2.
+- **Push başlığı:** `turOlayiPushMetni('sikisma')` kod içi sabit yerine `train:push.baslik.p15` (katalog, `zil.metni` emsali). Metin EN «Train · squeeze break» · TR «Train · sıkışma kırılımı» (plan §4 S12 «P15 kendi metni»; push çağrı AÇILIRKEN gider, akış henüz ölçülmemiştir → «forced flow» demek doğrulanmamış iddia olurdu (KARAR 10); onaylı nöbet sözü SIKIŞMA NÖBETİ ile aynı kök). P03/P05 baytı aynı.
+- **`p15.karne.bos`** (iOS I-P15b): pilot baytı EN «No round finished yet. Rewards come after 5 counted breaks.» · TR «Henüz biten tur yok. Ödül 5 sayılan kırılımdan sonra gelir.» Onay 227 mühürü (53 satır) dışında; iki satır onaysız defterde (`index.json` + soz-374) → **Onay 231**. Manifest 1688 → 1690.
+- **N2 (M2):** P15 dolum/canlı kaynak öneki `perp-son-islem-t:<son işlem ms>` (`P15_KAYNAK_ONEKI`); P08 `perp-son-islem:<aggTrade kimliği>` ayrı kaldı — P08 `canliAcilisMi` P15 kaynağını tanımaz (test).
+- **N1 (M2):** `train_p15_2_mutasyon.py`'ye `p15.perp.ts` için 6 mutant (tavan ağırlığı · bekleme okuması · 429 dalı · borsa başlığı · tek uçuş · ortak bellek yaşı) + hedef test `sk-train-p15-perp-butce`; m22 çapası katalog okumasına taşındı.
+- **Plan S-P15-3a'nın bayrak adımları bu dilimde değil:** (i) ≥ 10 dk yerel işçi kanıtı · (ii) `SK_LIQ_STREAM_ENABLED` canlıda (üretim yazması, Reader) — orkestranın.
 ## 2026-11-06 · 536 · S-P16-M — P16 motor dilimi (kart `itki` kancası · `p16` sunucu dalı iskeleti · push türü) · dal `sk-536-p16-m` ← sk 988f4c38 (P15 zinciri indi; ilk taban 8a8384f1) · worktree `../Server-536b` · Opus 5.5 · orkestra local_938ef051 · **iniş orkestranın**
 - **Neden:** `P16-PLAN-2026-11-06.md` §3 ders 10 (d1 E1 + K1) · kabul S-P16-M (a)–(e) · §4 S4 · S13.
 - **`tur.service.ts` (kabul b — yalnız bunlar):** `KalipEki.kartItki?` kancası + `kart()` satırı `itki` + import. `turAcIc` · `kararVerIc` · sefer bitişi bayt bayt aynı (diff incelendi).

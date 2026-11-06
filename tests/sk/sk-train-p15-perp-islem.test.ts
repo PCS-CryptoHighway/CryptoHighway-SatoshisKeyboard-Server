@@ -279,7 +279,7 @@ function canlilar(o: { perp: 'taze' | 'bayat' | 'yok'; spot: 'taze' | 'bayat' })
   perpIslem = o.perp === 'yok' ? null : { fiyat: 84_224.2, zamanMs: simdi - yas(o.perp), kimlik: 3473920107 }
   spotCanli = { sembol: SEMBOL, fiyat: 99_999, zamanMs: simdi - yas(o.spot) }
 }
-const PERP_CANLI = () => ({ sembol: SEMBOL, fiyat: 84_224.2, zamanMs: simdi - 1_000, kaynak: `perp-son-islem:${simdi - 1_000}` }) // S-P15-M2: kaynak = son işlem zamanı (ticker/price `time`)
+const PERP_CANLI = () => ({ sembol: SEMBOL, fiyat: 84_224.2, zamanMs: simdi - 1_000, kaynak: `perp-son-islem-t:${simdi - 1_000}` }) // S-P15-M2: kaynak = son işlem zamanı (ticker/price `time`)
 
 async function hata(f: () => Promise<unknown>): Promise<{ kod?: string; http?: number }> {
   try {
