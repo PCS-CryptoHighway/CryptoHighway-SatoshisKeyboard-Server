@@ -25,6 +25,11 @@
   - **6470e0a2 (taban 1ef1fb00):** gd2 mutantı öldü (26/26).
   - `tests/sk/` tam koşusu (kilit 17:25:42, tek başına): **194/194** · 3860 geçti · 1 atlandı · 0 kırmızı.
   - **iOS tam nöbet** (547 `sk-p11a-1` 14f1ff19, kendi detached worktree'm, `SK_SUNUCU_WORKTREE=Server-552`): **538 nöbet, kırmızı yok**.
+- **Rebase → `sk-p11-2r` (orkestra 11-06: sk cb6a7dfe, S-P11-1r üstü):**
+  - Yamalar bayt bayt aynı (`git range-diff` «=»): 1daca09a · 98440dd1 · 7d5be1f2 ← S-P11-1r cd96f671. Mutasyon 26/26 aynı yamaya ait; 26 çapa yeni tabanda tekil, tsc 0.
+  - İlk tam koşu (78f646b9, 17:53) 20 kırmızı: Train dışı 8 süit, Redis bayrak/404 imzası. Kök benim kilidim: zsh'de arka plan iOS alt kabuğu EXIT tuzağını devraldı, kilidi erken sildi, 542'nin tam süiti aynı anda koştu. Orkestraya bildirildi, memory `server-suite-lock`.
+  - **Tek başına yeniden (7d5be1f2, kilit 18:03:49–18:08:25, tuzaksız, sahip değişmedi): 195/195 süit · 3867 geçti · 1 atlandı · 0 kırmızı.**
+  - iOS tam nöbet (547 `sk-p11a-1`, `SK_SUNUCU_WORKTREE=Server-552`, 78f646b9 = aynı yama): **539 nöbet, kırmızı yok**.
 - **S-P12-0 notu (orkestra 11-06, DENETIM-P13-PLAN E1):** `kararAniKilitte` **ders başına** ayar (kalıp geneli değil; P13 P12 karar yolunu kullanır, P01/P05 etkilenmez) · `dersTurlariGerekir` kalıp genelinde açılmaz.
 
 ## 2026-11-06 · 552 · S-P11-1r — 541'in S-P11-1'i sk cb6a7dfe üstüne (orkestra: 541 bağlam dolu) · dal `sk-p11-1r` ← sk cb6a7dfe
