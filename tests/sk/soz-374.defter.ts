@@ -154,4 +154,25 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // verir) bekliyor. Yazan onaylamaz (KARAR 81 c).
 // Onay 227 (`DENETIM-TR-ONAY-227.md`, başka göz): 53 satır ONAY, 1 bayt (`p15.cevrimdisi` «akışı» → «verisi»: «akış» bu
 // derste ölçülen sınıfın adı) → mühür `sk-train-etiket` ONAY_227 (+ EN); defter yine boş.
-export const SOZ_374_I18N_ONAYSIZ: string[] = [];
+// M3-sebep (544 bulgusu, rol kuralı, orkestra 11-07): M3 piyasa kilit/hata sebep sözleri (`SKPiyasaBirincilTus` sebep satırı ·
+// `SKPiyasaHatasi`) BÜYÜK harfti, ders sebepleri cümle biçimi — aynı rol iki yazım. 17 `m3:` sözü (15 `piyasa.hata.*` + `piyasa.form.eksik`
+// + `piyasa.emir.eksik`) cümle biçimine döndü, anlam ve sayılar aynı → defterde, Onay 230'u bekliyor. Yazan onaylamaz (KARAR 81 c).
+export const SOZ_374_I18N_ONAYSIZ: string[] = [
+  'm3:piyasa.emir.eksik',
+  'm3:piyasa.form.eksik',
+  'm3:piyasa.hata.bakiye',
+  'm3:piyasa.hata.bitti',
+  'm3:piyasa.hata.bulunamadi',
+  'm3:piyasa.hata.emirKapali',
+  'm3:piyasa.hata.gold',
+  'm3:piyasa.hata.istekReddi',
+  'm3:piyasa.hata.kurucu',
+  'm3:piyasa.hata.pozisyonAcik',
+  'm3:piyasa.hata.pozisyonKapali',
+  'm3:piyasa.hata.short',
+  'm3:piyasa.hata.talepBugun',
+  'm3:piyasa.hata.talepYok',
+  'm3:piyasa.hata.ticker',
+  'm3:piyasa.hata.tickerAlinmis',
+  'm3:piyasa.hata.token',
+];

@@ -810,5 +810,12 @@
   "eski": "Dört rütbe: Basic, Premium, Ultimate ve Founder; Ultimate ve Founder güçlü sürümü alır.",
   "yeni": "Dört kademe: Basic, Premium, Ultimate ve Founder; Ultimate ve Founder güçlü sürümü alır.",
   "kaynak": "soz-466"
+ },
+ {
+  "dosya": "src/content/sk/i18n/tr/m3.json",
+  "anahtar": "piyasa.hata.short",
+  "eski": "SHORT YOK · BU TOKEN İÇİN ÖDÜNÇ VEREN YOK",
+  "yeni": "Short yok. Bu token için ödünç veren yok.",
+  "kaynak": "m3-sebep"
  }
 ]
