@@ -1,0 +1,148 @@
+{
+ "id": "P15",
+ "kavramlar": ["T099"],
+ "tur": "KARAR",
+ "kalip": "sikisma",
+ "yol": null,
+ "durum": "denetimli",
+ "durumTr": "pending",
+ "icerikSurumu": 1,
+ "sabitler": {
+  "FEE": { "deger": 0.001, "kaynakIzi": "UCT88WB1" },
+  "IV": { "deger": "15m", "kaynakIzi": "MAVJMJWV" },
+  "N": { "deger": 20, "kaynakIzi": "EP1Q1DVS" },
+  "M": { "deger": 5, "kaynakIzi": "EP1Q1DVS" },
+  "CALL_S": { "deger": 60, "kaynakIzi": "SZ47FC7Q" },
+  "ROUND": { "deger": 5, "kaynakIzi": "SZ47FC7Q" },
+  "SIZE": { "deger": 1000, "kaynakIzi": "BK69CW0G" },
+  "SYMS": { "deger": "BTCUSDT,ETHUSDT,SOLUSDT", "kaynakIzi": "FKFSJ7D8" },
+  "AKIS_PENCERESI": { "deger": "kirilim-mumu", "kaynakIzi": "EPHQTNS7" }
+ },
+ "metin": {
+  "en": {
+   "baslik": "Trapped side: forced out",
+   "vaat": "A break comes. See who is forced out.",
+   "nasilCalisir": [
+    "Market: perpetual futures, BTC, ETH and SOL.",
+    "Chart and range: 15-minute candles.",
+    "Range: high and low, last 20 closed candles.",
+    "That is 5 hours, redrawn every 15 minutes.",
+    "Break: the live price steps outside the range.",
+    "You have 60 seconds, never past the candle close.",
+    "Trapped side: shorts on an up break.",
+    "On a down break, the longs (derived).",
+    "The exchange can close them by force.",
+    "Those closes trade in the break's direction.",
+    "Forced flow: since the candle opened,",
+    "the trapped side's closes beat the other side's.",
+    "At most one forced order per coin per second",
+    "is shown, so these totals are a floor.",
+    "Ride: VIRTUAL $1,000 in the break's direction.",
+    "Fade: the same against the break.",
+    "Pass: stay out.",
+    "No choice in time: the chance is gone.",
+    "It stays in your ledger.",
+    "5 chosen breaks make a round.",
+    "Timed out: not counted in round or Daily Streak.",
+    "Score: 5 candles after the break candle closes.",
+    "The 5th close beyond the broken level: HELD.",
+    "Otherwise: FELL BACK.",
+    "Positions close there, even while you are away.",
+    "Every fill pays a 0.1% fee in VIRTUAL $.",
+    "No connection: OFFLINE, no range, no calls."
+   ],
+   "sonucCumleleri": {
+    "akisli": "Trapped side forced out: {{on}} of {{n}} breaks.",
+    "akisliTuttu": "{{h}} of those breaks held.",
+    "akissiz": "Without forced flow, {{h}} of {{off}} held.",
+    "kismi": "{{p}} were only partly measured.",
+    "git": "You rode {{r}} times, net {{net}}.",
+    "ters": "You faded {{f}} times, net {{net}}.",
+    "gec": "You passed {{p}} times.",
+    "ucret": "Fees: {{fee}}."
+   }
+  },
+  "tr": {
+   "baslik": "Sıkışan taraf: zorla çıkış",
+   "vaat": "Kırılım gelir. Kimin zorla çıktığını gör.",
+   "nasilCalisir": [
+    "Piyasa: vadeli perpetual, BTC, ETH ve SOL.",
+    "Grafik ve aralık: 15 dakikalık mumlar.",
+    "Aralık: kapanmış son 20 mumun tepesi ve dibi.",
+    "Bu 5 saat eder, her 15 dakikada yenilenir.",
+    "Kırılım: canlı fiyat aralığın dışına çıkar.",
+    "60 saniyen olur, mum kapanışını hiç geçmez.",
+    "Sıkışan taraf: yukarı kırılımda short tarafı.",
+    "Aşağı kırılımda long tarafı (türetildi).",
+    "Borsa onları zorla kapatabilir.",
+    "Bu kapanışlar kırılım yönünde işlem olur.",
+    "Zorunlu akış: mum açıldığından beri,",
+    "sıkışan tarafın zorla kapanışı öbürünü geçer.",
+    "Borsa her sembolde saniyede en çok bir",
+    "zorunlu emir gösterir; toplamlar alt sınırdır.",
+    "Kırılımla git: kırılım yönünde sanal $1.000.",
+    "Tersine oyna: aynısı kırılımın tersine.",
+    "Geç: dışarıda kal.",
+    "Süre içinde seçim yoksa fırsat kaçar.",
+    "Defterinde kalır.",
+    "Seçtiğin 5 kırılım bir turdur.",
+    "Süresi dolan tura ve Daily Streak'e sayılmaz.",
+    "Puan: kırılım mumu kapandıktan 5 mum sonra.",
+    "5. kapanış kırılan seviyenin ötesinde: TUTTU.",
+    "Değilse: GERİ DÖNDÜ.",
+    "Pozisyon orada kapanır; sen yokken de.",
+    "Her dolum %0,1 ücret öder (sanal $).",
+    "Bağlantı yoksa: ÇEVRİMDIŞI, aralık ve çağrı yok."
+   ],
+   "sonucCumleleri": {
+    "akisli": "Zorla çıkış: {{n}} kırılımın {{on}} tanesinde.",
+    "akisliTuttu": "Bunların {{h}} tanesi tuttu.",
+    "akissiz": "Akışsız {{off}} kırılımın {{h}} tanesi tuttu.",
+    "kismi": "{{p}} tanesi kısmen ölçüldü.",
+    "git": "Kırılımla {{r}} kez gittin, net {{net}}.",
+    "ters": "{{f}} kez tersine oynadın, net {{net}}.",
+    "gec": "{{p}} kez geçtin.",
+    "ucret": "Ücret: {{fee}}."
+   }
+  }
+ },
+ "sorular": [
+  {
+   "id": "zorunlu-akis",
+   "bicim": "karar-ani",
+   "kurulum": {
+    "aralik": "15m",
+    "kosul": "tur-acilisi"
+   },
+   "soru": {
+    "en": "Up break, shorts are forced out. That flow?",
+    "tr": "Yukarı kırılım, short tarafı zorla çıkıyor. Akış?"
+   },
+   "secenekler": [
+    {
+     "id": "alis-ekler",
+     "metin": {
+      "en": "It adds buying",
+      "tr": "Alış ekler"
+     }
+    },
+    {
+     "id": "satis-ekler",
+     "metin": {
+      "en": "It adds selling",
+      "tr": "Satış ekler"
+     }
+    }
+   ],
+   "puanlama": {
+    "kural": "p15-zorunlu-akis"
+   },
+   "neden": {
+    "en": "A forced short close is a buy order.",
+    "tr": "Zorla kapanan short bir alış emridir."
+   }
+  }
+ ],
+ "telif": { "skor": 0, "bayrakli": 0, "adIsabeti": 0, "olcumTarihi": "2026-11-06" },
+ "pilotKaynagi": "icerik/pilotlar/P15-T099-zorunlu-cikis.html"
+}

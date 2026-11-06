@@ -32,7 +32,7 @@
   "READER_KARARI": "oyunun kendi kuralı; kaynak = Reader KARARI + dosya:satır"
  },
  "olcum": {
-  "kayit": 178,
+  "kayit": 179,
   "kod_cakismasi": 0,
   "govde_cakismasi_oneksiz": 0,
   "anahtar_cakismasi": 0
@@ -40,7 +40,7 @@
  "sayim": {
   "UYUSMUYOR": 20,
   "DOGRULANDI": 60,
-  "DOGRULANAMADI": 61,
+  "DOGRULANAMADI": 62,
   "READER_KARARI": 37
  },
  "kayitlar": [
@@ -763,6 +763,15 @@
      "satir": 14,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "C-P14 2026-11-06; P14-PLAN-2026-11-06 d1 §3 «Ders sabitleri»."
+    },
+    {
+     "no": 821,
+     "kalem": "Train P15 ders sabiti (sikisma)",
+     "deger": "SIZE = 1000",
+     "dosya": "Server/src/content/sk/train/dersler/p15.json",
+     "satir": 17,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "C-P15 2026-11-06; P15-PLAN-2026-11-06 d1 §3 «Sözleşme» (P03 değerleri, perp piyasa)."
     }
    ],
    "balon": {
@@ -3597,6 +3606,15 @@
      "satir": 14,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "Pilottan aynen: icerik/pilotlar/P03-T014-kirilim.html (TS-3 2026-10-02)."
+    },
+    {
+     "no": 822,
+     "kalem": "Train P15 ders sabiti (sikisma)",
+     "deger": "N = 20 · M = 5 (P03 değerleri)",
+     "dosya": "Server/src/content/sk/train/dersler/p15.json",
+     "satir": 13,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "C-P15 2026-11-06; P15-PLAN-2026-11-06 d1 §3 «Sözleşme» (P03 değerleri, perp piyasa)."
     }
    ],
    "balon": {
@@ -5608,6 +5626,15 @@
      "satir": 17,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "C-P14 2026-11-06; P14-PLAN-2026-11-06 d1 §3 «Ders sabitleri»."
+    },
+    {
+     "no": 823,
+     "kalem": "Train P15 ders sabiti (sikisma)",
+     "deger": "SYMS = BTCUSDT,ETHUSDT,SOLUSDT (perp)",
+     "dosya": "Server/src/content/sk/train/dersler/p15.json",
+     "satir": 18,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "C-P15 2026-11-06; P15-PLAN-2026-11-06 d1 §3 «Sözleşme» (P03 değerleri, perp piyasa)."
     }
    ],
    "balon": {
@@ -8174,6 +8201,15 @@
      "satir": 14,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "C-P12 2026-11-06; P12-PLAN-2026-11-06 §3 «Ders sabitleri»."
+    },
+    {
+     "no": 824,
+     "kalem": "Train P15 ders sabiti (sikisma)",
+     "deger": "IV = 15m",
+     "dosya": "Server/src/content/sk/train/dersler/p15.json",
+     "satir": 12,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "C-P15 2026-11-06; P15-PLAN-2026-11-06 d1 §3 «Sözleşme» (P03 değerleri, perp piyasa)."
     }
    ],
    "balon": {
@@ -8305,6 +8341,15 @@
      "satir": 16,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "Pilottan aynen: icerik/pilotlar/P03-T014-kirilim.html (TS-3 2026-10-02)."
+    },
+    {
+     "no": 825,
+     "kalem": "Train P15 ders sabiti (sikisma)",
+     "deger": "CALL_S = 60 · ROUND = 5 (P03 değerleri)",
+     "dosya": "Server/src/content/sk/train/dersler/p15.json",
+     "satir": 15,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "C-P15 2026-11-06; P15-PLAN-2026-11-06 d1 §3 «Sözleşme» (P03 değerleri, perp piyasa)."
     }
    ],
    "balon": {
@@ -10694,6 +10739,15 @@
      "satir": 13,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "C-P14 2026-11-06; P14-PLAN-2026-11-06 d1 §3 «Ders sabitleri»."
+    },
+    {
+     "no": 826,
+     "kalem": "Train P15 ders sabiti (sikisma)",
+     "deger": "FEE = 0.001",
+     "dosya": "Server/src/content/sk/train/dersler/p15.json",
+     "satir": 11,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "C-P15 2026-11-06; P15-PLAN-2026-11-06 d1 §3 «Sözleşme» (P03 değerleri, perp piyasa)."
     }
    ],
    "balon": {
@@ -12128,6 +12182,55 @@
     "kisa": {
      "en": "Valuation pace: two plans drain one cash pile. Paced buys a share of the cash left only when a gauge of daily closes reads 25 or lower.",
      "tr": "Değerleme hızı: iki plan tek nakit yığınını boşaltır. Hızlı plan yalnız günlük kapanış göstergesi 25 ve altındayken kalanın bir payını alır."
+    },
+    "kaynak": {
+     "en": "Game setting · no decision record",
+     "tr": "Oyun ayarı · karar kaydı yok"
+    },
+    "oyunda": null,
+    "gercekte": null
+   }
+  },
+  {
+   "kod": "EPHQTNS7",
+   "anahtar": "p15-sikisma-parametreleri",
+   "kategori": "esik_parametre",
+   "tur": "OYUN_KURALI",
+   "durum": "DOGRULANAMADI",
+   "olgu": "P15: zorunlu akış penceresi kırılım mumunun açılışından seçim anına (seçimsizde süre sonuna) dek; sınıf: okuma yok ya da kısmi → KISMEN ÖLÇÜLDÜ · sıkışan $ > 0 ve sıkışan $ > karşı $ → ZORUNLU AKIŞ · değilse AKIŞ YOK; sayısal eşik yok; aşağı kırılımda long tarafı simetrik genelleme",
+   "gercek_deger": null,
+   "kaynak": {
+    "ad": null,
+    "url": null,
+    "erisim_tarihi": null,
+    "canli_olcum": null,
+    "karar_satiri": null
+   },
+   "kanit": "oyun ayarı · türetildi. Ders (dersin kendi kampüsü, KARAR 16 süreci; yol P15-PLAN §4 S2) kavramı verir: zorla kapanan pozisyonlar ve tasfiye motoru hareketi besler; sayı ya da eşik vermez. Pencere başı ve karşılaştırma kuralı pilotun seçimidir; long tarafı türetildi (P15-PLAN §4 S7). Karar kaydı satırı yok.",
+   "kullanim": [
+    {
+     "no": 827,
+     "kalem": "P15 pilot akış sınıfı",
+     "deger": "flowClass: !f → part · f.part → part · (tr > 0 ∧ tr > ot) → on · off",
+     "dosya": "icerik/pilotlar/P15-T099-zorunlu-cikis.html",
+     "satir": 493,
+     "oyuncu_gordugu_yer": "kare 3 çağrı kartı akış rozeti; kare 4 akış tablosu",
+     "not": "Pilotun kendi notu: sayısal eşik yok, türetildi."
+    },
+    {
+     "no": 828,
+     "kalem": "Train P15 ders sabiti (sikisma)",
+     "deger": "AKIS_PENCERESI = kirilim-mumu",
+     "dosya": "Server/src/content/sk/train/dersler/p15.json",
+     "satir": 19,
+     "oyuncu_gordugu_yer": "ⓘ HOW IT WORKS «since the candle opened»",
+     "not": "C-P15 2026-11-06; belge değeri, sayı değil (P15-PLAN §3)."
+    }
+   ],
+   "balon": {
+    "kisa": {
+     "en": "Trapped side: forced closes of the trapped side since the break candle opened; more than the other side means forced flow.",
+     "tr": "Sıkışan taraf: kırılım mumu açıldığından beri sıkışan tarafın zorla kapanışı karşı taraftan fazlaysa zorunlu akış."
     },
     "kaynak": {
      "en": "Game setting · no decision record",
