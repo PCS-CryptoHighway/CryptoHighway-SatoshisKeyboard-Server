@@ -127,5 +127,7 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // «coin için»; yazan onaylamaz, KARAR 81 c) → yeniden okuma bekledi. Onay 220 ek (aynı denetim dosyasının sonu): 2/2 ONAY, bayt
 // aynen → mühür `sk-train-etiket` onay 220 testinin `EK`i; defter yine boş.
 // P10 KUYRUK K23 (orkestra 11-06): TR alt satır `train:p10.defter.bos` başlığın (`p10.tahminYok`) tekrarıydı → yeni söz
-// «Henüz bir tahmin kilitlemedin.» (EN «No guesses yet.» anlamı; P10'da tahmin kilitlenince var olur) → defterde, Onay 222 bekler.
-export const SOZ_374_I18N_ONAYSIZ: string[] = ['train:p10.defter.bos'];
+// «Henüz bir tahmin kilitlemedin.» (EN «No guesses yet.» anlamı; P10'da tahmin kilitlenince var olur) → defterde, Onay 222 bekledi.
+// Onay 222 (`DENETIM-TR-ONAY-222.md`, başka göz): 1/1 ONAY, bayt aynen → mühür `sk-train-etiket` onay 220 testinin `ONAY_222`i;
+// defter yine boş.
+export const SOZ_374_I18N_ONAYSIZ: string[] = [];

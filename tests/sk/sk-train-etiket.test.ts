@@ -695,9 +695,11 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
       Object.fromEntries(Object.entries(j).filter(([k]) => !COGUL.some((c) => k === `${c}_one`)).map(([k, v]) => [COGUL.find((c) => k === `${c}_other`) ?? k, v]));
     /**
      * P10 KUYRUK K23 (orkestra 11-06): TR alt satır başlığın tekrarıydı (`p10.tahminYok` «HENÜZ TAHMİN YOK» ↔ `p10.defter.bos`
-     * «Henüz tahmin yok.»; EN iki ayrı söz). Yeni TR baytı yazan onaylamaz (KARAR 81 c) → onaysız defterde, Onay 222 bekler.
-     * 63'lük mühür bu satırın Onay 220'de ONAYlanan ESKİ baytıyla hesaplanır (öteki 62 satır aynen); yeni bayt aşağıda.
+     * «Henüz tahmin yok.»; EN iki ayrı söz). Yeni TR baytı yazan onaylamadı (KARAR 81 c) → Onay 222 (`DENETIM-TR-ONAY-222.md`,
+     * başka göz): 1/1 ONAY, bayt aynen → ayrı mühür `ONAY_222`, defter boş. 63'lük mühür bu satırın Onay 220'de ONAYlanan ESKİ
+     * baytıyla hesaplanır (öteki 62 satır aynen).
      */
+    const ONAY_222: Record<string, string> = { 'p10.defter.bos': 'b6f8ae678eb9' };
     const SONRA_DEGISEN_TR: Record<string, string> = { 'p10.defter.bos': 'Henüz tahmin yok.' };
     const [TRk, ENk] = [{ ...kok(TR), ...SONRA_DEGISEN_TR }, kok(EN)];
     const p10 = (j: Record<string, string>) =>
@@ -708,7 +710,8 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     expect([muhur(TRk), muhur(ENk)]).toEqual(['ac81e2351692', 'd9b3dfe8549b']);
     expect([TR['p10.ort'], TR['kart.tahmin_other'], TR['p10.isabetOrani']]).toEqual(['ORT.', '{{p1}} TAHMİN · GÜNLÜK KAPANIŞ', 'İSABET ORANI']);
     const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
-    expect(p10(TRk).filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual(Object.keys(SONRA_DEGISEN_TR));
+    expect(p10(TRk).filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
+    expect(Object.fromEntries(Object.keys(ONAY_222).map((k) => [k, sha(TR[k] ?? '')]))).toEqual(ONAY_222);
     // K23: başlık ve alt satır ayrı söz (rol farkı: başlık kısa büyük harf, alt satır açıklayıcı cümle); EN değişmez.
     expect([TR['p10.tahminYok'], TR['p10.defter.bos'], EN['p10.tahminYok'], EN['p10.defter.bos']]).toEqual(['HENÜZ TAHMİN YOK', 'Henüz bir tahmin kilitlemedin.', 'NO GUESS YET', 'No guesses yet.']);
     expect(TR['p10.defter.bos']!.toLocaleUpperCase('tr').replace(/\.$/, '')).not.toBe(TR['p10.tahminYok']);
@@ -722,7 +725,7 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     // Onay 220 ek (2 satır, aynı denetim dosyasının sonu): onaydan sonra değişen iki satır bayt aynen ONAY → ayrı mühür, defter boş.
     const EK: Record<string, [string, string]> = { 'p10.voidAciklama': ['c560d01ad794', 'bc2e19fdb527'], 'p10.yukleniyor': ['4604a80b8d67', '76e83e3988f2'] };
     expect(Object.fromEntries(BEKLER.map((k) => [k, [sha(TR[k] ?? ''), sha(EN[k] ?? '')]]))).toEqual(EK);
-    expect(manifest.i18n.onaysiz.tr).toEqual(['train:p10.defter.bos']); // K23 → Onay 222 bekliyor
+    expect(manifest.i18n.onaysiz.tr).toEqual([]); // K23 Onay 222 ONAY → defter boş
     // P10 K2 (plan :150 ara hâl 5): tuş meşgul sözü P09'un onaylı baytıyla birebir — rol tek söz (KARAR 57).
     for (const [k, kardes] of Object.entries(KARDES)) {
       expect([k, EN[k], TR[k]]).toEqual([k, EN[kardes], TR[kardes]]);
