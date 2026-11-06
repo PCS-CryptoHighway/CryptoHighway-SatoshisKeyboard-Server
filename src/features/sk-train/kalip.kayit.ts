@@ -2,7 +2,7 @@
  * TRAIN · KALIP KAYDI + BAĞLAR (TS-K, 2026-10-02) — TEK YAZAR.
  * TRAIN-MIMARI-NOTU §3.4 · §3.6 · §3.11 · DERSLER KARAR 39 · 42.
  *
- * Saf kalıplar (TS-2a…g · P09 `rejim` · P10 `ikili` · P15 `sikisma`) kendi dosyalarında kalır; DB tur makinesine
+ * Saf kalıplar (TS-2a…g · P09 `rejim` · P10 `ikili` · P15 `sikisma` · P16 `itki`) kendi dosyalarında kalır; DB tur makinesine
  * (`tur.service`) bağlandıkları yer BURASI — kalıp başına:
  *  · `seferTanimi` — KARAR 39 tablosu (başlangıç P1X · hedefTur · aralık):
  *      P01 0 · N · IV            P02 START × 100 · TOTAL · IV     P03 0 · ROUND · IV
@@ -11,6 +11,7 @@
  *      P09 iskelet: null (ders hazır değil; S-P09-2)
  *      P10 iskelet: null (ders hazır değil; S-P10-2)
  *      P15 0 · ROUND · IV (P03 sabitleri; piyasa usdm-perp-islem)
+ *      P16 iskelet: null (ders hazır değil; S-P16-2)
  *    Sayılar ders sabitlerinden okunur (koda gömülmez); başlangıcı pilotta
  *    olmayan derste 0 = kararlaşmış sıfır ("bu derste taşınan bakiye yok").
  *  · uç bağı (`istemciTurAc` / `istemciKarari` / `kararSonrasi`) — oyuncu
@@ -170,6 +171,7 @@ import {
   type SikismaDurumu,
 } from './kalip/sikisma';
 import { p15CanliRozet, p15IcKarari, p15Nobet, varsayilanP15Okuyuculari, type P15Okuyuculari } from './p15.okuma';
+import { itkiKalibi } from './kalip/itki';
 import { MUM_GECIKME_MS, aralikMs } from './mum.service';
 import { p02Ayari, p02GorunurDurum, p02Karnesi, sinyalSeferiKalibi, yeniSeferAcilisMs, type P02Durumu, type P02KarneIslemi, type P02Teklifi } from './kalip/sinyal-seferi';
 import {
@@ -1639,6 +1641,13 @@ export function sikismaEkiKur(o: P15Okuyuculari): KalipEki {
 /** Üretim eki (gerçek okuyucular). Kart kancası YOK (P14 E4 b: `GET /dersler` atmaz). */
 const sikismaEki: KalipEki = sikismaEkiKur(varsayilanP15Okuyuculari());
 
+// ─── P16 · itki (S-P16-0 iskelet) ───────────────────────────────────────────
+
+/** P16-PLAN §3 Dalga 0: yalnız ad. `seferTanimi` null → ders HAZIR DEĞİL (listede yok); bağlar S-P16-2'de. */
+const itkiEki: KalipEki = {
+  seferTanimi: () => null,
+};
+
 // ─── KAYIT ──────────────────────────────────────────────────────────────────
 
 /** Kalıp → bağları. Kalıp nesnesi değişmez; kayıt onu eklerle birleştirir. */
@@ -1653,6 +1662,7 @@ export const KALIP_BAGLARI: ReadonlyArray<readonly [HerhangiKalip, KalipEki]> = 
   [rejimKalibi, rejimEki],
   [ikiliKalibi, ikiliEki],
   [sikismaKalibi, sikismaEki],
+  [itkiKalibi, itkiEki],
 ];
 
 /**

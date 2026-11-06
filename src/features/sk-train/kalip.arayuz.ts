@@ -48,6 +48,7 @@ export const TRAIN_KALIPLARI = [
   'rejim',
   'ikili',
   'sikisma',
+  'itki',
 ] as const
 export type TrainKalipId = (typeof TRAIN_KALIPLARI)[number]
 
