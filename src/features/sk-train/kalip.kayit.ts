@@ -2,7 +2,7 @@
  * TRAIN · KALIP KAYDI + BAĞLAR (TS-K, 2026-10-02) — TEK YAZAR.
  * TRAIN-MIMARI-NOTU §3.4 · §3.6 · §3.11 · DERSLER KARAR 39 · 42.
  *
- * Saf kalıplar (TS-2a…g · P09 `rejim` · P10 `ikili` · P15 `sikisma` · P16 `itki` · P17 `kabul-ret`) kendi dosyalarında kalır; DB tur makinesine
+ * Saf kalıplar (TS-2a…g · P09 `rejim` · P10 `ikili` · P15 `sikisma` · P16 `itki` · P17 `kabul-ret` · P18 `akis`) kendi dosyalarında kalır; DB tur makinesine
  * (`tur.service`) bağlandıkları yer BURASI — kalıp başına:
  *  · `seferTanimi` — KARAR 39 tablosu (başlangıç P1X · hedefTur · aralık):
  *      P01 0 · N · IV            P02 START × 100 · TOTAL · IV     P03 0 · ROUND · IV
@@ -13,6 +13,7 @@
  *      P15 0 · ROUND · IV (P03 sabitleri; piyasa usdm-perp-islem)
  *      P16 iskelet: null (ders hazır değil; S-P16-2)
  *      P17 iskelet: null (ders hazır değil; S-P17-2)
+ *      P18 iskelet: null (ders hazır değil; S-P18-2)
  *    Sayılar ders sabitlerinden okunur (koda gömülmez); başlangıcı pilotta
  *    olmayan derste 0 = kararlaşmış sıfır ("bu derste taşınan bakiye yok").
  *  · uç bağı (`istemciTurAc` / `istemciKarari` / `kararSonrasi`) — oyuncu
@@ -217,6 +218,7 @@ import {
   type KabulRetBolgesi,
   type KabulRetTurDurumu,
 } from './kalip/kabul-ret';
+import { akisKalibi } from './kalip/akis';
 import { olusanOlcu, p16Piyasa, varsayilanP16Okuyuculari, type P16Okuyuculari } from './p16.okuma';
 import { MUM_GECIKME_MS, aralikMs, sonHazirMumMs } from './mum.service';
 import { p02Ayari, p02GorunurDurum, p02Karnesi, sinyalSeferiKalibi, yeniSeferAcilisMs, type P02Durumu, type P02KarneIslemi, type P02Teklifi } from './kalip/sinyal-seferi';
@@ -2009,6 +2011,13 @@ const kabulRetEki: KalipEki = {
   },
 };
 
+// ─── P18 · akis (S-P18-0 iskelet) ──────────────────────────────────────────
+
+/** P18-PLAN §3 Dalga 0: yalnız ad. `seferTanimi` null → ders HAZIR DEĞİL (listede yok); bağlar S-P18-2'de. */
+const akisEki: KalipEki = {
+  seferTanimi: () => null,
+};
+
 // ─── KAYIT ──────────────────────────────────────────────────────────────────
 
 /** Kalıp → bağları. Kalıp nesnesi değişmez; kayıt onu eklerle birleştirir. */
@@ -2025,6 +2034,7 @@ export const KALIP_BAGLARI: ReadonlyArray<readonly [HerhangiKalip, KalipEki]> = 
   [sikismaKalibi, sikismaEki],
   [itkiKalibi, itkiEki],
   [kabulRetKalibi, kabulRetEki],
+  [akisKalibi, akisEki],
 ];
 
 /**

@@ -197,8 +197,9 @@ describe('İ2 · kalıp ve tür', () => {
     P09: ['T012', 'ALGI'], P10: ['Y014', 'ALGI'], P11: ['T130', 'KARAR'], P12: ['T067', 'KARAR'], P14: ['Y032', 'KARAR'], P15: ['T099', 'KARAR'], P16: ['T106', 'ALGI'], P17: ['T110', 'ALGI'],
   };
 
-  it('S-P09-0 · S-P10-0 · S-P15-0 · S-P16-0 · S-P17-0 · kalıp adları: tablodaki kalıplar + `ikili` (P10) + `sikisma` (P15) + `itki` (P16) + `kabul-ret` (P17; dersleri C-P15/C-P16/C-P17 ile doğar) = TRAIN_KALIPLARI (iOS T7 kaynağı)', () => {
-    expect([...new Set([...Object.values(KALIP), 'ikili', 'sikisma', 'itki', 'kabul-ret'])].sort()).toEqual([...TRAIN_KALIPLARI].sort());
+  it('S-P09-0 · S-P10-0 · S-P15-0 · S-P16-0 · S-P17-0 · S-P18-0 · kalıp adları: tablodaki kalıplar + `ikili` (P10) + `sikisma` (P15) + `itki` (P16) + `kabul-ret` (P17) + `akis` (P18; dersleri C-P15…C-P18 ile doğar) = TRAIN_KALIPLARI (iOS T7 kaynağı)', () => {
+    expect([...new Set([...Object.values(KALIP), 'ikili', 'sikisma', 'itki', 'kabul-ret', 'akis'])].sort()).toEqual([...TRAIN_KALIPLARI].sort());
+    expect(DERSLER.filter((d) => d.kalip === 'akis').map((d) => d.id)).toEqual(DERSLER.some((d) => d.id === 'P18') ? ['P18'] : []);
     expect(DERSLER.filter((d) => d.kalip === 'kabul-ret').map((d) => d.id)).toEqual(DERSLER.some((d) => d.id === 'P17') ? ['P17'] : []);
     expect(DERSLER.filter((d) => d.kalip === 'itki').map((d) => d.id)).toEqual(DERSLER.some((d) => d.id === 'P16') ? ['P16'] : []);
     expect(DERSLER.filter((d) => d.kalip === 'sikisma').map((d) => d.id)).toEqual(DERSLER.some((d) => d.id === 'P15') ? ['P15'] : []);
