@@ -838,5 +838,19 @@
   "eski": "Arena: herkese eşit sanal $1.000 bakiye, 60/180/300 sn düello, 1.200 puan ve K = 32, her 10 dk'da 20 oyunculu Royale maçı.",
   "yeni": "Arena: aynı yatırılan sanal $1.000, 60/180/300 sn düello, 1.200 puan ve K = 32, her 10 dk'da 20 oyunculu Royale maçı.",
   "kaynak": "k57e"
+ },
+ {
+  "dosya": "src/content/sk/kaynak-izi/kayit.json",
+  "anahtar": "kayitlar[15].balon.kisa.tr",
+  "eski": "Arena: aynı yatırılan sanal $1.000, 60/180/300 sn düello, 1.200 puan ve K = 32, her 10 dk'da 20 oyunculu Royale maçı.",
+  "yeni": "Arena: aynı yatırılan sanal $1.000, 60/180/300 sn düello, ELO 1.200 ve K = 32, her 10 dk'da 20 oyunculu Royale maçı.",
+  "kaynak": "onay246"
+ },
+ {
+  "dosya": "src/content/sk/kaynak-izi/kayit.json",
+  "anahtar": "kayitlar[54].balon.kisa.tr",
+  "eski": "Puan, standart satranç derecelendirme formülünü kullanır: 400 puanlık ölçek, K = 32; 1.200 başlangıç oyunun seçimi.",
+  "yeni": "ELO, standart satranç derecelendirme formülünü kullanır: 400 puanlık ölçek, K = 32; 1.200 başlangıç oyunun seçimi.",
+  "kaynak": "onay246"
  }
 ]

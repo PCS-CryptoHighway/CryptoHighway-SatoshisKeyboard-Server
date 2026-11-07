@@ -1301,7 +1301,7 @@
    "balon": {
     "kisa": {
      "en": "Arena: equal VIRTUAL $1,000 balance, 60/180/300 s duels, rating 1200 with K = 32, a 20-player royale every 10 min.",
-     "tr": "Arena: aynı yatırılan sanal $1.000, 60/180/300 sn düello, 1.200 puan ve K = 32, her 10 dk'da 20 oyunculu Royale maçı."
+     "tr": "Arena: aynı yatırılan sanal $1.000, 60/180/300 sn düello, ELO 1.200 ve K = 32, her 10 dk'da 20 oyunculu Royale maçı."
     },
     "kaynak": {
      "en": "Game setting · no decision record",
@@ -3678,7 +3678,7 @@
    "balon": {
     "kisa": {
      "en": "Rating uses the standard chess rating formula: 400-point scale, K = 32; the 1,200 start is the game's choice.",
-     "tr": "Puan, standart satranç derecelendirme formülünü kullanır: 400 puanlık ölçek, K = 32; 1.200 başlangıç oyunun seçimi."
+     "tr": "ELO, standart satranç derecelendirme formülünü kullanır: 400 puanlık ölçek, K = 32; 1.200 başlangıç oyunun seçimi."
     },
     "kaynak": {
      "en": "Wikipedia · Elo rating system",

@@ -131,3 +131,5 @@ src/content/sk/info-tr/lfa.icerik.tr.json	sayfalar.lfa.reflex.nasil[4]
 src/content/sk/info-tr/overlay.icerik.tr.json	sayfalar.overlay.purchase.nedir
 src/content/sk/info-tr/overlay.icerik.tr.json	sayfalar.overlay.purchase.nasil[0]
 src/content/sk/info-tr/train.icerik.tr.json	sayfalar.train.ders.p02.nedir
+# Onay 246 (`DENETIM-TR-ONAY-246.md`, başka göz): X54 Arena balonu KARAR 57 e + 59 m (ELO) DÜZELT + N-1 kayıt EP2273S4 «ELO,» — baytlar okuyanın.
+src/content/sk/kaynak-izi/kayit.json	kayitlar[54].balon.kisa.tr

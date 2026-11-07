@@ -94,17 +94,17 @@ describe('Blok 391 · KARAR 121 dalga 1 (İngilizce söze TR ek)', () => {
 
   // X54 · Onay 244 (`DENETIM-TR-ONAY-244.md`): kaynak izi balonlarındaki 7 kesmeli cins isim satırı (long'da · tick'ten ·
   // tick'ler · spot'ta · spot'un · slot'a · perpetual'da) dalga 2 tabanında donmuştu, nöbet onları görmüyordu. Satırlar
-  // TR'ye çekildi; tabanda `kayit.json` satırı kalmaz (yeni satır Y3 ile kırmızı). Arena balonu çapa zincirine onay244 halkası, sonra KARAR 57 e halkası (k57e: «yatırılan», Onay 246).
-  test('K7 kaynak izi balonları dalga 2 tabanında değil; Arena balonu KARAR 57 e baytında', () => {
+  // TR'ye çekildi; tabanda `kayit.json` satırı kalmaz (yeni satır Y3 ile kırmızı). Arena balonu çapa zincirine onay244 halkası, sonra k57e («yatırılan») ve onay246 (KARAR 59 m: ELO) halkaları.
+  test('K7 kaynak izi balonları dalga 2 tabanında değil; Arena balonu Onay 246 baytında', () => {
     const taban = fs.readFileSync(path.join(KOK, 'tools/nobet/ek391_taban.txt'), 'utf8').split('\n');
     expect(taban.filter((l) => l.startsWith('src/content/sk/kaynak-izi/'))).toEqual([]);
     const k = json('kaynak-izi/kayit.json').kayitlar as Array<{ kod: string; balon: { kisa: { tr: string } } }>;
     const tr = (kod: string) => k.find((x) => x.kod === kod)!.balon.kisa.tr;
     expect(tr('EKY78QTP')).toBe('Emir yönü: long limit piyasanın altına konur; long pozisyonda TP fiyatın üstünde, SL altında; stop, seviyeyi geçen ilk fiyattan dolar.');
-    expect(tr('BKMFT8FD')).toBe('Arena: aynı yatırılan sanal $1.000, 60/180/300 sn düello, 1.200 puan ve K = 32, her 10 dk\'da 20 oyunculu Royale maçı.');
+    expect(tr('BKMFT8FD')).toBe('Arena: aynı yatırılan sanal $1.000, 60/180/300 sn düello, ELO 1.200 ve K = 32, her 10 dk\'da 20 oyunculu Royale maçı.');
     const capa = JSON.parse(fs.readFileSync(path.join(KOK, 'tools/nobet/ek391_capa.json'), 'utf8')) as Array<{ anahtar: string; yeni: string; kaynak: string }>;
     const son = capa.filter((c) => c.anahtar === 'kayitlar[15].balon.kisa.tr').pop()!;
-    expect([son.kaynak, son.yeni]).toEqual(['k57e', tr('BKMFT8FD')]);
+    expect([son.kaynak, son.yeni]).toEqual(['onay246', tr('BKMFT8FD')]);
   });
 
   test('K3 Train P07 dersi ⓘ ile aynı söz', () => {

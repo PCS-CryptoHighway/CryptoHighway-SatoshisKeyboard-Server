@@ -10,6 +10,11 @@
    "belge": "DENETIM-TR-ONAY-245.md",
    "tarih": "2026-11-07",
    "kapsam": "FK6JTC1W.balon.oyunda (SOL 140, kaynak ölçümü; X54 bekleyen satırı)"
+  },
+  "246": {
+   "belge": "DENETIM-TR-ONAY-246.md",
+   "tarih": "2026-11-07",
+   "kapsam": "BKMFT8FD.balon.kisa (KARAR 57 e yatırılan + KARAR 59 m ELO) · EP2273S4.balon.kisa (N-1 «ELO,»)"
   }
  },
  "muhur": {
@@ -160,6 +165,10 @@
   "BKMFT8FD.balon.kaynak": {
    "sha": "d461d6b2c4d0",
    "onay": 244
+  },
+  "BKMFT8FD.balon.kisa": {
+   "sha": "cebc61218dd6",
+   "onay": 246
   },
   "BKX7EWXZ.balon.kaynak": {
    "sha": "6b64277fcb59",
@@ -582,8 +591,8 @@
    "onay": 244
   },
   "EP2273S4.balon.kisa": {
-   "sha": "5fe20d4494f9",
-   "onay": 244
+   "sha": "2d17b03fa206",
+   "onay": 246
   },
   "EP27B521.balon.kaynak": {
    "sha": "6b64277fcb59",
@@ -1642,12 +1651,7 @@
    "onay": 244
   }
  },
- "bekleyen": {
-  "BKMFT8FD.balon.kisa": {
-   "sha": "9b4292e54043",
-   "neden": "KARAR 57 e: Arena $1.000'ı stake rolü («yatırılan»); Onay 244 baytı «$1.000 bakiye» tr-info-tpsl-pazar A1/A2'yi ihlal etti. Yeni bayt yazanın (arena ⓘ «aynı yatırılan $1.000» kalıbı + 244'ün 1.200 binlik noktası); TR Onay 246 bekliyor."
-  }
- },
+ "bekleyen": {},
  "onaysiz": {
   "AT5HM347.sonuc_dil": "12196e59b6ee",
   "ATGXFPPC.sonuc_dil": "5c74bfd47adf",
