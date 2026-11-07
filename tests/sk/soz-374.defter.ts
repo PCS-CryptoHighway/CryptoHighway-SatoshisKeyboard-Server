@@ -172,6 +172,8 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // Onay 232 (`DENETIM-TR-ONAY-232.md`, başka göz): 3/3 ONAY, değişiklik yok (izleniyor pilot :515 bayt bayt) → mühür `sk-train-etiket`
 // «onay 232» (+ EN); defter yine boş.
 // S-P12-3 (orkestra 11-07, 543 önerisi): ders kartı «MIRROR IN» satırının iki GENEL sözü (P12'ye özel değil; ileride başka derslerin
-// «sonuç şurada» satırı da kullanır) `kart.aynaYeri` «MIRROR IN»/«AYNA» · `kart.aynaYeri.deger` «TRAIN · PROGRESS»/«TRAIN · İLERLEME»
+// «sonuç şurada» satırı da kullanır) `kart.aynaYeri` «MIRROR IN»/«AYNA» · `kart.aynaYeri.deger` «TRAIN › PROGRESS»/«TRAIN › İLERLEME»
 // (pilot P12-T067:63) → defterde, Onay 234 bekliyor. Yazan onaylamaz (KARAR 81 c).
-export const SOZ_374_I18N_ONAYSIZ: string[] = ['train:kart.aynaYeri', 'train:kart.aynaYeri.deger'];
+// Onay 234 (`DENETIM-TR-ONAY-234.md`, başka göz): ONAY, ayraç «·» → «›» (aynı kartın «FUN › TERMINAL» satırı) → mühür `sk-train-etiket`
+// «onay 234» (+ EN); defter yine boş.
+export const SOZ_374_I18N_ONAYSIZ: string[] = [];

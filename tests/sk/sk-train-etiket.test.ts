@@ -822,6 +822,17 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     expect([EN['p12.void'], TR['p12.void']]).toEqual(['VOID', 'VOID']) // KARAR 57 terim ailesi, iki dilde aynı bayt (mühür: onay 232)
   });
 
+  it('onay 234: S-P12-3 kart sözleri (`kart.aynaYeri` + `.deger`, GENEL) TR + EN onaylı baytta (tek mühür); ayraç «›»; defterde değil', () => {
+    // Onay 234 (`DENETIM-TR-ONAY-234.md`, başka göz): ONAY, ayraç «·» → «›» (aynı kartın «FUN › TERMINAL» satırıyla tek ayraç). ONAY_223 biçimi.
+    const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
+    const ANAHTAR = ['kart.aynaYeri', 'kart.aynaYeri.deger'];
+    const muhur = (j: Record<string, string>) => sha(JSON.stringify(ANAHTAR.map((k) => [k, j[k]])));
+    expect([muhur(TR), muhur(EN)]).toEqual(['e907e33a6dda', '0aeb8f7d0c4d']);
+    expect([EN['kart.aynaYeri.deger'], TR['kart.aynaYeri.deger']]).toEqual(['TRAIN › PROGRESS', 'TRAIN › İLERLEME']);
+    const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
+    expect(ANAHTAR.filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
+  });
+
   it('onay 232: S-P12-2 üç satırı (`p12.void` + `p12.cumle.izleniyor_one/_other`) TR + EN onaylı baytta (tek mühür); defter boş', () => {
     // Onay 232 (`DENETIM-TR-ONAY-232.md`, başka göz): 3/3 ONAY, değişiklik yok (izleniyor pilot :515 bayt bayt). Mühür = sha256[:12]
     // of JSON [[anahtar, değer], …] anahtar sırasıyla (ONAY_223 / 226 biçimi).
