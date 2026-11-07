@@ -3,6 +3,7 @@
 ## 2026-11-07 · 538 · X20b (Server) — P15 kart satırının etiketi `train:kart.akisKapsam` EN «MEASURED» · TR «ÖLÇÜM» · dal `sk-x20b` ← sk 0642ad65 · **iniş orkestranın, iOS ayna pini 545 ile aynı anda**
 - Pilot baytı aynen: `P15-T099-zorunlu-cikis.html:88` kare 1 `<dt data-en="MEASURED" data-tr="ÖLÇÜM">`; değer satırı X20'nin `p15.kapsam.tam|kismi`si. DTO değişmedi.
 - Katalog: `i18n/{en,tr}/train.json` +1 · manifest (üreteç `i18n-tohum.mjs` yazdı) `anahtar` 1807→1808, `train` 822→823 · **`onaysiz.tr` = [`train:kart.akisKapsam`]** + `soz-374.defter.ts` aynası (yazan onaylamaz, KARAR 81 c; TR Onay okuması orkestranın). `i18n-tohum.mjs --denetle` → fark 0, onaysız 1.
+- **Onay 241 ONAY** (`DENETIM-TR-ONAY-241.md`, 1/1, değişiklik yok) → mühür: `onaysiz.tr` boş · `soz-374` defteri boş · `sk-train-etiket` «onay 241» (TR f84bc4b1aecb · EN f1795cda1db8, ters kural).
 ## 2026-11-07 · 538 · X20-saat — `sk-train-p15-kart` sabit anı geçmişe (S6 taban kırmızısı) · dal `sk-x20-saat` ← sk d6edde1f · **iniş orkestranın**
 - X20'nin testi `2026-11-07T10:00Z` yazıyordu → `sk-saat-test` S6 «ileri takvim günü» kırmızısı (graf buldu). Kart yolları saati açıkça alıyor (`simdi` / `saat()`), gerçek saate bağlı değil → an `2026-10-01T10:00Z`'ye çekildi; GELECEK_TARIH'e girmedi (anlamı yok).
 - Kanıt: «hazır» satırında.

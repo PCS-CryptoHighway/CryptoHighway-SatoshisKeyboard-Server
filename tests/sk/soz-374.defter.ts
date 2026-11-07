@@ -200,4 +200,6 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // (+ EN); defter yine boş.
 // X20b (orkestra 11-07): P15 ders kartı akış kapsam satırının etiketi `kart.akisKapsam` «MEASURED»/«ÖLÇÜM» (pilot P15-T099:88 dt,
 // bayt aynen; değer satırı `p15.kapsam.tam|kismi`) → defterde, TR Onay okuması orkestranın. Yazan onaylamaz (KARAR 81 c).
-export const SOZ_374_I18N_ONAYSIZ: string[] = ['train:kart.akisKapsam'];
+// Onay 241 (DENETIM-TR-ONAY-241.md, başka göz): «ÖLÇÜM» 1/1 ONAY, pilot baytı aynen, değişiklik yok → mühür `sk-train-etiket`
+// «onay 241»; defter boş.
+export const SOZ_374_I18N_ONAYSIZ: string[] = [];
