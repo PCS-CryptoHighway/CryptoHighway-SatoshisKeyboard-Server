@@ -813,6 +813,20 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     expect(manifest.i18n.onaysiz.tr.filter((k: string) => ks.includes(k.replace(/^train:/, '')))).toEqual([]); // S-P16-3: başka söz (karakter.bekliyor) defterde olabilir
   });
 
+  it('onay 243: P18 (S-P18-1) 54 satır TR + EN onaylı baytta (tek mühür; iki TR düzeltmesi, `p18.bant` «yatay» adlı istisnası ONAY); defter boş', () => {
+    // `DENETIM-TR-ONAY-243.md` (başka göz): 54 ONAY — 52 bayt aynen, `p18.red.pencereKullanildi` · `p18.red.kartAcik` TR düzeltildi (EN aynı).
+    // Mühür = sha256[:12] of JSON [[anahtar, değer], …] anahtar sırasıyla.
+    const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
+    const p18 = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p18.')).sort();
+    expect(p18(TR)).toEqual(p18(EN));
+    expect(p18(TR)).toHaveLength(54);
+    const muhur = (j: Record<string, string>) => sha(JSON.stringify(p18(j).map((k) => [k, j[k]])));
+    expect([muhur(TR), muhur(EN)]).toEqual(['e4ac35ac34f9', 'b82e76072f36']);
+    expect([TR['p18.red.pencereKullanildi'], TR['p18.red.kartAcik']]).toEqual(['Bu pencerenin kartı zaten var.', 'Bir kart zaten açık.']);
+    const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
+    expect(p18(TR).filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
+  });
+
   it('onay 235: P16 (S-P16-1) 56 satır TR + EN onaylı baytta (tek mühür, pilot baytı); defter boş', () => {
     // `DENETIM-TR-ONAY-235.md` (başka göz): 56/56 ONAY, değişiklik yok. Mühür = sha256[:12] of JSON [[anahtar, değer], …] anahtar sırasıyla.
     const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);

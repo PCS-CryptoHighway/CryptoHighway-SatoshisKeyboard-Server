@@ -236,7 +236,7 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     for (const v of [undefined, null, { sayi: 6, sembolSayisi: 3, aralik: '15m' }]) expect([v, kartAlani.safeParse(v).success]).toEqual([v, true]);
     for (const v of [{ sayi: 6, sembolSayisi: 3, aralik: '7m' }, { sayi: 0, sembolSayisi: 3, aralik: '15m' }, { aralik: '15m', sembolSayisi: 3 }]) expect([v, kartAlani.safeParse(v).success]).toEqual([v, false]);
   });
-  it('S-P18-1 · i18n: 54 P18 anahtarı EN + TR aynı yer tutucularla, onay defterinde; iki çoğul; ortak rol sözleri P10 karne · P15 · P16 · P03 · ikiplan anahtarlarında (kopya yok)', () => {
+  it('S-P18-1 · i18n: 54 P18 anahtarı EN + TR aynı yer tutucularla; Onay 243 ONAY → defterde değil; iki çoğul; ortak rol sözleri P10 karne · P15 · P16 · P03 · ikiplan anahtarlarında (kopya yok)', () => {
     const oku = (d: string) => JSON.parse(fs.readFileSync(path.join(__dirname, `../../src/content/sk/i18n/${d}/train.json`), 'utf8')) as Record<string, string>;
     const [EN, TR] = [oku('en'), oku('tr')];
     const p18 = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p18.')).sort();
@@ -245,7 +245,7 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     const yt = (v: string) => (v.match(/\{\{p\d\}\}/g) ?? []).sort();
     for (const k of p18(EN)) expect([k, yt(TR[k]!)]).toEqual([k, yt(EN[k]!)]);
     const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '../../src/content/sk/index.json'), 'utf8'));
-    expect(p18(TR).map((k) => `train:${k}`).filter((k) => !manifest.i18n.onaysiz.tr.includes(k))).toEqual([]);
+    expect(p18(TR).map((k) => `train:${k}`).filter((k) => manifest.i18n.onaysiz.tr.includes(k))).toEqual([]); // Onay 243 ONAY
     expect([manifest.i18n.cogul['train:p18.kart.sefer'], manifest.i18n.cogul['train:p18.sayac']]).toEqual(['p1', 'p1']);
     expect(['H', 'A', 'D', 'B'].map((o) => [EN[`p18.okuma.${o}`], TR[`p18.okuma.${o}`]])).toEqual([['HARMONY', 'UYUM'], ['ABSORPTION', 'EMİLİM'], ['DIVERGENCE', 'AYRIŞMA'], ['BALANCE', 'DENGE']]);
     // pilot :755 bant satırı — sabitler yer tutucuda (D_FLAT · P_FLAT p18.json'dan), TR yüzde işareti önde (KARAR 52)
