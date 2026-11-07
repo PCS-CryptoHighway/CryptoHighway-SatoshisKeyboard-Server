@@ -11,9 +11,12 @@
  *   B1 P01–P15 her dersin ⓘ sayfası EN + TR'de; TR alanları = EN − {zincir, kararRef}; nasil / dengeler sayısı eşit
  *   B2 prototip rolü: EN «… Education · VIRTUAL $ · not investment advice.» · TR «… Eğitim · SANAL $ · yatırım tavsiyesi değil.»
  *   B3 kararRef pilot dosyasını adlandırır (`icerik/pilotlar/P<nn>-…html`); zincir off-chain
- *   B4 Onay 237 bekliyor: `info-tr-onay.json › onaysiz.tr` tam olarak P09–P15'in TR alanları (81) ve soz-374 aynası eşit
+ *   B4 Onay 237 mührü (`DENETIM-TR-ONAY-237.md`, başka göz: 80/81 aynen, `p13.nasil[3]` okuyucunun çiftiyle — KARAR 150
+ *      taban tur bitene dek etkin): 81 alanın TR + EN sha256[:12]'si (`JSON.stringify(sıralı [yol, değer])`); defterler
+ *      boş, 81 alanın hiçbiri `onaysiz.tr`de değil, soz-374 aynası eşit. Bayt değişirse yeni Onay gerekir.
  *   B5 P13'ün Server ders JSON'u henüz yok: ⓘ sayfası var, `sk-train-k` N sayı eşliği P13 hariç (ders gelince eklenir)
  */
+import { createHash } from 'crypto';
 import fs from 'fs';
 import path from 'path';
 
@@ -59,17 +62,24 @@ describe('X32 · Train ders ⓘ sayfaları P01–P15', () => {
     }
   });
 
-  it('B4 Onay 237 bekliyor: defter = P09–P15 TR alanları (81), soz-374 aynası eşit', () => {
-    const beklenen: string[] = [];
-    for (const p of YENI) {
-      const t = TR[`train.ders.${p}`]!;
-      for (const a of ['baslik', 'nedir', 'prototip'] as const) beklenen.push(`train:train.ders.${p}.${a}`);
-      t.nasil.forEach((_, i) => beklenen.push(`train:train.ders.${p}.nasil[${i}]`));
-      (t.dengeler ?? []).forEach((_, i) => beklenen.push(`train:train.ders.${p}.dengeler[${i}]`));
-    }
+  it('B4 Onay 237 mührü: 81 alanın TR + EN baytı, defterler boş', () => {
+    const alanlar = (S: Record<string, Sayfa>) => {
+      const out: [string, string][] = [];
+      for (const p of YENI) {
+        const s = S[`train.ders.${p}`]!;
+        for (const a of ['baslik', 'nedir', 'prototip'] as const) out.push([`train.ders.${p}.${a}`, s[a]]);
+        s.nasil.forEach((v, i) => out.push([`train.ders.${p}.nasil[${i}]`, v]));
+        (s.dengeler ?? []).forEach((v, i) => out.push([`train.ders.${p}.dengeler[${i}]`, v]));
+      }
+      return out.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+    };
+    const muhur = (S: Record<string, Sayfa>) => createHash('sha256').update(JSON.stringify(alanlar(S)), 'utf8').digest('hex').slice(0, 12);
+    expect(alanlar(TR)).toHaveLength(81);
+    expect([muhur(TR), muhur(EN)]).toEqual(['9bb10b4c6fab', '44c97d27d9ef']);
+    expect(TR['train.ders.p13']!.nasil[3]).toBe('GİRİŞTEN SONRA seçildiyse tur stop olmadan açılır. Sonradan koyabilirsin: o anki canlı fiyatın 1 ATR altına. Net kayıp seçilen riskin 3 katına ulaşınca bir taban turu kapatır; taban, stop konsa da tur bitene dek etkindir.');
+    expect(EN['train.ders.p10']!.nasil[0]).toContain('second coin ETH, SOL, JUP or PAXG (a token backed by bullion).');
     const defter: string[] = oku('info-tr-onay.json').onaysiz.tr;
-    expect(beklenen).toHaveLength(81);
-    expect([...defter].sort()).toEqual([...beklenen].sort());
+    for (const [y] of alanlar(TR)) expect(defter).not.toContain(`train:${y}`);
     expect([...SOZ_374_INFO_ONAYSIZ].sort()).toEqual([...defter].sort());
   });
 

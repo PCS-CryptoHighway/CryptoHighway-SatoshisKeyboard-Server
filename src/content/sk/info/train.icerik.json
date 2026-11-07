@@ -334,7 +334,7 @@
     "Price: live BTCUSDT trades from Binance. 15-minute candles; ATR is computed from them.",
     "Before each round you choose two things: STOP before or after entry, and RISK at 1x, 2x or 3x the plan. Both must be chosen; the round is not counted until it closes.",
     "Every round opens long at the live price. TP sits 2 ATR above. With BEFORE ENTRY, the stop sits 1 ATR below from the first moment.",
-    "With AFTER ENTRY, the round opens with no stop. You can set one later, 1 ATR below the live price at that moment. Until then a floor closes the round at a net loss of 3x the chosen risk.",
+    "With AFTER ENTRY, the round opens with no stop. You can set one later, 1 ATR below the live price at that moment. A floor closes the round at a net loss of 3x the chosen risk; it stays on until the round ends, even after a stop is set.",
     "Size follows the chosen risk and a 1 ATR stop, fees included. Every fill pays a 0.1% fee in VIRTUAL $.",
     "CLOSE NOW fills at the first live trade after your tap. TP fills at its level; a stop or the floor fills at the trade that set it off.",
     "The closing card writes PROCESS (kept or broken, with which part) and OUTCOME (gain or loss) on separate lines. The two never mix.",
@@ -343,7 +343,7 @@
     "No connection: OFFLINE, no round opens, no hand close, no stop is set. A round whose missed trades cannot be read is VOID and enters no box."
    ],
    "prototip": "Education · VIRTUAL $ · not investment advice.",
-   "kararRef": "Pilot P13 · T054 ⓘ sheet (icerik/pilotlar/P13-T054-surec-sonuc.html kare 6; data-en/data-tr; 2 paragraf tek nedir) · TR ek kuralı (ek_391: coin/stop ek almaz) için TR yeniden kuruldu, anlam aynı · X32 (orkestra 2026-11-07): pilot baytı, ders içeriği değişmedi · DERSLER KARAR 3, 10 · TRAIN-MIMARI-NOTU §3.6 tp-sl-tur (P12 karar yolu; Server ders JSON'u henüz yok)"
+   "kararRef": "Pilot P13 · T054 ⓘ sheet (icerik/pilotlar/P13-T054-surec-sonuc.html kare 6; data-en/data-tr; 2 paragraf tek nedir) · TR ek kuralı (ek_391: coin/stop ek almaz) için TR yeniden kuruldu, anlam aynı · nasil[3] Onay 237 değişikliği: taban stop konsa da tur bitene dek etkin (KARAR 150, P13 planı) · X32 (orkestra 2026-11-07): pilot baytı, ders içeriği değişmedi · DERSLER KARAR 3, 10 · TRAIN-MIMARI-NOTU §3.6 tp-sl-tur (P12 karar yolu; Server ders JSON'u henüz yok)"
   },
   "train.ders.p14": {
    "baslik": "Same slice every day, or faster when it's cheap?",

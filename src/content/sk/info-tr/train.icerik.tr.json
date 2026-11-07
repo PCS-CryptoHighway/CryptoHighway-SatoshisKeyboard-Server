@@ -296,7 +296,7 @@
     "Fiyat: Binance'ten canlı BTCUSDT işlemleri. 15 dakikalık mum; ATR bu mumlardan hesaplanır.",
     "Her turdan önce iki şey seçersin: ZARAR DURDUR girişten önce mi sonra mı, RİSK planın 1x, 2x ya da 3x katı mı. İkisi de seçilmeden tur açılmaz; tur kapanmadan sayılmaz.",
     "Her tur canlı fiyattan long açılır. TP 2 ATR üstte. GİRİŞTEN ÖNCE seçildiyse stop ilk andan 1 ATR alttadır.",
-    "GİRİŞTEN SONRA seçildiyse tur stopsuz açılır. Sonradan koyabilirsin: o anki canlı fiyatın 1 ATR altına. Koyana dek bir taban, net kayıp seçilen riskin 3 katına ulaşınca turu kapatır.",
+    "GİRİŞTEN SONRA seçildiyse tur stop olmadan açılır. Sonradan koyabilirsin: o anki canlı fiyatın 1 ATR altına. Net kayıp seçilen riskin 3 katına ulaşınca bir taban turu kapatır; taban, stop konsa da tur bitene dek etkindir.",
     "Büyüklük seçilen riske ve 1 ATR stop mesafesine göre, ücret dahil. Her dolum %0,1 ücret öder (sanal $).",
     "ŞİMDİ KAPAT dokunuşundan sonraki ilk canlı işlemden dolar. TP kendi seviyesinden; stop ya da taban onu tetikleyen işlemden dolar.",
     "Kapanış kartı SÜREÇ'i (tuttu ya da bozuldu, hangi parçası) ve SONUÇ'u (kazanç ya da kayıp) ayrı satıra yazar. İkisi karışmaz.",
