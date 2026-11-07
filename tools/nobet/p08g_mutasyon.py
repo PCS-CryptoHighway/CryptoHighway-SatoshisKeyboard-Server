@@ -7,6 +7,7 @@ import subprocess, sys, os
 KOK = sys.argv[1]
 SEC = set(sys.argv[2:])
 SV = 'src/features/market/mark-klines.service.ts'
+FB = 'src/features/market/fapi.butce.ts'
 SC = 'src/features/market/mark-klines.schema.ts'
 RT = 'src/features/market/klines.route.ts'
 T = ['tests/market/mark-klines.test.ts']
@@ -17,13 +18,14 @@ MUTANTLAR = [
     ('p01-kademe-100', SV, "  if (limit < 100) return 1;", "  if (limit <= 100) return 1;", T),
     ('p02-kademe-1000', SV, "  if (limit <= 1000) return 5;", "  if (limit < 1000) return 5;", T),
     # bütçe kapısı
-    ('p03-tavan-sinirda-kapanir', SV, "    if (kullanilan + agirlik > FAPI_AGIRLIK_TAVANI) {", "    if (kullanilan + agirlik >= FAPI_AGIRLIK_TAVANI) {", T),
-    ('p04-agirlik-sayilmaz', SV, "    if (kullanilan + agirlik > FAPI_AGIRLIK_TAVANI) {", "    if (kullanilan > FAPI_AGIRLIK_TAVANI) {", T),
-    ('p05-bekleme-yok-sayilir', SV, "    if (bekleBitis !== null && bekleBitis > simdiMs) {", "    if (bekleBitis !== null && bekleBitis < simdiMs) {", T),
-    ('p06-bekleme-varsayilan-30', SV, "export const FAPI_BEKLEME_VARSAYILAN_SN = 60;", "export const FAPI_BEKLEME_VARSAYILAN_SN = 30;", T),
-    ('p07-borsa-basligi-yok-sayilir', SV, "String(Math.max(kullanilan + agirlik, borsaAgirligi ?? 0))", "String(kullanilan + agirlik)", T),
-    ('p08-429-yakalanmaz', SV, "    if (durum === 429 || durum === 418) {", "    if (durum === 418) {", T),
-    ('p09-sayac-ttl', SV, "await redisClient.setEx(sayac, 61,", "await redisClient.setEx(sayac, 3600,", T),
+    # X26 (DENETIM-INIS-SP15-M2 N3): bütçe kodu ortak atomik modülde (`fapi.butce.ts`); mutantlar oraya taşındı, hedef test aynı
+    ('p03-tavan-sinirda-kapanir', FB, "    if (yeni > tavan) {", "    if (yeni >= tavan) {", T),
+    ('p04-agirlik-sayilmaz', FB, "    if (yeni > tavan) {", "    if (yeni - agirlik > tavan) {", T),
+    ('p05-bekleme-yok-sayilir', FB, "if (Number.isFinite(bekle) && bekle > simdiMs) {", "if (Number.isFinite(bekle) && bekle < simdiMs) {", T),
+    ('p06-bekleme-varsayilan-30', FB, "export const FAPI_BEKLEME_VARSAYILAN_SN = 60;", "export const FAPI_BEKLEME_VARSAYILAN_SN = 30;", T),
+    ('p07-borsa-basligi-yok-sayilir', FB, "      if (fark > 0) {", "      if (fark > 0 && borsa < 0) {", T),
+    ('p08-429-yakalanmaz', FB, "  if (cevap.status === 429 || cevap.status === 418) {", "  if (cevap.status === 418) {", T),
+    ('p09-sayac-ttl', FB, "export const FAPI_SAYAC_OMRU_MS = DK + 1000;", "export const FAPI_SAYAC_OMRU_MS = 3_600_000;", T),
     # önbellek + kaynak
     ('p10-anahtar-spotla-ayni', SV, "`market:mark-klines:${q.symbol}", "`market:klines:${q.symbol}", T),
     ('p11-ttl-sabit', SV, "klinesTtlSaniye(q.interval), JSON.stringify(s.data)", "60, JSON.stringify(s.data)", T),

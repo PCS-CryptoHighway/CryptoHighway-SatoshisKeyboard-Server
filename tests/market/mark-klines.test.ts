@@ -24,7 +24,22 @@ jest.mock('../../src/core/config/redis', () => {
     mockDepo,
     default: {
       get: jest.fn(async (k: string) => mockDepo.get(k) ?? null),
-      set: jest.fn().mockResolvedValue('OK'),
+      set: jest.fn(async (k: string, v: string) => {
+        mockDepo.set(k, v);
+        return 'OK';
+      }),
+      // X26: ortak atomik sayaç (`fapi.butce.ts`) INCRBY / DECRBY / PEXPIRE
+      incrBy: jest.fn(async (k: string, n: number) => {
+        const v = Number(mockDepo.get(k) ?? 0) + n;
+        mockDepo.set(k, String(v));
+        return v;
+      }),
+      decrBy: jest.fn(async (k: string, n: number) => {
+        const v = Number(mockDepo.get(k) ?? 0) - n;
+        mockDepo.set(k, String(v));
+        return v;
+      }),
+      pExpire: jest.fn().mockResolvedValue(true),
       setEx: jest.fn(async (k: string, _ttl: number, v: string) => {
         mockDepo.set(k, v);
         return 'OK';
@@ -190,7 +205,9 @@ describe('GET /market/mark-klines', () => {
     axiosGet.mockResolvedValueOnce(tamam());
     await getMarkKlines(q({ limit: 100 }), AN);
     expect(depo.get(fapiAgirlikAnahtari(AN))).toBe('39'); // 37 + 2
-    expect(redisMock.setEx.mock.calls.filter(([k]) => k === fapiAgirlikAnahtari(AN)).every(([, ttl]) => ttl === 61)).toBe(true);
+    // X26: sayaç `set` ile ezilmez (atomik INCRBY); ömür 61 sn
+    expect(redisMock.setEx.mock.calls.filter(([k]) => k === fapiAgirlikAnahtari(AN))).toEqual([]);
+    expect(redisMock.pExpire.mock.calls.filter(([k]) => k === fapiAgirlikAnahtari(AN)).every(([, ms]) => ms === 61_000)).toBe(true);
   });
 
   it('M8 · 429 Retry-After 30 → 30 sn kaynağa gidilmez, süre bitince gidilir', async () => {
@@ -206,7 +223,7 @@ describe('GET /market/mark-klines', () => {
   it('M8 · 418 Retry-After yok → 60 sn', async () => {
     axiosGet.mockRejectedValueOnce(sinir(418));
     expect(await getMarkKlines(q(), AN)).toEqual({ cevap: null, bekleSn: 60 });
-    expect(redisMock.setEx).toHaveBeenCalledWith(FAPI_BEKLE_ANAHTARI, 60, String(AN + 60_000));
+    expect(redisMock.set).toHaveBeenCalledWith(FAPI_BEKLE_ANAHTARI, String(AN + 60_000), { PX: 60_000 });
   });
 
   it.each([

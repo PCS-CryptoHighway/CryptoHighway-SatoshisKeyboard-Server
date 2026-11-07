@@ -28,18 +28,16 @@ import axios, { AxiosError } from 'axios';
 
 import logger from '../../core/config/logger';
 import redisClient from '../../core/config/redis';
+import { FAPI_AGIRLIK_TAVANI, fapiAyir, fapiCevapYaz } from './fapi.butce';
 import { klinesTtlSaniye, mumaCevir, type Mum } from './klines.service';
 import { markKlinesCevapSemasi, type MarkKlinesCevabi, type MarkKlinesSorgusu } from './mark-klines.schema';
 
 /** `perp.kaynak.ts` › `PERP_REST` + `/markPriceKlines` (test birebir eşitliği ölçer; market → sk-train bağımlılığı yok). */
 export const MARK_KLINES_KAYNAK_URL = 'https://fapi.binance.com/fapi/v1/markPriceKlines';
-/** IP toplamı bu ağırlığı geçecekse uç kaynağa gitmez (2400'ün yarısı: sunucu içi perp hattına pay). */
-export const FAPI_AGIRLIK_TAVANI = 1200;
-/** 429/418 cevabı `Retry-After` taşımazsa bekleme (sn). */
-export const FAPI_BEKLEME_VARSAYILAN_SN = 60;
-const DK = 60_000;
-export const FAPI_BEKLE_ANAHTARI = 'market:fapi:bekle';
-export const fapiAgirlikAnahtari = (simdiMs: number) => `market:fapi:agirlik:${Math.floor(simdiMs / DK)}`;
+// X26: sayaç, bekleme ve atomik ayırma ortak modülde (`fapi.butce.ts`); adlar buradan da dışa verilir (eski içe aktarımlar aynı).
+export { FAPI_BEKLEME_VARSAYILAN_SN, FAPI_BEKLE_ANAHTARI, fapiAgirlikAnahtari } from './fapi.butce';
+/** IP toplamı bu ağırlığı geçecekse uç kaynağa gitmez (2400'ün yarısı: sunucu içi perp hattına pay). Değer `fapi.butce.ts`te. */
+export { FAPI_AGIRLIK_TAVANI } from './fapi.butce';
 export const markKlinesOnbellekAnahtari = (q: MarkKlinesSorgusu) => `market:mark-klines:${q.symbol}:${q.interval}:${q.limit}`;
 
 /** Binance `markPriceKlines` istek ağırlığı (limit kademesi; belgeli tablo, ölçümle uyumlu). */
@@ -52,11 +50,6 @@ export function markKlinesAgirligi(limit: number): number {
 
 export type MarkKlinesSonucu = { cevap: MarkKlinesCevabi } | { cevap: null; bekleSn?: number };
 
-async function redisSayi(anahtar: string): Promise<number | null> {
-  const v = await redisClient.get(anahtar);
-  return v === null ? null : Number(v);
-}
-
 export async function getMarkKlines(q: MarkKlinesSorgusu, simdiMs: number = Date.now()): Promise<MarkKlinesSonucu> {
   const anahtar = markKlinesOnbellekAnahtari(q);
   try {
@@ -67,55 +60,25 @@ export async function getMarkKlines(q: MarkKlinesSorgusu, simdiMs: number = Date
   }
 
   const agirlik = markKlinesAgirligi(q.limit);
-  const sayac = fapiAgirlikAnahtari(simdiMs);
-  let kullanilan = 0;
-  try {
-    const bekleBitis = await redisSayi(FAPI_BEKLE_ANAHTARI);
-    if (bekleBitis !== null && bekleBitis > simdiMs) {
-      logger.warn('market.mark_klines.backoff', { bekleMs: bekleBitis - simdiMs });
-      return { cevap: null, bekleSn: Math.ceil((bekleBitis - simdiMs) / 1000) };
-    }
-    kullanilan = (await redisSayi(sayac)) ?? 0;
-    if (kullanilan + agirlik > FAPI_AGIRLIK_TAVANI) {
-      logger.warn('market.mark_klines.budget', { kullanilan, agirlik, tavan: FAPI_AGIRLIK_TAVANI });
-      return { cevap: null, bekleSn: Math.ceil(((Math.floor(simdiMs / DK) + 1) * DK - simdiMs) / 1000) };
-    }
-  } catch (err) {
-    // Yumuşak bağımlılık (önbellekle aynı): Redis yoksa bütçe sayılamaz, istek borsanın kendi sınırına kalır.
-    logger.warn('market.mark_klines.budget_read_failed', { err: String(err) });
-  }
+  // X26 (DENETIM-INIS-SP15-M2 N3): atomik ayırma — sayaç `INCRBY`; tavanı geçen ayırma geri alınır, kaynağa gidilmez.
+  const ayir = await fapiAyir(redisClient, simdiMs, agirlik, FAPI_AGIRLIK_TAVANI, 'mark-klines');
+  if (!ayir.tamam) return { cevap: null, bekleSn: Math.ceil(ayir.bekleMs / 1000) };
 
   let govde: unknown;
-  let borsaAgirligi: number | null = null;
   try {
-    const { data, headers } = await axios.get(MARK_KLINES_KAYNAK_URL, {
+    const { data, headers, status } = await axios.get(MARK_KLINES_KAYNAK_URL, {
       params: { symbol: `${q.symbol}USDT`, interval: q.interval, limit: q.limit },
       headers: { 'User-Agent': 'CryptoHighway-Server/Proxy' },
       timeout: 10_000,
     });
     govde = data;
-    const b = Number((headers as Record<string, unknown> | undefined)?.['x-mbx-used-weight-1m']);
-    borsaAgirligi = Number.isFinite(b) ? b : null;
+    await fapiCevapYaz(redisClient, simdiMs, { status, headers }, 'mark-klines');
   } catch (err) {
-    const durum = (err as AxiosError)?.response?.status;
-    if (durum === 429 || durum === 418) {
-      const ra = Number((err as AxiosError).response?.headers?.['retry-after']);
-      const sn = Number.isFinite(ra) && ra > 0 ? ra : FAPI_BEKLEME_VARSAYILAN_SN;
-      try {
-        await redisClient.setEx(FAPI_BEKLE_ANAHTARI, sn, String(simdiMs + sn * 1000));
-      } catch (e) {
-        logger.warn('market.mark_klines.backoff_write_failed', { err: String(e) });
-      }
-      logger.warn('market.mark_klines.rate_limited', { durum, sn });
-      return { cevap: null, bekleSn: sn };
-    }
+    const cevap = (err as AxiosError)?.response;
+    const bekleSn = cevap ? await fapiCevapYaz(redisClient, simdiMs, { status: cevap.status, headers: cevap.headers }, 'mark-klines') : null;
+    if (bekleSn !== null) return { cevap: null, bekleSn };
     logger.warn('market.mark_klines.fetch_failed', { symbol: q.symbol, interval: q.interval, error: String((err as Error)?.message ?? err) });
     return { cevap: null };
-  }
-  try {
-    await redisClient.setEx(sayac, 61, String(Math.max(kullanilan + agirlik, borsaAgirligi ?? 0)));
-  } catch (err) {
-    logger.warn('market.mark_klines.budget_write_failed', { err: String(err) });
   }
 
   if (!Array.isArray(govde) || govde.length === 0) {

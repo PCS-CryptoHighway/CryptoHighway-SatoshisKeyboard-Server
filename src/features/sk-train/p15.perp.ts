@@ -11,19 +11,26 @@
  *  · Ortak bellek: sonuç Redis'te `P15_FIYAT_MEMO_MS` (1 sn) tutulur → API süreci (bekleme · önizleme · karar ·
  *    kopuş taraması) ve worker (sunucu işi) AYNI okumayı paylaşır; süreç içinde aynı anda gelen istekler tek isteğe
  *    birleşir. Taker payı (`klines?limit=1`, ağırlık 1) `P15_TAKER_MEMO_MS` (3 sn) bellekli.
- *  · Bütçe: var olan IP sayacı (`mark-klines.service` › `fapiAgirlikAnahtari` + `FAPI_BEKLE_ANAHTARI`). Sayaç
+ *  · Bütçe: var olan IP sayacı (`market/fapi.butce.ts` › `fapiAgirlikAnahtari` + `FAPI_BEKLE_ANAHTARI`). Sayaç
  *    `P15_FAPI_TAVANI`nı geçecekse ya da 429/418 beklemesi sürüyorsa kaynağa GİDİLMEZ → null (dürüst OFFLINE,
  *    KARAR 97); sayaç borsanın kendi başlığıyla düzeltilir; 429/418 → `Retry-After` beklemesi yazılır.
  *  · Yük (test, gerçek ağırlıklarla): P15 açıkken dakikada fiyat 60 × 2 = 120 + taker ≤ 3 sembol × 20 × 1 = 60
  *    → **≤ 180/dk = IP bütçesinin %7,5'i** (hedef ≤ %10).
  *
  * Redis yumuşak bağımlılık: okunamazsa süreç içi bellek kullanılır (yük yine sembol başına ≤ 1/sn/süreç).
+ *
+ * X26 (DENETIM-INIS-SP15-M2 N3): süreç içi tek uçuş iki süreci (API + worker) birleştirmiyordu → en kötü 2 istek/sn
+ * (240/dk); sayaç `get` + `set` idi (kayıp ağırlık). Şimdi:
+ *  · Süreçler arası tek uçuş: bellek boşsa `SET NX PX` kilidi (`P15_FIYAT_KILIDI`, `P15_KILIT_MS`). Kilidi alamayan
+ *    süreç kaynağa GİTMEZ; ortak belleği `P15_KILIT_BEKLE_ADIM_MS` arayla en çok `P15_KILIT_BEKLE_DENEME` kez okur,
+ *    gelmezse null (dürüst OFFLINE). Kilidi tutan iş bitince kilidi bırakır (yalnız kendi jetonuysa).
+ *  · Sayaç: ortak atomik ayırma (`market/fapi.butce.ts` › `fapiAyir` · `fapiCevapYaz`; P08 ve mark-klines aynı).
  */
 import axios from 'axios';
 
 import logger from '../../core/config/logger';
 import redisClient from '../../core/config/redis';
-import { FAPI_BEKLEME_VARSAYILAN_SN, FAPI_BEKLE_ANAHTARI, fapiAgirlikAnahtari } from '../market/mark-klines.service';
+import { P15_FAPI_TAVANI, fapiAyir, fapiCevapYaz, type FapiRedisi } from '../market/fapi.butce';
 import { BINANCE_AJANI } from './binance.ajani';
 import { takerPayiSatiri, type TakerPayi } from './perp.kaynak';
 
@@ -35,9 +42,14 @@ export const PERP_FIYAT_AGIRLIGI = 2;
 export const PERP_KLINES_AGIRLIGI = 1;
 export const P15_FIYAT_MEMO_MS = 1000;
 export const P15_TAKER_MEMO_MS = 3000;
-/** IP 2400/dk; 400 P08 perp hattına ve `mark-klines`'a pay (onların kendi tavanı 1200). */
-export const P15_FAPI_TAVANI = 2000;
+/** IP 2400/dk; P08 perp hattının tavanı 2300, `mark-klines`'ın 1200 — P15 ikisinin arasında (değer `fapi.butce.ts`te). */
+export { P15_FAPI_TAVANI } from '../market/fapi.butce';
 export const P15_FIYAT_ANAHTARI = 'sk:p15:perp-fiyat';
+/** X26 · N3: süreçler arası tek uçuş kilidi; ömrü isteğin p99'unu (≈ 2,4 sn, `binance.ajani.ts`) kapsar. */
+export const P15_FIYAT_KILIDI = 'sk:p15:perp-fiyat:ucus';
+export const P15_KILIT_MS = 3000;
+export const P15_KILIT_BEKLE_ADIM_MS = 100;
+export const P15_KILIT_BEKLE_DENEME = 15;
 /**
  * DENETIM-INIS-SP15-M2 N2: P15 dolum/canlı kaynak öneki — değer borsanın SON İŞLEM ZAMANI (ms). P08'in
  * `perp-son-islem:<aggTrade kimliği>` önekinden ayrı (iki anlam tek önekte yanlış eşleşme doğururdu; `tasfiye.canliAcilisMi`).
@@ -45,18 +57,18 @@ export const P15_FIYAT_ANAHTARI = 'sk:p15:perp-fiyat';
 export const P15_KAYNAK_ONEKI = 'perp-son-islem-t:';
 export const p15TakerAnahtari = (sembol: string, aralik: string, acilisMs: number) => `sk:p15:taker:${sembol}:${aralik}:${acilisMs}`;
 
-const DK = 60_000;
-
 export interface PerpFiyati {
   fiyat: number;
   /** Borsanın son işlem zamanı (`time`). */
   zamanMs: number;
 }
 
-type Redisimsi = Pick<typeof redisClient, 'get' | 'set'>;
+type Redisimsi = FapiRedisi & Pick<typeof redisClient, 'del'>;
 export interface P15PerpOrtami {
   redis: Redisimsi;
   getir(url: string, params: Record<string, string | number>): Promise<{ status: number; headers: unknown; data: unknown }>;
+  /** Kilit beklemesinde adım (test: sahte saat); varsayılan `setTimeout`. */
+  uyu?(ms: number): Promise<void>;
 }
 
 export function varsayilanP15PerpOrtami(): P15PerpOrtami {
@@ -67,45 +79,9 @@ export function varsayilanP15PerpOrtami(): P15PerpOrtami {
   };
 }
 
-const baslik = (h: unknown, ad: string): number => Number((h as Record<string, unknown> | undefined)?.[ad]);
 
-/** Bütçe açık mı (bekleme yok ∧ sayaç + ağırlık ≤ tavan)? Redis okunamazsa true (borsanın kendi sınırına kalır). */
-async function butceAcik(o: P15PerpOrtami, simdiMs: number, agirlik: number, ne: string): Promise<boolean> {
-  try {
-    const bekle = Number(await o.redis.get(FAPI_BEKLE_ANAHTARI));
-    if (Number.isFinite(bekle) && bekle > simdiMs) {
-      logger.warn('sk.train.p15_perp_backoff', { ne, bekleMs: bekle - simdiMs });
-      return false;
-    }
-    const kullanilan = Number((await o.redis.get(fapiAgirlikAnahtari(simdiMs))) ?? 0);
-    if (Number.isFinite(kullanilan) && kullanilan + agirlik > P15_FAPI_TAVANI) {
-      logger.warn('sk.train.p15_perp_budget', { ne, kullanilan, agirlik, tavan: P15_FAPI_TAVANI });
-      return false;
-    }
-  } catch (err) {
-    logger.warn('sk.train.p15_perp_budget_read_failed', { err: String(err) });
-  }
-  return true;
-}
-
-/** İstek sonrası: sayaç = max(sayaç + ağırlık, borsa başlığı); 429/418 → bekleme. Hata yutulur. */
-async function butceYaz(o: P15PerpOrtami, simdiMs: number, agirlik: number, cevap: { status: number; headers: unknown }): Promise<void> {
-  try {
-    const anahtar = fapiAgirlikAnahtari(simdiMs);
-    const once = Number((await o.redis.get(anahtar)) ?? 0);
-    const borsa = baslik(cevap.headers, 'x-mbx-used-weight-1m');
-    const yeni = Math.max((Number.isFinite(once) ? once : 0) + agirlik, Number.isFinite(borsa) ? borsa : 0);
-    await o.redis.set(anahtar, String(yeni), { PX: DK + 1000 });
-    if (cevap.status === 429 || cevap.status === 418) {
-      const ra = baslik(cevap.headers, 'retry-after');
-      const sn = Number.isFinite(ra) && ra > 0 ? ra : FAPI_BEKLEME_VARSAYILAN_SN;
-      await o.redis.set(FAPI_BEKLE_ANAHTARI, String(simdiMs + sn * 1000), { PX: sn * 1000 });
-      logger.warn('sk.train.p15_perp_rate_limited', { durum: cevap.status, sn });
-    }
-  } catch (err) {
-    logger.warn('sk.train.p15_perp_budget_write_failed', { err: String(err) });
-  }
-}
+/** Bütçe: ortak atomik ayırma (X26). Ayrılamazsa kaynağa gidilmez. */
+const butceAyir = async (o: P15PerpOrtami, simdiMs: number, agirlik: number, ne: string) => (await fapiAyir(o.redis, simdiMs, agirlik, P15_FAPI_TAVANI, `p15-${ne}`)).tamam;
 
 type FiyatTablosu = { alindiMs: number; fiyatlar: Record<string, PerpFiyati> };
 const surecFiyat = new WeakMap<P15PerpOrtami, { tablo: FiyatTablosu | null; ucus: Promise<FiyatTablosu | null> | null }>();
@@ -120,6 +96,43 @@ function fiyatTablosu(data: unknown, alindiMs: number): FiyatTablosu | null {
   return Object.keys(fiyatlar).length ? { alindiMs, fiyatlar } : null;
 }
 
+/**
+ * Ortak bellekteki tablo, `P15_FIYAT_MEMO_MS`ten gençse. `ileriPayMs`: kilit beklerken başka sürecin bizden SONRA
+ * aldığı tablo da tazedir (alındığı an isteğimizden ileri olabilir); ilk okumada 0 (ileri tarihli tablo kabul edilmez).
+ */
+async function ortakTablo(o: P15PerpOrtami, simdiMs: number, ileriPayMs: number): Promise<FiyatTablosu | null> {
+  try {
+    const ham = await o.redis.get(P15_FIYAT_ANAHTARI);
+    const t = ham ? (JSON.parse(ham) as FiyatTablosu) : null;
+    if (t && simdiMs - t.alindiMs < P15_FIYAT_MEMO_MS && t.alindiMs - simdiMs <= ileriPayMs) return t;
+  } catch (err) {
+    logger.warn('sk.train.p15_perp_memo_read_failed', { err: String(err) });
+  }
+  return null;
+}
+
+/** Kilit sahibi: bütçe ayır → tek istek → sayaç düzelt → ortak belleğe yaz. */
+async function kaynaktanTablo(o: P15PerpOrtami, simdiMs: number, s: { tablo: FiyatTablosu | null }): Promise<FiyatTablosu | null> {
+  if (!(await butceAyir(o, simdiMs, PERP_FIYAT_AGIRLIGI, 'fiyat'))) return null;
+  let cevap: { status: number; headers: unknown; data: unknown };
+  try {
+    cevap = await o.getir(PERP_FIYAT_URL, {});
+  } catch (err) {
+    logger.warn('sk.train.p15_perp_price_failed', { error: String((err as Error)?.message ?? err) });
+    return null;
+  }
+  await fapiCevapYaz(o.redis, simdiMs, cevap, 'p15-fiyat');
+  if (cevap.status !== 200) return null;
+  const t = fiyatTablosu(cevap.data, simdiMs);
+  if (!t) return null;
+  try {
+    await o.redis.set(P15_FIYAT_ANAHTARI, JSON.stringify(t), { PX: P15_FIYAT_MEMO_MS });
+  } catch (err) {
+    logger.warn('sk.train.p15_perp_memo_write_failed', { err: String(err) });
+  }
+  return (s.tablo = t);
+}
+
 /** Bütün perp son işlem fiyatları (tek istek, 1 sn ortak bellek). Okunamaz / bütçe dolu → null. */
 export async function perpSonFiyatlari(simdiMs: number, o: P15PerpOrtami = varsayilanOrtam()): Promise<FiyatTablosu | null> {
   const s = surecFiyat.get(o) ?? { tablo: null, ucus: null };
@@ -128,31 +141,35 @@ export async function perpSonFiyatlari(simdiMs: number, o: P15PerpOrtami = varsa
   if (s.ucus) return s.ucus;
   s.ucus = (async () => {
     try {
+      const ortak = await ortakTablo(o, simdiMs, 0);
+      if (ortak) return (s.tablo = ortak);
+      // X26 · N3: süreçler arası tek uçuş — kilidi alamayan kaynağa gitmez, kilit sahibinin yazacağı belleği bekler.
+      const jeton = `${process.pid}:${simdiMs}:${Math.random()}`;
+      let kilitli = true;
       try {
-        const ham = await o.redis.get(P15_FIYAT_ANAHTARI);
-        const t = ham ? (JSON.parse(ham) as FiyatTablosu) : null;
-        if (t && simdiMs - t.alindiMs < P15_FIYAT_MEMO_MS && simdiMs >= t.alindiMs) return (s.tablo = t);
+        kilitli = (await o.redis.set(P15_FIYAT_KILIDI, jeton, { NX: true, PX: P15_KILIT_MS })) === 'OK';
       } catch (err) {
-        logger.warn('sk.train.p15_perp_memo_read_failed', { err: String(err) });
+        logger.warn('sk.train.p15_perp_lock_failed', { err: String(err) }); // Redis yoksa süreç içi tek uçuş yeter
       }
-      if (!(await butceAcik(o, simdiMs, PERP_FIYAT_AGIRLIGI, 'fiyat'))) return null;
-      let cevap: { status: number; headers: unknown; data: unknown };
-      try {
-        cevap = await o.getir(PERP_FIYAT_URL, {});
-      } catch (err) {
-        logger.warn('sk.train.p15_perp_price_failed', { error: String((err as Error)?.message ?? err) });
+      if (!kilitli) {
+        const uyu = o.uyu ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+        for (let i = 0; i < P15_KILIT_BEKLE_DENEME; i++) {
+          await uyu(P15_KILIT_BEKLE_ADIM_MS);
+          const t = await ortakTablo(o, simdiMs, P15_KILIT_MS);
+          if (t) return (s.tablo = t);
+        }
+        logger.warn('sk.train.p15_perp_lock_wait_timeout', { bekleMs: P15_KILIT_BEKLE_DENEME * P15_KILIT_BEKLE_ADIM_MS });
         return null;
       }
-      await butceYaz(o, simdiMs, PERP_FIYAT_AGIRLIGI, cevap);
-      if (cevap.status !== 200) return null;
-      const t = fiyatTablosu(cevap.data, simdiMs);
-      if (!t) return null;
       try {
-        await o.redis.set(P15_FIYAT_ANAHTARI, JSON.stringify(t), { PX: P15_FIYAT_MEMO_MS });
-      } catch (err) {
-        logger.warn('sk.train.p15_perp_memo_write_failed', { err: String(err) });
+        return await kaynaktanTablo(o, simdiMs, s);
+      } finally {
+        try {
+          if ((await o.redis.get(P15_FIYAT_KILIDI)) === jeton) await o.redis.del(P15_FIYAT_KILIDI);
+        } catch (err) {
+          logger.warn('sk.train.p15_perp_unlock_failed', { err: String(err) });
+        }
       }
-      return (s.tablo = t);
     } finally {
       s.ucus = null;
     }
@@ -184,7 +201,7 @@ export async function perpTakerPayiBellekli(sembol: string, aralik: string, acil
     } catch (err) {
       logger.warn('sk.train.p15_taker_memo_read_failed', { err: String(err) });
     }
-    if (!(await butceAcik(o, simdiMs, PERP_KLINES_AGIRLIGI, 'taker'))) return null;
+    if (!(await butceAyir(o, simdiMs, PERP_KLINES_AGIRLIGI, 'taker'))) return null;
     let cevap: { status: number; headers: unknown; data: unknown };
     try {
       cevap = await o.getir(PERP_KLINES_URL, { symbol: sembol, interval: aralik, startTime: acilisMs, limit: 1 });
@@ -192,7 +209,7 @@ export async function perpTakerPayiBellekli(sembol: string, aralik: string, acil
       logger.warn('sk.train.perp_taker_failed', { sembol, aralik, acilisMs, error: String((err as Error)?.message ?? err) });
       return null;
     }
-    await butceYaz(o, simdiMs, PERP_KLINES_AGIRLIGI, cevap);
+    await fapiCevapYaz(o.redis, simdiMs, cevap, 'p15-taker');
     const pay = cevap.status === 200 && Array.isArray(cevap.data) ? takerPayiSatiri(cevap.data[0], acilisMs) : null;
     try {
       await o.redis.set(anahtar, JSON.stringify({ anMs: simdiMs, pay }), { PX: P15_TAKER_MEMO_MS });

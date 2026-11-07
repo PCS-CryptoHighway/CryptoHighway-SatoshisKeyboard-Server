@@ -21,16 +21,29 @@
  * Kopuş (KARAR 33): kaynak cevap vermezse `null` → çağıran bekler/dener,
  * tavanda VOID. Boş dizi başarının şekli değildir (mum için); funding'de boş
  * dizi = "kayıt henüz yok" (gerçek), ayrı ele alınır.
+ *
+ * IP BÜTÇESİ (X26 · DENETIM-INIS-SP15-M2 N4): son işlem (`aggTrades?limit=1`,
+ * ağırlık 20), mark (`premiumIndex`, 1) ve funding (`fundingRate`, 1) okumaları
+ * P15 ve mark-klines ile AYNI IP sayacından ayırır (`market/fapi.butce.ts`,
+ * atomik `INCRBY`); 429/418 beklemesi sürüyorsa ya da sayaç `P08_FAPI_TAVANI`nı
+ * geçecekse kaynağa gidilmez → null (kopuş, KARAR 33). P08 en yüksek tavanda:
+ * açık pozisyonun dolum/tetik okuması IP'yi en son bırakan yoldur.
  */
 import axios from 'axios';
 
 import logger from '../../core/config/logger';
+import redisClient from '../../core/config/redis';
+import { P08_FAPI_TAVANI, P15_FAPI_TAVANI, fapiAyir, fapiCevapYaz, type FapiRedisi } from '../market/fapi.butce';
 import type { Mum } from '../market/klines.service';
 import { BINANCE_AJANI } from './binance.ajani';
 import type { FundingOlayi, MarkAraligi } from './kalip.arayuz';
 import { ISTEK_ZAMAN_ASIMI_MS, binanceMumKaynagi, kapanmisMumlar, sonHazirMumMs, type MumKaynagi, type PerpHatKaynagi } from './mum.service';
 
 export const PERP_REST = 'https://fapi.binance.com/fapi/v1';
+/** X26 · N4: P08 perp hattının IP tavanı (2400'den 100 pay; P15 2000, mark-klines 1200 bunun altında durur). */
+export { P08_FAPI_TAVANI } from '../market/fapi.butce';
+/** Uç ağırlıkları: `aggTrades?limit=1` 20 (DENETIM-INIS-SP15-2 ölçümü) · `premiumIndex?symbol=` 1 · `fundingRate` 1 (temkinli) · `klines?limit=1` 1. */
+export const PERP_AGIRLIK = { aggTrades: 20, premiumIndex: 1, fundingRate: 1, klines: 1 } as const;
 const DK = 60_000;
 const BASLIK = { 'User-Agent': 'CryptoHighway-Server/Train' };
 
@@ -80,16 +93,34 @@ export function fundingSatiri(r: unknown): FundingKaydi | null {
   return { kayitMs, anMs: nominalAn(kayitMs), oran, markPrice };
 }
 
-async function al(uc: string, params: Record<string, string | number>): Promise<unknown> {
-  const { data } = await axios.get(`${PERP_REST}/${uc}`, { params, headers: BASLIK, timeout: ISTEK_ZAMAN_ASIMI_MS, httpsAgent: BINANCE_AJANI });
-  return data;
+/** X26 · N4: bütçe ortamı (test sahte Redis + sahte saat verir). */
+export interface PerpButceOrtami {
+  redis: FapiRedisi;
+  saat(): number;
+}
+const varsayilanButce = (): PerpButceOrtami => ({ redis: redisClient, saat: () => Date.now() });
+
+/** Bütçeli fapi okuması: ayır → istek → sayaç düzelt / 429-418 beklemesi. Ayrılamazsa hata (çağıran null döner). */
+async function al(b: PerpButceOrtami, tavan: number, uc: keyof typeof PERP_AGIRLIK, params: Record<string, string | number>): Promise<unknown> {
+  const simdiMs = b.saat();
+  const ayir = await fapiAyir(b.redis, simdiMs, PERP_AGIRLIK[uc], tavan, `perp-${uc}`);
+  if (!ayir.tamam) throw new Error(`fapi ${ayir.neden} (${ayir.bekleMs} ms)`);
+  try {
+    const { data, status, headers } = await axios.get(`${PERP_REST}/${uc}`, { params, headers: BASLIK, timeout: ISTEK_ZAMAN_ASIMI_MS, httpsAgent: BINANCE_AJANI });
+    await fapiCevapYaz(b.redis, simdiMs, { status, headers }, `perp-${uc}`);
+    return data;
+  } catch (err) {
+    const cevap = (err as { response?: { status?: number; headers?: unknown } })?.response;
+    if (cevap) await fapiCevapYaz(b.redis, simdiMs, cevap, `perp-${uc}`);
+    throw err;
+  }
 }
 
-export function binancePerpKaynagi(): PerpKaynagi {
+export function binancePerpKaynagi(b: PerpButceOrtami = varsayilanButce()): PerpKaynagi {
   return {
     async sonIslem(sembol) {
       try {
-        const d = await al('aggTrades', { symbol: sembol, limit: 1 });
+        const d = await al(b, P08_FAPI_TAVANI, 'aggTrades', { symbol: sembol, limit: 1 });
         const x = Array.isArray(d) ? (d[0] as { a?: unknown; p?: unknown; T?: unknown } | undefined) : undefined;
         const a = sayi(x?.a), p = sayi(x?.p), T = sayi(x?.T);
         return Number.isSafeInteger(a) && Number.isSafeInteger(T) && p > 0 && Number.isFinite(p) ? { fiyat: p, zamanMs: T, kimlik: a } : null;
@@ -100,7 +131,7 @@ export function binancePerpKaynagi(): PerpKaynagi {
     },
     async mark(sembol) {
       try {
-        const d = (await al('premiumIndex', { symbol: sembol })) as { markPrice?: unknown; time?: unknown; nextFundingTime?: unknown } | null;
+        const d = (await al(b, P08_FAPI_TAVANI, 'premiumIndex', { symbol: sembol })) as { markPrice?: unknown; time?: unknown; nextFundingTime?: unknown } | null;
         const fiyat = sayi(d?.markPrice), zamanMs = sayi(d?.time), sonrakiFundingMs = sayi(d?.nextFundingTime);
         return fiyat > 0 && Number.isFinite(fiyat) && Number.isSafeInteger(zamanMs) && Number.isSafeInteger(sonrakiFundingMs) && sonrakiFundingMs > 0
           ? { fiyat, zamanMs, sonrakiFundingMs }
@@ -113,7 +144,7 @@ export function binancePerpKaynagi(): PerpKaynagi {
     markMumlari: binanceMumKaynagi(`${PERP_REST}/markPriceKlines`),
     async fundingKayitlari(sembol, basMs, sonMs) {
       try {
-        const d = await al('fundingRate', { symbol: sembol, startTime: basMs, endTime: sonMs, limit: 1000 });
+        const d = await al(b, P08_FAPI_TAVANI, 'fundingRate', { symbol: sembol, startTime: basMs, endTime: sonMs, limit: 1000 });
         if (!Array.isArray(d)) return null;
         const r = d.map(fundingSatiri);
         if (r.some((x) => x === null)) return null;
@@ -267,9 +298,9 @@ export function takerPayiSatiri(satir: unknown, acilisMs: number): TakerPayi | n
  * Kırılım mumunun (açılışı `acilisMs`) okuma anına dek alıcı taker payı: `klines?limit=1&startTime=acilisMs`
  * satırının `[9] ÷ [5]` (d1 K3: «kırılım mumu, şu ana dek»). Ağ hatası / bozuk / v = 0 → null.
  */
-export async function perpTakerPayi(sembol: string, aralik: string, acilisMs: number): Promise<TakerPayi | null> {
+export async function perpTakerPayi(sembol: string, aralik: string, acilisMs: number, b: PerpButceOrtami = varsayilanButce()): Promise<TakerPayi | null> {
   try {
-    const d = await al('klines', { symbol: sembol, interval: aralik, startTime: acilisMs, limit: 1 });
+    const d = await al(b, P15_FAPI_TAVANI, 'klines', { symbol: sembol, interval: aralik, startTime: acilisMs, limit: 1 });
     return Array.isArray(d) ? takerPayiSatiri(d[0], acilisMs) : null;
   } catch (error) {
     logger.warn('sk.train.perp_taker_failed', { sembol, aralik, acilisMs, error: String((error as Error)?.message ?? error) });

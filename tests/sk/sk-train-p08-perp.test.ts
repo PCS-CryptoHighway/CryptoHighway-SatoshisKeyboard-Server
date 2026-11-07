@@ -10,6 +10,8 @@
  *  H — `MumHatti` P08 yolu: tur başına; kayıt yayımlanmazsa deneme (GERI_DOLUM_DENEME) → VOID
  *      "veri yok"; kaynak yapılandırılmadıysa VOID yok; spot mum kaynağı P08'e hiç sorulmaz.
  *  K — kayıt bağı: piyasa · olay anı · görünür durum.
+ *  B — X26 (DENETIM-INIS-SP15-M2 N4): P08 okumaları P15 + mark-klines ile AYNI IP sayacından atomik ayırır; tavan
+ *      (`P08_FAPI_TAVANI`) ya da 429/418 beklemesi (başka yolun yazdığı dahil) → kaynağa gidilmez, null (kopuş).
  */
 import fs from 'fs'
 import path from 'path'
@@ -17,10 +19,12 @@ import path from 'path'
 import axios from 'axios'
 
 import type { Mum } from '../../src/features/market/klines.service'
+import { FAPI_BEKLE_ANAHTARI, fapiAgirlikAnahtari } from '../../src/features/market/fapi.butce'
 import { trainKalipKaydi } from '../../src/features/sk-train/kalip.kayit'
 import { fundingOlayiMi } from '../../src/features/sk-train/kalip.arayuz'
 import { GERI_DOLUM_DENEME, MumHatti, VOID_NEDENI, type HatServisi, type HatTuru, type MumKaynagi } from '../../src/features/sk-train/mum.service'
 import {
+  P08_FAPI_TAVANI,
   PERP_REST,
   binancePerpKaynagi,
   fundingOlayi,
@@ -258,5 +262,64 @@ describe('K · P08 kayıt bağı', () => {
       funding: { netP1x: -35, teminattanP1x: 25, satirlar: dv.fundingSatirlari, sonrakiMs: 9 },
       markFiyat: null, sonIslem: null, mesafe: null, bant: null, uyari: null, kzNetP1x: null, ucretP1x: null, tasfiyeBekliyor: null,
     })
+  })
+})
+
+// ─── B · IP bütçesi (X26 · N4) ──────────────────────────────────────────────
+
+describe('B · P08 okumaları ortak IP bütçesinde (X26 · DENETIM-INIS-SP15-M2 N4)', () => {
+  afterEach(() => jest.restoreAllMocks())
+  const AN = 1790967498342
+  function butce() {
+    const m = new Map<string, string>()
+    return {
+      m,
+      redis: {
+        get: async (k: string) => m.get(k) ?? null,
+        set: async (k: string, v: string) => (m.set(k, v), 'OK'),
+        incrBy: async (k: string, n: number) => {
+          const v = Number(m.get(k) ?? 0) + n
+          m.set(k, String(v))
+          return v
+        },
+        decrBy: async (k: string, n: number) => {
+          const v = Number(m.get(k) ?? 0) - n
+          m.set(k, String(v))
+          return v
+        },
+        pExpire: async () => true,
+      } as never,
+      saat: () => AN,
+    }
+  }
+  const AGG = { data: [{ a: 3473920107, p: '84224.20', q: '0.010', T: 1790967498342 }], status: 200, headers: { 'x-mbx-used-weight-1m': '45' } }
+
+  it('son işlem 20 ayırır, sayaç borsa başlığıyla düzelir; tavan − 19 → aggTrades GİDİLMEZ (null), ağırlık 1 mark geçer', async () => {
+    const b = butce()
+    const get = jest.spyOn(axios, 'get').mockImplementation(async (url: string) =>
+      url.endsWith('/aggTrades') ? AGG : { data: { markPrice: '84211.9', time: AN, nextFundingTime: AN + 3_600_000 }, status: 200, headers: {} })
+    const k = binancePerpKaynagi(b)
+    expect(await k.sonIslem('BTCUSDT')).toEqual({ fiyat: 84224.2, zamanMs: 1790967498342, kimlik: 3473920107 })
+    expect(b.m.get(fapiAgirlikAnahtari(AN))).toBe('45')
+    b.m.set(fapiAgirlikAnahtari(AN), String(P08_FAPI_TAVANI - 19))
+    expect(await k.sonIslem('BTCUSDT')).toBeNull()
+    expect(get).toHaveBeenCalledTimes(1)
+    expect(b.m.get(fapiAgirlikAnahtari(AN))).toBe(String(P08_FAPI_TAVANI - 19)) // geri alındı
+    expect(await k.mark('BTCUSDT')).not.toBeNull()
+    expect(b.m.get(fapiAgirlikAnahtari(AN))).toBe(String(P08_FAPI_TAVANI - 18))
+  })
+
+  it('429 Retry-After → bekleme yazılır; bekleme sürerken (P15 ya da mark-klines yazmış olsa da) P08 kaynağa gitmez', async () => {
+    const b = butce()
+    const get = jest.spyOn(axios, 'get').mockRejectedValueOnce(Object.assign(new Error('Request failed with status code 429'), { response: { status: 429, headers: { 'retry-after': '30' } } }))
+    const k = binancePerpKaynagi(b)
+    expect(await k.sonIslem('BTCUSDT')).toBeNull()
+    expect(Number(b.m.get(FAPI_BEKLE_ANAHTARI))).toBe(AN + 30_000)
+    expect([await k.sonIslem('BTCUSDT'), await k.mark('BTCUSDT'), await k.fundingKayitlari('BTCUSDT', AN - 1, AN)]).toEqual([null, null, null])
+    expect(get).toHaveBeenCalledTimes(1)
+    const b2 = butce()
+    b2.m.set(FAPI_BEKLE_ANAHTARI, String(AN + 5_000)) // başka yolun (P15) yazdığı bekleme
+    expect(await binancePerpKaynagi(b2).sonIslem('BTCUSDT')).toBeNull()
+    expect(get).toHaveBeenCalledTimes(1)
   })
 })
