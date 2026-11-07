@@ -21,10 +21,14 @@
 # Dolayısıyla DATABASE_URL süreç ortamına verilir, `.env.test` geri kalanı
 # yükler, DOSYA KOPYALANMAZ. `sir_kopyasi_guard` (iOS) /tmp'yi tarar.
 #
-# ═══ YIKICI KOMUT KAPISI ═════════════════════════════════════════════════════
-# `prisma migrate reset --force` yıkıcıdır. Bu betik onu YALNIZ `chw-test-`
-# önekli bir ada karşı koşar; başka ada `exit 1`. Prod'a giden yol yapısal
-# olarak KAPALI — kural hatırlanmaz, betik izin vermez.
+# ═══ YIKICI KOMUT YOK (X42 · 2026-11-07 · CLAUDE.md 5b) ═══════════════════════
+# Eskiden kutu `prisma migrate reset --force` ile kuruluyordu ve betik Prisma'nın
+# yapay zekâ onay kapısını KENDİ yazdığı rıza dizesiyle geçiyordu. 5b (Reader
+# 11-06): hiçbir oturum o kapıyı kendi dizesiyle geçmez. Kutu her koşuda YENİ
+# ve BOŞ olduğundan sıfırlanacak bir şey yoktur: `createdb` + `prisma migrate
+# deploy` (yıkıcı değil, onay kapısı yok). Kutu zaten varsa betik sıfırlamaz,
+# açık hatayla durur — reset Reader onayı ister. Yine yalnız `chw-test-` önekli
+# ad ve localhost; başka her şey `exit 1`. Nöbet: tests/ops/prisma-onay-kapisi.test.ts.
 #
 # Kullanım:
 #   bash scripts/test-izole.sh tests/store/store.item.bid.test.ts
@@ -56,7 +60,7 @@ IZOLE_URL=$(printf '%s' "$TABAN_URL" | sed -E "s#/[A-Za-z0-9_-]+(\?|\$)#/${DB_AD
 # ── YIKICI KAPI: yalnız chw-test- önekine izin ───────────────────────────────
 case "$IZOLE_URL" in
   */chw-test-*) ;;
-  *) echo "🔴 İZOLE URL 'chw-test-' öneki taşımıyor — migrate reset REDDEDİLDİ." >&2; exit 1 ;;
+  *) echo "🔴 İZOLE URL 'chw-test-' öneki taşımıyor — kutu kurulmadı." >&2; exit 1 ;;
 esac
 case "$IZOLE_URL" in
   *localhost*|*127.0.0.1*) ;;
@@ -65,13 +69,33 @@ esac
 
 echo "== İZOLE TEST · db=${DB_ADI} · pid=$$ (URL basılmadı)"
 
-# ── DB'yi kur (env üzerinden, dosya YOK) ─────────────────────────────────────
-# PRISMA_USER_CONSENT…: bu betiğin KENDİSİ kapıdır — yalnız chw-test-izole-<pid>
-# adına ve yalnız localhost'a koşabildiği yukarıda iki case ile zorlanır.
+# ── PG komutu (createdb/dropdb): bağlantı bilgisi URL'den SÜREÇ İÇİNDE ───────
+# Homebrew Postgres `createdb`/`dropdb` taşır; Prisma `pg` taşımaz. Değerler
+# PG* ortam değişkenlerine aktarılır — diske de ekrana da çıkmaz.
+pg_kutu() {
+  DATABASE_URL="$IZOLE_URL" node -e '
+    const [komut] = process.argv.slice(1);
+    const u = new URL(process.env.DATABASE_URL);
+    const db = u.pathname.replace(/^\//, "");
+    if (!db.startsWith("chw-test-")) { console.error("   reddedildi:", db); process.exit(1); }
+    const env = { ...process.env, PGHOST: u.hostname, PGPORT: u.port || "5432",
+                  PGUSER: decodeURIComponent(u.username), PGPASSWORD: decodeURIComponent(u.password) };
+    const args = komut === "dropdb" ? ["--if-exists", db] : [db];
+    try {
+      require("child_process").execFileSync(komut, args, { env, stdio: ["ignore", "ignore", "pipe"] });
+    } catch (e) {
+      console.error("   " + komut + " hatası:", String(e.stderr || e.message).trim().split("\n")[0]);
+      process.exit(1);
+    }
+  ' "$1"
+}
+
+# ── Kutuyu kur: YENİ boş DB + migrate deploy (reset YOK, rıza dizesi YOK) ────
+pg_kutu createdb \
+  || { echo "🔴 izole kutu kurulamadı: createdb düştü (${DB_ADI} zaten varsa sıfırlanmaz — reset Reader onayı ister, CLAUDE.md 5b)" >&2; exit 1; }
 DATABASE_URL="$IZOLE_URL" \
-PRISMA_USER_CONSENT_FOR_DANGEROUS_AI_ACTION="test-izole.sh yalnız chw-test-izole-<pid> yerel db" \
-  npx dotenv -e .env.test -- npx prisma migrate reset --force --skip-seed > /tmp/test-izole-$$.migrate.log 2>&1 \
-  || { echo "🔴 migrate reset düştü — /tmp/test-izole-$$.migrate.log"; exit 1; }
+  npx dotenv -e .env.test -- npx prisma migrate deploy > /tmp/test-izole-$$.migrate.log 2>&1 \
+  || { echo "🔴 izole kutu kurulamadı: migrate deploy düştü — /tmp/test-izole-$$.migrate.log"; pg_kutu dropdb || true; exit 1; }
 
 # ── Testi koş ────────────────────────────────────────────────────────────────
 set +e
@@ -82,26 +106,10 @@ set -e
 
 # ── DB'yi DÜŞÜR (TUT=1 değilse) ──────────────────────────────────────────────
 if [ "${TUT:-0}" != "1" ]; then
-  # 🔴 İLK SÜRÜM `require("pg")` KULLANIYORDU VE pg KURULU DEĞİL — düşürme her
-  # koşuda sessizce düşüyor, izole DB YETİM kalıyordu (ilk duman testi:
-  # chw-test-izole-24185 geride kaldı). Prisma `pg` taşımaz; Homebrew Postgres
-  # `dropdb` taşır. Bağlantı bilgileri URL'den PG* ortam değişkenlerine
-  # SÜREÇ İÇİNDE aktarılır — diske de ekrana da çıkmaz.
-  DATABASE_URL="$IZOLE_URL" node -e '
-    const u = new URL(process.env.DATABASE_URL);
-    const db = u.pathname.replace(/^\//, "");
-    if (!db.startsWith("chw-test-")) { console.error("   düşürme reddedildi:", db); process.exit(1); }
-    const env = { ...process.env, PGHOST: u.hostname, PGPORT: u.port || "5432",
-                  PGUSER: decodeURIComponent(u.username), PGPASSWORD: decodeURIComponent(u.password) };
-    const { execFileSync } = require("child_process");
-    try {
-      execFileSync("dropdb", ["--if-exists", db], { env, stdio: ["ignore", "ignore", "pipe"] });
-      console.log("   db düşürüldü:", db);
-    } catch (e) {
-      console.error("   düşürme hatası:", String(e.stderr || e.message).trim().split("\n")[0]);
-      process.exit(1);
-    }
-  ' || echo "   ⚠ db düşürülemedi — elle: dropdb \"${DB_ADI}\""
+  # 🔴 İLK SÜRÜM `require("pg")` kullanıyordu ve pg kurulu değildi — düşürme
+  # sessizce düşüyor, izole DB YETİM kalıyordu (chw-test-izole-24185). `pg_kutu`
+  # Homebrew `dropdb`u çağırır.
+  if pg_kutu dropdb; then echo "   db düşürüldü: ${DB_ADI}"; else echo "   ⚠ db düşürülemedi — elle: dropdb \"${DB_ADI}\""; fi
 else
   echo "   TUT=1 — db bırakıldı: ${DB_ADI}"
 fi

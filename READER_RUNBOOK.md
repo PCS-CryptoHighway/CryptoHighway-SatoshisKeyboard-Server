@@ -193,6 +193,9 @@ Ya "aç" cümlesini, ya **"kapalı kalsın"** — ikincisinde iş karanlık kal�
 > yalnız localhost, boş doğar ve silinir) artık rızayla koşuyor; betik cümleyi
 > Reader adına taşır, kapsam DEĞİŞMEZ (canlı adres yapısal olarak reddedilir).
 > Kanıt: `HUKUM-DEFTERI.md` T22 · ilk rızalı koşu `chw-test-izole-3744` (13/13).
+> **2026-11-07 · X42 (CLAUDE.md 5b, Reader 11-06):** betik artık rıza cümlesi TAŞIMIYOR. Boş kutu `createdb` +
+> `prisma migrate deploy` ile kurulur (yıkıcı değil, onay kapısı yok); kutu zaten varsa sıfırlamaz, «reset Reader onayı
+> ister» hatasıyla durur. Nöbet `tests/ops/prisma-onay-kapisi.test.ts`.
 > Aşağısı tarihçe.
 
 ## 0h · (tarihçe) 🔴 AÇIK — GEÇİCİ TEST KUTUSU İÇİN RIZA (0b'nin devamı) (2026-09-10)

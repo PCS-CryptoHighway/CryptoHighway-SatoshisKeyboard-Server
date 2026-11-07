@@ -54,7 +54,7 @@ kos() { # $1=ad $2=beklenen(KIRMIZI|YESIL) $3=kural $4=hedef(I|Y|-)
   if echo "$cikti" | grep -q "Test suite failed to run"; then
     if echo "$cikti" | grep -qE "TS[0-9]{4}:"; then hukum="!!! DERLENMEDI !!!"; else hukum="!!! KOSMADI (calisma zamani) !!!"; fi
   fi
-  if echo "$cikti" | grep -q "migrate reset düştü"; then hukum="!!! KUTU KURULAMADI !!!"; fi
+  if echo "$cikti" | grep -q "izole kutu kurulamadı"; then hukum="!!! KUTU KURULAMADI !!!"; fi
   local mut="—"
   case "$4" in
     I) degisti "$ICERIK" "$YEDEK_I" && mut="değişti" || { mut="NO-OP"; hukum="!!! NO-OP !!!"; } ;;

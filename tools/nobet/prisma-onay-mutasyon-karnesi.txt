@@ -1,0 +1,11 @@
+# X42 · Prisma AI onay kapısı nöbeti mutasyon karnesi (tools/nobet/prisma_onay_mutasyon.py) · 2026-11-07 · Server-p07 sk-x42 · kilitli · test:file (DB'ye dokunmaz)
+# nöbet: tests/ops/prisma-onay-kapisi.test.ts · taban yeşil · 8 mutant
+p01-riza-dizesi-geri	ÖLDÜ
+p02-deploy-yerine-reset	ÖLDÜ
+p03-kutu-varsa-5b-hatasi-yok	ÖLDÜ
+p04-createdb-yok	ÖLDÜ
+p05-dusurme-onek-denetimi-yok	ÖLDÜ
+p06-araçta-reset-cagrisi	ÖLDÜ
+p07-belgede-riza-adi	ÖLDÜ
+p08-hook-reset-cagrisi	ÖLDÜ
+öldü 8 / 8 · yaşayan 0
