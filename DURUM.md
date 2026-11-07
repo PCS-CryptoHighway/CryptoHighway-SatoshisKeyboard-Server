@@ -1,5 +1,12 @@
 # DURUM — Server
 
+## 2026-11-07 · 541 · X34 — ek nöbeti Y9 (cins isme yapışık TR eki) + `train.ders.p02.nedir` «stopun» · dal `sk-x32` (23c8825c ←) · **Onay 238 bekliyor** · iniş orkestranın
+- **Neden (Onay 237 bulgusu):** `ek_391_guard.py` kesmeli eki (Y3) ve token/coin'in yapışık hâlini (Y1) görüyordu; «stopsuz» / «stopun» gibi cins isme yapışık ek kaçıyordu.
+- **Y9 (yalnız Server, Y7/Y8 gibi; öbür depolar ayna dalgasında):** CINS kümesindeki söz + yapışık TR eki 0. Dışarıda: `Y9_TR_SOZU` (bonus — TR'de de söz), eşleşmenin kendisi CINS/OZEL söz olduğunda (ticker), token/coin (Y1'in işi), kesmeli biçim (Y3'ün işi). `--y9-dene "metin"` deneme bayrağı. Ölçüm: bütün TR değerlerinde (+ `*.tr.ts`) tek isabet onaylı `p02.nedir`.
+- **p02.nedir TR:** «Tek seçimin: bir stopun bakiyenden ne kadar götüreceği.» → «Tek seçimin: stop tetiklenirse bakiyenden ne kadar gideceği.» (anlam aynı; EN değişmedi) · çapa zinciri `ek391_capa.json` (118) · `ek391_onaysiz_tr.txt` (Y5) · `info-tr-onay.json › onaysiz.tr` + `SOZ_374_INFO_ONAYSIZ` = [p02.nedir] → **Onay 238** (yazan onaylamaz).
+- **Testler:** `ek-391` K6 (Y9 doğru/yanlış örnekler + p02 baytı).
+- **Kanıt:** tsc tests 0 · ek_391 yeşil (çapa 118/118, defter 1) · sk_tr_parite yeşil · Y9 düzeltmeden önce p02'de 🔴 (tek bulgu) · kilitli hedefli 70 süit 69/70 (tek kırmızı bilinen `apple-iki-ortam`) · pre-push GEÇTİ: 27 KAPI, 862/862 (push yok).
+
 ## 2026-11-07 · 541 · X32m — Onay 237 mührü (P09–P15 ders ⓘ, 81 TR alanı) · dal `sk-x32` (58ec972b ←) · Server ucu hâlâ 396cc1d1 (taşıma gerekmedi) · **iniş orkestranın, 550 iOS aynasıyla**
 - **Onay 237** (`DENETIM-TR-ONAY-237.md`, başka göz): 80/81 aynen ONAY; P10 coin düzeltmesi doğru. **DEĞİŞTİR** `train.ders.p13.nasil[3]` (KARAR 150 + `P13-PLAN-2026-11-06.md` :61/:171/:204 — taban SL sonradan konsa da tur bitene dek etkin; ayrıca «stopsuz» yapışık ek) → okuyucunun EN + TR çifti yazıldı (bu okumayla onaylı); P13 `kararRef`ine not.
 - **Mühür:** `info-tr-onay.mjs --yaz` (p13.nasil[3] hash yenilendi) → `onaysiz.tr` = [] · `SOZ_374_INFO_ONAYSIZ` = [] · `x32-train-ders-info` B4 = 81 alanın TR `9bb10b4c6fab` + EN `44c97d27d9ef` sha256[:12] (`JSON.stringify(sıralı [yol, değer])`) + p13.nasil[3] / p10.nasil[0] bayt + defterde değil.

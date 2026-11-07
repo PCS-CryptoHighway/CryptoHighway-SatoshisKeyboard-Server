@@ -817,5 +817,12 @@
   "eski": "SHORT YOK · BU TOKEN İÇİN ÖDÜNÇ VEREN YOK",
   "yeni": "Short yok. Bu token için ödünç veren yok.",
   "kaynak": "m3-sebep"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/train.icerik.tr.json",
+  "anahtar": "sayfalar.train.ders.p02.nedir",
+  "eski": "Kural sabit ve yazılı. Yönü ve zamanı sen seçmezsin. Tek seçimin: bir stopun bakiyenden ne kadar götüreceği.",
+  "yeni": "Kural sabit ve yazılı. Yönü ve zamanı sen seçmezsin. Tek seçimin: stop tetiklenirse bakiyenden ne kadar gideceği.",
+  "kaynak": "x32-y9"
  }
 ]

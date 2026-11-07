@@ -69,6 +69,23 @@ describe('Blok 391 · KARAR 121 dalga 1 (İngilizce söze TR ek)', () => {
     expect(json('i18n/tr/boards.json')['katil.arena']).toBe('Burada görünmek için bir düello ya da Royale maçı bitir.');
   });
 
+  // X32-y9 (Onay 237 bulgusu): Y9 cins isme yapışık TR eki görür («stopsuz», «stopun»); TR sözü (bonus), başka söz olan
+  // eşleşme (ticker) ve kesmeli biçim (Y3'ün işi) dışarıda. Deneme bayrağı nöbetin kendi kalıbını koşar.
+  test('K6 Y9 yapışık ek: doğru ve yanlış örnekler', () => {
+    const dene = (s: string) =>
+      JSON.parse(spawnSync('python3', ['-I', path.join(KOK, 'tools/nobet/ek_391_guard.py'), '--y9-dene', s], { encoding: 'utf8' }).stdout);
+    expect(dene('GİRİŞTEN SONRA seçildiyse tur stopsuz açılır.')).toEqual(['stopsuz']);
+    expect(dene('Tek seçimin: bir stopun bakiyenden ne kadar götüreceği.')).toEqual(['stopun']);
+    expect(dene('Stoplar ve longlar')).toEqual(['Stoplar', 'longlar']);
+    expect(dene('tur stop olmadan açılır')).toEqual([]);
+    expect(dene('Setin bonusu')).toEqual([]);
+    expect(dene('Ticker: 2–8 harf')).toEqual([]);
+    expect(dene("Stop'u daraltırsan")).toEqual([]);
+    expect(json('info-tr/train.icerik.tr.json').sayfalar['train.ders.p02'].nedir).toBe(
+      'Kural sabit ve yazılı. Yönü ve zamanı sen seçmezsin. Tek seçimin: stop tetiklenirse bakiyenden ne kadar gideceği.',
+    );
+  });
+
   test('K3 Train P07 dersi ⓘ ile aynı söz', () => {
     expect(fs.readFileSync(path.join(SK, 'train/dersler/p07.json'), 'utf8')).toContain(
       'Tutarın orta fiyattan coin karşılığına çevrilir.',

@@ -32,6 +32,10 @@ EK 391 NÖBETİ — İngilizce söze TR ek · DERSLER KARAR 121 dalga 1 (+ 57 d 
   Y8 BEDEL / MALİYET (KARAR 133 a, Blok 466; yalnız Server, öbür depolar ayna dalgasında açar) — oyuncunun bir işlem için
      ödediği fiyat «bedel», ticaret maliyeti «maliyet»: TR cümlede «maliyet» ile reforge / malzeme / feda / scroll
      birlikte 0. Vakum: «maliyet» geçen TR cümle ≥ 20 (T rolü taranıyor ama dokunulmuyor).
+  Y9 YAPIŞIK EK (Onay 237 bulgusu, X32; yalnız Server, öbür depolar ayna dalgasında açar) — İngilizce cins isme (CINS)
+     yapışık TR eki 0: «stopsuz», «stopun» Y3'ün kesme kalıbından kaçıyordu (Y1 yalnız token/coin'in yapışık hâlini
+     görüyordu). Dışarıda: TR'de de kullanılan söz (`Y9_TR_SOZU`: bonus) ve eşleşmenin kendisi başka bir söz olduğunda
+     (ticker = tick + er; eşleşen bütün söz CINS ya da OZEL'deyse). Deneme: `--y9-dene "metin"` eşleşmeleri basar.
   V1 VAKUM — TR değer sayısı ≥ depo tabanı · serbest sınıf eşleşmesi ≥ 150 (tarayıcı kalıbı görüyor).
 """
 from __future__ import annotations
@@ -203,6 +207,18 @@ DALGA1 = [
     ("küçük harf streak + ek", re.compile(r"(?<![\w.])streak['’][a-zçğıöşü]")),
     ("küçük harf forge + ek", re.compile(r"(?<![\w.])forge['’][a-zçğıöşü]")),
 ]
+# Y9 · yapışık ek: token / coin Y1'de (DALGA1); bonus TR sözlüğünde de var («bonusu» TR yazımı).
+Y9_TR_SOZU = kume("bonus")
+Y9_EK = (r"(?:suz|süz|sız|siz|lu|lü|lı|li|un|ün|ın|in|nun|nün|u|ü|ı|i|a|e|ya|ye|da|de|ta|te|dan|den|tan|ten|"
+         r"lar|ler|la|le|cu|cü|cı|ci|çu|çü|çı|çi|luk|lük|lık|lik)[a-zçğıöşü]*")
+_Y9_SOZ = sorted(CINS - Y9_TR_SOZU - kume("coin token Coin Token COIN TOKEN"), key=len, reverse=True)
+Y9_KALIP = re.compile(rf"(?<![\w.'’-])({'|'.join(map(re.escape, _Y9_SOZ))})({Y9_EK})(?![\w'’])")
+
+
+def y9_eslesme(v: str) -> list[str]:
+    return [m.group(0) for m in Y9_KALIP.finditer(v) if m.group(0) not in CINS | OZEL and m.group(0).lower() not in {c.lower() for c in CINS | OZEL}]
+
+
 META = re.compile(r"KARAR \d|Blok \d|onay \d|20\d\d-\d\d-\d\d|\.swift|icerik\.json|denetleyen|\['’\]|\\[bdw]|\(\?:")
 
 
@@ -276,6 +292,11 @@ def main() -> int:
                         bulgu.append(f"Y8 bedel (KARAR 133 a → «bedel»): {f} {k} — {c[:110]}")
         if y8_cumle < 20:
             bulgu.append(f"V1 vakum: Y8 «maliyet» geçen TR cümle {y8_cumle} < 20")
+        for f, k, v in degerler + list(tr_ts_degerleri()):
+            if S2_KIMLIK.search(k) or S2_TEK_KIMLIK.fullmatch(v) or META.search(v):
+                continue
+            for e in y9_eslesme(v):
+                bulgu.append(f"Y9 cins isme yapışık ek «{e}» (KARAR 121 b): {f} {k} — {v[:90]}")
     eski_taban = sorted(taban - gorulen_taban)
     for soz, (hedef, neden) in KUME_KARARI.items():
         ic = {"OZEL": soz in OZEL, "CINS": soz in CINS}
@@ -342,4 +363,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "--y9-dene":
+        print(json.dumps(y9_eslesme(sys.argv[2]), ensure_ascii=False))
+        sys.exit(0)
     sys.exit(main())
