@@ -436,7 +436,7 @@ export interface KalipZilOlayi {
   veri?: Record<string, string>;
 }
 
-export type SeferBeklemesi = { p05Olcer: SeferDto['p05Olcer']; p03Izleme: SeferDto['p03Izleme']; p15Izleme: SeferDto['p15Izleme']; p16Izleme: SeferDto['p16Izleme'] };
+export type SeferBeklemesi = { p05Olcer: SeferDto['p05Olcer']; p03Izleme: SeferDto['p03Izleme']; p15Izleme: SeferDto['p15Izleme']; p16Izleme: SeferDto['p16Izleme']; p18Izleme: SeferDto['p18Izleme'] };
 /** Bekleme bağlamı: önizlemeninki + seferin turları (iç durum; yalnız sunucu okur) + tazelik eşiği. */
 export interface BeklemeBaglami extends Omit<OnizlemeBaglami, 'sorgu'> {
   tazeMs: number;
@@ -1077,7 +1077,7 @@ export class TurServisi implements HatServisi {
 
   /** R3-PLAN (g) · KARAR 146: açık seferin bekleme/izleme alanları (kalıp kancası); hata seferi düşürmez (null, loglanır). */
   private async bekleme(s: SkTrainSefer & { turlar: SkTrainTur[] }): Promise<SeferBeklemesi> {
-    const bos: SeferBeklemesi = { p05Olcer: null, p03Izleme: null, p15Izleme: null, p16Izleme: null };
+    const bos: SeferBeklemesi = { p05Olcer: null, p03Izleme: null, p15Izleme: null, p16Izleme: null, p18Izleme: null };
     const o = s.durum === 'ACIK' ? this.oynanabilir(s.dersId) : null;
     if (!o?.kalip.bekleme) return bos;
     const simdi = this.o.saat();

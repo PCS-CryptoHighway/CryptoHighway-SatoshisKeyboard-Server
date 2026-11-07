@@ -26,7 +26,7 @@
    "en",
    "tr"
   ],
-  "anahtar": 1887,
+  "anahtar": 1941,
   "grup": {
    "bar": 9,
    "deneme": 22,
@@ -55,13 +55,68 @@
    "caravan": 7,
    "ors": 88,
    "paket": 63,
-   "train": 902
+   "train": 956
   },
   "bekleyen": {
    "tr": []
   },
   "onaysiz": {
-   "tr": []
+   "tr": [
+    "train:p18.kart.sefer_one",
+    "train:p18.kart.sefer_other",
+    "train:p18.kart.sonPencere",
+    "train:p18.kart.buPencere",
+    "train:p18.kart.buPencereEtiket",
+    "train:p18.kart.henuzYok",
+    "train:p18.sayac_one",
+    "train:p18.sayac_other",
+    "train:p18.nobet",
+    "train:p18.pencereHacmi",
+    "train:p18.buPencere",
+    "train:p18.olcu.fiyat",
+    "train:p18.olcu.fark",
+    "train:p18.olcu.alinanSatilan",
+    "train:p18.olcu.farkPayi",
+    "train:p18.yukleniyor",
+    "train:p18.farkNotu",
+    "train:p18.cevrimdisi",
+    "train:p18.kesik",
+    "train:p18.doluyor",
+    "train:p18.pencereSuruyor",
+    "train:p18.birikimliFark",
+    "train:p18.olcuNotu",
+    "train:p18.sonPencereler",
+    "train:p18.tablo.okuma",
+    "train:p18.tablo.fark",
+    "train:p18.pencereYok",
+    "train:p18.cagri.baslik",
+    "train:p18.cagri.kisa",
+    "train:p18.cagriAcik",
+    "train:p18.cagriYok",
+    "train:p18.okuma.H",
+    "train:p18.okuma.A",
+    "train:p18.okuma.D",
+    "train:p18.okuma.B",
+    "train:p18.pencere",
+    "train:p18.cagriSoru",
+    "train:p18.secTalimat",
+    "train:p18.bant",
+    "train:p18.okumaSonuc",
+    "train:p18.ozet.itis",
+    "train:p18.ozet.itisYok",
+    "train:p18.deneme",
+    "train:p18.red.pencereKullanildi",
+    "train:p18.red.kartAcik",
+    "train:p18.isabetOrani",
+    "train:p18.defter.okuma",
+    "train:p18.defter.piyasa",
+    "train:p18.defter.son",
+    "train:p18.defterBos",
+    "train:p18.void.nodata",
+    "train:p18.karne.baslik",
+    "train:p18.karne.bos",
+    "train:p18.karne.sayilan"
+   ]
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",
@@ -94,7 +149,9 @@
    "train:p12.kalan": "p1",
    "train:p12.cumle.izleniyor": "p1",
    "train:p14.defter.sayac": "p1",
-   "train:kart.itki": "p1"
+   "train:kart.itki": "p1",
+   "train:p18.kart.sefer": "p1",
+   "train:p18.sayac": "p1"
   },
   "yerTutucu": {
    "deneme:acilim.aria": {
@@ -2783,6 +2840,172 @@
      "%4$@"
     ]
    },
+   "train:p18.kart.sefer_one": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:p18.kart.sefer_other": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:p18.sayac_one": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p18.sayac_other": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p18.pencere": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p18.bant": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:p18.okumaSonuc": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p18.ozet.itis": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:p18.ozet.itisYok": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p18.deneme": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:p18.karne.sayilan": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p01.olay.tpVurdu": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:p01.olay.slVurdu": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:p01.olay.void": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p11.olay.tpVurdu": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:p11.olay.tpVurduEksi": {
+    "en": [
+     "%1$@",
+     "%3$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%3$@",
+     "%2$@"
+    ]
+   },
+   "train:p11.olay.slVurdu": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:p11.olay.void": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
    "train:p17.yukseklik": {
     "en": [
      "%@"
@@ -2918,74 +3141,6 @@
     ]
    },
    "train:p17.atrBaslik": {
-    "en": [
-     "%@"
-    ],
-    "tr": [
-     "%@"
-    ]
-   },
-   "train:p01.olay.tpVurdu": {
-    "en": [
-     "%1$@",
-     "%2$@"
-    ],
-    "tr": [
-     "%1$@",
-     "%2$@"
-    ]
-   },
-   "train:p01.olay.slVurdu": {
-    "en": [
-     "%1$@",
-     "%2$@"
-    ],
-    "tr": [
-     "%1$@",
-     "%2$@"
-    ]
-   },
-   "train:p01.olay.void": {
-    "en": [
-     "%@"
-    ],
-    "tr": [
-     "%@"
-    ]
-   },
-   "train:p11.olay.tpVurdu": {
-    "en": [
-     "%1$@",
-     "%2$@"
-    ],
-    "tr": [
-     "%1$@",
-     "%2$@"
-    ]
-   },
-   "train:p11.olay.tpVurduEksi": {
-    "en": [
-     "%1$@",
-     "%3$@",
-     "%2$@"
-    ],
-    "tr": [
-     "%1$@",
-     "%3$@",
-     "%2$@"
-    ]
-   },
-   "train:p11.olay.slVurdu": {
-    "en": [
-     "%1$@",
-     "%2$@"
-    ],
-    "tr": [
-     "%1$@",
-     "%2$@"
-    ]
-   },
-   "train:p11.olay.void": {
     "en": [
      "%@"
     ],

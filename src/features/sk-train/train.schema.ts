@@ -274,6 +274,13 @@ export const DersKartiDtoSemasi = z
      */
     itki: z.object({ sayi: z.number().int().min(1), sembol: z.number().int().min(1), aralik: TrainAralikSemasi }).strict().nullable(),
     /**
+     * S-P18-1 (P18-PLAN §2 kare 1 · `kartAkis`): sefer = `sayi` sayılan pencere (P18: `ROUND`), `sembolSayisi` coin, `aralik`
+     * pencere mumu (pilot «6 WINDOWS · 3 COINS · 15M» → `train:p18.kart.sefer`, çoğul `p1`). Kanca S-P18-2'de (sabitlerden,
+     * ATMAZ — P14 E4 b); o güne dek üretici yazmaz. Opsiyonel (eski build toleransı, `akisKapsam` emsali); bu kalıp dışında null.
+     * S-P18-1 seçimi: plan `{aralik, sembolSayisi}` der; `sayi` pilot kartının ilk sayısı için eklendi (`itki` emsali).
+     */
+    akis: z.object({ sayi: z.number().int().min(1), sembolSayisi: z.number().int().min(1), aralik: TrainAralikSemasi }).strict().nullable().optional(),
+    /**
      * S-P12-3 (orkestra 11-07, 543 önerisi · KARAR 61): dersin sonucu kartın dışında bir yerde de okunuyorsa o yer — P12 «MIRROR IN ·
      * TRAIN › PROGRESS» (`train:kart.aynaYeri` + `.deger`) için `'ilerleme'`; öteki dersler null. iOS satırı ders kimliğinden DEĞİL bu
      * alandan çizer. Opsiyonel (eski build toleransı): üreticiler her zaman yazar; alanı tanımayan istemci satırı çizmez. `sure`u etkilemez.
@@ -501,6 +508,40 @@ export const P16IzlemeSatiriSemasi = z
   .strict();
 export const P16IzlemeSemasi = z.array(P16IzlemeSatiriSemasi);
 
+// ─── akis (P18) nöbet — S-P18-1 (P18-PLAN §3 «Uçlar» · «Hüküm gizliliği») ────────
+
+/** P18 dört okuma (pilot `READS`; H UYUM · A EMİLİM · D AYRIŞMA · B DENGE — `train:p18.okuma.<kod>`). */
+export const AKIS_OKUMALARI = ['H', 'A', 'D', 'B'] as const;
+const akisMs = z.number().int().nonnegative();
+/** Şerit noktası: dakika açılışı + pencere başından birikimli fark (Σ 2·tb − v); delikte null (istemci kırık çizer, KESİK). */
+export const AkisSeritNoktasiSemasi = z.object({ dakikaMs: akisMs, birikimli: z.number().finite().nullable() }).strict();
+/**
+ * W'nin hükmü (okuma · `dX` · `pX`): yalnız gizlilik kuralı açtığında gönderilir (kapanış + DUE_MS geçti ∧ bu seferde W'nin
+ * etkin kartı yok — üç sembolde birden, d1 E2 + K4). `dX` = (alınan − satılan) ÷ hacim (−1…+1); `pX` = (kapanış − açılış) ÷ ATR.
+ */
+export const AkisHukmuSemasi = z
+  .object({ W: akisMs, sym: z.string(), okuma: z.enum(AKIS_OKUMALARI), dX: z.number().finite().min(-1).max(1), pX: z.number().finite() })
+  .strict();
+/** Hükmü okunamayan pencere (kline deliği / `v = 0` / ATR dilimi ardışık değil) — pilot «KESİK». */
+export const AkisKesikSemasi = z.object({ W: akisMs, sym: z.string(), kesik: z.literal(true) }).strict();
+
+/**
+ * S-P18-1 · `SeferDto.p18Izleme` — fark nöbeti (pilot kare 2), sembol başına son 60 dk: 1m mumlar (fiyat çizgisi) · pencere
+ * şeritleri (her pencere başında 0) · oluşan dakikanın kısmi noktası · ATR (aralık birimi; okunamazsa null) · son pencerelerin
+ * hükmü (gizlilik kuralıyla; açılabilir W yoksa listede yok). Taze veri yoksa satır null değil, alan null (OFFLINE).
+ */
+export const P18IzlemeSatiriSemasi = z
+  .object({
+    sembol: z.string(),
+    atr: z.number().finite().positive().nullable(),
+    mumlar: z.array(z.object({ dakikaMs: akisMs, o: z.number().finite().positive(), h: z.number().finite().positive(), l: z.number().finite().positive(), c: z.number().finite().positive() }).strict()).max(61),
+    serit: z.array(AkisSeritNoktasiSemasi).max(61),
+    olusan: AkisSeritNoktasiSemasi.nullable(),
+    hukumler: z.array(z.union([AkisHukmuSemasi, AkisKesikSemasi])).max(5),
+  })
+  .strict();
+export const P18IzlemeSemasi = z.array(P18IzlemeSatiriSemasi);
+
 export const SeferDtoSemasi = z
   .object({
     id: z.string(),
@@ -534,6 +575,8 @@ export const SeferDtoSemasi = z
     p15Izleme: P15IzlemeSemasi.nullable(),
     /** S-P16-1 · P16 itki nöbeti (sembol başına aralık birimi · fiyat · ort. hacim · bu mum · son itkiler). Aynı null kuralı. */
     p16Izleme: P16IzlemeSemasi.nullable(),
+    /** S-P18-1 · P18 fark nöbeti (sembol başına 1m mumlar · şerit · oluşan dakika · ATR · gizlilikli hükümler). Aynı null kuralı. */
+    p18Izleme: P18IzlemeSemasi.nullable(),
     odul: OdulDtoSemasi.optional(),
   })
   .strict();
@@ -1931,6 +1974,112 @@ export const KabulRetKarnesiSemasi = z
   .strict();
 export type KabulRetKarnesi = z.infer<typeof KabulRetKarnesiSemasi>;
 
+// ─── akis (P18) — S-P18-1 (P18-PLAN §3 «Sözleşme» · kart durum tablosu · «Uçlar») ──────
+
+/** Kart durumu (d1 E1; tur durumu DEĞİL — motor turu `ACIK` tutar). Etkin: PENCERE · KAYIT · CAGRI; terminal: öteki üçü. */
+export const AKIS_KART_DURUMLARI = ['PENCERE', 'KAYIT', 'CAGRI', 'KILITLI', 'SECILMEDI', 'VOID'] as const;
+export const AKIS_ETKIN_KART_DURUMLARI = ['PENCERE', 'KAYIT', 'CAGRI'] as const;
+export const AKIS_VOID_NEDENLERI = ['nodata', 'offline'] as const;
+const akisSembolu = z.string().regex(/^[A-Z0-9]{2,20}$/);
+
+/**
+ * `POST /sefer/:id/tur` `karar` gövdesi (P18; ikili emsali, iki eylem): kart aç `{islem:'kart', sym}` — W'yi SUNUCU kendi saatinden
+ * belirler, istemci W yollayamaz (katı); seç `{islem:'sec', okuma}`. Liste (`SYMS` · `READS`) kalıp kapısıdır (400).
+ */
+export const AkisKarariSemasi = z.discriminatedUnion('islem', [
+  z.object({ islem: z.literal('kart'), sym: akisSembolu }).strict(),
+  z.object({ islem: z.literal('sec'), okuma: z.enum(AKIS_OKUMALARI) }).strict(),
+]);
+export type AkisKarari = z.infer<typeof AkisKarariSemasi>;
+
+/** Kilit sonrası ölçü (sunucu hesaplar, KARAR 146): hacimler taban birimde; `atr` aralık birimi ($). */
+export const AkisOlcuSemasi = z
+  .object({
+    dX: z.number().finite().min(-1).max(1),
+    pX: z.number().finite(),
+    alinan: z.number().finite().nonnegative(),
+    satilan: z.number().finite().nonnegative(),
+    atr: z.number().finite().positive(),
+    okuma: z.enum(AKIS_OKUMALARI),
+  })
+  .strict();
+/** Kilitten ÖNCE çizilen bantlar (girdiler açık, d1 K4): fiyat yatay bandı ($) · fark «itiş yok» bandı (birikimli fark birimi). */
+export const AkisBantSemasi = z
+  .object({ fiyatAlt: z.number().finite(), fiyatUst: z.number().finite(), farkAlt: z.number().finite(), farkUst: z.number().finite() })
+  .strict();
+
+/**
+ * Etkin kart (ara hâl 5–7): `W` pencere açılışı · `sonKararMs` yalnız CAGRI'da · `seri` W'nin 1m şeridi (≤ 15) · `deneme` yalnız
+ * KAYIT'ta (pilot «deneme n / 10») · `bant` ölçü yazılınca. **Hüküm (okuma · dX · pX) YOK** — kilitten önce gönderilmez (K4).
+ */
+export const AkisEtkinKartSemasi = z
+  .object({
+    sym: z.string(),
+    W: ms,
+    durum: z.enum(AKIS_ETKIN_KART_DURUMLARI),
+    sonKararMs: ms.nullable(),
+    bant: AkisBantSemasi.nullable(),
+    seri: z.array(AkisSeritNoktasiSemasi).max(15),
+    deneme: z.object({ n: z.number().int().min(0), tavan: z.number().int().min(1) }).strict().nullable(),
+  })
+  .strict();
+
+/** Defter satırı (pilot kare 4): okuma / seçim / isabet YALNIZ terminal kartta; `voidNeden` yalnız VOID'de. */
+export const AkisDefterSatiriSemasi = z
+  .object({
+    W: ms,
+    sym: z.string(),
+    durum: z.enum(AKIS_KART_DURUMLARI),
+    okuma: z.enum(AKIS_OKUMALARI).nullable(),
+    secim: z.enum(AKIS_OKUMALARI).nullable(),
+    isabet: z.boolean().nullable(),
+    voidNeden: z.enum(AKIS_VOID_NEDENLERI).nullable(),
+  })
+  .strict();
+
+/**
+ * `TurDto.gorunurDurum` — kalıp `akis` (senkron). `etkinKart` (yoksa null) · `son` = son KİLİTLİ kartın ölçüsü ve isabeti (kilitten
+ * sonra açılır; yoksa null) · `kartlar` defter · `turYeri`. Hüküm gizliliği kuralı (d1 E2) kalıbındır; şema yalnız alanı taşır.
+ */
+export const AkisGorunurDurumSemasi = z
+  .object({
+    etkinKart: AkisEtkinKartSemasi.nullable(),
+    son: z.object({ W: ms, sym: z.string(), secim: z.enum(AKIS_OKUMALARI), ol: AkisOlcuSemasi, isabet: z.boolean() }).strict().nullable(),
+    kartlar: z.array(AkisDefterSatiriSemasi),
+    turYeri: TurYeriSemasi.nullable(),
+  })
+  .strict();
+export type AkisGorunurDurum = z.infer<typeof AkisGorunurDurumSemasi>;
+
+/** GET /sefer/:id/onizleme — kalıp `akis`: piyasanın okumaları (`PIYASA_PENCERESI` × 3 sembol, gizlilik kuralıyla); okunamazsa null. */
+export const AkisOnizlemeDtoSemasi = z
+  .object({ kalip: z.literal('akis'), piyasa: z.array(z.union([AkisHukmuSemasi, AkisKesikSemasi])).max(3 * 672).nullable() })
+  .strict();
+export type AkisOnizlemeDto = z.infer<typeof AkisOnizlemeDtoSemasi>;
+
+const akisOkumaSayisi = z.object({ H: z.number().int().min(0), A: z.number().int().min(0), D: z.number().int().min(0), B: z.number().int().min(0) }).strict();
+const akisSecimSatiri = z.object({ n: z.number().int().min(0), isabet: z.number().int().min(0) }).strict();
+/**
+ * `SeferDto.karne` / `araKarne` — kalıp `akis` (pilot kare 5; tur = sefer, tek kaynak `karneJson`). `tembel` = sayılan kartlarda
+ * en sık ölçülen okuma (eşitlikte `TEMBEL_SIRASI` H → A → D → B) ve onun isabeti; `kazandi = isabet > tembel.isabet` (katı; ödül
+ * kapısı değil). `piyasa` aynı sayılan kartların pencerelerinde ölçülen okuma dağılımı. SEÇİLMEDİ ve VOID sayılmaz.
+ */
+export const AkisKarnesiSemasi = z
+  .object({
+    sayilan: z.number().int().min(0),
+    isabet: z.number().int().min(0),
+    tembel: z.object({ okuma: z.enum(AKIS_OKUMALARI), isabet: z.number().int().min(0) }).strict().nullable(),
+    kazandi: z.boolean().nullable(),
+    secim: z.object({ H: akisSecimSatiri, A: akisSecimSatiri, D: akisSecimSatiri, B: akisSecimSatiri }).strict(),
+    piyasa: akisOkumaSayisi,
+    secilmedi: z.number().int().min(0),
+    void: z.object({ n: z.number().int().min(0), nodata: z.number().int().min(0), offline: z.number().int().min(0) }).strict(),
+    cumle: z.array(CumleSatiriSemasi).nullable(),
+    puan: z.null(),
+  })
+  .strict();
+export type AkisKarnesi = z.infer<typeof AkisKarnesiSemasi>;
+
 /** Gövdeyi şemayla doğrular, verilen nesneyi AYNEN döndürür (Zod çıktısı anahtar sırasını şemaya çevirirdi — ham değer değişmesin). */
 export function sozlesmeyle<T>(sema: z.ZodType<unknown>, govde: T): T {
   sema.parse(govde);
@@ -2263,7 +2412,7 @@ export function seferDto(
   odul?: OdulDto,
   gorunurDurum?: (t: SkTrainTur) => Record<string, unknown> | null,
   araKarne: Record<string, unknown> | null = null,
-  bekleme: { p05Olcer: SeferDto['p05Olcer']; p03Izleme: SeferDto['p03Izleme']; p15Izleme?: SeferDto['p15Izleme']; p16Izleme?: SeferDto['p16Izleme'] } = { p05Olcer: null, p03Izleme: null },
+  bekleme: { p05Olcer: SeferDto['p05Olcer']; p03Izleme: SeferDto['p03Izleme']; p15Izleme?: SeferDto['p15Izleme']; p16Izleme?: SeferDto['p16Izleme']; p18Izleme?: SeferDto['p18Izleme'] } = { p05Olcer: null, p03Izleme: null },
 ): SeferDto {
   return SeferDtoSemasi.parse({
     id: s.id, dersId: s.dersId, durum: s.durum, baslangicP1x: guvenliSayi(s.baslangicP1x), bakiyeP1x: guvenliSayi(s.bakiyeP1x),
@@ -2273,6 +2422,7 @@ export function seferDto(
     p05Olcer: s.durum === 'ACIK' ? bekleme.p05Olcer : null, p03Izleme: s.durum === 'ACIK' ? bekleme.p03Izleme : null,
     p15Izleme: s.durum === 'ACIK' ? (bekleme.p15Izleme ?? null) : null,
     p16Izleme: s.durum === 'ACIK' ? (bekleme.p16Izleme ?? null) : null,
+    p18Izleme: s.durum === 'ACIK' ? (bekleme.p18Izleme ?? null) : null,
     ...(odul ? { odul } : {}),
   });
 }
