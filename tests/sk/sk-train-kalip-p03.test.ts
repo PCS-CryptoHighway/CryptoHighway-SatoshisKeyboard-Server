@@ -238,6 +238,7 @@ describe('V · vektör = pilotun kendi hesabı (gerçek mumlar)', () => {
           expect(son.ucretP1x).toBe(0);
           expect(son.netP1x).toBe(0);
           expect(s.netP1x).toBeNull();
+          expect(s.islem).toBe(false); // X28: defter başlığı «—» bu bayraktan (tur netP1x 0 = bakiye katkısı, işlem değil)
           return;
         }
         expect(son.dolumlar).toHaveLength(2);

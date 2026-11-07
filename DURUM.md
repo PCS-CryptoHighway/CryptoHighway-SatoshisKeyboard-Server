@@ -1,5 +1,12 @@
 # DURUM — Server
 
+## 2026-11-07 · 536 · X28 (Server) — ortak defter başlığı sözleşmesi: GEÇ «—» (P03+P15) + VOID olay satırında giriş ücreti · dal `sk-x28` ← sk 1cc78ee2 · **iniş orkestranın, iOS aynası 549**
+- **Ürün kodu değişmedi; veri zaten sunucuda.** Yalnız sözleşme testleri eklendi. Yeni TR metni yok → Onay yok.
+- **GEÇ / işlemsiz tur:** tur `netP1x` 0 kalır (sefer bakiyesine katkı; motor «KAPANDI tamsayı net» kuralı, P16 K5 emsali). «İşlem yok» bilgisi `sonuc.islem` false + `sonuc.netP1x` null (P03 `cagri` ve P15 `sikisma` aynı adlar). iOS başlıkta neti `sonuc.islem == false` iken «—» çizer (pilot P15 `pnl` null → «—»).
+- **VOID olay satırı:** `TurDto.ucretP1x` = girişte ödenen ücret (dolum ücretlerinin sunucu toplamı; giriş yoksa 0 → pilot «—»), `netP1x` null, sebep `sonuc.void`. Karne `void.ucretP1x` aynı sayı.
+- Testler: `sk-train-p15-db` X28 (SeferDto üstünden GEÇ KAPANDI + GİT→delik→VOID nodata) · `sk-train-kalip-p03` işlemsiz turda `sonuc.islem` false.
+- Kanıt: «hazır» satırında.
+
 ## 2026-11-07 · 536 · X27 — P15 karnesine `sayilan` (iOS HESAP İSTİSNASI kalkar, KARAR 61) · dal `sk-x27-sayilan` ← sk a48474ef · **iniş orkestranın, iOS aynası 549**
 - `SikismaKarnesiSemasi.sayilan` (int ≥ 0, zorunlu) = puanı biten SEÇİMLİ çağrılar (`sonuc.sayilir`: GİT + TERS + GEÇ); YOK, süren, VOID sayılmaz. `sikismaKarnesi` hesaplar; karne kancası ve kare 5 cümlesi aynı sayıyı kullanır. Yeni TR metni yok → Onay yok.
 - Ek alan: iOS'un bugünkü çözücüsü kırılmaz. Eski saklı karneJson'da alan yok — 549 alanı isteğe bağlı çözsün (yoksa GİT+TERS+GEÇ).

@@ -203,6 +203,34 @@ describe('D · P15 uçtan uca (DB)', () => {
     expect((await isler.tikle(new Date(simdi + 1_000))).p15Akis).toBe(0) // bir kez
   })
 
+  it('X28 · ortak defter başlığı sözleşmesi (SeferDto): GEÇ turu KAPANDI — tur netP1x 0 (bakiye katkısı) ama `sonuc.islem` false + `sonuc.netP1x` null → başlık «—»; GİT sonrası VOID — `ucretP1x` = girişte ödenen ücret, netP1x null, `sonuc.void` sebep', async () => {
+    const a = await cagriAc()
+    simdi += 3_000
+    await svc.kararVer(UID, a.turId, { karar: { secim: 'GEC' } })
+    simdi = MUMLAR[25]!.closeTime + 10_000
+    await svc.mumlariIsle(a.turId, MUMLAR.slice(20, 26), new Date(simdi))
+    const gec = (await svc.sefer(UID, a.seferId)).turlar.find((t) => t.id === a.turId)!
+    expect([gec.durum, gec.netP1x, gec.ucretP1x, gec.sonuc?.islem, gec.sonuc?.netP1x, gec.sonuc?.secim, gec.sonuc?.sayilir]).toEqual(['KAPANDI', 0, 0, false, null, 'GEC', true])
+
+    await prisma.skTrainDolum.deleteMany({})
+    await prisma.skTrainTur.deleteMany({})
+    await prisma.skTrainSefer.deleteMany({})
+    simdi = KIRILIM.openTime + 10_000
+    p15NobetBelleginiSil()
+    const b = await cagriAc()
+    simdi += 3_000
+    const acik = await svc.kararVer(UID, b.turId, { karar: { secim: 'GIT' } })
+    const girisUcreti = Number(acik.dolumlar[0]!.ucretP1x)
+    expect(girisUcreti).toBeGreaterThan(0)
+    simdi = MUMLAR[23]!.closeTime + 10_000
+    await svc.mumlariIsle(b.turId, [KIRILIM, MUMLAR[21]!, MUMLAR[23]!], new Date(simdi)) // 22. mum delik → VOID nodata
+    const sefer = await svc.sefer(UID, b.seferId)
+    const v = sefer.turlar.find((t) => t.id === b.turId)!
+    expect([v.durum, v.netP1x, v.ucretP1x, v.sonuc?.void]).toEqual(['VOID', null, girisUcreti, 'nodata'])
+    expect(v.dolumlar.map((d) => d.yon)).toEqual(['BUY'])
+    expect((sefer.araKarne as { void: unknown }).void).toEqual({ n: 1, ucretP1x: girisUcreti })
+  })
+
   it('oyuncunun seçimi perp bayatken 409 (tazelik kalıptan önce); taze perp ile kabul', async () => {
     const { turId } = await cagriAc()
     perpYasMs = TAZE_MS + 60_000
