@@ -20,6 +20,7 @@ import {
   itkiOlc,
   itkiSabitleri,
   itkiSinifi,
+  piyasaPayi,
   piyasaYollari,
   tembelOlcut,
   type ItkiAcilisi,
@@ -39,6 +40,11 @@ const S = {
   CALL_S: iz(60), ROUND: iz(6), SYMS: iz('BTCUSDT,ETHUSDT,SOLUSDT'), PIYASA_PENCERESI: iz(400),
 } as unknown as DersSabitleri
 const C = itkiSabitleri(S)
+// S-P16-3 (546 notu, seçenek a): M ≥ 2 — 1 mumluk yol penceresi ders tanımına aykırı (çoğul söz «12 mumda» M ≥ 2 varsayar)
+it('sabitler: M = 1 reddedilir (RangeError), M = 2 kabul', () => {
+  expect(() => itkiSabitleri({ ...S, M: iz(1) } as DersSabitleri)).toThrow(RangeError)
+  expect(itkiSabitleri({ ...S, M: iz(2) } as DersSabitleri).m).toBe(2)
+})
 
 const mum = (i: number, o: number, h: number, l: number, c: number, v = 1): Mum => ({ openTime: T0 + i * IV, open: o, high: h, low: l, close: c, volume: v, closeTime: T0 + (i + 1) * IV - 1 })
 /** 120 sakin mum (TR ≈ 1) + i=120 yukarı itki (aralık 3,3 · gövde 3,0 · hacim 3). */
@@ -94,6 +100,14 @@ describe('S · dört yol (pilot classify :434)', () => {
     expect(piyasaYollari(C, tam).DOGRUDAN).toBe(1)
     const bekleyen = [...sakin(), ITKI, ...sonra([103.1])]
     expect([piyasaYollari(C, bekleyen).bekleyen, piyasaYollari(C, bekleyen).itkiler.length]).toEqual([1, 1])
+    // S-P16-3: pay (KARARSIZ/bekleyen paydada değil) + toplam; kararlı itki yoksa pay null
+    expect(piyasaPayi({ DOGRUDAN: 1, GERI_TEST: 1, DINLENME: 0, BASARISIZ: 2, KARARSIZ: 3, bekleyen: 1 })).toEqual({ pay: { DOGRUDAN: 0.25, GERI_TEST: 0.25, DINLENME: 0, BASARISIZ: 0.5 }, toplam: 8 })
+    expect(piyasaPayi({ DOGRUDAN: 0, GERI_TEST: 0, DINLENME: 0, BASARISIZ: 0, KARARSIZ: 2, bekleyen: 1 })).toEqual({ pay: { DOGRUDAN: null, GERI_TEST: null, DINLENME: null, BASARISIZ: null }, toplam: 3 })
+    // S-P16-3: karar mumu j — kararlı yolda j, bekleyen (yol yok) ve KARARSIZ'da null
+    expect(piyasaYollari(C, tam).itkiler.map((e) => [e.yol, e.j])).toEqual([['DOGRUDAN', 1]])
+    expect(piyasaYollari(C, [...sakin(), ITKI, ...sonra([102.5, 103.5])]).itkiler.map((e) => [e.yol, e.j])).toEqual([['GERI_TEST', 2]])
+    expect(piyasaYollari(C, bekleyen).itkiler.map((e) => [e.yol, e.j])).toEqual([[null, null]])
+    expect(piyasaYollari(C, [...sakin(), ITKI, ...sonra(Array(12).fill(103.1))]).itkiler.map((e) => [e.yol, e.j])).toEqual([['KARARSIZ', null]])
     const delikli = [...sakin(), ITKI, ...sonra([103.1, 103.1, 103.1]).filter((_, j) => j !== 1)]
     expect([piyasaYollari(C, delikli).bekleyen, piyasaYollari(C, delikli).itkiler.length]).toEqual([0, 0])
   })
@@ -169,6 +183,7 @@ describe('K · kalıp', () => {
     const turlar = [r('DOGRUDAN', 'BASARISIZ'), r('BASARISIZ', 'BASARISIZ'), r('GERI_TEST', 'GERI_TEST'), r('DOGRUDAN', 'KARARSIZ'), r('YOK', 'BASARISIZ', false), { durum: 'VOID' as const, sonuc: { void: 'offline' } }]
     const k = itkiKarnesi(turlar)
     expect([k.puanlanan, k.isabet, k.tembel, k.kararsiz, k.kazandi, k.void]).toEqual([3, 2, { yol: 'BASARISIZ', isabet: 2 }, 1, false, { n: 1 }])
+    expect(k.sayilan).toBe(4) // S-P16-3: seçimli biten (YOK ve VOID dışarıda) — cümlenin n'i
     expect([k.secim.DOGRUDAN, k.secim.YOK]).toEqual([{ n: 2, isabet: 0, iska: 1 }, { n: 1, isabet: 0, iska: 0 }])
     const cumle = p16Cumleleri({ sayilan: 4, puanlanan: 3, isabet: 2, tembel: k.tembel, kararsiz: 1, secilen: '2/1/0/1', piyasa: '0/1/0/2' })
     expect(cumle.map((c) => c.anahtar)).toEqual(['puanlanan', 'isabet', 'tembel', 'kararsiz', 'dagilim'])
@@ -210,7 +225,7 @@ describe('E · kayıt eki', () => {
     const ek = itkiEkiKur(o)
     const on = await ek.onizleme!(b() as never)
     expect(ItkiOnizlemeDtoSemasi.safeParse(on).success).toBe(true)
-    expect(on).toMatchObject({ sonItki: { mumMs: ITKI.openTime, yon: 1, yol: 'DOGRUDAN', cagri: false }, piyasaYollari: { DOGRUDAN: 3, bekleyen: 0 } })
+    expect(on).toMatchObject({ sonItki: { mumMs: ITKI.openTime, yon: 1, yol: 'DOGRUDAN', j: 1, cagri: false }, piyasaYollari: { DOGRUDAN: 3, bekleyen: 0 }, piyasaPayi: { DOGRUDAN: 1, GERI_TEST: 0, DINLENME: 0, BASARISIZ: 0 }, piyasaToplam: 3 })
     const nb = (await ek.bekleme!(b([{ kalip: 'itki', karar: { ...ACILIS, sembol: 'ETHUSDT' } }]) as never)).p16Izleme!
     await ek.bekleme!(b() as never)
     expect(P16IzlemeSemasi.safeParse(nb).success).toBe(true)

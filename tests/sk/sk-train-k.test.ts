@@ -88,6 +88,7 @@ import {
   ItkiKarariSemasi,
   ItkiKarnesiSemasi,
   ItkiOnizlemeDtoSemasi,
+  ItkiSatiriSemasi,
   ItkiSonucSemasi,
   P16IzlemeSemasi,
   P15IzlemeSemasi,
@@ -155,9 +156,17 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     expect(ItkiGorunurDurumSemasi.safeParse(gd).success).toBe(true);
     expect(ItkiGorunurDurumSemasi.safeParse({ ...gd, yol: 'YOK', mumSayisi: 12, turYeri: { turNo: 1, yer: 6 } }).success).toBe(true);
     for (const x of [{ ...gd, yol: 'KARARSIZ' }, { ...gd, ol: { ...ol, govdeYuzdesi: 101 } }, { ...gd, fazla: 1 }]) expect(ItkiGorunurDurumSemasi.safeParse(x).success).toBe(false);
-    const satir = { sembol: 'BTCUSDT', mumMs: 1793836800000, yon: -1, yol: 'GERI_TEST', cagri: true };
-    expect(ItkiOnizlemeDtoSemasi.safeParse({ kalip: 'itki', sonItki: satir, buMum: ol, piyasaYollari: { DOGRUDAN: 3, GERI_TEST: 2, DINLENME: 1, BASARISIZ: 4, KARARSIZ: 1, bekleyen: 1 } }).success).toBe(true);
-    expect(ItkiOnizlemeDtoSemasi.safeParse({ kalip: 'itki', sonItki: null, buMum: null, piyasaYollari: null }).success).toBe(true);
+    const satir = { sembol: 'BTCUSDT', mumMs: 1793836800000, yon: -1, yol: 'GERI_TEST', j: 7, cagri: true };
+    // S-P16-3: j = karar mumu; yol yok / KARARSIZ → null; kararlı yolda zorunlu, ≥ 1 tamsayı; alan eksikse ret
+    for (const [x, ok] of [[{ ...satir, yol: 'KARARSIZ', j: null }, true], [{ ...satir, yol: null, j: null }, true], [{ ...satir, j: null }, false], [{ ...satir, yol: 'KARARSIZ', j: 12 }, false], [{ ...satir, yol: null, j: 3 }, false], [{ ...satir, j: 0 }, false], [{ ...satir, j: 1.5 }, false], [{ sembol: 'BTCUSDT', mumMs: 1, yon: 1, yol: 'DOGRUDAN', cagri: false }, false]] as const)
+      expect([x, ItkiSatiriSemasi.safeParse(x).success]).toEqual([x, ok]);
+    const pay = { DOGRUDAN: 0.3, GERI_TEST: 0.2, DINLENME: 0.1, BASARISIZ: 0.4 };
+    const onz = { kalip: 'itki', sonItki: satir, buMum: ol, piyasaYollari: { DOGRUDAN: 3, GERI_TEST: 2, DINLENME: 1, BASARISIZ: 4, KARARSIZ: 1, bekleyen: 1 }, piyasaPayi: pay, piyasaToplam: 12 };
+    expect(ItkiOnizlemeDtoSemasi.safeParse(onz).success).toBe(true);
+    expect(ItkiOnizlemeDtoSemasi.safeParse({ kalip: 'itki', sonItki: null, buMum: null, piyasaYollari: null, piyasaPayi: null, piyasaToplam: null }).success).toBe(true);
+    // S-P16-3: pay KARARSIZ taşımaz, 0–1 oran (yüzde değil); toplam tamsayı; alanlar zorunlu (sunucu her zaman yazar)
+    for (const x of [{ ...onz, piyasaPayi: { ...pay, KARARSIZ: 1 } }, { ...onz, piyasaPayi: { ...pay, DOGRUDAN: 30 } }, { ...onz, piyasaToplam: 1.5 }, { ...onz, piyasaToplam: undefined }])
+      expect(ItkiOnizlemeDtoSemasi.safeParse(x).success).toBe(false);
     const iz = [{ sembol: 'BTCUSDT', aralikBirim: 210.5, fiyat: 84000, ortHacim: 120, buMum: null, sonItkiler: [satir, satir, satir] }];
     expect(P16IzlemeSemasi.safeParse(iz).success).toBe(true);
     expect(P16IzlemeSemasi.safeParse([{ ...iz[0], sonItkiler: [satir, satir, satir, satir] }]).success).toBe(false);
@@ -167,14 +176,15 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     expect(ItkiSonucSemasi.safeParse({ ...sonuc, sonucTuru: 'KARARSIZ', yol: 'KARARSIZ', isabet: null, j: null }).success).toBe(true);
     for (const x of [{ ...sonuc, netP1x: 0 }, { ...sonuc, secim: 'KARARSIZ' }]) expect(ItkiSonucSemasi.safeParse(x).success).toBe(false);
     const s0 = { n: 0, isabet: 0, iska: 0 };
-    const karne = { puanlanan: 6, isabet: 3, tembel: { yol: 'BASARISIZ', isabet: 2 }, kararsiz: 1, kazandi: true, secim: { DOGRUDAN: { n: 2, isabet: 1, iska: 1 }, GERI_TEST: s0, DINLENME: s0, BASARISIZ: { n: 4, isabet: 2, iska: 2 }, YOK: s0 }, void: { n: 0 }, cumle: null, puan: null };
+    const karne = { puanlanan: 6, isabet: 3, tembel: { yol: 'BASARISIZ', isabet: 2 }, kararsiz: 1, kazandi: true, sayilan: 7, secim: { DOGRUDAN: { n: 2, isabet: 1, iska: 1 }, GERI_TEST: s0, DINLENME: s0, BASARISIZ: { n: 4, isabet: 2, iska: 2 }, YOK: s0 }, void: { n: 0 }, cumle: null, puan: null };
     expect(ItkiKarnesiSemasi.safeParse(karne).success).toBe(true);
+    for (const x of [{ ...karne, sayilan: -1 }, { ...karne, sayilan: 1.5 }, { ...karne, sayilan: undefined }]) expect(ItkiKarnesiSemasi.safeParse(x).success).toBe(false); // S-P16-3
     for (const x of [{ ...karne, puan: 1 }, { ...karne, tembel: { yol: 'KARARSIZ', isabet: 1 } }, { ...karne, odul: {} }]) expect(ItkiKarnesiSemasi.safeParse(x).success).toBe(false);
   });
   it('S-P16-1 · i18n: 56 P16 anahtarı EN + TR aynı yer tutucularla; Onay 235 ONAY → defterde değil; ortak rol sözleri P10 karne · P09 · P15 · P03 anahtarlarında (kopya yok)', () => {
     const oku = (d: string) => JSON.parse(fs.readFileSync(path.join(__dirname, `../../src/content/sk/i18n/${d}/train.json`), 'utf8')) as Record<string, string>;
     const [EN, TR] = [oku('en'), oku('tr')];
-    const P16_1N = new Set(['p16.kapanisNotu', 'p16.okunuyor', 'p16.kararYok', 'p16.kararMumu', 'p16.cagri.satir']); // S-P16-1n: ayrı test, kendi Onay'ı
+    const P16_1N = new Set(['p16.kapanisNotu', 'p16.okunuyor', 'p16.kararYok', 'p16.kararMumu', 'p16.cagri.satir', 'p16.karakter.bekliyor']); // S-P16-1n: ayrı test, kendi Onay'ı
     const p16 = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p16.') && !P16_1N.has(k)).sort();
     expect(p16(EN)).toEqual(p16(TR));
     expect(p16(EN)).toHaveLength(56);
@@ -208,6 +218,14 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '../../src/content/sk/index.json'), 'utf8'));
     expect(manifest.i18n.cogul['train:kart.itki']).toBe('p1');
     expect(Object.keys(B).map((k) => `train:${k}`).filter((k) => manifest.i18n.onaysiz.tr.includes(k))).toEqual([]); // Onay 242 ONAY
+  });
+  it('S-P16-3 · i18n: karne bekleme satırı `p16.karakter.bekliyor` pilot P16-T106 :823 baytında (ROUND 6 yazılı, P15 emsali biçim); onaysız defterde', () => {
+    const oku = (d: string) => JSON.parse(fs.readFileSync(path.join(__dirname, `../../src/content/sk/i18n/${d}/train.json`), 'utf8')) as Record<string, string>;
+    const [EN, TR] = [oku('en'), oku('tr')];
+    expect([EN['p16.karakter.bekliyor'], TR['p16.karakter.bekliyor']]).toEqual(['The sentence comes after 6 called impulses, from your own calls.', 'Cümle 6 çağrılı itkiden sonra, senin çağrılarınla gelir.']);
+    expect([EN['p15.karakter.bekliyor']!.startsWith('The sentence comes after '), TR['p15.karakter.bekliyor']!.startsWith('Cümle ')]).toEqual([true, true]); // aynı rol, aynı biçim
+    const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '../../src/content/sk/index.json'), 'utf8'));
+    expect(manifest.i18n.onaysiz.tr).toContain('train:p16.karakter.bekliyor');
   });
   it('S-P15-1 · sözleşme: akış rozeti sınıfı sayılarla tutarlı (pilot sırası); oyuncu gövdesi rozet taşıyamaz; görünür durum katı', () => {
     const R = (sinif: string, s: number | null, k: number | null, kismi: boolean) =>

@@ -183,6 +183,7 @@ import {
   itkiIstemciKarari,
   itkiKalibi,
   itkiKarnesi,
+  piyasaPayi,
   itkiKopusVoidEdilirMi,
   itkiSabitleri,
   itkiTurAcIsle,
@@ -1722,9 +1723,11 @@ export function itkiEkiKur(o: P16Okuyuculari): KalipEki {
       return ItkiOnizlemeDtoSemasi.parse({
         kalip: 'itki',
         // Önizleme seferin turlarını görmez → `cagri` false (kart satırı yalnız sembol · yön · saat · yol çizer).
-        sonItki: son ? { sembol: son.sembol, mumMs: son.itkiMumMs, yon: son.yon, yol: son.yol, cagri: false } : null,
+        sonItki: son ? { sembol: son.sembol, mumMs: son.itkiMumMs, yon: son.yon, yol: son.yol, j: son.j, cagri: false } : null,
         buMum: olusanOlcu(acik, ilk?.atr ?? null, ilk?.ortHacim ?? null),
         piyasaYollari: yollar,
+        piyasaPayi: yollar ? piyasaPayi(yollar).pay : null,
+        piyasaToplam: yollar ? piyasaPayi(yollar).toplam : null,
       });
     },
     /** P16 nöbeti: sembol başına aralık birimi · fiyat · ort. hacim · bu mum · son itkiler ≤ 3 (çağrı açıldı mı). */
@@ -1739,7 +1742,7 @@ export function itkiEkiKur(o: P16Okuyuculari): KalipEki {
         const acik = await o.acikMum(sym, c.aralik, acikAn(c, p)).catch(() => null);
         satirlar.push({
           sembol: sym, aralikBirim: p.atr, fiyat: canli.fiyat, ortHacim: p.ortHacim, buMum: olusanOlcu(acik, p.atr, p.ortHacim),
-          sonItkiler: p.itkiler.slice(0, 3).map((e) => ({ sembol: sym, mumMs: e.itkiMumMs, yon: e.yon, yol: e.yol, cagri: turlar.some((k) => k.sembol === sym && k.itkiMumMs === e.itkiMumMs) })),
+          sonItkiler: p.itkiler.slice(0, 3).map((e) => ({ sembol: sym, mumMs: e.itkiMumMs, yon: e.yon, yol: e.yol, j: e.j, cagri: turlar.some((k) => k.sembol === sym && k.itkiMumMs === e.itkiMumMs) })),
         });
       }
       return { p16Izleme: satirlar.length ? P16IzlemeSemasi.parse(satirlar) : null };

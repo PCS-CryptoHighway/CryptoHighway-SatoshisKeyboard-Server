@@ -13,7 +13,7 @@ SI = 'src/features/sk-train/sunucu.isleri.ts'
 KL = 'src/features/sk-train/kalip/itki.ts'
 OK = 'src/features/sk-train/p16.okuma.ts'
 SI = 'src/features/sk-train/sunucu.isleri.ts'
-TEST = ['tests/sk/sk-train-kalip-p16.test.ts', 'tests/sk/sk-train-p16-db.test.ts', 'tests/sk/sk-train-spot-butce.test.ts']  # X43: b05 kapısı spot.butce'de
+TEST = ['tests/sk/sk-train-kalip-p16.test.ts', 'tests/sk/sk-train-p16-db.test.ts', 'tests/sk/sk-train-spot-butce.test.ts', 'tests/sk/sk-train-p16-vektor.test.ts', 'tests/sk/sk-train-k.test.ts']  # X43: b05 kapısı spot.butce'de
 
 MUTANTLAR = [
     ('a01-atr-dilimi-kayik', KL, "atr = wilderAtr(mumlar.slice(i - c.atrLook, i), c.atrN)", "atr = wilderAtr(mumlar.slice(i - c.atrLook + 1, i + 1), c.atrN)"),
@@ -47,6 +47,16 @@ MUTANTLAR = [
     ('c04-bekleme-yok', SI, "        if (yeniden && t < deneme!.sonrakiMs) continue;", "        if (yeniden && t < 0) continue;"),
     ('c05-butce-sorulmaz', SI, "        if (yeniden && this.o.p16Butce && !(await this.o.p16Butce(t))) continue;", "        if (yeniden && this.o.p16Butce && t < 0) continue;"),
     ('c06-istisna-hata-sayilmaz', SI, "const r = await (this.o.p16Mumlar ?? this.o.mumlar).getir(s0, a0, b0, l0).catch(() => null);", "const r = await (this.o.p16Mumlar ?? this.o.mumlar).getir(s0, a0, b0, l0).catch(() => [] as Mum[]);"),
+    # S-P16-3 (546 notları): karar mumu j · M ≥ 2
+    ('d01-m-en-az-1', KL, "    m: tamsayi(s, 'M', 2),", "    m: tamsayi(s, 'M', 1),"),
+    ('d02-j-kararsizda-dolu', KL, "j: s.yol === null || s.yol === 'KARARSIZ' ? null : s.j })", "j: s.yol === null ? null : s.j })"),
+    ('d03-j-hep-null', KL, "j: s.yol === null || s.yol === 'KARARSIZ' ? null : s.j })", "j: null })"),
+    ('d04-satir-j-tutarsiz', 'src/features/sk-train/train.schema.ts', "  .refine((s) => (s.yol === null || s.yol === 'KARARSIZ' ? s.j === null : s.j !== null), { message: 'j yalnız kararlı yolda dolu' });", "  .refine((s) => s.j !== -1, { message: 'j yalnız kararlı yolda dolu' });"),
+    ('d05-karne-sayilan-puanlanan', KL, "    sayilan: sayilan.length,", "    sayilan: puanlanan.length,"),
+    ('d06-pay-kararsiz-paydada', KL, "  const karar = ITKI_YOLLARI.reduce((s, k) => s + y[k], 0)", "  const karar = ITKI_YOLLARI.reduce((s, k) => s + y[k], 0) + y.KARARSIZ"),
+    ('d07-toplam-bekleyensiz', KL, "  return { pay, toplam: karar + y.KARARSIZ + y.bekleyen }", "  return { pay, toplam: karar + y.KARARSIZ }"),
+    ('d08-pay-sifir-null-degil', KL, "karar > 0 ? y[k] / karar : null", "karar > 0 ? y[k] / karar : 0"),
+    ("d09-pay-yuzde", KL, "karar > 0 ? y[k] / karar : null", "karar > 0 ? (y[k] / karar) * 100 : null"),
 ]
 
 

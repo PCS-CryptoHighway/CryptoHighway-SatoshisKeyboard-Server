@@ -19,6 +19,7 @@ import {
   itkiOlc,
   itkiSabitleri,
   itkiSinifi,
+  piyasaPayi,
   piyasaYollari,
   type ItkiDurumu,
   type ItkiSonucYolu,
@@ -113,7 +114,14 @@ describe('P · piyasa yolları (400 mumluk gerçek pencere)', () => {
     const r = piyasaYollari(C, mumlar)
     const { itkiler, ...sayim } = r
     expect(sayim).toEqual(p.sayim)
+    // S-P16-3: pay 0–1 oran (pilot defter :770–771 yüzdesi ÷ 100, payda = kararlı dört yol) + toplam (pilot hist.length)
+    const { pay, toplam } = piyasaPayi(r)
+    const karar = p.sayim.DOGRUDAN! + p.sayim.GERI_TEST! + p.sayim.DINLENME! + p.sayim.BASARISIZ!
+    expect(pay).toEqual({ DOGRUDAN: (p.sayim.DOGRUDAN! / karar), GERI_TEST: (p.sayim.GERI_TEST! / karar), DINLENME: (p.sayim.DINLENME! / karar), BASARISIZ: (p.sayim.BASARISIZ! / karar) })
+    expect(toplam).toBe(p.itkiler.length)
     expect(itkiler.map((e) => [e.itkiMumMs, e.yon, e.yol])).toEqual(p.itkiler.map((e) => [e.mumMs, e.yon, e.yol]))
+    // S-P16-3: karar mumu j = pilotun j'si (kararlı yolda); yol yok / KARARSIZ → null (pilot «—»)
+    expect(itkiler.map((e) => e.j)).toEqual(p.itkiler.map((e) => (e.yol === null || e.yol === 'KARARSIZ' ? null : e.j)))
   })
 })
 
@@ -157,6 +165,8 @@ describe('K · karne + cümle (12 tembel dizisi)', () => {
     })
     const k = karne(S, { durum: 'BITTI', turlar } as never) as ItkiKarnesi
     const b = t.beklenen
+    expect(k.sayilan).toBe(t.secim.filter((s) => s !== 'YOK').length) // S-P16-3: cümlenin n'i sunucudan
+    expect(deger(k, 'puanlanan', 'n')).toBe(k.sayilan)
     expect([k.puanlanan, k.isabet, k.kararsiz, k.tembel, k.kazandi]).toEqual([b.puanlanan, b.isabet, b.kararsiz, b.tembel && { yol: b.tembel.yol, isabet: b.tembel.isabet }, b.kazandi])
     // Cümle değerleri pilotun kendi cümlesiyle (EN + TR): sayılar, tembel yolun kısa adı, A/B/C/D dağılımı.
     const en = /^(\d+) of your (\d+) impulses were scored; you called (\d+) right\.(?: Picking (.+) every time would have hit (\d+)\.)?(?: (\d+) undecided\.)?$/.exec(t.pilotCumle.en[0]!)

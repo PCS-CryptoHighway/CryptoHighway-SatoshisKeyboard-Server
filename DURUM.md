@@ -1,5 +1,15 @@
 # DURUM — Server
 
+## 2026-11-07 · 536 · S-P16-3 — 546 notları: KARARSIZ kısa adı · son itki satırında j · M ≥ 2 · dal `sk-p16-3` ← sk 2d682ed9
+- (1) `p16.yolKisa.KARARSIZ` YAZILMADI: pilot baytı `PL.U = ['UNDECIDED','KARARSIZ']` (:621, `pL('U')` :624) = onaylı `p09.durum.mixed` «UNDECIDED»/«KARARSIZ» birebir; aynı rol tek söz (KARAR 57) ve S-P16-1 sözleşme testi P16 değerlerinde «UNDECIDED» kopyasını yasaklar → iOS kısa adı `p09.durum.mixed`ten okur (yeni TR yok, Onay gerekmez).
+- (2) `ItkiSatiriSemasi.j`: karar mumu (pilot :725 «MUM» sütunu), int ≥ 1; yol yok / KARARSIZ → null (pilot «—»), kararlı yolda zorunlu (refine). Kaynak `piyasaYollari` itkilerinde `j` (`PiyasaItkisi`); nöbet `sonItkiler` + önizleme `sonItki` yazar. C-P16 vektörü j'yi pilotla birebir doğrular.
+- (3) M çoğulu seçenek (a): `itkiSabitleri` M en az 2 (1 mumluk pencere ders tanımına aykırı) → iOS `kapanisNotu`/`kararYok` istisna satırları kaldırılabilir.
+- (4) KARAR 61 (P15 X27 emsali): `ItkiKarnesi.sayilan` = biten seçimli çağrı (YOK ve VOID dışarıda) — cümlenin n'i. Karne bekleme satırı `train:p16.karakter.bekliyor` EN «The sentence comes after 6 called impulses, from your own calls.» · TR «Cümle 6 çağrılı itkiden sonra, senin çağrılarınla gelir.» (pilot :823 `k5-c1`; ROUND yazılı, `p15.karakter.bekliyor` biçimi) → onaysız defter 1 (manifest 1816), TR Onay orkestranın.
+- (5) KARAR 61: önizleme `piyasaPayi` (kararlı dört yolun 0–1 oranı, P10 `isabetOrani` emsali — orkestra 11-07; payda DOGRUDAN+GERI_TEST+DINLENME+BASARISIZ, KARARSIZ payı yok; kararlı yoksa null) + `piyasaToplam` (pilot `hist.length`: dört yol + KARARSIZ + bekleyen). `piyasaYollari` sözlüğünün yanına ayrı alan (sayı sözlüğünün biçimi bozulmasın); yüzde biçimi ve yuvarlama istemcinin (`pc0`).
+- (1) orkestra onayı (11-07): yolKisa.KARARSIZ/YOK yazılmadı — iOS `p09.durum.mixed` / `p03.secilmedi`.
+- Testler: `sk-train-k` (satır j 8 vaka · karne sayilan ret · önizleme pay/toplam ret · bekleme satırı baytı) · `kalip-p16` (j dört hâl · M=1 ret · sayilan · pay/toplam) · `p16-vektor` (j · pay/toplam pilot sayımından · sayilan = cümle n'i). Mutasyon `train_p16_2` 36 (+d01–d09).
+- Kanıt: aşağıda.
+
 ## 2026-11-07 · 536 · S-P16-1n — P16 i18n eki: kart satırı + 5 ara hâl sözü (546 iOS bulgusu) · dal `sk-p16-1n` (d6edde1f üstü) · **TR Onay 242 ONAY (7/7) → mühürlendi (S-P16-1nm)**
 - `train:kart.itki_one/_other` (p1 itki sayısı · p2 coin sayısı · p3 = `train:p11.mum.<aralik>`, kart `itki` alanından; çoğul p1, TR one = other) — pilot kare 1 «6 IMPULSES · 3 COINS · 15M / 6 İTKİ · 3 COIN · 15DK». «COIN» TR'de onaylı kullanım (`yayma.coin`, `p16.ucCoin` Onay 235).
 - `p16.kapanisNotu` (p1 = M) · `p16.okunuyor` (p1 = n, p2 = M) · `p16.kararYok` (p1 = M) · `p16.kararMumu` (p1 = j; pilot EN «… of 12», TR toplamı söylemez → I5 parite için EN «Decided at candle {{p1}}», 12 sabit yazılmaz) · `p16.cagri.satir` (p1 saat · p2 kapanış · p3–p4 aralık uçları, sırayı istemci yöne göre verir). Baytlar pilot P16-T106 :646–650 · :668.

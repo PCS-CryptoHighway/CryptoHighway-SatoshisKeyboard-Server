@@ -472,10 +472,18 @@ const itkiOran = z.number().finite().nonnegative();
 /** Üç ölçü (pilot «bu mum» `x× · x× · %`): aralık ÷ ATR · hacim ÷ ort. hacim · gövde ÷ aralık × 100. */
 export const ItkiOlcuSemasi = z.object({ aralikBirim: itkiOran, hacimKati: itkiOran, govdeYuzdesi: z.number().finite().min(0).max(100) }).strict();
 
-/** Son itki satırı (nöbet ≤ 3, önizleme 1): itki mumu, yön, piyasanın yolu (henüz yoksa null), bu sefere çağrı açıldı mı. */
+/**
+ * Son itki satırı (nöbet ≤ 3, önizleme 1): itki mumu, yön, piyasanın yolu (henüz yoksa null), bu sefere çağrı açıldı mı.
+ * S-P16-3 (546 notu): `j` = yolun karar verdiği mum (pilot son itkiler satırı :725 «MUM» sütunu); yol yok ya da KARARSIZ → null
+ * (pilot «—»; okunan/M ara hâli istemcide değil — KARARSIZ'da j yok). Yolu olan satırda j zorunlu dolu.
+ */
 export const ItkiSatiriSemasi = z
-  .object({ sembol: z.string(), mumMs: z.number().int().nonnegative(), yon: z.union([z.literal(1), z.literal(-1)]), yol: z.enum(ITKI_SONUC_YOLLARI).nullable(), cagri: z.boolean() })
-  .strict();
+  .object({
+    sembol: z.string(), mumMs: z.number().int().nonnegative(), yon: z.union([z.literal(1), z.literal(-1)]), yol: z.enum(ITKI_SONUC_YOLLARI).nullable(),
+    j: z.number().int().min(1).nullable(), cagri: z.boolean(),
+  })
+  .strict()
+  .refine((s) => (s.yol === null || s.yol === 'KARARSIZ' ? s.j === null : s.j !== null), { message: 'j yalnız kararlı yolda dolu' });
 
 /**
  * S-P16-1 · `SeferDto.p16Izleme` — itki nöbeti (pilot kare 2): sembol başına aralık birimi (ATR, $) · son fiyat · ort. hacim
@@ -1675,6 +1683,17 @@ export const ItkiOnizlemeDtoSemasi = z
       .object({ DOGRUDAN: z.number().int().min(0), GERI_TEST: z.number().int().min(0), DINLENME: z.number().int().min(0), BASARISIZ: z.number().int().min(0), KARARSIZ: z.number().int().min(0), bekleyen: z.number().int().min(0) })
       .strict()
       .nullable(),
+    /**
+     * S-P16-3 (KARAR 61; pilot defter :770–773): kararlı dört yolun PAYI (0–1 oran, P10 `isabetOrani` emsali) = yol ÷ (DOGRUDAN +
+     * GERI_TEST + DINLENME + BASARISIZ) — KARARSIZ ve bekleyen paydada değil, KARARSIZ'ın payı yok (pilot «—»); kararlı itki yoksa
+     * hepsi null. Yüzde biçimi ve yuvarlama istemcinin (pilot `pc0`, 0 ondalık). `piyasaYollari` null ise null.
+     */
+    piyasaPayi: z
+      .object({ DOGRUDAN: z.number().min(0).max(1).nullable(), GERI_TEST: z.number().min(0).max(1).nullable(), DINLENME: z.number().min(0).max(1).nullable(), BASARISIZ: z.number().min(0).max(1).nullable() })
+      .strict()
+      .nullable(),
+    /** S-P16-3: penceredeki bütün itkiler (dört yol + KARARSIZ + bekleyen; pilot `hist.length`, «N · 3 COIN»). `piyasaYollari` null ise null. */
+    piyasaToplam: z.number().int().min(0).nullable(),
   })
   .strict();
 export type ItkiOnizlemeDto = z.infer<typeof ItkiOnizlemeDtoSemasi>;
@@ -1714,6 +1733,8 @@ export const ItkiKarnesiSemasi = z
     tembel: z.object({ yol: z.enum(ITKI_YOLLARI), isabet: z.number().int().min(0) }).strict().nullable(),
     kararsiz: z.number().int().min(0),
     kazandi: z.boolean().nullable(),
+    /** S-P16-3 (KARAR 61, P15 X27 emsali): biten SEÇİMLİ (sayılan) çağrı sayısı — cümlenin «n»i; istemci saymaz. */
+    sayilan: z.number().int().min(0),
     secim: z.object({ DOGRUDAN: itkiSecimSatiri, GERI_TEST: itkiSecimSatiri, DINLENME: itkiSecimSatiri, BASARISIZ: itkiSecimSatiri, YOK: itkiSecimSatiri }).strict(),
     void: z.object({ n: z.number().int().min(0) }).strict(),
     cumle: z.array(CumleSatiriSemasi).nullable(),

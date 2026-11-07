@@ -765,14 +765,14 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     expect([muhur(TR), muhur(EN)]).toEqual(['eaa650fe9434', '842720b9fb10']);
     const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
     expect(ks.filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
-    expect(manifest.i18n.onaysiz.tr).toEqual([]);
+    expect(manifest.i18n.onaysiz.tr.filter((k: string) => ks.includes(k.replace(/^train:/, '')))).toEqual([]); // S-P16-3: başka söz (karakter.bekliyor) defterde olabilir
   });
 
   it('onay 235: P16 (S-P16-1) 56 satır TR + EN onaylı baytta (tek mühür, pilot baytı); defter boş', () => {
     // `DENETIM-TR-ONAY-235.md` (başka göz): 56/56 ONAY, değişiklik yok. Mühür = sha256[:12] of JSON [[anahtar, değer], …] anahtar sırasıyla.
     const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
     // S-P16-1n: kart/ara hâl sözleri Onay 235'ten sonra doğdu (pilot baytı, 546 bulgusu) → bu mührün dışında; kendi mührü Onay 242.
-    const P16_1N = new Set(['p16.kapanisNotu', 'p16.okunuyor', 'p16.kararYok', 'p16.kararMumu', 'p16.cagri.satir']);
+    const P16_1N = new Set(['p16.kapanisNotu', 'p16.okunuyor', 'p16.kararYok', 'p16.kararMumu', 'p16.cagri.satir', 'p16.karakter.bekliyor']); // S-P16-3: karne bekleme satırı kendi Onay'ını bekler
     const p16 = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p16.') && !P16_1N.has(k)).sort();
     expect(p16(TR)).toEqual(p16(EN));
     expect(p16(TR)).toHaveLength(56);

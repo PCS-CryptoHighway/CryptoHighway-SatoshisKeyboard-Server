@@ -16,7 +16,7 @@ import type { Mum } from '../market/klines.service';
 import { wilderAtr } from './atr';
 import { P16_SPOT_TAVANI, SPOT_KLINES_AGIRLIGI, spotAyir, spotCevapYaz, spotKapiBekleMs, spotKapisiAcikMi, type SpotRedisi } from '../market/spot.butce';
 import { BINANCE_AJANI } from './binance.ajani';
-import { piyasaYollari, type ItkiMumu, type ItkiSabitleri, type ItkiSonucYolu } from './kalip/itki';
+import { piyasaYollari, type ItkiSabitleri, type ItkiSonucYolu, type PiyasaItkisi } from './kalip/itki';
 
 export interface AcikMum { openTime: number; open: number; high: number; low: number; close: number; volume: number }
 
@@ -128,7 +128,7 @@ export function acikMumSatiri(satir: unknown, acilisMs: number): AcikMum | null 
 export interface P16PiyasaOkumasi {
   yollar: Record<ItkiSonucYolu | 'bekleyen', number>;
   /** Penceredeki itkiler, en yeni önce. */
-  itkiler: Array<ItkiMumu & { yol: ItkiSonucYolu | null }>;
+  itkiler: PiyasaItkisi[];
   /** Oluşan mum için aralık birimi (son ATR_LOOK kapanmış) ve ort. hacim (son VOL_N); delik/eksikse null. */
   atr: number | null;
   ortHacim: number | null;

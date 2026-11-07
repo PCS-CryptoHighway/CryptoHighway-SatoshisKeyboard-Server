@@ -96,7 +96,7 @@ export function itkiSabitleri(s: DersSabitleri): ItkiSabitleri {
     volN: tamsayi(s, 'VOL_N', 1),
     volK: oran('VOL_K'),
     bodyMin,
-    m: tamsayi(s, 'M', 1),
+    m: tamsayi(s, 'M', 2), // S-P16-3 (546 notu, seçenek a): 1 mumluk yol penceresi ders tanımına aykırı (j = 1 hem DOGRUDAN hem son mum)
     kararMs: tamsayi(s, 'CALL_S', 1) * 1000,
     tur: tamsayi(s, 'ROUND', 1),
     semboller,
@@ -169,10 +169,20 @@ export function itkiSinifi(c: Pick<ItkiSabitleri, 'm' | 'ivMs'>, mumlar: readonl
   return { sonraki: c.m, yol: 'KARARSIZ', j: c.m } // pilot classify :444 `j: M`
 }
 
+/** S-P16-3 (KARAR 61): piyasa yollarının payı (0–1 oran, P10 `isabetOrani` emsali; KARARSIZ/bekleyen paydada değil) + toplam itki — pilot defter :770–773. */
+export function piyasaPayi(y: Record<ItkiSonucYolu | 'bekleyen', number>): { pay: Record<ItkiYolu, number | null>; toplam: number } {
+  const karar = ITKI_YOLLARI.reduce((s, k) => s + y[k], 0)
+  const pay = Object.fromEntries(ITKI_YOLLARI.map((k) => [k, karar > 0 ? y[k] / karar : null])) as Record<ItkiYolu, number | null>
+  return { pay, toplam: karar + y.KARARSIZ + y.bekleyen }
+}
+
+/** Piyasa itkisi: yol + karar mumu `j` (S-P16-3: pilot son itkiler satırı :725 — yol yok ya da KARARSIZ → null). */
+export type PiyasaItkisi = ItkiMumu & { yol: ItkiSonucYolu | null; j: number | null }
+
 /** Piyasanın yolları (pilot recalc :484): penceredeki her itki, aynı kural. Sınıflanırken delik görülen itki DÜŞER (K3 c). */
-export function piyasaYollari(c: ItkiSabitleri, mumlar: readonly Mum[]): Record<ItkiSonucYolu | 'bekleyen', number> & { itkiler: Array<ItkiMumu & { yol: ItkiSonucYolu | null }> } {
+export function piyasaYollari(c: ItkiSabitleri, mumlar: readonly Mum[]): Record<ItkiSonucYolu | 'bekleyen', number> & { itkiler: PiyasaItkisi[] } {
   const sayac = { DOGRUDAN: 0, GERI_TEST: 0, DINLENME: 0, BASARISIZ: 0, KARARSIZ: 0, bekleyen: 0 }
-  const itkiler: Array<ItkiMumu & { yol: ItkiSonucYolu | null }> = []
+  const itkiler: PiyasaItkisi[] = []
   const son = mumlar.length ? mumlar[mumlar.length - 1]!.openTime : -1
   for (let i = Math.max(c.atrLook, c.volN); i < mumlar.length; i++) {
     const o = itkiOlc(c, mumlar, i)
@@ -185,7 +195,7 @@ export function piyasaYollari(c: ItkiSabitleri, mumlar: readonly Mum[]): Record<
       if (eksikMs <= son) continue // delik: sonrası var ama bu mum yok → bu itki düşer
       sayac.bekleyen += 1
     } else sayac[s.yol] += 1
-    itkiler.push({ ...e, yol: s.yol })
+    itkiler.push({ ...e, yol: s.yol, j: s.yol === null || s.yol === 'KARARSIZ' ? null : s.j })
   }
   return { ...sayac, itkiler }
 }
@@ -359,6 +369,7 @@ export function itkiKarnesi(turlar: readonly ItkiKarneTuru[]): Omit<ItkiKarnesi,
     tembel,
     kararsiz: sayilan.filter((r) => r.yol === 'KARARSIZ').length,
     kazandi: tembel ? isabet > tembel.isabet : null,
+    sayilan: sayilan.length,
     secim: { DOGRUDAN: satir('DOGRUDAN'), GERI_TEST: satir('GERI_TEST'), DINLENME: satir('DINLENME'), BASARISIZ: satir('BASARISIZ'), YOK: satir('YOK') },
     void: { n: turlar.filter((t) => t.durum === 'VOID').length },
   }

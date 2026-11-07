@@ -208,4 +208,6 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // düştü → «Decided at candle {{p1}}» (12 sabit yazılmaz: M ders sabiti). Onay okuması TR baytını okudu (EN sapması TR'yi değiştirmez).
 // Yazan onaylamaz (KARAR 81 c).
 // Onay 242 (`DENETIM-TR-ONAY-242.md`, başka göz): 7/7 ONAY, düzeltme yok → mühür `sk-train-etiket` «onay 242» (+ EN); defter boş.
-export const SOZ_374_I18N_ONAYSIZ: string[] = [];
+// S-P16-3 (orkestra 11-07, 546 notu · KARAR 61): P16 karne bekleme satırı `p16.karakter.bekliyor` — pilot P16-T106 :823 `k5-c1`
+// baytı (ROUND = 6 yazılı, `p15.karakter.bekliyor` ile aynı rol ve biçim). TR Onay bekler. Yazan onaylamaz (KARAR 81 c).
+export const SOZ_374_I18N_ONAYSIZ: string[] = ['train:p16.karakter.bekliyor'];
