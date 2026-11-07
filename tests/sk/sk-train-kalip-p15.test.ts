@@ -294,6 +294,7 @@ describe('E · kayıt eki (sahte okuyucular)', () => {
     akisOku: async (s, yon, from, to) => (defter.push(`akis:${s}:${yon}:${from}:${to}`), o.akis ? o.akis(yon) : okuma(5000, 1000)),
     takerPayi: async (s, _a, ac) => (defter.push(`taker:${s}:${ac}`), o.taker === null ? null : { acilisMs: ac, alici: 6, hacim: 10, pay: o.taker ?? 0.6 }),
     sonEmirler: async (_ss, n) => (defter.push(`son:${n}`), [{ sembol: 'BTCUSDT', taraf: 'short', usd: 12_000, zamanMs: KIRILIM.openTime + 1_000 }]),
+    kapsamOku: async (from, to) => (defter.push(`kapsam:${from}:${to}`), { kismi: false, kapsamBas: from }),
   })
   beforeEach(() => {
     defter.length = 0

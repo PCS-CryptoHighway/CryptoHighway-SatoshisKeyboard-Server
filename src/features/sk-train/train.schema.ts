@@ -197,6 +197,17 @@ export type AdimAraligi = (typeof ADIM_ARALIKLARI)[number];
 
 export const OYUNCU_DERS_DURUMLARI = ['bitti', 'devam', 'acik', 'kilitli'] as const;
 
+/** Önizleme / nöbet akış kapsamı (pilot :697 TAM · ALT SINIR / KISMİ · ALT SINIR); okunamazsa null («—»). */
+export const AkisKapsamSemasi = z.object({ tam: z.boolean(), kapsamBas: z.number().int().nonnegative().nullable() }).strict();
+
+/**
+ * X20 · S-P15-K (P15-PLAN §2 kare 1, pilot :697): ders kartının CANLI akış kapsam satırı. Alanın kendisi null = bu dersin
+ * kartında satır YOK (P15 dışı); `{olcum: null}` = satır var, okunamadı → «—»; `{olcum: {tam, kapsamBas}}` = «FULL · FLOOR /
+ * TAM · ALT SINIR» ya da «PART · FLOOR / KISMİ · ALT SINIR» (`train:p15.kapsam.tam|kismi`). Pencere açık mumun açılışından şimdiye.
+ */
+export const KartAkisKapsamSemasi = z.object({ olcum: AkisKapsamSemasi.nullable() }).strict();
+export type KartAkisKapsami = z.infer<typeof KartAkisKapsamSemasi>;
+
 export const DersKartiDtoSemasi = z
   .object({
     id: z.string(),
@@ -268,6 +279,12 @@ export const DersKartiDtoSemasi = z
      * alandan çizer. Opsiyonel (eski build toleransı): üreticiler her zaman yazar; alanı tanımayan istemci satırı çizmez. `sure`u etkilemez.
      */
     aynaYeri: z.enum(['ilerleme']).nullable().optional(),
+    /**
+     * X20 · S-P15-K: P15 kartının canlı akış kapsam satırı (`KartAkisKapsamSemasi`). Kalıbın `kartAkisKapsam` kancasından
+     * (`kalip.kayit.ts` › `kartAkisKapsami`); öteki dersler null. iOS satırı kalıp adından DEĞİL bu alandan çizer. Opsiyonel
+     * (eski build toleransı, `aynaYeri` emsali): üreticiler her zaman yazar.
+     */
+    akisKapsam: KartAkisKapsamSemasi.nullable().optional(),
     kaynakIzleri: z.array(z.string()),
     oyuncuDurumu: z.enum(OYUNCU_DERS_DURUMLARI),
     /** Kilitliyse açılma koşulu (tek satır, KARAR 15). */
@@ -407,8 +424,6 @@ export const AkisRozetiSemasi = z
   });
 export type AkisRozeti = z.infer<typeof AkisRozetiSemasi>;
 
-/** Önizleme / nöbet akış kapsamı (pilot :697 TAM · ALT SINIR / KISMİ · ALT SINIR); okunamazsa null («—»). */
-export const AkisKapsamSemasi = z.object({ tam: z.boolean(), kapsamBas: z.number().int().nonnegative().nullable() }).strict();
 
 /** Son zorunlu emir (pilot :767-768 «short çıktı / long çıktı»): zorla kapanan TARAF, emrin $'ı, borsa zamanı. */
 export const P15SonEmirSemasi = z

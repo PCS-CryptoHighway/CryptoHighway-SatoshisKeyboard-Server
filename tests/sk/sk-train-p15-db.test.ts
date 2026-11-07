@@ -89,6 +89,7 @@ const okuyucu: P15Okuyuculari = {
   },
   takerPayi: async (_s, _a, ac) => ({ acilisMs: ac, alici: 55, hacim: 100, pay: 0.55 }),
   sonEmirler: async () => [],
+  kapsamOku: async () => ({ kismi: false, kapsamBas: KIRILIM.openTime - IV }),
 }
 const kalip: KayitliKalip = { ...sikismaKalibi, ...sikismaEkiKur(okuyucu) } as KayitliKalip
 

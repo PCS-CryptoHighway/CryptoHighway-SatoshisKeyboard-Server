@@ -49,7 +49,7 @@ import type { Dil } from '../sk-ilerleme/ilerleme.metin.tr';
 import { etkinSeri } from '../sk-ilerleme/seri.service';
 import { trainIcerigi, type TrainIcerigi } from './icerik.yukleyici';
 import { bitenDeneyimMi } from './kalip.arayuz';
-import { kartAdimi, kartAynaYeri, kartBolgesi, kartItkisi, kartMumSecimi, kartOkumasi, kartTahmini, kartYaymasi, sunucuAcarMi, trainKalipKaydi } from './kalip.kayit';
+import { kartAdimi, kartAkisKapsami, kartAynaYeri, kartBolgesi, kartItkisi, kartMumSecimi, kartOkumasi, kartTahmini, kartYaymasi, sunucuAcarMi, trainKalipKaydi } from './kalip.kayit';
 import { P02TeklifSemasi, girisGecikmesiMs, kisiselSureOzeti } from './kalip/sinyal-seferi';
 import { KOSUL_ANAHTARI, ODUL_ANAHTARI, USTALIK_ANAHTARI, YOL_ANAHTARI, odulYaz, rozetKazanildiMi } from './odul';
 import { TRAIN_ODUL_OLAYLARI, odulSatiri, odulTablosu, type OdulTablosu } from './odul.okuyucu';
@@ -59,6 +59,7 @@ import {
   IlerlemeDtoSemasi,
   YollarDtoSemasi,
   ilerlemeDersDto,
+  type KartAkisKapsami,
   type OdulDto,
   type TrainDersi,
 } from './train.schema';
@@ -262,6 +263,8 @@ export function dersKarti(
   kosul: string | null,
   /** undefined = süre bilinmiyor → kart yok · null = sefer kalıpla biter (KARAR 39) → kart, süresiz. */
   sure: { aralik: string; tur: number } | null | undefined,
+  /** X20 · S-P15-K: `kartAkisKapsami` sonucu (async; çağıran okur). Kancasız kalıpta null. */
+  akisKapsam: KartAkisKapsami | null = null,
 ): DersKartiDto | null {
   if (sure === undefined) return null;
   return DersKartiDtoSemasi.parse({
@@ -282,6 +285,7 @@ export function dersKarti(
     adim: kartAdimi(trainKalipKaydi().find((k) => k.id === d.kalip), d.sabitler),
     itki: kartItkisi(trainKalipKaydi().find((k) => k.id === d.kalip), d.sabitler),
     aynaYeri: kartAynaYeri(trainKalipKaydi().find((k) => k.id === d.kalip), d.sabitler), // S-P12-3
+    akisKapsam, // X20 · S-P15-K
     kaynakIzleri: [...new Set(Object.values(d.sabitler).map((s) => s.kaynakIzi))].sort(),
     oyuncuDurumu,
     kosul,
@@ -348,7 +352,7 @@ async function acikSeferSuresi(uid: string, dersId: string): Promise<{ aralik: s
 }
 
 /** Bugünün dersi: açık sefer varsa o; yoksa açık yollarda sıradaki oynanmamış yayındaki ders. */
-async function bugununDersi(uid: string, icerik: TrainIcerigi, iz: OyuncuIzi, dil: Dil, ustalik: UstalikDto, yollar: YolDto[]): Promise<DersKartiDto | null> {
+async function bugununDersi(uid: string, icerik: TrainIcerigi, iz: OyuncuIzi, dil: Dil, ustalik: UstalikDto, yollar: YolDto[], now: Date): Promise<DersKartiDto | null> {
   const acik = await prisma.skTrainSefer.findMany({ where: { userId: uid, durum: 'ACIK' }, select: { dersId: true }, orderBy: { acildi: 'desc' } });
   const aday =
     acik.map((a) => a.dersId).find((id) => yayindaMi(icerik, id)) ??
@@ -358,7 +362,8 @@ async function bugununDersi(uid: string, icerik: TrainIcerigi, iz: OyuncuIzi, di
   const d = icerik.dersler.get(aday)!;
   const durum = dersDurumu(icerik, iz, ustalik, aday);
   const sure = kalipSuresi(d);
-  return dersKarti(d, dil, durum, durum === 'kilitli' ? ustalik.kosul : null, sure !== undefined ? sure : await acikSeferSuresi(uid, aday));
+  const akisKapsam = await kartAkisKapsami(trainKalipKaydi().find((k) => k.id === d.kalip), d.sabitler, now.getTime());
+  return dersKarti(d, dil, durum, durum === 'kilitli' ? ustalik.kosul : null, sure !== undefined ? sure : await acikSeferSuresi(uid, aday), akisKapsam);
 }
 
 /** Açık sinyal penceresi: oyuncunun açık P02 seferi olan derste, penceresi açık ve henüz cevaplanmamış sinyal. */
@@ -391,7 +396,7 @@ export async function trainHome(
   ]);
   const puanlar = karneler.map((k) => karnePuani(k.karneJson)).filter((p): p is number => p !== null);
   return HomeDtoSemasi.parse({
-    bugununDersi: await bugununDersi(uid, icerik, iz, dil, ustalik, yollar),
+    bugununDersi: await bugununDersi(uid, icerik, iz, dil, ustalik, yollar, now),
     yollar,
     sayaclar: {
       bitenDers: [...iz.biten.values()].filter((n) => n > 0).length,

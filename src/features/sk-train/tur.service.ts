@@ -74,7 +74,7 @@ import { binancePerpKaynagi, markAraligi, perpGirdisi, perpIslemMumKaynagi, type
 import { P15_KAYNAK_ONEKI, perpSonIslemFiyati } from './p15.perp';
 import { trainIcerigi, type TrainIcerigi } from './icerik.yukleyici';
 import { ustalikDurumu } from './ilerleme.service';
-import { kartAdimi, kartAynaYeri, kartBolgesi, kartItkisi, kartMumSecimi, kartOkumasi, kartTahmini, kartYaymasi, sunucuAcarMi, trainKalipKaydi } from './kalip.kayit';
+import { kartAdimi, kartAkisKapsami, kartAynaYeri, kartBolgesi, kartItkisi, kartMumSecimi, kartOkumasi, kartTahmini, kartYaymasi, sunucuAcarMi, trainKalipKaydi } from './kalip.kayit';
 import type { CumleSatiri } from './sonuc.cumlesi';
 import { olayZilMetni, zilMetni } from './zil.metni';
 import { turYeriAta } from './tur.atama';
@@ -127,6 +127,7 @@ import {
   TurAcGovdesiSemasi,
   seferDto,
   turDto,
+  type KartAkisKapsami,
   type OdulDto,
   type SeferDto,
   type TrainDersi,
@@ -319,6 +320,11 @@ export interface KalipEki {
   kartAynaYeri?(sabitler: DersSabitleri): 'ilerleme' | null;
   /** S-P14-2c (K7): `zamana-yayma` P14 kipinin kart süresi (adım × aralık) → kart `adim`. null = bu kip değil. Atmaz (E4 b). */
   kartAdim?(sabitler: DersSabitleri): { sayi: number; aralik: string } | null;
+  /**
+   * X20 · S-P15-K (P15-PLAN §2 kare 1): kartın CANLI akış kapsam satırı («FULL · FLOOR / TAM · ALT SINIR»). Tanımlıysa kart
+   * `akisKapsam {olcum}`; okunamazsa `olcum` null («—»). Tek kaynak: `kalip.kayit.ts` › `kartAkisKapsami` (ATMAZ, liste düşmez).
+   */
+  kartAkisKapsam?(b: { sabitler: DersSabitleri; simdiMs: number }): Promise<{ tam: boolean; kapsamBas: number | null } | null>;
   /**
    * P10-PLAN §3 «Kaçan seri» (TRAIN-MIMARI :212 arayüz istisnası, gerekçe planda): '-' aralıklı turda `bekliyor` tahmini
    * yeniden deneme anı. Worker'ın her tikinde `kopusTara` ile aynı tikte, yalnız bekleyen tahmini olan açık turlar için
@@ -912,7 +918,7 @@ export class TurServisi implements HatServisi {
     return { kilitli: true, kosul: en.kosul !== null && tr.kosul !== null ? { en: en.kosul, tr: tr.kosul } : null };
   }
 
-  private kart(o: OynanabilirDers, dil: TrainDil, ozet: Map<string, SeferOzeti>, kilit: ReturnType<TurServisi['ustalikKilidi']>) {
+  private kart(o: OynanabilirDers, dil: TrainDil, ozet: Map<string, SeferOzeti>, kilit: ReturnType<TurServisi['ustalikKilidi']>, akisKapsam: KartAkisKapsami | null) {
     const { ders, tanim } = o;
     const ustalik = this.o.icerik().manifest.ustalik.dersler.includes(ders.id);
     const kilitli = ustalik && kilit.kilitli;
@@ -945,6 +951,7 @@ export class TurServisi implements HatServisi {
       adim, // S-P14-2c K7: P14 adım sayısı · aralık
       itki, // S-P16-M: itki çağrısı sayısı · coin · mum
       aynaYeri: kartAynaYeri(o.kalip, ders.sabitler), // S-P12-3: «MIRROR IN · TRAIN › PROGRESS» (P12)
+      akisKapsam, // X20 · S-P15-K: P15 canlı akış kapsam satırı (öteki kalıplar null)
       kaynakIzleri: [...new Set(Object.values(ders.sabitler).map((x) => x.kaynakIzi))].sort(),
       oyuncuDurumu: kilitli ? 'kilitli' : s?.acik ? 'devam' : s?.biten ? 'bitti' : 'acik',
       kosul: kilitli ? kilit.kosul?.[dil] ?? null : null,
@@ -974,11 +981,14 @@ export class TurServisi implements HatServisi {
   async dersler(userId: string, dil: TrainDil, yol?: string) {
     const ozet = await this.seferOzeti(userId);
     const kilit = this.ustalikKilidi(ozet);
-    return this.sirali()
+    const oynanabilir = this.sirali()
       .filter((d) => !yol || d.yol === yol)
       .map((d) => this.oynanabilir(d.id))
-      .filter((o): o is OynanabilirDers => !!o)
-      .map((o) => DersKartiDtoSemasi.parse(this.kart(o, dil, ozet, kilit)));
+      .filter((o): o is OynanabilirDers => !!o);
+    // X20: yalnız kancası olan kalıp (P15) okur; kanca kendi 1 sn belleğiyle Redis'e en çok 2 okuma bindirir.
+    const simdiMs = this.o.saat();
+    const kapsamlar = await Promise.all(oynanabilir.map((o) => kartAkisKapsami(o.kalip, o.ders.sabitler, simdiMs)));
+    return oynanabilir.map((o, i) => DersKartiDtoSemasi.parse(this.kart(o, dil, ozet, kilit, kapsamlar[i]!)));
   }
 
   /** Oynanabilir ders ya da 409 LESSON_NOT_READY / 404 LESSON_NOT_FOUND. */
@@ -993,7 +1003,8 @@ export class TurServisi implements HatServisi {
   async ders(userId: string, dersId: string, dil: TrainDil) {
     const o = this.oynanabilirYaDaHata(dersId);
     const ozet = await this.seferOzeti(userId);
-    return DersDetayDtoSemasi.parse({ ...this.kart(o, dil, ozet, this.ustalikKilidi(ozet)), nasilCalisir: o.ders.metin[dil].nasilCalisir, sonucCumleleri: o.ders.metin[dil].sonucCumleleri, sabitler: o.ders.sabitler });
+    const akisKapsam = await kartAkisKapsami(o.kalip, o.ders.sabitler, this.o.saat());
+    return DersDetayDtoSemasi.parse({ ...this.kart(o, dil, ozet, this.ustalikKilidi(ozet), akisKapsam), nasilCalisir: o.ders.metin[dil].nasilCalisir, sonucCumleleri: o.ders.metin[dil].sonucCumleleri, sabitler: o.ders.sabitler });
   }
 
   // ── Sefer ───────────────────────────────────────────────────────────────

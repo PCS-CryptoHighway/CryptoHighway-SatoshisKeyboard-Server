@@ -15,7 +15,7 @@ import type { TakerPayi } from './perp.kaynak';
 import type { AkisRozeti } from './train.schema';
 import { akisRozeti } from './kalip/sikisma';
 import { LIQ_SYMS, type LiqSym } from './zorunlu-akis.kayit';
-import { akisOku, sonZorunluEmirler, type AkisOkumasi, type SonZorunluEmir } from './zorunlu-akis.okuyucu';
+import { akisOku, kapsamOku, sonZorunluEmirler, type AkisOkumasi, type SonZorunluEmir } from './zorunlu-akis.okuyucu';
 
 export interface P15Okuyuculari {
   /** `zorunlu-akis.okuyucu` › `akisOku` (yon +1 → sıkışan BUY). Atabilir; çağıran yutar. */
@@ -23,6 +23,8 @@ export interface P15Okuyuculari {
   /** `perp.kaynak` › `perpTakerPayi` (açık perp kline `[9] ÷ [5]`). */
   takerPayi(sembol: string, aralik: string, acilisMs: number): Promise<TakerPayi | null>;
   sonEmirler(semboller: readonly string[], n: number, simdi: number): Promise<SonZorunluEmir[]>;
+  /** X20 · `zorunlu-akis.okuyucu` › `kapsamOku` — yalnız kapsam (sembolsüz, 2 Redis okuması). Atabilir; çağıran yutar. */
+  kapsamOku(from: number, to: number, simdi: number): Promise<{ kismi: boolean; kapsamBas: number | null }>;
 }
 
 const liqSym = (s: string): s is LiqSym => (LIQ_SYMS as readonly string[]).includes(s);
@@ -34,6 +36,7 @@ export function varsayilanP15Okuyuculari(): P15Okuyuculari {
     // S-P15-M2: 3 sn ortak bellek + IP bütçesi (`p15.perp.ts`); ağırlık 1/okuma.
     takerPayi: (s, aralik, acilisMs) => perpTakerPayiBellekli(s, aralik, acilisMs, Date.now()),
     sonEmirler: (ss, n, simdi) => sonZorunluEmirler(ss.filter(liqSym), n, simdi),
+    kapsamOku: (from, to, simdi) => kapsamOku(from, to, simdi),
   };
 }
 
@@ -124,6 +127,39 @@ export function p15Nobet(o: P15Okuyuculari, semboller: readonly string[], aralik
   nobetMemo.set(anahtar, { anMs: simdi, p });
   for (const [k, v] of nobetMemo) if (simdi - v.anMs > 60_000) nobetMemo.delete(k);
   return p;
+}
+
+const KART_MEMO_MS = 1000;
+let kartMemo = new WeakMap<P15Okuyuculari, Map<string, { anMs: number; p: Promise<{ tam: boolean; kapsamBas: number | null } | null> }>>();
+
+/**
+ * X20 · S-P15-K (P15-PLAN §2 kare 1, pilot :697): ders kartının akış kapsam satırı — açık mumun açılışından şimdiye dinleme
+ * tek aralıkla örtülüyor mu (nöbetin `akisKapsam`ıyla aynı pencere). Ham olay okumaz, taker/son emir okumaz: 2 Redis okuması;
+ * aynı (okuyucu · mum) için 1 sn paylaşılır → `GET /dersler` seli Redis'e en çok saniyede 2 okuma bindirir. HATA ATMAZ:
+ * okunamazsa null (kart «—»).
+ */
+export function p15KartKapsam(o: P15Okuyuculari, ivMs: number, simdi: number): Promise<{ tam: boolean; kapsamBas: number | null } | null> {
+  const mumMs = Math.floor(simdi / ivMs) * ivMs;
+  const m = kartMemo.get(o) ?? new Map<string, { anMs: number; p: Promise<{ tam: boolean; kapsamBas: number | null } | null> }>();
+  kartMemo.set(o, m);
+  const anahtar = `${ivMs}|${mumMs}`;
+  const v = m.get(anahtar);
+  if (v && simdi - v.anMs < KART_MEMO_MS && simdi >= v.anMs) return v.p;
+  const p = Promise.resolve()
+    .then(() => o.kapsamOku(mumMs, simdi, simdi))
+    .then((k) => ({ tam: !k.kismi, kapsamBas: k.kapsamBas }))
+    .catch((error) => {
+      logger.warn('sk.train.p15_kart_kapsam_okunamadi', { error: String((error as Error)?.message ?? error) });
+      return null;
+    });
+  m.set(anahtar, { anMs: simdi, p });
+  for (const [k, x] of m) if (simdi - x.anMs > 60_000) m.delete(k);
+  return p;
+}
+
+/** Testler: kart kapsam belleğini boşalt. */
+export function p15KartBelleginiSil(): void {
+  kartMemo = new WeakMap();
 }
 
 /** Testler: paylaşılan nöbet belleğini boşalt. */

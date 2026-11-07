@@ -57,6 +57,8 @@ import {
   SikismaGorunurDurumSemasi,
   SikismaKarnesiSemasi,
   SikismaOnizlemeDtoSemasi,
+  AkisKapsamSemasi,
+  type KartAkisKapsami,
   OnizlemeSorgusuSemasi,
   P02GorunurDurumSemasi,
   P11OnizlemeSorgusuSemasi,
@@ -170,7 +172,7 @@ import {
   type SikismaAcilisi,
   type SikismaDurumu,
 } from './kalip/sikisma';
-import { p15CanliRozet, p15IcKarari, p15Nobet, varsayilanP15Okuyuculari, type P15Okuyuculari } from './p15.okuma';
+import { p15CanliRozet, p15IcKarari, p15KartKapsam, p15Nobet, varsayilanP15Okuyuculari, type P15Okuyuculari } from './p15.okuma';
 import { itkiKalibi } from './kalip/itki';
 import { MUM_GECIKME_MS, aralikMs } from './mum.service';
 import { p02Ayari, p02GorunurDurum, p02Karnesi, sinyalSeferiKalibi, yeniSeferAcilisMs, type P02Durumu, type P02KarneIslemi, type P02Teklifi } from './kalip/sinyal-seferi';
@@ -1605,6 +1607,8 @@ export function sikismaEkiKur(o: P15Okuyuculari): KalipEki {
       const n = await p15Nobet(o, c.semboller, c.aralik, c.ivMs, b.simdiMs);
       return SikismaOnizlemeDtoSemasi.parse({ kalip: 'sikisma', akisKapsam: n.akisKapsam });
     },
+    /** X20 · S-P15-K: kart satırı — nöbetle aynı pencere (açık mum → şimdi), yalnız kapsam okuması (2 Redis, 1 sn bellek). */
+    kartAkisKapsam: (b) => p15KartKapsam(o, cagriSabitleri(b.sabitler).ivMs, b.simdiMs),
     /** P15 nöbeti: P03 ızgarası (aynı aralık kuralı, perp mumları) + akış kısmı + açık çağrının canlı rozeti (1 sn bellek). */
     async bekleme(b) {
       const c = cagriSabitleri(b.sabitler);
@@ -1718,6 +1722,25 @@ export function kartTahmini(kalip: Pick<KalipEki, 'kartTahmin'> | null | undefin
   if (!t) return null;
   if (!Number.isInteger(t.sayi) || t.sayi < 1) throw new RangeError(`train: kart tahmin ${t.sayi}`);
   return { sayi: t.sayi };
+}
+
+/**
+ * X20 · S-P15-K: ders kartının `akisKapsam`ı — kalıp ekinin `kartAkisKapsam` kancası; kanca yoksa null (satır yok). İki kart
+ * üreticisi bu tek yerden okur. ATMAZ (P14 E4 b): kanca atarsa ya da şekil bozuksa `{olcum: null}` («—»), liste düşmez.
+ */
+export async function kartAkisKapsami(
+  kalip: Pick<KalipEki, 'kartAkisKapsam'> | null | undefined,
+  sabitler: DersSabitleri,
+  simdiMs: number,
+): Promise<KartAkisKapsami | null> {
+  if (!kalip?.kartAkisKapsam) return null;
+  try {
+    const k = await kalip.kartAkisKapsam({ sabitler, simdiMs });
+    const p = AkisKapsamSemasi.safeParse(k);
+    return { olcum: k !== null && p.success ? p.data : null };
+  } catch {
+    return { olcum: null };
+  }
 }
 
 /** S-P12-3: ders kartının `aynaYeri`i — kalıp ekinin `kartAynaYeri(sabitler)`ı; tanımlı değilse null. İki kart üreticisi bu tek yerden okur. */

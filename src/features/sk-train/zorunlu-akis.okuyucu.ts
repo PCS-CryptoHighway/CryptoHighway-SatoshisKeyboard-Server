@@ -80,6 +80,29 @@ export async function akisOku(
     }
   }
 
+  const { kismi, kapsamBas } = await kapsamOku(from, to, simdi, r, onek);
+
+  const buy = { usd: bm / MIKRO, n: nb };
+  const sell = { usd: sm / MIKRO, n: ns };
+  const [s, c] = sikisanYon === 'BUY' ? [buy, sell] : [sell, buy];
+  return { sikisan$: s.usd, karsi$: c.usd, nSikisan: s.n, nKarsi: c.n, kismi, kapsamBas, altSinir: true };
+}
+
+
+/**
+ * X20 · S-P15-K (P15-PLAN §2 kare 1): yalnız KAPSAM — `[from, to]` dinleme tek aralıkla örtülüyor mu. Kapsam sembolden
+ * bağımsızdır (tek WS bağlantısı üç sembolü birlikte dinler; `sk:liq:kapsam` sembolsüz) → ham olaylar OKUNMAZ.
+ * Redis maliyeti sabit: **2 okuma** (`zRange` kapanmış aralıklar + `hGetAll` açık aralık). `akisOku` aynı kuralı buradan alır.
+ */
+export async function kapsamOku(
+  from: number,
+  to: number,
+  simdi: number,
+  r: OkuyucuRedis = redisClient,
+  onek: string = LIQ_ONEK,
+): Promise<{ kismi: boolean; kapsamBas: number | null }> {
+  if (to > simdi) throw new RangeError(`to (${to}) > simdi (${simdi}): gelecek ölçülmez`);
+  const k = liqAnahtar(onek);
   // Kapsam: `to`dan önce başlayan kapanmış aralıklar (skor = from) + açık aralık.
   const kapali = (await r.zRange(k.kapsam, '-inf', to, { BY: 'SCORE' }))
     .map(kapsamUyeCoz)
@@ -88,14 +111,8 @@ export async function akisOku(
   const acikFrom = Number(ah.from);
   const acikSon = Number(ah.son);
   const acik = Number.isFinite(acikFrom) && Number.isFinite(acikSon) && ah.from !== undefined ? { from: acikFrom, son: acikSon } : null;
-  const { kismi, kapsamBas } = kapsamHesapla(kapali, acik, from, to, simdi);
-
-  const buy = { usd: bm / MIKRO, n: nb };
-  const sell = { usd: sm / MIKRO, n: ns };
-  const [s, c] = sikisanYon === 'BUY' ? [buy, sell] : [sell, buy];
-  return { sikisan$: s.usd, karsi$: c.usd, nSikisan: s.n, nKarsi: c.n, kismi, kapsamBas, altSinir: true };
+  return kapsamHesapla(kapali, acik, from, to, simdi);
 }
-
 
 /** S-P15-2 · son zorunlu emir (pilot P15:767-768): zorla kapanan TARAF (BUY = short çıktı, SELL = long çıktı). */
 export interface SonZorunluEmir {
