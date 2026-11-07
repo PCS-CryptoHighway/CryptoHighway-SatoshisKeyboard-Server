@@ -20,7 +20,8 @@ MUTANTLAR = [
     ('m05-canliTaze-mark-ister', TS, "      const c = await this.perpIslemCanliVarsa(sembol, simdi);\n      if (!c) throw", "      const c = await this.perpCanliTaze(sembol, simdi, null).catch(() => null);\n      if (!c) throw"),
     ('m06-canliTaze-spot', TS, "    if (piyasa === 'usdm-perp-islem') {\n      // S-P15-M (d1 E1)", "    if (piyasa === 'usdm-perp-islem' && sembol === '') {\n      // S-P15-M (d1 E1)"),
     ('m07-canliVarsa-spot', TS, "    if (piyasa === 'usdm-perp-islem') return this.perpIslemCanliVarsa(sembol, simdi);", "    if (piyasa === 'usdm-perp-islem' && sembol === '') return this.perpIslemCanliVarsa(sembol, simdi);"),
-    ('m08-perpIslem-tazelik-yok', TS, "kaynak: `perp-son-islem:${islem.kimlik}` } : null;\n    return canliTazeMi(c, simdi, this.o.tazeMs) ? c : null;", "kaynak: `perp-son-islem:${islem.kimlik}` } : null;\n    return c;"),
+    # X48: çapa S-P15-M2'de (d3f0a363) değişti — kaynak öneki `P15_KAYNAK_ONEKI` + son işlem zamanı; anlam aynı (tazelik denetimi kalkar)
+    ('m08-perpIslem-tazelik-yok', TS, "// N2: P08 `perp-son-islem:<kimlik>`ten ayrı\n    return canliTazeMi(c, simdi, this.o.tazeMs) ? c : null;", "// N2: P08 `perp-son-islem:<kimlik>`ten ayrı\n    return c;"),
     ('m09-kopusTara-spot', TS, "taze.set(tk, (await this.canliVarsa(t.sembol, simdi, kalip.piyasa)) !== null);", "taze.set(tk, (await this.canliVarsa(t.sembol, simdi)) !== null);"),
     ('m10-kopus-anahtar-piyasasiz', TS, "const tk = `${kalip.piyasa ?? 'spot'}|${t.sembol}`;", "const tk = `${t.sembol}`;"),
     ('m11-bekleme-kaynak-spot', TS, "const kaynak = islemMi ? this.perpIslemMumlari() : (this.o.mumlar ?? binanceMumKaynagi());", "const kaynak = islemMi && simdi < 0 ? this.perpIslemMumlari() : (this.o.mumlar ?? binanceMumKaynagi());"),

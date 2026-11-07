@@ -37,7 +37,8 @@ MUT = [
  ('M20 mark mumu yerine son işlem mumu', P, "markMumlari: binanceMumKaynagi(`${PERP_REST}/markPriceKlines`),", "markMumlari: binanceMumKaynagi(`${PERP_REST}/klines`),"),
  ('M21 bayat mark kabul', T, "if (!canliTazeMi(c, simdi, this.o.tazeMs) || !canliTazeMi(m, simdi, this.o.tazeMs)) {", "if (!canliTazeMi(c, simdi, this.o.tazeMs) || !m) {"),
  ('M22 karar öncesi funding döngüsü tek adım', T, "      if (g.girdi.length === 0 || !g.girdi.some((x) => (x as { olay?: unknown }).olay === 'funding')) return;\n", "      return;\n"),
- ('M23 ATR bağlamı spot mumdan', T, "const kaynak = o.kalip.piyasa === 'usdm-perp' ? this.perp().markMumlari : (this.o.mumlar ?? binanceMumKaynagi());", "const kaynak = this.o.mumlar ?? binanceMumKaynagi();"),
+ # X48: çapa S-P15-M'de (c18a99b8) `baglamMumKaynagi`ye taşındı (önizleme + açılış bağlamı aynı yol); anlam aynı (P08 ATR bağlamı spot mumdan)
+ ('M23 ATR bağlamı spot mumdan', T, "    if (piyasa === 'usdm-perp') return this.perp().markMumlari;\n", ""),
  ('M24 hat P08\'i genel (spot) yoldan yürütür', H, "      if (tur.piyasa === 'usdm-perp') {\n", "      if (tur.piyasa === ('-' as string)) {\n"),
  ('M25 saat başı +5 sn kontrolü yok', R, "    if (olusan && olusan.openTime !== kapanmis[kapanmis.length - 1]!.closeTime + 1) throw", "    if (olusan && olusan.openTime < 0) throw"),
  ('M26 P08 piyasası perp değil', R, "  piyasa: 'usdm-perp',\n  siradakiOlayMs", "  siradakiOlayMs"),
