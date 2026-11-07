@@ -48,6 +48,12 @@
   - Kod: `tpSlKapanisCumlesi` (`kalip/tp-sl-tur.ts`, saf) · `KalipEki.kapanisOlayi` + `tur.service › gorunurDurum/kapanisOlaylari` · `tpSlEki`. Öteki kalıplar kanca almadı (S4 testi).
 - **TR:** 7 satır `i18n.onaysiz.tr` + `SOZ_374_I18N_ONAYSIZ` — **TR Onay bekler** (numara orkestranın). Onay 223 (P11) ve 247 sabitleri yeni satırları mühür dışında tutar.
 - **Kanıt:** `tests/sk/x56-tpsl-olay.test.ts` 6/6 (S1–S4 saf, D1 P01 TP · D2 P11 VOID DB) · tpsl-gorunur REST testi gerçek vektör TP'sinde `olay` cümlesini bekler · mutasyon 15/15 ÖLDÜ (`tools/nobet/x56-mutasyon-karnesi.txt`) · X15 fikstürü yeniden üretildi (açık tur `olay: null`).
+
+## 2026-11-07 · 533 · S-P18-2 (SÜRÜYOR) — P18 kalıbı `akis` · dal `sk-p18-2` ← S-P18-0/1/1m'in d579c9c3 (X43) üstüne taşınmışı · worktree `../Server-p17-0` · Opus 5.5 · orkestra local_938ef051 · **devir: `../DEVIR-S-P18-2.md`**
+- **Ölçüm** (`OLCUM-PLANI-S-P18-2-YUK-2026-11-07.md`, orkestra «olur»; betikler repo dışı `../olcum-p18-yuk/`): K2 hazır olma 17 sa (PID 38315) · K3 kesin ondalık eşitlik 1500 + 20 pencere (PID 45814; ortak spot sayacı Redis 6380) · K1 gerçek motorla, bekleyen kancası yazılınca.
+- **Yapılan:** X51 N2 `sk-train-fark-kaynagi` (axios katmanı) · C-P18 cherry-pick (graf b0f49313 → 44c3ac2b, ayrı commit) · `kalip/akis.ts` saf ölçü (`akisSabitleri` · `akisAtr` · `akisOkuma` · `akisOlc` · `akisBant` · `akisAcilisPenceresi` · `akisHukumAcikMi` · `akisTembel`) + `sk-train-kalip-p18` (8) + **vektör bağı** `sk-train-p18-vektor` (53 vaka + 18 tur float-birebir; kabul b / K4).
+- **Kalan:** kart durum makinesi + `akisEki` (istemciTurAc iki eylem · bekleyenleriDene + tavan · gorunurDurum · bekleme · piyasa · kartAkis · karne · seri) · X51 N3 · `p18Cumleleri` · K1 · mutasyon · tam süit.
+
 ## 2026-11-07 · 533 · S-P18-1m — Onay 243 mührü (P18 54 satır) · dal `sk-p18-1` (06b4a05d üstü) · **iniş orkestranın**
 - **Onay 243** (`DENETIM-TR-ONAY-243.md`, başka göz): 54 ONAY — 52 bayt aynen; iki TR düzeltmesi (EN aynı): `p18.red.pencereKullanildi` «Bu pencerenin kartı zaten var.» · `p18.red.kartAcik` «Bir kart zaten açık.». `p18.bant` «yatay» adlı istisnası ONAY (yönsüz fiyat, Onay 212 C.2); itki/itiş ayrımı ONAY.
 - Mühür `sk-train-etiket` «onay 243» (TR e4ac35ac34f9 · EN b82e76072f36); onaysız defter boş (`soz-374` + manifest, `i18n-tohum.mjs` `--denetle` fark 0); `sk-train-k` S-P18-1 i18n satırları defter dışında bekler; `tr-dilim-166` C4 çoğul adlı istisnası kalktı. Not (orkestra): `kart.buPencereEtiket` ve bant «0,3» virgülü iOS karesinde bakılacak (546).
