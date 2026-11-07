@@ -14,6 +14,7 @@ import prisma from '../../src/core/config/db'
 import type { Mum } from '../../src/features/market/klines.service'
 import { TAZE_MS } from '../../src/features/sk-onboarding/strike.fiyat'
 import { trainIcerigiOku, trainSemaJson, type TrainIcerigi } from '../../src/features/sk-train/icerik.yukleyici'
+import { turKapanisi } from '../../src/features/sk-train/ilerleme.service'
 import type { CanliFiyat } from '../../src/features/sk-train/kalip.arayuz'
 import { trainKalipKaydi } from '../../src/features/sk-train/kalip.kayit'
 import type { KabulRetTurDurumu } from '../../src/features/sk-train/kalip/kabul-ret'
@@ -28,6 +29,8 @@ const KOK = path.join(__dirname, '../..')
 const DERS_DIZINI = path.join(KOK, 'src/content/sk/train/dersler')
 const V = JSON.parse(fs.readFileSync(path.join(KOK, 'tests/sk/train/vektorler/p17.json'), 'utf8')) as Herhangi
 const SEF = (V.seferler as Herhangi[]).find((s) => s.bolgeler[0].id === 'S-donmus-ret')
+/** N2: aynı kilit anını (L) paylaşan ikinci vektör seferi — R-tepkisiz-kabul (TEPKİSİZ); işlem kaydı dakikaları vektörde. */
+const SEF2 = (V.seferler as Herhangi[]).find((s) => s.bolgeler[0].id === 'R-tepkisiz-kabul')
 const Z0 = SEF.bolgeler[0]
 const L: number = Z0.girdi.kilitMs
 const ATR: number = Z0.kilit.atr119
@@ -57,6 +60,7 @@ let canli: CanliFiyat | null = null
 const okumalar: string[] = []
 const kayitIstekleri: string[] = []
 let kayitYok = false
+const kapanislar: Herhangi[] = []
 const mumKaynagi: MumKaynagi = {
   getir: async (sembol, aralik, bas, limit) => {
     okumalar.push(`${sembol}|${aralik}`)
@@ -80,7 +84,7 @@ const ortam = (): TurOrtami => ({
   canli: { son: async (s) => (canli && canli.sembol === s ? canli : null) },
   kaliplar: trainKalipKaydi, icerik: () => ICERIK,
   bildir: async () => undefined, pushIptal: async () => undefined, yayinla: async () => undefined,
-  kancalar: { kaynak: 'test', turKapanisi: async () => undefined, seferSonu: async () => undefined },
+  kancalar: { kaynak: 'test', turKapanisi: async (id: string) => void kapanislar.push(await turKapanisi(id)), seferSonu: async () => undefined },
   islemKaydi: islemKaynagi, mumlar: mumKaynagi, derinlik: async () => ({ durum: 'OFFLINE', sebep: 'BAG' }),
 })
 const UID = 'sk_train_p17_oyuncu_01'
@@ -106,6 +110,7 @@ describe('S-P17-2 · DB: P17 dersi uçtan uca (gerçek BTC kaydı)', () => {
     okumalar.length = 0
     kayitIstekleri.length = 0
     kayitYok = false
+    kapanislar.length = 0
     simdi = L + 500
     canli = { sembol: 'BTCUSDT', fiyat: p, zamanMs: L }
     svc = new TurServisi(ortam())
@@ -151,6 +156,26 @@ describe('S-P17-2 · DB: P17 dersi uçtan uca (gerçek BTC kaydı)', () => {
     const o = KabulRetOnizlemeDtoSemasi.parse(await svc.onizleme(UID, seferId, {}))
     expect([o.serbest, o.taslak]).toEqual([1, null])
   })
+
+  it('N2 · kabul (f) · KARAR 148: üç bölge sonuçlanınca tur KAPANDI (net 0) → sefer BITTI; kapanan tur seri/görev/sezon yazar (doğru okuma sayısından bağımsız), seri günü = ilk kararın sunucu anı (motor `kararAni`, P04 ile aynı)', async () => {
+    expect(SEF2.bolgeler[0].girdi.kilitMs).toBe(L) // aynı kilit anı → aynı kilit serileri
+    const Z2 = SEF2.bolgeler[0]
+    const s = (await svc.seferAc(UID, 'P17', 'en')).sefer
+    const kararAni = simdi
+    for (const [anahtar, z] of [['d1', Z0], ['d2', Z2], ['d3', Z0]] as const) {
+      await svc.turAc(UID, s.id, { kalip: 'kabul-ret', karar: { cizim: { a: z.girdi.y0, b: z.girdi.y1, dokunus: false }, okuma: z.girdi.okuma } }, anahtar)
+    }
+    const tur = (await prisma.skTrainTur.findFirstOrThrow({ where: { seferId: s.id } }))
+    const bitis = Math.max(SEF.aralik1m[1], SEF2.aralik1m[1])
+    await besle(tur.id, bitis)
+    const t = await prisma.skTrainTur.findUniqueOrThrow({ where: { id: tur.id }, include: { sefer: true } })
+    const d = motorOku(t.sonucJson).durumVerisi as KabulRetTurDurumu
+    expect(d.bolgeler.map((z) => [z.id, z.st, z.dogru])).toEqual([['d1', 'held', true], ['d2', 'flat', true], ['d3', 'held', true]])
+    expect([t.durum, t.netP1x, t.sefer.durum, t.kararAni?.getTime(), kapanislar.length]).toEqual(['KAPANDI', 0n, 'BITTI', kararAni, 1])
+    expect(kapanislar[0]).toMatchObject({ sayildi: true, seriGunu: new Date(kararAni).toISOString().slice(0, 10) })
+    const k = (SeferDtoSemasi.parse(await svc.sefer(UID, s.id)).karne) as Herhangi
+    expect([k.tur.okunan, k.tur.ulasti, k.tur.dogru, k.tur.cumle, k.ders.dogru, k.puan]).toEqual([3, 3, { a: 3, b: 3 }, null, { ok: 3, n: 3 }, null])
+  }, 120_000)
 
   it('kayıt alınamadı (motor tavanı): `voidEt` `eksikMum` ile → yalnız o dakikaya uzanan bölge VOID (d1 E1), uzak bölge bekler, tur sürer', async () => {
     const { tur1 } = await ikiBolge()

@@ -1,5 +1,5 @@
-# S-P17-2 · P17 kabul-ret kalıbı mutasyon karnesi (tools/nobet/p17_kalip_mutasyon.py) · 2026-11-07 · taban sk 57df2d54 · nöbet sk-train-p17-vektor + sk-train-kalip-p17 + sk-train-p17-db
-# İlk koşu 20/26: k05 k12 k13 k16 k17 e07 yaşadı (gerçek boşluk, denk değil) → hedefli testler eklendi; aşağıdaki tam koşu sonrası.
+# S-P17-2' · P17 kabul-ret kalıbı mutasyon karnesi (tools/nobet/p17_kalip_mutasyon.py) · 2026-11-07 · taban b1413a42 · nöbet sk-train-p17-vektor + sk-train-kalip-p17 + sk-train-p17-db
+# S-P17-2 ilk koşu 20/26 (6 gerçek boşluk → test) → 26/26; S-P17-2' N4 n01 + n02 eklendi.
 k01-hist-ziyaret-ardisik-kirilmaz	ÖLDÜ
 k02-hist-govde-cikarilmaz	ÖLDÜ
 k03-needs-destek-ust-uctan	ÖLDÜ
@@ -25,6 +25,8 @@ e04-onizleme-tur-dolu-taslakta-yok	ÖLDÜ
 e05-sinanmadi-saati-K	ÖLDÜ
 e06-sure-yalniz-yayinda-degil	ÖLDÜ
 e07-kayit-bekleniyor-payi-yok	ÖLDÜ
+n01-onizleme-tazelik-kapisi-yok	ÖLDÜ
+n02-onizleme-maxz-dali-yok	ÖLDÜ
 e08-olay-degdi-p17-anahtari	ÖLDÜ
-öldü 26 / 26
+öldü 28 / 28
 

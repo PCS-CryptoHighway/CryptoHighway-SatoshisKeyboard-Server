@@ -239,9 +239,9 @@ describe('E · kayıt eki', () => {
     expect(kabulRetOlayCumlesi(z, C.K, C.EXPIRE)).toBeNull()
   })
 
-  const onizleme = (sorgu: Record<string, unknown>, o: Partial<{ canli: CanliFiyat | null; m1: Mum[] | null; m4: Mum[] | null; acik: Tur | null }> = {}) =>
+  const onizleme = (sorgu: Record<string, unknown>, o: Partial<{ canli: CanliFiyat | null; m1: Mum[] | null; m4: Mum[] | null; acik: Tur | null; sabitler: DersSabitleri }> = {}) =>
     EK.onizleme!({
-      dersId: 'P17', sabitler: S, sorgu, simdiMs: L,
+      dersId: 'P17', sabitler: o.sabitler ?? S, sorgu, simdiMs: L,
       canli: async () => ('canli' in o ? o.canli! : CANLI),
       kapanmisMumlar: async (_s, iv) => (iv === '1h' ? ('m1' in o ? o.m1! : M1H) : ('m4' in o ? o.m4! : M4H)),
       acikTur: async () => (o.acik ? { durum: 'ACIK', durumVerisi: o.acik.durumVerisi } : null),
@@ -263,6 +263,17 @@ describe('E · kayıt eki', () => {
     const pd = await onizleme({ a: String(c.a), b: String(c.b), dokunus: '0' }, { acik: dolu })
     expect([pd.neden, pd.serbest, pd.taslak.ret]).toEqual(['TUR_DOLU', 0, 'TUR_DOLU'])
     await expect(onizleme({ a: '1' })).rejects.toMatchObject({ kod: 'INVALID_DECISION' })
+  })
+
+  it('N4 · önizleme: bayat seri (canlı saat serinin bir sonraki saati değil) → HAZIR_DEGIL, taslak yok; MAXZ dalı (MAXZ < tur boyu iken açık bölge sınırı)', async () => {
+    const c = cizim('S', 1.2)
+    const bayat = await onizleme({ a: String(c.a), b: String(c.b), dokunus: '0' }, { canli: { ...CANLI, zamanMs: L + 2 * 3_600_000 } })
+    expect([bayat.kilitAcik, bayat.neden, bayat.atr, bayat.taslak]).toEqual([false, 'HAZIR_DEGIL', null, null])
+    // Ürün sabitinde MAXZ = tur boyu (3) → açık 3 bölgede önce TUR_DOLU; dal, MAXZ daha küçük bir dersle sınanır (kalıp sabitten okur).
+    const S2 = { ...S, MAXZ: { ...S.MAXZ!, deger: 2 } } as DersSabitleri
+    const iki = ac({ id: 'a', c: cizim('S', 1.2) }, { id: 'b', c: cizim('S', 0.8) })
+    const m = await onizleme({}, { sabitler: S2, acik: iki })
+    expect([m.kilitAcik, m.neden, m.serbest]).toEqual([false, 'MAXZ', 1])
   })
 
   it('karne: tur (bitmeden turBitmedi) + ders (≥ 3 puanlanmışta cümle, altında null); puan null', () => {

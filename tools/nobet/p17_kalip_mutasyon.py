@@ -39,6 +39,8 @@ MUTANTLAR = [
     ('e05-sinanmadi-saati-K', E, "p2: sayi(Math.round(expireMs / 3_600_000))", "p2: sayi(puanMumu)"),
     ('e06-sure-yalniz-yayinda-degil', E, "  sureYalnizYayinda: true,\n  sureSonucu: (_s, dv) => ({ ...kabulRetTurKarnesi", "  sureYalnizYayinda: false,\n  sureSonucu: (_s, dv) => ({ ...kabulRetTurKarnesi"),
     ('e07-kayit-bekleniyor-payi-yok', E, "c.zamanMs > siradakiKapanis + MUM_GECIKME_MS + 60_000", "c.zamanMs > siradakiKapanis"),
+    ('n01-onizleme-tazelik-kapisi-yok', E, "  if (seri && canli && !kabulRetTazeMi(s, seri.m1[seri.m1.length - 1]!.openTime, seri.m4[seri.m4.length - 1]!.openTime, canli.zamanMs)) seri = null;\n", ""),
+    ('n02-onizleme-maxz-dali-yok', E, ": serbest === 0 ? 'TUR_DOLU' : aktif >= s.MAXZ ? 'MAXZ' : null;", ": serbest === 0 ? 'TUR_DOLU' : null;"),
     ('e08-olay-degdi-p17-anahtari', E, "case 'eval': return { anahtar: 'train:p04.olay.degdi'", "case 'eval': return { anahtar: 'train:p17.olay.degdi'"),
 ]
 
