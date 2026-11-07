@@ -281,7 +281,7 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     expect(KabulRetKarnesiSemasi.safeParse({ ...dk, puanlanan: 2, dogruSayisi: 1, dogru: null, ortFitil: null, ortZiyaret: null, kilitAtrOrt: null }).success).toBe(true);
     for (const x of [{ ...dk, dogru: { ok: 1, n: 2 } }, { ...dk, ortZiyaret: 0.5 }, { ...dk, puan: 0 }, { ...dk, fazla: 1 }]) expect(KabulRetKarnesiSemasi.safeParse(x).success).toBe(false);
   });
-  it('S-P17-1 · i18n: 64 P17 anahtarı EN + TR aynı yer tutucularla, onay defterinde; ret anahtarları = KABUL_RET_RET_NEDENLERI; ortak rol sözleri var olan anahtarda (kopya yok)', () => {
+  it('S-P17-1 · i18n: 64 P17 anahtarı EN + TR aynı yer tutucularla, Onay 248 ile defterde değil; ret anahtarları = KABUL_RET_RET_NEDENLERI; ortak rol sözleri var olan anahtarda (kopya yok)', () => {
     const oku = (d: string) => JSON.parse(fs.readFileSync(path.join(__dirname, `../../src/content/sk/i18n/${d}/train.json`), 'utf8')) as Record<string, string>;
     const [EN, TR] = [oku('en'), oku('tr')];
     const p17 = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p17.')).sort();
@@ -290,7 +290,7 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     const yt = (v: string) => (v.match(/\{\{p\d\}\}/g) ?? []).sort();
     for (const k of p17(EN)) expect([k, yt(TR[k]!)]).toEqual([k, yt(EN[k]!)]);
     const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '../../src/content/sk/index.json'), 'utf8'));
-    expect(p17(TR).map((k) => `train:${k}`).filter((k) => !manifest.i18n.onaysiz.tr.includes(k))).toEqual([]);
+    expect(p17(TR).map((k) => `train:${k}`).filter((k) => manifest.i18n.onaysiz.tr.includes(k))).toEqual([]); // Onay 248 ONAY (S-P17-1m)
     expect(p17(EN).filter((k) => k.startsWith('p17.ret.')).map((k) => k.slice('p17.ret.'.length)).sort()).toEqual([...KABUL_RET_RET_NEDENLERI].sort());
     // önizleme kilit sebebi → söz: MAXZ · TUR_DOLU `p17.ret.*` (400 ile aynı anlam), HAZIR_DEGIL · OFFLINE `p17.kilit.*`
     for (const n of KABUL_RET_KILIT_NEDENLERI) expect([n, [`p17.ret.${n}`, `p17.kilit.${n}`].filter((k) => k in EN).length]).toEqual([n, 1]);

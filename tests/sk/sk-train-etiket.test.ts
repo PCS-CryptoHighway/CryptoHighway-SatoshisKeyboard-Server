@@ -766,6 +766,20 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     }
   });
 
+  it('onay 248: P17 (S-P17-1) 64 satır TR + EN onaylı baytta (tek mühür; iki ret satırı P04 sözüne hizalı, S-P17-1m); defter boş', () => {
+    // `DENETIM-TR-ONAY-248.md` (başka göz): 62/64 aynen, `p17.ret.FIYATI_KAPSIYOR` · `p17.ret.FIYATA_YAKIN` P04 rolüne hizalandı (EN+TR).
+    // Mühür = sha256[:12] of JSON [[anahtar, değer], …] anahtar sırasıyla (bütün `p17.*`).
+    const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
+    const ks = Object.keys(EN).filter((k) => k.startsWith('p17.')).sort();
+    expect(ks).toHaveLength(64);
+    const muhur = (j: Record<string, string>) => sha(JSON.stringify(ks.map((k) => [k, j[k]])));
+    expect([muhur(TR), muhur(EN)]).toEqual(['7d91a2dd1570', '6dffd1433074']);
+    expect([EN['p17.ret.FIYATI_KAPSIYOR'], TR['p17.ret.FIYATI_KAPSIYOR']]).toEqual(['The zone covers the live price. Mark it above or below.', 'Bölge canlı fiyatı içine alıyor. Fiyatın üstüne ya da altına işaretle.']);
+    expect([EN['p17.ret.FIYATA_YAKIN'], TR['p17.ret.FIYATA_YAKIN']]).toEqual(['Too close to the live price. Leave at least {{p1}} ATR.', 'Canlı fiyata çok yakın. En az {{p1}} ATR boşluk bırak.']);
+    const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
+    expect(manifest.i18n.onaysiz.tr.filter((k: string) => k.startsWith('train:p17.'))).toEqual([]);
+  });
+
   it('onay 247: P16 karne bekleme satırı `p16.karakter.bekliyor` (S-P16-3) TR + EN onaylı baytta (tek mühür, pilot baytı); defter boş', () => {
     // `DENETIM-TR-ONAY-247.md` (başka göz): 1/1 ONAY, bayt aynen. Mühür = sha256[:12] of JSON [[anahtar, değer], …].
     const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
@@ -773,7 +787,7 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     const muhur = (j: Record<string, string>) => sha(JSON.stringify(ks.map((k) => [k, j[k]])));
     expect([muhur(TR), muhur(EN)]).toEqual(['e2b4a8d263f0', '45813f417473']);
     const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
-    expect(manifest.i18n.onaysiz.tr.filter((k: string) => !k.startsWith('train:p17.'))).toEqual([]); // S-P17-1: P17 satırları kendi Onay'ını bekler
+    expect(manifest.i18n.onaysiz.tr).toEqual([]);
   });
 
   it('onay 249: P01 · P11 tur olay cümleleri (X56-S) 7 satır TR + EN onaylı baytta (tek mühür, pilot kare 2 `#son2` baytı); defter boş', () => {
