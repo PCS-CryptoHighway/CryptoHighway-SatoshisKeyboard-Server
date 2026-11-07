@@ -223,6 +223,119 @@
     "Dolum = son BTCUSDT perpetual işlemi; likidasyon = mark fiyatı. ATR(14) = kapanmış saatlik mark mumlarının Wilder yumuşatmalı ortalama gerçek aralığı."
    ],
    "prototip": "Eğitim · SANAL $ · yatırım tavsiyesi değil."
+  },
+  "train.ders.p09": {
+   "baslik": "Trend ve yatay",
+   "nedir": "Yatayda alıcı ile satıcı dengededir, fiyat iki kenar arasında gidip gelir. Çoğu zaman bir kenarı aşar gibi yapıp geri döner; trend başladı sananlar içeride kalır. Trendde denge bozulur: fiyat kutudan çıkar ve dışarıda kalır. Yatay dönemler çoğu zaman yönlü dönemlerden uzun sürer.",
+   "nasil": [
+    "Kutu, kapanmış son 16 mumun en yüksek ve en düşük fiyatıdır (BTCUSDT 15DK, 4 saat). Senin için çizilir.",
+    "Oku: sonraki 4 saat kutudan çıkacaksa TREND, içinde kalacaksa YATAY. Okuman kutuyla birlikte kilitlenir. Aynı anda en çok 3, aralarında en az 1 saat.",
+    "Birim: ATR, kapanmış 14 mumun yumuşatılmış gerçek aralık ortalaması; kilitlediğin an bir kez belirlenir.",
+    "Pencere, kilitlediğin mumdan sonraki 16 mumdur. Son kapanışı karar verir: kutunun içi YATAY, 1 ATR ya da daha dışarısı TREND, arası KARARSIZ ve puansız.",
+    "TREND, pencere TREND olduysa doğrudur. YATAY, pencere YATAY olduysa doğrudur.",
+    "Penceredeki bir mumun kaydı yoksa: VOID, puan yok.",
+    "Emir yok, dolum yok, ücret yok: yalnız piyasayı okursun."
+   ],
+   "prototip": "Eğitim · SANAL $ · yatırım tavsiyesi değil.",
+   "dengeler": [
+    "Pencere kapanana kadar okuman yalnızca bir tahmindir."
+   ]
+  },
+  "train.ders.p10": {
+   "baslik": "Korelasyon: birlikte hareket",
+   "nedir": "İki coin birlikte yükselip düşebilir, birbirinden kopabilir ya da birbirine ters gidebilir. Bu bağ -1 ile +1 arasında tek bir sayıyla ölçülür. Grafiği okursun, sayıyı tahmin edersin, sonra gerçeğini görürsün.",
+   "nasil": [
+    "Piyasa: spot, günlük kapanış. Birinci coin BTC, ETH ya da SOL; ikinci coin ETH, SOL, JUP ya da PAXG (külçe altına bağlı bir token).",
+    "Pencere: tahmini açtığın andan önce kapanmış son 120 gün. Bugünün açık mumu girmez; pencere ondan sonra kaymaz.",
+    "Ölçüm: iki kapanış fiyatının son 15, 30, 90 ve 120 gündeki korelasyonu, sonra bu dördünün ortalaması.",
+    "Bölgeler: BİRLİKTE > +0,5 · TERS < -0,5 · arası GEVŞEK. Tahminin ortalamayla aynı bölgedeyse isabet. Fark da yazılır.",
+    "Kilit: sürgüyü kaydır, sonra TAHMİNİ KİLİTLE. Ölçüm ancak ondan sonra açılır. Bir coin serisi hiç gelmezse tahmin VOID olur: tek seriyle ölçüm olmaz.",
+    "Tur: 5 ölçülen tahmin. İsabetin tembel seçimi geçerse kazanırsın; tembel seçim = her seferinde BİRLİKTE demek.",
+    "Pozisyon yok, ücret yok."
+   ],
+   "prototip": "Canlı Binance verisi. Eğitim · SANAL $ · yatırım tavsiyesi değil."
+  },
+  "train.ders.p11": {
+   "baslik": "R içindeki ücret",
+   "nedir": "R, stop tetiklenince gelen kayıptır: ücret dahil sanal $100. Stop daralırsa R sabit kalsın diye pozisyon büyür. %0,1 ücret de onunla büyür ve R'nin daha büyük kısmını yer. ÜCRET ÷ R bu parçayı başlamadan gösterir. TP hep stop mesafesinin iki katındadır. Stop belli bir mesafenin altına inerse TP bile zararla biter.",
+   "nasil": [
+    "Fiyat: Binance'ten canlı BTCUSDT işlemleri.",
+    "Her turda 1 ya da 15 dakikalık mumu seçersin. ATR bu mumlardan hesaplanır.",
+    "Her tur canlı fiyattan long açılır.",
+    "Stop 0,5–3 ATR arası, sen seçersin. TP 2R'de kendiliğinden kurulur.",
+    "Her tur SL'de, ücret dahil sanal $100 riske eder. Büyüklük buna göre.",
+    "Her dolum %0,1 ücret öder (sanal $).",
+    "TP'ye ya da SL'ye dokunan ilk işlem turu kapatır. TP kendi seviyesinden dolar; SL onu tetikleyen işlemin fiyatından dolar.",
+    "15 dakikalık bir tur saatler sürebilir. Uygulamadan çık: turu sunucu sürdürür.",
+    "On tur bir seferdir.",
+    "Bağlantı yoksa: ÇEVRİMDIŞI, tur açılmaz."
+   ],
+   "prototip": "Eğitim · SANAL $ · yatırım tavsiyesi değil."
+  },
+  "train.ders.p12": {
+   "baslik": "Kayıp aynası",
+   "nedir": "Bir kayıp, aynı büyüklükteki kazançtan daha ağır gelir. Bu sözde görünmez; ne zaman kapattığında görünür. Ayna, artıdaki turu ne kadar, eksideki turu ne kadar tuttuğunu yalnız senin turlarından kaydeder. Elle kapattıktan sonra turun TP ve SL'si izlenmeye devam eder. Defter, fiyatın sonradan hangisine vardığını yazar. Yorum eklenmez; sayılar senindir.",
+   "nasil": [
+    "Fiyat: Binance'ten canlı BTCUSDT işlemleri. 15 dakikalık mum; ATR bu mumlardan hesaplanır.",
+    "Her tur canlı fiyattan long açılır. Stop 1 ATR altta, TP 2 ATR üstte. Her turda aynı.",
+    "Her tur SL'de, ücret dahil sanal $100 riske eder. Büyüklük buna göre.",
+    "Her dolum %0,1 ücret öder (sanal $).",
+    "Tek seçimin: ŞİMDİ KAPAT ya da tut. ŞİMDİ KAPAT, dokunuşundan sonraki ilk canlı işlemden dolar.",
+    "Tutarsan TP'ye ya da SL'ye dokunan ilk işlem turu kapatır. TP kendi seviyesinden dolar; SL onu tetikleyen işlemin fiyatından dolar.",
+    "Elle kapanıştan sonra TP ve SL izlenir. Defter, fiyatın sonradan hangisine vardığını yazar.",
+    "Bir tur saatler sürebilir. Uygulamadan çık: turu sunucu sürdürür.",
+    "On tur bir seferdir. Ayna tutma sürelerini 10. turdan sonra karşılaştırır.",
+    "Bağlantı yoksa: ÇEVRİMDIŞI, tur açılmaz, elle kapanış olmaz."
+   ],
+   "prototip": "Eğitim · SANAL $ · yatırım tavsiyesi değil."
+  },
+  "train.ders.p13": {
+   "baslik": "Süreç mi sonuç mu",
+   "nedir": "Bir tur kurala göre oynanıp yine de kaybedebilir; kural bozulup yine de kazanabilir. Sonuca piyasa karar verir, sürece sen. Kapanış kartı ikisini ayrı satıra yazar; Progress dört kutuda sayar. Kuralın iki parçası var: stop girişten önce konur, risk plandaki kadardır. Her turda ikisini yeniden seçersin. Yorum eklenmez; defter senindir.",
+   "nasil": [
+    "Fiyat: Binance'ten canlı BTCUSDT işlemleri. 15 dakikalık mum; ATR bu mumlardan hesaplanır.",
+    "Her turdan önce iki şey seçersin: ZARAR DURDUR girişten önce mi sonra mı, RİSK planın 1x, 2x ya da 3x katı mı. İkisi de seçilmeden tur açılmaz; tur kapanmadan sayılmaz.",
+    "Her tur canlı fiyattan long açılır. TP 2 ATR üstte. GİRİŞTEN ÖNCE seçildiyse stop ilk andan 1 ATR alttadır.",
+    "GİRİŞTEN SONRA seçildiyse tur stopsuz açılır. Sonradan koyabilirsin: o anki canlı fiyatın 1 ATR altına. Koyana dek bir taban, net kayıp seçilen riskin 3 katına ulaşınca turu kapatır.",
+    "Büyüklük seçilen riske ve 1 ATR stop mesafesine göre, ücret dahil. Her dolum %0,1 ücret öder (sanal $).",
+    "ŞİMDİ KAPAT dokunuşundan sonraki ilk canlı işlemden dolar. TP kendi seviyesinden; stop ya da taban onu tetikleyen işlemden dolar.",
+    "Kapanış kartı SÜREÇ'i (tuttu ya da bozuldu, hangi parçası) ve SONUÇ'u (kazanç ya da kayıp) ayrı satıra yazar. İkisi karışmaz.",
+    "Bir tur saatler sürebilir. Uygulamadan çık: turu sunucu sürdürür.",
+    "On tur bir seferdir. Cümle 10. turdan sonra, kutulardan gelir.",
+    "Bağlantı yoksa: ÇEVRİMDIŞI, tur açılmaz, elle kapanış olmaz, stop konmaz. Kaçan işlemleri okunamayan tur VOID olur, hiçbir kutuya girmez."
+   ],
+   "prototip": "Eğitim · SANAL $ · yatırım tavsiyesi değil."
+  },
+  "train.ders.p14": {
+   "baslik": "Her gün aynı parça mı, ucuzken daha hızlı mı?",
+   "nedir": "Düz plan fiyata bakmaz: nakit ÷ adım, her adımda bir parça, nakit son adımda sıfıra iner. Hızlı plan önce değerleme göstergesine bakar. Gösterge bugünkü fiyatı, o coin için kendi günlük kapanışları arasına yerleştirir: 0 en ucuz hâli, 100 en pahalı hâli. Ucuz bölgede plan kalan nakdin bir payını harcar; ne kadar ucuzsa pay o kadar büyük. Bölgenin üstünde o gün hiç almaz. Onu iki kuvvet biçimlendirir: gösterge düştükçe pay büyür, her dolumda da çekilen yığın küçülür. Bu yüzden ilk ucuz günler en ağır alımlardır; sonrakiler aynı okumada bile küçülür. Nakit sıfıra yaklaşır ama ona nadiren değer.",
+   "nasil": [
+    "Coin, nakit yığını, adım sayısı ve adım aralığını seç.",
+    "Hızlı plan başlangıcı: YUMUŞAK temel payı kullanır. YETİŞ payı iki katına çıkarır; ucuz günler başladıktan sonra katılan içindir.",
+    "Gerçekte seçeceğin planı işaretle. İkisi de aynı canlı fiyatlarla yürür.",
+    "Her dolum %0,1 ücret öder (sanal $); nakitten, dolum tutarının üstüne. Alım olmayan adım ücret ödemez.",
+    "Adım anında bağlantı yoksa dolum bekler ve o dakikanın borsa kaydından alınır. Kayıt hiç gelmezse adım VOID işaretlenir ve görünür kalır.",
+    "Son adımdan bir aralık sonra bitiş fiyatı okunur ve karne açılır. Geçmiş tarih oynatılmaz."
+   ],
+   "prototip": "Eğitim · SANAL $ · yatırım tavsiyesi değil.",
+   "dengeler": [
+    "Hıza göre almak daha iyi fiyat sözü vermez. Gösterge hiç ucuz demezse hızlı plan nakitte otururken düz plan alır. Coin düşmeye devam ederse ikisi de aşağı ortalar, ikisi de kaybeder."
+   ]
+  },
+  "train.ders.p15": {
+   "baslik": "Sıkışan taraf: zorla çıkış",
+   "nedir": "Fiyat kırılınca yanlış taraftakiler borsa tarafından kapatılabilir. O kapanışlar kırılımla aynı yönde emirdir. Ne kadarının olduğunu görür, sonra karar verirsin; sonraki 5 mum hareketi taşıyıp taşımadığını gösterir.",
+   "nasil": [
+    "Piyasa: vadeli perpetual, BTC ETH SOL. Aralık: kapanmış son 20 adet 15 dakikalık mum (5 saat).",
+    "Kırılım: fiyat aralıktan çıkar. 60 saniyen olur, mum kapanışını hiç geçmez.",
+    "Sıkışan taraf: yukarı kırılımda short, aşağıda long. Zorunlu akış = mum açıldığından beri onların zorla kapanışı karşı tarafınkini geçti.",
+    "Borsa coin başına saniyede en çok bir zorunlu emir gösterir; bu toplamlar alt sınırdır.",
+    "Kırılımla git: kırılım yönünde sanal $1.000. Tersine oyna: aynısı ters yönde. Geç: dışarıda kal.",
+    "Puan: kırılım mumundan 5 mum (75 dakika) sonra. Kapanış seviyenin ötesindeyse TUTTU, değilse GERİ DÖNDÜ. Pozisyon orada kapanır; sen yokken de.",
+    "Süre içinde seçim yoksa: defterinde kalır ama tura ve Daily Streak'e sayılmaz.",
+    "Her dolum %0,1 ücret öder (sanal $)."
+   ],
+   "prototip": "Canlı Binance vadeli verisi. Eğitim · SANAL $ · yatırım tavsiyesi değil."
   }
  }
 }

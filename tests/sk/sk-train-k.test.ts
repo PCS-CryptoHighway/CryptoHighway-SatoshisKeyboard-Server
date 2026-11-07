@@ -618,8 +618,10 @@ describe('N · ⓘ HOW IT WORKS ↔ ders nasilCalisir (sayı eşliği, EN + TR)'
     }
     return out;
   };
-  const ACIK: Record<string, number[]> = {};
-  it.each(['p01', 'p02', 'p03', 'p04', 'p05', 'p06', 'p07', 'p08'])('%s: ⓘ nasil sayıları ⊆ ders nasilCalisir ∪ sabit türevi', (id) => {
+  // X32: P15 ⓘ «5 candles (75 minutes)» — 75 = M (5 mum) × IV (15 dk), sabitlerin çarpımı; turev() çarpım üretmez.
+  const ACIK: Record<string, number[]> = { p15: [75] };
+  // X32 (2026-11-07): P09–P15 ⓘ sayfaları eklendi; P13'ün Server ders JSON'u henüz yok (`dersler/p13.json`), eşliği ders gelince.
+  it.each(['p01', 'p02', 'p03', 'p04', 'p05', 'p06', 'p07', 'p08', 'p09', 'p10', 'p11', 'p12', 'p14', 'p15'])('%s: ⓘ nasil sayıları ⊆ ders nasilCalisir ∪ sabit türevi', (id) => {
     const d = DERSLER[id.toUpperCase()];
     for (const dil of ['en', 'tr'] as const) {
       const ders = sayilar(d.metin[dil].nasilCalisir.join(' '));

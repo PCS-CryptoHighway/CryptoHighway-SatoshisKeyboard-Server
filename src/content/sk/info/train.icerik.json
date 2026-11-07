@@ -252,6 +252,133 @@
    ],
    "prototip": "Education · VIRTUAL $ · not investment advice.",
    "kararRef": "Pilot P08 · T004 ⓘ sheet (icerik/pilotlar/P08-T004-tasfiye.html sheetHTML(): tanım + HESABI GÖSTER formülleri + NASIL ÇALIŞIR; tek paragraf maddelere bölündü) · ATR tanımı DERSLER KARAR 34 ile Wilder (kaynak izi AT5HM347; pilot basit ortalama diyordu) · tasfiye çıkış ücreti LKQGRXRH · DERSLER KARAR 3, 10 · TRAIN-MIMARI-NOTU §3.6 tasfiye · P08-perp 2026-10-03: MMR 0.004 metni sabitten (DERSLER KARAR 40, MJDHV22M) · funding gerçek kayıtla (KARAR 41, FNV27F6M; Binance FAQ 360033525031) · fiyat USDⓈ-M perp: dolum son işlem, tetik mark (FK0Z4763)"
+  },
+  "train.ders.p09": {
+   "baslik": "Trend and range",
+   "zincir": "off-chain",
+   "nedir": "In a range, buyers and sellers are in balance and price swings between two edges. It often pokes past an edge and comes back, which traps people who thought a trend had started. In a trend, the balance breaks: price leaves the range and stays out. Sideways stretches tend to outlast directional ones.",
+   "nasil": [
+    "The box is the high and low of the last 16 closed candles (BTCUSDT 15M, 4 hours). It is drawn for you.",
+    "Call it: TREND if the next 4 hours will leave the box, RANGE if they will stay in it. Your call locks with the box. Up to 3 open, at least 1 hour apart.",
+    "Unit: ATR, a smoothed average of the true range over 14 closed candles, set once when you lock.",
+    "The window is the 16 candles after the one you locked in. Its last close decides: inside the box is RANGE, 1 ATR or more outside is TREND, in between is UNDECIDED with no score.",
+    "TREND is right if the window became TREND. RANGE is right if it became RANGE.",
+    "If a candle record inside the window is missing: VOID, no points.",
+    "No order, no fill, no fee: you only read the market."
+   ],
+   "prototip": "Education · VIRTUAL $ · not investment advice.",
+   "dengeler": [
+    "Your read is only a guess until the window closes."
+   ],
+   "kararRef": "Pilot P09 · T012 ⓘ sheet (icerik/pilotlar/P09-T012-trend-yatay.html sheetHTML(); data-en/data-tr) · X32 (orkestra 2026-11-07): pilot baytı, ders içeriği değişmedi · DERSLER KARAR 3, 10 · TRAIN-MIMARI-NOTU §3.6 rejim"
+  },
+  "train.ders.p10": {
+   "baslik": "Correlation: moving together",
+   "zincir": "off-chain",
+   "nedir": "Two coins can rise and fall together, drift apart, or move against each other. That tie can be measured as one number from -1 to +1. You read the chart, guess the number, then see the real one.",
+   "nasil": [
+    "Market: spot, daily closes. First coin BTC, ETH or SOL; second coin ETH, SOL, JUP or PAXG (a token backed by bullion).",
+    "Window: the last 120 closed days before you open the guess. Today's open candle is left out, and the window does not move after that.",
+    "Measure: the correlation of the two closing prices over the last 15, 30, 90 and 120 days, then the average of those four.",
+    "Zones: TOGETHER > +0.5 · OPPOSITE < -0.5 · LOOSE in between. You score a hit when your guess lands in the same zone as the average. The gap is shown too.",
+    "Lock: move the slider, then LOCK GUESS. The measure opens only after that. If either coin's series never arrives, the guess is VOID: one series alone gives no measure.",
+    "Round: 5 measured guesses. You win it if your hits beat the lazy pick, which is saying TOGETHER every time.",
+    "No positions, no fees."
+   ],
+   "prototip": "Live Binance data. Education · VIRTUAL $ · not investment advice.",
+   "kararRef": "Pilot P10 · Y014 ⓘ sheet (icerik/pilotlar/P10-Y014-korelasyon.html tpl-sheet; data-en/data-tr) · nasil[0] Server dersine göre: ikinci coin B_SYMS = ETH, SOL, JUP, PAXG (pilot XRP · DOGE · BNB diyordu) ve «gold-backed» → «backed by bullion» (Gold ürünün para birimi; p10.json sözü) · TR ek kuralı (ek_391: coin/stop ek almaz) için TR yeniden kuruldu, anlam aynı · X32 (orkestra 2026-11-07): pilot baytı, ders içeriği değişmedi · DERSLER KARAR 3, 10 · TRAIN-MIMARI-NOTU §3.6 ikili"
+  },
+  "train.ders.p11": {
+   "baslik": "Fees inside R",
+   "zincir": "off-chain",
+   "nedir": "R is the loss one stop brings: VIRTUAL $100, fees included. Shrink the stop and the position grows to keep R fixed. The 0.1% fee grows with it and eats a bigger part of R. FEE ÷ R shows that part before you start. TP always sits at twice the stop distance. Below a certain stop, even a TP ends in a loss.",
+   "nasil": [
+    "Price: live BTCUSDT trades from Binance.",
+    "Each round you pick 1-minute or 15-minute candles. ATR is computed from them.",
+    "Every round opens long at the live price.",
+    "You set the stop from 0.5 to 3 ATR. TP follows at 2R.",
+    "Each round risks VIRTUAL $100 at SL, fees included. Size follows.",
+    "Every fill pays a 0.1% fee in VIRTUAL $.",
+    "The first trade that touches TP or SL closes the round. TP fills at its level; SL fills at the trade that set it off.",
+    "A 15-minute round can run for hours. Leave the app: the server keeps it running.",
+    "Ten rounds make a campaign.",
+    "No connection: OFFLINE, and no round opens."
+   ],
+   "prototip": "Education · VIRTUAL $ · not investment advice.",
+   "kararRef": "Pilot P11 · T130 ⓘ sheet (icerik/pilotlar/P11-T130-ucret-r.html kare 6; data-en/data-tr; 2 paragraf tek nedir) · TR ek kuralı (ek_391: coin/stop ek almaz) için TR yeniden kuruldu, anlam aynı · X32 (orkestra 2026-11-07): pilot baytı, ders içeriği değişmedi · DERSLER KARAR 3, 10 · TRAIN-MIMARI-NOTU §3.6 tp-sl-tur"
+  },
+  "train.ders.p12": {
+   "baslik": "Loss mirror",
+   "zincir": "off-chain",
+   "nedir": "A loss weighs more in the mind than a gain of the same size. It does not show in words; it shows in when you close. The mirror records how long you hold a round that is up and how long you hold one that is down, from your own rounds only. After you close by hand, the round's TP and SL stay on watch. The ledger writes which one price reached later. No judgement is added; the numbers are yours.",
+   "nasil": [
+    "Price: live BTCUSDT trades from Binance. 15-minute candles; ATR is computed from them.",
+    "Every round opens long at the live price. Stop sits 1 ATR below, TP 2 ATR above. Same for every round.",
+    "Each round risks VIRTUAL $100 at SL, fees included. Size follows.",
+    "Every fill pays a 0.1% fee in VIRTUAL $.",
+    "Your only choice: CLOSE NOW or hold. CLOSE NOW fills at the first live trade after your tap.",
+    "If you hold, the first trade that touches TP or SL closes the round. TP fills at its level; SL fills at the trade that set it off.",
+    "After a hand close, TP and SL stay on watch. The ledger writes which one price reached later.",
+    "A round can run for hours. Leave the app: the server keeps it running.",
+    "Ten rounds make a campaign. The mirror compares hold times after round 10.",
+    "No connection: OFFLINE, no round opens, no hand close."
+   ],
+   "prototip": "Education · VIRTUAL $ · not investment advice.",
+   "kararRef": "Pilot P12 · T067 ⓘ sheet (icerik/pilotlar/P12-T067-kayip-aynasi.html kare 6; data-en/data-tr; 2 paragraf tek nedir) · X32 (orkestra 2026-11-07): pilot baytı, ders içeriği değişmedi · DERSLER KARAR 3, 10 · TRAIN-MIMARI-NOTU §3.6 tp-sl-tur"
+  },
+  "train.ders.p13": {
+   "baslik": "Process or outcome",
+   "zincir": "off-chain",
+   "nedir": "A round can be played by the rule and still lose, or break the rule and still gain. The market decides the result; you decide the process. The closing card writes the two on separate lines, and Progress counts them in four boxes. Your rule has two parts: the stop is set before entry, and the risk is the planned amount. Each round you choose both again. No judgement is added; the ledger is yours.",
+   "nasil": [
+    "Price: live BTCUSDT trades from Binance. 15-minute candles; ATR is computed from them.",
+    "Before each round you choose two things: STOP before or after entry, and RISK at 1x, 2x or 3x the plan. Both must be chosen; the round is not counted until it closes.",
+    "Every round opens long at the live price. TP sits 2 ATR above. With BEFORE ENTRY, the stop sits 1 ATR below from the first moment.",
+    "With AFTER ENTRY, the round opens with no stop. You can set one later, 1 ATR below the live price at that moment. Until then a floor closes the round at a net loss of 3x the chosen risk.",
+    "Size follows the chosen risk and a 1 ATR stop, fees included. Every fill pays a 0.1% fee in VIRTUAL $.",
+    "CLOSE NOW fills at the first live trade after your tap. TP fills at its level; a stop or the floor fills at the trade that set it off.",
+    "The closing card writes PROCESS (kept or broken, with which part) and OUTCOME (gain or loss) on separate lines. The two never mix.",
+    "A round can run for hours. Leave the app: the server keeps it running.",
+    "Ten rounds make a campaign. The sentence comes after round 10, from the boxes.",
+    "No connection: OFFLINE, no round opens, no hand close, no stop is set. A round whose missed trades cannot be read is VOID and enters no box."
+   ],
+   "prototip": "Education · VIRTUAL $ · not investment advice.",
+   "kararRef": "Pilot P13 · T054 ⓘ sheet (icerik/pilotlar/P13-T054-surec-sonuc.html kare 6; data-en/data-tr; 2 paragraf tek nedir) · TR ek kuralı (ek_391: coin/stop ek almaz) için TR yeniden kuruldu, anlam aynı · X32 (orkestra 2026-11-07): pilot baytı, ders içeriği değişmedi · DERSLER KARAR 3, 10 · TRAIN-MIMARI-NOTU §3.6 tp-sl-tur (P12 karar yolu; Server ders JSON'u henüz yok)"
+  },
+  "train.ders.p14": {
+   "baslik": "Same slice every day, or faster when it's cheap?",
+   "zincir": "off-chain",
+   "nedir": "The flat plan ignores price: cash ÷ steps, one slice per step, cash reaches zero on the last step. The paced plan reads a valuation gauge first. The gauge places today's price among the coin's own daily closes: 0 means as cheap as it has been, 100 as expensive. In the cheap zone the plan spends a share of what cash is left; the cheaper, the bigger the share. Above the zone it buys nothing that day. Two forces shape it: the share rises as the gauge falls, and the pile it draws from shrinks with every fill. So the first cheap days are the heaviest buys, and later ones get smaller even at the same reading. Cash gets close to zero but rarely touches it.",
+   "nasil": [
+    "Choose a coin, a cash pile, the number of steps and the gap between them.",
+    "Paced start: GENTLE uses the base share. CATCH-UP doubles it, for someone who joins after the cheap days have already begun.",
+    "Pick the plan you would commit to. Both still go on, at the same live prices.",
+    "Every fill pays a 0.1% fee in VIRTUAL $, from cash, on top of the fill. A step with no buy pays no fee.",
+    "If the connection is down at a step, the fill waits and is taken from the exchange's own record of that minute. If that record never comes, the step is marked VOID and stays visible.",
+    "One gap after the last step, the end price is read and the scorecard opens. No past-date replays."
+   ],
+   "prototip": "Education · VIRTUAL $ · not investment advice.",
+   "dengeler": [
+    "Pacing does not promise a better price. If the gauge never reads cheap, the paced plan sits in cash while the flat plan buys. If the coin keeps falling, both average down and both lose."
+   ],
+   "kararRef": "Pilot P14 · Y032 ⓘ sheet (icerik/pilotlar/P14-Y032-degerleme-hizi.html kare 6; data-en/data-tr; 3 paragraf tek nedir) · TR ek kuralı (ek_391: coin/stop ek almaz) için TR yeniden kuruldu, anlam aynı · X32 (orkestra 2026-11-07): pilot baytı, ders içeriği değişmedi · DERSLER KARAR 3, 10 · TRAIN-MIMARI-NOTU §3.6 zamana-yayma"
+  },
+  "train.ders.p15": {
+   "baslik": "Trapped side: forced out",
+   "zincir": "off-chain",
+   "nedir": "When price breaks out, the traders on the wrong side may be closed by the exchange. Those closes are orders in the same direction as the break. You see how much of that is happening, then decide; the next 5 candles show whether it carried the move.",
+   "nasil": [
+    "Market: perpetual futures, BTC ETH SOL. Range: last 20 closed 15-minute candles (5 hours).",
+    "Break: price leaves the range. You get 60 seconds, never past the candle close.",
+    "Trapped side: shorts on an up break, longs on a down break. Forced flow = their forced closes since the candle opened beat the other side's.",
+    "The exchange shows at most one forced order per coin per second, so these totals are a floor.",
+    "Ride: VIRTUAL $1,000 with the break. Fade: the same against it. Pass: stay out.",
+    "Score: 5 candles (75 minutes) after the break candle. Close beyond the level = HELD, otherwise FELL BACK. Positions close there, even while you are away.",
+    "No choice in time: it stays in your ledger but does not count toward the round or the Daily Streak.",
+    "Every fill pays a 0.1% fee in VIRTUAL $."
+   ],
+   "prototip": "Live Binance futures data. Education · VIRTUAL $ · not investment advice.",
+   "kararRef": "Pilot P15 · T099 ⓘ sheet (icerik/pilotlar/P15-T099-zorunlu-cikis.html tpl-sheet; data-en/data-tr) · TR ek kuralı (ek_391: coin/stop ek almaz) için TR yeniden kuruldu, anlam aynı · X32 (orkestra 2026-11-07): pilot baytı, ders içeriği değişmedi · DERSLER KARAR 3, 10 · TRAIN-MIMARI-NOTU §3.6 sikisma"
   }
  }
 }

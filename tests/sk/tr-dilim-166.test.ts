@@ -369,6 +369,12 @@ describe('Blok 166 · D — KARAR 89', () => {
       'i18n/tr/train.json.p09.kuralOzet',
       'i18n/tr/train.json.p09.olay.range.dogru',
       'i18n/tr/train.json.p09.olay.range.yanlis',
+      // X32 (2026-11-07): P09 ders ⓘ sayfası (pilot ⓘ sheet'i) — aynı P09 rejim rolü (TREND / YATAY = RANGE).
+      'info-tr/train.icerik.tr.json.sayfalar.train.ders.p09.baslik',
+      'info-tr/train.icerik.tr.json.sayfalar.train.ders.p09.nedir',
+      'info-tr/train.icerik.tr.json.sayfalar.train.ders.p09.nasil[1]',
+      'info-tr/train.icerik.tr.json.sayfalar.train.ders.p09.nasil[3]',
+      'info-tr/train.icerik.tr.json.sayfalar.train.ders.p09.nasil[4]',
     ]);
     const aday = [
       ...jsonDizeleri(path.join(SK, 'i18n/tr')).map(([y, s]) => [`i18n/tr/${y}`, s] as [string, string]),
