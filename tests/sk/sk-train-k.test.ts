@@ -85,6 +85,15 @@ import {
   RejimOnizlemeDtoSemasi,
   AkisRozetiSemasi,
   ItkiGorunurDurumSemasi,
+  KABUL_RET_KILIT_NEDENLERI,
+  KABUL_RET_OKUMALARI,
+  KABUL_RET_RET_NEDENLERI,
+  KabulRetGorunurDurumSemasi,
+  KabulRetKarariSemasi,
+  KabulRetKarnesiSemasi,
+  KabulRetOnizlemeDtoSemasi,
+  KabulRetOnizlemeSorgusuSemasi,
+  KabulRetTurKarnesiSemasi,
   ItkiKarariSemasi,
   ItkiKarnesiSemasi,
   ItkiOnizlemeDtoSemasi,
@@ -226,6 +235,73 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     expect([EN['p15.karakter.bekliyor']!.startsWith('The sentence comes after '), TR['p15.karakter.bekliyor']!.startsWith('Cümle ')]).toEqual([true, true]); // aynı rol, aynı biçim
     const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '../../src/content/sk/index.json'), 'utf8'));
     expect(manifest.i18n.onaysiz.tr).not.toContain('train:p16.karakter.bekliyor'); // Onay 247 ONAY
+  });
+  it('S-P17-1 · sözleşme: karar gövdesi çizim + okuma (zorunlu, katı); ret nedenleri P04 dördü + ZIYARET_YOK; görünür durum · tur/ders karnesi katı (puan null)', () => {
+    expect([...KABUL_RET_OKUMALARI]).toEqual(['KABUL', 'RET']);
+    expect([...KABUL_RET_RET_NEDENLERI]).toEqual([...BOLGE_RET_NEDENLERI, 'ZIYARET_YOK']);
+    const cizim = { a: 84000, b: 84200, dokunus: false };
+    for (const okuma of ['KABUL', 'RET']) expect(KabulRetKarariSemasi.safeParse({ cizim, okuma }).success).toBe(true);
+    for (const g of [{ cizim }, { cizim, okuma: 'acc' }, { cizim, okuma: 'KABUL', ol: { fitil: 0.5 } }, { cizim: { ...cizim, fazla: 1 }, okuma: 'RET' }, { okuma: 'RET' }])
+      expect(KabulRetKarariSemasi.safeParse(g).success).toBe(false);
+    const ol = { fitil: 0.62, govde1: 3, govde4: 1, ziyaret: 2 };
+    const z = {
+      id: 'z1', n: 1, round: 1, y0: 84000, y1: 84200, side: 'S', st: 'wait', okuma: 'RET', ol, lockT: 1793836800000, bitisMs: 1794096000000,
+      touchT: null, resT: null, closes: null, lockP: 84600, touchP: null, atr: 420, wAtr: 0.48, dAtr: 0.95, best: null, bestAtr: null,
+      tutmaEsigi: 84620, kirilmaKapanisi: 84000, puanMumu: 6, uzaklik: { fiyat: 400, atr: 0.95 }, dogru: null, olay: null,
+    };
+    const sayac = { acik: 1, puanlanan: 0, dogru: 0, serbest: 2 };
+    const gd = { bolgeler: [z], kayitBekleniyor: false, sayac, atr: 418.6, turYeri: { turNo: 1, yer: 1 }, canli: { fiyat: 84600, zamanMs: 1793836860000 } };
+    expect(KabulRetGorunurDurumSemasi.safeParse(gd).success).toBe(true);
+    const held = { ...z, st: 'held', touchT: 1793840400000, touchP: 84200, resT: 1793844000000, closes: 1, best: 430, bestAtr: 1.02, bitisMs: null, uzaklik: null, dogru: true };
+    expect(KabulRetGorunurDurumSemasi.safeParse({ ...gd, bolgeler: [held, { ...z, id: 'z2', n: 2, ol: { ...ol, fitil: null } }], canli: null, atr: null }).success).toBe(true);
+    // Q1 önizleme: taslak kilitten önce Server'dan (kıstırılmış aralık + ret nedeni); sorgu üçü birlikte ya da hiçbiri
+    expect([...KABUL_RET_KILIT_NEDENLERI]).toEqual(['MAXZ', 'TUR_DOLU', 'HAZIR_DEGIL', 'OFFLINE']);
+    for (const q of [{}, { a: '84000', b: '84200', dokunus: '0' }, { a: '84000', b: '84000', dokunus: '1' }]) expect([q, KabulRetOnizlemeSorgusuSemasi.safeParse(q).success]).toEqual([q, true]);
+    for (const q of [{ a: '84000' }, { a: '84000', b: '84200' }, { dokunus: '1' }, { a: '-1', b: '2', dokunus: '0' }, { a: '1', b: '2', dokunus: 'evet' }, { a: '1', b: '2', dokunus: '0', okuma: 'RET' }])
+      expect([q, KabulRetOnizlemeSorgusuSemasi.safeParse(q).success]).toEqual([q, false]);
+    const taslak = { y0: 84000, y1: 84105, side: 'S', wAtr: 0.25, dAtr: 1.18, ret: null };
+    const on = { kalip: 'kabul-ret', canli: { fiyat: 84600, zamanMs: 1793836860000 }, atr: 418.6, kilitAcik: true, neden: null, serbest: 3, taslak };
+    expect(KabulRetOnizlemeDtoSemasi.safeParse(on).success).toBe(true);
+    expect(KabulRetOnizlemeDtoSemasi.safeParse({ ...on, taslak: { ...taslak, ret: 'ZIYARET_YOK' } }).success).toBe(true);
+    expect(KabulRetOnizlemeDtoSemasi.safeParse({ ...on, canli: null, atr: null, kilitAcik: false, neden: 'OFFLINE', taslak: null }).success).toBe(true);
+    for (const x of [{ ...on, kalip: 'bolge' }, { ...on, neden: 'ZIYARET_YOK' }, { ...on, taslak: { ...taslak, ret: 'OFFLINE' } }, { ...on, taslak: { ...taslak, ol } }, { ...on, serbest: undefined }])
+      expect(KabulRetOnizlemeDtoSemasi.safeParse(x).success).toBe(false);
+    for (const x of [
+      { ...gd, bolgeler: [{ ...z, okuma: null }] }, { ...gd, bolgeler: [{ ...z, turns: 0 }] }, { ...gd, bolgeler: [{ ...z, st: 'turned' }] },
+      { ...gd, bolgeler: [{ ...z, ol: { ...ol, fitil: 1.2 } }] }, { ...gd, bolgeler: [{ ...z, ol: { ...ol, ziyaret: 0 } }] }, { ...gd, bolgeler: [{ ...z, ol: { ...ol, inK: 4 } }] },
+      { ...gd, kayitBekleniyor: undefined }, { ...gd, fazla: 1 }, { ...gd, atr: undefined }, { ...gd, atr: 0 }, { ...gd, sayac: { ...sayac, serbest: -1 } }, { ...gd, sayac: { acik: 1, puanlanan: 0, dogru: 0 } },
+    ])
+      expect(KabulRetGorunurDurumSemasi.safeParse(x).success).toBe(false);
+    const tk = { okunan: 3, ulasti: 2, dogru: { a: 1, b: 2 }, retDondu: { a: 1, b: 1 }, kabulDonmedi: { a: 0, b: 1 }, kilitAtrOrt: 415.2, void: { n: 1 }, cumle: null, puan: null };
+    expect(KabulRetTurKarnesiSemasi.safeParse(tk).success).toBe(true);
+    expect(KabulRetTurKarnesiSemasi.safeParse({ ...tk, okunan: 0, ulasti: 0, dogru: { a: 0, b: 0 }, kilitAtrOrt: null }).success).toBe(true);
+    for (const x of [{ ...tk, puan: 1 }, { ...tk, odul: {} }, { ...tk, kilitAtrOrt: 0 }, { ...tk, dogru: { a: 1 } }]) expect(KabulRetTurKarnesiSemasi.safeParse(x).success).toBe(false);
+    const dk = { okunan: 6, puanlanan: 4, dogruSayisi: 3, dogru: { ok: 3, n: 4 }, ortFitil: 0.55, ortZiyaret: 1.75, hicUlasilmadi: 1, kilitAtrOrt: 401.5, cumle: null, puan: null };
+    expect(KabulRetKarnesiSemasi.safeParse(dk).success).toBe(true);
+    expect(KabulRetKarnesiSemasi.safeParse({ ...dk, puanlanan: 2, dogruSayisi: 1, dogru: null, ortFitil: null, ortZiyaret: null, kilitAtrOrt: null }).success).toBe(true);
+    for (const x of [{ ...dk, dogru: { ok: 1, n: 2 } }, { ...dk, ortZiyaret: 0.5 }, { ...dk, puan: 0 }, { ...dk, fazla: 1 }]) expect(KabulRetKarnesiSemasi.safeParse(x).success).toBe(false);
+  });
+  it('S-P17-1 · i18n: 64 P17 anahtarı EN + TR aynı yer tutucularla, onay defterinde; ret anahtarları = KABUL_RET_RET_NEDENLERI; ortak rol sözleri var olan anahtarda (kopya yok)', () => {
+    const oku = (d: string) => JSON.parse(fs.readFileSync(path.join(__dirname, `../../src/content/sk/i18n/${d}/train.json`), 'utf8')) as Record<string, string>;
+    const [EN, TR] = [oku('en'), oku('tr')];
+    const p17 = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p17.')).sort();
+    expect(p17(EN)).toEqual(p17(TR));
+    expect(p17(EN)).toHaveLength(64);
+    const yt = (v: string) => (v.match(/\{\{p\d\}\}/g) ?? []).sort();
+    for (const k of p17(EN)) expect([k, yt(TR[k]!)]).toEqual([k, yt(EN[k]!)]);
+    const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '../../src/content/sk/index.json'), 'utf8'));
+    expect(p17(TR).map((k) => `train:${k}`).filter((k) => !manifest.i18n.onaysiz.tr.includes(k))).toEqual([]);
+    expect(p17(EN).filter((k) => k.startsWith('p17.ret.')).map((k) => k.slice('p17.ret.'.length)).sort()).toEqual([...KABUL_RET_RET_NEDENLERI].sort());
+    // önizleme kilit sebebi → söz: MAXZ · TUR_DOLU `p17.ret.*` (400 ile aynı anlam), HAZIR_DEGIL · OFFLINE `p17.kilit.*`
+    for (const n of KABUL_RET_KILIT_NEDENLERI) expect([n, [`p17.ret.${n}`, `p17.kilit.${n}`].filter((k) => k in EN).length]).toEqual([n, 1]);
+    expect(p17(EN).filter((k) => k.startsWith('p17.okuma.')).map((k) => k.slice('p17.okuma.'.length)).sort()).toEqual([...KABUL_RET_OKUMALARI].sort());
+    expect([EN['p17.durum.held'], EN['p17.durum.broken'], TR['p17.durum.held'], TR['p17.durum.broken']]).toEqual(['TURNED', 'THROUGH', 'DÖNDÜ', 'GEÇTİ']);
+    expect([EN['p17.olay.void'], TR['p17.olay.void']]).toEqual(['{{p1}}: no trade record for its touch. VOID, no points.', '{{p1}}: değme anının işlem kaydı yok. VOID, puan yok.']);
+    for (const k of ['p04.taraf.S', 'p04.taraf.R', 'durum.bekliyor', 'p04.durum.eval', 'p04.durum.flat', 'p04.durum.expired', 'durum.void', 'p04.bos.baslik', 'p04.degdi', 'p04.uzaklik', 'p04.olay.degdi', 'p04.tablo.bolge', 'p04.tablo.sonuc', 'p11.mum', 'p09.dogru', 'p09.yanlis', 'p09.segment.1h', 'p09.tur', 'p09.henuzTurYok', 'p09.turKapanisi', 'p09.seriSatiri', 'p09.tumTurlar', 'p09.dogruOkuma', 'p09.puanlanan', 'durum.acik', 'etiket.seri', 'kok.apple', 'kart.tur.ALGI'])
+      expect([k, typeof EN[k], typeof TR[k]]).toEqual([k, 'string', 'string']);
+    const p17Degerleri = new Set(p17(EN).map((k) => EN[k]));
+    for (const ortak of ['SUPPORT', 'RESISTANCE', 'WAITING', 'SCORING', 'NO REACTION', 'NOT TESTED', 'VOID · NO DATA', 'NO ZONES YET', 'TOUCHED', 'DISTANCE TO FIRST TOUCH', 'ZONE', 'RESULT', 'CANDLE', 'RIGHT', 'WRONG', '1H', 'Round close', 'ALL ROUNDS', 'READ RIGHT', 'SCORED', 'NO ROUND YET', 'OPEN', 'Education · VIRTUAL $ · not investment advice'])
+      expect([ortak, p17Degerleri.has(ortak)]).toEqual([ortak, false]);
   });
   it('S-P15-1 · sözleşme: akış rozeti sınıfı sayılarla tutarlı (pilot sırası); oyuncu gövdesi rozet taşıyamaz; görünür durum katı', () => {
     const R = (sinif: string, s: number | null, k: number | null, kismi: boolean) =>

@@ -927,6 +927,12 @@ export type ZamanaYaymaGorunurDurum = z.infer<typeof ZamanaYaymaGorunurDurumSema
 export const PIYASA_KAPALI_NEDENLERI = ['CANLI_BAYAT', 'PERP_EKSIK', 'ATR_YOK', 'FUNDING_ANI_YOK', 'FUNDING_BEKLIYOR', 'MARK_MUMU_YOK', 'MUM_EKSIK', 'GECMIS_COK', 'SAAT_OTURUYOR'] as const;
 
 export const BOLGE_RET_NEDENLERI = ['MAXZ', 'FIYATI_KAPSIYOR', 'FIYATA_YAKIN', 'TUR_DOLU'] as const;
+/**
+ * S-P17-1 · P17 kilit reddi (`POST /sefer/:id/tur` ve ek bölge kararı, 400 `INVALID_DECISION`, `details.neden`): P04'ün dördü
+ * AYNI anlamda (çekirdek `bolgeYargisi` + `TUR_DOLU`) + `ZIYARET_YOK` — son `NK` kapanmış 1h mumdan hiçbiri bölgeye girmedi
+ * (pilot P17 `judge` :469 «5 gündür buraya gelmedi»). Ret sırası MAXZ → FIYATI_KAPSIYOR → FIYATA_YAKIN → ZIYARET_YOK (plan §3 Kural).
+ */
+export const KABUL_RET_RET_NEDENLERI = [...BOLGE_RET_NEDENLERI, 'ZIYARET_YOK'] as const;
 
 /** `GET /sefer/:id/onizleme` sorgusu (P01): kaydırıcı seçimi; verilmezse ders sabiti `TP_SL_VARSAYILAN`. */
 export const OnizlemeSorgusuSemasi = z
@@ -1748,6 +1754,182 @@ export const ItkiKarnesiSemasi = z
   })
   .strict();
 export type ItkiKarnesi = z.infer<typeof ItkiKarnesiSemasi>;
+
+// ─── kabul-ret (P17) — S-P17-1 (P17-PLAN §3 «Sözleşme» · «Kural» · «Uçlar») ───────────────
+
+/** P17 okuması (pilot `call` acc · rej): KABUL · RET. Kilitle birlikte yazılır, sonra değişmez. */
+export const KABUL_RET_OKUMALARI = ['KABUL', 'RET'] as const;
+
+/**
+ * Oyuncunun karar gövdesi (`KararGovdesiSemasi.karar`; tur açılışı ve 2.–3. bölge): çizim (sürükleme başı `a`, sonu `b`, dokunuş
+ * mu — P04 `BolgeCizimSemasi` ile aynı alanlar; `kalip/bolge.ts` bu dosyayı içe aktardığı için döngü olmasın diye burada) + okuma.
+ * Okuma ZORUNLU (yoksa 400); YENİDEN istemci yereli, istek yok. Kilit ölçüleri (`ol`) istemciden gelemez (strict).
+ */
+export const KabulRetKarariSemasi = z
+  .object({ cizim: z.object({ a: fiyat, b: fiyat, dokunus: z.boolean() }).strict(), okuma: z.enum(KABUL_RET_OKUMALARI) })
+  .strict();
+export type KabulRetKarari = z.infer<typeof KabulRetKarariSemasi>;
+
+/**
+ * Kilitteki üç ölçü (pilot `hist` :277-289; kilitte kapanmış mumlarla, sonra değişmez; D7 a: yalnız kilitten SONRA görünür):
+ * `fitil` = (bölge içi aralık − bölge içi gövde) / bölge içi aralık (0–1; bölge içi aralık 0 ise null → «—») · `govde1` / `govde4`
+ * = kapanışı bölge içinde olan 1h / 4h mum sayısı · `ziyaret` = art arda değen 1h mumlar tek ziyaret (son `NK` 1h; ≥ 1, yoksa ret).
+ */
+export const KabulRetOlcuSemasi = z
+  .object({
+    fitil: z.number().finite().min(0).max(1).nullable(),
+    govde1: z.number().int().min(0),
+    govde4: z.number().int().min(0),
+    ziyaret: z.number().int().min(1),
+  })
+  .strict();
+
+/**
+ * `TurDto.gorunurDurum` — kalıp `kabul-ret` (P17, senkron). Bölge alanları P04 `BolgeGorunurDurumSemasi` ile AYNI ad ve anlam
+ * (puan çekirdeği `bolge.ts`'ten; durum ham değerleri `BOLGE_DURUMLARI`: held = DÖNDÜ · broken = GEÇTİ, söz `train:p17.durum.*`);
+ * P04'ün `turns` (önceki dönüş) alanı YOK — P17 ölçüsü `ol`. `tutmaEsigi` = DÖNME EŞİĞİ (yakın kenar ± AWAY × ATR) ·
+ * `kirilmaKapanisi` = GEÇME KAPANIŞI (uzak kenar) · `puanMumu` = K · `closes` puanlanan 1h kapanış. `dogru` sonuç anında yazılır
+ * (RET ∧ held · KABUL ∧ (broken ∨ flat) → true; tersi false; wait/eval/expired/void → null). `olay` = `train:p17.olay.*`
+ * (bekleyende null). `kayitBekleniyor` = sıradaki 1m dakikanın işlem kaydı motor tavanında bekleniyor (sayısız ara hâl 9).
+ */
+export const KabulRetGorunurDurumSemasi = z
+  .object({
+    bolgeler: z.array(
+      z
+        .object({
+          id: z.string().min(1),
+          n: z.number().int().min(1),
+          round: z.number().int().min(1),
+          y0: fiyat,
+          y1: fiyat,
+          side: z.enum(['S', 'R']),
+          st: z.enum(BOLGE_DURUMLARI),
+          okuma: z.enum(KABUL_RET_OKUMALARI),
+          ol: KabulRetOlcuSemasi,
+          lockT: ms,
+          bitisMs: ms.nullable(),
+          touchT: ms.nullable(),
+          resT: ms.nullable(),
+          closes: z.number().int().min(0).nullable(),
+          lockP: fiyat,
+          touchP: fiyat.nullable(),
+          atr: fiyat,
+          wAtr: z.number().finite(),
+          dAtr: z.number().finite(),
+          best: z.number().finite().nullable(),
+          bestAtr: z.number().finite().nullable(),
+          tutmaEsigi: fiyat,
+          kirilmaKapanisi: fiyat,
+          puanMumu: z.number().int().min(1),
+          uzaklik: z.object({ fiyat: z.number().finite().min(0), atr: z.number().finite().min(0) }).strict().nullable(),
+          dogru: z.boolean().nullable(),
+          olay: CumleSatiriSemasi.nullable(),
+        })
+        .strict(),
+    ),
+    kayitBekleniyor: z.boolean(),
+    /**
+     * Orkestra 11-07 Q3 (546): pilot kare 1–2 sayaçları (`renderF1` · `renderPanel` «3 YUVADAN n BOŞ») — `acik` wait/eval bölge
+     * (AÇIK BÖLGE) · `puanlanan` sınanan (held/broken/flat) · `dogru` doğru okunan · `serbest` turun boş yuvası (MAXZ − turdaki
+     * bütün bölgeler; sonuçlanan bölge yer açmaz, P09 `sayac` emsali). Ders düzeyi sayılar ders karnesinde.
+     */
+    sayac: z.object({ acik: z.number().int().min(0), puanlanan: z.number().int().min(0), dogru: z.number().int().min(0), serbest: z.number().int().min(0) }).strict(),
+    /** Orkestra 11-07 Q2: canlı ATR(14) — son `NK` kapanmış 1h'ın Wilder ATR'si (kare 2 «ATR(14) $x», «x ATR yükseklik»); okunamazsa null. */
+    atr: fiyat.nullable(),
+    turYeri: TurYeriSemasi.nullable(),
+    canli: z.object({ fiyat, zamanMs: ms }).strict().nullable(),
+  })
+  .strict();
+export type KabulRetGorunurDurum = z.infer<typeof KabulRetGorunurDurumSemasi>;
+
+/**
+ * Önizlemede kilit kapalı sebebi (ara hâl 2 · 3; P09 `REJIM_KILIT_NEDENLERI` emsali). MAXZ · TUR_DOLU kilidin 400 sebebiyle AYNI
+ * anlam (söz `train:p17.ret.<neden>`); HAZIR_DEGIL = `CIZIM_MUM_ESIGI`'nden az kapanmış 1h ya da ATR yok (pilot `canDraw` :473,
+ * söz `train:p17.kilit.HAZIR_DEGIL`) · OFFLINE = taze canlı fiyat yok (söz `train:p17.kilit.OFFLINE`; kilitte 409 `MARKET_OFFLINE`).
+ */
+export const KABUL_RET_KILIT_NEDENLERI = ['MAXZ', 'TUR_DOLU', 'HAZIR_DEGIL', 'OFFLINE'] as const;
+
+/**
+ * Orkestra 11-07 Q1 (546; eksiltme yasak, KARAR 61): `GET /sefer/:id/onizleme` sorgusu — taslağın ham sürüklemesi (`a` başlangıç,
+ * `b` bitiş, `dokunus` `1` = tek dokunuş). Üçü birlikte gelir ya da hiçbiri (taslaksız önizleme: ATR + kilit durumu).
+ */
+export const KabulRetOnizlemeSorgusuSemasi = z
+  .object({ a: z.coerce.number().finite().positive().optional(), b: z.coerce.number().finite().positive().optional(), dokunus: z.enum(['0', '1']).optional() })
+  .strict()
+  .refine((q) => (q.a === undefined) === (q.b === undefined) && (q.a === undefined) === (q.dokunus === undefined), { message: 'a, b ve dokunus birlikte' });
+
+/**
+ * `GET /sefer/:id/onizleme` cevabı (kalıp `kabul-ret`; tur açılmadan ve açık turda). Pilot taslak kartı (`judge` :462-471 ·
+ * `renderPanel` :558-563) kilitten ÖNCE: kıstırılmış aralık (`bolgeSekli` TAPH · MINH · MAXH), taraf (orta < fiyat → S), boy ve
+ * uzaklık (ATR), ret nedeni (kilidin sırası: MAXZ → FIYATI_KAPSIYOR → FIYATA_YAKIN → ZIYARET_YOK; TUR_DOLU). İstemci hesaplamaz.
+ * KABUL/RET tuşu açık ⇔ `kilitAcik` ∧ `taslak.ret === null`. `taslak` sorgusuz, ya da `atr`/`canli` null iken null. Kilit ölçüleri
+ * (`ol`) burada YOK (D7 a: yalnız kilitten sonra). `serbest` turun boş yuvası (tur yoksa MAXZ).
+ */
+export const KabulRetOnizlemeDtoSemasi = z
+  .object({
+    kalip: z.literal('kabul-ret'),
+    canli: z.object({ fiyat, zamanMs: ms }).strict().nullable(),
+    atr: fiyat.nullable(),
+    kilitAcik: z.boolean(),
+    neden: z.enum(KABUL_RET_KILIT_NEDENLERI).nullable(),
+    serbest: z.number().int().min(0),
+    taslak: z
+      .object({
+        y0: fiyat,
+        y1: fiyat,
+        side: z.enum(['S', 'R']),
+        wAtr: z.number().finite().min(0),
+        dAtr: z.number().finite(),
+        ret: z.enum(KABUL_RET_RET_NEDENLERI).nullable(),
+      })
+      .strict()
+      .nullable(),
+  })
+  .strict();
+export type KabulRetOnizlemeDto = z.infer<typeof KabulRetOnizlemeDtoSemasi>;
+
+const kabulRetOran = z.object({ a: z.number().int().min(0), b: z.number().int().min(0) }).strict();
+/**
+ * Tur karnesi (pilot kare 4 `renderF4` :654-680; `SeferDto.karne` / `araKarne` — sefer = 1 tur). `okunan` kilitlenen bölge ·
+ * `ulasti` sınanan (held/broken/flat) · `dogru` a/b doğru okuma / sınanan · `retDondu` RET okumalarında DÖNDÜ · `kabulDonmedi`
+ * KABUL okumalarında dönmeyen · `kilitAtrOrt` kilitteki ATR ortalaması (bölge yoksa null) · `void.n` VOID bölge. Ödül yolu diff 0
+ * (KARAR 148: kapanan tur seri yazar, doğruluk yalnız karnede; KARAR 140: tur yalnız üç bölge de VOID ise VOID). `puan: null`.
+ */
+export const KabulRetTurKarnesiSemasi = z
+  .object({
+    okunan: z.number().int().min(0),
+    ulasti: z.number().int().min(0),
+    dogru: kabulRetOran,
+    retDondu: kabulRetOran,
+    kabulDonmedi: kabulRetOran,
+    kilitAtrOrt: pozitif.nullable(),
+    void: z.object({ n: z.number().int().min(0) }).strict(),
+    cumle: z.array(CumleSatiriSemasi).nullable(),
+    puan: z.null(),
+  })
+  .strict();
+export type KabulRetTurKarnesi = z.infer<typeof KabulRetTurKarnesiSemasi>;
+
+/**
+ * Ders karnesi (pilot kare 5 `renderF5` :697-720 + «TÜM TURLAR» :678; bütün seferlerden — KARAR 147, P04/P09 emsali). Değerler
+ * ancak `puanlanan` ≥ 3 iken dolu (pilot `real`); altında `dogru`/`ort*`/`kilitAtrOrt` null, `cumle` null, istemci bekleme
+ * cümlesini `puanlanan` ile çizer. `hicUlasilmadi` = SINANMADI bölge. `puan: null`.
+ */
+export const KabulRetKarnesiSemasi = z
+  .object({
+    okunan: z.number().int().min(0),
+    puanlanan: z.number().int().min(0),
+    dogruSayisi: z.number().int().min(0),
+    dogru: z.object({ ok: z.number().int().min(0), n: z.number().int().min(3) }).strict().nullable(),
+    ortFitil: z.number().finite().min(0).max(1).nullable(),
+    ortZiyaret: z.number().finite().min(1).nullable(),
+    hicUlasilmadi: z.number().int().min(0),
+    kilitAtrOrt: pozitif.nullable(),
+    cumle: z.array(CumleSatiriSemasi).nullable(),
+    puan: z.null(),
+  })
+  .strict();
+export type KabulRetKarnesi = z.infer<typeof KabulRetKarnesiSemasi>;
 
 /** Gövdeyi şemayla doğrular, verilen nesneyi AYNEN döndürür (Zod çıktısı anahtar sırasını şemaya çevirirdi — ham değer değişmesin). */
 export function sozlesmeyle<T>(sema: z.ZodType<unknown>, govde: T): T {

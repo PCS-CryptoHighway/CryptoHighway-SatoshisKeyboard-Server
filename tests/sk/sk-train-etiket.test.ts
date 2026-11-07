@@ -773,7 +773,7 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     const muhur = (j: Record<string, string>) => sha(JSON.stringify(ks.map((k) => [k, j[k]])));
     expect([muhur(TR), muhur(EN)]).toEqual(['e2b4a8d263f0', '45813f417473']);
     const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
-    expect(manifest.i18n.onaysiz.tr).toEqual([]);
+    expect(manifest.i18n.onaysiz.tr.filter((k: string) => !k.startsWith('train:p17.'))).toEqual([]); // S-P17-1: P17 satırları kendi Onay'ını bekler
   });
 
   it('onay 249: P01 · P11 tur olay cümleleri (X56-S) 7 satır TR + EN onaylı baytta (tek mühür, pilot kare 2 `#son2` baytı); defter boş', () => {

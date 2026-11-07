@@ -1,0 +1,24 @@
+# S-P17-1 · P17 şema + i18n nöbeti mutasyon karnesi (tools/nobet/p17_sema_mutasyon.py) · 2026-11-07 · taban sk 45e3ffc2 · nöbet tests/sk/sk-train-k.test.ts -t S-P17-1
+m01-ziyaret-yok-nedeni-dusar	ÖLDÜ
+m02-okuma-istege-bagli	ÖLDÜ
+m03-karar-strict-degil	ÖLDÜ
+m04-fitil-ust-siniri-yok	ÖLDÜ
+m05-ziyaret-sifir-kabul	ÖLDÜ
+m06-gorunur-okuma-null	ÖLDÜ
+m07-kayit-bekleniyor-istege-bagli	ÖLDÜ
+m08-tur-karnesi-puan-sayi	ÖLDÜ
+m09-ders-karnesi-n-alti-uc	ÖLDÜ
+m10-tr-yer-tutucu-kaybi	ÖLDÜ
+m11-defterden-satir-dusmus	ÖLDÜ
+m12-ret-anahtari-eksik	ÖLDÜ
+m13-ortak-soz-kopyasi	ÖLDÜ
+m14-durum-sozu-p04	ÖLDÜ
+m16-onizleme-sorgu-birlikte-degil	ÖLDÜ
+m17-taslak-ret-kilit-nedeni-kabul	ÖLDÜ
+m18-onizleme-serbest-istege-bagli	ÖLDÜ
+m19-gorunur-atr-istege-bagli	ÖLDÜ
+m20-sayac-serbest-yok	ÖLDÜ
+m21-kilit-sozu-eksik	ÖLDÜ
+m15-void-no-score	ÖLDÜ
+öldü 21 / 21
+

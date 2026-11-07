@@ -26,7 +26,7 @@
    "en",
    "tr"
   ],
-  "anahtar": 1823,
+  "anahtar": 1887,
   "grup": {
    "bar": 9,
    "deneme": 22,
@@ -55,13 +55,78 @@
    "caravan": 7,
    "ors": 88,
    "paket": 63,
-   "train": 838
+   "train": 902
   },
   "bekleyen": {
    "tr": []
   },
   "onaysiz": {
-   "tr": []
+   "tr": [
+    "train:p17.atrBaslik",
+    "train:p17.baglaniyor",
+    "train:p17.basla",
+    "train:p17.bolgeYok",
+    "train:p17.bos.metin",
+    "train:p17.ciz",
+    "train:p17.donmeEsigi",
+    "train:p17.donmeNotu",
+    "train:p17.durum.broken",
+    "train:p17.durum.held",
+    "train:p17.fitilPayi",
+    "train:p17.gecmeKapanisi",
+    "train:p17.geriHareket",
+    "train:p17.govdeKapanisi",
+    "train:p17.hicUlasilmadi",
+    "train:p17.karakter.bekliyor",
+    "train:p17.karne.kabulDonmedi",
+    "train:p17.karne.kilitAtr",
+    "train:p17.karne.okunan",
+    "train:p17.karne.retDondu",
+    "train:p17.karne.ulasti",
+    "train:p17.kart.acik",
+    "train:p17.kart.not",
+    "train:p17.kayitBekleniyor",
+    "train:p17.kilit.HAZIR_DEGIL",
+    "train:p17.kilit.OFFLINE",
+    "train:p17.kilit.offlineKorunur",
+    "train:p17.kilitAni",
+    "train:p17.okuma.KABUL",
+    "train:p17.okuma.RET",
+    "train:p17.okumaIpucu",
+    "train:p17.okumaSonuclari",
+    "train:p17.okumalarin",
+    "train:p17.okuman",
+    "train:p17.okumanBaslik",
+    "train:p17.olay.broken",
+    "train:p17.olay.dogru",
+    "train:p17.olay.expired",
+    "train:p17.olay.flat",
+    "train:p17.olay.held",
+    "train:p17.olay.void",
+    "train:p17.olay.yanlis",
+    "train:p17.ortFitil",
+    "train:p17.ortZiyaret",
+    "train:p17.ret.FIYATA_YAKIN",
+    "train:p17.ret.FIYATI_KAPSIYOR",
+    "train:p17.ret.MAXZ",
+    "train:p17.ret.TUR_DOLU",
+    "train:p17.ret.ZIYARET_YOK",
+    "train:p17.segment.4h",
+    "train:p17.sonra",
+    "train:p17.sonraki",
+    "train:p17.sure.hatirlat",
+    "train:p17.sure.kapandi",
+    "train:p17.tablo.fitil",
+    "train:p17.tablo.not",
+    "train:p17.tablo.okuma",
+    "train:p17.taslak.soru",
+    "train:p17.tumTurlarSatir",
+    "train:p17.turKapanir",
+    "train:p17.yeniden",
+    "train:p17.yukseklik",
+    "train:p17.yuva",
+    "train:p17.ziyaret"
+   ]
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",
@@ -2781,6 +2846,148 @@
      "%2$@",
      "%3$@",
      "%4$@"
+    ]
+   },
+   "train:p17.yukseklik": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p17.yuva": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%2$@",
+     "%1$@"
+    ]
+   },
+   "train:p17.ret.FIYATA_YAKIN": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p17.olay.held": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p17.olay.broken": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p17.olay.flat": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:p17.olay.expired": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:p17.olay.void": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p17.donmeNotu": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p17.tumTurlarSatir": {
+    "en": [
+     "%1$@",
+     "%2$@",
+     "%3$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@",
+     "%3$@"
+    ]
+   },
+   "train:p17.karakter.bekliyor": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p17.sonra": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p17.sure.hatirlat": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:p17.sure.kapandi": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:p17.kilit.HAZIR_DEGIL": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p17.atrBaslik": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
     ]
    },
    "train:p01.olay.tpVurdu": {
