@@ -129,6 +129,13 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     }
     expect(KALIP_BAGLARI.map(([k]) => k)).toEqual(expect.arrayContaining([tpSlKalibi, cagriKalibi, likiditeKalibi, tasfiyeKalibi]));
   });
+  it('S-P17-0 · `kabul-ret` iskeleti: kayıtta, ders hazır değil (`seferTanimi` null), her bağ 400 INVALID_DECISION', () => {
+    const k = trainKalipKaydi().find((x) => x.id === 'kabul-ret')!;
+    expect(k.seferTanimi!({}, 'P17')).toBeNull();
+    for (const bag of [() => k.dogrula({}, {}), () => k.ac({}, undefined as never, null), () => k.ilerlet({}, undefined as never, [])]) {
+      expect(bag).toThrow(expect.objectContaining({ kod: 'INVALID_DECISION', http: 400 }));
+    }
+  });
   it('S-P16-2 · `itki` kayıtta (S-P16-0 iskeleti kalktı): sabitsiz ders tanımı kalıp kusuru (RangeError), bozuk açılış kalıp kusuru ya da 400', () => {
     const k = trainKalipKaydi().find((x) => x.id === 'itki')!;
     expect(() => k.seferTanimi!({}, 'P16')).toThrow(RangeError);
