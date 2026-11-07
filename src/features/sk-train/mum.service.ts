@@ -189,26 +189,28 @@ export async function sonKapanmisMumlar(
 }
 
 /**
- * X22 (N3) · kısa geçmişli sembol: son `enFazla` kapanmış mum; borsada o kadar geçmiş yoksa listelemeden bu yana olanların
- * HEPSİ (en az `enAz`). Önce `sonKapanmisMumlar` (tam pencere; bugünkü yol, ek istek yok). Tam pencere gelmezse ve eksik ilk
- * mumsa tek sorgu: pencere başından sonraki İLK gerçek mum (Binance `startTime` → ilk var olan mum = listeleme). Oradan
- * sona dek boşluksuz okunur; arada boşluk, ağ hatası ya da `enAz`dan az mum → null (kısa pencere uydurulmaz, OFFLINE).
- * Pencere başında borsa kesintisi olan eski sembol de aynı yoldan kısa pencereye düşer: kalan mumlar yine gerçek ve
- * boşluksuzdur (P14 göstergesi 60–1000 gün kabul eder; pilot da elindeki kadar günle açar).
+ * X22 (N3) · X49 · kısa geçmişli sembol: son `enFazla` kapanmış mum; borsada o kadar geçmiş yoksa listelemeden bu yana
+ * olanların HEPSİ. TEK istek (X49; X22'de en kötü 3'tü): pencere başından tek sayfa (`enFazla` ≤ `KLINE_LIMIT_UST`).
+ * Binance `startTime` → ilk VAR OLAN mum (listeleme); ilk mumdan son hazır muma dek boşluksuz olmalı. İlk mum pencere
+ * başındaysa tam pencere (`sonKapanmisMumlar` ile aynı mumlar). Arada boşluk, ağ hatası, hiç mum yok ya da son hazır mum
+ * yok → null (pencere uydurulmaz, OFFLINE). Kaç gün yettiğine çağıran karar verir (X49: P14 409 ayrıntısına GERÇEK gün
+ * sayısını yazar). Pencere başında borsa kesintisi olan eski sembol de kısa pencereye düşer: kalan mumlar gerçek ve boşluksuz.
  */
 export async function sonKapanmisMumlarEnFazla(
-  sembol: string, aralik: string, enFazla: number, enAz: number, simdiMs: number, kaynak: MumKaynagi = binanceMumKaynagi(),
+  sembol: string, aralik: string, enFazla: number, simdiMs: number, kaynak: MumKaynagi = binanceMumKaynagi(),
 ): Promise<Mum[] | null> {
-  if (!Number.isInteger(enAz) || enAz < 1 || enAz > enFazla) throw new RangeError(`train: en az mum ${enAz}`);
-  const tam = await sonKapanmisMumlar(sembol, aralik, enFazla, simdiMs, kaynak);
-  if (tam) return tam;
+  if (!Number.isInteger(enFazla) || enFazla < 1 || enFazla > KLINE_LIMIT_UST) throw new RangeError(`train: mum sayısı ${enFazla}`);
   const ms = iv(aralik);
   const son = sonHazirMumMs(aralik, simdiMs);
   const bas = son - (enFazla - 1) * ms;
-  const ilk = (await kaynak.getir(sembol, aralik, bas, 1))?.[0];
-  if (!ilk || ilk.openTime <= bas || ilk.openTime > son || (ilk.openTime - bas) % ms !== 0) return null;
-  const r = await kapanmisMumlar(kaynak, sembol, aralik, ilk.openTime, son, simdiMs);
-  return r.eksikMs === null && r.mumlar.length >= enAz && r.mumlar[r.mumlar.length - 1]!.openTime === son ? r.mumlar : null;
+  const gelen = await kaynak.getir(sembol, aralik, bas, enFazla);
+  if (!gelen) return null;
+  const tekil = new Map<number, Mum>();
+  for (const m of gelen) if (m.openTime >= bas && m.openTime <= son && m.closeTime < simdiMs && !tekil.has(m.openTime)) tekil.set(m.openTime, m);
+  const sirali = [...tekil.values()].sort((a, b) => a.openTime - b.openTime);
+  if (sirali.length === 0 || (sirali[0]!.openTime - bas) % ms !== 0) return null;
+  for (let i = 1; i < sirali.length; i++) if (sirali[i]!.openTime - sirali[i - 1]!.openTime !== ms) return null; // boşluk atlanmaz
+  return sirali[sirali.length - 1]!.openTime === son ? sirali : null;
 }
 
 // ─── FİYAT ÖRNEKLERİ + İŞLEM KAYDI (TS-1b · B8; TS-2a arayüzü) ───────────────

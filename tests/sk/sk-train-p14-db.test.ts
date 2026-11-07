@@ -192,12 +192,14 @@ describe('S-P14-2b · DB: P14 dersi uçtan uca (gerçek ETH 7 × 1h vektörü)',
     expect(dv.gunler).toHaveLength(100)
     expect(dv.gunler[0]![0]).toBe(kapanmis[kapanmis.length - 100]!.closeTime)
     listelemeMs = kapanmis[kapanmis.length - 59]!.openTime
-    simdi += G // yeni gün sınırı: önizleme memosu tazelenir
+    svc = new TurServisi(ortam()) // önizleme memosu süreç içi: yeni servis = boş memo (aynı gün sınırı, gerçek son mum)
     const s = (await svc.seferAc(UID, 'P14', 'en')).sefer
     const o2 = P14OnizlemeDtoSemasi.parse(await svc.onizleme(UID, s.id, { sembol: V.cfg.sym }))
     expect(o2.gosterge).toBeNull()
+    const okuma = okumalar.length
     const h = await svc.turAc(UID, s.id, { kalip: 'zamana-yayma', karar: KARAR }).catch((x) => x)
-    expect([h.kod, h.ayrinti?.neden]).toEqual(['MARKET_OFFLINE', 'GOSTERGE_YOK'])
+    expect([h.kod, h.ayrinti?.neden, h.ayrinti?.gun]).toEqual(['MARKET_OFFLINE', 'GOSTERGE_YOK', 59]) // X49: gerçek gün sayısı
+    expect(okumalar.length - okuma).toBe(0) // X49: 59 günlük gerçek cevap memoda; açılış kilidi yeni istek atmaz
   })
 
   it('X22 N4 · imleç null iken ilk adımın kaydı tavana takıldı (DB `voidEt`): yalnız adım VOID, imleç null, tur sürer ve kapanır', async () => {

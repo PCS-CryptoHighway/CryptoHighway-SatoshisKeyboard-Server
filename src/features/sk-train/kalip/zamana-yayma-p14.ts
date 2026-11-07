@@ -566,18 +566,18 @@ export function gunlukKapanislar(mumlar: readonly Mum[] | null, simdiMs: number)
 
 /**
  * Tur açma (§3.11 uç bağı): oyuncunun gövdesi `.strict()` (gün listesi gönderemez) → sunucu kapanmış 1d kapanışları
- * (`GOSTERGE_PENCERE` max; X22 N3: geçmişi kısa sembolde listelemeden bu yana olanlar, en az `GOSTERGE_PENCERE` min) okur, iç karara ekler. Okunamazsa 409 MARKET_OFFLINE (ara hâl 2: gösterge yok, BAŞLAT kilitli).
+ * (`GOSTERGE_PENCERE` max; X22 N3: geçmişi kısa sembolde listelemeden bu yana olanlar; X49: `GOSTERGE_PENCERE` min altıysa 409 ayrıntısında gerçek gün sayısı) okur, iç karara ekler. Okunamazsa 409 MARKET_OFFLINE (ara hâl 2: gösterge yok, BAŞLAT kilitli).
  */
 export async function p14IstemciTurAc(b: {
   sabitler: DersSabitleri
   karar: Record<string, unknown>
   simdiMs: number
-  kapanmisMumlar(sembol: string, aralik: string, n: number, enAz?: number): Promise<Mum[] | null>
+  kapanmisMumlar(sembol: string, aralik: string, n: number, kisaGecmis?: boolean): Promise<Mum[] | null>
 }): Promise<{ eylem: 'ac'; karar: P14IcKarari }> {
   const k = P14KarariSemasi.safeParse(b.karar)
   if (!k.success) throw new TrainHatasi('INVALID_DECISION', 'Invalid plan', { hatalar: k.error.issues.map((i) => i.path.join('.') || i.code) })
   const s = p14Sabitleri(b.sabitler)
-  const gunler = gunlukKapanislar(await b.kapanmisMumlar(k.data.sembol, '1d', s.pencere.max, s.pencere.min), b.simdiMs)
+  const gunler = gunlukKapanislar(await b.kapanmisMumlar(k.data.sembol, '1d', s.pencere.max, true), b.simdiMs)
   if (!gunler || gunler.length < s.pencere.min) throw new TrainHatasi('MARKET_OFFLINE', 'No valuation gauge yet', { neden: 'GOSTERGE_YOK', gun: gunler?.length ?? 0 })
   return { eylem: 'ac', karar: { ...k.data, gunler } }
 }
@@ -598,7 +598,7 @@ export async function p14Onizlemesi(b: {
   sabitler: DersSabitleri
   sorgu: Record<string, unknown>
   simdiMs: number
-  kapanmisMumlar(sembol: string, aralik: string, n: number, enAz?: number): Promise<Mum[] | null>
+  kapanmisMumlar(sembol: string, aralik: string, n: number, kisaGecmis?: boolean): Promise<Mum[] | null>
   canli(sembol: string): Promise<CanliFiyat | null>
 }): Promise<Record<string, unknown>> {
   const q = P14OnizlemeSorgusuSemasi.safeParse(b.sorgu)
@@ -607,7 +607,7 @@ export async function p14Onizlemesi(b: {
   const varsayilan = { sembol: metinSabiti(sb, 'CFG_SYM'), tutar: tamsayiSabiti(sb, 'CFG_AMOUNT'), adim: tamsayiSabiti(sb, 'CFG_N'), aralik: metinSabiti(sb, 'CFG_IV'), baslangic: s.baslangiclar[0] as P14Karari['baslangic'] }
   const plan = { ...varsayilan, ...q.data }
   p14Kalibi.dogrula(sb, { ...plan, secim: 'flat', gunler: [] }) // seçenek dışı → 400 (hatalar: alan adları)
-  const [canlilar, mumlar] = await Promise.all([Promise.all(s.semboller.map((x) => b.canli(x))), b.kapanmisMumlar(plan.sembol, '1d', s.pencere.max, s.pencere.min)])
+  const [canlilar, mumlar] = await Promise.all([Promise.all(s.semboller.map((x) => b.canli(x))), b.kapanmisMumlar(plan.sembol, '1d', s.pencere.max, true)])
   const canliHarita = Object.fromEntries(s.semboller.map((x, i) => {
     const c = canlilar[i]
     return [x, c && c.sembol === x && c.fiyat > 0 ? { fiyat: c.fiyat, zamanMs: c.zamanMs } : null]

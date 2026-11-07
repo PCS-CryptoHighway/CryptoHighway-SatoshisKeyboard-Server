@@ -62,4 +62,13 @@ n04-onizleme-en-az-vermez	ÖLDÜ
 n05-servis-en-azi-yutar	ÖLDÜ
 n06-imlecsiz-adim-void-yok	ÖLDÜ
 n07-imlecsiz-yol-mumu-da-gecer	ÖLDÜ
-öldü 55 / 56 · eşdeğer 1 · yaşayan 0
+# X49 · 2026-11-07 · Server-p07 sk-x49 · kilitli · test:file · kısa geçmiş tek istek + 409'da gerçek gün; n01–n05 yeni koda göre yeniden tanımlandı (X22 satırları tarihçe), n02b/n08/n09 yeni
+n01-kisa-gecmis-yolu-yok	ÖLDÜ
+n02-bosluk-atlanir	ÖLDÜ
+n02b-son-hazir-mum-denetimi-yok	ÖLDÜ
+n03-acilis-kisa-gecmis-istemez	ÖLDÜ
+n04-onizleme-kisa-gecmis-istemez	ÖLDÜ
+n05-servis-kisa-gecmisi-yutar	ÖLDÜ
+n08-409-gun-sayisi-sifir	ÖLDÜ
+n09-kisa-yol-iki-istek	ÖLDÜ
+öldü 58 / 59 · eşdeğer 1 · yaşayan 0 (güncel betikteki mutantlar; X22 n01–n05 eski biçimleri yerini X49 biçimlerine bıraktı)

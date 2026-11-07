@@ -1,5 +1,11 @@
 # DURUM — Server
 
+## 2026-11-07 · 542 · X49 — X22 denetim notları (`DENETIM-INIS-X22.md` 1b/1c/2b): kısa geçmiş TEK istek · 409'da gerçek gün sayısı · dal `sk-x49` ← sk 98b4cbc6 · **iniş orkestranın**
+- `sonKapanmisMumlarEnFazla(sembol, aralik, enFazla, simdi, kaynak)`: pencere başından TEK sayfa (`enFazla` ≤ `KLINE_LIMIT_UST`); ilk gerçek mumdan son hazır muma boşluksuzsa döner (tam geçmişte `sonKapanmisMumlar` ile birebir). En kötü 3 istek → 1. Gün eşiği artık çağıranda: fonksiyon 59 günü de gerçek mumlarla döner; P14 `degerlemePuani` göstergeyi null verir, açılış 409 `GOSTERGE_YOK` ayrıntısında `gun` = gerçek gün (önce 0). Null yalnız okunamayınca (ağ / delik / hiç mum / son hazır mum yok) → `gun` 0.
+- Bağlam bayrağı `kapanmisMumlar(…, n, kisaGecmis?: boolean)` (X22'nin `enAz`ı kalktı); memo anahtarı `~kisa`. Kısa sembolün gerçek cevabı memoda kalır → < 60 günlük sembolde önizleme yoklaması da, açılış kilidi de yeni istek atmaz (not 1c; null hâlâ memoya girmez).
+- Testler: `sk-train-p14-gorunur` X22 bloğu (tam geçmiş tek istek · 100 gün tek istek · 59 gün → 409 gun 59 · okunamadı → 0 · delik / son mum yok / boş cevap → null · RangeError 0/1001) · `sk-train-kalip-p14` bayrak · `sk-train-p14-db` (409 gun 59 + açılışta 0 yeni istek). Mutasyon n01–n05 yeniden + n02b/n08/n09.
+- Kanıt (kilitli): tsc src + tests 0 · P14 4 süit 85/85 (db 5/5) · `sk-train*`+`soz*`+`tr-dilim*`+`tests/ops` 75 süit 1814/1815 — tek kırmızı TABANDAN: `sk-train-tur` U «GET /dersler» `akisKapsam` alanını beklemiyor (X20 0fcf8e6b alanı ekledi, test güncellenmedi; bu dilimin farkı o uca dokunmuyor) · mutasyon **8/8 öldü** (karne 58/59) · pre-push 27 KAPI KIRMIZI YOK.
+
 ## 2026-11-07 · 541 · X48 — kırık mutasyon çapaları: `train_p15m_mutasyon.py` m08 + `p08-mutasyon.py` M23 · dal `sk-x48` ← sk f92852a9 (X26'dan bağımsız: `tur.service.ts` X26'da değişmedi) · **iniş orkestranın**
 - **Neden:** X26 çapa denetimi; iki çapa ucta 0 eşleşme veriyordu, mutantlar ÇAPA YOK diye sayılmıyordu (öldü sayısına girmiyordu).
 - **m08** (P15 perp canlısında tazelik denetimi kalkar): çapa S-P15-M2'de (d3f0a363) değişmişti — kaynak öneki `P15_KAYNAK_ONEKI` + son işlem zamanı. Yeni çapa aynı satırın `return canliTazeMi(…) ? c : null` kısmı; anlam aynı.

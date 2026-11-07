@@ -417,42 +417,48 @@ describe('X22 · N3 kısa geçmişli sembol + N4 imleçsiz adım VOID (S-P14-2b 
   const son = tumMumlar[tumMumlar.length - 1]!
   const gunOnce = (n: number) => son.openTime - (n - 1) * G // son n günün ilk mumu
 
-  it('N3 · tam geçmiş (≥ 1000 gün): bugünkü yol aynen — sonKapanmisMumlar ile birebir, ek sorgu yok', async () => {
+  it('N3 · tam geçmiş (≥ 1000 gün): sonKapanmisMumlar ile birebir; X49: tek istek', async () => {
     expect(gunluk.length).toBeGreaterThanOrEqual(1000)
     const ist: unknown[] = []
-    const r = await sonKapanmisMumlarEnFazla(sym, '1d', 1000, 60, simdi, kaynakOf(0, null, ist))
+    const r = await sonKapanmisMumlarEnFazla(sym, '1d', 1000, simdi, kaynakOf(0, null, ist))
     expect(r).toEqual(await sonKapanmisMumlar(sym, '1d', 1000, simdi, kaynakOf(0)))
-    expect([r!.length, ist.length]).toEqual([1000, 1])
+    expect([r!.length, ist]).toEqual([1000, [[sym, '1d', gunOnce(1000), 1000]]])
   })
 
-  it('N3 · 100 günlük sembol: listelemeden bu yana 100 gerçek gün; tur açılır, gösterge 100 günle (pilot gibi)', async () => {
-    const r = (await sonKapanmisMumlarEnFazla(sym, '1d', 1000, 60, simdi, kaynakOf(gunOnce(100))))!
+  it('N3 · 100 günlük sembol: listelemeden bu yana 100 gerçek gün, X49: TEK istek; tur açılır, gösterge 100 günle (pilot gibi)', async () => {
+    const ist: unknown[] = []
+    const r = (await sonKapanmisMumlarEnFazla(sym, '1d', 1000, simdi, kaynakOf(gunOnce(100), null, ist)))!
+    expect(ist).toHaveLength(1)
     expect([r.length, r[0]!.openTime, r[99]!.openTime]).toEqual([100, gunOnce(100), son.openTime])
     expect(r.every((m, i) => i === 0 || m.openTime - r[i - 1]!.openTime === G)).toBe(true)
     const istenen: unknown[] = []
     const govde = { sembol: sym, tutar: 5000, adim: 7, aralik: '1d', baslangic: 'gentle', secim: 'flat' }
     const e = await p14IstemciTurAc({
       sabitler: SB, karar: govde, simdiMs: simdi,
-      kapanmisMumlar: (s, iv, n, enAz) => (istenen.push([s, iv, n, enAz]), sonKapanmisMumlarEnFazla(s, iv, n, enAz!, simdi, kaynakOf(gunOnce(100)))),
+      kapanmisMumlar: (s, iv, n, kisa) => (istenen.push([s, iv, n, kisa]), sonKapanmisMumlarEnFazla(s, iv, n, simdi, kaynakOf(gunOnce(100)))),
     })
-    expect(istenen).toEqual([[sym, '1d', 1000, 60]])
+    expect(istenen).toEqual([[sym, '1d', 1000, true]])
     expect(e.karar.gunler).toEqual(gunlukKapanislar(r, simdi))
     expect(p14Gostergesi(e.karar.gunler, { sembol: sym, fiyat: son.close, zamanMs: simdi }, simdi, S)!.gun).toBe(100)
   })
 
-  it('N3 · sınırlar: 60 gün açılır, 59 gün null (409 GOSTERGE_YOK); listelemeden sonra boşluk null; pencere içi boşluk null; kaynak düşerse null', async () => {
-    expect((await sonKapanmisMumlarEnFazla(sym, '1d', 1000, 60, simdi, kaynakOf(gunOnce(60))))!.length).toBe(60)
-    expect(await sonKapanmisMumlarEnFazla(sym, '1d', 1000, 60, simdi, kaynakOf(gunOnce(59)))).toBeNull()
-    const h = await p14IstemciTurAc({
-      sabitler: SB, karar: { sembol: sym, tutar: 5000, adim: 7, aralik: '1d', baslangic: 'gentle', secim: 'flat' }, simdiMs: simdi,
-      kapanmisMumlar: (s, iv, n, enAz) => sonKapanmisMumlarEnFazla(s, iv, n, enAz!, simdi, kaynakOf(gunOnce(59))),
-    }).catch((x) => x)
-    expect([h.kod, h.ayrinti.neden, h.ayrinti.gun]).toEqual(['MARKET_OFFLINE', 'GOSTERGE_YOK', 0])
-    expect(await sonKapanmisMumlarEnFazla(sym, '1d', 1000, 60, simdi, kaynakOf(gunOnce(100), gunOnce(50)))).toBeNull() // kısa geçmişte delik
-    expect(await sonKapanmisMumlarEnFazla(sym, '1d', 1000, 60, simdi, kaynakOf(0, gunOnce(500)))).toBeNull() // tam geçmişte delik: kısalmaz
-    expect(await sonKapanmisMumlarEnFazla(sym, '1d', 1000, 60, simdi, { getir: async () => null })).toBeNull()
-    await expect(sonKapanmisMumlarEnFazla(sym, '1d', 1000, 0, simdi, kaynakOf(0))).rejects.toThrow(RangeError)
-    await expect(sonKapanmisMumlarEnFazla(sym, '1d', 1000, 1001, simdi, kaynakOf(0))).rejects.toThrow(RangeError)
+  it('N3 · sınırlar: 60 gün açılır; 59 gün gerçek mumlarla döner ama P14 409 GOSTERGE_YOK, X49: ayrıntıda gerçek gün 59; delik / kaynak düşer / son mum yok → null', async () => {
+    expect((await sonKapanmisMumlarEnFazla(sym, '1d', 1000, simdi, kaynakOf(gunOnce(60))))!.length).toBe(60)
+    expect((await sonKapanmisMumlarEnFazla(sym, '1d', 1000, simdi, kaynakOf(gunOnce(59))))!.length).toBe(59)
+    const govde = { sembol: sym, tutar: 5000, adim: 7, aralik: '1d', baslangic: 'gentle', secim: 'flat' }
+    const ac = (k: MumKaynagi) => p14IstemciTurAc({ sabitler: SB, karar: govde, simdiMs: simdi, kapanmisMumlar: (s, iv, n) => sonKapanmisMumlarEnFazla(s, iv, n, simdi, k) }).catch((x) => x)
+    const h = await ac(kaynakOf(gunOnce(59)))
+    expect([h.kod, h.ayrinti.neden, h.ayrinti.gun]).toEqual(['MARKET_OFFLINE', 'GOSTERGE_YOK', 59])
+    const h0 = await ac({ getir: async () => null }) // okunamadı: gün sayısı yok → 0
+    expect([h0.kod, h0.ayrinti.neden, h0.ayrinti.gun]).toEqual(['MARKET_OFFLINE', 'GOSTERGE_YOK', 0])
+    expect(p14Gostergesi(gunlukKapanislar((await sonKapanmisMumlarEnFazla(sym, '1d', 1000, simdi, kaynakOf(gunOnce(59))))!, simdi), { sembol: sym, fiyat: son.close, zamanMs: simdi }, simdi, S)).toBeNull()
+    expect(await sonKapanmisMumlarEnFazla(sym, '1d', 1000, simdi, kaynakOf(gunOnce(100), gunOnce(50)))).toBeNull() // kısa geçmişte delik
+    expect(await sonKapanmisMumlarEnFazla(sym, '1d', 1000, simdi, kaynakOf(0, gunOnce(500)))).toBeNull() // tam geçmişte delik: kısalmaz
+    expect(await sonKapanmisMumlarEnFazla(sym, '1d', 1000, simdi, kaynakOf(0, son.openTime))).toBeNull() // son hazır mum yok
+    expect(await sonKapanmisMumlarEnFazla(sym, '1d', 1000, simdi, { getir: async () => null })).toBeNull()
+    expect(await sonKapanmisMumlarEnFazla(sym, '1d', 1000, simdi, { getir: async () => [] })).toBeNull()
+    await expect(sonKapanmisMumlarEnFazla(sym, '1d', 0, simdi, kaynakOf(0))).rejects.toThrow(RangeError)
+    await expect(sonKapanmisMumlarEnFazla(sym, '1d', 1001, simdi, kaynakOf(0))).rejects.toThrow(RangeError)
   })
 
   it('N4 · imleç null iken ilk adımın kaydı tavana takıldı: yalnız adım VOID, imleç null kalır (işlenmemiş mum yazılmaz); bellek motoru imleci değiştirmez', () => {

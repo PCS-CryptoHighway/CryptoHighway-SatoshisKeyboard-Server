@@ -180,7 +180,7 @@ describe('K · kurallar', () => {
     const istenen: unknown[] = []
     const b = (m: Mum[] | null) => ({ sabitler: S, karar: govde as Record<string, unknown>, simdiMs: simdi, kapanmisMumlar: async (...a: unknown[]) => (istenen.push(a), m) })
     const e = await p14IstemciTurAc(b(mumlar))
-    expect(istenen[0]).toEqual(['BTCUSDT', '1d', 1000, 60]) // X22 N3: en az GOSTERGE_PENCERE min (kısa geçmişli sembol)
+    expect(istenen[0]).toEqual(['BTCUSDT', '1d', 1000, true]) // X22 N3 · X49: kısa geçmişli sembol kabul (gün eşiği P14'te)
     expect(e.karar.gunler.length).toBe(99) // son mumun kapanışı simdi'den sonra → kapanmamış, dışarıda
     expect(e.karar.gunler.every(([T]) => T < simdi)).toBe(true)
     const h400 = await p14IstemciTurAc({ ...b(mumlar), karar: { ...govde, gunler: [] } }).catch((x) => x)
