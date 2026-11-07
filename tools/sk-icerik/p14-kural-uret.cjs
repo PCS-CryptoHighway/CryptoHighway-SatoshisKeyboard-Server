@@ -8,6 +8,11 @@
  * - Adım fiyatları kural vakası: gerçek günlük kapanışlar adım fiyatı olarak (zamanı kayık), `kuru` vakasında ise ucuz bölge
  *   için dip kapanışın yarısı (açıkça türetildi). Kural eşdeğerliği her girdide geçerli; gerçek-veri birebiri C-P14 vektöründe.
  *
+ * - X44 `uretim-kayittan`: adım fiyatı VE kaynağı aynı gerçek BTC aggTrade'den (C-P14 vektörü `tests/sk/train/vektorler/p14.json`
+ *   › `btc-pahali-yumusak-30x1d` dolumları: `a` · `p`; zamanı kayık, öteki vakalar gibi). Kaynak üretimin biçimiyle
+ *   `gecmis-aggTrades:<a>` (`tp-sl-tur.ts › kaynakAdi`) → görünür durumun `kayit` bayrağı ve karnenin `kayittanAdim`ı
+ *   üretim yolundan ölçülür (öteki vakalar P06 biçimi `aggTrade:1`). `girdi.kaynaklar[k]` yalnız bu vakada; yoksa alan yok.
+ *
  * Kullanım: node tools/sk-icerik/p14-kural-uret.cjs [pilot.html]   (varsayılan ../icerik/pilotlar/P14-Y032-degerleme-hizi.html)
  */
 'use strict'
@@ -47,7 +52,7 @@ if (gunler.length < 120) throw new Error('BTC serisi 120 gün değil')
 
 const GUN = 864e5
 const HAFIZA = 90
-function vaka(ad, { start, pick, n, amount, adimFiyati, voidAdimlar = [] }) {
+function vaka(ad, { start, pick, n, amount, adimFiyati, voidAdimlar = [], adimKaynagi }) {
   const t0 = gunler[HAFIZA - 1].T + 1 + 36e5 // geçmişin son gününden sonraki gün 01:00 UTC
   const hist = gunler.map((g) => ({ T: g.T, c: g.c }))
   const closesAt = (t) => hist.filter((c) => c.T < t).map((c) => c.c)
@@ -72,12 +77,20 @@ function vaka(ad, { start, pick, n, amount, adimFiyati, voidAdimlar = [] }) {
   const endT = t0 + n * GUN + 500, endP = fiyatlar[n]
   P.isaretle(r, endP, endT)
   const o = P.ozetle(r, endP)
+  // Açılış adımı (k = 0) canlı fiyattır (`ac`), kaynağı Server'ın; kayıttan gelen adımlar 1…n.
+  const kaynaklar = adimKaynagi ? Array.from({ length: n + 1 }, (_, k) => (k === 0 ? null : adimKaynagi(k))) : undefined
   return {
-    ad, girdi: { start, pick, n, amount, t0, seed, fiyatlar, voidAdimlar, gunSonlari, endT, endP },
+    ad, girdi: { start, pick, n, amount, t0, seed, fiyatlar, voidAdimlar, gunSonlari, endT, endP, ...(kaynaklar ? { kaynaklar } : {}) },
     pilot: { steps: r.steps, A: o.A, B: o.B, low: o.low, high: o.high, voids: o.voids, cheap: o.cheap },
   }
 }
 
+// X44: gerçek BTC aggTrade dolumları (C-P14 vektörü, Binance `aggTrades`; `a` kimlik, `p` fiyat) — üretim biçimli adım kaynağı.
+const p14v = JSON.parse(fs.readFileSync(path.join(KOK, 'tests/sk/train/vektorler/p14.json'), 'utf8'))
+const btcSefer = p14v.seferler.find((x) => x.ad === 'btc-pahali-yumusak-30x1d')
+if (!btcSefer) throw new Error('p14 vektöründe btc-pahali-yumusak-30x1d yok')
+const btcIslem = btcSefer.adimlar.map((a) => a.dolum).filter((d) => d && d.kaynak === 'aggTrade' && Number.isSafeInteger(d.a))
+if (btcIslem.length < 15) throw new Error(`btc aggTrade dolumu ${btcIslem.length} (< 15)`)
 const kapanis = (k) => gunler[HAFIZA + Math.min(k, gunler.length - HAFIZA - 1)].c
 const dip = Math.min(...gunler.map((g) => g.c))
 const vakalar = [
@@ -87,6 +100,11 @@ const vakalar = [
   // geçmişin kendi kapanışları, küçükten büyüğe (gerçek fiyatlar; puan 0–25 bandını ve eğrinin ara değerlerini gezer)
   vaka('gercek-dusuk-yuzdelik', { start: 'gentle', pick: 'paced', n: 14, amount: 5000, adimFiyati: (k) => [...gunler.slice(0, HAFIZA)].map((g) => g.c).sort((x, y) => x - y)[k * 2] }),
   vaka('ucuz-kuru', { start: 'catch', pick: 'paced', n: 60, amount: 1000, adimFiyati: () => dip / 2 }),
+  vaka('uretim-kayittan', {
+    start: 'gentle', pick: 'paced', n: 14, amount: 5000,
+    adimFiyati: (k) => btcIslem[k].p,
+    adimKaynagi: (k) => `gecmis-aggTrades:${btcIslem[k].a}`,
+  }),
 ]
 const cikti = {
   ad: 'P14 kural fikstürü (S-P14-2a)',

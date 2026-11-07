@@ -12,7 +12,7 @@ import path from 'path'
 
 import type { Mum } from '../../src/features/market/klines.service'
 import { TrainHatasi, type DersSabitleri } from '../../src/features/sk-train/kalip.arayuz'
-import { kartAdimi, trainKalipKaydi } from '../../src/features/sk-train/kalip.kayit'
+import { kartAdimi, p14GorunurDurum, p14Karnesi, trainKalipKaydi } from '../../src/features/sk-train/kalip.kayit'
 import { zamanaYaymaKalibi } from '../../src/features/sk-train/kalip/zamana-yayma'
 import { p14KipiMi, zamanaYaymaKipi } from '../../src/features/sk-train/kalip/zamana-yayma-kip'
 import {
@@ -24,6 +24,7 @@ import {
   p14IstemciTurAc,
   p14Kalibi,
   p14Gostergesi,
+  p14KayittanMi,
   p14Onizlemesi,
   p14Sabitleri,
   type GunKapanisi,
@@ -64,7 +65,7 @@ function kos(v: Herhangi): { dv: P14Durumu; sonuc: P14Sonucu } {
     const t = g.t0 + k * GUN
     const mumlar = g.gunSonlari.filter((x: Herhangi) => x.k === k).map((x: Herhangi) => gunSonuMumu(x.T, x.c))
     if (k === g.n) {
-      const a = p14Kalibi.ilerlet(S, turu(karar, dv, imlec), [...mumlar, ornek(g.endT, g.endP)])
+      const a = p14Kalibi.ilerlet(S, turu(karar, dv, imlec), [...mumlar, ornek(g.endT, g.endP, g.kaynaklar?.[g.n] ?? undefined)])
       expect(a.durum).toBe('KAPANDI')
       return { dv: a.durumVerisi, sonuc: a.sonuc as unknown as P14Sonucu }
     }
@@ -77,7 +78,8 @@ function kos(v: Herhangi): { dv: P14Durumu; sonuc: P14Sonucu } {
       expect([kv.adim.durum, kv.sonIslenenMumMs]).toEqual(['ACIK', imlec])
       dv = kv.adim.durumVerisi
     } else {
-      const a = p14Kalibi.ilerlet(S, turu(karar, dv, imlec), [ornek(t + 500, g.fiyatlar[k])])
+      // X44: `girdi.kaynaklar` (yalnız `uretim-kayittan`) adımın kaynağını üretim biçimiyle verir; yoksa P06 biçimi `aggTrade:1`.
+      const a = p14Kalibi.ilerlet(S, turu(karar, dv, imlec), [ornek(t + 500, g.fiyatlar[k], g.kaynaklar?.[k] ?? undefined)])
       expect(a.durum).toBe('ACIK')
       dv = a.durumVerisi
     }
@@ -92,7 +94,7 @@ describe('E · Server P14 = pilot fonksiyonları (kural fikstürü)', () => {
     const k = p14Sabitleri(S)
     expect([F.GAUGE.minDays, F.GAUGE.maxDays, F.GAUGE.buyZone, F.GAUGE.curve, F.GAUGE.catchUp, F.GAUGE.minFill, F.FEE])
       .toEqual([k.pencere.min, k.pencere.max, k.alimBolgesi, k.egri, k.yetisKat, k.minDolum, k.fee])
-    expect(F.vakalar.map((v: Herhangi) => v.ad)).toEqual(['gercek-yumusak-duz', 'gercek-yetis-hizli', 'gercek-void-adim', 'gercek-dusuk-yuzdelik', 'ucuz-kuru'])
+    expect(F.vakalar.map((v: Herhangi) => v.ad)).toEqual(['gercek-yumusak-duz', 'gercek-yetis-hizli', 'gercek-void-adim', 'gercek-dusuk-yuzdelik', 'ucuz-kuru', 'uretim-kayittan'])
   })
 
   for (const v of F.vakalar) {
@@ -117,6 +119,29 @@ describe('E · Server P14 = pilot fonksiyonları (kural fikstürü)', () => {
       expect([sonuc.nakitTukendiAdim, sonuc.voidAdim, sonuc.ucuzAdim, sonuc.dip, sonuc.tepe]).toEqual([v.pilot.B.dry, v.pilot.voids, v.pilot.cheap, v.pilot.low, v.pilot.high])
     })
   }
+
+  // X44: üretim biçimli adım (`gecmis-aggTrades:<a>`, `tp-sl-tur.ts › kaynakAdi`) kayıt sayılır — P06 biçimi `aggTrade:` değil,
+  // üretimin kendi biçimiyle. Görünür durumun `kayit` bayrağı ve karnenin `kayittanAdim`ı aynı kuraldan (`p14KayittanMi`).
+  it('uretim-kayittan: kayıttan adımların kaynağı üretim biçimi; görünür `kayit` true, karne `kayittanAdim` = kayıttan adım sayısı', () => {
+    const v = F.vakalar.find((x: Herhangi) => x.ad === 'uretim-kayittan')
+    const kaynaklar: (string | null)[] = v.girdi.kaynaklar
+    expect(kaynaklar).toHaveLength(v.girdi.n + 1)
+    expect(kaynaklar[0]).toBeNull()
+    for (const k of kaynaklar.slice(1)) expect(k).toMatch(/^gecmis-aggTrades:\d+$/)
+    const { dv, sonuc } = kos(v)
+    const kayittan = dv.adimlar.filter((a) => a.k > 0)
+    expect(kayittan.length).toBeGreaterThan(0)
+    for (const a of kayittan) {
+      expect(a.kaynak).toBe(kaynaklar[a.k])
+      expect(p14KayittanMi(a.kaynak)).toBe(true)
+    }
+    expect(dv.adimlar.find((a) => a.k === 0)!.kaynak).not.toMatch(/^gecmis-aggTrades:/)
+    const g = p14GorunurDurum(S, dv, null, false, null)
+    expect(g.adimlar.filter((a) => a.k > 0).every((a) => a.kayit && a.kaynak.startsWith('gecmis-aggTrades:'))).toBe(true)
+    expect(g.adimlar.find((a) => a.k === 0)!.kayit).toBe(false)
+    expect(sonuc.kayittanAdim).toBe(kayittan.length)
+    expect(p14Karnesi(sonuc as unknown as Record<string, unknown>).plan.kayittanAdim).toBe(kayittan.length)
+  })
 
   it('vakalar kuralları gezer: nobuy · void · dry · eğri ara değeri · YETİŞ; düz plan VOID adımın payını son adımda alır', () => {
     const notlar = new Set(F.vakalar.flatMap((v: Herhangi) => v.pilot.steps.map((x: Herhangi) => x.note)))
