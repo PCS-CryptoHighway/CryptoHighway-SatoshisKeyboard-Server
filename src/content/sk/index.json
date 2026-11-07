@@ -26,7 +26,7 @@
    "en",
    "tr"
   ],
-  "anahtar": 1807,
+  "anahtar": 1808,
   "grup": {
    "bar": 9,
    "deneme": 22,
@@ -55,13 +55,15 @@
    "caravan": 7,
    "ors": 88,
    "paket": 63,
-   "train": 822
+   "train": 823
   },
   "bekleyen": {
    "tr": []
   },
   "onaysiz": {
-   "tr": []
+   "tr": [
+    "train:kart.akisKapsam"
+   ]
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",

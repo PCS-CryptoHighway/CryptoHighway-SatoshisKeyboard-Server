@@ -198,4 +198,6 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // Onay (orkestra numara verir) bekliyor. Yazan onaylamaz (KARAR 81 c).
 // Onay 235 (`DENETIM-TR-ONAY-235.md`, başka göz): 56/56 ONAY, değişiklik yok (pilot baytı) → mühür `sk-train-etiket` «onay 235»
 // (+ EN); defter yine boş.
-export const SOZ_374_I18N_ONAYSIZ: string[] = [];
+// X20b (orkestra 11-07): P15 ders kartı akış kapsam satırının etiketi `kart.akisKapsam` «MEASURED»/«ÖLÇÜM» (pilot P15-T099:88 dt,
+// bayt aynen; değer satırı `p15.kapsam.tam|kismi`) → defterde, TR Onay okuması orkestranın. Yazan onaylamaz (KARAR 81 c).
+export const SOZ_374_I18N_ONAYSIZ: string[] = ['train:kart.akisKapsam'];
