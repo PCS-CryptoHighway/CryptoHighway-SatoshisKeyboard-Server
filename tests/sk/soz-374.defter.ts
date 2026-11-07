@@ -177,15 +177,18 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // Onay 234 (`DENETIM-TR-ONAY-234.md`, başka göz): ONAY, ayraç «·» → «›» (aynı kartın «FUN › TERMINAL» satırı) → mühür `sk-train-etiket`
 // «onay 234» (+ EN); defter yine boş.
 // S-P14-2d (orkestra 11-07, 544 I-P14b bulgusu): P14 kare 3 · kare 4 · giriş durumunun eksik 45 pilot sözü (pilot P14 baytı;
-// var olan rol sözleri yeniden kullanıldı, liste testte). TR Onay 233 bekler. Yazan onaylamaz (KARAR 81 c).
+// var olan rol sözleri yeniden kullanıldı, liste testte) + 548'in 2 eki (dolum defteri sayacı :603, kaynak etiketi :610). TR Onay 233 bekler. Yazan onaylamaz (KARAR 81 c).
 export const SOZ_374_I18N_ONAYSIZ: string[] = [
   'train:p14.defter.adim',
   'train:p14.defter.baslik',
   'train:p14.defter.gosterge',
   'train:p14.defter.gostergeYok',
+  'train:p14.defter.kayit',
   'train:p14.defter.not.dry',
   'train:p14.defter.not.nobuy',
   'train:p14.defter.not.nogauge',
+  'train:p14.defter.sayac_one',
+  'train:p14.defter.sayac_other',
   'train:p14.defter.void',
   'train:p14.giris.adimSiradaki',
   'train:p14.giris.baslamadi',

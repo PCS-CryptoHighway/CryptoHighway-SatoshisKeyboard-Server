@@ -176,6 +176,12 @@ describe('S-P14-1 · 17 `train:p14.*` sözü', () => {
     'p14.giris.baslamadi': ['NOT STARTED', 'BAŞLAMADI', ':722'],
     'p14.giris.seferYok': ['No campaign yet.', 'Henüz sefer yok.', ':722'],
   }
+  /** S-P14-2d eki (548, I-P14b): dolum defteri sayacı (pilot :603, çoğul `p1`; EN tekil yeni bayt, pilot hep «STEPS») + kaynak etiketi (:610). */
+  const P14_2D_EK: Record<string, [string, string, string]> = {
+    'p14.defter.sayac_one': ['{{p1}} STEP · {{p2}} VOID', '{{p1}} ADIM · {{p2}} VOID', ':603 (tekil)'],
+    'p14.defter.sayac_other': ['{{p1}} STEPS · {{p2}} VOID', '{{p1}} ADIM · {{p2}} VOID', ':603'],
+    'p14.defter.kayit': ['record', 'kayıt', ':610'],
+  }
   /** Aynı rol aynı söz (KARAR 57): pilotun bu sözleri katalogda zaten var — yeni anahtar açılmadı (pilot satırı · anahtar · EN). */
   const YENIDEN: Array<[string, string, string]> = [
     [':526', 'p14.gosterge.deger', 'gauge {{p1}} · {{p2}} days'],
@@ -195,12 +201,13 @@ describe('S-P14-1 · 17 `train:p14.*` sözü', () => {
     }
     expect(Object.keys(P14_2D)).toHaveLength(45)
     for (const [, k, en] of YENIDEN) expect([k, EN[k]]).toEqual([k, en])
+    for (const [k, [en, tr]] of Object.entries(P14_2D_EK)) expect([k, EN[k], TR[k]]).toEqual([k, en, tr])
   })
   it('anahtar kümesi: S-P14-1 17 + S-P14-2b 8 + S-P14-2d 45 (+ S-P14-2c 6 kart sözü); Onay 224 + 228 + 229 sonrası defterde yalnız S-P14-2d\'nin 45 sözü, Onay 233 bekler (manifest + soz-374 aynı)', () => {
-    const tum = [...Object.keys(ONAYLI), 'p14.iskelet', ...Object.keys(P14_2B), ...Object.keys(P14_2D)].sort()
+    const tum = [...Object.keys(ONAYLI), 'p14.iskelet', ...Object.keys(P14_2B), ...Object.keys(P14_2D), ...Object.keys(P14_2D_EK)].sort()
     expect(Object.keys(EN).filter((k) => k.startsWith('p14.')).sort()).toEqual(tum)
     expect(Object.keys(TR).filter((k) => k.startsWith('p14.')).sort()).toEqual(tum)
-    expect(MANIFEST.i18n.onaysiz.tr.filter((k: string) => k.startsWith('train:p14.'))).toEqual(Object.keys(P14_2D).map((k) => `train:${k}`).sort()) // S-P14-2d: Onay 233 bekler
+    expect(MANIFEST.i18n.onaysiz.tr.filter((k: string) => k.startsWith('train:p14.'))).toEqual([...Object.keys(P14_2D), ...Object.keys(P14_2D_EK)].map((k) => `train:${k}`).sort()) // S-P14-2d: Onay 233 bekler
     expect(SOZ_374_I18N_ONAYSIZ).toEqual(MANIFEST.i18n.onaysiz.tr)
   })
   it('onay 228 mührü (DENETIM-TR-ONAY-228.md, başka göz): 8 sözün TR + EN sha256[:12]; `p14.olay.adim.duz` TR DEĞİŞTİR → «düz plan … hızlı plan» (bağlamsız zilde «hızlı almadı» «çabuk almadı» okunurdu)', () => {
