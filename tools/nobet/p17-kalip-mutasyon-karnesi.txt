@@ -1,0 +1,30 @@
+# S-P17-2 · P17 kabul-ret kalıbı mutasyon karnesi (tools/nobet/p17_kalip_mutasyon.py) · 2026-11-07 · taban sk 57df2d54 · nöbet sk-train-p17-vektor + sk-train-kalip-p17 + sk-train-p17-db
+# İlk koşu 20/26: k05 k12 k13 k16 k17 e07 yaşadı (gerçek boşluk, denk değil) → hedefli testler eklendi; aşağıdaki tam koşu sonrası.
+k01-hist-ziyaret-ardisik-kirilmaz	ÖLDÜ
+k02-hist-govde-cikarilmaz	ÖLDÜ
+k03-needs-destek-ust-uctan	ÖLDÜ
+k04-needs-donme-esigi-away-yok	ÖLDÜ
+k05-needs-kilit-kesimi-yok	ÖLDÜ
+k06-e2-gecikmeli-kapanis-yok	ÖLDÜ
+k07-best-mum-ucundan-guncellenmez	ÖLDÜ
+k08-kayit-eksiginde-hepsi-void	ÖLDÜ
+k09-kabul-donunce-dogru	ÖLDÜ
+k10-tek-void-tur-void	ÖLDÜ
+k11-ziyaret-yok-reddi-yok	ÖLDÜ
+k12-atr-penceresi-120	ÖLDÜ
+k13-4h-tazelik-yok	ÖLDÜ
+k14-ilk-mum-kilit-kaymaz	ÖLDÜ
+k15-sure-dolumu-dakika-basinda-yok	ÖLDÜ
+k16-islem-kaydi-sorusu-dakika-basisiz	ÖLDÜ
+k17-cumle-fitil-esigi-katı	ÖLDÜ
+k18-ders-karnesi-esik-2	ÖLDÜ
+e01-atr-saat-kapisi-yok	ÖLDÜ
+e02-sayac-serbest-acikten	ÖLDÜ
+e03-kart-kancasi-atar	ÖLDÜ
+e04-onizleme-tur-dolu-taslakta-yok	ÖLDÜ
+e05-sinanmadi-saati-K	ÖLDÜ
+e06-sure-yalniz-yayinda-degil	ÖLDÜ
+e07-kayit-bekleniyor-payi-yok	ÖLDÜ
+e08-olay-degdi-p17-anahtari	ÖLDÜ
+öldü 26 / 26
+

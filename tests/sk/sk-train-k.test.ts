@@ -139,12 +139,10 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     }
     expect(KALIP_BAGLARI.map(([k]) => k)).toEqual(expect.arrayContaining([tpSlKalibi, cagriKalibi, likiditeKalibi, tasfiyeKalibi]));
   });
-  it('S-P17-0 · `kabul-ret` iskeleti: kayıtta, ders hazır değil (`seferTanimi` null), her bağ 400 INVALID_DECISION', () => {
+  it('S-P17-2 · `kabul-ret` kayıtta (S-P17-0 iskeleti kalktı): sabitsiz ders tanımı kalıp kusuru (RangeError); P04 kancaları + işlem kaydı + önizleme', () => {
     const k = trainKalipKaydi().find((x) => x.id === 'kabul-ret')!;
-    expect(k.seferTanimi!({}, 'P17')).toBeNull();
-    for (const bag of [() => k.dogrula({}, {}), () => k.ac({}, undefined as never, null), () => k.ilerlet({}, undefined as never, [])]) {
-      expect(bag).toThrow(expect.objectContaining({ kod: 'INVALID_DECISION', http: 400 }));
-    }
+    expect(() => k.seferTanimi!({}, 'P17')).toThrow(RangeError);
+    expect([k.canliFiyatGerekir, typeof k.kararVer, typeof k.kismiVoid, typeof k.uykuda, typeof k.islemKaydiGerekir, typeof k.onizleme, k.sunucuAcar]).toEqual([true, 'function', 'function', 'function', 'function', 'function', undefined]);
   });
   it('S-P16-2 · `itki` kayıtta (S-P16-0 iskeleti kalktı): sabitsiz ders tanımı kalıp kusuru (RangeError), bozuk açılış kalıp kusuru ya da 400', () => {
     const k = trainKalipKaydi().find((x) => x.id === 'itki')!;
@@ -395,8 +393,9 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     expect(k.ilerlet({}, { durum: 'ACIK', durumVerisi: dv } as never, [])).toEqual({ durum: 'ACIK', dolumlar: [], durumVerisi: dv });
     expect([k.kopusVoidEdilirMi, k.kismiVoid, k.uykuda, typeof k.bekleyenleriDene, k.sureYalnizYayinda]).toEqual([undefined, undefined, undefined, 'function', true]);
     // D1 (DENETIM-INIS-SP10-2): P10'un motor kancaları yalnız `ikili`de — P01–P09 seri günü, süre yolu, zil ve tarama aynen.
+    // S-P17-2: `sureYalnizYayinda` P17'de de (KARAR 149: `p17` zil anahtarları yalnız ders yayındayken; P10 emsali).
     for (const kanca of ['bekleyenleriDene', 'bekleyenSuzgeci', 'turKararAni', 'sureYalnizYayinda'] as const) {
-      expect([kanca, trainKalipKaydi().filter((x) => x[kanca] !== undefined).map((x) => x.id)]).toEqual([kanca, ['ikili']]);
+      expect([kanca, trainKalipKaydi().filter((x) => x[kanca] !== undefined).map((x) => x.id)]).toEqual([kanca, kanca === 'sureYalnizYayinda' ? ['ikili', 'kabul-ret'] : ['ikili']]);
     }
     // X56-S: tek zil kancası tp-sl-tur'da da (P01 · P11 kapanış olay zili); P05 · P12 olay döndürmez → genel tur zili aynen.
     expect(trainKalipKaydi().filter((x) => x.olayTurZiliniKarsilar !== undefined).map((x) => x.id).sort()).toEqual(['ikili', 'tp-sl-tur']);
@@ -602,7 +601,7 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
   });
   it('Blok 536 · KARAR 140: kısmi VOID kancası P04 `bolge` ve P09 `rejim`de (okuma başına); öteki kalıplarda veri boşluğu bütün turu VOID eder (davranış değişmedi)', () => {
     // S-P14-2a (P14-PLAN §6 S3): `zamana-yayma` kancayı taşır ama yalnız P14 kipinde adım VOID — P06 sabitleriyle null (bugünkü gibi).
-    expect(trainKalipKaydi().filter((k) => typeof k.kismiVoid === 'function').map((k) => k.id)).toEqual(['bolge', 'zamana-yayma', 'rejim']);
+    expect(trainKalipKaydi().filter((k) => typeof k.kismiVoid === 'function').map((k) => k.id)).toEqual(['bolge', 'zamana-yayma', 'rejim', 'kabul-ret']); // S-P17-2: P17 bölge başına (d1 E1, `kabulRetKismiVoid`)
     const zy = trainKalipKaydi().find((k) => k.id === 'zamana-yayma')!;
     const p06Tur = { durum: 'ACIK', durumVerisi: {}, sonIslenenMumMs: 60_000 } as Herhangi;
     for (const ayrinti of [{ eksikMumMs: 120_000 }, { eksikMumMs: 120_000, kaynak: 'aggTrades' }]) expect(zy.kismiVoid!(sabitler('P06'), p06Tur, 'market-data-unavailable', ayrinti)).toBeNull();
@@ -1021,6 +1020,7 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
       P05: { aralik: '15m', tur: 5 }, P06: null, P07: null, P08: null, P09: null, P10: null, P11: null, // S-P11-2: P11 mumu oyuncu seçer (`mumSecimi`) · S-P10-2: P10 kartı ölçülen tahmin sayısıyla (`tahmin`), mumla değil
       // C-P14: P14 (denetimli; burada yayında zorlanır) `p14` kipine çözülür (S-P14-E4); sefer tanımı iki kipte aynı. P14 tur/önizleme kancaları S-P14-2'de.
       P14: null,
+      P17: null, // S-P17-2: P17 (denetimli; burada yayında zorlanır) kartı P04 gibi bölgeyle (`bolge`), süre yok
       // S-P15-2: P15 sefer tanımı artık var (0 · ROUND · IV) → kart P03 gibi 15m · 5 kırılım.
       P15: { aralik: '15m', tur: 5 },
       // C-P16: P16 sefer tanımı `hedefTur: null` (P16-PLAN d1 E1 · §3 `seferTanimi`) → `sure` null; kart P16 sayısını `itki` kancasıyla taşır (S-P16-M).
@@ -1029,29 +1029,29 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     });
     // S-P04k (Onay 218; P09 K8): P04 kartı bölgeyle ölçülür (pilot kare 1 «BTCUSDT · 5M» + «MAX 3 ZONES»); «5M CANDLES · 1 ROUND» değil
     const bolge = Object.fromEntries((await svc.dersler(UID, 'en')).map((d) => [d.id, d.bolge]));
-    expect(bolge).toEqual({ P01: null, P02: null, P03: null, P04: { aralik: '5m', enCok: 3 }, P05: null, P06: null, P07: null, P08: null, P09: null, P10: null, P11: null, P14: null, P15: null, P16: null, P12: null });
+    expect(bolge).toEqual({ P01: null, P02: null, P03: null, P04: { aralik: '5m', enCok: 3 }, P05: null, P06: null, P07: null, P08: null, P09: null, P10: null, P11: null, P14: null, P15: null, P16: null, P12: null, P17: { aralik: '1h', enCok: 3 } }); // S-P17-2 · d2: P17 kartı P04 `bolge` alanıyla
     // S-P09-2 · §4 S4: P09 kartı okuma sayısı · puanlama penceresi (MAXO · WIN×IVMS); «— CANDLES» ya da «1 × 15M» değil
     const okuma = Object.fromEntries((await svc.dersler(UID, 'en')).map((d) => [d.id, d.okuma]));
-    expect(okuma).toEqual({ P01: null, P02: null, P03: null, P04: null, P05: null, P06: null, P07: null, P08: null, P09: { sayi: 3, pencereSaat: 4 }, P10: null, P11: null, P14: null, P15: null, P16: null, P12: null });
+    expect(okuma).toEqual({ P01: null, P02: null, P03: null, P04: null, P05: null, P06: null, P07: null, P08: null, P09: { sayi: 3, pencereSaat: 4 }, P10: null, P11: null, P14: null, P15: null, P16: null, P12: null, P17: null });
     // P06 kapanış Z1: parçalı kalıbın süresi `yayma`da (pilot kare 1 «7 DAYS · 1 SLICE A DAY» = CFG_N × CFG_IV); öteki dersler null.
     const yayma = Object.fromEntries((await svc.dersler(UID, 'en')).map((d) => [d.id, d.yayma]));
-    expect(yayma).toEqual({ P01: null, P02: null, P03: null, P04: null, P05: null, P06: { parca: 7, aralik: '1d' }, P07: null, P08: null, P09: null, P10: null, P11: null, P14: null, P15: null, P16: null, P12: null });
+    expect(yayma).toEqual({ P01: null, P02: null, P03: null, P04: null, P05: null, P06: { parca: 7, aralik: '1d' }, P07: null, P08: null, P09: null, P10: null, P11: null, P14: null, P15: null, P16: null, P12: null, P17: null });
     // S-P14-2c (K7, denetim N5): P14 kartı P06'nın «SLICE» sözünü basmaz — kendi `adim`ı («30 DAYS · 1 STEP A DAY» = CFG_N × CFG_IV); öteki dersler null.
     const adim = Object.fromEntries((await svc.dersler(UID, 'en')).map((d) => [d.id, d.adim]));
-    expect(adim).toEqual({ P01: null, P02: null, P03: null, P04: null, P05: null, P06: null, P07: null, P08: null, P09: null, P10: null, P11: null, P14: { sayi: 30, aralik: '1d' }, P15: null, P16: null, P12: null });
+    expect(adim).toEqual({ P01: null, P02: null, P03: null, P04: null, P05: null, P06: null, P07: null, P08: null, P09: null, P10: null, P11: null, P14: { sayi: 30, aralik: '1d' }, P15: null, P16: null, P12: null, P17: null });
     // P07 kapanış K1: tur başına kalıbın süresi `turSuresi`de (pilot kare 1 «ONE ROUND ~1 MIN»; «— CANDLES · 3 ROUNDS» değil)
     const turSuresi = Object.fromEntries((await svc.dersler(UID, 'en')).map((d) => [d.id, d.turSuresi]));
-    expect(turSuresi).toEqual({ P01: null, P02: null, P03: null, P04: null, P05: null, P06: null, P07: { yaklasikDk: 1 }, P08: null, P09: null, P10: null, P11: null, P14: null, P15: null, P16: null, P12: null });
+    expect(turSuresi).toEqual({ P01: null, P02: null, P03: null, P04: null, P05: null, P06: null, P07: { yaklasikDk: 1 }, P08: null, P09: null, P10: null, P11: null, P14: null, P15: null, P16: null, P12: null, P17: null });
     // S-P08 · §4 S2: koşulla biten sefer kartı (KARAR 39) — «— CANDLES» ya da boş satır yok
     const bitis = Object.fromEntries((await svc.dersler(UID, 'en')).map((d) => [d.id, d.bitis]));
-    expect(bitis).toEqual({ P01: null, P02: null, P03: null, P04: null, P05: null, P06: null, P07: null, P08: 'pozisyon', P09: null, P10: null, P11: null, P14: null, P15: null, P16: null, P12: null });
+    expect(bitis).toEqual({ P01: null, P02: null, P03: null, P04: null, P05: null, P06: null, P07: null, P08: 'pozisyon', P09: null, P10: null, P11: null, P14: null, P15: null, P16: null, P12: null, P17: null });
     const deger: Record<string, [number, number | null]> = {};
     for (const id of Object.keys(kart)) {
       const { sefer } = await svc.seferAc(UID, id, 'en');
       deger[id] = [sefer.baslangicP1x, sefer.hedefTur];
       expect(sefer.bakiyeP1x).toBe(sefer.baslangicP1x);
     }
-    expect(deger).toEqual({ P01: [0, 10], P02: [1_000_000, 30], P03: [0, 5], P04: [0, 1], P05: [1_000_000, 5], P06: [0, 1], P07: [0, 3], P08: [100_000, null], P09: [0, 1], P10: [0, 1], P11: [0, 10], P14: [0, 1], P12: [0, 10], P15: [0, 5], P16: [0, null] }); // C-P14: sefer = tek tur (zamana-yayma, iki kipte aynı) · C-P16: sefer bitişi kalıbın `seferTamamMi`si, hedef null (P16-PLAN d1 E1)
+    expect(deger).toEqual({ P01: [0, 10], P02: [1_000_000, 30], P03: [0, 5], P04: [0, 1], P05: [1_000_000, 5], P06: [0, 1], P07: [0, 3], P08: [100_000, null], P09: [0, 1], P10: [0, 1], P11: [0, 10], P14: [0, 1], P12: [0, 10], P15: [0, 5], P16: [0, null], P17: [0, 1] }); // S-P17-2: P17 sefer = 1 tur (P04 emsali) // C-P14: sefer = tek tur (zamana-yayma, iki kipte aynı) · C-P16: sefer bitişi kalıbın `seferTamamMi`si, hedef null (P16-PLAN d1 E1)
   });
 
   it('oyuncu açamaz → 400 INVALID_DECISION, tur yok: P02 (sinyal) · P03 (kırılım) · P05 (işaret)', async () => {
@@ -1081,7 +1081,7 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     simdi = Date.parse('2026-10-01T12:00:10Z');
     const kartlar = await svc.dersler(UID, 'en');
     const harita = Object.fromEntries(kartlar.map((d) => [d.id, d.sunucuAcar]));
-    expect(harita).toEqual({ P01: false, P02: true, P03: true, P04: false, P05: true, P06: false, P07: false, P08: false, P09: false, P10: false, P11: false, P14: false, P15: true, P16: true, P12: false }); // S-P12-2: P12 oyuncu açar · // S-P15-2: P15 kırılımı sunucu açar · // C-P16: P16 çağrısını 15m itki kapanışında sunucu açar (P16-PLAN §3 sunucu işi) // C-P14: P14 oyuncu açar (zamana-yayma)
+    expect(harita).toEqual({ P01: false, P02: true, P03: true, P04: false, P05: true, P06: false, P07: false, P08: false, P09: false, P10: false, P11: false, P14: false, P15: true, P16: true, P12: false, P17: false }); // S-P17-2: P17 oyuncu açar // S-P12-2: P12 oyuncu açar · // S-P15-2: P15 kırılımı sunucu açar · // C-P16: P16 çağrısını 15m itki kapanışında sunucu açar (P16-PLAN §3 sunucu işi) // C-P14: P14 oyuncu açar (zamana-yayma)
     for (const id of Object.keys(harita)) expect([id, (await svc.ders(UID, id, 'en')).sunucuAcar]).toEqual([id, harita[id]]);
     // aynı yüklem: sunucu işinin P05 ders seçimi ve dersKarti (Home)
     for (const id of Object.keys(harita)) expect([id, sunucuAcarMi(trainKalipKaydi().find((k) => k.id === DERSLER[id].kalip), sabitler(id))]).toEqual([id, harita[id]]);

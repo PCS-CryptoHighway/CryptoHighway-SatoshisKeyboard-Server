@@ -104,6 +104,14 @@ import {
   IkiliKararGovdesiSemasi,
   IkiliOnizlemeDtoSemasi,
   IkiliOnizlemeSorgusuSemasi,
+  KabulRetGorunurDurumSemasi,
+  KabulRetKarariSemasi,
+  KabulRetKarnesiSemasi,
+  KabulRetOnizlemeDtoSemasi,
+  KabulRetOnizlemeSorgusuSemasi,
+  KabulRetTurKarnesiSemasi,
+  type KabulRetGorunurDurum,
+  type KabulRetOnizlemeDto,
   type IkiliGorunurDurum,
   type IkiliOnizlemeDto,
 } from './train.schema';
@@ -191,7 +199,24 @@ import {
   type ItkiDurumu,
   type ItkiSabitleri,
 } from './kalip/itki';
-import { kabulRetKalibi } from './kalip/kabul-ret';
+import {
+  KABUL_RET_KARNE_ESIGI,
+  kabulRetAktifMi,
+  kabulRetCumleGirdisi,
+  kabulRetDersKarnesi,
+  kabulRetIslemKaydiGerekir,
+  kabulRetKalibi,
+  kabulRetSabitleri,
+  kabulRetSerileri,
+  kabulRetSureDurumu,
+  kabulRetSureSabitleri,
+  kabulRetTaslagi,
+  kabulRetTazeMi,
+  kabulRetTurDoluHatasi,
+  kabulRetTurKarnesi,
+  type KabulRetBolgesi,
+  type KabulRetTurDurumu,
+} from './kalip/kabul-ret';
 import { olusanOlcu, p16Piyasa, varsayilanP16Okuyuculari, type P16Okuyuculari } from './p16.okuma';
 import { MUM_GECIKME_MS, aralikMs, sonHazirMumMs } from './mum.service';
 import { p02Ayari, p02GorunurDurum, p02Karnesi, sinyalSeferiKalibi, yeniSeferAcilisMs, type P02Durumu, type P02KarneIslemi, type P02Teklifi } from './kalip/sinyal-seferi';
@@ -230,6 +255,8 @@ import {
   p15Cumleleri,
   p16Cumleleri,
   p16TurBitmedi,
+  p17Cumleleri,
+  p17TurBitmedi,
   ikiliCumleleri,
   metinDegeri,
   p05Cumleleri,
@@ -1780,11 +1807,197 @@ export function itkiEkiKur(o: P16Okuyuculari): KalipEki {
 /** Üretim eki (gerçek okuyucular). */
 const itkiEki: KalipEki = itkiEkiKur(varsayilanP16Okuyuculari());
 
-// ─── P17 · kabul-ret (S-P17-0 iskelet) ─────────────────────────────────────
+// ─── P17 · kabul-ret (S-P17-2) ──────────────────────────────────────────────
 
-/** P17-PLAN §3 Dalga 0: yalnız ad. `seferTanimi` null → ders HAZIR DEĞİL (listede yok); bağlar S-P17-2'de. */
+const kabulRetBolgeleri = (dv: unknown): KabulRetBolgesi[] => (dv as KabulRetTurDurumu | null)?.bolgeler ?? [];
+
+/**
+ * P17 olay cümlesi (pilot `toast(z)` :589-595; i18n `train:` kataloğu, Onay 248): değdi P04 anahtarıyla AYNI (bayt aynı, d2) ·
+ * DÖNDÜ · GEÇTİ · TEPKİSİZ (`p2` = K) · SINANMADI (`p2` = EXPIRE saat) · VOID. «Okuman doğru/yanlış» kuyruğu ayrı anahtar,
+ * istemci `dogru`dan ekler (d2 Q5). Bekleyende null.
+ */
+export function kabulRetOlayCumlesi(z: Pick<KabulRetBolgesi, 'side' | 'n' | 'st' | 'touchP'>, puanMumu: number, expireMs: number): CumleSatiri | null {
+  const p1 = { tur: 'metin' as const, deger: `${z.side}${z.n}`, ondalik: 0 };
+  switch (z.st) {
+    case 'eval': return { anahtar: 'train:p04.olay.degdi', degerler: { p1, p2: { tur: 'fiyat', deger: z.touchP ?? null, ondalik: 0 }, p3: sayi(puanMumu) } };
+    case 'held': return { anahtar: 'train:p17.olay.held', degerler: { p1 } };
+    case 'broken': return { anahtar: 'train:p17.olay.broken', degerler: { p1 } };
+    case 'flat': return { anahtar: 'train:p17.olay.flat', degerler: { p1, p2: sayi(puanMumu) } };
+    case 'expired': return { anahtar: 'train:p17.olay.expired', degerler: { p1, p2: sayi(Math.round(expireMs / 3_600_000)) } };
+    case 'void': return { anahtar: 'train:p17.olay.void', degerler: { p1 } };
+    default: return null;
+  }
+}
+
+/**
+ * P17 görünür durum (S-P17-1 şeması): P04 bölge alanları (aynı ad ve anlam) + okuma · kilit ölçüleri · doğru okuma · olay;
+ * `sayac` (Q3) · `atr` (Q2: son kilidin ATR'si, yalnız o ATR'nin saati hâlâ canlı saatken — kapanmış 1h ATR saat içinde
+ * değişmez; saat dönünce null, istemci önizlemenin canlı `atr`ını okur) · `kayitBekleniyor` (sıradaki 1m bir dakikadan uzun
+ * süredir işlenmedi: işlem kaydı motor tavanında bekliyor). Hesap sunucuda; istemci saymaz (KARAR 61).
+ */
+export function kabulRetGorunurDurum(
+  s: DersSabitleri, d: KabulRetTurDurumu, canli: CanliFiyat | null | undefined, sonIslenenMumMs: number | null, terminal: boolean,
+): KabulRetGorunurDurum {
+  const sb = kabulRetSabitleri(s);
+  const bolgeler = [...d.bolgeler].sort((a, b) => a.n - b.n);
+  const son = bolgeler[bolgeler.length - 1];
+  const c = canli && canli.sembol === sb.SYM && canli.fiyat > 0 ? canli : null;
+  const aktif = bolgeler.filter(kabulRetAktifMi);
+  const ilkDakika = bolgeler.length ? Math.floor(Math.min(...bolgeler.map((z) => z.lockT)) / 60_000) * 60_000 : null;
+  const siradakiKapanis = sonIslenenMumMs !== null ? sonIslenenMumMs + 2 * 60_000 - 1 : ilkDakika !== null ? ilkDakika + 60_000 - 1 : null;
+  const kayitBekleniyor = !terminal && aktif.length > 0 && !!c && siradakiKapanis !== null && c.zamanMs > siradakiKapanis + MUM_GECIKME_MS + 60_000;
+  return KabulRetGorunurDurumSemasi.parse({
+    bolgeler: bolgeler.map((z) => {
+      const ara = c && z.st === 'wait' ? (z.side === 'S' ? c.fiyat - z.y1 : z.y0 - c.fiyat) : null;
+      return {
+        id: z.id, n: z.n, round: z.round, y0: z.y0, y1: z.y1, side: z.side, st: z.st, okuma: z.okuma,
+        ol: { fitil: z.ol.fitil, govde1: z.ol.govde1, govde4: z.ol.govde4, ziyaret: z.ol.ziyaret },
+        lockT: z.lockT, bitisMs: z.st === 'wait' ? z.lockT + sb.EXPIRE : null,
+        touchT: z.touchT ?? null, resT: z.resT ?? null, closes: z.closes ?? null,
+        lockP: z.lockP, touchP: z.touchP ?? null, atr: z.atr, wAtr: z.wAtr, dAtr: z.dAtr, best: z.best ?? null,
+        bestAtr: z.best === undefined ? null : z.best / z.atr,
+        tutmaEsigi: z.side === 'S' ? z.y1 + sb.AWAY * z.atr : z.y0 - sb.AWAY * z.atr,
+        kirilmaKapanisi: z.side === 'S' ? z.y0 : z.y1,
+        puanMumu: sb.K,
+        uzaklik: ara === null ? null : { fiyat: Math.max(0, ara), atr: Math.max(0, ara) / z.atr },
+        dogru: z.dogru,
+        olay: kabulRetOlayCumlesi(z, sb.K, sb.EXPIRE),
+      };
+    }),
+    kayitBekleniyor,
+    sayac: {
+      acik: aktif.length,
+      puanlanan: bolgeler.filter((z) => z.st === 'held' || z.st === 'broken' || z.st === 'flat').length,
+      dogru: bolgeler.filter((z) => z.dogru === true).length,
+      serbest: Math.max(0, BOLGE_KURAL_LITERALLERI.TUR_BOYU.deger - bolgeler.length),
+    },
+    atr: d.kilitAtr && c && d.kilitAtr.saatMs + sb.IVMS === Math.floor(c.zamanMs / sb.IVMS) * sb.IVMS ? d.kilitAtr.deger : null,
+    turYeri: son ? siraninTurYeri(son.n, BOLGE_KURAL_LITERALLERI.TUR_BOYU.deger) : null,
+    canli: c ? { fiyat: c.fiyat, zamanMs: c.zamanMs } : null,
+  });
+}
+
+/**
+ * Orkestra 11-07 Q1 · `GET /sefer/:id/onizleme` (P17): kilitten ÖNCE taslak kartı Server'dan — kıstırılmış aralık, taraf,
+ * boy/uzaklık (ATR), ret nedeni (kilidin aynı sırası, ZIYARET_YOK dahil) ve kilidin açık olup olmadığı. Kilit sebebi sırası:
+ * OFFLINE (canlı yok) → HAZIR_DEGIL (seri kısa/delikli/bayat ya da ATR yok) → TUR_DOLU → MAXZ. Veri yoksa alan null (409 değil).
+ */
+export async function kabulRetOnizlemesi(b: OnizlemeBaglami): Promise<KabulRetOnizlemeDto> {
+  const q = KabulRetOnizlemeSorgusuSemasi.safeParse(b.sorgu);
+  if (!q.success) throw gecersiz('query: a, b, dokunus (together) only', { alanlar: q.error.issues.map((i) => i.path.join('.')) });
+  const s = kabulRetSabitleri(b.sabitler);
+  const [canliHam, m1, m4, acik] = await Promise.all([
+    b.canli(s.SYM), b.kapanmisMumlar(s.SYM, s.IV, s.NK), b.kapanmisMumlar(s.SYM, s.IV4, s.NK4), b.acikTur ? b.acikTur() : Promise.resolve(null),
+  ]);
+  const canli = canliHam && canliHam.fiyat > 0 ? canliHam : null;
+  let seri: ReturnType<typeof kabulRetSerileri> | null = null;
+  try {
+    if (m1 && m4) seri = kabulRetSerileri(s, m1, m4);
+  } catch (e) {
+    if (!(e instanceof TrainHatasi)) throw e;
+  }
+  if (seri && canli && !kabulRetTazeMi(s, seri.m1[seri.m1.length - 1]!.openTime, seri.m4[seri.m4.length - 1]!.openTime, canli.zamanMs)) seri = null;
+  const zs = acik && !TERMINAL_TUR_DURUMLARI.has(acik.durum) ? kabulRetBolgeleri(acik.durumVerisi) : [];
+  const aktif = zs.filter(kabulRetAktifMi).length;
+  const serbest = Math.max(0, BOLGE_KURAL_LITERALLERI.TUR_BOYU.deger - zs.length);
+  const neden = !canli ? 'OFFLINE' : !seri ? 'HAZIR_DEGIL' : serbest === 0 ? 'TUR_DOLU' : aktif >= s.MAXZ ? 'MAXZ' : null;
+  const c = q.data;
+  const taslak = c.a !== undefined && c.b !== undefined && canli && seri
+    ? (() => {
+      const t = kabulRetTaslagi(s, seri.atr, canli.fiyat, { a: c.a, b: c.b, dokunus: c.dokunus === '1' }, aktif, seri.m1, seri.m4);
+      return { y0: t.sekil.y0, y1: t.sekil.y1, side: t.side, wAtr: t.wAtr, dAtr: t.dAtr, ret: serbest === 0 ? 'TUR_DOLU' as const : t.neden };
+    })()
+    : null;
+  return KabulRetOnizlemeDtoSemasi.parse({
+    kalip: 'kabul-ret', canli: canli ? { fiyat: canli.fiyat, zamanMs: canli.zamanMs } : null, atr: seri ? seri.atr : null,
+    kilitAcik: neden === null, neden, serbest, taslak,
+  });
+}
+
 const kabulRetEki: KalipEki = {
-  seferTanimi: () => null,
+  seferTanimi(s) {
+    const sb = kabulRetSabitleri(s);
+    return { baslangicP1x: 0, hedefTur: 1, aralik: sb.IV, sembol: sb.SYM };
+  },
+  /**
+   * d2: kart P04'ün `bolge` alanıyla («IV mum · en çok MAXZ bölge», pilot kare 1 rozetleri; aynı ad aynı şey). Plan ders 6
+   * (P14 E4 b): kart kancası ATMAZ — sabit okunamazsa satır yok (`kartBolgesi` null görür; `GET /dersler` düşmez).
+   */
+  kartBolge: (s) => {
+    try {
+      return { aralik: metin(s, 'IV'), enCok: tamsayi(s, 'MAXZ') };
+    } catch {
+      return null as unknown as { aralik: string; enCok: number };
+    }
+  },
+  /** d1 §0 Fiyat yolu: 1m mum açık bir bölgeye ya da dönme eşiğine uzanıyorsa o dakikanın işlem kaydı (pilot `needs`). */
+  islemKaydiGerekir: (s, tur, mum) => kabulRetIslemKaydiGerekir(s, tur.durumVerisi as KabulRetTurDurumu, mum),
+  gorunurDurum: (s, tur, canli) =>
+    kabulRetGorunurDurum(s, tur.durumVerisi as KabulRetTurDurumu, canli, tur.sonIslenenMumMs, TERMINAL_TUR_DURUMLARI.has(tur.durum)),
+  canliGorunur: true,
+  /** R3-PLAN (c) · §4 S10: her bölge geçişi zile bir kayıt (P04 emsali; tekillik `kabul-ret:<id>:<durum>`, an değme/sonuç). */
+  olayZilleri(s, onceki, sonraki) {
+    const sb = kabulRetSabitleri(s);
+    return bolgeGecisleri(kabulRetBolgeleri(onceki), kabulRetBolgeleri(sonraki)).flatMap(({ bolge: z, st }) => {
+      const cumle = kabulRetOlayCumlesi({ ...z, st }, sb.K, sb.EXPIRE);
+      const anMs = st === 'eval' ? z.touchT : z.resT;
+      return cumle ? [{ olay: `kabul-ret:${z.id}:${st}`, cumle, ...(anMs === undefined ? {} : { anMs }), veri: { bolgeId: z.id, bolgeDurumu: st } }] : [];
+    }).sort((a, b) => (a.anMs ?? 0) - (b.anMs ?? 0));
+  },
+  /** §4 S9: uykuda son kilitten 7 gün tek dönüş zili, 14 gün SURESI_DOLDU (P04 değerleri, `p17` anahtarları). */
+  sureTavani(s, dv, simdi) {
+    const t = kabulRetSureSabitleri(s);
+    return sureTavaniOlaylari('kabul-ret', 'p17', 'adet', t, kabulRetSureDurumu(t, kabulRetBolgeleri(dv), simdi));
+  },
+  /** KARAR 149: `p17` zil anahtarları yalnız ders `yayinda` iken (P10 emsali; denetimli P17 eski build'e yeni anahtar yollamaz). */
+  sureYalnizYayinda: true,
+  sureSonucu: (_s, dv) => ({ ...kabulRetTurKarnesi(kabulRetBolgeleri(dv)), bolgeKayitlari: kabulRetBolgeleri(dv) }),
+  /**
+   * d2: istemci her bölgeyi aynı uçla yollar (`{cizim, okuma}`); sunucu turu seçer (açık tur 3 bölgeden azsa ona eklenir,
+   * `eylem: 'karar'`, değilse yeni tur). ATR + kilit ölçüleri kapanmış son NK 1h ve NK4 4h'tan; bölge kimliği = tekrar anahtarı.
+   */
+  async istemciTurAc(b) {
+    const g = KabulRetKarariSemasi.safeParse(b.karar);
+    if (!g.success) throw gecersiz('Invalid zone body', { sorunlar: g.error.issues.map((i) => i.path.join('.')) });
+    const s = kabulRetSabitleri(b.sabitler);
+    const turlar = await b.turlar();
+    const id = b.anahtar ?? randomUUID();
+    const tekrar = turlar.find((t) => kabulRetBolgeleri(t.durumVerisi).some((z) => z.id === id));
+    const sonTur = turlar[turlar.length - 1];
+    if (!tekrar && bolgeTurDoluMu({
+      sonTurBolgeSayisi: sonTur && !TERMINAL_TUR_DURUMLARI.has(sonTur.durum) ? kabulRetBolgeleri(sonTur.durumVerisi).length : null,
+      hedefTur: b.hedefTur, bitenTur: b.bitenTur,
+      acikTur: turlar.filter((t) => t.durum === 'BEKLIYOR' || t.durum === 'ACIK').length,
+    })) throw kabulRetTurDoluHatasi();
+    const [mumlar1h, mumlar4h] = await Promise.all([mumlarYaDaKapali(b, s.SYM, s.IV, s.NK), mumlarYaDaKapali(b, s.SYM, s.IV4, s.NK4)]);
+    const tumu = turlar.flatMap((t) => kabulRetBolgeleri(t.durumVerisi));
+    const karar = { id, cizim: g.data.cizim, okuma: g.data.okuma, baglam: { mumlar1h, mumlar4h, aktif: tumu.filter(kabulRetAktifMi).length, n: tumu.length + 1 } };
+    if (tekrar) return { eylem: 'karar', turId: tekrar.id, karar };
+    if (sonTur && !TERMINAL_TUR_DURUMLARI.has(sonTur.durum) && kabulRetBolgeleri(sonTur.durumVerisi).length < BOLGE_KURAL_LITERALLERI.TUR_BOYU.deger) {
+      return { eylem: 'karar', turId: sonTur.id, karar };
+    }
+    return { eylem: 'ac', karar, idemKey: `kabul-ret:${b.seferId}:${id}` };
+  },
+  /** P04 emsali (541-c): iç karar sunucu bağlamı taşır; oyuncu `POST /tur/:id/karar` ile bölge kilitleyemez. */
+  istemciKarari: () => {
+    throw gecersiz('Zones are locked via POST /sefer/:id/tur; this round takes no client decision');
+  },
+  onizleme: kabulRetOnizlemesi,
+  /** Ders karnesi bütün seferlerin bölgelerinden (KARAR 147, P04 emsali). */
+  dersTurlariGerekir: true,
+  karne(s, g) {
+    const sb = kabulRetSabitleri(s);
+    const zs = (t: SeferTurOzeti) => (Array.isArray(t.sonuc?.bolgeKayitlari) ? (t.sonuc!.bolgeKayitlari as KabulRetBolgesi[]) : kabulRetBolgeleri(t.durumVerisi));
+    const turZ = g.turlar.flatMap(zs);
+    const dersZ = g.dersTurlari.flatMap(zs);
+    const { kapandi, ...tur } = kabulRetTurKarnesi(turZ);
+    const ders = kabulRetDersKarnesi(dersZ);
+    return {
+      tur: KabulRetTurKarnesiSemasi.parse({ ...tur, cumle: kapandi ? null : p17TurBitmedi(BOLGE_KURAL_LITERALLERI.TUR_BOYU.deger), puan: null }),
+      ders: KabulRetKarnesiSemasi.parse({ ...ders, cumle: ders.puanlanan >= KABUL_RET_KARNE_ESIGI ? p17Cumleleri(kabulRetCumleGirdisi(sb, dersZ)) : null, puan: null }),
+      puan: null,
+    };
+  },
 };
 
 // ─── KAYIT ──────────────────────────────────────────────────────────────────

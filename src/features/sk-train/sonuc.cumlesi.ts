@@ -672,3 +672,37 @@ export function p16Cumleleri(s: P16CumleGirdisi): CumleSatiri[] {
 export function p16TurBitmedi(round: number): CumleSatiri[] {
   return [satir('turBitmedi', { round: sayi(round) })];
 }
+
+// ─── P17 (pilot `sentence(zs)` P17-T110:683-696) ─────────────────────────────
+
+export interface P17CumleGirdisi {
+  ok: number;
+  n: number;
+  retDondu: { a: number; b: number };
+  kabulDonmedi: { a: number; b: number };
+  /** Fitili `esik`%+ seviyeler (a/b) · gövdeli seviyeler (c/d); iki grup da doluysa. */
+  fitil: { esik: number; a: number; b: number; c: number; d: number } | null;
+  /** Fitil dalı yoksa: bir kez uğranan (a/b) · `many`+ ziyaretli (c/d); iki grup da doluysa. */
+  ziyaret: { many: number; a: number; b: number; c: number; d: number } | null;
+}
+
+/**
+ * Pilot iki cümlesi satırlara bölünür (pilot `slice(0,2)`: ilk cümle üç parça + en çok bir ikinci cümle iki parça); anahtarlar ve
+ * yer tutucular `p17.json › sonucCumleleri` (C-P17): `isabet` {ok, n} · `retDondu` {a, b} · `kabulDonmedi` {a, b} · fitil dalı
+ * `fitil` {wicky, a, b} + `govde` {c, d} · ziyaret dalı `ziyaretBir` {a, b} + `ziyaretCok` {many, c, d}.
+ */
+export function p17Cumleleri(s: P17CumleGirdisi): CumleSatiri[] {
+  const out: CumleSatiri[] = [
+    satir('isabet', { ok: sayi(s.ok), n: sayi(s.n) }),
+    satir('retDondu', { a: sayi(s.retDondu.a), b: sayi(s.retDondu.b) }),
+    satir('kabulDonmedi', { a: sayi(s.kabulDonmedi.a), b: sayi(s.kabulDonmedi.b) }),
+  ];
+  if (s.fitil) out.push(satir('fitil', { wicky: sayi(s.fitil.esik), a: sayi(s.fitil.a), b: sayi(s.fitil.b) }), satir('govde', { c: sayi(s.fitil.c), d: sayi(s.fitil.d) }));
+  else if (s.ziyaret) out.push(satir('ziyaretBir', { a: sayi(s.ziyaret.a), b: sayi(s.ziyaret.b) }), satir('ziyaretCok', { many: sayi(s.ziyaret.many), c: sayi(s.ziyaret.c), d: sayi(s.ziyaret.d) }));
+  return out;
+}
+
+/** Tur bitmeden: cümle yerine `turBitmedi` {round} (C-P17; `round` = tur boyu, bölge sayısı). */
+export function p17TurBitmedi(round: number): CumleSatiri[] {
+  return [satir('turBitmedi', { round: sayi(round) })];
+}

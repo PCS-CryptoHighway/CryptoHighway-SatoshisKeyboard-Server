@@ -47,9 +47,9 @@ const GUN = 86_400_000;
 
 // ═══ T · S ═════════════════════════════════════════════════════════════════════
 
-describe('T · tarama: uyuyan şekil yalnız rejim (P09) ve bolge (P04)', () => {
+describe('T · tarama: uyuyan şekil yalnız rejim (P09), bolge (P04) ve kabul-ret (P17)', () => {
   it('`uykuda` kancası tam bu iki kalıpta; öteki kalıplar uyumaz (bugünkü yol)', () => {
-    expect(trainKalipKaydi().filter((k) => typeof k.uykuda === 'function').map((k) => k.id).sort()).toEqual(['bolge', 'rejim']);
+    expect(trainKalipKaydi().filter((k) => typeof k.uykuda === 'function').map((k) => k.id).sort()).toEqual(['bolge', 'kabul-ret', 'rejim']); // S-P17-2: P17 P04 şekliyle uyur (bölge var, açık yok)
   });
   it('Z2: `uykuda` taşıyan kalıp kopuş VOID kancası taşımaz (kopuş taraması ham imleçle `kismiVoid`e gider)', () => {
     expect(trainKalipKaydi().filter((k) => typeof k.uykuda === 'function' && typeof k.kopusVoidEdilirMi === 'function').map((k) => k.id)).toEqual([]);

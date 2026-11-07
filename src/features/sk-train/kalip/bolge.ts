@@ -146,6 +146,12 @@ export interface Bolge {
   voidMs?: number
 }
 
+/**
+ * S-P17-2: puan çekirdeğinin (`fiyatOlayi` · `kapanisOlayi`) okuduğu bölge alanları — P04'ün `turns`u (önceki dönüş sayımı)
+ * çekirdeğe girmez; P17 `kabul-ret` kendi kaydını (okuma + kilit ölçüleri) bu tiple paylaşır. Yalnız tip (P04 JS çıktısı aynı).
+ */
+export type BolgeCekirdegi = Omit<Bolge, 'turns'>
+
 export interface BolgeTurDurumu {
   bolgeler: Bolge[]
 }
@@ -312,7 +318,7 @@ const aktifMi = (z: Bolge) => z.st === 'wait' || z.st === 'eval'
 /** VOID sınanmış sayılmaz (oranlara girmez, pilot :188 «Puan yok, oranlara girmez»); bitmiş sayılır (`aktifMi` değil). */
 const sinandiMi = (z: Bolge) => z.st === 'held' || z.st === 'broken' || z.st === 'flat'
 const tutmadiMi = (z: Bolge) => z.st === 'broken' || z.st === 'flat'
-const araBul = (z: Bolge, p: number) => (z.side === 'S' ? p - z.y1 : z.y0 - p)
+const araBul = (z: BolgeCekirdegi, p: number) => (z.side === 'S' ? p - z.y1 : z.y0 - p)
 
 export const bolgeAktifMi = aktifMi
 
@@ -326,7 +332,7 @@ export function bolgeSureDurumu(t: SureSabitDegerleri, bolgeler: readonly Bolge[
 export const bolgeSinandiMi = sinandiMi
 
 /** pilot `onPrice(p,tm)` :269 — bölgeleri yerinde günceller; değişen var mı döner. */
-export function fiyatOlayi(s: Pick<BolgeSabitDegerleri, 'IVMS' | 'AWAY' | 'EXPIRE'>, bolgeler: Bolge[], p: number, tm: number): boolean {
+export function fiyatOlayi(s: Pick<BolgeSabitDegerleri, 'IVMS' | 'AWAY' | 'EXPIRE'>, bolgeler: BolgeCekirdegi[], p: number, tm: number): boolean {
   let degisti = false
   for (const z of bolgeler) {
     if (tm <= z.lockT) continue
@@ -370,7 +376,7 @@ export interface BesDakikaKapanisi {
 }
 
 /** pilot `onClose(c)` :283 */
-export function kapanisOlayi(s: Pick<BolgeSabitDegerleri, 'K'>, bolgeler: Bolge[], c: BesDakikaKapanisi): boolean {
+export function kapanisOlayi(s: Pick<BolgeSabitDegerleri, 'K'>, bolgeler: BolgeCekirdegi[], c: BesDakikaKapanisi): boolean {
   let degisti = false
   for (const z of bolgeler) {
     if (z.st !== 'eval' || c.t < z.touchOpen!) continue
@@ -563,8 +569,8 @@ export function bolgeKismiVoid(s: BolgeSabitDegerleri, bolgeler: Bolge[], g: num
 // ─── Olay farkı: zil kaydı (R3-PLAN (c)) ─────────────────────────────────────
 
 /** Bir bölgenin bir durum geçişi: `st` geçişin VARDIĞI durum (`eval` = değdi). */
-export interface BolgeGecisi {
-  bolge: Bolge
+export interface BolgeGecisi<Z extends BolgeCekirdegi = Bolge> {
+  bolge: Z
   st: Exclude<BolgeDurumu, 'wait'>
 }
 
@@ -575,9 +581,9 @@ export interface BolgeGecisi {
  * verir; `wait → expired` ve değmeden `void` tek geçiştir. Öncekinde olmayan bölge `wait` sayılır
  * (`kararVer` bölgeyi `wait` ekler). Aynı durumda kalan bölge geçiş vermez.
  */
-export function bolgeGecisleri(onceki: readonly Bolge[], sonraki: readonly Bolge[]): BolgeGecisi[] {
+export function bolgeGecisleri<Z extends BolgeCekirdegi = Bolge>(onceki: readonly Z[], sonraki: readonly Z[]): BolgeGecisi<Z>[] {
   const eski = new Map(onceki.map((z) => [z.id, z]))
-  const out: BolgeGecisi[] = []
+  const out: BolgeGecisi<Z>[] = []
   for (const z of sonraki) {
     const o = eski.get(z.id)
     const oSt = o?.st ?? 'wait'
