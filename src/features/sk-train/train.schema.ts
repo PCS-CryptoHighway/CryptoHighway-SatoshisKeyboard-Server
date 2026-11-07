@@ -262,6 +262,12 @@ export const DersKartiDtoSemasi = z
      * «6 İTKİ · 3 COIN · 15DK»). Kalıp `kartItki` kancasından; sabit eksik/bozuksa null (kart kancası ATMAZ, P14 E4 b). Bu kalıp dışında null.
      */
     itki: z.object({ sayi: z.number().int().min(1), sembol: z.number().int().min(1), aralik: TrainAralikSemasi }).strict().nullable(),
+    /**
+     * S-P12-3 (orkestra 11-07, 543 önerisi · KARAR 61): dersin sonucu kartın dışında bir yerde de okunuyorsa o yer — P12 «MIRROR IN ·
+     * TRAIN › PROGRESS» (`train:kart.aynaYeri` + `.deger`) için `'ilerleme'`; öteki dersler null. iOS satırı ders kimliğinden DEĞİL bu
+     * alandan çizer. Opsiyonel (eski build toleransı): üreticiler her zaman yazar; alanı tanımayan istemci satırı çizmez. `sure`u etkilemez.
+     */
+    aynaYeri: z.enum(['ilerleme']).nullable().optional(),
     kaynakIzleri: z.array(z.string()),
     oyuncuDurumu: z.enum(OYUNCU_DERS_DURUMLARI),
     /** Kilitliyse açılma koşulu (tek satır, KARAR 15). */

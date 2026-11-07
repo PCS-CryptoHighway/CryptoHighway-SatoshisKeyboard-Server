@@ -74,7 +74,7 @@ import { binancePerpKaynagi, markAraligi, perpGirdisi, perpIslemMumKaynagi, type
 import { P15_KAYNAK_ONEKI, perpSonIslemFiyati } from './p15.perp';
 import { trainIcerigi, type TrainIcerigi } from './icerik.yukleyici';
 import { ustalikDurumu } from './ilerleme.service';
-import { kartAdimi, kartBolgesi, kartItkisi, kartMumSecimi, kartOkumasi, kartTahmini, kartYaymasi, sunucuAcarMi, trainKalipKaydi } from './kalip.kayit';
+import { kartAdimi, kartAynaYeri, kartBolgesi, kartItkisi, kartMumSecimi, kartOkumasi, kartTahmini, kartYaymasi, sunucuAcarMi, trainKalipKaydi } from './kalip.kayit';
 import type { CumleSatiri } from './sonuc.cumlesi';
 import { olayZilMetni, zilMetni } from './zil.metni';
 import { turYeriAta } from './tur.atama';
@@ -315,6 +315,8 @@ export interface KalipEki {
    * `kalip.kayit.ts` › `kartMumSecimi` (iki kart üreticisi).
    */
   kartMumSecimi?(sabitler: DersSabitleri): { tur: number; araliklar: string[] } | null;
+  /** S-P12-3: kartın «sonuç şurada» satırı (`train:kart.aynaYeri`) — ders sabitlerinden; yoksa null. `sure`u etkilemez. */
+  kartAynaYeri?(sabitler: DersSabitleri): 'ilerleme' | null;
   /** S-P14-2c (K7): `zamana-yayma` P14 kipinin kart süresi (adım × aralık) → kart `adim`. null = bu kip değil. Atmaz (E4 b). */
   kartAdim?(sabitler: DersSabitleri): { sayi: number; aralik: string } | null;
   /**
@@ -942,6 +944,7 @@ export class TurServisi implements HatServisi {
       mumSecimi, // P11 §4 S5: tur sayısı · oyuncunun seçtiği iki mum
       adim, // S-P14-2c K7: P14 adım sayısı · aralık
       itki, // S-P16-M: itki çağrısı sayısı · coin · mum
+      aynaYeri: kartAynaYeri(o.kalip, ders.sabitler), // S-P12-3: «MIRROR IN · TRAIN › PROGRESS» (P12)
       kaynakIzleri: [...new Set(Object.values(ders.sabitler).map((x) => x.kaynakIzi))].sort(),
       oyuncuDurumu: kilitli ? 'kilitli' : s?.acik ? 'devam' : s?.biten ? 'bitti' : 'acik',
       kosul: kilitli ? kilit.kosul?.[dil] ?? null : null,

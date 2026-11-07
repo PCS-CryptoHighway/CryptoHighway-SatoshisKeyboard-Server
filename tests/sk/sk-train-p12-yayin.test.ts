@@ -7,7 +7,8 @@
  *  Y2 — yayında değilken: ders listesinde YOK, detay/sefer 404 (oyuncuya kapalı; sessiz yarım ders yok).
  *  Y3 — yayında kopyasıyla (çevrilince olacak olan): listede kart «10 × 15M» (`sure`; `mumSecimi` yok) + `sunucuAcar` false · sefer
  *       açılır (N = 10, başlangıç 0) · önizleme · tur `{}` gövdeyle açılır · elle kapatma kararı kabul edilir.
- *  Y4 — kart sözleri (S-P12-3, 543 önerisi): `train:kart.aynaYeri` + `.deger` GENEL anahtarlar (P12'ye özel değil), Onay 234 defterinde.
+ *       Kart `aynaYeri` 'ilerleme' yalnız P12'de (Server alanı; iOS ders kimliğinden karar vermez, KARAR 61).
+ *  Y4 — kart sözleri (S-P12-3, 543 önerisi): `train:kart.aynaYeri` + `.deger` GENEL anahtarlar (P12'ye özel değil); Onay 234 ONAY («›»).
  */
 import fs from 'fs'
 import path from 'path'
@@ -108,6 +109,10 @@ describe('Y3 · çevrilince açılanlar (yayında kopyasıyla)', () => {
     const kart = (await svc.dersler(UID, 'en')).find((d) => d.id === 'P12')!
     expect(kart).toBeDefined()
     expect([kart.sure, (kart as Herhangi).mumSecimi ?? null, kart.sunucuAcar]).toEqual([{ aralik: '15m', tur: 10 }, null, false])
+    // S-P12-3 (orkestra 11-07, KARAR 61): kartın «MIRROR IN · TRAIN · PROGRESS» satırı Server alanından; öteki dersler null
+    const kartlar = await svc.dersler(UID, 'en')
+    expect(Object.fromEntries(kartlar.map((d) => [d.id, (d as Herhangi).aynaYeri]))).toEqual(Object.fromEntries(kartlar.map((d) => [d.id, d.id === 'P12' ? 'ilerleme' : null])))
+    expect((await svc.ders(UID, 'P12', 'en') as Herhangi).aynaYeri).toBe('ilerleme')
     expect((await svc.ders(UID, 'P12', 'tr')).id).toBe('P12')
     const { sefer } = await svc.seferAc(UID, 'P12', 'en')
     expect([sefer.hedefTur, sefer.baslangicP1x]).toEqual([10, 0])
@@ -122,12 +127,21 @@ describe('Y3 · çevrilince açılanlar (yayında kopyasıyla)', () => {
 })
 
 describe('Y4 · kart sözleri (S-P12-3)', () => {
-  it('`kart.aynaYeri` + `.deger` EN + TR katalogda; GENEL (P12 öneki yok); Onay 234 defterinde (manifest = soz-374)', () => {
+  it('`kartAynaYeri` ders sabitlerinden: ELLE_KAPANIS = 1 → ilerleme; P01 · P11 · P05 null; şema alanı opsiyonel (eski build)', async () => {
+    const { kartAynaYeri } = await import('../../src/features/sk-train/kalip.kayit')
+    const { DersKartiDtoSemasi } = await import('../../src/features/sk-train/train.schema')
+    const ek = trainKalipKaydi().find((k) => k.id === 'tp-sl-tur')!
+    expect(['P01', 'P05', 'P11', 'P12'].map((id) => kartAynaYeri(ek, ICERIK.dersler.get(id)!.sabitler))).toEqual([null, null, null, 'ilerleme'])
+    expect(kartAynaYeri(null, ICERIK.dersler.get('P12')!.sabitler)).toBeNull()
+    expect(DersKartiDtoSemasi.shape.aynaYeri.isOptional()).toBe(true)
+  })
+
+  it('`kart.aynaYeri` + `.deger` EN + TR katalogda; GENEL (P12 öneki yok); Onay 234 ONAY → defterde değil (manifest = soz-374)', () => {
     const kat = (dil: string) => JSON.parse(fs.readFileSync(path.join(KOK, `src/content/sk/i18n/${dil}/train.json`), 'utf8')) as Record<string, string>
     const [EN, TR] = [kat('en'), kat('tr')]
-    expect([EN['kart.aynaYeri'], EN['kart.aynaYeri.deger'], TR['kart.aynaYeri'], TR['kart.aynaYeri.deger']]).toEqual(['MIRROR IN', 'TRAIN · PROGRESS', 'AYNA', 'TRAIN · İLERLEME'])
+    expect([EN['kart.aynaYeri'], EN['kart.aynaYeri.deger'], TR['kart.aynaYeri'], TR['kart.aynaYeri.deger']]).toEqual(['MIRROR IN', 'TRAIN › PROGRESS', 'AYNA', 'TRAIN › İLERLEME'])
     const man = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8')).i18n
-    expect(man.onaysiz.tr).toEqual(expect.arrayContaining(['train:kart.aynaYeri', 'train:kart.aynaYeri.deger']))
+    expect(['train:kart.aynaYeri', 'train:kart.aynaYeri.deger'].filter((k) => man.onaysiz.tr.includes(k))).toEqual([]) // Onay 234 ONAY (mühür `sk-train-etiket` onay 234)
     expect([...SOZ_374_I18N_ONAYSIZ].sort()).toEqual([...man.onaysiz.tr].sort())
   })
 })

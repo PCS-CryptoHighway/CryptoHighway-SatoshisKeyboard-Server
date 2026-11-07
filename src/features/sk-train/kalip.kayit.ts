@@ -260,6 +260,8 @@ export const LIKIDITE_ASKI_PAYI_MS = 2 * DERINLIK_ZAMAN_ASIMI_MS;
 const tpSlEki: KalipEki = {
   /** P11-PLAN §4 S5: mumu oyuncu seçen ders (P11: `IVLER` sabiti) · `N` tur. P01 · P05'te `IVLER` yok → null (kartları değişmez). */
   kartMumSecimi: (s) => (s.IVLER ? { tur: tamsayi(s, 'N'), araliklar: metin(s, 'IVLER').split(',') } : null),
+  /** S-P12-3: elle kapanış dersi (P12 kip işareti `ELLE_KAPANIS` = 1) sonucunu Train › İlerleme'deki «Kayıp aynası»nda da gösterir. */
+  kartAynaYeri: (s) => (s.ELLE_KAPANIS && sayiSabiti(s, 'ELLE_KAPANIS') === 1 ? 'ilerleme' : null),
   seferTanimi(s, dersId) {
     if (dersId === 'P05') return { baslangicP1x: dolardanP1x(sayiSabiti(s, 'START_BAL')), hedefTur: tamsayi(s, 'SERIES'), aralik: metin(s, 'IV') };
     if (dersId === 'P01') return { baslangicP1x: 0, hedefTur: tamsayi(s, 'N'), aralik: metin(s, 'IV'), sembol: metin(s, 'SEMBOL') };
@@ -1703,6 +1705,13 @@ export function kartTahmini(kalip: Pick<KalipEki, 'kartTahmin'> | null | undefin
   if (!t) return null;
   if (!Number.isInteger(t.sayi) || t.sayi < 1) throw new RangeError(`train: kart tahmin ${t.sayi}`);
   return { sayi: t.sayi };
+}
+
+/** S-P12-3: ders kartının `aynaYeri`i — kalıp ekinin `kartAynaYeri(sabitler)`ı; tanımlı değilse null. İki kart üreticisi bu tek yerden okur. */
+export function kartAynaYeri(kalip: Pick<KalipEki, 'kartAynaYeri'> | null | undefined, sabitler: DersSabitleri): 'ilerleme' | null {
+  const a = kalip?.kartAynaYeri?.(sabitler) ?? null;
+  if (a !== null && a !== 'ilerleme') throw new RangeError(`train: kart ayna yeri ${String(a)}`);
+  return a;
 }
 
 /**
