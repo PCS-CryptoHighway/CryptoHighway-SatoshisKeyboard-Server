@@ -54,6 +54,10 @@ import {
   BolgeGorunurDurumSemasi,
   CagriGorunurDurumSemasi,
   P15IzlemeSemasi,
+  ItkiGorunurDurumSemasi,
+  ItkiKarnesiSemasi,
+  ItkiOnizlemeDtoSemasi,
+  P16IzlemeSemasi,
   SikismaGorunurDurumSemasi,
   SikismaKarnesiSemasi,
   SikismaOnizlemeDtoSemasi,
@@ -173,8 +177,20 @@ import {
   type SikismaDurumu,
 } from './kalip/sikisma';
 import { p15CanliRozet, p15IcKarari, p15KartKapsam, p15Nobet, varsayilanP15Okuyuculari, type P15Okuyuculari } from './p15.okuma';
-import { itkiKalibi } from './kalip/itki';
-import { MUM_GECIKME_MS, aralikMs } from './mum.service';
+import {
+  itkiGorunurDurum,
+  itkiIstemciKarari,
+  itkiKalibi,
+  itkiKarnesi,
+  itkiKopusVoidEdilirMi,
+  itkiSabitleri,
+  itkiTurAcIsle,
+  type ItkiAcilisi,
+  type ItkiDurumu,
+  type ItkiSabitleri,
+} from './kalip/itki';
+import { olusanOlcu, p16Piyasa, varsayilanP16Okuyuculari, type P16Okuyuculari } from './p16.okuma';
+import { MUM_GECIKME_MS, aralikMs, sonHazirMumMs } from './mum.service';
 import { p02Ayari, p02GorunurDurum, p02Karnesi, sinyalSeferiKalibi, yeniSeferAcilisMs, type P02Durumu, type P02KarneIslemi, type P02Teklifi } from './kalip/sinyal-seferi';
 import {
   brutKz,
@@ -209,6 +225,8 @@ import {
   p02Cumleleri,
   p03Cumleleri,
   p15Cumleleri,
+  p16Cumleleri,
+  p16TurBitmedi,
   ikiliCumleleri,
   metinDegeri,
   p05Cumleleri,
@@ -1650,10 +1668,102 @@ const sikismaEki: KalipEki = sikismaEkiKur(varsayilanP15Okuyuculari());
 
 // ─── P16 · itki (S-P16-0 iskelet) ───────────────────────────────────────────
 
-/** P16-PLAN §3 Dalga 0: yalnız ad. `seferTanimi` null → ders HAZIR DEĞİL (listede yok); bağlar S-P16-2'de. */
-const itkiEki: KalipEki = {
-  seferTanimi: () => null,
-};
+/**
+ * S-P16-2 (P16-PLAN §3 · d1 E1/E2/K4/K7/K10). Sefer `hedefTur` null + kalıbın `seferTamamMi`si (E1 yol a). Çağrıyı sunucu açar
+ * (15m kapanışta p16 işi); oyuncu yalnız dört yoldan birini seçer. Önizleme/nöbet okumaları API sürecinde, kapanış başına bir
+ * kez (`p16Piyasa`), «bu mum» açık mum okuyucusundan (`openTime` sınamalı, hata → null). Okumalar enjekte (`P16Okuyuculari`).
+ */
+export function itkiEkiKur(o: P16Okuyuculari): KalipEki {
+  // Ş2 (DENETIM-INIS-SP16-2, K3 c): deliğe dayanıklı okuyucu (`o.mumlar`) — `sonKapanmisMumlar` tek delikte bütün diziyi null
+  // yapıyordu; artık yalnız deliği içeren itki düşer. Kapanış başına bir okuma, null da bellekte (yük oyuncu sayısından bağımsız).
+  const piyasa = (b: { sabitler: DersSabitleri; simdiMs: number }, sym: string) => {
+    const c = itkiSabitleri(b.sabitler);
+    const hazir = sonHazirMumMs(c.aralik, b.simdiMs);
+    return p16Piyasa(c, sym, hazir, () => o.mumlar(sym, c.aralik, hazir - (c.piyasaPenceresi - 1) * c.ivMs, c.piyasaPenceresi));
+  };
+  /** K10 (plan lafzı): «bu mum» = son KAPANMIŞ mum + IV (duvar saati değil). */
+  const acikAn = (c: ItkiSabitleri, p: { sonMumMs: number }) => p.sonMumMs + c.ivMs;
+  return {
+    seferTanimi(s) {
+      const c = itkiSabitleri(s);
+      return { baslangicP1x: 0, hedefTur: null, aralik: c.aralik };
+    },
+    sunucuAcar: () => true,
+    async istemciTurAc(b) {
+      return itkiTurAcIsle(b.karar);
+    },
+    istemciKarari: itkiIstemciKarari,
+    kopusVoidEdilirMi: (_s, tur, simdi, taze) => !taze && itkiKopusVoidEdilirMi(tur as { durum: typeof tur.durum; durumVerisi: ItkiDurumu }, simdi),
+    canliGorunur: true,
+    /** `kayitBekleniyor`: sıradaki puan mumu kapanalı `MUM_GECIKME_MS`ten fazla oldu ve işlenmedi (canlı saatle; yoksa false). */
+    gorunurDurum: (s, tur, canli) => {
+      const t = tur as unknown as { karar: ItkiAcilisi; durumVerisi: ItkiDurumu; durum: typeof tur.durum };
+      const c = itkiSabitleri(s);
+      const siradakiKapanis = t.karar.itkiMumMs + (t.durumVerisi.sonraki + 2) * c.ivMs;
+      const bekliyor = t.durumVerisi.secim !== null && !!canli && canli.zamanMs > siradakiKapanis + MUM_GECIKME_MS;
+      return ItkiGorunurDurumSemasi.parse(itkiGorunurDurum(s, t, bekliyor));
+    },
+    kartItki(s) {
+      const c = itkiSabitleri(s);
+      return { sayi: c.tur, sembol: c.semboller.length, aralik: c.aralik };
+    },
+    async onizleme(b) {
+      const c = itkiSabitleri(b.sabitler);
+      const okumalar = await Promise.all(c.semboller.map((x) => piyasa(b, x)));
+      const hepsi = okumalar.every((x) => x !== null);
+      const yollar = hepsi
+        ? okumalar.reduce((a, x) => { for (const k of Object.keys(a) as (keyof typeof a)[]) a[k] += x!.yollar[k]; return a; }, { DOGRUDAN: 0, GERI_TEST: 0, DINLENME: 0, BASARISIZ: 0, KARARSIZ: 0, bekleyen: 0 })
+        : null;
+      const son = okumalar.flatMap((x, i) => (x ? x.itkiler.slice(0, 1).map((e) => ({ ...e, sembol: c.semboller[i]! })) : [])).sort((a, z) => z.itkiMumMs - a.itkiMumMs)[0];
+      const ilk = okumalar[0];
+      const acik = ilk ? await o.acikMum(c.semboller[0]!, c.aralik, acikAn(c, ilk)).catch(() => null) : null;
+      return ItkiOnizlemeDtoSemasi.parse({
+        kalip: 'itki',
+        // Önizleme seferin turlarını görmez → `cagri` false (kart satırı yalnız sembol · yön · saat · yol çizer).
+        sonItki: son ? { sembol: son.sembol, mumMs: son.itkiMumMs, yon: son.yon, yol: son.yol, cagri: false } : null,
+        buMum: olusanOlcu(acik, ilk?.atr ?? null, ilk?.ortHacim ?? null),
+        piyasaYollari: yollar,
+      });
+    },
+    /** P16 nöbeti: sembol başına aralık birimi · fiyat · ort. hacim · bu mum · son itkiler ≤ 3 (çağrı açıldı mı). */
+    async bekleme(b) {
+      const c = itkiSabitleri(b.sabitler);
+      const turlar = b.turlar.filter((t) => t.kalip === 'itki').map((t) => t.karar as ItkiAcilisi);
+      const satirlar = [];
+      for (const sym of c.semboller) {
+        const [p, canli] = await Promise.all([piyasa(b, sym), b.canli(sym)]);
+        // N4: okunamayan sembol yalnız kendi satırını düşürür (pilot sembol başına çalışır); hepsi düşerse alan null (OFFLINE).
+        if (!p || !p.atr || p.ortHacim === null || !canli) continue;
+        const acik = await o.acikMum(sym, c.aralik, acikAn(c, p)).catch(() => null);
+        satirlar.push({
+          sembol: sym, aralikBirim: p.atr, fiyat: canli.fiyat, ortHacim: p.ortHacim, buMum: olusanOlcu(acik, p.atr, p.ortHacim),
+          sonItkiler: p.itkiler.slice(0, 3).map((e) => ({ sembol: sym, mumMs: e.itkiMumMs, yon: e.yon, yol: e.yol, cagri: turlar.some((k) => k.sembol === sym && k.itkiMumMs === e.itkiMumMs) })),
+        });
+      }
+      return { p16Izleme: satirlar.length ? P16IzlemeSemasi.parse(satirlar) : null };
+    },
+    /** Pilot kare 4–5: karne + cümle (sefer bitince); açıkken `turBitmedi`. */
+    karne(s, g) {
+      const c = itkiSabitleri(s);
+      const k = itkiKarnesi(g.turlar);
+      const sayilan = g.turlar.map((t) => t.sonuc).filter((r): r is Record<string, unknown> => !!r && r.sayilir === true);
+      const sira = ['DOGRUDAN', 'GERI_TEST', 'DINLENME', 'BASARISIZ'] as const;
+      const cumle = g.durum === 'ACIK'
+        ? p16TurBitmedi(c.tur)
+        : sayilan.length
+          ? p16Cumleleri({
+              sayilan: sayilan.length, puanlanan: k.puanlanan, isabet: k.isabet, tembel: k.tembel, kararsiz: k.kararsiz,
+              secilen: sira.map((y) => sayilan.filter((r) => r.secim === y).length).join('/'),
+              piyasa: sira.map((y) => sayilan.filter((r) => r.yol === y).length).join('/'),
+            })
+          : null;
+      return ItkiKarnesiSemasi.parse({ ...k, cumle, puan: null });
+    },
+  };
+}
+
+/** Üretim eki (gerçek okuyucular). */
+const itkiEki: KalipEki = itkiEkiKur(varsayilanP16Okuyuculari());
 
 // ─── KAYIT ──────────────────────────────────────────────────────────────────
 

@@ -14,13 +14,13 @@ KY = 'src/features/sk-train/kalip.kayit.ts'
 TS = 'src/features/sk-train/tur.service.ts'
 IL = 'src/features/sk-train/ilerleme.service.ts'
 SI = 'src/features/sk-train/sunucu.isleri.ts'
-TEST = ['tests/sk/sk-train-k.test.ts', 'tests/sk/sk-train-etiket.test.ts', 'tests/sk/sk-train-tur.test.ts', 'tests/sk/sk-train-ilerleme.test.ts']
+TEST = ['tests/sk/sk-train-kalip-p16.test.ts', 'tests/sk/sk-train-p16-db.test.ts', 'tests/sk/sk-train-k.test.ts', 'tests/sk/sk-train-etiket.test.ts', 'tests/sk/sk-train-tur.test.ts', 'tests/sk/sk-train-ilerleme.test.ts']
 
 MUTANTLAR = [
     ('m01-kanca-atar', KY, "  } catch {\n    return null;\n  }\n}\n\n/**\n * P11-PLAN", "  } catch (e) {\n    throw e;\n  }\n}\n\n/**\n * P11-PLAN"),
     ('m02-sayi-denetimi-yok', KY, "if (!Number.isInteger(t.sayi) || t.sayi < 1 || !Number.isInteger(t.sembol)", "if ((!Number.isInteger(t.sayi) && t.sayi < 0) || !Number.isInteger(t.sembol)"),
     ('m03-aralik-denetimi-yok', KY, " || aralikMs(t.aralik) === null) return null;", " || t.aralik.length < 0) return null;"),
-    # m04 (kart üreticisi kancayı okumaz) bugün öldürülemez: kayıtta `kartItki` veren kalıp yok → S-P16-2 (itkiEki) ile testlenir.
+    ('m04-kart-itki-kancasiz', TS, "    const itki = kartItkisi(o.kalip, ders.sabitler);", "    const itki = kartItkisi(undefined, ders.sabitler);"),  # S-P16-2: itkiEki kartItki verir
     ('m05-push-baslik-p03', SI, "? { en: trainEn['push.baslik.p16'], tr: trainTr['push.baslik.p16'] }", "? { en: 'Train · range break', tr: 'Train · kırılım' }"),
     ('m06-push-saniye-yok', SI, "  const saat = bitis.toISOString().slice(11, tur === 'isaret' ? 16 : 19);", "  const saat = bitis.toISOString().slice(11, tur === 'cagri' ? 19 : 16);"),
     ('m07-p16-sayaci-yok', SI, "const sonuc: SunucuIsiSonucu = { p02: 0, p05: 0, p03: 0, p15: 0, p15Akis: 0, p16: 0 };", "const sonuc = { p02: 0, p05: 0, p03: 0, p15: 0, p15Akis: 0 } as SunucuIsiSonucu;"),

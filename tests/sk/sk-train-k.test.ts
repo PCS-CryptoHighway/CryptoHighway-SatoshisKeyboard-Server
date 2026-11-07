@@ -129,12 +129,10 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     }
     expect(KALIP_BAGLARI.map(([k]) => k)).toEqual(expect.arrayContaining([tpSlKalibi, cagriKalibi, likiditeKalibi, tasfiyeKalibi]));
   });
-  it('S-P16-0 · `itki` iskeleti: kayıtta, ders hazır değil (`seferTanimi` null), her bağ 400 INVALID_DECISION', () => {
+  it('S-P16-2 · `itki` kayıtta (S-P16-0 iskeleti kalktı): sabitsiz ders tanımı kalıp kusuru (RangeError), bozuk açılış kalıp kusuru ya da 400', () => {
     const k = trainKalipKaydi().find((x) => x.id === 'itki')!;
-    expect(k.seferTanimi!({}, 'P16')).toBeNull();
-    for (const bag of [() => k.dogrula({}, {}), () => k.ac({}, undefined as never, null), () => k.ilerlet({}, undefined as never, [])]) {
-      expect(bag).toThrow(expect.objectContaining({ kod: 'INVALID_DECISION', http: 400 }));
-    }
+    expect(() => k.seferTanimi!({}, 'P16')).toThrow(RangeError);
+    expect([k.canliFiyatGerekir, typeof k.kararVer, typeof k.seferTamamMi, k.sunucuAcar!({})]).toEqual([true, 'function', 'function', true]);
   });
   it('S-P15-2 · `sikisma` kayıtta (S-P15-0 iskeleti kalktı): sabitsiz ders tanımı kalıp kusuru (RangeError), bozuk açılış 400 INVALID_DECISION', () => {
     const k = trainKalipKaydi().find((x) => x.id === 'sikisma')!;
@@ -435,7 +433,7 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     expect(Object.keys(s).filter((a) => /^(TP_SL_|STOP_)/.test(a) || ['FLAG_MS', 'IVLER', 'SERIES', 'SYMS'].includes(a))).toEqual([]);
   });
 
-  it('S-P16-M · kart `itki`: kanca sabitlerden {sayi, sembol, aralik}; kanca atar ya da sayı bozuksa null (ATMAZ, P14 E4 b); bugün hiçbir kalıp vermez; DTO alanı katı', () => {
+  it('S-P16-M · kart `itki`: kanca sabitlerden {sayi, sembol, aralik}; kanca atar ya da sayı bozuksa null (ATMAZ, P14 E4 b); yalnız `itki` verir (S-P16-2); DTO alanı katı', () => {
     const S = { ROUND: { deger: 6, kaynakIzi: 'X' } } as unknown as DersSabitleri;
     expect(kartItkisi({ kartItki: () => ({ sayi: 6, sembol: 3, aralik: '15m' }) }, S)).toEqual({ sayi: 6, sembol: 3, aralik: '15m' });
     for (const bozuk of [
@@ -444,7 +442,7 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
       () => ({ sayi: 6, sembol: 3, aralik: '7m' }), () => ({ sayi: Number.NaN, sembol: 3, aralik: '15m' }),
     ]) expect(kartItkisi({ kartItki: bozuk as never }, S)).toBeNull();
     expect([kartItkisi(undefined, S), kartItkisi({}, S)]).toEqual([null, null]);
-    expect(trainKalipKaydi().filter((x) => x.kartItki).map((x) => x.id)).toEqual([]);
+    expect(trainKalipKaydi().filter((x) => x.kartItki).map((x) => x.id)).toEqual(['itki']); // S-P16-2: itkiEki kartItki
     expect(DersKartiDtoSemasi.shape.itki.safeParse({ sayi: 6, sembol: 3, aralik: '15m' }).success).toBe(true);
     for (const x of [{ sayi: 0, sembol: 3, aralik: '15m' }, { sayi: 6, sembol: 3, aralik: '15m', fazla: 1 }, { sayi: 6, aralik: '15m' }]) expect(DersKartiDtoSemasi.shape.itki.safeParse(x).success).toBe(false);
     expect(DersKartiDtoSemasi.shape.itki.safeParse(null).success).toBe(true);

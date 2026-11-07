@@ -46,8 +46,9 @@ import {
   type KirilimIzleyici,
 } from './kalip/cagri';
 import { sikismaAc, type SikismaDurumu } from './kalip/sikisma';
+import { itkiAc, itkiSabitleri, type ItkiDurumu } from './kalip/itki';
 import { p05BeklemeBitisi, p05IsaretAra, p05IsaretDersiMi, type P05Kurulum } from './kalip/tp-sl-tur';
-import { sonHazirMumMs, sonKapanmisMumlar, type MumKaynagi } from './mum.service';
+import { MUM_GECIKME_MS, sonHazirMumMs, sonKapanmisMumlar, type MumKaynagi } from './mum.service';
 import { p15IcKarari, varsayilanP15Okuyuculari, type P15Okuyuculari } from './p15.okuma';
 import { p02KapanistaIsle, type TrainSinyalBildirici } from './sinyal.service';
 import { motorOku, type TurServisi } from './tur.service';
@@ -380,13 +381,52 @@ export class TrainSunucuIsleri {
     }
   }
 
-  // ── P16 (S-P16-M iskelet) ───────────────────────────────────────────────
+  // ── P16 (S-P16-2) ───────────────────────────────────────────────────────
+  /** `<dersId>|<sembol>` → o sembolde işlenen son hazır 15m kapanışı (DENETIM-INIS-SP16-2 Ş1: bellek SEMBOL başına). */
+  private readonly p16Son = new Map<string, number>();
+
   /**
-   * P16-PLAN §4 S4 · d1 E1: itki çağrısını sunucu açar, 15m kapanışta (P05 deseni). Bu dilim yalnız dalı ve sayacı
-   * kurar; kural (`itkiOlc` · `itkiAcilabilirMi` · `itkiAc`, idemKey `p16:<sefer>:<sym>:<mum>`) ve push S-P16-2'de.
-   * Kalıp kayıtta hazır değilken (`seferTanimi` null) oynanabilir `itki` dersi yok → kaynağa istek gitmez.
+   * P16-PLAN §4 S4 · d1 E1/K2/K3/K4: itki çağrısını sunucu açar, 15m kapanışta. Her sembol (`SYMS` sırası) kapanış başına BİR
+   * kez okunur (Ş1): canlı fiyat taze değilse mum okunmaz, sembol sonraki tikte yeniden denenir; okunduysa (itki olsun olmasın,
+   * kapı açık/kapalı, pencere delikli → K3 b) o kapanış o sembol için işlenmiştir. Aynı kapanışta iki itki → ilki açılır, öteki
+   * kapıya takılır ve yeniden denenmez (K2: geç ikinci çağrı yok). Geç açılış üst sınırı (N3 · K4): itki mumu kapanıp hazır
+   * olduktan (kapanış + MUM_GECIKME_MS) sonra en çok CALL_S içinde açılır; sonrası «geç çağrı» sayılır, açılmaz (pilot kapanışta açar).
+   * (Denetimdeki örnek formül `hazır`ı kapanış anı varsayıyordu; `sonHazirMumMs` mumun AÇILIŞINI verir → kapanış = hazır + IV.)
    */
-  private async p16(_an: Date, _sonuc: SunucuIsiSonucu): Promise<void> {
-    await this.dersler('itki');
+  private async p16(an: Date, sonuc: SunucuIsiSonucu): Promise<void> {
+    const t = an.getTime();
+    for (const d of await this.dersler('itki')) {
+      const c = itkiSabitleri(d.sabitler);
+      const hazir = sonHazirMumMs(c.aralik, t);
+      if (t >= hazir + c.ivMs + MUM_GECIKME_MS + c.kararMs) continue; // geç açılış yok: kapanış + gecikme + CALL_S
+      for (const sym of c.semboller) {
+        const anahtar = `${d.id}|${sym}`;
+        if (this.p16Son.get(anahtar) === hazir) continue;
+        const fiyat = await this.o.canli.son(sym, t);
+        if (!canliTazeMi(fiyat, t, this.o.tazeMs)) continue; // okunmadı → sonraki tik (üst sınıra dek)
+        const mumlar = await sonKapanmisMumlar(sym, c.aralik, c.atrLook + 1, t, this.o.mumlar).catch(() => null);
+        this.p16Son.set(anahtar, hazir); // okundu: delikli (null) ya da değil, bu kapanışta bir daha okunmaz
+        if (!mumlar) continue; // K3 b: delikli pencerede açılış yok, öteki semboller sürer
+        for (const s of d.seferler) {
+          const turlar = (await this.o.db.skTrainTur.findMany({ where: { seferId: s.id, kalip: 'itki' }, select: { sembol: true, durum: true, sonucJson: true } })).map((x) => ({
+            sembol: x.sembol, durum: x.durum, durumVerisi: motorOku(x.sonucJson).durumVerisi as ItkiDurumu,
+          }));
+          try {
+            const a = await itkiAc(
+              { turAc: (g) => this.o.servis.turAcSunucu({ seferId: g.seferId, karar: g.karar, idemKey: g.idemKey }) },
+              { seferId: s.id, sabitler: d.sabitler, sembol: sym, kapanmisMumlar: mumlar, canli: fiyat!, turlar },
+            );
+            const acilan = a ? await a : null;
+            if (acilan?.yeni) {
+              sonuc.p16 += 1;
+              await this.olayBildir(s.userId, d.id, 'itki', acilan.tur);
+            }
+          } catch (error) {
+            if (!(error instanceof TrainHatasi)) throw error;
+            logger.warn('sk.train.p16_cagri_acilamadi', { seferId: s.id, kod: error.kod });
+          }
+        }
+      }
+    }
   }
 }

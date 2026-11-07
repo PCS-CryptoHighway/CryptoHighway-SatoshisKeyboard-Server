@@ -1681,7 +1681,7 @@ export type ItkiOnizlemeDto = z.infer<typeof ItkiOnizlemeDtoSemasi>;
 
 /**
  * `TurDto.sonuc` — kalıp `itki` (puanlama bitince). `yol` piyasanın yolu (KARARSIZ = M mumda karar yok); `isabet` = seçim = yol
- * (KARARSIZ ve seçimsizde null); `j` yolu belirleyen mum (KARARSIZ'da null). Dolum yok → P1X alanı yok (K5: `netP1x` 0).
+ * (KARARSIZ ve seçimsizde null); `j` yolu belirleyen mum (KARARSIZ'da M — pilot `classify`). Dolum yok → P1X alanı yok (K5: `netP1x` 0).
  */
 export const ItkiSonucSemasi = z
   .object({

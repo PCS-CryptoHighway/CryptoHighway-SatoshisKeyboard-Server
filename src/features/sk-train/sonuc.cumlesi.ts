@@ -639,3 +639,36 @@ export function ikiliCumleleri(r: IkiliCumleSatirGirdisi): CumleSatiri[] {
 export function sablonTutuculari(sablon: string): string[] {
   return [...sablon.matchAll(/\{\{([a-zA-Z0-9]+)\}\}/g)].map((m) => m[1]!).sort();
 }
+
+// ─── P16 (pilot `sentence(list)` P16-T106:802-809) ─────────────────────────
+
+export interface P16CumleGirdisi {
+  /** Turun sayılan (seçimli) kartları — pilot `list`. */
+  sayilan: number;
+  /** Puanlanan (yolu KARARSIZ değil). */
+  puanlanan: number;
+  isabet: number;
+  tembel: { yol: string; isabet: number } | null;
+  kararsiz: number;
+  /** Seçilen ve piyasanın gittiği yolların sayısı, DOGRUDAN/GERI_TEST/DINLENME/BASARISIZ sırasıyla «a/b/c/d». */
+  secilen: string;
+  piyasa: string;
+}
+
+/**
+ * Pilot iki cümlesi satırlara bölünür; anahtarlar ve yer tutucular `p16.json › sonucCumleleri` (C-P16): `puanlanan` {scored, n}
+ * · `isabet` {hits} · `tembel` {path, lazy} (yalnız puanlanan varsa) · `kararsiz` {undecided} (yalnız varsa) · `dagilim`
+ * {picked, market}. `path` yolun anahtarı (`metin`: DOGRUDAN…; istemci `train:p16.yolKisa.<yol>` ile çizer).
+ */
+export function p16Cumleleri(s: P16CumleGirdisi): CumleSatiri[] {
+  const out: CumleSatiri[] = [satir('puanlanan', { scored: sayi(s.puanlanan), n: sayi(s.sayilan) }), satir('isabet', { hits: sayi(s.isabet) })];
+  if (s.tembel) out.push(satir('tembel', { path: metinDegeri(s.tembel.yol), lazy: sayi(s.tembel.isabet) }));
+  if (s.kararsiz > 0) out.push(satir('kararsiz', { undecided: sayi(s.kararsiz) }));
+  out.push(satir('dagilim', { picked: metinDegeri(s.secilen), market: metinDegeri(s.piyasa) }));
+  return out;
+}
+
+/** Tur bitmeden (sefer açık): cümle yerine `turBitmedi` {round} (C-P16). */
+export function p16TurBitmedi(round: number): CumleSatiri[] {
+  return [satir('turBitmedi', { round: sayi(round) })];
+}

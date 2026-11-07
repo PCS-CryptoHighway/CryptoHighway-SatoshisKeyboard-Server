@@ -187,9 +187,9 @@ describe('Ö · p01Onizleme (tur açılmadan; canlı fiyat + kapanmış 15m Wild
 describe('K · öteki kalıplar davranış değiştirmez', () => {
   it('gorunurDurum yalnız bolge (Blok 532) · cagri · tasfiye · tp-sl-tur · sinyal-seferi (Blok 533) · zamana-yayma (S-P06) · likidite (S-P07); canlı fiyatlı: bolge · sinyal-seferi · tp-sl-tur · zamana-yayma; onizleme tp-sl-tur · zamana-yayma (S-P06) · likidite (S-P07)', () => {
     const kayit = trainKalipKaydi();
-    expect(kayit.filter((k) => k.gorunurDurum).map((k) => k.id).sort()).toEqual(['bolge', 'cagri', 'ikili', 'likidite', 'rejim', 'sikisma', 'sinyal-seferi', 'tasfiye', 'tp-sl-tur', 'zamana-yayma']); // S-P15-2: sikisma (donmuş rozet)
-    expect(kayit.filter((k) => k.canliGorunur).map((k) => k.id).sort()).toEqual(['bolge', 'rejim', 'sinyal-seferi', 'tasfiye', 'tp-sl-tur', 'zamana-yayma']); // S-P08: tasfiye perp canlı · S-P09: rejim konum
-    expect(kayit.filter((k) => k.onizleme).map((k) => k.id)).toEqual(['tp-sl-tur', 'zamana-yayma', 'likidite', 'tasfiye', 'rejim', 'ikili', 'sikisma']); // S-P15-2: sikisma akış kapsamı · S-P10-2: ikili iki çizgi (canlı görünür değil: iki coin önizlemede)
+    expect(kayit.filter((k) => k.gorunurDurum).map((k) => k.id).sort()).toEqual(['bolge', 'cagri', 'ikili', 'itki', 'likidite', 'rejim', 'sikisma', 'sinyal-seferi', 'tasfiye', 'tp-sl-tur', 'zamana-yayma']); // S-P15-2: sikisma (donmuş rozet)
+    expect(kayit.filter((k) => k.canliGorunur).map((k) => k.id).sort()).toEqual(['bolge', 'itki', 'rejim', 'sinyal-seferi', 'tasfiye', 'tp-sl-tur', 'zamana-yayma']); // S-P08: tasfiye perp canlı · S-P09: rejim konum
+    expect(kayit.filter((k) => k.onizleme).map((k) => k.id)).toEqual(['tp-sl-tur', 'zamana-yayma', 'likidite', 'tasfiye', 'rejim', 'ikili', 'sikisma', 'itki']); // S-P15-2: sikisma akış kapsamı · S-P10-2: ikili iki çizgi (canlı görünür değil: iki coin önizlemede)
   });
 });
 
