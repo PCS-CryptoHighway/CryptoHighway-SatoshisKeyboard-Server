@@ -30,7 +30,8 @@ const r = createClient({ url: REDIS_URL });
 const ONEK = `sk:test:x20:${process.pid}`;
 const K = liqAnahtar(ONEK);
 const IV = 15 * 60_000;
-const MUM = Date.parse('2026-11-07T10:00:00Z');
+// Sabit geçmiş an (S6: ileri takvim günü yok); kartın her yolu saati açıkça alır (`simdi` / `saat()`), gerçek saate bağlı değil.
+const MUM = Date.parse('2026-10-01T10:00:00Z');
 const SIMDI = MUM + 7 * 60_000;
 
 /** Sayaçlı gerçek Redis: her komut `okumalar`a düşer (ölçüm). */

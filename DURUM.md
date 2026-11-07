@@ -1,5 +1,9 @@
 # DURUM — Server
 
+## 2026-11-07 · 538 · X20-saat — `sk-train-p15-kart` sabit anı geçmişe (S6 taban kırmızısı) · dal `sk-x20-saat` ← sk d6edde1f · **iniş orkestranın**
+- X20'nin testi `2026-11-07T10:00Z` yazıyordu → `sk-saat-test` S6 «ileri takvim günü» kırmızısı (graf buldu). Kart yolları saati açıkça alıyor (`simdi` / `saat()`), gerçek saate bağlı değil → an `2026-10-01T10:00Z`'ye çekildi; GELECEK_TARIH'e girmedi (anlamı yok).
+- Kanıt: «hazır» satırında.
+
 ## 2026-11-07 · 536 · X37 (P16 N7) — ağ hatası kapanışı yakmaz: pencere içi tek yeniden deneme · dal `sk-536-p16-2` (e13feed3 üstü, P16-2 ile iner)
 - `sunucu.isleri › p16`: mum okuması KAYNAK hatasıyla (null gövde / istisna) düşerse kapanış işlenmiş sayılmaz; `P16_YENIDEN_DENEME_MS` (10 sn) sonra TEK yeniden deneme, geç açılış sınırı (kapanış + gecikme + CALL_S) içinde. İkinci hata → kapanış yanar (Ş1: kapanış başına en çok 2 okuma). Borsa kaydında DELİK (kaynak sağlam) → yeniden deneme yok (K3 b aynen).
 - Bütçe: yeniden deneme `p16Butce` kapısından geçer — üretimde `p16.okuma › spotButcesiVarMi` (spot sayacı + `market:spot:bekle`; `spotKlines` aynı kapıyı kullanır, tek yer). Kapalıysa istek yok, pencere içinde sonraki tik.
