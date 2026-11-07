@@ -12421,7 +12421,7 @@
    "balon": {
     "kisa": {
      "en": "Accept/reject lesson: levels from the last 5 days of 1-hour candles; first touch scores in 1 ATR or 6 closes; 72 hours to be reached.",
-     "tr": "Kabul/ret dersi: son 5 günün 1 saatlik mumlarından seviye; ilk değme 1 ATR ya da 6 kapanışta puanlanır; ulaşmak için 72 saat."
+     "tr": "Kabul/ret dersi: son 5 günün 1 saatlik mumlarından seviye; ilk değme 1 ATR ya da 6 kapanışta puanlanır; ulaşma süresi 72 saat."
     },
     "kaynak": {
      "en": "Game setting · no decision record",
