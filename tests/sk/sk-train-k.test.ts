@@ -166,7 +166,7 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     expect(ItkiKarnesiSemasi.safeParse(karne).success).toBe(true);
     for (const x of [{ ...karne, puan: 1 }, { ...karne, tembel: { yol: 'KARARSIZ', isabet: 1 } }, { ...karne, odul: {} }]) expect(ItkiKarnesiSemasi.safeParse(x).success).toBe(false);
   });
-  it('S-P16-1 · i18n: 56 P16 anahtarı EN + TR aynı yer tutucularla, onay defterinde; ortak rol sözleri P10 karne · P09 · P15 · P03 anahtarlarında (kopya yok)', () => {
+  it('S-P16-1 · i18n: 56 P16 anahtarı EN + TR aynı yer tutucularla; Onay 235 ONAY → defterde değil; ortak rol sözleri P10 karne · P09 · P15 · P03 anahtarlarında (kopya yok)', () => {
     const oku = (d: string) => JSON.parse(fs.readFileSync(path.join(__dirname, `../../src/content/sk/i18n/${d}/train.json`), 'utf8')) as Record<string, string>;
     const [EN, TR] = [oku('en'), oku('tr')];
     const p16 = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p16.')).sort();
@@ -175,7 +175,7 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     const yt = (v: string) => (v.match(/\{\{p\d\}\}/g) ?? []).sort();
     for (const k of p16(EN)) expect([k, yt(TR[k]!)]).toEqual([k, yt(EN[k]!)]);
     const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '../../src/content/sk/index.json'), 'utf8'));
-    expect(p16(TR).map((k) => `train:${k}`).filter((k) => !manifest.i18n.onaysiz.tr.includes(k))).toEqual([]);
+    expect(p16(TR).map((k) => `train:${k}`).filter((k) => manifest.i18n.onaysiz.tr.includes(k))).toEqual([]); // Onay 235 ONAY
     expect([EN['p16.yol.DOGRUDAN'], EN['p16.yol.BASARISIZ'], TR['p16.yol.GERI_TEST'], TR['p16.yol.DINLENME']]).toEqual(['STRAIGHT ON', 'IT FAILS', 'GERİ TEST, DEVAM', 'DİNLENME, DEVAM']);
     for (const k of ['p10.karne.puanlanan', 'p10.karne.isabetin', 'p10.karne.tembel', 'p10.karne.kazandi', 'p10.karne.evet', 'p10.karne.hayir', 'p10.karne.baslik', 'p10.isabet', 'p10.iska', 'p10.isabetOrani', 'p09.durum.mixed', 'p15.fiyat', 'p15.ust', 'p15.alt', 'p15.secimYok', 'p15.sectin', 'p15.kayitBekleniyor', 'p15.sekme.kayit', 'p15.secHerYerde', 'p15.griSatir', 'p15.basla', 'p15.tur', 'p03.secilmedi', 'p03.tablo.secim', 'p03.karakter.sayilan', 'durum.void', 'p07.cevrimdisiKisa'])
       expect([k, typeof EN[k], typeof TR[k]]).toEqual([k, 'string', 'string']);

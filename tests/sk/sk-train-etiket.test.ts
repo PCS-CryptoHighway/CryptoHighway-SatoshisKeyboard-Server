@@ -756,6 +756,18 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     }
   });
 
+  it('onay 235: P16 (S-P16-1) 56 satır TR + EN onaylı baytta (tek mühür, pilot baytı); defter boş', () => {
+    // `DENETIM-TR-ONAY-235.md` (başka göz): 56/56 ONAY, değişiklik yok. Mühür = sha256[:12] of JSON [[anahtar, değer], …] anahtar sırasıyla.
+    const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
+    const p16 = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p16.')).sort();
+    expect(p16(TR)).toEqual(p16(EN));
+    expect(p16(TR)).toHaveLength(56);
+    const muhur = (j: Record<string, string>) => sha(JSON.stringify(p16(j).map((k) => [k, j[k]])));
+    expect([muhur(TR), muhur(EN)]).toEqual(['2a9cf8892345', 'b9546ab19246']);
+    const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
+    expect(p16(TR).filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
+  });
+
   it('onay 231: P15 karne boş satırı + P15/P16 push başlıkları TR + EN onaylı baytta (tek mühür; «squeeze/sıkışma» KARAR 10 sapması kabul); defter boş', () => {
     // `DENETIM-TR-ONAY-231.md` (başka göz): 3/3 ONAY, değişiklik yok. Mühür = sha256[:12] of JSON [[anahtar, değer], …] anahtar sırasıyla.
     const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);

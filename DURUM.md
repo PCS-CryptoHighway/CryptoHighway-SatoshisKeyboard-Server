@@ -1,5 +1,9 @@
 # DURUM — Server
 
+## 2026-11-07 · 536 · S-P16-1m — Onay 235 mührü (P16 56 satır) · dal `sk-536-p16-1m` ← S-P16-1 · Opus 5.5 · orkestra local_938ef051 · **I-P16a-1 ile iner**
+- **Onay 235** (`DENETIM-TR-ONAY-235.md`, başka göz): 56/56 ONAY, değişiklik yok (pilot baytı). Mühür `sk-train-etiket` «onay 235» (TR 2a9cf8892345 · EN b9546ab19246); onaysız defter boş (`index.json` üreteçle + soz-374).
+- **Not (orkestra, S-P16-2'de):** `p16.durum.yol` «yol: {{p1}}» — p1 istemcide TR yol adıyla (`p16.yolKisa.<yol>`) dolar; Server yol ANAHTARINI verir (görünür durum `yol`, sonuç `yol`). Çoğul anahtarlar (plan :78) karne cümlesi adımında ayrı TR Onay.
+
 ## 2026-11-07 · 536 · S-P16-1 — P16 şema + i18n (`itki` sözleşmesi) · dal `sk-536-p16-1` ← S-P16-0b (Onay 231 mührü üstü) · worktree `../Server-536b` · Opus 5.5 · orkestra local_938ef051 · **iOS eşi I-P16a-1 (546) aynı saatte; iniş orkestranın**
 - **Neden:** `P16-PLAN-2026-11-06.md` §3 Dalga 2 (S-P16-1) · «Sözleşme» · «Tur içi» · «Uçlar»; S-P16-2'nin ön şartı (orkestra 11-07 «S-P16-2'ye başla»; ölçüldü: `itki` adı, S-P16-1 ve C-P16 tabanda yoktu → sıra S-P16-0b → S-P16-1 → S-P16-2).
 - **`train.schema.ts`:** `ITKI_YOLLARI` (4) · `ITKI_SONUC_YOLLARI` (+ KARARSIZ) · `ItkiOlcuSemasi` {aralikBirim, hacimKati, govdeYuzdesi 0–100} · `ItkiSatiriSemasi` · `P16IzlemeSemasi` → `SeferDto.p16Izleme` (sembol başına aralık birimi · fiyat · ort. hacim · bu mum · son itkiler ≤ 3; `seferDto` beklemede isteğe bağlı) · `ItkiKarariSemasi {yol}` .strict · `ItkiGorunurDurumSemasi` · `ItkiOnizlemeDtoSemasi {sonItki, buMum, piyasaYollari}` · `ItkiSonucSemasi` (P1X yok; K5) · `ItkiKarnesiSemasi` (tembel · kazandi · seçim × {n, isabet, iska} · void · cümle · `puan: null`). `tur.service.ts` `SeferBeklemesi` + boş değer.
