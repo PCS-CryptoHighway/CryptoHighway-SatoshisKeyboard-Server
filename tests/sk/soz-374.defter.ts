@@ -205,14 +205,7 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // S-P16-1n (orkestra 11-07, 546 iOS bulgusu): P16 kart satırı `kart.itki_one/_other` (TR one = other) + 5 ara hâl sözü
 // (kapanış notu · mum okunuyor · karar yok · karar mumu · çağrı satırı) — pilot P16-T106 baytı (:87 · :646–650 · :668). TR Onay bekler.
 // `p16.kararMumu`: pilot EN «Decided at candle j of 12», TR «Karar j. mumda» (toplam yok). I5 (EN = TR yer tutucu) için EN «of {{p2}}»
-// düştü → «Decided at candle {{p1}}» (12 sabit yazılmaz: M ders sabiti). Onay okuması bu EN sapmasını da görür.
+// düştü → «Decided at candle {{p1}}» (12 sabit yazılmaz: M ders sabiti). Onay okuması TR baytını okudu (EN sapması TR'yi değiştirmez).
 // Yazan onaylamaz (KARAR 81 c).
-export const SOZ_374_I18N_ONAYSIZ: string[] = [
-  'train:kart.itki_one',
-  'train:kart.itki_other',
-  'train:p16.kapanisNotu',
-  'train:p16.okunuyor',
-  'train:p16.kararYok',
-  'train:p16.kararMumu',
-  'train:p16.cagri.satir',
-];
+// Onay 242 (`DENETIM-TR-ONAY-242.md`, başka göz): 7/7 ONAY, düzeltme yok → mühür `sk-train-etiket` «onay 242» (+ EN); defter boş.
+export const SOZ_374_I18N_ONAYSIZ: string[] = [];

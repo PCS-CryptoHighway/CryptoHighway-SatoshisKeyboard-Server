@@ -756,10 +756,22 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     }
   });
 
+  it('onay 242: P16 kart satırı + 5 ara hâl sözü (S-P16-1n) 7 satır TR + EN onaylı baytta (tek mühür, pilot baytı); defter boş', () => {
+    // `DENETIM-TR-ONAY-242.md` (başka göz): 7/7 ONAY, düzeltme yok. Mühür = sha256[:12] of JSON [[anahtar, değer], …] liste sırasıyla.
+    // EN `p16.kararMumu` «Decided at candle {{p1}}»: pilot EN «… of 12» I5 paritesi için toplamsız (TR baytı okunanla aynı).
+    const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
+    const ks = ['kart.itki_one', 'kart.itki_other', 'p16.kapanisNotu', 'p16.okunuyor', 'p16.kararYok', 'p16.kararMumu', 'p16.cagri.satir'];
+    const muhur = (j: Record<string, string>) => sha(JSON.stringify(ks.map((k) => [k, j[k]])));
+    expect([muhur(TR), muhur(EN)]).toEqual(['eaa650fe9434', '842720b9fb10']);
+    const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
+    expect(ks.filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
+    expect(manifest.i18n.onaysiz.tr).toEqual([]);
+  });
+
   it('onay 235: P16 (S-P16-1) 56 satır TR + EN onaylı baytta (tek mühür, pilot baytı); defter boş', () => {
     // `DENETIM-TR-ONAY-235.md` (başka göz): 56/56 ONAY, değişiklik yok. Mühür = sha256[:12] of JSON [[anahtar, değer], …] anahtar sırasıyla.
     const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
-    // S-P16-1n: kart/ara hâl sözleri Onay 235'ten sonra doğdu (pilot baytı, 546 bulgusu) → mühür dışında, kendi Onay'ına dek onaysız defterde.
+    // S-P16-1n: kart/ara hâl sözleri Onay 235'ten sonra doğdu (pilot baytı, 546 bulgusu) → bu mührün dışında; kendi mührü Onay 242.
     const P16_1N = new Set(['p16.kapanisNotu', 'p16.okunuyor', 'p16.kararYok', 'p16.kararMumu', 'p16.cagri.satir']);
     const p16 = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p16.') && !P16_1N.has(k)).sort();
     expect(p16(TR)).toEqual(p16(EN));

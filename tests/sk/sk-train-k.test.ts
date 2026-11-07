@@ -188,7 +188,7 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     const p16Degerleri = new Set(p16(EN).map((k) => EN[k]));
     for (const ortak of ['HIT', 'MISS', 'SCORED', 'LAZY HITS', 'ROUND WON', 'UNDECIDED', 'NO CHOICE', 'OFFLINE', 'VOID · NO DATA', 'START WATCH', 'PRICE']) expect([ortak, p16Degerleri.has(ortak)]).toEqual([ortak, false]);
   });
-  it('S-P16-1n · i18n: kart satırı (çoğul) + 5 ara hâl sözü pilot P16-T106 baytında, onaysız defterde; kart.itki çoğulu p1', () => {
+  it('S-P16-1n · i18n: kart satırı (çoğul) + 5 ara hâl sözü pilot P16-T106 baytında, Onay 242 ONAY → defterde değil; kart.itki çoğulu p1', () => {
     const oku = (d: string) => JSON.parse(fs.readFileSync(path.join(__dirname, `../../src/content/sk/i18n/${d}/train.json`), 'utf8')) as Record<string, string>;
     const [EN, TR] = [oku('en'), oku('tr')];
     const B: Record<string, [string, string]> = {
@@ -207,7 +207,7 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     expect([EN['kart.itki'], TR['kart.itki']]).toEqual([undefined, undefined]);
     const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '../../src/content/sk/index.json'), 'utf8'));
     expect(manifest.i18n.cogul['train:kart.itki']).toBe('p1');
-    expect(Object.keys(B).map((k) => `train:${k}`).filter((k) => !manifest.i18n.onaysiz.tr.includes(k))).toEqual([]);
+    expect(Object.keys(B).map((k) => `train:${k}`).filter((k) => manifest.i18n.onaysiz.tr.includes(k))).toEqual([]); // Onay 242 ONAY
   });
   it('S-P15-1 · sözleşme: akış rozeti sınıfı sayılarla tutarlı (pilot sırası); oyuncu gövdesi rozet taşıyamaz; görünür durum katı', () => {
     const R = (sinif: string, s: number | null, k: number | null, kismi: boolean) =>

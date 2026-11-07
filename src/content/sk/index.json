@@ -61,15 +61,7 @@
    "tr": []
   },
   "onaysiz": {
-   "tr": [
-    "train:kart.itki_one",
-    "train:kart.itki_other",
-    "train:p16.kapanisNotu",
-    "train:p16.okunuyor",
-    "train:p16.kararYok",
-    "train:p16.kararMumu",
-    "train:p16.cagri.satir"
-   ]
+   "tr": []
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",
