@@ -35,6 +35,7 @@ import {
   type P14IcKarari,
   type P14Sonucu,
 } from '../../src/features/sk-train/kalip/zamana-yayma-p14'
+import { aggTradeOrnegi, canliOrnegi } from '../../src/features/sk-train/kalip/tp-sl-tur'
 import { p14Cumleleri, p14DefterFarki, sablonTutuculari, type CumleSatiri, type P14CumleGirdisi } from '../../src/features/sk-train/sonuc.cumlesi'
 import { CumleSatiriSemasi, P14GorunurDurumSemasi, P14KarnesiSemasi, P14SonucSemasi } from '../../src/features/sk-train/train.schema'
 
@@ -328,7 +329,11 @@ describe('S-P14-2b · G · görünür durum (pilot kare 3) + zil (K8) + T9', () 
 
   it('X35 · KARAR 61: «kayıt» bayrağı, defter sayacı ve OFFLINE satır anı sunucudan; istemci `kaynak`ı yorumlamaz, satır saymaz', () => {
     const kopya = structuredClone(dv) as P14Durumu
-    const kaynaklar = ['aggTrade:42', 'canli', 'void', 'xaggTrade', 'aggTrade', 'mum']
+    // gerçek üretim biçimleri (X35-d1): kayıt `aggTradeOrnegi` → `gecmis-aggTrades:<a>`; canlı `canliOrnegi` → `canli-1s`; P06 `aggTrade:<id>`
+    const kayitOrnegi = aggTradeOrnegi({ a: 42, p: '80.5', q: '1', T: dv.startAt }).kaynak
+    const canliKaynak = canliOrnegi(dv.startAt, 80.5).kaynak
+    expect([kayitOrnegi, canliKaynak]).toEqual(['gecmis-aggTrades:42', 'canli-1s'])
+    const kaynaklar = [kayitOrnegi, canliKaynak, 'void', 'xaggTrade:1', 'aggTrade:7', 'aggTrade']
     kopya.adimlar.forEach((a, i) => { a.kaynak = kaynaklar[i % kaynaklar.length]! })
     kopya.adimlar[2]!.not = 'void'
     kopya.adimlar[7]!.not = 'void'
@@ -339,6 +344,11 @@ describe('S-P14-2b · G · görünür durum (pilot kare 3) + zil (K8) + T9', () 
     expect(g.defterSayaci).toEqual({ adim: 12, void: 2 })
     // tek kural: karnenin kayittanAdim sayacı satır bayraklarının toplamı
     expect(p14Sonucla(kopya, 80, kopya.endAt, 'canli', S).kayittanAdim).toBe(g.adimlar.filter((a) => a.kayit).length)
+    expect(g.adimlar.filter((a) => a.kayit).length).toBe(4) // 12 satır × (gecmis-aggTrades + aggTrade:) / 6
+    // karne: gerçek kayıt biçimli bir adım karnenin kayıttan sayacına girer, canlı girmez
+    const karneKopya = structuredClone(dv) as P14Durumu
+    karneKopya.adimlar.forEach((a, i) => { a.kaynak = i === 3 ? kayitOrnegi : canliKaynak })
+    expect(p14Sonucla(karneKopya, 80, karneKopya.endAt, 'canli-1s', S).kayittanAdim).toBe(1)
     // OFFLINE satır anı = bekleyen olay + 60 sn (pilot :591); canlı fiyattan bağımsız; tur bitince null
     expect(P14_CEVRIMDISI_GECIKMESI_MS).toBe(60_000)
     expect(g.cevrimdisiSatirMs).toBe(g.siradakiAdimMs! + 60_000)

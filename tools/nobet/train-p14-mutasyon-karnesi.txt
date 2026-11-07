@@ -40,11 +40,18 @@ c02-kart-adim-4h-uretir	ÖLDÜ (S-P14-2cm; önceki c02 «P06'da dolu» kanca dar
 c03-kart-suresi-adimi-saymaz	ÖLDÜ
 c04-kart-adim-araligi-denetlenmez	ÖLDÜ
 # X35 · 2026-11-07 · Server-p07 sk-x35 · kilitli · test:file (CLAUDE.md 5b: test-izole.sh reset'i kullanılmaz) · 7 yeni + b08 yeniden
-x01-kayit-kurali-gevsek	ÖLDÜ
+x01-kayit-kurali-gevsek	ÖLDÜ (X35-d1'de yerini x01..x01d aldı)
 x02-kayit-bayragi-void-disi	ÖLDÜ
 x03-sayac-her-notu-void-sayar	ÖLDÜ
 x04-cevrimdisi-gecikmesiz	ÖLDÜ
 x05-cevrimdisi-bitmis-turda-dolu	ÖLDÜ
 x06-cevrimdisi-bitiste-baslangic	ÖLDÜ
 x07-karne-kayit-sayaci-ayri-kural	ÖLDÜ
-öldü 45 / 46 · eşdeğer 1 · yaşayan 0
+# X35' (X35-d1) · 2026-11-07 · kilitli · test:file · kural üretim biçimine (gecmis-aggTrades: · aggTrade:) — x01 yeniden + 3 yeni, x02/x07 yeniden
+x01-kayit-canli-disi-her-sey	ÖLDÜ
+x01b-kayit-yalniz-gecmis-oneki	ÖLDÜ
+x01c-kayit-eski-kural-aggTrade	ÖLDÜ
+x01d-kayit-iki-nokta-yok	ÖLDÜ
+x02-kayit-bayragi-void-disi	ÖLDÜ (yeniden)
+x07-karne-kayit-sayaci-ayri-kural	ÖLDÜ (yeniden)
+öldü 48 / 49 · eşdeğer 1 · yaşayan 0

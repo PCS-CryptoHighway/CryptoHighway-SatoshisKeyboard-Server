@@ -50,10 +50,12 @@ export const P14_NOTLARI = ['nogauge', 'nobuy', 'dry', 'void'] as const
 export type P14Notu = (typeof P14_NOTLARI)[number]
 
 /**
- * X35 (KARAR 61: istemci türetmez) — defter satırının «kayıt» etiketi: dolum borsa kaydından (`aggTrade…` örneği) mı. Tek kural:
- * karnenin `kayittanAdim` sayacı ve görünür durumun satır bayrağı bunu çağırır.
+ * X35 (KARAR 61: istemci türetmez) — defter satırının «kayıt» etiketi: dolum borsa kaydından mı. Üretimde kayıt örneği
+ * `tp-sl-tur.ts › aggTradeOrnegi` → `gecmis-aggTrades:<a>`; P06 biçimi `aggTrade:<id>` (`mum.service.ts › kaynakBicimi` onu
+ * birincisine indirir; bu saf dosya axios'lu servisi çekmesin diye iki önek burada). Canlı yol `canli-1s`, VOID `void`.
+ * Tek kural: karnenin `kayittanAdim` sayacı ve görünür durumun satır bayrağı bunu çağırır (X35-d1).
  */
-export const p14KayittanMi = (kaynak: string): boolean => kaynak.startsWith('aggTrade')
+export const p14KayittanMi = (kaynak: string): boolean => kaynak.startsWith('gecmis-aggTrades:') || kaynak.startsWith('aggTrade:')
 /**
  * X35 — OFFLINE adım satırı gecikmesi (pilot :474/:591 `dueAt + 60e3`): adımın kaydı (1m mum) vadeden bir dakika sonra kapanır;
  * o ana dek adım canlı fiyat bekler, sonra «ÇEVRİMDIŞI: adım bekler» satırı çıkar.

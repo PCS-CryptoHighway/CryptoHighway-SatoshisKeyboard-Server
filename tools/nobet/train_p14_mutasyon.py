@@ -101,8 +101,15 @@ MUTANTLAR = [
     ('c04-kart-adim-araligi-denetlenmez', K, "!(ADIM_ARALIKLARI as readonly string[]).includes(a.aralik)",
      "false", T),
     # x: X35 (KARAR 61) — «kayıt» bayrağı · defter sayacı · OFFLINE satır anı sunucudan
-    ('x01-kayit-kurali-gevsek', P, "export const p14KayittanMi = (kaynak: string): boolean => kaynak.startsWith('aggTrade')",
-     "export const p14KayittanMi = (kaynak: string): boolean => kaynak.includes('aggTrade')", G),
+    # X35-d1: x01 yeniden tanımlandı (canlı olmayan her şey kayıt sayılırsa 'void' YAŞAMAMALI) + iki önek ayrı ayrı
+    ('x01-kayit-canli-disi-her-sey', P, "export const p14KayittanMi = (kaynak: string): boolean => kaynak.startsWith('gecmis-aggTrades:') || kaynak.startsWith('aggTrade:')",
+     "export const p14KayittanMi = (kaynak: string): boolean => kaynak !== 'canli-1s'", G),
+    ('x01b-kayit-yalniz-gecmis-oneki', P, "export const p14KayittanMi = (kaynak: string): boolean => kaynak.startsWith('gecmis-aggTrades:') || kaynak.startsWith('aggTrade:')",
+     "export const p14KayittanMi = (kaynak: string): boolean => kaynak.startsWith('gecmis-aggTrades:')", G),
+    ('x01c-kayit-eski-kural-aggTrade', P, "export const p14KayittanMi = (kaynak: string): boolean => kaynak.startsWith('gecmis-aggTrades:') || kaynak.startsWith('aggTrade:')",
+     "export const p14KayittanMi = (kaynak: string): boolean => kaynak.startsWith('aggTrade')", G),
+    ('x01d-kayit-iki-nokta-yok', P, "export const p14KayittanMi = (kaynak: string): boolean => kaynak.startsWith('gecmis-aggTrades:') || kaynak.startsWith('aggTrade:')",
+     "export const p14KayittanMi = (kaynak: string): boolean => kaynak.startsWith('gecmis-aggTrades:') || kaynak.startsWith('aggTrade')", G),
     ('x02-kayit-bayragi-void-disi', K, 'kayit: p14KayittanMi(a.kaynak)',
      "kayit: a.kaynak !== 'void'", G),
     ('x03-sayac-her-notu-void-sayar', K, "void: d.adimlar.filter((a) => a.not === 'void').length",

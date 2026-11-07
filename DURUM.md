@@ -1,5 +1,11 @@
 # DURUM — Server
 
+## 2026-11-07 · 542 · X35' (X35-d1, `DENETIM-INIS-X35.md`) — «kayıt» kuralı üretim biçimini tanır · dal `sk-x35`
+- **Bulgu:** `p14KayittanMi` `aggTrade` önekine bakıyordu; üretimde kayıt örneği `aggTradeOrnegi` → `gecmis-aggTrades:<a>` (canlı `canli-1s`) → bayrak ve karnenin `kayittanAdim`ı hep 0/false kalırdı.
+- **Düzeltme:** `kaynak.startsWith('gecmis-aggTrades:') || kaynak.startsWith('aggTrade:')` (P06 `aggTrade:<id>`, `kaynakBicimi` emsali; saf dosya axios'lu servisi çekmesin diye iki önek). Çıplak `aggTrade` (pilot vektörünün canlı dolumu) kayıt DEĞİL.
+- **Test:** G · X35 gerçek kurucularla (`aggTradeOrnegi({a,p,q,T}).kaynak` → true, `canliOrnegi(…).kaynak` → false, `void`, `xaggTrade:1`, çıplak `aggTrade` → false) + karne `kayittanAdim` gerçek biçimle 1. Mutant x01 yeniden tanımlandı (`!== 'canli-1s'`; `void` yaşamaz) + x01b/x01c/x01d (tek önek · eski kural · iki nokta yok).
+- Kanıt (kilitli): tsc 0 · `sk-train*`+`soz*`+`tr-dilim*`+openapi 64 süit 1719/1719 · mutasyon x01–x01d + x02 + x07 **6/6 öldü** (karne 48/49, eşdeğer 1) · pre-push 27 KAPI KIRMIZI YOK.
+
 ## 2026-11-07 · 542 · X35 (Server) — P14 istemci türetmeleri sunucuya (KARAR 61): defter «kayıt» bayrağı · defter sayacı · OFFLINE satır anı · dal `sk-x35` ← sk 77e2b8eb · **iniş orkestranın, iOS aynası 549**
 - **Kaynak:** `DENETIM-INIS-IP14b.md` not 2 (a)(b) + not 3 (pilot :591 `dueAt + 60e3`). Yeni TR metni yok → Onay yok.
 - `P14AdimSatiriSemasi.kayit` (bool, zorunlu) = `p14KayittanMi(kaynak)` (`aggTrade` öneki). Tek kural: karnenin `kayittanAdim` sayacı da aynı fonksiyonu çağırır. iOS `kaynak.hasPrefix("aggTrade")` yerine bunu okur.
