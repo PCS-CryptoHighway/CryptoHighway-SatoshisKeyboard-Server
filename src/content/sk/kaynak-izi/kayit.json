@@ -1077,7 +1077,7 @@
    "balon": {
     "kisa": {
      "en": "Live badge: LIVE DATA, OFFLINE or CONNECTING, always with VIRTUAL $; the game's money is only VIRTUAL $.",
-     "tr": "Canlı rozet: CANLI, ÇEVRİMDIŞI ya da BAĞLANIYOR, hep SANAL $ ile; oyunun parası yalnız sanal $."
+     "tr": "Canlı rozet: CANLI VERİ, ÇEVRİMDIŞI ya da BAĞLANIYOR, hep SANAL $ ile; oyunun parası yalnız sanal $."
     },
     "kaynak": {
      "en": "Game rule",
@@ -1301,7 +1301,7 @@
    "balon": {
     "kisa": {
      "en": "Arena: equal VIRTUAL $1,000 balance, 60/180/300 s duels, rating 1200 with K = 32, a 20-player royale every 10 min.",
-     "tr": "Arena: eşit yatırılan sanal $1.000, 60/180/300 sn düello, 1200 puan ve K = 32, her 10 dk'da 20 oyunculu Royale maçı."
+     "tr": "Arena: herkese eşit sanal $1.000 bakiye, 60/180/300 sn düello, 1.200 puan ve K = 32, her 10 dk'da 20 oyunculu Royale maçı."
     },
     "kaynak": {
      "en": "Game setting · no decision record",
@@ -1679,7 +1679,7 @@
    "balon": {
     "kisa": {
      "en": "Items trade royalty-free on Magic Eden and Tensor; those markets' support could not be confirmed.",
-     "tr": "Eşyalar Magic Eden ve Tensor'da telifsiz alınıp satılır; bu platformların desteği teyit edilemedi."
+     "tr": "Eşyalar Magic Eden ve Tensor'da telif ücreti olmadan alınıp satılır; bu platformların desteği doğrulanamadı."
     },
     "kaynak": {
      "en": "Not verified · Metaplex Core docs",
@@ -2431,7 +2431,7 @@
    "balon": {
     "kisa": {
      "en": "CARAVAN · OFFICIAL sells system items at fixed Gold prices; it places no orders in the player order book.",
-     "tr": "CARAVAN · OFFICIAL sistem eşyalarını sabit Gold fiyatıyla satar; oyuncuların emir defterine emir koymaz."
+     "tr": "CARAVAN · OFFICIAL sistem eşyalarını sabit gold fiyatıyla satar; oyuncuların emir defterine emir koymaz."
     },
     "kaynak": {
      "en": "Game rule",
@@ -3311,7 +3311,7 @@
    "balon": {
     "kisa": {
      "en": "Order direction: a long limit sits below the market; on a long, TP is above price and SL below; stops fill at the crossing tick.",
-     "tr": "Emir yönü: long limit piyasanın altına konur; long'da TP fiyatın üstünde, SL altında; stop seviyeyi geçen tick'ten dolar."
+     "tr": "Emir yönü: long limit piyasanın altına konur; long pozisyonda TP fiyatın üstünde, SL altında; stop, seviyeyi geçen ilk fiyattan dolar."
     },
     "kaynak": {
      "en": "Not verified",
@@ -3718,7 +3718,7 @@
    "balon": {
     "kisa": {
      "en": "A round counts as won only if its net result after fees is above zero; the break-even hit rate uses net figures too.",
-     "tr": "Tur, ücret sonrası net sonucu sıfırın üstündeyse kazanılmış sayılır; başa baş isabet oranı da net sayılarla hesaplanır."
+     "tr": "Tur yalnız ücret sonrası net sonucu sıfırın üstündeyse kazanılmış sayılır; başa baş isabet oranı da net sayılarla hesaplanır."
     },
     "kaynak": {
      "en": "Game rule",
@@ -4921,7 +4921,7 @@
    "balon": {
     "kisa": {
      "en": "App internals: liquidation price comes from the server, prices pass through the game's proxy, ticks every 1 s, 1 m or 1 h.",
-     "tr": "Uygulamanın iç yapısı: likidasyon fiyatı sunucudan, fiyatlar oyunun ara sunucusundan, tick'ler 1 sn, 1 dk ya da 1 saat."
+     "tr": "Uygulamanın iç yapısı: likidasyon fiyatı sunucudan, fiyatlar oyunun ara sunucusundan; güncelleme 1 sn, 1 dk ya da 1 saatte bir."
     },
     "kaynak": {
      "en": "Game setting · no decision record",
@@ -5110,8 +5110,8 @@
      "tr": "Oyun kuralı"
     },
     "oyunda": {
-     "en": "In game: stand-in BTC 50,000 · SOL 150",
-     "tr": "Oyunda: yedek BTC 50.000 · SOL 150"
+     "en": "In game: stand-in BTC 50,000 · SOL 140",
+     "tr": "Oyunda: yedek BTC 50.000 · SOL 140"
     },
     "gercekte": {
      "en": "Game rule: live price or OFFLINE",
@@ -5494,7 +5494,7 @@
      "sonuc": "12/12 TRADING",
      "sonuc_dil": {
       "en": "12/12 TRADING",
-      "tr": "12/12 TRADING"
+      "tr": "12/12 işlemde"
      }
     },
     "karar_satiri": null
@@ -5649,7 +5649,7 @@
    "balon": {
     "kisa": {
      "en": "BTC, ETH, SOL, JUP, ATOM, ALGO, XTZ, QUICK, GTC, DGB and BNT all trade against USDT on Binance spot.",
-     "tr": "BTC, ETH, SOL, JUP, ATOM, ALGO, XTZ, QUICK, GTC, DGB ve BNT, Binance spot'ta USDT karşısında işlem görür."
+     "tr": "BTC, ETH, SOL, JUP, ATOM, ALGO, XTZ, QUICK, GTC, DGB ve BNT, Binance spot piyasasında USDT karşısında işlem görür."
     },
     "kaynak": {
      "en": "Binance Spot API · live exchange info",
@@ -6200,7 +6200,7 @@
      "sonuc": "üçü de TRADING",
      "sonuc_dil": {
       "en": "all three TRADING",
-      "tr": "üçü de TRADING"
+      "tr": "üçü de işlemde"
      }
     },
     "karar_satiri": null
@@ -9032,7 +9032,7 @@
    "balon": {
     "kisa": {
      "en": "Position-size lesson: a signal never opens a trade on its own; it waits for your % until the next 15m close, else it is missed.",
-     "tr": "Pozisyon boyutu dersi: sinyal kendiliğinden işlem açmaz; bir sonraki 15m kapanışına dek %'ni bekler, yoksa kaçırılır."
+     "tr": "Pozisyon boyutu dersi: sinyal kendiliğinden işlem açmaz; sonraki 15 dakikalık kapanışa dek yüzde seçimini bekler, yoksa kaçırılır."
     },
     "kaynak": {
      "en": "Game rule",
@@ -9098,7 +9098,7 @@
    "balon": {
     "kisa": {
      "en": "Solana confirmation time is shown in game as 0.4–2 seconds, based on 400 ms slots.",
-     "tr": "Solana onay süresi oyunda 0,4–2 saniye diye gösterilir, 400 ms'lik slot'a dayanır."
+     "tr": "Solana onay süresi oyunda 0,4–2 saniye diye gösterilir, 400 ms'lik slot süresine dayanır."
     },
     "kaynak": {
      "en": "Solana · reduced slot times",
@@ -9324,7 +9324,7 @@
    "balon": {
     "kisa": {
      "en": "Swap price impact per dollar: SOL 0.0000004, USDC 0, H2O 0.00002, KEYS 0.00003, JUP 0.000002 (% per USD); in-game depth.",
-     "tr": "Swap'ta dolar başına fiyat etkisi: SOL 0,0000004, USDC 0, H2O 0,00002, KEYS 0,00003, JUP 0,000002 (%/USD); oyun içi derinlik."
+     "tr": "Swap fiyat etkisi, dolar başına: SOL 0,0000004, USDC 0, H2O 0,00002, KEYS 0,00003, JUP 0,000002 (%/USD); oyun içi derinlik."
     },
     "kaynak": {
      "en": "Not verified",
@@ -9530,7 +9530,7 @@
    "balon": {
     "kisa": {
      "en": "Price impact: 1 basis point per $2.5M size on BTC, $1.5M on ETH, $1M on SOL, $150K on JUP, applied to the whole size.",
-     "tr": "Fiyat etkisi: her 1 baz puan için BTC'de 2,5 milyon $, ETH 1,5 milyon $, SOL 1 milyon $, JUP 150 bin $ büyüklük; tümüne."
+     "tr": "Fiyat etkisi: BTC'de her $2,5 milyon büyüklük için 1 baz puan; ETH $1,5 milyon, SOL $1 milyon, JUP $150 bin; tüm büyüklüğe."
     },
     "kaynak": {
      "en": "Not verified · Jupiter Perps docs",
@@ -10771,7 +10771,7 @@
    "balon": {
     "kisa": {
      "en": "Each fill, entry and exit separately, pays a 0.1% in-game fee; the same as Binance spot's regular rate.",
-     "tr": "Her dolum, giriş ve çıkış ayrı ayrı, %0,1 oyun içi ücret öder; Binance spot'un standart oranıyla aynı."
+     "tr": "Her dolum, giriş ve çıkış ayrı ayrı, %0,1 oyun içi ücret öder; Binance spot piyasasının standart oranıyla aynı."
     },
     "kaynak": {
      "en": "Game rule",
@@ -11798,7 +11798,7 @@
    "balon": {
     "kisa": {
      "en": "P08 trades the BTCUSDT perpetual: fills at the last perp trade, liquidation triggered by the mark price, as on Binance Futures.",
-     "tr": "P08 BTCUSDT perpetual'da işler: dolum son perp işleminden, likidasyonu mark fiyatı tetikler — Binance Vadeli'deki gibi."
+     "tr": "P08 BTCUSDT perpetual piyasasında işler: dolum son perp işleminden, likidasyonu mark fiyatı tetikler — Binance Vadeli'deki gibi."
     },
     "kaynak": {
      "en": "Binance USDⓈ-M public market data",
@@ -11896,7 +11896,7 @@
    "balon": {
     "kisa": {
      "en": "A half-done trend/range round closes 14 days after your last read, with no streak; you get one reminder on day 7.",
-     "tr": "Yarım kalan trend/yatay turu son okumandan 14 gün sonra seri vermeden kapanır; 7. gün bir kez hatırlatılır."
+     "tr": "Yarım kalan trend/yatay turu son okumandan 14 gün sonra Daily Streak vermeden kapanır; 7. gün bir kez hatırlatılır."
     },
     "kaynak": {
      "en": "The game’s own rule · Satoshi’s Keyboard Train server",

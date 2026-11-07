@@ -92,6 +92,21 @@ describe('Blok 391 · KARAR 121 dalga 1 (İngilizce söze TR ek)', () => {
     expect(fs.readFileSync(path.join(KOK, 'tools/nobet/ek391_onaysiz_tr.txt'), 'utf8').split('\n')).not.toContain(satir);
   });
 
+  // X54 · Onay 244 (`DENETIM-TR-ONAY-244.md`): kaynak izi balonlarındaki 7 kesmeli cins isim satırı (long'da · tick'ten ·
+  // tick'ler · spot'ta · spot'un · slot'a · perpetual'da) dalga 2 tabanında donmuştu, nöbet onları görmüyordu. Satırlar
+  // TR'ye çekildi; tabanda `kayit.json` satırı kalmaz (yeni satır Y3 ile kırmızı). Arena balonu çapa zincirine onay244 halkası.
+  test('K7 kaynak izi balonları dalga 2 tabanında değil; Arena balonu Onay 244 baytında', () => {
+    const taban = fs.readFileSync(path.join(KOK, 'tools/nobet/ek391_taban.txt'), 'utf8').split('\n');
+    expect(taban.filter((l) => l.startsWith('src/content/sk/kaynak-izi/'))).toEqual([]);
+    const k = json('kaynak-izi/kayit.json').kayitlar as Array<{ kod: string; balon: { kisa: { tr: string } } }>;
+    const tr = (kod: string) => k.find((x) => x.kod === kod)!.balon.kisa.tr;
+    expect(tr('EKY78QTP')).toBe('Emir yönü: long limit piyasanın altına konur; long pozisyonda TP fiyatın üstünde, SL altında; stop, seviyeyi geçen ilk fiyattan dolar.');
+    expect(tr('BKMFT8FD')).toBe('Arena: herkese eşit sanal $1.000 bakiye, 60/180/300 sn düello, 1.200 puan ve K = 32, her 10 dk\'da 20 oyunculu Royale maçı.');
+    const capa = JSON.parse(fs.readFileSync(path.join(KOK, 'tools/nobet/ek391_capa.json'), 'utf8')) as Array<{ anahtar: string; yeni: string; kaynak: string }>;
+    const son = capa.filter((c) => c.anahtar === 'kayitlar[15].balon.kisa.tr').pop()!;
+    expect([son.kaynak, son.yeni]).toEqual(['onay244', tr('BKMFT8FD')]);
+  });
+
   test('K3 Train P07 dersi ⓘ ile aynı söz', () => {
     expect(fs.readFileSync(path.join(SK, 'train/dersler/p07.json'), 'utf8')).toContain(
       'Tutarın orta fiyattan coin karşılığına çevrilir.',

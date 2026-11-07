@@ -824,5 +824,12 @@
   "eski": "Kural sabit ve yazılı. Yönü ve zamanı sen seçmezsin. Tek seçimin: bir stopun bakiyenden ne kadar götüreceği.",
   "yeni": "Kural sabit ve yazılı. Yönü ve zamanı sen seçmezsin. Tek seçimin: stop tetiklenirse bakiyenden ne kadar gideceği.",
   "kaynak": "x32-y9"
+ },
+ {
+  "dosya": "src/content/sk/kaynak-izi/kayit.json",
+  "anahtar": "kayitlar[15].balon.kisa.tr",
+  "eski": "Arena: eşit yatırılan sanal $1.000, 60/180/300 sn düello, 1200 puan ve K = 32, her 10 dk'da 20 oyunculu Royale maçı.",
+  "yeni": "Arena: herkese eşit sanal $1.000 bakiye, 60/180/300 sn düello, 1.200 puan ve K = 32, her 10 dk'da 20 oyunculu Royale maçı.",
+  "kaynak": "onay244"
  }
 ]

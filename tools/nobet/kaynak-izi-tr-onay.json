@@ -1,0 +1,1682 @@
+{
+ "aciklama": "Kaynak izi TR onay defteri (X54). Araç ve kurallar: tools/kaynak-izi/tr-onay-muhur.py · test: tests/sk/kaynak-izi-tr-onay.test.ts.",
+ "onaylar": {
+  "244": {
+   "belge": "DENETIM-TR-ONAY-244.md",
+   "tarih": "2026-11-07",
+   "kapsam": "bütün balon.*.tr (geriye dönük, 16 kayıt DÜZELT baytı okuyanın baytı) + E-2 sonuc_dil FKFSJ7D8 · FKVERH4C (+ C-P18: E-1 EPCXWBM7)"
+  }
+ },
+ "muhur": {
+  "AT5HM347.balon.kaynak": {
+   "sha": "0b3db48da7b4",
+   "onay": 244
+  },
+  "AT5HM347.balon.kisa": {
+   "sha": "a50b609ddb51",
+   "onay": 244
+  },
+  "ATGXFPPC.balon.kaynak": {
+   "sha": "7dd2eff56b98",
+   "onay": 244
+  },
+  "ATGXFPPC.balon.kisa": {
+   "sha": "14e2ca5ad17d",
+   "onay": 244
+  },
+  "ATHA6SH8.balon.kaynak": {
+   "sha": "7dd2eff56b98",
+   "onay": 244
+  },
+  "ATHA6SH8.balon.kisa": {
+   "sha": "fc00b31d0188",
+   "onay": 244
+  },
+  "ATMA1ZT3.balon.kaynak": {
+   "sha": "8eff55f267c5",
+   "onay": 244
+  },
+  "ATMA1ZT3.balon.kisa": {
+   "sha": "32e58759c056",
+   "onay": 244
+  },
+  "ATQH5X13.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "ATQH5X13.balon.kisa": {
+   "sha": "dd6b0504cd5a",
+   "onay": 244
+  },
+  "ATTNMX1G.balon.kaynak": {
+   "sha": "7dd2eff56b98",
+   "onay": 244
+  },
+  "ATTNMX1G.balon.kisa": {
+   "sha": "1740aa85aea3",
+   "onay": 244
+  },
+  "ATVF1KRV.balon.gercekte": {
+   "sha": "031ca0a9ab37",
+   "onay": 244
+  },
+  "ATVF1KRV.balon.kaynak": {
+   "sha": "7dd2eff56b98",
+   "onay": 244
+  },
+  "ATVF1KRV.balon.kisa": {
+   "sha": "f4f10d6bd18f",
+   "onay": 244
+  },
+  "ATVF1KRV.balon.oyunda": {
+   "sha": "e8dbcc35032d",
+   "onay": 244
+  },
+  "BA57ZPK3.balon.kaynak": {
+   "sha": "f6655688ee6a",
+   "onay": 244
+  },
+  "BA57ZPK3.balon.kisa": {
+   "sha": "da0bafe7dc80",
+   "onay": 244
+  },
+  "BK69CW0G.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "BK69CW0G.balon.kisa": {
+   "sha": "eb23afa8fa62",
+   "onay": 244
+  },
+  "BK6RHSEH.balon.gercekte": {
+   "sha": "521bbc3e0fad",
+   "onay": 244
+  },
+  "BK6RHSEH.balon.kaynak": {
+   "sha": "6b64277fcb59",
+   "onay": 244
+  },
+  "BK6RHSEH.balon.kisa": {
+   "sha": "71cff8d326d2",
+   "onay": 244
+  },
+  "BK6RHSEH.balon.oyunda": {
+   "sha": "aa51b5ff4e99",
+   "onay": 244
+  },
+  "BK7N6Z7Y.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "BK7N6Z7Y.balon.kisa": {
+   "sha": "d73e5d99a807",
+   "onay": 244
+  },
+  "BKCPQPM9.balon.kaynak": {
+   "sha": "6b64277fcb59",
+   "onay": 244
+  },
+  "BKCPQPM9.balon.kisa": {
+   "sha": "95b643b08fd2",
+   "onay": 244
+  },
+  "BKD9WTVJ.balon.kaynak": {
+   "sha": "5d71a9e85a44",
+   "onay": 244
+  },
+  "BKD9WTVJ.balon.kisa": {
+   "sha": "5ec2a78833d9",
+   "onay": 244
+  },
+  "BKESFAYK.balon.kaynak": {
+   "sha": "6b64277fcb59",
+   "onay": 244
+  },
+  "BKESFAYK.balon.kisa": {
+   "sha": "fcfb3e3d19a6",
+   "onay": 244
+  },
+  "BKGA6A4M.balon.kaynak": {
+   "sha": "6b64277fcb59",
+   "onay": 244
+  },
+  "BKGA6A4M.balon.kisa": {
+   "sha": "96f5a8edff6d",
+   "onay": 244
+  },
+  "BKHB3EJ4.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "BKHB3EJ4.balon.kisa": {
+   "sha": "5fdff163c1cc",
+   "onay": 244
+  },
+  "BKMFT8FD.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "BKMFT8FD.balon.kisa": {
+   "sha": "0f140ec01b3c",
+   "onay": 244
+  },
+  "BKX7EWXZ.balon.kaynak": {
+   "sha": "6b64277fcb59",
+   "onay": 244
+  },
+  "BKX7EWXZ.balon.kisa": {
+   "sha": "b0df822a93a8",
+   "onay": 244
+  },
+  "BKYD6KY9.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "BKYD6KY9.balon.kisa": {
+   "sha": "0008d12aba9f",
+   "onay": 244
+  },
+  "DG48GNP0.balon.kaynak": {
+   "sha": "7ddc44c2ff6f",
+   "onay": 244
+  },
+  "DG48GNP0.balon.kisa": {
+   "sha": "a284dd7952d6",
+   "onay": 244
+  },
+  "DG4AEMCA.balon.kaynak": {
+   "sha": "b75302b4057b",
+   "onay": 244
+  },
+  "DG4AEMCA.balon.kisa": {
+   "sha": "73962ca9775d",
+   "onay": 244
+  },
+  "DG5GHS6P.balon.kaynak": {
+   "sha": "6b64277fcb59",
+   "onay": 244
+  },
+  "DG5GHS6P.balon.kisa": {
+   "sha": "8af0f4389c13",
+   "onay": 244
+  },
+  "DGC8SWGR.balon.kaynak": {
+   "sha": "e378600b867e",
+   "onay": 244
+  },
+  "DGC8SWGR.balon.kisa": {
+   "sha": "b5203f2765e5",
+   "onay": 244
+  },
+  "DGD80PCG.balon.kaynak": {
+   "sha": "45c7ab2ef4ad",
+   "onay": 244
+  },
+  "DGD80PCG.balon.kisa": {
+   "sha": "ef6d16c56f0f",
+   "onay": 244
+  },
+  "DGJ4RY8Z.balon.kaynak": {
+   "sha": "72b69844fd76",
+   "onay": 244
+  },
+  "DGJ4RY8Z.balon.kisa": {
+   "sha": "160db30573ce",
+   "onay": 244
+  },
+  "DGJFV67Y.balon.gercekte": {
+   "sha": "805c4ca9e627",
+   "onay": 244
+  },
+  "DGJFV67Y.balon.kaynak": {
+   "sha": "c3e373ca98c4",
+   "onay": 244
+  },
+  "DGJFV67Y.balon.kisa": {
+   "sha": "24d7a74545ae",
+   "onay": 244
+  },
+  "DGJFV67Y.balon.oyunda": {
+   "sha": "d3b049ac3e63",
+   "onay": 244
+  },
+  "DGK2T6Q0.balon.kaynak": {
+   "sha": "4f98105ea6ab",
+   "onay": 244
+  },
+  "DGK2T6Q0.balon.kisa": {
+   "sha": "0edc55b38b98",
+   "onay": 244
+  },
+  "DGM1GB7M.balon.kaynak": {
+   "sha": "3db43c178ccf",
+   "onay": 244
+  },
+  "DGM1GB7M.balon.kisa": {
+   "sha": "253ac26ffef5",
+   "onay": 244
+  },
+  "DGM6WYDD.balon.kaynak": {
+   "sha": "4a3b894ff9cb",
+   "onay": 244
+  },
+  "DGM6WYDD.balon.kisa": {
+   "sha": "a445db0bb994",
+   "onay": 244
+  },
+  "DGNFNRPW.balon.kaynak": {
+   "sha": "4267d15e4e94",
+   "onay": 244
+  },
+  "DGNFNRPW.balon.kisa": {
+   "sha": "1bb582e3c75d",
+   "onay": 244
+  },
+  "DGP72582.balon.kaynak": {
+   "sha": "6e8711c971df",
+   "onay": 244
+  },
+  "DGP72582.balon.kisa": {
+   "sha": "e4e05d98294c",
+   "onay": 244
+  },
+  "DGVG0N79.balon.kaynak": {
+   "sha": "42c02c6abe24",
+   "onay": 244
+  },
+  "DGVG0N79.balon.kisa": {
+   "sha": "631fbea4675d",
+   "onay": 244
+  },
+  "DGZCM5JM.balon.kaynak": {
+   "sha": "d5fe7ebe3a0f",
+   "onay": 244
+  },
+  "DGZCM5JM.balon.kisa": {
+   "sha": "192192cf7414",
+   "onay": 244
+  },
+  "EK1N4HZ1.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "EK1N4HZ1.balon.kisa": {
+   "sha": "4e316105694e",
+   "onay": 244
+  },
+  "EK4RZ0KA.balon.kaynak": {
+   "sha": "321b5bfa744c",
+   "onay": 244
+  },
+  "EK4RZ0KA.balon.kisa": {
+   "sha": "78e927238591",
+   "onay": 244
+  },
+  "EK4T40YP.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "EK4T40YP.balon.kisa": {
+   "sha": "f5856218e763",
+   "onay": 244
+  },
+  "EKAB0TB5.balon.kaynak": {
+   "sha": "14c52650c3f2",
+   "onay": 244
+  },
+  "EKAB0TB5.balon.kisa": {
+   "sha": "7c5a696c713b",
+   "onay": 244
+  },
+  "EKAEC0EF.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "EKAEC0EF.balon.kisa": {
+   "sha": "76949f2865b3",
+   "onay": 244
+  },
+  "EKAM5E4B.balon.gercekte": {
+   "sha": "78c665bf49c8",
+   "onay": 244
+  },
+  "EKAM5E4B.balon.kaynak": {
+   "sha": "6b64277fcb59",
+   "onay": 244
+  },
+  "EKAM5E4B.balon.kisa": {
+   "sha": "475c0ba25815",
+   "onay": 244
+  },
+  "EKAM5E4B.balon.oyunda": {
+   "sha": "27b7052f1334",
+   "onay": 244
+  },
+  "EKEHBYKZ.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "EKEHBYKZ.balon.kisa": {
+   "sha": "22097a6bc8e4",
+   "onay": 244
+  },
+  "EKFC0HVF.balon.kaynak": {
+   "sha": "6b64277fcb59",
+   "onay": 244
+  },
+  "EKFC0HVF.balon.kisa": {
+   "sha": "807ad5f6c205",
+   "onay": 244
+  },
+  "EKGDYMMW.balon.kaynak": {
+   "sha": "f30719fcff26",
+   "onay": 244
+  },
+  "EKGDYMMW.balon.kisa": {
+   "sha": "798743dc7a01",
+   "onay": 244
+  },
+  "EKNGXEPW.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "EKNGXEPW.balon.kisa": {
+   "sha": "74b3e9e9699f",
+   "onay": 244
+  },
+  "EKPT8WMH.balon.gercekte": {
+   "sha": "edc216e2a197",
+   "onay": 244
+  },
+  "EKPT8WMH.balon.kaynak": {
+   "sha": "3ad63979d7bb",
+   "onay": 244
+  },
+  "EKPT8WMH.balon.kisa": {
+   "sha": "b3c586afc764",
+   "onay": 244
+  },
+  "EKPT8WMH.balon.oyunda": {
+   "sha": "8e473657f555",
+   "onay": 244
+  },
+  "EKT800A0.balon.gercekte": {
+   "sha": "fbe95efc8172",
+   "onay": 244
+  },
+  "EKT800A0.balon.kaynak": {
+   "sha": "6b64277fcb59",
+   "onay": 244
+  },
+  "EKT800A0.balon.kisa": {
+   "sha": "b7d5091c7fbc",
+   "onay": 244
+  },
+  "EKT800A0.balon.oyunda": {
+   "sha": "72ff870172e7",
+   "onay": 244
+  },
+  "EKY78QTP.balon.kaynak": {
+   "sha": "6e8711c971df",
+   "onay": 244
+  },
+  "EKY78QTP.balon.kisa": {
+   "sha": "0c9e2905f513",
+   "onay": 244
+  },
+  "EKZ5NPQ1.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "EKZ5NPQ1.balon.kisa": {
+   "sha": "72f6ef798979",
+   "onay": 244
+  },
+  "EO3FX7NX.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "EO3FX7NX.balon.kisa": {
+   "sha": "ccc03d5f2efb",
+   "onay": 244
+  },
+  "EO5W0JAG.balon.gercekte": {
+   "sha": "4042335e74ef",
+   "onay": 244
+  },
+  "EO5W0JAG.balon.kaynak": {
+   "sha": "7ddc44c2ff6f",
+   "onay": 244
+  },
+  "EO5W0JAG.balon.kisa": {
+   "sha": "2339ee569a2c",
+   "onay": 244
+  },
+  "EO5W0JAG.balon.oyunda": {
+   "sha": "f392c8fefbee",
+   "onay": 244
+  },
+  "EO7R71Z3.balon.kaynak": {
+   "sha": "6b64277fcb59",
+   "onay": 244
+  },
+  "EO7R71Z3.balon.kisa": {
+   "sha": "1e6de5db398a",
+   "onay": 244
+  },
+  "EO8HTRNH.balon.kaynak": {
+   "sha": "4cbd787a94f2",
+   "onay": 244
+  },
+  "EO8HTRNH.balon.kisa": {
+   "sha": "d6d30097275c",
+   "onay": 244
+  },
+  "EOBG5JZM.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "EOBG5JZM.balon.kisa": {
+   "sha": "99715957e1d6",
+   "onay": 244
+  },
+  "EOCM0ZNH.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "EOCM0ZNH.balon.kisa": {
+   "sha": "a196843efb30",
+   "onay": 244
+  },
+  "EOFAFAQZ.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "EOFAFAQZ.balon.kisa": {
+   "sha": "928183135215",
+   "onay": 244
+  },
+  "EOH8K4VS.balon.kaynak": {
+   "sha": "6b64277fcb59",
+   "onay": 244
+  },
+  "EOH8K4VS.balon.kisa": {
+   "sha": "1b2b0b8d9204",
+   "onay": 244
+  },
+  "EOHH573Y.balon.kaynak": {
+   "sha": "6b64277fcb59",
+   "onay": 244
+  },
+  "EOHH573Y.balon.kisa": {
+   "sha": "1ebad44d016d",
+   "onay": 244
+  },
+  "EOK5SZ3D.balon.kaynak": {
+   "sha": "4cbd787a94f2",
+   "onay": 244
+  },
+  "EOK5SZ3D.balon.kisa": {
+   "sha": "5fb0bac24a73",
+   "onay": 244
+  },
+  "EOKTDM8S.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "EOKTDM8S.balon.kisa": {
+   "sha": "7b15095f8d8f",
+   "onay": 244
+  },
+  "EONR4SWY.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "EONR4SWY.balon.kisa": {
+   "sha": "892c5c172276",
+   "onay": 244
+  },
+  "EOW4J5Z9.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "EOW4J5Z9.balon.kisa": {
+   "sha": "4f3f6e402b69",
+   "onay": 244
+  },
+  "EOXH6TD0.balon.kaynak": {
+   "sha": "30a936eab2aa",
+   "onay": 244
+  },
+  "EOXH6TD0.balon.kisa": {
+   "sha": "15deabe8c01f",
+   "onay": 244
+  },
+  "EP02R34Y.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "EP02R34Y.balon.kisa": {
+   "sha": "07a3752d98c7",
+   "onay": 244
+  },
+  "EP0VR6DF.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "EP0VR6DF.balon.kisa": {
+   "sha": "1a118f47dc1c",
+   "onay": 244
+  },
+  "EP1Q1DVS.balon.kaynak": {
+   "sha": "6b64277fcb59",
+   "onay": 244
+  },
+  "EP1Q1DVS.balon.kisa": {
+   "sha": "1f3895e5b7a1",
+   "onay": 244
+  },
+  "EP2273S4.balon.kaynak": {
+   "sha": "21b208b77c20",
+   "onay": 244
+  },
+  "EP2273S4.balon.kisa": {
+   "sha": "5fe20d4494f9",
+   "onay": 244
+  },
+  "EP27B521.balon.kaynak": {
+   "sha": "6b64277fcb59",
+   "onay": 244
+  },
+  "EP27B521.balon.kisa": {
+   "sha": "ece088f7ad38",
+   "onay": 244
+  },
+  "EP2F65Z1.balon.kaynak": {
+   "sha": "7ddc44c2ff6f",
+   "onay": 244
+  },
+  "EP2F65Z1.balon.kisa": {
+   "sha": "b61e11304e76",
+   "onay": 244
+  },
+  "EP2GJ9NZ.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "EP2GJ9NZ.balon.kisa": {
+   "sha": "eb1a5e41b1b4",
+   "onay": 244
+  },
+  "EP2RQY8R.balon.kaynak": {
+   "sha": "871ed085446e",
+   "onay": 244
+  },
+  "EP2RQY8R.balon.kisa": {
+   "sha": "205728c62d98",
+   "onay": 244
+  },
+  "EP3G0FAK.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "EP3G0FAK.balon.kisa": {
+   "sha": "a8b4930b2e98",
+   "onay": 244
+  },
+  "EP3NEJB4.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "EP3NEJB4.balon.kisa": {
+   "sha": "7eb4e5bb946a",
+   "onay": 244
+  },
+  "EP5KAEQE.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "EP5KAEQE.balon.kisa": {
+   "sha": "369efaaa9ae3",
+   "onay": 244
+  },
+  "EP6642J8.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "EP6642J8.balon.kisa": {
+   "sha": "7f6d816fa7a5",
+   "onay": 244
+  },
+  "EP9TJWWG.balon.gercekte": {
+   "sha": "447558b2b1d4",
+   "onay": 244
+  },
+  "EP9TJWWG.balon.kaynak": {
+   "sha": "6b64277fcb59",
+   "onay": 244
+  },
+  "EP9TJWWG.balon.kisa": {
+   "sha": "fce5b6c02167",
+   "onay": 244
+  },
+  "EP9TJWWG.balon.oyunda": {
+   "sha": "cb8cad67d511",
+   "onay": 244
+  },
+  "EPAPREYX.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "EPAPREYX.balon.kisa": {
+   "sha": "24a3a19756d0",
+   "onay": 244
+  },
+  "EPE875A5.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "EPE875A5.balon.kisa": {
+   "sha": "694d7853ef8d",
+   "onay": 244
+  },
+  "EPFR14KA.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "EPFR14KA.balon.kisa": {
+   "sha": "e6daa3aa5fec",
+   "onay": 244
+  },
+  "EPG8RZZC.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "EPG8RZZC.balon.kisa": {
+   "sha": "be9ee017d6db",
+   "onay": 244
+  },
+  "EPGP1Q31.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "EPGP1Q31.balon.kisa": {
+   "sha": "684ab53b5c8e",
+   "onay": 244
+  },
+  "EPHQTNS7.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "EPHQTNS7.balon.kisa": {
+   "sha": "7a9ef26f573b",
+   "onay": 244
+  },
+  "EPMAMFDP.balon.kaynak": {
+   "sha": "14562f56c459",
+   "onay": 244
+  },
+  "EPMAMFDP.balon.kisa": {
+   "sha": "7de7adbbd4d3",
+   "onay": 244
+  },
+  "EPN6QZ4K.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "EPN6QZ4K.balon.kisa": {
+   "sha": "fcb036ab03cc",
+   "onay": 244
+  },
+  "EPP25TXA.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "EPP25TXA.balon.kisa": {
+   "sha": "0a22d33249f3",
+   "onay": 244
+  },
+  "EPPPYHXV.balon.kaynak": {
+   "sha": "6b64277fcb59",
+   "onay": 244
+  },
+  "EPPPYHXV.balon.kisa": {
+   "sha": "1f38c0d2754b",
+   "onay": 244
+  },
+  "EPVW7RME.balon.kaynak": {
+   "sha": "160b0730871a",
+   "onay": 244
+  },
+  "EPVW7RME.balon.kisa": {
+   "sha": "d84985e45426",
+   "onay": 244
+  },
+  "FK0Z4763.balon.kaynak": {
+   "sha": "099d7ab17543",
+   "onay": 244
+  },
+  "FK0Z4763.balon.kisa": {
+   "sha": "11c1eb495b59",
+   "onay": 244
+  },
+  "FK0ZTZCK.balon.kaynak": {
+   "sha": "85dfb080c4e8",
+   "onay": 244
+  },
+  "FK0ZTZCK.balon.kisa": {
+   "sha": "29ad4c032049",
+   "onay": 244
+  },
+  "FK1VJ0YB.balon.kaynak": {
+   "sha": "a007eee78e39",
+   "onay": 244
+  },
+  "FK1VJ0YB.balon.kisa": {
+   "sha": "538e67c435b8",
+   "onay": 244
+  },
+  "FK21ZV72.balon.kaynak": {
+   "sha": "6b64277fcb59",
+   "onay": 244
+  },
+  "FK21ZV72.balon.kisa": {
+   "sha": "5872422187f9",
+   "onay": 244
+  },
+  "FK24X5TE.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "FK24X5TE.balon.kisa": {
+   "sha": "dace385fb344",
+   "onay": 244
+  },
+  "FK5W04H5.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "FK5W04H5.balon.kisa": {
+   "sha": "0e543e8129f9",
+   "onay": 244
+  },
+  "FK66BPZD.balon.kaynak": {
+   "sha": "a007eee78e39",
+   "onay": 244
+  },
+  "FK66BPZD.balon.kisa": {
+   "sha": "a123bbbb00a6",
+   "onay": 244
+  },
+  "FK6JTC1W.balon.gercekte": {
+   "sha": "4618cec11054",
+   "onay": 244
+  },
+  "FK6JTC1W.balon.kaynak": {
+   "sha": "6b64277fcb59",
+   "onay": 244
+  },
+  "FK6JTC1W.balon.kisa": {
+   "sha": "d975fb5990a4",
+   "onay": 244
+  },
+  "FK6V5H73.balon.kaynak": {
+   "sha": "a7d15080300d",
+   "onay": 244
+  },
+  "FK6V5H73.balon.kisa": {
+   "sha": "c34c9b55d0ec",
+   "onay": 244
+  },
+  "FK7FSBQG.balon.kaynak": {
+   "sha": "7ab55c43d0bc",
+   "onay": 244
+  },
+  "FK7FSBQG.balon.kisa": {
+   "sha": "ab1893dff318",
+   "onay": 244
+  },
+  "FK9K7JWP.balon.kaynak": {
+   "sha": "7dd2eff56b98",
+   "onay": 244
+  },
+  "FK9K7JWP.balon.kisa": {
+   "sha": "5b49594703ec",
+   "onay": 244
+  },
+  "FK9NED8F.balon.kaynak": {
+   "sha": "9f585f66c683",
+   "onay": 244
+  },
+  "FK9NED8F.balon.kisa": {
+   "sha": "313f180c90ae",
+   "onay": 244
+  },
+  "FKEZ4MKK.balon.kaynak": {
+   "sha": "3d243c3b7235",
+   "onay": 244
+  },
+  "FKEZ4MKK.balon.kisa": {
+   "sha": "77665d2173cd",
+   "onay": 244
+  },
+  "FKFAAFPH.balon.kaynak": {
+   "sha": "dafefa84f512",
+   "onay": 244
+  },
+  "FKFAAFPH.balon.kisa": {
+   "sha": "9af31705fb8a",
+   "onay": 244
+  },
+  "FKFSJ7D8.balon.kaynak": {
+   "sha": "a71ce8055e5f",
+   "onay": 244
+  },
+  "FKFSJ7D8.balon.kisa": {
+   "sha": "110f29baba45",
+   "onay": 244
+  },
+  "FKFSJ7D8.sonuc_dil": {
+   "sha": "629e2ad24891",
+   "onay": 244
+  },
+  "FKHRHFWR.balon.kaynak": {
+   "sha": "a7d15080300d",
+   "onay": 244
+  },
+  "FKHRHFWR.balon.kisa": {
+   "sha": "8a8f34a8bf11",
+   "onay": 244
+  },
+  "FKKQSXCF.balon.kaynak": {
+   "sha": "a007eee78e39",
+   "onay": 244
+  },
+  "FKKQSXCF.balon.kisa": {
+   "sha": "4d243a71dbf2",
+   "onay": 244
+  },
+  "FKM0TA16.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "FKM0TA16.balon.kisa": {
+   "sha": "fb7a2f01be44",
+   "onay": 244
+  },
+  "FKM9T2E7.balon.kaynak": {
+   "sha": "faf928fc7e07",
+   "onay": 244
+  },
+  "FKM9T2E7.balon.kisa": {
+   "sha": "533fb2496dff",
+   "onay": 244
+  },
+  "FKPPYCCG.balon.kaynak": {
+   "sha": "6af29560ab76",
+   "onay": 244
+  },
+  "FKPPYCCG.balon.kisa": {
+   "sha": "9852af4c177f",
+   "onay": 244
+  },
+  "FKQGMQ0F.balon.kaynak": {
+   "sha": "a7d15080300d",
+   "onay": 244
+  },
+  "FKQGMQ0F.balon.kisa": {
+   "sha": "1491b6727f0f",
+   "onay": 244
+  },
+  "FKVERH4C.balon.kaynak": {
+   "sha": "f99d55642e9c",
+   "onay": 244
+  },
+  "FKVERH4C.balon.kisa": {
+   "sha": "a669ec6c5a3f",
+   "onay": 244
+  },
+  "FKVERH4C.sonuc_dil": {
+   "sha": "3bf8b9ba3263",
+   "onay": 244
+  },
+  "FKWJ4FXX.balon.kaynak": {
+   "sha": "1872e92e14dd",
+   "onay": 244
+  },
+  "FKWJ4FXX.balon.kisa": {
+   "sha": "f8583efad619",
+   "onay": 244
+  },
+  "FKX2S42B.balon.kaynak": {
+   "sha": "c7abceb82753",
+   "onay": 244
+  },
+  "FKX2S42B.balon.kisa": {
+   "sha": "3825a19b969b",
+   "onay": 244
+  },
+  "FKY52M35.balon.kaynak": {
+   "sha": "644971991083",
+   "onay": 244
+  },
+  "FKY52M35.balon.kisa": {
+   "sha": "e799ac1fc3d5",
+   "onay": 244
+  },
+  "FKZ0F78W.balon.kaynak": {
+   "sha": "66555d416f5a",
+   "onay": 244
+  },
+  "FKZ0F78W.balon.kisa": {
+   "sha": "3980ae53ae39",
+   "onay": 244
+  },
+  "FKZ639TW.balon.kaynak": {
+   "sha": "6e8711c971df",
+   "onay": 244
+  },
+  "FKZ639TW.balon.kisa": {
+   "sha": "e9c5b9e07c64",
+   "onay": 244
+  },
+  "FKZ75BWV.balon.kaynak": {
+   "sha": "1b5d0acdc139",
+   "onay": 244
+  },
+  "FKZ75BWV.balon.kisa": {
+   "sha": "ca4429c99405",
+   "onay": 244
+  },
+  "FNJD63KB.balon.kaynak": {
+   "sha": "7bedaba98843",
+   "onay": 244
+  },
+  "FNJD63KB.balon.kisa": {
+   "sha": "8fbd6b109b7e",
+   "onay": 244
+  },
+  "FNV27F6M.balon.kaynak": {
+   "sha": "e86f71e21542",
+   "onay": 244
+  },
+  "FNV27F6M.balon.kisa": {
+   "sha": "293ccc0eb23a",
+   "onay": 244
+  },
+  "FNZ6PKMD.balon.kaynak": {
+   "sha": "5944eca0662a",
+   "onay": 244
+  },
+  "FNZ6PKMD.balon.kisa": {
+   "sha": "8322c07d60ca",
+   "onay": 244
+  },
+  "KL7M7AC2.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "KL7M7AC2.balon.kisa": {
+   "sha": "e393f502805d",
+   "onay": 244
+  },
+  "KLEDXMQ0.balon.kaynak": {
+   "sha": "6b64277fcb59",
+   "onay": 244
+  },
+  "KLEDXMQ0.balon.kisa": {
+   "sha": "e7989a510af1",
+   "onay": 244
+  },
+  "KLFRHRG8.balon.kaynak": {
+   "sha": "3ad63979d7bb",
+   "onay": 244
+  },
+  "KLFRHRG8.balon.kisa": {
+   "sha": "087bbfd8b18c",
+   "onay": 244
+  },
+  "KLG8YCCX.balon.gercekte": {
+   "sha": "a9705e4675e5",
+   "onay": 244
+  },
+  "KLG8YCCX.balon.kaynak": {
+   "sha": "b4457e60983a",
+   "onay": 244
+  },
+  "KLG8YCCX.balon.kisa": {
+   "sha": "d426aa4ce258",
+   "onay": 244
+  },
+  "KLG8YCCX.balon.oyunda": {
+   "sha": "f85f0baf0bf8",
+   "onay": 244
+  },
+  "KLMKM9Z6.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "KLMKM9Z6.balon.kisa": {
+   "sha": "8f33dcccd45d",
+   "onay": 244
+  },
+  "KLTPS9FC.balon.gercekte": {
+   "sha": "3d03c49af206",
+   "onay": 244
+  },
+  "KLTPS9FC.balon.kaynak": {
+   "sha": "e3a841140098",
+   "onay": 244
+  },
+  "KLTPS9FC.balon.kisa": {
+   "sha": "23192e075a21",
+   "onay": 244
+  },
+  "KLTPS9FC.balon.oyunda": {
+   "sha": "bf8b6c8b30b1",
+   "onay": 244
+  },
+  "LK259C7F.balon.gercekte": {
+   "sha": "f27da6f87a4b",
+   "onay": 244
+  },
+  "LK259C7F.balon.kaynak": {
+   "sha": "163b2d58c8ab",
+   "onay": 244
+  },
+  "LK259C7F.balon.kisa": {
+   "sha": "bd19c6506529",
+   "onay": 244
+  },
+  "LK259C7F.balon.oyunda": {
+   "sha": "8ab6a381333b",
+   "onay": 244
+  },
+  "LK2ZH79B.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "LK2ZH79B.balon.kisa": {
+   "sha": "be5c202f9685",
+   "onay": 244
+  },
+  "LKAESA72.balon.kaynak": {
+   "sha": "163b2d58c8ab",
+   "onay": 244
+  },
+  "LKAESA72.balon.kisa": {
+   "sha": "5435fe5c6eb9",
+   "onay": 244
+  },
+  "LKAPXC38.balon.kaynak": {
+   "sha": "163b2d58c8ab",
+   "onay": 244
+  },
+  "LKAPXC38.balon.kisa": {
+   "sha": "1030e00cf122",
+   "onay": 244
+  },
+  "LKJJH18R.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "LKJJH18R.balon.kisa": {
+   "sha": "566e134d7611",
+   "onay": 244
+  },
+  "LKP727M5.balon.kaynak": {
+   "sha": "aafb9fd2a4d1",
+   "onay": 244
+  },
+  "LKP727M5.balon.kisa": {
+   "sha": "8edccd69a2aa",
+   "onay": 244
+  },
+  "LKQGRXRH.balon.kaynak": {
+   "sha": "6b64277fcb59",
+   "onay": 244
+  },
+  "LKQGRXRH.balon.kisa": {
+   "sha": "b9184749e58b",
+   "onay": 244
+  },
+  "MADCXY2M.balon.kaynak": {
+   "sha": "644971991083",
+   "onay": 244
+  },
+  "MADCXY2M.balon.kisa": {
+   "sha": "c5b81ed904a2",
+   "onay": 244
+  },
+  "MAG4JXT2.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "MAG4JXT2.balon.kisa": {
+   "sha": "d63c5cc812b6",
+   "onay": 244
+  },
+  "MAVJMJWV.balon.kaynak": {
+   "sha": "6b64277fcb59",
+   "onay": 244
+  },
+  "MAVJMJWV.balon.kisa": {
+   "sha": "f7dbdad1be44",
+   "onay": 244
+  },
+  "MJBX6HJ8.balon.kaynak": {
+   "sha": "4538744cb651",
+   "onay": 244
+  },
+  "MJBX6HJ8.balon.kisa": {
+   "sha": "eeaf1168165d",
+   "onay": 244
+  },
+  "MJDHV22M.balon.gercekte": {
+   "sha": "36f14b8eadd2",
+   "onay": 244
+  },
+  "MJDHV22M.balon.kaynak": {
+   "sha": "7d413823e1a9",
+   "onay": 244
+  },
+  "MJDHV22M.balon.kisa": {
+   "sha": "45ac9a2a9de1",
+   "onay": 244
+  },
+  "MJDHV22M.balon.oyunda": {
+   "sha": "a00859128414",
+   "onay": 244
+  },
+  "MJEZEG9C.balon.kaynak": {
+   "sha": "b07b208fc439",
+   "onay": 244
+  },
+  "MJEZEG9C.balon.kisa": {
+   "sha": "c44beab46d71",
+   "onay": 244
+  },
+  "MJK65FKS.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "MJK65FKS.balon.kisa": {
+   "sha": "c49920b776b4",
+   "onay": 244
+  },
+  "MJKS4MHN.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "MJKS4MHN.balon.kisa": {
+   "sha": "4c04a35336e8",
+   "onay": 244
+  },
+  "SZ1YFECZ.balon.kaynak": {
+   "sha": "86bbec132ecf",
+   "onay": 244
+  },
+  "SZ1YFECZ.balon.kisa": {
+   "sha": "cbec284fa898",
+   "onay": 244
+  },
+  "SZ1ZSKQ8.balon.kaynak": {
+   "sha": "30a936eab2aa",
+   "onay": 244
+  },
+  "SZ1ZSKQ8.balon.kisa": {
+   "sha": "27b958148081",
+   "onay": 244
+  },
+  "SZ2KPWKQ.balon.gercekte": {
+   "sha": "42c8af57b535",
+   "onay": 244
+  },
+  "SZ2KPWKQ.balon.kaynak": {
+   "sha": "4f98105ea6ab",
+   "onay": 244
+  },
+  "SZ2KPWKQ.balon.kisa": {
+   "sha": "9003a406963b",
+   "onay": 244
+  },
+  "SZ2KPWKQ.balon.oyunda": {
+   "sha": "c85a6d798edd",
+   "onay": 244
+  },
+  "SZ47FC7Q.balon.kaynak": {
+   "sha": "6b64277fcb59",
+   "onay": 244
+  },
+  "SZ47FC7Q.balon.kisa": {
+   "sha": "39532a04e14f",
+   "onay": 244
+  },
+  "SZ4W1VK2.balon.gercekte": {
+   "sha": "f640c2ee2c24",
+   "onay": 244
+  },
+  "SZ4W1VK2.balon.kaynak": {
+   "sha": "7ddc44c2ff6f",
+   "onay": 244
+  },
+  "SZ4W1VK2.balon.kisa": {
+   "sha": "667bbe8b6044",
+   "onay": 244
+  },
+  "SZ4W1VK2.balon.oyunda": {
+   "sha": "86a5a46b6d8b",
+   "onay": 244
+  },
+  "SZ5ZQNBT.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "SZ5ZQNBT.balon.kisa": {
+   "sha": "d99cb315ff48",
+   "onay": 244
+  },
+  "SZ6R7HA6.balon.kaynak": {
+   "sha": "4cbd787a94f2",
+   "onay": 244
+  },
+  "SZ6R7HA6.balon.kisa": {
+   "sha": "5db551854683",
+   "onay": 244
+  },
+  "SZ8VNN6W.balon.kaynak": {
+   "sha": "4cbd787a94f2",
+   "onay": 244
+  },
+  "SZ8VNN6W.balon.kisa": {
+   "sha": "85d701b00a1a",
+   "onay": 244
+  },
+  "SZ9YJ698.balon.kaynak": {
+   "sha": "6b64277fcb59",
+   "onay": 244
+  },
+  "SZ9YJ698.balon.kisa": {
+   "sha": "8a7c0f29f724",
+   "onay": 244
+  },
+  "SZAYXQBK.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "SZAYXQBK.balon.kisa": {
+   "sha": "3c7ccb4df74c",
+   "onay": 244
+  },
+  "SZDYJYT2.balon.kaynak": {
+   "sha": "30a936eab2aa",
+   "onay": 244
+  },
+  "SZDYJYT2.balon.kisa": {
+   "sha": "f09ecd9722d6",
+   "onay": 244
+  },
+  "SZEW1K34.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "SZEW1K34.balon.kisa": {
+   "sha": "f0d884672b8d",
+   "onay": 244
+  },
+  "SZGMA4E6.balon.kaynak": {
+   "sha": "30a936eab2aa",
+   "onay": 244
+  },
+  "SZGMA4E6.balon.kisa": {
+   "sha": "fc3d1f80fb30",
+   "onay": 244
+  },
+  "SZHA8KGQ.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "SZHA8KGQ.balon.kisa": {
+   "sha": "0164d0074789",
+   "onay": 244
+  },
+  "SZJR136R.balon.kaynak": {
+   "sha": "4cbd787a94f2",
+   "onay": 244
+  },
+  "SZJR136R.balon.kisa": {
+   "sha": "f316e42004b4",
+   "onay": 244
+  },
+  "SZK0XHNC.balon.kaynak": {
+   "sha": "14a9900390df",
+   "onay": 244
+  },
+  "SZK0XHNC.balon.kisa": {
+   "sha": "696b9235ac3e",
+   "onay": 244
+  },
+  "SZK570J4.balon.kaynak": {
+   "sha": "6e8711c971df",
+   "onay": 244
+  },
+  "SZK570J4.balon.kisa": {
+   "sha": "0eb5b179d272",
+   "onay": 244
+  },
+  "SZQRR08T.balon.kaynak": {
+   "sha": "6b64277fcb59",
+   "onay": 244
+  },
+  "SZQRR08T.balon.kisa": {
+   "sha": "b1e3567195f4",
+   "onay": 244
+  },
+  "SZX8KNCW.balon.gercekte": {
+   "sha": "48367fe03fca",
+   "onay": 244
+  },
+  "SZX8KNCW.balon.kaynak": {
+   "sha": "e075125bd54f",
+   "onay": 244
+  },
+  "SZX8KNCW.balon.kisa": {
+   "sha": "3e7214a6d8fa",
+   "onay": 244
+  },
+  "SZX8KNCW.balon.oyunda": {
+   "sha": "dd27056c4b2c",
+   "onay": 244
+  },
+  "SZXQEVMV.balon.kaynak": {
+   "sha": "30a936eab2aa",
+   "onay": 244
+  },
+  "SZXQEVMV.balon.kisa": {
+   "sha": "ac9156bd2c43",
+   "onay": 244
+  },
+  "SZY2F9NE.balon.kaynak": {
+   "sha": "57ce0904c1d2",
+   "onay": 244
+  },
+  "SZY2F9NE.balon.kisa": {
+   "sha": "5d48b21d7f3f",
+   "onay": 244
+  },
+  "UC280WX8.balon.gercekte": {
+   "sha": "b50bd219eeef",
+   "onay": 244
+  },
+  "UC280WX8.balon.kaynak": {
+   "sha": "0a5a6f23707c",
+   "onay": 244
+  },
+  "UC280WX8.balon.kisa": {
+   "sha": "b2bc2f394336",
+   "onay": 244
+  },
+  "UC280WX8.balon.oyunda": {
+   "sha": "f8505f80ac6d",
+   "onay": 244
+  },
+  "UC4CREN8.balon.kaynak": {
+   "sha": "6b64277fcb59",
+   "onay": 244
+  },
+  "UC4CREN8.balon.kisa": {
+   "sha": "efce710ba49c",
+   "onay": 244
+  },
+  "UC6C7ZMC.balon.kaynak": {
+   "sha": "6e8711c971df",
+   "onay": 244
+  },
+  "UC6C7ZMC.balon.kisa": {
+   "sha": "a7f6308dceec",
+   "onay": 244
+  },
+  "UC704WC1.balon.gercekte": {
+   "sha": "7dc69b887e5c",
+   "onay": 244
+  },
+  "UC704WC1.balon.kaynak": {
+   "sha": "aabebd8b943d",
+   "onay": 244
+  },
+  "UC704WC1.balon.kisa": {
+   "sha": "a7201385fbb4",
+   "onay": 244
+  },
+  "UC704WC1.balon.oyunda": {
+   "sha": "ce9712611e39",
+   "onay": 244
+  },
+  "UC7DCPHD.balon.kaynak": {
+   "sha": "6b64277fcb59",
+   "onay": 244
+  },
+  "UC7DCPHD.balon.kisa": {
+   "sha": "87cbcac9b4a6",
+   "onay": 244
+  },
+  "UC7ST2CV.balon.kaynak": {
+   "sha": "7bedaba98843",
+   "onay": 244
+  },
+  "UC7ST2CV.balon.kisa": {
+   "sha": "fd929a8d9079",
+   "onay": 244
+  },
+  "UC87PC5M.balon.kaynak": {
+   "sha": "a5d3b1154015",
+   "onay": 244
+  },
+  "UC87PC5M.balon.kisa": {
+   "sha": "e689a8bb0b6f",
+   "onay": 244
+  },
+  "UC997HYQ.balon.kaynak": {
+   "sha": "4747ca218b5d",
+   "onay": 244
+  },
+  "UC997HYQ.balon.kisa": {
+   "sha": "8f55c24212c7",
+   "onay": 244
+  },
+  "UC9FJB6Z.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "UC9FJB6Z.balon.kisa": {
+   "sha": "793078bcd145",
+   "onay": 244
+  },
+  "UCFVRK48.balon.gercekte": {
+   "sha": "b70121d31807",
+   "onay": 244
+  },
+  "UCFVRK48.balon.kaynak": {
+   "sha": "5944eca0662a",
+   "onay": 244
+  },
+  "UCFVRK48.balon.kisa": {
+   "sha": "fd580e58d515",
+   "onay": 244
+  },
+  "UCFVRK48.balon.oyunda": {
+   "sha": "9fe1d9b1c9b3",
+   "onay": 244
+  },
+  "UCG1S8PH.balon.gercekte": {
+   "sha": "e560ac7a9523",
+   "onay": 244
+  },
+  "UCG1S8PH.balon.kaynak": {
+   "sha": "2fae58a589ac",
+   "onay": 244
+  },
+  "UCG1S8PH.balon.kisa": {
+   "sha": "a0c5682ad291",
+   "onay": 244
+  },
+  "UCG1S8PH.balon.oyunda": {
+   "sha": "987b33ab1223",
+   "onay": 244
+  },
+  "UCGHJ635.balon.gercekte": {
+   "sha": "8ae2ac25f5ca",
+   "onay": 244
+  },
+  "UCGHJ635.balon.kaynak": {
+   "sha": "6b64277fcb59",
+   "onay": 244
+  },
+  "UCGHJ635.balon.kisa": {
+   "sha": "9fa1f0a138c6",
+   "onay": 244
+  },
+  "UCGHJ635.balon.oyunda": {
+   "sha": "92c831a2067f",
+   "onay": 244
+  },
+  "UCJEQ7VY.balon.kaynak": {
+   "sha": "7c04d43dbdf6",
+   "onay": 244
+  },
+  "UCJEQ7VY.balon.kisa": {
+   "sha": "50bd82f6c54b",
+   "onay": 244
+  },
+  "UCK6ZFCB.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "UCK6ZFCB.balon.kisa": {
+   "sha": "71cbf18d52b7",
+   "onay": 244
+  },
+  "UCNDBFY2.balon.kaynak": {
+   "sha": "7a0c5c908325",
+   "onay": 244
+  },
+  "UCNDBFY2.balon.kisa": {
+   "sha": "89a45b352713",
+   "onay": 244
+  },
+  "UCNYBEXR.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "UCNYBEXR.balon.kisa": {
+   "sha": "8e5a38b89f3c",
+   "onay": 244
+  },
+  "UCQEA6BF.balon.kaynak": {
+   "sha": "d461d6b2c4d0",
+   "onay": 244
+  },
+  "UCQEA6BF.balon.kisa": {
+   "sha": "31f750c1980d",
+   "onay": 244
+  },
+  "UCR3HAF1.balon.kaynak": {
+   "sha": "b1719713b6c7",
+   "onay": 244
+  },
+  "UCR3HAF1.balon.kisa": {
+   "sha": "541a16c519ef",
+   "onay": 244
+  },
+  "UCT88WB1.balon.kaynak": {
+   "sha": "6b64277fcb59",
+   "onay": 244
+  },
+  "UCT88WB1.balon.kisa": {
+   "sha": "ad4a7d73479a",
+   "onay": 244
+  },
+  "UCTTGB56.balon.kaynak": {
+   "sha": "5944eca0662a",
+   "onay": 244
+  },
+  "UCTTGB56.balon.kisa": {
+   "sha": "71ac6140963b",
+   "onay": 244
+  },
+  "UCVGN0WK.balon.kaynak": {
+   "sha": "6b64277fcb59",
+   "onay": 244
+  },
+  "UCVGN0WK.balon.kisa": {
+   "sha": "c4f35681a8d2",
+   "onay": 244
+  },
+  "UCWK1RMT.balon.gercekte": {
+   "sha": "47b08abbcc1f",
+   "onay": 244
+  },
+  "UCWK1RMT.balon.kaynak": {
+   "sha": "a5d3b1154015",
+   "onay": 244
+  },
+  "UCWK1RMT.balon.kisa": {
+   "sha": "518a8b24e539",
+   "onay": 244
+  },
+  "UCWK1RMT.balon.oyunda": {
+   "sha": "4bcea51759f0",
+   "onay": 244
+  },
+  "UCZQT3MN.balon.kaynak": {
+   "sha": "b45967f833b6",
+   "onay": 244
+  },
+  "UCZQT3MN.balon.kisa": {
+   "sha": "bfb81ee67daf",
+   "onay": 244
+  }
+ },
+ "bekleyen": {
+  "FK6JTC1W.balon.oyunda": {
+   "sha": "6a784f654022",
+   "neden": "Onay 244 içerik notu: «SOL 150» kaynakta 140 (grid-feed.service.ts FALLBACK_PRICES solana 140; iOS «$150 if none» 8edc7f42'de kalktı). Yeni bayt yazanın; TR onayı bekliyor."
+  }
+ },
+ "onaysiz": {
+  "AT5HM347.sonuc_dil": "12196e59b6ee",
+  "ATGXFPPC.sonuc_dil": "5c74bfd47adf",
+  "ATHA6SH8.sonuc_dil": "609321a3a4a3",
+  "ATMA1ZT3.sonuc_dil": "98187d6699d0",
+  "ATTNMX1G.sonuc_dil": "e254e612dfb2",
+  "ATVF1KRV.sonuc_dil": "311bd4cb283c",
+  "BA57ZPK3.sonuc_dil": "e3414bd5ee01",
+  "FK0Z4763.sonuc_dil": "cf8dc420badc",
+  "FK1VJ0YB.sonuc_dil": "b679ad58dcc3",
+  "FK66BPZD.sonuc_dil": "443c45c1bd4b",
+  "FK6V5H73.sonuc_dil": "295820e91220",
+  "FK7FSBQG.sonuc_dil": "5f8781ddae29",
+  "FK9K7JWP.sonuc_dil": "7b074d93081f",
+  "FK9NED8F.sonuc_dil": "ba863e16415e",
+  "FKEZ4MKK.sonuc_dil": "5e2626a8d63f",
+  "FKFAAFPH.sonuc_dil": "87caed23c1e1",
+  "FKHRHFWR.sonuc_dil": "812a34f4b64e",
+  "FKKQSXCF.sonuc_dil": "31420e2aed5f",
+  "FKM9T2E7.sonuc_dil": "4538bdcac3f3",
+  "FKPPYCCG.sonuc_dil": "d7e11ca7b247",
+  "FKQGMQ0F.sonuc_dil": "5ecfb9f0db77",
+  "FKWJ4FXX.sonuc_dil": "d8d0c9347f4c",
+  "FKX2S42B.sonuc_dil": "d31551c6b2d9",
+  "FKY52M35.sonuc_dil": "fc7012c54834",
+  "FKZ75BWV.sonuc_dil": "83542d004b0a",
+  "FNV27F6M.sonuc_dil": "30b7a2f1daa6",
+  "KLG8YCCX.sonuc_dil": "994a7d2e4999",
+  "KLTPS9FC.sonuc_dil": "d34cd0b6cdb1",
+  "MADCXY2M.sonuc_dil": "a7df9cfad05e",
+  "MJDHV22M.sonuc_dil": "dcb015a47bd4",
+  "SZ1YFECZ.sonuc_dil": "43bd63766cd9",
+  "SZX8KNCW.sonuc_dil": "8012bf8eb533",
+  "UC704WC1.sonuc_dil": "467c8658fd52",
+  "UCT88WB1.gercek_karsilik": "4c03302638f5"
+ }
+}

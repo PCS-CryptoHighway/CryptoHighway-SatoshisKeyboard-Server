@@ -1,0 +1,12 @@
+# X54 · Onay 244 (kaynak izi TR alanları) mutasyon karnesi — 2026-11-07, taban Server sk 2d682ed9 + X54
+# Koşu: python3 tools/nobet/x54_mutasyon.py <kök> <rootDir'li saf jest ayarı> (DB yok; mühür testi saf)
+# Temiz hâl: ek_391 ✅ · işlem sözü ✅ · ek-391.test + kaynak-izi-tr-onay.test 14/14 yeşil.
+m01-long-da-geri	ÖLDÜ	ek_391 Y3 (kesmeli cins isim; taban artık kayit.json satırı taşımıyor)
+m02-spot-ta-geri	ÖLDÜ	ek_391 Y3
+m03-sonuc-dil-y9	ÖLDÜ	ek_391 Y3 (ölçüm satırı sonuc_dil.tr de taranıyor)
+m04-trading-geri	ÖLDÜ	işlem sözü T1 (API_SABITI istisnası kapandı)
+m05-taban-geri	ÖLDÜ	ek-391.test K7 (tabana kayit.json satırı dönemez)
+m06-balon-bayt-degisti	ÖLDÜ	mühür M2 (onaydan sonra değişen bayt)
+m07-muhursuz-yeni-kayit	ÖLDÜ	mühür M1 + V (yeni kayıt onaysız inemez)
+m08-balon-onaysiza	ÖLDÜ	mühür M4 (balon onaysız bölümde duramaz)
+öldü 8 / 8

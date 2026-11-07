@@ -41,13 +41,6 @@ src/content/sk/info-tr/train.icerik.tr.json	sayfalar.train.ders.p05.nasil[7]	sto
 src/content/sk/info-tr/train.icerik.tr.json	sayfalar.train.ders.p08.nasil[6]	short
 src/content/sk/info-tr/vote.icerik.tr.json	sayfalar.vote.lock.nasil[2]	key
 src/content/sk/info-tr/vote.icerik.tr.json	sayfalar.vote.markets.nasil[0]	oracle
-src/content/sk/kaynak-izi/kayit.json	kayitlar[127].balon.kisa.tr	slot
-src/content/sk/kaynak-izi/kayit.json	kayitlar[147].balon.kisa.tr	spot
-src/content/sk/kaynak-izi/kayit.json	kayitlar[169].balon.kisa.tr	perpetual
-src/content/sk/kaynak-izi/kayit.json	kayitlar[50].balon.kisa.tr	long
-src/content/sk/kaynak-izi/kayit.json	kayitlar[50].balon.kisa.tr	tick
-src/content/sk/kaynak-izi/kayit.json	kayitlar[71].balon.kisa.tr	tick
-src/content/sk/kaynak-izi/kayit.json	kayitlar[80].balon.kisa.tr	spot
 src/content/sk/marka/sozluk.json	kurallar.tr[11][0]	swap
 src/content/sk/marka/sozluk.json	roller.tr.predictionArcade	arcade
 src/content/sk/marka/sozluk.json	roller.tr.priceOracle	oracle

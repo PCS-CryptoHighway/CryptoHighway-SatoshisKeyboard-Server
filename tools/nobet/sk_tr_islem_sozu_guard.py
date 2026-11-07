@@ -67,7 +67,8 @@ Türkçe harf (ı/İ) git grep'te katlanmaz → tarama Python `re` (UTF-8) ile.
 
 ═══ İSTİSNALAR (adıyla, dar) ═════════════════════════════════════════════════
   MARKA      "TradingView" · "Trading MCP" — ürün adı (`marka/sozluk.json`), çevrilmez.
-  API_SABITI Binance `status` değeri "TRADING" — iki ölçüm sonucunda, değer bayt bayt.
+  API_SABITI boş (X54 · Onay 244 E-2): iki ölçüm satırı «12/12 işlemde» · «üçü de işlemde» oldu (KARAR 103 a);
+             ham Binance «TRADING» yalnız `sonuc`/`kanit`ta (oyuncuya gitmez). İstisna geri gelirse yeniden onay ister.
   BARTER     "takas edilemez" üçlüsü + `ch.item.offers` takas satırları (eşyaya eşya).
   DOV_MECAZ  T5 "döv" yalnız reforge rolünü bağlar (KARAR 57 f). Rol dışı iki seed betimi bayt
              bayt geçer: ITM_003 EN "Street-forged." (bıçağın demirci dövmesi, eşya tadı) ·
@@ -124,10 +125,7 @@ GATE_YANLIS = re.compile(r"k[iİ]l[iİ][td]|kontrol|ge[çÇ][iİı][td]", re.IGN
 KAPI = re.compile(r"kap[ıI]", re.IGNORECASE)
 
 MARKA = ("TradingView", "Trading MCP")
-API_SABITI = {
-    "kaynak-izi:FKFSJ7D8.sonuc_dil": "12/12 TRADING",
-    "kaynak-izi:FKVERH4C.sonuc_dil": "üçü de TRADING",
-}
+API_SABITI: dict[str, str] = {}  # X54 · Onay 244 E-2: «TRADING» ölçüm satırları TR'ye çekildi
 DOV_MECAZ = {
     "seed:ITEM_TR.ITM_003": "Sokakta dövülmüş. Sade. Etkili.",
     "seed:GAME_TR.MERGEFALL": "Parçalar düşer. Sen onları tek parçaya döversin.",
