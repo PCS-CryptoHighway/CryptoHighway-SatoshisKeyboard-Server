@@ -2320,7 +2320,8 @@ export function adimEkle(b: Birikim, adim: KalipAdimi<unknown>, mumMs?: number):
  */
 const alti = (x: number) => Number(x.toFixed(6));
 
-function dolumDogrula(d: KalipDolumu): KalipDolumu {
+/** X15: dışa açık — dolum fikstürü (`tests/sk/sk-train-p11-dolum-fikstur.test.ts`) üretimin AYNI doğrulama + DB biçimini kullansın. */
+export function dolumDogrula(d: KalipDolumu): KalipDolumu {
   const ok =
     Number.isFinite(d.zamanMs) && Number.isFinite(d.fiyat) && d.fiyat > 0 && Number.isFinite(d.adet) && d.adet > 0 &&
     (d.yon === 'BUY' || d.yon === 'SELL') && Number.isSafeInteger(d.ucretP1x) && d.ucretP1x >= 0 && typeof d.kaynak === 'string' && d.kaynak.length > 0;
@@ -2329,7 +2330,7 @@ function dolumDogrula(d: KalipDolumu): KalipDolumu {
   return { ...d, kaynak: kaynakBicimi(d.kaynak) }; // tek biçim: `aggTrade:<id>` → `gecmis-aggTrades:<id>`
 }
 
-const dolumVerisi = (d: KalipDolumu) => ({
+export const dolumVerisi = (d: KalipDolumu) => ({
   zaman: new Date(d.zamanMs), fiyat: new Prisma.Decimal(d.fiyat.toFixed(6)), adet: new Prisma.Decimal(d.adet.toFixed(6)),
   yon: d.yon, ucretP1x: BigInt(d.ucretP1x), kaynak: d.kaynak,
 });

@@ -1,0 +1,141 @@
+{
+ "kaynak": "Server · tests/sk/sk-train-p11-dolum-fikstur.test.ts · vektör tests/sk/train/vektorler/p11.json › p11-1m-0.5x-0 (gerçek BTCUSDT; giriş Binance 1s canlı örneği, çıkış gerçek aggTrade) · tpSlKalibi.ac + BellekTurMotoru · dolumDogrula → dolumVerisi → turDtoTemiz · kimlik alanları (id · sira) sabit test değeri; kapanan turun gorunurDurum alanı bu fikstürde null (ölçülmedi, yalnız dolum içindir)",
+ "acik": {
+  "id": "fikstur-p11-tur",
+  "sira": 1,
+  "kalip": "tp-sl-tur",
+  "durum": "ACIK",
+  "sembol": "BTCUSDT",
+  "aralik": "1s",
+  "acilisMumMs": null,
+  "kapanisMumMs": null,
+  "karar": {
+   "iv": "1m",
+   "slAtr": 0.5
+  },
+  "sonuc": null,
+  "netP1x": null,
+  "ucretP1x": 4519,
+  "oyuncuKarari": true,
+  "kararAni": "2026-11-05T08:00:00.999Z",
+  "kapatan": null,
+  "sinyalId": null,
+  "olusturuldu": "2026-11-05T08:00:00.999Z",
+  "kapandi": null,
+  "dolumlar": [
+   {
+    "zaman": "2026-11-05T08:00:00.999Z",
+    "fiyat": "80358.96",
+    "adet": "0.562306",
+    "yon": "BUY",
+    "ucretP1x": 4519,
+    "kaynak": "canli-1s"
+   }
+  ],
+  "gorunurDurum": {
+   "ders": "P11",
+   "faz": "pozisyon",
+   "sembol": "BTCUSDT",
+   "yon": "LONG",
+   "atr": 34.27669538924833,
+   "giris": 80358.96,
+   "girisMs": 1793865600999,
+   "tp": 80393.23669538925,
+   "sl": 80341.82165230539,
+   "bitisMs": null,
+   "pencereBitisMs": null,
+   "baslangic": null,
+   "iz": null,
+   "plan": {
+    "hedefNetP1x": -7112,
+    "stopNetP1x": -10000,
+    "rrBrut": 2,
+    "rrNet": -0.711179265050381,
+    "basaBas": {
+     "d": 160.8787987987988,
+     "p": 0.20020020020020018,
+     "x": 4.693532937520637
+    }
+   },
+   "canli": null,
+   "iv": "1m",
+   "ucretOrani": 0.9036300517351954,
+   "kapatIstegiMs": null
+  }
+ },
+ "kapanan": {
+  "id": "fikstur-p11-tur",
+  "sira": 1,
+  "kalip": "tp-sl-tur",
+  "durum": "KAPANDI",
+  "sembol": "BTCUSDT",
+  "aralik": "1s",
+  "acilisMumMs": 1793865601325,
+  "kapanisMumMs": 1793865621157,
+  "karar": {
+   "iv": "1m",
+   "slAtr": 0.5
+  },
+  "sonuc": {
+   "cikis": 80393.23669538925,
+   "cikisNedeni": "TP",
+   "cikisKaynagi": "gecmis-aggTrades:4107150714",
+   "cikisFiyatiKurali": "seviye",
+   "yaklasik": false,
+   "cikisMs": 1793865621157,
+   "ders": "P11",
+   "res": "TP",
+   "entry": 80358.96,
+   "atr": 34.27669538924833,
+   "a": 1,
+   "b": 0.5,
+   "tp": 80393.23669538925,
+   "sl": 80341.82165230539,
+   "qty": 0.56230594676901,
+   "brutP1x": 1928,
+   "ucretP1x": 9040,
+   "nTpP1x": -7112,
+   "nSlP1x": -10000,
+   "rrG": 2,
+   "rrN": -0.711179265050381,
+   "basaBas": {
+    "d": 160.8787987987988,
+    "p": 0.20020020020020018,
+    "x": 4.693532937520637
+   },
+   "t0": 1793865600999,
+   "t1": 1793865621157,
+   "sureS": 20.158,
+   "iv": "1m",
+   "ucretOrani": 0.904,
+   "stopYuzde": 0.02132723929555732
+  },
+  "netP1x": -7112,
+  "ucretP1x": 9040,
+  "oyuncuKarari": true,
+  "kararAni": "2026-11-05T08:00:00.999Z",
+  "kapatan": "SUNUCU",
+  "sinyalId": null,
+  "olusturuldu": "2026-11-05T08:00:00.999Z",
+  "kapandi": "2026-11-05T08:00:26.157Z",
+  "dolumlar": [
+   {
+    "zaman": "2026-11-05T08:00:00.999Z",
+    "fiyat": "80358.96",
+    "adet": "0.562306",
+    "yon": "BUY",
+    "ucretP1x": 4519,
+    "kaynak": "canli-1s"
+   },
+   {
+    "zaman": "2026-11-05T08:00:21.157Z",
+    "fiyat": "80393.236695",
+    "adet": "0.562306",
+    "yon": "SELL",
+    "ucretP1x": 4521,
+    "kaynak": "gecmis-aggTrades:4107150714"
+   }
+  ],
+  "gorunurDurum": null
+ }
+}
