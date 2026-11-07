@@ -1301,7 +1301,7 @@
    "balon": {
     "kisa": {
      "en": "Arena: equal VIRTUAL $1,000 balance, 60/180/300 s duels, rating 1200 with K = 32, a 20-player royale every 10 min.",
-     "tr": "Arena: herkese eşit sanal $1.000 bakiye, 60/180/300 sn düello, 1.200 puan ve K = 32, her 10 dk'da 20 oyunculu Royale maçı."
+     "tr": "Arena: aynı yatırılan sanal $1.000, 60/180/300 sn düello, 1.200 puan ve K = 32, her 10 dk'da 20 oyunculu Royale maçı."
     },
     "kaynak": {
      "en": "Game setting · no decision record",

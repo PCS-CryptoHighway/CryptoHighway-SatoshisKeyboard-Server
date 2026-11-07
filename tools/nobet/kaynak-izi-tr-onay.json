@@ -161,10 +161,6 @@
    "sha": "d461d6b2c4d0",
    "onay": 244
   },
-  "BKMFT8FD.balon.kisa": {
-   "sha": "0f140ec01b3c",
-   "onay": 244
-  },
   "BKX7EWXZ.balon.kaynak": {
    "sha": "6b64277fcb59",
    "onay": 244
@@ -1646,7 +1642,12 @@
    "onay": 244
   }
  },
- "bekleyen": {},
+ "bekleyen": {
+  "BKMFT8FD.balon.kisa": {
+   "sha": "9b4292e54043",
+   "neden": "KARAR 57 e: Arena $1.000'ı stake rolü («yatırılan»); Onay 244 baytı «$1.000 bakiye» tr-info-tpsl-pazar A1/A2'yi ihlal etti. Yeni bayt yazanın (arena ⓘ «aynı yatırılan $1.000» kalıbı + 244'ün 1.200 binlik noktası); TR Onay 246 bekliyor."
+  }
+ },
  "onaysiz": {
   "AT5HM347.sonuc_dil": "12196e59b6ee",
   "ATGXFPPC.sonuc_dil": "5c74bfd47adf",
