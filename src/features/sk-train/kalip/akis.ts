@@ -134,7 +134,7 @@ export interface AkisOlcusu {
   alinan: number; satilan: number
   dX: number; pX: number; atr: number
   okuma: AkisOkumaKodu
-  /** W'nin 15 × 1m şeridi: dakika açılışı + pencere başından birikimli (alınan − satılan = Σ 2·tb − v). */
+  /** W'nin 15 × 1m şeridi: dakika açılışı + pencere başından birikimli Σ(alınan_i − satılan_i). */
   seri: Array<{ dakikaMs: number; birikimli: number }>
 }
 
@@ -150,10 +150,14 @@ export function akisOlc(c: Pick<AkisSabitleri, 'winMs' | 'iv1Ms' | 'dFlat' | 'pF
   if (!(v > 0) || !(tb >= 0) || tb > v) return null
   const o = sayi(mum15.o), cl = sayi(mum15.c)
   const alinan = tb, satilan = v - tb
-  const dX = (alinan - satilan) / v
+  const dX = (alinan - satilan) / (alinan + satilan) // vektör formülü (C-P18 `formul.olcu`), pilot d/(buy+sell) ile float-birebir
   const pX = (cl - o) / atr
   let birikimli = 0
-  const seri = mumlar1.map((m) => ((birikimli += 2 * sayi(m.takerAlis) - sayi(m.hacim)), { dakikaMs: m.acilisMs, birikimli }))
+  const seri = mumlar1.map((m) => {
+    const a = sayi(m.takerAlis)
+    birikimli += a - (sayi(m.hacim) - a) // alınan_i − satılan_i (vektör `formul.serit`, pilot buy − sell)
+    return { dakikaMs: m.acilisMs, birikimli }
+  })
   return { o, c: cl, v, tb, alinan, satilan, dX, pX, atr, okuma: akisOkuma(c, pX, dX), seri }
 }
 
