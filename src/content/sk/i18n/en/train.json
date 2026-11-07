@@ -646,6 +646,7 @@
  "p14.karne.kayittan": "from record {{p1}}",
  "p14.karne.ikiPlan": "TWO PLANS",
  "p14.karne.not": "The result is what the market gave in this campaign. It does not say which plan is better in general.",
+ "p14.karne.nakitBitis": "on {{p1}} · end price {{p2}}",
  "p14.giris.suruyor": "IN PROGRESS",
  "p14.giris.adimSiradaki": "Step {{p1}}/{{p2}} · next in {{p3}}",
  "p14.giris.tumAdimlar": "All steps in · ends in {{p1}}",

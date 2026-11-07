@@ -26,7 +26,7 @@
    "en",
    "tr"
   ],
-  "anahtar": 1750,
+  "anahtar": 1751,
   "grup": {
    "bar": 9,
    "deneme": 22,
@@ -55,61 +55,16 @@
    "caravan": 7,
    "ors": 88,
    "paket": 63,
-   "train": 765
+   "train": 766
   },
   "bekleyen": {
    "tr": []
   },
   "onaysiz": {
    "tr": [
-    "train:p14.defter.adim",
-    "train:p14.defter.baslik",
-    "train:p14.defter.gosterge",
-    "train:p14.defter.gostergeYok",
     "train:p14.defter.kayit",
-    "train:p14.defter.not.dry",
-    "train:p14.defter.not.nobuy",
-    "train:p14.defter.not.nogauge",
     "train:p14.defter.sayac_one",
-    "train:p14.defter.sayac_other",
-    "train:p14.defter.void",
-    "train:p14.giris.adimSiradaki",
-    "train:p14.giris.baslamadi",
-    "train:p14.giris.karneHazir",
-    "train:p14.giris.seferYok",
-    "train:p14.giris.suruyor",
-    "train:p14.giris.tumAdimlar",
-    "train:p14.gosterge.bos",
-    "train:p14.gosterge.kisa",
-    "train:p14.karne.bos",
-    "train:p14.karne.dolum",
-    "train:p14.karne.ikiPlan",
-    "train:p14.karne.kalanNakit",
-    "train:p14.karne.kayittan",
-    "train:p14.karne.nakitTukendi",
-    "train:p14.karne.not",
-    "train:p14.karne.ucuzAdim",
-    "train:p14.karne.voidAdim",
-    "train:p14.kosu.adimAni",
-    "train:p14.kosu.adimNN",
-    "train:p14.kosu.bitisAni",
-    "train:p14.kosu.bitisKayittan",
-    "train:p14.kosu.bitti",
-    "train:p14.kosu.cevrimdisiAdim",
-    "train:p14.kosu.cevrimdisiBekliyor",
-    "train:p14.kosu.fark",
-    "train:p14.kosu.grafikBos",
-    "train:p14.kosu.karneOk",
-    "train:p14.kosu.planla",
-    "train:p14.kosu.seferTamam",
-    "train:p14.kosu.seferYok",
-    "train:p14.kosu.siradaki",
-    "train:p14.kur.aktif",
-    "train:p14.kur.alimYokCanli",
-    "train:p14.kur.alimYokGosterge",
-    "train:p14.kur.aliniyor",
-    "train:p14.kur.cevrimdisi",
-    "train:p14.secimRozet"
+    "train:p14.defter.sayac_other"
    ]
   },
   "cogul": {
@@ -2708,6 +2663,16 @@
     ]
    },
    "train:p14.defter.sayac_other": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:p14.karne.nakitBitis": {
     "en": [
      "%1$@",
      "%2$@"

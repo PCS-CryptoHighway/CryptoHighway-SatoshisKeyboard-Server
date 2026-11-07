@@ -569,7 +569,8 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     // KARAR 138 (orkestra 11-07): başlık i18n kataloğundan (`train:push.baslik.p16`), TR Onay 231'e dek onaysız defterde
     expect([EN['push.baslik.p16'], TR['push.baslik.p16']]).toEqual(['Train · impulse call', 'Train · itki çağrısı']);
     const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
-    expect(manifest.i18n.onaysiz.tr).toEqual([]); // Onay 231 ONAY (üç satır mühürlü, «onay 231»)
+    // S-P14-2dm: defterde başka dilimin onay bekleyen sözü olabilir (P14 548 eki) → bu iddia yalnız Onay 231'in üç satırına bakar.
+    expect(manifest.i18n.onaysiz.tr.filter((k: string) => k.startsWith('train:push.baslik.') || k === 'train:p15.karne.bos')).toEqual([]); // Onay 231 ONAY (üç satır mühürlü, «onay 231»)
     expect(turOlayiPushMetni('cagri', 'P03', 'LONG', 'BTCUSDT', an)).toEqual({
       en: { baslik: 'Train · range break', govde: 'P03 · LONG BTCUSDT · until 10:15:42 UTC' },
       tr: { baslik: 'Train · kırılım', govde: "P03 · LONG BTCUSDT · 10:15:42 UTC'ye kadar" },

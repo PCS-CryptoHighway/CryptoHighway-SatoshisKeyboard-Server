@@ -1,5 +1,12 @@
 # DURUM — Server
 
+## 2026-11-07 · 542 · S-P14-2dm — Onay 233 mührü (45 söz) + iki bayt kararı · dal `sk-p14-2d` · **iniş orkestranın; iOS aynası 548 (I-P14b)**
+- **Onay 233** (`DENETIM-TR-ONAY-233.md`, başka göz): 45/45 ONAY. Orkestra KARARLARI: (a) P14 karnesi kendi anahtarı `train:p14.karne.nakitBitis` EN «on {{p1}} · end price {{p2}}» / TR «nakit {{p1}} · bitiş fiyatı {{p2}}» (P14 kurulumu «NAKİT»); ortak `ikiplan.tutarBitis` P06'da aynen «tutar …». (b) ortak `ikiplan.berabere` TR «BERABERE {{p1}}» → «NEREDEYSE BERABERE {{p1}}» (P06 + P14; EN «NEAR TIE» aynen; fark sıfır değil, KARAR 10; iki dersin cümlesi zaten «Neredeyse berabere»).
+- **Onay 190 #14:** mühür iOS'ta (`Localizable.strings` TR sha) — Server'da bu anahtarın mührü yoktu; yeni bayt Server'da ONAY_233'te (gerekçe yorumda: Onay 233 b). iOS mührü + aynası 548'e bildirildi; RN aynası da aynı bayt ister.
+- **Mühür:** `sk-train-p14-sozlesme` ONAY_233 (45 + `nakitBitis` + `ikiplan.berabere`, TR + EN sha256[:12]); `YENIDEN` listesinden `ikiplan.tutarBitis` çıktı (P14 artık kendi anahtarını çeker). Mühür mutantı (berabere eski bayt) kırmızı.
+- **Rebase 91266e1b (P15-3am · P16-M):** çakışmalar index.json · soz-374 · p14-sozlesme (taban `train:p14.` süzgeci korundu) · DURUM; manifest üreteçle 1746, fark 0. `sk-train-etiket` S-P16-M «defter boş» iddiası Onay 231'in kendi üç anahtarına daraltıldı (P14 eki ayrı onay bekliyor). Kilitli hedefli 75 süit + pre-push 27 KAPI KIRMIZI YOK.
+- **Defter:** 48 → 3 — kalan yalnız 548 eki (`p14.defter.sayac_{one,other}` · `p14.defter.kayit`); Onay 233 okumasına girmedi, **ayrı onay** bekler (`tr-dilim-166` C4 dar beklemesi `ONAY_233_BEKLEYEN` onunla kalkar). Manifest üreteçle 1743, `--denetle` fark 0.
+
 ## 2026-11-07 · 542 · S-P14-2d — P14 kare 3 · kare 4 · giriş durumunun eksik 45 pilot sözü (544 I-P14b bulgusu) · dal `sk-p14-2d` ← 8dacc098 · **iniş orkestranın**
 - **Kaynak:** 544'ün `P14b-eksik-sozler-544.md` listesi (45 `T()` çifti) + pilot statik HTML taraması (kare 3/4 başlıkları) + listede olmayan :720 şablonu. Pilot `icerik/pilotlar/P14-Y032-degerleme-hizi.html` baytları.
 - **Yeniden kullanıldı (aynı rol aynı söz, KARAR 57; yeni anahtar yok):** :526 `p14.gosterge.deger` · :528 `p14.serit.pay` (liste #1/#3/#4) · :586 `ikiplan.fiyatBekleniyor` · :604 `ikiplan.biter` · :663 `ikiplan.bekleyenCumle` (#36) · :670 `ikiplan.tutarBitis` (#37/#38) · :721 `durum.bitti` · kare 3 `ikiplan.bastanBeri`. Kare 4 satır başlıkları (`ikiplan.ortUcret/sonDeger/brut/net/enKotu/enIyi/ondeBitis/bitis`) zaten katalogda.

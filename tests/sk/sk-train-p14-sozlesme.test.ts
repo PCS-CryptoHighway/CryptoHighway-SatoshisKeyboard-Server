@@ -189,10 +189,66 @@ describe('S-P14-1 · 17 `train:p14.*` sözü', () => {
     [':586', 'ikiplan.fiyatBekleniyor', 'WAITING FOR PRICE'],
     [':604', 'ikiplan.biter', 'Ends {{p1}}'],
     [':663', 'ikiplan.bekleyenCumle', "The sentence comes when your campaign ends, from both plans' real fills."],
-    [':670', 'ikiplan.tutarBitis', 'on {{p1}} · end price {{p2}}'],
     [':721', 'durum.bitti', 'DONE'],
     ['kare 3', 'ikiplan.bastanBeri', 'SINCE START'],
   ]
+  /** Onay 233 mührü: 45 söz + (a) `p14.karne.nakitBitis` + (b) ortak `ikiplan.berabere` — TR · EN sha256[:12]. (b) Onay 190 #14'ü (iOS mührü) yeniden açar: «BERABERE» → «NEREDEYSE BERABERE» (EN «NEAR TIE» aynı; fark sıfır değil, KARAR 10). */
+  const ONAY_233: Record<string, [string, string]> = {
+    'ikiplan.berabere': ['f962aac71d3a', '5298f48ee81e'],
+    'p14.defter.adim': ['6ae0a58c52ba', '1775d675d5c8'],
+    'p14.defter.baslik': ['e99fd701263b', 'fbc6f68f632c'],
+    'p14.defter.gosterge': ['8cb098ac855e', 'b5df9d018a3a'],
+    'p14.defter.gostergeYok': ['98db1fba9a3c', '298d43a3d7ad'],
+    'p14.defter.not.dry': ['0d4f1993b889', 'ea97b12790cb'],
+    'p14.defter.not.nobuy': ['4ff3c1f2a504', 'ac2552a0d7f8'],
+    'p14.defter.not.nogauge': ['27754de4f894', '7bd35afaa857'],
+    'p14.defter.void': ['28037ed83a3a', '88457cd747c0'],
+    'p14.giris.adimSiradaki': ['964730227cae', '09ad3665ca5e'],
+    'p14.giris.baslamadi': ['4eea1ca408c0', 'afa8d0967176'],
+    'p14.giris.karneHazir': ['927cdd008838', '59d7320f0491'],
+    'p14.giris.seferYok': ['c13c921d1e3a', '44ec8c8ec9f1'],
+    'p14.giris.suruyor': ['8200b5df0919', '6a506b74c4f6'],
+    'p14.giris.tumAdimlar': ['261d891bd69c', 'e8fbd90c266f'],
+    'p14.gosterge.bos': ['13770fdcc3bf', '23aa7c948b53'],
+    'p14.gosterge.kisa': ['2f37fa6f4ace', '67d6eb3bfbf4'],
+    'p14.karne.bos': ['d5a1ab83dbe8', '55d8f99f10a6'],
+    'p14.karne.dolum': ['f2fa605f2973', 'd25bea6693ce'],
+    'p14.karne.ikiPlan': ['6929e2fe52f7', '73b9394a4e0e'],
+    'p14.karne.kalanNakit': ['c42110bbfc6f', 'e31469a0537a'],
+    'p14.karne.kayittan': ['f2871e94e109', '3bd27d45c231'],
+    'p14.karne.nakitBitis': ['cd5516b93713', '4ee0f38041f4'],
+    'p14.karne.nakitTukendi': ['e5cf2635863c', 'a0a52cc5c68f'],
+    'p14.karne.not': ['dcd01af950e9', 'fca0373e30ca'],
+    'p14.karne.ucuzAdim': ['e11f43050a9c', '33915ac13e00'],
+    'p14.karne.voidAdim': ['2f6d72c6ffdb', '5c13aa91824a'],
+    'p14.kosu.adimAni': ['900eeb952d2a', '123d10092a4a'],
+    'p14.kosu.adimNN': ['69810a086c27', 'f46770072065'],
+    'p14.kosu.bitisAni': ['b4671f0ff025', 'e9bfd1874658'],
+    'p14.kosu.bitisKayittan': ['0a1c3b18743c', '1b2b5d9fdfcb'],
+    'p14.kosu.bitti': ['53b36e998d05', 'ea9df2033093'],
+    'p14.kosu.cevrimdisiAdim': ['f9e0be2e7c3b', '43dd0da1586f'],
+    'p14.kosu.cevrimdisiBekliyor': ['105817067e32', '3fa3262488eb'],
+    'p14.kosu.fark': ['19ae803b0b97', 'e4ad8c06af86'],
+    'p14.kosu.grafikBos': ['e67d4ef0edca', 'f4b54eddbf63'],
+    'p14.kosu.karneOk': ['a0a132b1f049', '29392d8cf72d'],
+    'p14.kosu.planla': ['d0e41e5a1f8f', '7337a4a420f9'],
+    'p14.kosu.seferTamam': ['6492ea3002ed', 'd602f98d65e6'],
+    'p14.kosu.seferYok': ['cac4fd20b50c', '37247ed83481'],
+    'p14.kosu.siradaki': ['8ad6bc479cb8', '5b738fe3852e'],
+    'p14.kur.aktif': ['3dcbb79bd1d8', 'e7cffb418fba'],
+    'p14.kur.alimYokCanli': ['919319efade2', '6d2a778202bd'],
+    'p14.kur.alimYokGosterge': ['f4f1865c69f1', 'f1d58de0367f'],
+    'p14.kur.aliniyor': ['72a09ca076a5', 'cfe7c7ce1f5f'],
+    'p14.kur.cevrimdisi': ['0152b4dd7ab0', 'e4d9caa48fc2'],
+    'p14.secimRozet': ['ee37d9c40b69', '5d50a12fc6bb'],
+  }
+  it('onay 233 mührü (DENETIM-TR-ONAY-233.md, başka göz): 45 söz ONAY + 2 bayt — (a) P14 karnesinin «nakit … · bitiş fiyatı …» kendi anahtarı (ortak `ikiplan.tutarBitis` P06\'da aynen) · (b) ortak `ikiplan.berabere` TR «NEREDEYSE BERABERE»', () => {
+    const sha = (x: string) => createHash('sha256').update(x, 'utf8').digest('hex').slice(0, 12)
+    expect(Object.fromEntries(Object.keys(ONAY_233).map((k) => [k, [sha(TR[k] ?? ''), sha(EN[k] ?? '')]]))).toEqual(ONAY_233)
+    expect([EN['p14.karne.nakitBitis'], TR['p14.karne.nakitBitis']]).toEqual(['on {{p1}} · end price {{p2}}', 'nakit {{p1}} · bitiş fiyatı {{p2}}'])
+    expect([EN['ikiplan.tutarBitis'], TR['ikiplan.tutarBitis']]).toEqual(['on {{p1}} · end price {{p2}}', 'tutar {{p1}} · bitiş fiyatı {{p2}}'])
+    expect([EN['ikiplan.berabere'], TR['ikiplan.berabere']]).toEqual(['NEAR TIE {{p1}}', 'NEREDEYSE BERABERE {{p1}}'])
+  })
   it('S-P14-2d 45 söz EN + TR baytı (pilot); yer tutucu kümesi iki dilde aynı; yeniden kullanılan rol sözleri katalogda', () => {
     const tut = (x: string) => [...x.matchAll(/\{\{p(\d+)\}\}/g)].map((m) => m[1]).sort().join(',')
     for (const [k, [en, tr]] of Object.entries(P14_2D)) {
@@ -203,11 +259,11 @@ describe('S-P14-1 · 17 `train:p14.*` sözü', () => {
     for (const [, k, en] of YENIDEN) expect([k, EN[k]]).toEqual([k, en])
     for (const [k, [en, tr]] of Object.entries(P14_2D_EK)) expect([k, EN[k], TR[k]]).toEqual([k, en, tr])
   })
-  it('anahtar kümesi: S-P14-1 17 + S-P14-2b 8 + S-P14-2d 45 (+ S-P14-2c 6 kart sözü); Onay 224 + 228 + 229 sonrası defterde yalnız S-P14-2d\'nin 45 sözü, Onay 233 bekler (manifest + soz-374 aynı)', () => {
-    const tum = [...Object.keys(ONAYLI), 'p14.iskelet', ...Object.keys(P14_2B), ...Object.keys(P14_2D), ...Object.keys(P14_2D_EK)].sort()
+  it('anahtar kümesi: S-P14-1 17 + S-P14-2b 8 + S-P14-2d 45 + `p14.karne.nakitBitis` + ek 3 (+ S-P14-2c 6 kart sözü); Onay 224 · 228 · 229 · 233 sonrası defterde yalnız 548 eki (3, ayrı onay) — manifest + soz-374 aynı', () => {
+    const tum = [...Object.keys(ONAYLI), 'p14.iskelet', ...Object.keys(P14_2B), ...Object.keys(P14_2D), ...Object.keys(P14_2D_EK), 'p14.karne.nakitBitis'].sort()
     expect(Object.keys(EN).filter((k) => k.startsWith('p14.')).sort()).toEqual(tum)
     expect(Object.keys(TR).filter((k) => k.startsWith('p14.')).sort()).toEqual(tum)
-    expect(MANIFEST.i18n.onaysiz.tr.filter((k: string) => k.startsWith('train:p14.'))).toEqual([...Object.keys(P14_2D), ...Object.keys(P14_2D_EK)].map((k) => `train:${k}`).sort()) // S-P14-2d: Onay 233 bekler
+    expect(MANIFEST.i18n.onaysiz.tr.filter((k: string) => k.startsWith('train:p14.'))).toEqual(Object.keys(P14_2D_EK).map((k) => `train:${k}`).sort()) // Onay 233 sonrası: yalnız 548 eki (ayrı onay)
     expect(SOZ_374_I18N_ONAYSIZ).toEqual(MANIFEST.i18n.onaysiz.tr)
   })
   it('onay 228 mührü (DENETIM-TR-ONAY-228.md, başka göz): 8 sözün TR + EN sha256[:12]; `p14.olay.adim.duz` TR DEĞİŞTİR → «düz plan … hızlı plan» (bağlamsız zilde «hızlı almadı» «çabuk almadı» okunurdu)', () => {
