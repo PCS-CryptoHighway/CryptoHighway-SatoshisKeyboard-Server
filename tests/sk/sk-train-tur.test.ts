@@ -93,6 +93,7 @@ import {
 import { tikle } from '../../src/workers/sk-train.worker';
 import { gecerliTurYeri, turTamamMi, yerleriCoz } from '../../src/features/sk-train/tur.atama';
 import { TERMINAL_TUR_DURUMLARI } from '../../src/features/sk-train/kalip.arayuz';
+import { kartAkisKapsami, trainKalipKaydi } from '../../src/features/sk-train/kalip.kayit';
 import { createMockAnonToken } from '../../src/test-support/firebase-auth.mock';
 import { resetDatabase } from '../utils/resetDatabase';
 
@@ -890,9 +891,11 @@ describe('U · /sk/train uçları', () => {
     const r = await request(app).get('/sk/train/dersler').set('Authorization', tok);
     expect(r.status).toBe(200);
     expect(r.body.data.map((d: { id: string }) => d.id)).toEqual(['X01', 'X02', 'X04', 'X06']);
+    // X20 · S-P15-K: kart satırı kalıbın kendi kancasından (sabit değil) — tp-sl-tur'un kancası yok → null; uç da aynısını yazar.
+    const akisKapsam = await kartAkisKapsami(trainKalipKaydi().find((k) => k.id === 'tp-sl-tur'), SABITLER as unknown as DersSabitleri, Date.now());
     expect(r.body.data[0]).toEqual({
       id: 'X01', baslik: 'Test lesson X01', vaat: 'Two rounds on BTC, 15m candles', kalip: 'tp-sl-tur', tur: 'KARAR', yol: 'deneme-yolu',
-      sure: { aralik: '15m', tur: 2 }, yayma: null, turSuresi: null, bitis: null, okuma: null, bolge: null, tahmin: null, mumSecimi: null, adim: null, itki: null, aynaYeri: null, kaynakIzleri: ['BK69CW0G', 'EPPPYHXV', 'MAVJMJWV', 'UCT88WB1'], oyuncuDurumu: 'acik', kosul: null, sunucuAcar: false, yeniSeferAcilis: null,
+      sure: { aralik: '15m', tur: 2 }, yayma: null, turSuresi: null, bitis: null, okuma: null, bolge: null, tahmin: null, mumSecimi: null, adim: null, itki: null, aynaYeri: null, akisKapsam, kaynakIzleri: ['BK69CW0G', 'EPPPYHXV', 'MAVJMJWV', 'UCT88WB1'], oyuncuDurumu: 'acik', kosul: null, sunucuAcar: false, yeniSeferAcilis: null,
     });
     expect(r.body.data[2]).toMatchObject({ id: 'X04', oyuncuDurumu: 'kilitli', kosul: 'Finish “Test lesson X01” in Test path to open — a loss counts too' });
     const tr = await request(app).get('/sk/train/dersler?yol=deneme-yolu').set('Authorization', tok).set('Accept-Language', 'tr-TR');
