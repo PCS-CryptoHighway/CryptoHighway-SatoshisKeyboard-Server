@@ -174,7 +174,8 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
   it('S-P16-1 · i18n: 56 P16 anahtarı EN + TR aynı yer tutucularla; Onay 235 ONAY → defterde değil; ortak rol sözleri P10 karne · P09 · P15 · P03 anahtarlarında (kopya yok)', () => {
     const oku = (d: string) => JSON.parse(fs.readFileSync(path.join(__dirname, `../../src/content/sk/i18n/${d}/train.json`), 'utf8')) as Record<string, string>;
     const [EN, TR] = [oku('en'), oku('tr')];
-    const p16 = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p16.')).sort();
+    const P16_1N = new Set(['p16.kapanisNotu', 'p16.okunuyor', 'p16.kararYok', 'p16.kararMumu', 'p16.cagri.satir']); // S-P16-1n: ayrı test, kendi Onay'ı
+    const p16 = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p16.') && !P16_1N.has(k)).sort();
     expect(p16(EN)).toEqual(p16(TR));
     expect(p16(EN)).toHaveLength(56);
     const yt = (v: string) => (v.match(/\{\{p\d\}\}/g) ?? []).sort();
@@ -186,6 +187,27 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
       expect([k, typeof EN[k], typeof TR[k]]).toEqual([k, 'string', 'string']);
     const p16Degerleri = new Set(p16(EN).map((k) => EN[k]));
     for (const ortak of ['HIT', 'MISS', 'SCORED', 'LAZY HITS', 'ROUND WON', 'UNDECIDED', 'NO CHOICE', 'OFFLINE', 'VOID · NO DATA', 'START WATCH', 'PRICE']) expect([ortak, p16Degerleri.has(ortak)]).toEqual([ortak, false]);
+  });
+  it('S-P16-1n · i18n: kart satırı (çoğul) + 5 ara hâl sözü pilot P16-T106 baytında, onaysız defterde; kart.itki çoğulu p1', () => {
+    const oku = (d: string) => JSON.parse(fs.readFileSync(path.join(__dirname, `../../src/content/sk/i18n/${d}/train.json`), 'utf8')) as Record<string, string>;
+    const [EN, TR] = [oku('en'), oku('tr')];
+    const B: Record<string, [string, string]> = {
+      'kart.itki_one': ['{{p1}} IMPULSE · {{p2}} COINS · {{p3}}', '{{p1}} İTKİ · {{p2}} COIN · {{p3}}'],
+      'kart.itki_other': ['{{p1}} IMPULSES · {{p2}} COINS · {{p3}}', '{{p1}} İTKİ · {{p2}} COIN · {{p3}}'],
+      'p16.kapanisNotu': ['Closes only · {{p1}} candles or no score', 'Yalnız kapanış · {{p1}} mumda yoksa puansız'],
+      'p16.okunuyor': ['Reading candle {{p1}}/{{p2}}', 'Mum {{p1}}/{{p2}} okunuyor'],
+      'p16.kararYok': ['No decision in {{p1}} candles · no score', '{{p1}} mumda karar yok · puan yok'],
+      'p16.kararMumu': ['Decided at candle {{p1}}', 'Karar {{p1}}. mumda'],
+      'p16.cagri.satir': ['Candle {{p1}} closed at {{p2}}, range {{p3}}–{{p4}}. What comes next?', 'Mum {{p1}} {{p2}} kapandı, aralık {{p3}}–{{p4}}. Sırada ne var?'],
+    };
+    for (const [k, [en, tr]] of Object.entries(B)) expect([k, EN[k], TR[k]]).toEqual([k, en, tr]);
+    // Pilot kare 1 baytı (p1 = 6, p2 = 3, p3 = `train:p11.mum.15m`): «6 IMPULSES · 3 COINS · 15M» / «6 İTKİ · 3 COIN · 15DK».
+    const doldur = (s: string, p: string[]) => p.reduce((a, v, i) => a.replace(`{{p${i + 1}}}`, v), s);
+    expect([doldur(EN['kart.itki_other']!, ['6', '3', EN['p11.mum.15m']!]), doldur(TR['kart.itki_other']!, ['6', '3', TR['p11.mum.15m']!])]).toEqual(['6 IMPULSES · 3 COINS · 15M', '6 İTKİ · 3 COIN · 15DK']);
+    expect([EN['kart.itki'], TR['kart.itki']]).toEqual([undefined, undefined]);
+    const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '../../src/content/sk/index.json'), 'utf8'));
+    expect(manifest.i18n.cogul['train:kart.itki']).toBe('p1');
+    expect(Object.keys(B).map((k) => `train:${k}`).filter((k) => !manifest.i18n.onaysiz.tr.includes(k))).toEqual([]);
   });
   it('S-P15-1 · sözleşme: akış rozeti sınıfı sayılarla tutarlı (pilot sırası); oyuncu gövdesi rozet taşıyamaz; görünür durum katı', () => {
     const R = (sinif: string, s: number | null, k: number | null, kismi: boolean) =>

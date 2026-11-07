@@ -544,6 +544,8 @@
  "p10.sure.kapandi": "Tur {{p1}}/5 ölçülen tahminle kapandı: {{p2}} gündür yeni tahmin yok. Daily Streak vermez.",
  "kart.mumSecimi_one": "{{p1}} TUR · {{p2}} YA DA {{p3}}",
  "kart.mumSecimi_other": "{{p1}} TUR · {{p2}} YA DA {{p3}}",
+ "kart.itki_one": "{{p1}} İTKİ · {{p2}} COIN · {{p3}}",
+ "kart.itki_other": "{{p1}} İTKİ · {{p2}} COIN · {{p3}}",
  "p11.mum": "MUM",
  "p11.mum.1m": "1DK",
  "p11.mum.15m": "15DK",
@@ -821,5 +823,10 @@
  "p16.void.offline": "VOID: bağlantı çağrı sırasında koptu, seçim anı ölçülemedi. Puan yok.",
  "p16.karne.baslik": "İtki turu",
  "p16.karne.tembelSecim": "TEMBEL SEÇİM",
- "p16.karne.bos": "Henüz biten tur yok. Ödül 6 çağrılı itkiden sonra gelir."
+ "p16.karne.bos": "Henüz biten tur yok. Ödül 6 çağrılı itkiden sonra gelir.",
+ "p16.kapanisNotu": "Yalnız kapanış · {{p1}} mumda yoksa puansız",
+ "p16.okunuyor": "Mum {{p1}}/{{p2}} okunuyor",
+ "p16.kararYok": "{{p1}} mumda karar yok · puan yok",
+ "p16.kararMumu": "Karar {{p1}}. mumda",
+ "p16.cagri.satir": "Mum {{p1}} {{p2}} kapandı, aralık {{p3}}–{{p4}}. Sırada ne var?"
 }

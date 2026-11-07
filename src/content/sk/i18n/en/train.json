@@ -544,6 +544,8 @@
  "p10.sure.kapandi": "Round closed with {{p1}}/5 measured guesses: no new guess for {{p2}} days. No streak.",
  "kart.mumSecimi_one": "{{p1}} ROUND · {{p2}} OR {{p3}}",
  "kart.mumSecimi_other": "{{p1}} ROUNDS · {{p2}} OR {{p3}}",
+ "kart.itki_one": "{{p1}} IMPULSE · {{p2}} COINS · {{p3}}",
+ "kart.itki_other": "{{p1}} IMPULSES · {{p2}} COINS · {{p3}}",
  "p11.mum": "CANDLE",
  "p11.mum.1m": "1M",
  "p11.mum.15m": "15M",
@@ -821,5 +823,10 @@
  "p16.void.offline": "VOID: the connection dropped during the call, so the choice moment wasn't measured. No score.",
  "p16.karne.baslik": "Impulse round",
  "p16.karne.tembelSecim": "LAZY PICK",
- "p16.karne.bos": "No round finished yet. Rewards come after 6 called impulses."
+ "p16.karne.bos": "No round finished yet. Rewards come after 6 called impulses.",
+ "p16.kapanisNotu": "Closes only · {{p1}} candles or no score",
+ "p16.okunuyor": "Reading candle {{p1}}/{{p2}}",
+ "p16.kararYok": "No decision in {{p1}} candles · no score",
+ "p16.kararMumu": "Decided at candle {{p1}}",
+ "p16.cagri.satir": "Candle {{p1}} closed at {{p2}}, range {{p3}}–{{p4}}. What comes next?"
 }

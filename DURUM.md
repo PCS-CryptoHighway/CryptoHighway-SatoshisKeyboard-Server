@@ -1,5 +1,11 @@
 # DURUM — Server
 
+## 2026-11-07 · 536 · S-P16-1n — P16 i18n eki: kart satırı + 5 ara hâl sözü (546 iOS bulgusu) · dal `sk-p16-1n` (d6edde1f üstü) · TR Onay bekler
+- `train:kart.itki_one/_other` (p1 itki sayısı · p2 coin sayısı · p3 = `train:p11.mum.<aralik>`, kart `itki` alanından; çoğul p1, TR one = other) — pilot kare 1 «6 IMPULSES · 3 COINS · 15M / 6 İTKİ · 3 COIN · 15DK». «COIN» TR'de onaylı kullanım (`yayma.coin`, `p16.ucCoin` Onay 235).
+- `p16.kapanisNotu` (p1 = M) · `p16.okunuyor` (p1 = n, p2 = M) · `p16.kararYok` (p1 = M) · `p16.kararMumu` (p1 = j; pilot EN «… of 12», TR toplamı söylemez → I5 parite için EN «Decided at candle {{p1}}», 12 sabit yazılmaz) · `p16.cagri.satir` (p1 saat · p2 kapanış · p3–p4 aralık uçları, sırayı istemci yöne göre verir). Baytlar pilot P16-T106 :646–650 · :668.
+- Onaysız defter 7 (manifest 1815, `i18n-tohum.mjs` yeniden üretti); Onay 235 mührü ve S-P16-1 sayımı yeni 5 anahtarı dışarıda tutar (P15 `karne.bos` emsali). Test: `sk-train-k` S-P16-1n.
+- Kanıt: «hazır» satırında.
+
 ## 2026-11-07 · 541 · X53 — `sk-arcade` A3 zamanlama kırmızısı (yük altında NO_GOLD yerine 409 ROUND_LOCKED) · dal `sk-x53` ← sk d579c9c3 · **iniş orkestranın**
 
 - **Kök:** HTTP uçları "şimdi"yi parametre almaz (`arcade.controller.ts` `new Date()` / servis varsayılanı). A3 gerçek saatle çağrılan 60 sn'lik BTC-1m turuna girip on küsur istek atıyor; yük altında tur testin ortasında kilide giriyor.

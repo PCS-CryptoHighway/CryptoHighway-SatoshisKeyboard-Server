@@ -26,7 +26,7 @@
    "en",
    "tr"
   ],
-  "anahtar": 1808,
+  "anahtar": 1815,
   "grup": {
    "bar": 9,
    "deneme": 22,
@@ -55,13 +55,21 @@
    "caravan": 7,
    "ors": 88,
    "paket": 63,
-   "train": 823
+   "train": 830
   },
   "bekleyen": {
    "tr": []
   },
   "onaysiz": {
-   "tr": []
+   "tr": [
+    "train:kart.itki_one",
+    "train:kart.itki_other",
+    "train:p16.kapanisNotu",
+    "train:p16.okunuyor",
+    "train:p16.kararYok",
+    "train:p16.kararMumu",
+    "train:p16.cagri.satir"
+   ]
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",
@@ -93,7 +101,8 @@
    "train:p12.turSayisi": "p1",
    "train:p12.kalan": "p1",
    "train:p12.cumle.izleniyor": "p1",
-   "train:p14.defter.sayac": "p1"
+   "train:p14.defter.sayac": "p1",
+   "train:kart.itki": "p1"
   },
   "yerTutucu": {
    "deneme:acilim.aria": {
@@ -2708,6 +2717,78 @@
     ],
     "tr": [
      "%@"
+    ]
+   },
+   "train:kart.itki_one": {
+    "en": [
+     "%1$@",
+     "%2$@",
+     "%3$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@",
+     "%3$@"
+    ]
+   },
+   "train:kart.itki_other": {
+    "en": [
+     "%1$@",
+     "%2$@",
+     "%3$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@",
+     "%3$@"
+    ]
+   },
+   "train:p16.kapanisNotu": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p16.okunuyor": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:p16.kararYok": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p16.kararMumu": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p16.cagri.satir": {
+    "en": [
+     "%1$@",
+     "%2$@",
+     "%3$@",
+     "%4$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@",
+     "%3$@",
+     "%4$@"
     ]
    }
   }
