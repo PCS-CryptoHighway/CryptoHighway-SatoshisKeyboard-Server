@@ -65,6 +65,10 @@ describe('O · ölçü (pilot measure :422)', () => {
     // ATR dilimi ile itki mumu ARASINDA delik (dilim kendi içinde deliksiz): yine null
     const oncesi = [...sakin(), mum(121, 100, 103.2, 99.9, 103, 3)].filter((_, i) => i !== 119)
     expect(itkiOlc(C, oncesi, oncesi.length - 1)).toBeNull()
+    // ATR diliminin İLK aralığında delik (mumlar[i−ATR_LOOK] ↔ [i−ATR_LOOK+1]): null — `wilderAtr` dilimin ardışıklığını da denetler
+    // (atr.ts:54), `itkiOlc` döngüsünün dilim içi çiftleri onun tekrarı (P16-vektör: döngüyü bir mum geç başlatan mutant eşdeğer).
+    const ilkAralik = k.map((m, i) => (i <= 120 - C.atrLook ? { ...m, openTime: m.openTime - IV, closeTime: m.closeTime - IV } : m))
+    expect([itkiOlc(C, k, 120) !== null, itkiOlc(C, ilkAralik, 120)]).toEqual([true, null])
   })
 })
 
