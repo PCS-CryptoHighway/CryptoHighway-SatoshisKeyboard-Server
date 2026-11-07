@@ -20,7 +20,7 @@ import { itkiKalibi } from '../../src/features/sk-train/kalip/itki'
 import { itkiEkiKur } from '../../src/features/sk-train/kalip.kayit'
 import { p16BellekleriniSil } from '../../src/features/sk-train/p16.okuma'
 import type { TrainSinyalBildirici, TrainTurOlayiBildirimi } from '../../src/features/sk-train/sinyal.service'
-import { TrainSunucuIsleri } from '../../src/features/sk-train/sunucu.isleri'
+import { P16_YENIDEN_DENEME_MS, TrainSunucuIsleri } from '../../src/features/sk-train/sunucu.isleri'
 import { TurServisi, type KayitliKalip, type TurOrtami } from '../../src/features/sk-train/tur.service'
 import { resetDatabase } from '../utils/resetDatabase'
 
@@ -61,10 +61,24 @@ const dizi = (sym: string): Mum[] => {
   return d.delik ? k.filter((_, i) => i !== 50) : k
 }
 const istekler: string[] = []
-const mumlar = { getir: async (sembol: string, _a: string, bas: number, limit: number) => (istekler.push(sembol), dizi(sembol).filter((m) => m.openTime >= bas).slice(0, limit)) }
+/** X37: sembolün sıradaki N okuması ağ hatası (`binanceMumKaynagi` hatada null döner); `atar` → istisna. */
+let agHatasi: Record<string, { kalan: number; atar?: boolean }> = {}
+const mumlar = {
+  getir: async (sembol: string, _a: string, bas: number, limit: number) => {
+    istekler.push(sembol)
+    const h = agHatasi[sembol]
+    if (h && h.kalan > 0) {
+      h.kalan -= 1
+      if (h.atar) throw new Error('ECONNRESET')
+      return null
+    }
+    return dizi(sembol).filter((m) => m.openTime >= bas).slice(0, limit)
+  },
+}
 
 let simdi = T0 + (ITKI_I + 1) * IV + 10_000 // itki mumu kapandı, hazır (MUM_GECIKME_MS 5 sn sonra)
-const canliFiyat = (sembol: string): CanliFiyat => ({ sembol, fiyat: 103, zamanMs: simdi - 1_000 })
+let canliYasMs = 1_000
+const canliFiyat = (sembol: string): CanliFiyat => ({ sembol, fiyat: 103, zamanMs: simdi - canliYasMs })
 let canliVar = true
 const kalip: KayitliKalip = { ...itkiKalibi, ...itkiEkiKur({ mumlar: async () => null, acikMum: async () => null }) } as KayitliKalip
 const ortam = (): TurOrtami => ({
@@ -78,7 +92,12 @@ const ortam = (): TurOrtami => ({
 const svc = new TurServisi(ortam())
 const bildirimler: TrainTurOlayiBildirimi[] = []
 const bildirici = { sinyalPenceresiAcildi: async () => undefined, turOlayiAcildi: async (b: TrainTurOlayiBildirimi) => void bildirimler.push(b) } as TrainSinyalBildirici
-const yeniIsler = () => new TrainSunucuIsleri({ db: prisma, servis: svc, icerik: () => ICERIK, mumlar: mumlar as never, canli: { son: async (s: string) => (canliVar ? canliFiyat(s) : null) } as never, tazeMs: TAZE_MS, bildirici })
+let butce = true
+const butceSoruldu: number[] = []
+const yeniIsler = () => new TrainSunucuIsleri({
+  db: prisma, servis: svc, icerik: () => ICERIK, mumlar: mumlar as never, canli: { son: async (s: string) => (canliVar ? canliFiyat(s) : null) } as never, tazeMs: TAZE_MS, bildirici,
+  p16Butce: async (t) => (butceSoruldu.push(t), butce),
+})
 const UID = 'sk_train_p16db_oyuncu_01'
 
 async function hata(f: () => Promise<unknown>): Promise<{ kod?: string; http?: number }> {
@@ -106,9 +125,13 @@ describe('D · P16 sunucu işi + motor (DB)', () => {
     await prisma.skTrainSefer.deleteMany({})
     simdi = T0 + (ITKI_I + 1) * IV + 10_000
     canliVar = true
+    canliYasMs = 1_000
     diziler = {}
     istekler.length = 0
     bildirimler.length = 0
+    agHatasi = {}
+    butce = true
+    butceSoruldu.length = 0
     p16BellekleriniSil()
   })
 
@@ -147,14 +170,95 @@ describe('D · P16 sunucu işi + motor (DB)', () => {
   it('Ş1 · canlı fiyat taze değilse mum okunmaz; geç açılış sınırı: kapanış + gecikme + 60 sn sonra canlı gelse de açılmaz', async () => {
     diziler = { BTCUSDT: { itki: true, delik: false } }
     await svc.seferAc(UID, 'X16', 'en')
-    canliVar = false
+    canliYasMs = TAZE_MS + 1_000 // fiyat VAR ama bayat → okunmaz (yalnız varlık yetmez)
     const isler = yeniIsler()
+    expect((await isler.tikle(new Date(simdi))).p16).toBe(0)
+    expect(istekler).toEqual([])
+    canliYasMs = 1_000
+    canliVar = false
     await isler.tikle(new Date(simdi))
     expect(istekler).toEqual([])
     canliVar = true
     simdi = T0 + (ITKI_I + 1) * IV + 5_000 + 60_000 + 1_000
     expect((await isler.tikle(new Date(simdi))).p16).toBe(0)
     expect(istekler).toEqual([])
+  })
+
+  it('X37 (N7) · ağ hatası kapanışı yakmaz: P16_YENIDEN_DENEME_MS sonra TEK yeniden deneme çağrıyı açar; arada okuma yok; bütçe yalnız yeniden denemede sorulur', async () => {
+    diziler = { BTCUSDT: { itki: true, delik: false } }
+    agHatasi = { BTCUSDT: { kalan: 1 } }
+    const { sefer } = await svc.seferAc(UID, 'X16', 'en')
+    const isler = yeniIsler()
+    const t0 = simdi
+    expect((await isler.tikle(new Date(t0))).p16).toBe(0)
+    expect(istekler.filter((s) => s === 'BTCUSDT').length).toBe(1)
+    expect(butceSoruldu).toEqual([])
+    for (let i = 1; i < P16_YENIDEN_DENEME_MS / 1_000; i++) {
+      simdi = t0 + i * 1_000
+      expect((await isler.tikle(new Date(simdi))).p16).toBe(0)
+    }
+    expect(istekler.filter((s) => s === 'BTCUSDT').length).toBe(1) // pencere bekleniyor: okuma yok
+    simdi = t0 + P16_YENIDEN_DENEME_MS
+    expect((await isler.tikle(new Date(simdi))).p16).toBe(1)
+    expect(butceSoruldu).toEqual([simdi])
+    expect((await prisma.skTrainTur.findMany({ where: { seferId: sefer.id } })).map((t) => t.sembol)).toEqual(['BTCUSDT'])
+    const t1 = simdi
+    for (let i = 1; i <= 40; i++) {
+      simdi = t1 + i * 1_000
+      await isler.tikle(new Date(simdi))
+    }
+    expect(istekler.filter((s) => s === 'BTCUSDT').length).toBe(2) // kapanış işlendi: bir daha okunmaz
+  })
+
+  it('X37 · yeniden deneme de düşerse (istisna dahil) kapanış yanar: pencere boyunca üçüncü okuma yok; kaynak sağlam ama pencere delikliyse yeniden deneme YOK (K3 b aynen)', async () => {
+    diziler = { BTCUSDT: { itki: true, delik: false }, ETHUSDT: { itki: true, delik: true } }
+    agHatasi = { BTCUSDT: { kalan: 2, atar: true } }
+    await svc.seferAc(UID, 'X16', 'en')
+    const isler = yeniIsler()
+    let acilan = 0
+    const t0 = simdi
+    for (let i = 0; i < 60; i++) {
+      simdi = t0 + i * 1_000 // canlı fiyat tikle birlikte taze
+      acilan += (await isler.tikle(new Date(simdi))).p16
+    }
+    expect(acilan).toBe(0)
+    expect(istekler.filter((s) => s === 'BTCUSDT').length).toBe(2)
+    expect(istekler.filter((s) => s === 'ETHUSDT').length).toBe(1)
+  })
+
+  it('X37 · spot bütçesi kapalıyken yeniden deneme isteği gitmez; bütçe pencere içinde açılınca gider; geç açılış sınırı yeniden denemeyi de keser', async () => {
+    diziler = { BTCUSDT: { itki: true, delik: false }, ETHUSDT: { itki: true, delik: false } }
+    agHatasi = { BTCUSDT: { kalan: 1 }, ETHUSDT: { kalan: 1 } }
+    const { sefer } = await svc.seferAc(UID, 'X16', 'en')
+    const isler = yeniIsler()
+    const t0 = simdi
+    await isler.tikle(new Date(t0))
+    butce = false
+    for (let i = 10; i < 20; i++) {
+      simdi = t0 + i * 1_000
+      expect((await isler.tikle(new Date(simdi))).p16).toBe(0)
+    }
+    expect(istekler.filter((s) => s === 'BTCUSDT').length).toBe(1)
+    expect(butceSoruldu.length).toBeGreaterThan(0)
+    butce = true
+    simdi = t0 + 20_000
+    expect((await isler.tikle(new Date(simdi))).p16).toBe(1) // BTC açılır; ETH kapıya takılır (K2)
+    expect((await prisma.skTrainTur.findMany({ where: { seferId: sefer.id } })).map((t) => t.sembol)).toEqual(['BTCUSDT'])
+    // geç açılış sınırı: hata alan kapanış, sınırdan sonra yeniden denenmez
+    await prisma.skTrainTur.deleteMany({})
+    await prisma.skTrainSefer.deleteMany({})
+    agHatasi = { BTCUSDT: { kalan: 1 } }
+    istekler.length = 0
+    simdi = T0 + (ITKI_I + 2) * IV + 5_000 + 55_000 // bir sonraki kapanış, sınırdan 5 sn önce
+    await svc.seferAc(UID, 'X16', 'en')
+    const isler2 = yeniIsler()
+    await isler2.tikle(new Date(simdi))
+    const t1 = simdi
+    for (let i = 1; i <= 30; i++) {
+      simdi = t1 + i * 1_000
+      await isler2.tikle(new Date(simdi))
+    }
+    expect(istekler.filter((s) => s === 'BTCUSDT').length).toBe(1)
   })
 
   it('BTC penceresi delikli → BTC\'de açılış yok, ETH itkisi açılır (K3 b)', async () => {

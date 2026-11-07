@@ -69,7 +69,15 @@ export interface SunucuIsleriOrtami {
   perpIslem?: { mumlar: MumKaynagi; canli(sembol: string, simdiMs: number): Promise<CanliFiyat | null> };
   /** S-P15-2: P15 akış/taker okuyucuları (seçimsiz çağrının donmuş rozeti); yoksa üretim okuyucuları. */
   p15Okuyuculari?: P15Okuyuculari;
+  /**
+   * X37 (P16 N7): ağ hatası sonrası TEK yeniden denemenin spot bütçe kapısı (`p16.okuma › spotButcesiVarMi`). Yoksa kapı
+   * açık sayılır (testler); üretim worker'ı Redis sayacına bağlar.
+   */
+  p16Butce?: (simdiMs: number) => Promise<boolean>;
 }
+
+/** X37: P16 mum okuması ağ hatasıyla düşerse aynı kapanışta tek yeniden deneme, en erken bu kadar sonra (CALL_S penceresi içinde). */
+export const P16_YENIDEN_DENEME_MS = 10_000;
 
 export interface SunucuIsiSonucu {
   /** Bu tikte işlenen P02 kapanışı (ders başına). */
@@ -384,6 +392,8 @@ export class TrainSunucuIsleri {
   // ── P16 (S-P16-2) ───────────────────────────────────────────────────────
   /** `<dersId>|<sembol>` → o sembolde işlenen son hazır 15m kapanışı (DENETIM-INIS-SP16-2 Ş1: bellek SEMBOL başına). */
   private readonly p16Son = new Map<string, number>();
+  /** X37: `<dersId>|<sembol>` → ağ hatası alan kapanış + en erken yeniden deneme anı (kapanış başına tek deneme). */
+  private readonly p16Deneme = new Map<string, { hazir: number; sonrakiMs: number }>();
 
   /**
    * P16-PLAN §4 S4 · d1 E1/K2/K3/K4: itki çağrısını sunucu açar, 15m kapanışta. Her sembol (`SYMS` sırası) kapanış başına BİR
@@ -402,10 +412,28 @@ export class TrainSunucuIsleri {
       for (const sym of c.semboller) {
         const anahtar = `${d.id}|${sym}`;
         if (this.p16Son.get(anahtar) === hazir) continue;
+        const deneme = this.p16Deneme.get(anahtar);
+        const yeniden = deneme?.hazir === hazir;
+        if (yeniden && t < deneme!.sonrakiMs) continue; // X37: yeniden deneme anı gelmedi
         const fiyat = await this.o.canli.son(sym, t);
         if (!canliTazeMi(fiyat, t, this.o.tazeMs)) continue; // okunmadı → sonraki tik (üst sınıra dek)
-        const mumlar = await sonKapanmisMumlar(sym, c.aralik, c.atrLook + 1, t, this.o.mumlar).catch(() => null);
-        this.p16Son.set(anahtar, hazir); // okundu: delikli (null) ya da değil, bu kapanışta bir daha okunmaz
+        if (yeniden && this.o.p16Butce && !(await this.o.p16Butce(t))) continue; // X37: spot bütçesi yok → istek yok (pencere içinde sonraki tik)
+        // X37 (N7): kaynak hatası (ağ, bozuk gövde, istisna) ile borsa kaydındaki deliği ayır — yalnız ilki yeniden denenir.
+        let kaynakHatasi = false;
+        const izli: MumKaynagi = {
+          getir: async (s0, a0, b0, l0) => {
+            const r = await this.o.mumlar.getir(s0, a0, b0, l0).catch(() => null);
+            if (r === null) kaynakHatasi = true;
+            return r;
+          },
+        };
+        const mumlar = await sonKapanmisMumlar(sym, c.aralik, c.atrLook + 1, t, izli).catch(() => null); // kaynak istisnası `izli`de yakalanır; buraya yalnız RangeError (programcı hatası) düşer
+        if (!mumlar && kaynakHatasi && !yeniden) {
+          this.p16Deneme.set(anahtar, { hazir, sonrakiMs: t + P16_YENIDEN_DENEME_MS }); // kapanış yakılmaz: tek yeniden deneme
+          continue;
+        }
+        this.p16Son.set(anahtar, hazir); // okundu (ya da yeniden deneme de düştü): bu kapanışta bir daha okunmaz (Ş1)
+        this.p16Deneme.delete(anahtar);
         if (!mumlar) continue; // K3 b: delikli pencerede açılış yok, öteki semboller sürer
         for (const s of d.seferler) {
           const turlar = (await this.o.db.skTrainTur.findMany({ where: { seferId: s.id, kalip: 'itki' }, select: { sembol: true, durum: true, sonucJson: true } })).map((x) => ({

@@ -52,20 +52,30 @@ export function varsayilanP16SpotOrtami(): P16SpotOrtami {
   };
 }
 
-/** Bütçeli spot klines: bekleme ya da sayaç + 2 > tavan → istek yok (null); başlık sayacı düzeltir; 429/418 → bekleme. */
-export async function spotKlines(o: P16SpotOrtami, params: Record<string, string | number>): Promise<unknown[] | null> {
-  const simdi = o.saat();
+/**
+ * Spot bütçe kapısı (tek yer): borsa bekletiyorsa ya da bu dakikanın sayacı + bir klines ağırlığı P16 tavanını aşıyorsa false.
+ * Sayaç okunamazsa true (sayaç yalnız fren; okunamaması isteği durdurmaz — S-P16-2 Ş2 kuralı aynen). X37: sunucu işinin
+ * ağ hatası sonrası yeniden denemesi de bu kapıdan geçer.
+ */
+export async function spotButcesiVarMi(redis: P16SpotOrtami['redis'], simdi: number): Promise<boolean> {
   try {
-    const bekle = Number(await o.redis.get(SPOT_BEKLE_ANAHTARI));
-    if (Number.isFinite(bekle) && bekle > simdi) return null;
-    const kullanilan = Number((await o.redis.get(spotAgirlikAnahtari(simdi))) ?? 0);
+    const bekle = Number(await redis.get(SPOT_BEKLE_ANAHTARI));
+    if (Number.isFinite(bekle) && bekle > simdi) return false;
+    const kullanilan = Number((await redis.get(spotAgirlikAnahtari(simdi))) ?? 0);
     if (Number.isFinite(kullanilan) && kullanilan + SPOT_KLINES_AGIRLIGI > P16_SPOT_TAVANI) {
       logger.warn('sk.train.p16_spot_budget', { kullanilan, tavan: P16_SPOT_TAVANI });
-      return null;
+      return false;
     }
   } catch (err) {
     logger.warn('sk.train.p16_spot_budget_read_failed', { err: String(err) });
   }
+  return true;
+}
+
+/** Bütçeli spot klines: bekleme ya da sayaç + 2 > tavan → istek yok (null); başlık sayacı düzeltir; 429/418 → bekleme. */
+export async function spotKlines(o: P16SpotOrtami, params: Record<string, string | number>): Promise<unknown[] | null> {
+  const simdi = o.saat();
+  if (!(await spotButcesiVarMi(o.redis, simdi))) return null;
   let cevap: { status: number; headers: unknown; data: unknown };
   try {
     cevap = await o.getir(SPOT_KLINES, params);

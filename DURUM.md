@@ -1,5 +1,11 @@
 # DURUM — Server
 
+## 2026-11-07 · 536 · X37 (P16 N7) — ağ hatası kapanışı yakmaz: pencere içi tek yeniden deneme · dal `sk-536-p16-2` (e13feed3 üstü, P16-2 ile iner)
+- `sunucu.isleri › p16`: mum okuması KAYNAK hatasıyla (null gövde / istisna) düşerse kapanış işlenmiş sayılmaz; `P16_YENIDEN_DENEME_MS` (10 sn) sonra TEK yeniden deneme, geç açılış sınırı (kapanış + gecikme + CALL_S) içinde. İkinci hata → kapanış yanar (Ş1: kapanış başına en çok 2 okuma). Borsa kaydında DELİK (kaynak sağlam) → yeniden deneme yok (K3 b aynen).
+- Bütçe: yeniden deneme `p16Butce` kapısından geçer — üretimde `p16.okuma › spotButcesiVarMi` (spot sayacı + `market:spot:bekle`; `spotKlines` aynı kapıyı kullanır, tek yer). Kapalıysa istek yok, pencere içinde sonraki tik.
+- Testler: `sk-train-p16-db` X37 ×3 (hata → 10 sn → açılış · iki hata/istisna yanar + delik denenmez · bütçe kapalı/açık + geç sınır). Mutasyon c01–c06.
+- Kanıt: «hazır» satırında.
+
 ## 2026-11-07 · 536 · S-P16-2 — P16 kalıbı `itki` + sunucu işi + karne/cümle · dal `sk-536-p16-2` ← S-P16-1m · worktree `../Server-536b` · Opus 5.5 · orkestra local_938ef051 · **iniş orkestranın; vektör testi (kabul a) C-P16 inince**
 - **Neden:** `P16-PLAN-2026-11-06.md` §3 S-P16-2 + kabul (a)–(k); d1 E1 (yol a) · E2 · K2 · K3 · K4 · K5 · K7 · K10.
 - **`kalip/itki.ts` (saf):** iskelet kalktı. `itkiSabitleri` · `itkiOlc` (ATR = `wilderAtr` TAM `ATR_LOOK` dilimi, itki hariç; delik → null, atmaz) · `itkiMi` · `itkiSinifi` · `piyasaYollari` (delik görülen itki düşer, sonrası yoksa bekleyen) · açılış (son an = canlı örnek + CALL_S, K4) · dört yol seçimi (dolum yok) · **artımlı `ilerlet`** (j ZAMANLA, «gövdeye indi» durumda; delik → VOID nodata; seçimsiz YOK → KACIRILDI_GECERLI; KARARSIZ sayılır; KAPANDI `netP1x` 0, K5) · `seferTamamMi` (E1, `hedefTur` null) · kapı `itkiAcilabilirMi` · `tembelOlcut` · `itkiKarnesi` · `itkiAc` (idem `p16:<sefer>:<sym>:<mum>`).

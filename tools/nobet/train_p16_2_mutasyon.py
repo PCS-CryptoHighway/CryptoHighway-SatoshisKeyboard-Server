@@ -38,6 +38,13 @@ MUTANTLAR = [
     ('b03-gec-acilis-sinirsiz', SI, "      if (t >= hazir + c.ivMs + MUM_GECIKME_MS + c.kararMs) continue;", "      if (t < 0) continue;"),
     ('b04-null-bellekte-degil', OK, "  p.catch(() => piyasaMemo.delete(anahtar));", "  p.then((x) => { if (x === null) piyasaMemo.delete(anahtar); }).catch(() => piyasaMemo.delete(anahtar));"),
     ('b05-spot-tavan-agirliksiz', OK, "kullanilan + SPOT_KLINES_AGIRLIGI > P16_SPOT_TAVANI", "kullanilan > P16_SPOT_TAVANI"),
+    # X37 (N7): ağ hatasında tek yeniden deneme
+    ('c01-ag-hatasi-yakar', SI, "        if (!mumlar && kaynakHatasi && !yeniden) {", "        if (!mumlar && kaynakHatasi && !yeniden && t < 0) {"),
+    ('c02-sinirsiz-deneme', SI, "        if (!mumlar && kaynakHatasi && !yeniden) {", "        if (!mumlar && kaynakHatasi) {"),
+    ('c03-delik-de-denenir', SI, "            if (r === null) kaynakHatasi = true;", "            kaynakHatasi = true;"),
+    ('c04-bekleme-yok', SI, "        if (yeniden && t < deneme!.sonrakiMs) continue;", "        if (yeniden && t < 0) continue;"),
+    ('c05-butce-sorulmaz', SI, "        if (yeniden && this.o.p16Butce && !(await this.o.p16Butce(t))) continue;", "        if (yeniden && this.o.p16Butce && t < 0) continue;"),
+    ('c06-istisna-hata-sayilmaz', SI, "const r = await this.o.mumlar.getir(s0, a0, b0, l0).catch(() => null);", "const r = await this.o.mumlar.getir(s0, a0, b0, l0).catch(() => [] as Mum[]);"),
 ]
 
 
