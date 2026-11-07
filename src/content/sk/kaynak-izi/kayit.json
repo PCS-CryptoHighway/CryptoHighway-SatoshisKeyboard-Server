@@ -32,7 +32,7 @@
   "READER_KARARI": "oyunun kendi kuralı; kaynak = Reader KARARI + dosya:satır"
  },
  "olcum": {
-  "kayit": 182,
+  "kayit": 183,
   "kod_cakismasi": 0,
   "govde_cakismasi_oneksiz": 0,
   "anahtar_cakismasi": 0
@@ -40,7 +40,7 @@
  "sayim": {
   "UYUSMUYOR": 20,
   "DOGRULANDI": 61,
-  "DOGRULANAMADI": 64,
+  "DOGRULANAMADI": 65,
   "READER_KARARI": 37
  },
  "kayitlar": [
@@ -239,6 +239,15 @@
      "satir": 28,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "C-P17 2026-11-06; P17-PLAN-2026-11-06 d1 §3 «Ders sabitleri»; kullanım numaraları iniş sırasına göre kayar."
+    },
+    {
+     "no": 840,
+     "kalem": "Train P18 ders sabiti (akis)",
+     "deger": "ATR_N = 14",
+     "dosya": "Server/src/content/sk/train/dersler/p18.json",
+     "satir": 14,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "C-P18 2026-11-06; P18-PLAN-2026-11-06 d1 §3 «Ders sabitleri». Wilder; pencereden önceki ATR_LOOK = 100 kapanmış 15m (P16 ile aynı)."
     }
    ],
    "balon": {
@@ -5653,6 +5662,15 @@
      "satir": 21,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "C-P16 2026-11-06; P16-PLAN-2026-11-06 d1 §3 «Ders sabitleri»; kullanım numaraları iniş sırasına göre kayar."
+    },
+    {
+     "no": 841,
+     "kalem": "Train P18 ders sabiti (akis)",
+     "deger": "SYMS = BTCUSDT,ETHUSDT,SOLUSDT",
+     "dosya": "Server/src/content/sk/train/dersler/p18.json",
+     "satir": 24,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "C-P18 2026-11-06; P18-PLAN-2026-11-06 d1 §3 «Ders sabitleri»."
     }
    ],
    "balon": {
@@ -8246,6 +8264,15 @@
      "satir": 11,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "C-P16 2026-11-06; P16-PLAN-2026-11-06 d1 §3 «Ders sabitleri»; kullanım numaraları iniş sırasına göre kayar."
+    },
+    {
+     "no": 839,
+     "kalem": "Train P18 ders sabiti (akis)",
+     "deger": "IV = 15m · WIN_MS = 900000",
+     "dosya": "Server/src/content/sk/train/dersler/p18.json",
+     "satir": 11,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "C-P18 2026-11-06; P18-PLAN-2026-11-06 d1 §3 «Ders sabitleri»."
     }
    ],
    "balon": {
@@ -11909,6 +11936,15 @@
      "satir": 24,
      "oyuncu_gordugu_yer": "7. gün zil satırı (train:p10.sure.hatirlat) · süresi dolan seferin karne satırı (train:p10.sure.kapandi)",
      "not": "P09 EXPIRE d1 kuralı birebir (P10-PLAN §3 ders 9, kabul (i)); P10 süre yolu S-P10-3'e kadar ders başına kapalı (KARAR 149). C-P10 d1 2026-11-05."
+    },
+    {
+     "no": 842,
+     "kalem": "Train P18 ders sabiti (akis)",
+     "deger": "IDLE_BELL_MS = 604800000 · IDLE_CLOSE_MS = 1209600000",
+     "dosya": "Server/src/content/sk/train/dersler/p18.json",
+     "satir": 28,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "C-P18 2026-11-06; P18-PLAN-2026-11-06 d1 §3 «Ders sabitleri». Plan «P16 değerleri» der; P16 bu sabiti taşımaz → yol (a) emsali P10 (ikili) değerleri."
     }
    ],
    "balon": {
@@ -12422,6 +12458,63 @@
     "kisa": {
      "en": "Accept/reject lesson: levels from the last 5 days of 1-hour candles; first touch scores in 1 ATR or 6 closes; 72 hours to be reached.",
      "tr": "Kabul/ret dersi: son 5 günün 1 saatlik mumlarından seviye; ilk değme 1 ATR ya da 6 kapanışta puanlanır; ulaşma süresi 72 saat."
+    },
+    "kaynak": {
+     "en": "Game setting · no decision record",
+     "tr": "Oyun ayarı · karar kaydı yok"
+    },
+    "oyunda": null,
+    "gercekte": null
+   }
+  },
+  {
+   "kod": "EPCXWBM7",
+   "anahtar": "p18-akis-parametreleri",
+   "kategori": "esik_parametre",
+   "tur": "OYUN_KURALI",
+   "durum": "DOGRULANAMADI",
+   "olgu": "P18: pencere = kapanmış bir 15m mum (UTC hizalı); fark = alınan − satılan (alınan = mumun taker alış hacmi, satılan = hacim − alınan; Binance kline alan 9); itiş = |fark| ≥ hacmin %10'u; fiyat = (kapanış − açılış) ÷ Wilder ATR(14) (pencereden önceki 100 ardışık kapanmış 15m), |·| < 0,3 yatay; itiş yok → DENGE, itiş ve fiyat aynı yön → UYUM, fiyat yatay → EMİLİM, ters → AYRIŞMA (eşikler dahil); hacim 0, 1m dizisi 15'ten az ya da ATR dilimi delikli → ölçü yok; şerit 1m adımlarla birikimli, pencere başında 0; çağrı 60 sn; tur 6 sayılan kart; tembel seçim = turun en sık okuması, eşitlikte UYUM → EMİLİM → AYRIŞMA → DENGE, kazanma isabet > tembel (katı); kayıt tavanı 10 deneme ∧ 5 dk, 30 sn aralık; kapanış payı 10 sn; piyasa okumaları son 672 pencere",
+   "gercek_deger": null,
+   "kaynak": {
+    "ad": null,
+    "url": null,
+    "erisim_tarihi": null,
+    "canli_olcum": {
+     "endpoint": "GET https://data-api.binance.vision/api/v3/aggTrades?symbol=…&startTime=W&endTime=W+15dk−1 (+fromId sayfaları) ↔ /api/v3/klines interval 15m ve 1m",
+     "saat_utc": "2026-11-06 19:39:14",
+     "sonuc": "27 pencere (3 sembol × 9 okuma, 2026-11-06 UTC), 267547 işlem, 281 istek: v, tb (alınan = isBuyerMaker false), her dakikanın alınan/satılanı, açılış = ilk işlem, kapanış = son işlem → hepsi ondalık KESİN eşit (fark 0)",
+     "sonuc_dil": {
+      "en": "27 windows (3 symbols × 9 readings, 2026-11-06 UTC), 267547 trades, 281 requests: v, taker buy, each minute's bought/sold, open = first trade, close = last trade → all exactly equal in decimals (difference 0)",
+      "tr": "27 pencere (3 sembol × 9 okuma, 2026-11-06 UTC), 267547 işlem, 281 istek: v, tb (alınan = isBuyerMaker false), her dakikanın alınan/satılanı, açılış = ilk işlem, kapanış = son işlem → hepsi ondalık KESİN eşit (fark 0)"
+     }
+    },
+    "karar_satiri": null
+   },
+   "kanit": "oyun ayarı · kısmen türetildi. Ders (dersin kendi kampüsü, KARAR 16 süreci; yol P18-PLAN §4 S11) dört okumanın dördünü adlandırır — fark ve fiyat aynı yön uyum, fark yukarı fiyat yatay emilim, fark yukarı fiyat aşağı ayrışma, fark yatayken piyasa dengede (DENGE derste VAR, d1 K8; ders fark düzken fiyat giderse «eğilimli denge» der, pilot bunu DENGE'ye sadeleştirir → ⓘ yan cümlesi) — ama eşik sayısı vermez: %10 itiş, 0,3 ATR yatay, 100 mumluk ATR, 60 sn, 6'lık tur, 10 deneme / 30 sn / 5 dk / 10 sn ve 672 pencere pilotta türetildi (pilot yan panel ve sabit satırı). Veri kaynağı (plan §4 S3, d1 E4): ürün farkı aggTrades yerine kline taker alışından okur; tarihli kıyas canli_olcum'da (borsa aggTrades'i ~730 gün tutar, sınır kayar → kıyas yalnız ölçüm gününden ≤ 729 gün). Seri ölçümü: pilot 2026-10-17 → 10-26, 2.697 pencere UYUM %35,2 · EMİLİM %28,2 · AYRIŞMA %8,2 · DENGE %28,4; C-P18 bütün kayıt (→ 2026-11-06 17:45 UTC, ürün ölçüsü) BTC UYUM 89.973 · EMİLİM 62.098 · AYRIŞMA 16.893 · DENGE 150.432 · ölçü yok 3.367 / ETH 92.942 · 69.793 · 19.514 · 137.054 · 3.366 / SOL 71.001 · 47.740 · 12.562 · 86.229 · 1.100. |fark| = %10 tam ondalık eşitliği bu kayıtta hiç yok; hacim 0 pencere gerçek (2023-03-24 11:30–12:30 bakım; 12:30 penceresinde 1m yalnız 10). Vektör: Server tests/sk/train/vektorler/p18.json (kline'dan). Karar kaydı satırı yok.",
+   "kullanim": [
+    {
+     "no": 843,
+     "kalem": "P18 pilot fark okuma sabitleri",
+     "deger": "WIN_MS=15·60000 · ATR_N=14 · ATR_LOOK=100 · D_FLAT=0.10 · P_FLAT=0.30 · CALL_S=60 · ROUND=6 · TRY_MAX=10 · RETRY_MS=30e3 · TRY_MS=5·60e3 · DUE_MS=10e3 · SYMS · READS=H,A,D,B",
+     "dosya": "icerik/pilotlar/P18-T095-birikimli-fark.html",
+     "satir": 383,
+     "oyuncu_gordugu_yer": "kare 2 bantlar (yatay < 0,3 birim · itiş yok < %10) ve çağrı sayacı; kare 3 ölçü özeti; kare 4 tur; kare 5 tembel seçim; ⓘ madde 2–5",
+     "not": "Pilotun kendi notu: D_FLAT ve P_FLAT türetildi (ders sayı vermez); ATR_LOOK P16 ile aynı, türetildi; TRY_MAX/RETRY_MS/TRY_MS/DUE_MS türetildi (sabit satırları 383–394)."
+    },
+    {
+     "no": 844,
+     "kalem": "Train P18 ders sabitleri (akis)",
+     "deger": "IV1 = 1m · ATR_LOOK = 100 · D_FLAT = 0.1 · P_FLAT = 0.3 · CALL_S = 60 · ROUND = 6 · DUE_MS = 10000 · TRY_MAX = 10 · RETRY_MS = 30000 · TRY_MS = 300000 · READS = H,A,D,B · TEMBEL_SIRASI = H,A,D,B · PIYASA_PENCERESI = 672",
+     "dosya": "Server/src/content/sk/train/dersler/p18.json",
+     "satir": 13,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P18-T095-birikimli-fark.html:383-394 (C-P18 2026-11-06). ACILIS_PAYI, FEE, SIZE yok (plan §6 madde 2, plan :87). Tek kaynak: src/features/sk-train/p18.kayit.ts sabitleri bu dosyadan okur (d1 K6)."
+    }
+   ],
+   "balon": {
+    "kisa": {
+     "en": "Delta reading: in a 15-minute window, delta of at least 10% of volume is a push; price under 0.3 ATR is flat. Together: one of 4 readings.",
+     "tr": "Fark okuma: 15 dakikalık pencerede fark hacmin en az %10'uysa itiştir; 0,3 ATR altı fiyat yataydır. İkisi dört okumadan birini verir."
     },
     "kaynak": {
      "en": "Game setting · no decision record",

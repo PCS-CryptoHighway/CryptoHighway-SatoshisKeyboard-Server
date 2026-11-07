@@ -3,7 +3,7 @@
  * (DERSLER KARAR 13, 2026-09-25)
  *
  * ═══ NE ÖLÇER ════════════════════════════════════════════════════════════
- *  K1 — kayıt geçerli JSON, sürüm 2, 182 satır (S5-f: +SZK0XHNC BTC Fall geç bitiş; TS-3 2026-10-02: +6 kodsuz gold kaynağı, ODUL-TABLOSU-NOTU §7; TS-K 2026-10-02: +3 Train sunucu kuralı SZ1YFECZ · SZ1ZSKQ8 · SZXQEVMV; KARAR 48: +EOXH6TD0 P04 koşulu; P08-perp 2026-10-03: +2 FNV27F6M funding · FK0Z4763 perp fiyatı; C-P09 2026-11-02: +EP2GJ9NZ P09 rejim parametreleri; S-P09-4 2026-11-02: +SZDYJYT2 P09 yarım tur süre tavanı; 4c 2026-11-02: +SZGMA4E6 P04 yarım tur süre tavanı; C-P10 2026-11-05: +EP2RQY8R P10 ders sayıları · EPFR14KA P10 türetilmiş parametreler; C-P11 2026-11-06: +EPGP1Q31 P11 ücret ÷ R parametreleri; C-P12 2026-11-06: +EP6642J8 P12 kayıp aynası parametreleri; C-P14 2026-11-06: +EPG8RZZC P14 değerleme hızı parametreleri; C-P15 2026-11-06: +EPHQTNS7 P15 sıkışma parametreleri · FK9NED8F P15 perp sembolleri; C-P16 2026-11-07: +EP0VR6DF P16 itki parametreleri; C-P17 2026-11-07: +EP3Z3395 P17 kabul-ret parametreleri); başlıktaki sayım satırlarla eşit.
+ *  K1 — kayıt geçerli JSON, sürüm 2, 183 satır (S5-f: +SZK0XHNC BTC Fall geç bitiş; TS-3 2026-10-02: +6 kodsuz gold kaynağı, ODUL-TABLOSU-NOTU §7; TS-K 2026-10-02: +3 Train sunucu kuralı SZ1YFECZ · SZ1ZSKQ8 · SZXQEVMV; KARAR 48: +EOXH6TD0 P04 koşulu; P08-perp 2026-10-03: +2 FNV27F6M funding · FK0Z4763 perp fiyatı; C-P09 2026-11-02: +EP2GJ9NZ P09 rejim parametreleri; S-P09-4 2026-11-02: +SZDYJYT2 P09 yarım tur süre tavanı; 4c 2026-11-02: +SZGMA4E6 P04 yarım tur süre tavanı; C-P10 2026-11-05: +EP2RQY8R P10 ders sayıları · EPFR14KA P10 türetilmiş parametreler; C-P11 2026-11-06: +EPGP1Q31 P11 ücret ÷ R parametreleri; C-P12 2026-11-06: +EP6642J8 P12 kayıp aynası parametreleri; C-P14 2026-11-06: +EPG8RZZC P14 değerleme hızı parametreleri; C-P15 2026-11-06: +EPHQTNS7 P15 sıkışma parametreleri · FK9NED8F P15 perp sembolleri; C-P16 2026-11-07: +EP0VR6DF P16 itki parametreleri; C-P17 2026-11-07: +EP3Z3395 P17 kabul-ret parametreleri; C-P18 2026-11-07: +EPCXWBM7 P18 akış parametreleri); başlıktaki sayım satırlarla eşit.
  *  K2 — her `kod` kuraldan türer: ÖNEK[kategori] + SHA-256("kaynak-izi/v1|"
  *       + anahtar) ilk 4 bayt büyük uç, >> 2 (üst 30 bit), en anlamlıdan 5'er
  *       bit, alfabe "0123456789ABCDEFGHJKMNPQRSTVWXYZ". Kural BU DOSYADA
@@ -129,9 +129,9 @@ const gercekFetch = global.fetch;
 let fetchSahte: jest.Mock;
 
 describe('KAYNAK İZİ — kayıt', () => {
-  it('K1 · geçerli JSON, sürüm 2, 182 satır; başlık sayımı satırlarla eşit', () => {
+  it('K1 · geçerli JSON, sürüm 2, 183 satır; başlık sayımı satırlarla eşit', () => {
     expect(DOSYA.surum).toBe(2);
-    expect(KAYITLAR.length).toBe(182);
+    expect(KAYITLAR.length).toBe(183);
     expect(DOSYA.olcum.kayit).toBe(KAYITLAR.length);
     const sayim: Record<string, number> = {};
     for (const k of KAYITLAR) sayim[k.durum] = (sayim[k.durum] ?? 0) + 1;
@@ -141,7 +141,7 @@ describe('KAYNAK İZİ — kayıt', () => {
     }
   });
 
-  it('K2 · her kod kuraldan türer (182/182)', () => {
+  it('K2 · her kod kuraldan türer (183/183)', () => {
     const yanlis = KAYITLAR.filter((k) => kodTuret(k.anahtar, k.kategori) !== k.kod).map(
       (k) => `${k.kod} ≠ ${kodTuret(k.anahtar, k.kategori)} (${k.anahtar})`,
     );
@@ -257,7 +257,7 @@ describe('KAYNAK İZİ — uçlar', () => {
     const res = await request(app).get('/sk/kaynak-izi');
     expect(res.status).toBe(200);
     expect(res.body.surum).toBe(2);
-    expect(res.body.kayitlar).toHaveLength(182);
+    expect(res.body.kayitlar).toHaveLength(183);
     expect(Object.keys(res.body).sort()).toEqual(['kayitlar', 'surum']);
 
     const anahtarlar = tumAnahtarlar(res.body);

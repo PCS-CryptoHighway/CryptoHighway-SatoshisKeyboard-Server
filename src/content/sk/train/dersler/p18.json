@@ -1,0 +1,161 @@
+{
+ "id": "P18",
+ "kavramlar": ["T095"],
+ "tur": "ALGI",
+ "kalip": "akis",
+ "yol": null,
+ "durum": "denetimli",
+ "durumTr": "pending",
+ "icerikSurumu": 1,
+ "sabitler": {
+  "IV": { "deger": "15m", "kaynakIzi": "MAVJMJWV" },
+  "WIN_MS": { "deger": 900000, "kaynakIzi": "MAVJMJWV" },
+  "IV1": { "deger": "1m", "kaynakIzi": "EPCXWBM7" },
+  "ATR_N": { "deger": 14, "kaynakIzi": "AT5HM347" },
+  "ATR_LOOK": { "deger": 100, "kaynakIzi": "EPCXWBM7" },
+  "D_FLAT": { "deger": 0.1, "kaynakIzi": "EPCXWBM7" },
+  "P_FLAT": { "deger": 0.3, "kaynakIzi": "EPCXWBM7" },
+  "CALL_S": { "deger": 60, "kaynakIzi": "EPCXWBM7" },
+  "ROUND": { "deger": 6, "kaynakIzi": "EPCXWBM7" },
+  "DUE_MS": { "deger": 10000, "kaynakIzi": "EPCXWBM7" },
+  "TRY_MAX": { "deger": 10, "kaynakIzi": "EPCXWBM7" },
+  "RETRY_MS": { "deger": 30000, "kaynakIzi": "EPCXWBM7" },
+  "TRY_MS": { "deger": 300000, "kaynakIzi": "EPCXWBM7" },
+  "SYMS": { "deger": "BTCUSDT,ETHUSDT,SOLUSDT", "kaynakIzi": "FKFSJ7D8" },
+  "READS": { "deger": "H,A,D,B", "kaynakIzi": "EPCXWBM7" },
+  "TEMBEL_SIRASI": { "deger": "H,A,D,B", "kaynakIzi": "EPCXWBM7" },
+  "PIYASA_PENCERESI": { "deger": 672, "kaynakIzi": "EPCXWBM7" },
+  "IDLE_BELL_MS": { "deger": 604800000, "kaynakIzi": "SZDYJYT2" },
+  "IDLE_CLOSE_MS": { "deger": 1209600000, "kaynakIzi": "SZDYJYT2" }
+ },
+ "metin": {
+  "en": {
+   "baslik": "Delta reading",
+   "vaat": "Did the push move price? Read the window.",
+   "nasilCalisir": [
+    "Market: live BTC, ETH and SOL spot from Binance.",
+    "One window = one closed 15-minute candle.",
+    "Delta: volume bought minus volume sold.",
+    "Bought = buyer crossed the spread; sold = seller.",
+    "The strip adds delta minute by minute from 0.",
+    "Push: delta is at least 10% of the volume.",
+    "Price: close minus open, in range units.",
+    "Unit: Wilder ATR(14) from the last 100 candles.",
+    "Under 0.3 units, price is flat.",
+    "HARMONY: push and price go the same way.",
+    "ABSORPTION: a push, but price stays flat.",
+    "DIVERGENCE: price goes against the push.",
+    "BALANCE: no push, whatever price does.",
+    "Flat delta with price moving is still BALANCE.",
+    "The card opens by itself while you watch.",
+    "One card per window, one card at a time.",
+    "Call: 60 seconds once the record is in.",
+    "Bands show before you lock; numbers after.",
+    "No choice in time: NOT CHOSEN, not counted.",
+    "No exchange record in 5 minutes: VOID, no score.",
+    "No live data when time runs out: VOID.",
+    "A round is 6 counted windows.",
+    "Lazy pick: the round's most common reading.",
+    "Beat its hits and you win the round.",
+    "No order, no fill, no fee: you only read.",
+    "No connection: OFFLINE, and no card opens."
+   ],
+   "sonucCumleleri": {
+    "isabet": "You read {{hits}} of {{n}} windows right.",
+    "tembel": "Picking {{read}} every time would hit {{lazy}}.",
+    "tembelGecti": "You beat the lazy pick.",
+    "tembelEsit": "Level with the lazy pick: not a win.",
+    "tembelAlti": "Below the lazy pick.",
+    "dagilim": "You picked {{picked}}; the market did {{market}}.",
+    "turBitmedi": "The sentence comes after {{round}} calls."
+   }
+  },
+  "tr": {
+   "baslik": "Fark okuma",
+   "vaat": "İtiş fiyatı taşıdı mı? Pencereyi oku.",
+   "nasilCalisir": [
+    "Piyasa: Binance'ten canlı spot BTC, ETH ve SOL.",
+    "Bir pencere = kapanmış bir 15 dakikalık mum.",
+    "Fark: alınan hacim eksi satılan hacim.",
+    "Alınan = makası alıcı geçti; satılan = satıcı.",
+    "Şerit farkı dakika dakika, 0'dan toplar.",
+    "İtiş: fark, hacmin en az %10'u kadardır.",
+    "Fiyat: kapanış eksi açılış, aralık birimiyle.",
+    "Birim: son 100 mumdan Wilder ATR(14).",
+    "0,3 birimin altında fiyat yataydır.",
+    "UYUM: itiş ve fiyat aynı yöne gider.",
+    "EMİLİM: itiş var, fiyat yatay kalır.",
+    "AYRIŞMA: fiyat itişin tersine gider.",
+    "DENGE: itiş yok, fiyat ne yaparsa yapsın.",
+    "Fark düzken fiyat gitse de okuma DENGE'dir.",
+    "Kart, sen izlerken kendiliğinden açılır.",
+    "Pencere başına bir kart, aynı anda tek kart.",
+    "Çağrı: kayıt gelince 60 saniye.",
+    "Bantlar kilitten önce, sayılar sonra açılır.",
+    "Süresinde seçim yoksa: SEÇİLMEDİ, sayılmaz.",
+    "5 dakikada borsa kaydı yoksa: VOID, puan yok.",
+    "Süre bitince canlı veri yoksa: VOID.",
+    "Bir tur 6 sayılan penceredir.",
+    "Tembel seçim: turun en sık okuması.",
+    "İsabetin onunkini geçerse turu kazanırsın.",
+    "Emir yok, dolum yok, ücret yok: yalnız okursun.",
+    "Bağlantı yoksa: ÇEVRİMDIŞI, kart açılmaz."
+   ],
+   "sonucCumleleri": {
+    "isabet": "{{n}} pencerenin {{hits}} tanesini doğru okudun.",
+    "tembel": "Her seferinde {{read}} seçmek {{lazy}} tutturdu.",
+    "tembelGecti": "Tembel seçimi geçtin.",
+    "tembelEsit": "Tembel seçimle eşitsin: kazanç değil.",
+    "tembelAlti": "Tembel seçimin altındasın.",
+    "dagilim": "Seçimin {{picked}}; piyasa {{market}} yaptı.",
+    "turBitmedi": "Cümle {{round}} çağrıdan sonra gelir."
+   }
+  }
+ },
+ "sorular": [
+  {
+   "id": "fark-emilim",
+   "bicim": "tanima-turu",
+   "kurulum": {
+    "aralik": "15m",
+    "kosul": "pencere-kapandi"
+   },
+   "soru": {
+    "en": "Delta rises, price stays flat. Which reading?",
+    "tr": "Fark yükseliyor, fiyat yatay. Hangi okuma?"
+   },
+   "secenekler": [
+    {
+     "id": "emilim",
+     "metin": {
+      "en": "Absorption",
+      "tr": "Emilim"
+     }
+    },
+    {
+     "id": "uyum",
+     "metin": {
+      "en": "Harmony",
+      "tr": "Uyum"
+     }
+    },
+    {
+     "id": "ayrisma",
+     "metin": {
+      "en": "Divergence",
+      "tr": "Ayrışma"
+     }
+    }
+   ],
+   "puanlama": {
+    "kural": "p18-emilim"
+   },
+   "neden": {
+    "en": "A push that does not move price was absorbed.",
+    "tr": "Fiyatı taşımayan itiş emilmiştir."
+   }
+  }
+ ],
+ "telif": { "skor": 0, "bayrakli": 0, "adIsabeti": 0, "olcumTarihi": "2026-11-06" },
+ "pilotKaynagi": "icerik/pilotlar/P18-T095-birikimli-fark.html"
+}
