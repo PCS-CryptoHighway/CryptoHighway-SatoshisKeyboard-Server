@@ -357,6 +357,12 @@ export interface KalipEki {
    */
   olayTurZiliniKarsilar?: boolean;
   /**
+   * X56 (P04 olay rolü, dar kanca): kapanan ya da VOID turun olay cümlesi — turun herkese açık `sonuc`u + sırasından (iç durum
+   * geçişi bunu göremez: çıkış nedeni ve net yalnız `sonuc`ta). İki yerde aynı cümle: `gorunurDurum.olay` (ekranda) ve terminal
+   * yazımın olay zili (`kapanis:<durum>`; `olayTurZiliniKarsilar` ile tek zil). null = olay yok (genel tur zili kalır). Saf.
+   */
+  kapanisOlayi?(sabitler: DersSabitleri, tur: KapanisGorunumu): CumleSatiri | null;
+  /**
    * S-P08 · §4 S6: sunucunun kapattığı turun zili push da taşısın mı (aksiyon; P08 tasfiye — pozisyonu borsa kapattı).
    * Tanımlı değilse false (§9 D6: tur sonucu push istemez). Girdi turun herkese açık `sonuc`u.
    */
@@ -562,6 +568,15 @@ export interface KararSonrasiBaglami {
   sunucuKarari(karar: unknown): Promise<void>;
   voidEt(neden: string, ayrinti: Record<string, unknown>): Promise<void>;
 }
+/** X56 · `kapanisOlayi` girdisi: turun sırası, son durumu, neti, herkese açık sonucu ve iç durumu (ders adı için). */
+export interface KapanisGorunumu {
+  sira: number;
+  durum: TrainTurDurumu;
+  netP1x: number | null;
+  sonuc: Record<string, unknown> | null;
+  durumVerisi: unknown;
+}
+
 export type KayitliKalip = HerhangiKalip & KalipEki;
 
 export const KALIP_KLASORU = join(__dirname, 'kalip');
@@ -633,6 +648,11 @@ function icDurum(sonucJson: Prisma.JsonValue | null): { durumVerisi?: unknown } 
 }
 
 /** Oyuncuya giden sonuç: `_motor` sökülür; geriye bir şey kalmazsa null. */
+/** X56 · `kapanisOlayi` girdisi (tur satırı + motor durumu). */
+function kapanisGorunumu(t: Pick<SkTrainTur, 'sira' | 'durum' | 'netP1x' | 'sonucJson'>, m: MotorDurumu): KapanisGorunumu {
+  return { sira: t.sira, durum: t.durum, netP1x: t.netP1x === null ? null : Number(t.netP1x), sonuc: herkeseAcikSonuc(t.sonucJson), durumVerisi: m.durumVerisi };
+}
+
 export function herkeseAcikSonuc(sonucJson: Prisma.JsonValue | null): Record<string, unknown> | null {
   if (!nesneMi(sonucJson)) return null;
   const acik = Object.fromEntries(Object.entries(sonucJson).filter(([k]) => k !== MOTOR));
@@ -1659,7 +1679,10 @@ export class TurServisi implements HatServisi {
     if (!kalip?.gorunurDurum) return null;
     try {
       const m = this.uyanik(t, motorOku(t.sonucJson), this.o.saat()); // 4a d1 Z1: uykudaki tur bayat imleç göstermez
-      return kalip.gorunurDurum(m.sabitler, this.gorunum({ ...t, dolumlar: [] }, m), canli);
+      const g = kalip.gorunurDurum(m.sabitler, this.gorunum({ ...t, dolumlar: [] }, m), canli);
+      // X56: kalıbın kapanış olayı görünür durumun `olay`ı (alanı taşıyan kalıpta; P04 `bolgeler[].olay` rolü).
+      if (g && kalip.kapanisOlayi && 'olay' in g) return { ...g, olay: kalip.kapanisOlayi(m.sabitler, kapanisGorunumu(t, m)) };
+      return g;
     } catch (error) {
       logger.warn('sk.train.gorunur_durum_failed', { turId: t.id, error: String((error as Error)?.message ?? error) });
       return null;
@@ -2151,7 +2174,8 @@ export class TurServisi implements HatServisi {
       }
     }
     const tur = await tx.skTrainTur.findUniqueOrThrow({ where: { id: t.id } });
-    return { tur, dersId: sefer.dersId, terminal: b.terminal, turKapandi: b.terminal && b.durum === 'KAPANDI', seferSonu, olaylar: this.olaylar(t, b) };
+    const olaylar = b.terminal ? [...this.olaylar(t, b), ...this.kapanisOlaylari(tur)] : this.olaylar(t, b);
+    return { tur, dersId: sefer.dersId, terminal: b.terminal, turKapandi: b.terminal && b.durum === 'KAPANDI', seferSonu, olaylar };
   }
 
   /** R3-PLAN (c): kalıbın bu yazımdaki olayları (önceki iç durum → `b`); kanca yoksa ya da hata atarsa boş. */
@@ -2163,6 +2187,20 @@ export class TurServisi implements HatServisi {
       return kanca(m.sabitler, m.durumVerisi, b.motor.durumVerisi);
     } catch (error) {
       logger.error('sk.train.olay_failed', { turId: t.id, error: String((error as Error)?.message ?? error) });
+      return [];
+    }
+  }
+
+  /** X56: terminal yazımın kapanış olayı (kalıbın `kapanisOlayi`; yazılmış satırdan). Kanca yoksa, null dönerse ya da hata atarsa boş. */
+  private kapanisOlaylari(tur: SkTrainTur): readonly KalipZilOlayi[] {
+    const kanca = this.kalip(tur.kalip)?.kapanisOlayi;
+    if (!kanca) return [];
+    try {
+      const m = motorOku(tur.sonucJson);
+      const cumle = kanca(m.sabitler, kapanisGorunumu(tur, m));
+      return cumle ? [{ olay: `kapanis:${tur.durum}`, cumle, ...(tur.kapandi ? { anMs: tur.kapandi.getTime() } : {}) }] : [];
+    } catch (error) {
+      logger.error('sk.train.kapanis_olayi_failed', { turId: tur.id, error: String((error as Error)?.message ?? error) });
       return [];
     }
   }

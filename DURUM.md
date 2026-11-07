@@ -1,5 +1,27 @@
 # DURUM — Server
 
+## 2026-11-08 · 541 · X56-S — P01 · P11 tur olay cümlesi (TP · SL · VOID; P04 olay rolü) · dal `sk-x56` ← sk f0c54bea · **iniş orkestranın; iOS aynası 547 aynı anda**
+
+- **Neden (547 iOS ölçümü):** P01/P11 `sonucCumleleri`nde tek tur olay anahtarı yoktu (P04'te `tuttu`…, P10'da `isabetOldu`… var).
+- **Pilot baytı:** «toast» öğesi yok; tur olay satırı **kare 2 `#son2`** (P01-T024:655-656 · P11-T130:613-616). Kare 3 `#t3not` bilet notu, olay değil.
+- **Karar (orkestra 11-07, üç madde «olur»):** (1) yer i18n `train:` kataloğu (KARAR 140 emsali; ders JSON TR'sinde onay kapısı yok) · (2) P11'in «TP geldi ama net eksi» dalı `tpVurduEksi` (eksiltme yok) · (3) tam yol: `gorunurDurum.olay` + dar `kapanisOlayi` kancası + `olayTurZiliniKarsilar`.
+- **Sözleşme (547 okur):**
+
+| Anahtar | EN | TR | Yer tutucu |
+|---|---|---|---|
+| `train:p01.olay.tpVurdu` · `train:p11.olay.tpVurdu` | Round {{p1}}: TP hit · net {{p2}} | Tur {{p1}}: TP geldi · net {{p2}} | p1 sayi · p2 para |
+| `train:p01.olay.slVurdu` · `train:p11.olay.slVurdu` | Round {{p1}}: SL hit · net {{p2}} | Tur {{p1}}: SL geldi · net {{p2}} | p1 · p2 |
+| `train:p11.olay.tpVurduEksi` | Round {{p1}}: TP hit · gross {{p3}} · net {{p2}} | Tur {{p1}}: TP geldi · brüt {{p3}} · net {{p2}} | p1 · p2 · p3 para |
+| `train:p01.olay.void` · `train:p11.olay.void` | Round {{p1}} void: the missed trades could not be read. | Tur {{p1}} geçersiz (VOID): kaçan işlemler okunamadı. | p1 |
+
+  - `{{p1}}` tur sırası (`tur.sira`, `sayi`, 0 hane) · `{{p2}}` net (`tur.netP1x`, `para` = işaretli sanal $) · `{{p3}}` brüt (`sonuc.brutP1x`, `para`). Değer sunucudan (CumleSatiri `degerler`); istemci hesaplamaz (KARAR 61).
+  - Dal: VOID → `void` · KAPANDI + `res` TP → `tpVurdu` (P11'de `netP1x < 0` ise `tpVurduEksi`, pilot `r.res==='TP'&&r.pnl<0`) · SL → `slVurdu`. Açık tur / başka neden / P05 · P12 → null.
+  - **DTO:** `TpSlGorunurDurumSemasi.olay: CumleSatiri | null` — **zorunlu alan** (strict), dört derste de taşınır; P05 · P12 ve açık turda null. iOS aynası alanı aynı anda almalı.
+  - **Zil:** terminal yazımda olay zili `tur:<turId>:kapanis:<KAPANDI|VOID>`, gövde = cümle, `dataJson.cumle` = aynı CumleSatiri; P01 · P11'de genel «round closed» (`tur:<id>:sonuc` / `:void`) zili artık yazılmaz (tek zil, `olayTurZiliniKarsilar`). P05 · P12 değişmedi.
+  - Kod: `tpSlKapanisCumlesi` (`kalip/tp-sl-tur.ts`, saf) · `KalipEki.kapanisOlayi` + `tur.service › gorunurDurum/kapanisOlaylari` · `tpSlEki`. Öteki kalıplar kanca almadı (S4 testi).
+- **TR:** 7 satır `i18n.onaysiz.tr` + `SOZ_374_I18N_ONAYSIZ` — **TR Onay bekler** (numara orkestranın). Onay 223 (P11) ve 247 sabitleri yeni satırları mühür dışında tutar.
+- **Kanıt:** `tests/sk/x56-tpsl-olay.test.ts` 6/6 (S1–S4 saf, D1 P01 TP · D2 P11 VOID DB) · tpsl-gorunur REST testi gerçek vektör TP'sinde `olay` cümlesini bekler · mutasyon 15/15 ÖLDÜ (`tools/nobet/x56-mutasyon-karnesi.txt`) · X15 fikstürü yeniden üretildi (açık tur `olay: null`).
+
 ## 2026-11-07 · 536 · S-P16-3 — 546 notları: KARARSIZ kısa adı · son itki satırında j · M ≥ 2 · dal `sk-p16-3m` ← sk 45e3ffc2 · **TR Onay 247 ONAY → mühürlendi (S-P16-3m)**
 - (1) `p16.yolKisa.KARARSIZ` YAZILMADI: pilot baytı `PL.U = ['UNDECIDED','KARARSIZ']` (:621, `pL('U')` :624) = onaylı `p09.durum.mixed` «UNDECIDED»/«KARARSIZ» birebir; aynı rol tek söz (KARAR 57) ve S-P16-1 sözleşme testi P16 değerlerinde «UNDECIDED» kopyasını yasaklar → iOS kısa adı `p09.durum.mixed`ten okur (yeni TR yok, Onay gerekmez).
 - (2) `ItkiSatiriSemasi.j`: karar mumu (pilot :725 «MUM» sütunu), int ≥ 1; yol yok / KARARSIZ → null (pilot «—»), kararlı yolda zorunlu (refine). Kaynak `piyasaYollari` itkilerinde `j` (`PiyasaItkisi`); nöbet `sonItkiler` + önizleme `sonItki` yazar. C-P16 vektörü j'yi pilotla birebir doğrular.

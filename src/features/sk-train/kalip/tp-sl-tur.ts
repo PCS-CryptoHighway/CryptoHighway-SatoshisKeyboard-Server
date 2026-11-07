@@ -79,6 +79,7 @@ import { z } from 'zod'
 import { KLINE_ARALIK_MS } from '../../market/klines.schema'
 import type { Mum } from '../../market/klines.service'
 import type { FiyatOrnegi, OrnekKaynagi } from '../mum.service'
+import type { CumleSatiri } from '../sonuc.cumlesi'
 import { dolardanP1x } from '../../sk-cekirdek/para.rules'
 import { ATR_GECMISI, ATR_KAYNAK_IZI, wilderAtr } from '../atr'
 import {
@@ -885,6 +886,8 @@ export function tpSlGorunurDurum(
     ucretOrani: karar?.ders === 'P11' && d.faz === 'pozisyon' ? p11UcretOrani(s, p11Plani(s, d.giris, d.atr, karar.slAtr)) : null,
     // S-P12-1/2: ŞİMDİ KAPAT isteğinin anı (P12-PLAN §3, ara hâl 6); yalnız P12 pozisyonunda dolu. P01 · P05 · P11 null.
     kapatIstegiMs: d.ders === 'P12' && d.faz === 'pozisyon' ? (d.kapatIstegiMs ?? null) : null,
+    // X56: olay cümlesi turun `sonuc`undan, tur sırasıyla — iç durum taşımaz; motor (`tur.service › gorunurDurum`) `tpSlKapanisCumlesi` ile doldurur.
+    olay: null,
   }
   const baslangic = d.ders === 'P05' ? (d.faz === 'isaret' ? d.isaret.origin : d.p05!.isaret.origin) : null
   if (d.faz === 'isaret') {
@@ -897,6 +900,38 @@ export function tpSlGorunurDurum(
     return TpSlGorunurDurumSemasi.parse({ ...ortak, giris: d.giris, girisMs: d.girisMs, tp: null, sl: null, bitisMs: d.bitisMs, pencereBitisMs: null, baslangic })
   }
   return TpSlGorunurDurumSemasi.parse({ ...ortak, giris: d.giris, girisMs: d.girisMs, tp: d.tp, sl: d.sl, bitisMs: d.bitisMs, pencereBitisMs: null, baslangic })
+}
+
+/**
+ * X56 · olay cümlesi dersleri: P01 · P11 (pilot kare 2 `#son2`: P01-T024:655-656 · P11-T130:613-616). P05 · P12 yok (pilotlarında
+ * bu satır yok) → null; motor genel tur zilini korur.
+ */
+const OLAY_CUMLESI_DERSLERI: ReadonlySet<TpSlDersi> = new Set(['P01', 'P11'])
+
+/**
+ * X56 (P04 `bolgeOlayCumlesi` rolü, KARAR 61/140): kapanan ya da VOID turun olay cümlesi — `train:<ders>.olay.*` (i18n). Sunucu
+ * değeri: `{{p1}}` tur sırası · `{{p2}}` net (P1X, işaretli) · `{{p3}}` brüt (P1X; yalnız P11 «TP geldi ama net eksi»). Pilot dalları:
+ * VOID → `void` · TP → `tpVurdu` (P11'de net < 0 ise `tpVurduEksi`, pilot `r.res==='TP'&&r.pnl<0`) · SL → `slVurdu`. Açık tur,
+ * olay cümlesi olmayan ders ya da başka çıkış nedeni → null (uydurma cümle yok). Saf.
+ */
+export function tpSlKapanisCumlesi(
+  tur: { sira: number; durum: string; netP1x: number | null; sonuc: Record<string, unknown> | null; durumVerisi: unknown },
+): CumleSatiri | null {
+  const ders = (tur.durumVerisi as { ders?: TpSlDersi } | null)?.ders
+  if (!ders || !OLAY_CUMLESI_DERSLERI.has(ders)) return null
+  const on = `train:${ders.toLowerCase()}.olay`
+  const p1 = { tur: 'sayi' as const, deger: tur.sira, ondalik: 0 }
+  if (tur.durum === 'VOID') return { anahtar: `${on}.void`, degerler: { p1 } }
+  if (tur.durum !== 'KAPANDI' || tur.netP1x === null) return null
+  const p2 = { tur: 'para' as const, deger: tur.netP1x, ondalik: 2 }
+  const res = tur.sonuc?.res
+  if (res === 'SL') return { anahtar: `${on}.slVurdu`, degerler: { p1, p2 } }
+  if (res !== 'TP') return null
+  const brut = tur.sonuc?.brutP1x
+  if (ders === 'P11' && tur.netP1x < 0 && typeof brut === 'number') {
+    return { anahtar: `${on}.tpVurduEksi`, degerler: { p1, p2, p3: { tur: 'para', deger: brut, ondalik: 2 } } }
+  }
+  return { anahtar: `${on}.tpVurdu`, degerler: { p1, p2 } }
 }
 
 /**

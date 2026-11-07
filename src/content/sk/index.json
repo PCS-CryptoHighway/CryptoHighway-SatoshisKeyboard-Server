@@ -26,7 +26,7 @@
    "en",
    "tr"
   ],
-  "anahtar": 1816,
+  "anahtar": 1823,
   "grup": {
    "bar": 9,
    "deneme": 22,
@@ -55,13 +55,21 @@
    "caravan": 7,
    "ors": 88,
    "paket": 63,
-   "train": 831
+   "train": 838
   },
   "bekleyen": {
    "tr": []
   },
   "onaysiz": {
-   "tr": []
+   "tr": [
+    "train:p01.olay.tpVurdu",
+    "train:p01.olay.slVurdu",
+    "train:p01.olay.void",
+    "train:p11.olay.tpVurdu",
+    "train:p11.olay.tpVurduEksi",
+    "train:p11.olay.slVurdu",
+    "train:p11.olay.void"
+   ]
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",
@@ -2781,6 +2789,74 @@
      "%2$@",
      "%3$@",
      "%4$@"
+    ]
+   },
+   "train:p01.olay.tpVurdu": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:p01.olay.slVurdu": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:p01.olay.void": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p11.olay.tpVurdu": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:p11.olay.tpVurduEksi": {
+    "en": [
+     "%1$@",
+     "%3$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%3$@",
+     "%2$@"
+    ]
+   },
+   "train:p11.olay.slVurdu": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:p11.olay.void": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
     ]
    }
   }

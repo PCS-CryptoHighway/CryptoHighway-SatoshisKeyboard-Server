@@ -211,4 +211,16 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // S-P16-3 (orkestra 11-07, 546 notu · KARAR 61): P16 karne bekleme satırı `p16.karakter.bekliyor` — pilot P16-T106 :823 `k5-c1`
 // baytı (ROUND = 6 yazılı, `p15.karakter.bekliyor` ile aynı rol ve biçim). TR Onay bekler. Yazan onaylamaz (KARAR 81 c).
 // Onay 247 (`DENETIM-TR-ONAY-247.md`, başka göz): 1/1 ONAY, bayt aynen → mühür `sk-train-etiket` «onay 247» (+ EN); defter boş.
-export const SOZ_374_I18N_ONAYSIZ: string[] = [];
+// X56-S (orkestra 11-07, 547 iOS bulgusu · KARAR 140 emsali): P01 · P11 tur olay cümleleri `train:p01.olay.*` · `train:p11.olay.*` —
+// pilot kare 2 `#son2` baytı (P01-T024:655-656 · P11-T130:613-616); P11'in «TP geldi ama net eksi» dalı `tpVurduEksi` (brüt + net).
+// `${r.res}` iki anahtara açıldı (TP · SL harfi literal). {{p1}} tur sırası · {{p2}} net · {{p3}} brüt (sunucu değeri, KARAR 61).
+// TR Onay bekler. Yazan onaylamaz (KARAR 81 c).
+export const SOZ_374_I18N_ONAYSIZ: string[] = [
+  'train:p01.olay.tpVurdu',
+  'train:p01.olay.slVurdu',
+  'train:p01.olay.void',
+  'train:p11.olay.tpVurdu',
+  'train:p11.olay.tpVurduEksi',
+  'train:p11.olay.slVurdu',
+  'train:p11.olay.void',
+];

@@ -211,7 +211,7 @@ import {
   teminatSecenekleri,
   type P08Durum,
 } from './kalip/tasfiye';
-import { p01KararKur, p01Karne, p01Onizleme, p05IsaretDersiMi, p05Karne, p05Olcer, p11GovdeCoz, p11Ivleri, p11KararKur, p11Karne, p11Onizleme, p12GovdeDogrula, p12KararKur, p12Karne, p12Onizleme, tpSlGorunurDurum, tpSlIslemKaydiGerekir, tpSlKalibi, type TpSlDurumu, type TpSlKarari } from './kalip/tp-sl-tur';
+import { p01KararKur, p01Karne, p01Onizleme, p05IsaretDersiMi, p05Karne, p05Olcer, p11GovdeCoz, p11Ivleri, p11KararKur, p11Karne, p11Onizleme, p12GovdeDogrula, p12KararKur, p12Karne, p12Onizleme, tpSlGorunurDurum, tpSlIslemKaydiGerekir, tpSlKalibi, tpSlKapanisCumlesi, type TpSlDurumu, type TpSlKarari } from './kalip/tp-sl-tur';
 import {
   bolgeCumleSatirlari,
   type CumleDegeri,
@@ -302,6 +302,10 @@ const tpSlEki: KalipEki = {
   // "The first trade that touches TP or SL closes it" (TS-1b kararı): kanıt yalnız işlem kaydı.
   ornekKaynagi: 'islem',
   islemKaydiGerekir: (_s, tur, m) => tpSlIslemKaydiGerekir(tur.durumVerisi as TpSlDurumu, m),
+  // X56 (P04 olay rolü, KARAR 61/140): P01 · P11 kapanış/VOID olay cümlesi (`train:<ders>.olay.*`) — ekranda `gorunurDurum.olay`,
+  // terminal yazımda olay zili; P05 · P12 null (genel tur zili kalır). Olay zili sonucu söylediyse genel «round closed» zili yazılmaz.
+  kapanisOlayi: (_s, tur) => tpSlKapanisCumlesi(tur),
+  olayTurZiliniKarsilar: true,
   // KARAR 42 d: P05 işaret penceresi açıkken GET /sefer/:id "görüldü" izini yazar.
   gorulebilir(s, tur, simdi) {
     const d = tur.durumVerisi as TpSlDurumu;

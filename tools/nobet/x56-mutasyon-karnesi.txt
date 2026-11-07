@@ -1,0 +1,19 @@
+# X56-S · P01/P11 tur olay cümlesi mutasyon karnesi — 2026-11-08, taban Server sk f0c54bea + X56-S
+# Koşu: python3 tools/nobet/x56_mutasyon.py <kök> (tam süit kilidi altında; test-izole.sh, DB'li D1/D2)
+# Temiz hâl: x56-tpsl-olay 6/6 yeşil. Sonuç 15/15 ÖLDÜ (m01 · m07 tsc'de).
+m00 taban: SAĞ KALDI · Tests:       6 passed, 6 total · 
+m01 P11 eksi dalı kalktı: ÖLDÜ (tsc)
+m02 eksi eşiği <= 0: ÖLDÜ · Tests:       1 failed, 5 passed, 6 total · S1
+m03 SL tpVurdu anahtarı: ÖLDÜ · Tests:       1 failed, 5 passed, 6 total · S1
+m04 VOID cümlesi null: ÖLDÜ · Tests:       3 failed, 3 passed, 6 total · S1,S2,D2
+m05 P05 de olay dersi: ÖLDÜ · Tests:       1 failed, 5 passed, 6 total · S1
+m06 kapanış zili eklenmez: ÖLDÜ · Tests:       2 failed, 4 passed, 6 total · D1,D2
+m07 görünür durum doldurulmaz: ÖLDÜ (tsc)
+m08 tek zil bayrağı kalktı: ÖLDÜ · Tests:       3 failed, 3 passed, 6 total · S4,D1,D2
+m09 net sayi türü: ÖLDÜ · Tests:       3 failed, 3 passed, 6 total · S1,S2,D1
+m10 brüt yerine net: ÖLDÜ · Tests:       2 failed, 4 passed, 6 total · S1,S2
+m11 kanca kayıttan kalktı: ÖLDÜ · Tests:       3 failed, 3 passed, 6 total · S4,D1,D2
+m12 EN tpVurdu baytı: ÖLDÜ · Tests:       2 failed, 4 passed, 6 total · S2,D1
+m13 TR void baytı: ÖLDÜ · Tests:       2 failed, 4 passed, 6 total · S2,D2
+m14 önek büyük harf: ÖLDÜ · Tests:       5 failed, 1 passed, 6 total · S1,S2,S3,D1,D2
+m15 olay kimliği sabit: ÖLDÜ · Tests:       2 failed, 4 passed, 6 total · D1,D2

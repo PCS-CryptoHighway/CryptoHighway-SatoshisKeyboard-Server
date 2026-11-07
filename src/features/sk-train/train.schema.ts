@@ -657,6 +657,28 @@ const fiyat = z.number().finite().positive();
 const ms = z.number().int().nonnegative();
 
 /**
+ * Blok 533 · karne `cumle[]` satırı (`sonuc.cumlesi.ts`). `degerler` anahtarları şablonun `{{…}}` tutucularıyla
+ * birebir (nöbet `sk-train-cumle`). `deger: null` → «—».
+ */
+export const CumleSatiriSemasi = z
+  .object({
+    // Ders JSON `sonucCumleleri` anahtarı ya da (KARAR 140, P04 olay cümlesi) `train:` i18n anahtarı.
+    anahtar: z.string().regex(/^(?:[a-z][a-zA-Z0-9-]*|train:[a-z][a-zA-Z0-9.]*)$/),
+    degerler: z.record(
+      z
+        .object({
+          tur: z.enum(CUMLE_DEGER_TURLERI),
+          deger: z.union([z.number().finite(), z.string().min(1)]).nullable(),
+          ondalik: z.number().int().min(0).max(4),
+          /** S-P07: değerin önüne aynen yazılan sınır işareti (`<` · `>` · `≥`); yoksa alan yok. */
+          sinir: z.enum(CUMLE_SINIRLARI).optional(),
+        })
+        .strict(),
+    ),
+  })
+  .strict();
+
+/**
  * `TurDto.gorunurDurum` — kalıp `tp-sl-tur`. Sayılar turun kendi iç durumundan (sunucunun hesabı).
  * Null kuralı: `isaret` (P05 karar penceresi) → giris/girisMs/tp/sl/bitisMs null, pencereBitisMs dolu ·
  * `pozisyon` → giris/tp/sl dolu, bitisMs P05'te karar + ROUND_MS, P01'de null (süre yok) ·
@@ -730,31 +752,15 @@ export const TpSlGorunurDurumSemasi = z
      * bu alan dolu ∧ tur ACIK iken. İstek yok → null; P01 · P05 · P11 her zaman null (alan zorunlu, `.strict()`).
      */
     kapatIstegiMs: ms.nullable(),
+    /**
+     * X56 (P04 `bolgeler[].olay` rolü, KARAR 61/140): kapanan ya da VOID turun olay cümlesi — `train:p01.olay.*` /
+     * `train:p11.olay.*` (i18n kataloğu; pilot kare 2 `#son2` baytı). Sunucu turun `sonuc`undan kurar (`{{p1}}` tur sırası ·
+     * `{{p2}}` net · `{{p3}}` brüt); istemci hesaplamaz. Açık turda ve P05 · P12'de null (alan zorunlu, `.strict()`).
+     */
+    olay: CumleSatiriSemasi.nullable(),
   })
   .strict();
 export type TpSlGorunurDurum = z.infer<typeof TpSlGorunurDurumSemasi>;
-
-/**
- * Blok 533 · karne `cumle[]` satırı (`sonuc.cumlesi.ts`). `degerler` anahtarları şablonun `{{…}}` tutucularıyla
- * birebir (nöbet `sk-train-cumle`). `deger: null` → «—».
- */
-export const CumleSatiriSemasi = z
-  .object({
-    // Ders JSON `sonucCumleleri` anahtarı ya da (KARAR 140, P04 olay cümlesi) `train:` i18n anahtarı.
-    anahtar: z.string().regex(/^(?:[a-z][a-zA-Z0-9-]*|train:[a-z][a-zA-Z0-9.]*)$/),
-    degerler: z.record(
-      z
-        .object({
-          tur: z.enum(CUMLE_DEGER_TURLERI),
-          deger: z.union([z.number().finite(), z.string().min(1)]).nullable(),
-          ondalik: z.number().int().min(0).max(4),
-          /** S-P07: değerin önüne aynen yazılan sınır işareti (`<` · `>` · `≥`); yoksa alan yok. */
-          sinir: z.enum(CUMLE_SINIRLARI).optional(),
-        })
-        .strict(),
-    ),
-  })
-  .strict();
 
 /**
  * Blok 533 · `TurDto.gorunurDurum` — kalıp `sinyal-seferi` (P02). Teklif bekliyorken `giris` null ve

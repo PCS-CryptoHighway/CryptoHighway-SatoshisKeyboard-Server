@@ -319,9 +319,11 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     expect(k.ilerlet({}, { durum: 'ACIK', durumVerisi: dv } as never, [])).toEqual({ durum: 'ACIK', dolumlar: [], durumVerisi: dv });
     expect([k.kopusVoidEdilirMi, k.kismiVoid, k.uykuda, typeof k.bekleyenleriDene, k.sureYalnizYayinda]).toEqual([undefined, undefined, undefined, 'function', true]);
     // D1 (DENETIM-INIS-SP10-2): P10'un motor kancaları yalnız `ikili`de — P01–P09 seri günü, süre yolu, zil ve tarama aynen.
-    for (const kanca of ['bekleyenleriDene', 'bekleyenSuzgeci', 'turKararAni', 'sureYalnizYayinda', 'olayTurZiliniKarsilar'] as const) {
+    for (const kanca of ['bekleyenleriDene', 'bekleyenSuzgeci', 'turKararAni', 'sureYalnizYayinda'] as const) {
       expect([kanca, trainKalipKaydi().filter((x) => x[kanca] !== undefined).map((x) => x.id)]).toEqual([kanca, ['ikili']]);
     }
+    // X56-S: tek zil kancası tp-sl-tur'da da (P01 · P11 kapanış olay zili); P05 · P12 olay döndürmez → genel tur zili aynen.
+    expect(trainKalipKaydi().filter((x) => x.olayTurZiliniKarsilar !== undefined).map((x) => x.id).sort()).toEqual(['ikili', 'tp-sl-tur']);
   });
   it('S-P10-1 · kart `tahmin`: ikili `ROUND` ölçülen tahmin (tek kaynak `kartTahmini`); başka kalıpta null; tamsayı değilse hata', () => {
     const k = trainKalipKaydi().find((x) => x.id === 'ikili')!;
@@ -358,7 +360,7 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
   it('S-P11-1 · sözleşme: gorunurDurum `ders` P11 + `iv`/`ucretOrani` (P01 · P05 null, alan zorunlu) · P11 önizleme sorgusu `tpAtr` taşımaz · DTO katı', () => {
     const g = {
       ders: 'P01', faz: 'pozisyon', sembol: 'BTCUSDT', yon: 'LONG', atr: 200, giris: 76000, girisMs: 1, tp: 76400, sl: 75800, bitisMs: null, pencereBitisMs: null,
-      baslangic: null, iz: null, plan: null, canli: null, iv: null, ucretOrani: null, kapatIstegiMs: null,
+      baslangic: null, iz: null, plan: null, canli: null, iv: null, ucretOrani: null, kapatIstegiMs: null, olay: null, // X56: + olay (zorunlu, null)
     };
     expect(TpSlGorunurDurumSemasi.safeParse(g).success).toBe(true);
     expect(TpSlGorunurDurumSemasi.safeParse({ ...g, ders: 'P11', iv: '1m', ucretOrani: 0.81 }).success).toBe(true);
@@ -385,7 +387,8 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     const kat = (d: string) => JSON.parse(fs.readFileSync(path.join(__dirname, '../../src/content/sk/i18n', d, 'train.json'), 'utf8')) as Record<string, string>;
     const EN = kat('en');
     const TR = kat('tr');
-    const yeni = Object.keys(EN).filter((k) => k.startsWith('p11.') || k.startsWith('kart.mumSecimi'));
+    // X56-S: `p11.olay.*` Onay 223'ten sonra doğdu (kendi Onay'ına dek onaysız defterde) → S-P11-1 sayımının dışında.
+    const yeni = Object.keys(EN).filter((k) => (k.startsWith('p11.') && !k.startsWith('p11.olay.')) || k.startsWith('kart.mumSecimi'));
     expect(yeni.length).toBe(38);
     for (const k of yeni) expect([k, typeof TR[k]]).toEqual([k, 'string']);
     for (const c of ['kart.mumSecimi', 'p11.kalan']) {
@@ -403,7 +406,7 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
   it('S-P12-1 · sözleşme: gorunurDurum `ders` P12 + `kapatIstegiMs` (zorunlu, null ya da ms; P01 · P05 · P11 null)', () => {
     const g = {
       ders: 'P01', faz: 'pozisyon', sembol: 'BTCUSDT', yon: 'LONG', atr: 200, giris: 76000, girisMs: 1, tp: 76400, sl: 75800, bitisMs: null, pencereBitisMs: null,
-      baslangic: null, iz: null, plan: null, canli: null, iv: null, ucretOrani: null, kapatIstegiMs: null,
+      baslangic: null, iz: null, plan: null, canli: null, iv: null, ucretOrani: null, kapatIstegiMs: null, olay: null, // X56: + olay (zorunlu, null)
     };
     for (const d of ['P01', 'P05', 'P11', 'P12']) expect([d, TpSlGorunurDurumSemasi.safeParse({ ...g, ders: d }).success]).toEqual([d, true]);
     // Ara hâl 6 («CLOSING / KAPANIYOR»): P12 turunda istek anı dolu (Server saati, tamsayı ms).
