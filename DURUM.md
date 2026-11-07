@@ -37,7 +37,7 @@
 ## 2026-11-07 · 533 · S-P18-1m — Onay 243 mührü (P18 54 satır) · dal `sk-p18-1` (06b4a05d üstü) · **iniş orkestranın**
 - **Onay 243** (`DENETIM-TR-ONAY-243.md`, başka göz): 54 ONAY — 52 bayt aynen; iki TR düzeltmesi (EN aynı): `p18.red.pencereKullanildi` «Bu pencerenin kartı zaten var.» · `p18.red.kartAcik` «Bir kart zaten açık.». `p18.bant` «yatay» adlı istisnası ONAY (yönsüz fiyat, Onay 212 C.2); itki/itiş ayrımı ONAY.
 - Mühür `sk-train-etiket` «onay 243» (TR e4ac35ac34f9 · EN b82e76072f36); onaysız defter boş (`soz-374` + manifest, `i18n-tohum.mjs` `--denetle` fark 0); `sk-train-k` S-P18-1 i18n satırları defter dışında bekler; `tr-dilim-166` C4 çoğul adlı istisnası kalktı. Not (orkestra): `kart.buPencereEtiket` ve bant «0,3» virgülü iOS karesinde bakılacak (546).
-- Kanıt: «hazır» satırında.
+- **Kanıt:** kilitli tam `tests/sk` (76f5fe2e) 217/217 dosya · 4259 geçti + 1 atlandı · pre-push GEÇTİ (27 kapı · 862/862) · hedefli 6 süit 364/364 · ad taraması 0.
 
 ## 2026-11-07 · 533 · S-P18-1 — P18 şema + i18n (`akis` sözleşmesi) · dal `sk-p18-1` ← `sk-p18-0` c5edbfd2 (S-P17-0 sk'de; S-P18-0 iniş bekliyor) · worktree `../Server-p17-0` · Opus 5.5 · orkestra local_938ef051 · **iOS eşi I-P18a-1 aynası; TR Onay numarası orkestrada**
 - **Neden:** `P18-PLAN-2026-11-06.md` §3 Dalga 2 (S-P18-1) · «Sözleşme» (kart durum tablosu) · «Hüküm gizliliği» · «Uçlar» · «Onay TR listesi». Sözleşme yalnız; kalıp davranışı S-P18-2.
