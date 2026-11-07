@@ -1,0 +1,143 @@
+{
+ "id": "P17",
+ "kavramlar": ["T110"],
+ "tur": "ALGI",
+ "kalip": "kabul-ret",
+ "yol": null,
+ "durum": "denetimli",
+ "durumTr": "pending",
+ "icerikSurumu": 1,
+ "sabitler": {
+  "SYM": { "deger": "BTCUSDT", "kaynakIzi": "FKM9T2E7" },
+  "IV": { "deger": "1h", "kaynakIzi": "EP3Z3395" },
+  "IVMS": { "deger": 3600000, "kaynakIzi": "EP3Z3395" },
+  "NK": { "deger": 119, "kaynakIzi": "EP3Z3395" },
+  "IV4": { "deger": "4h", "kaynakIzi": "EP3Z3395" },
+  "NK4": { "deger": 89, "kaynakIzi": "EP3Z3395" },
+  "K": { "deger": 6, "kaynakIzi": "EP3Z3395" },
+  "AWAY": { "deger": 1, "kaynakIzi": "EP3Z3395" },
+  "MAXZ": { "deger": 3, "kaynakIzi": "EP3Z3395" },
+  "EXPIRE": { "deger": 259200000, "kaynakIzi": "EP3Z3395" },
+  "MINGAP": { "deger": 0.25, "kaynakIzi": "EP3Z3395" },
+  "MINH": { "deger": 0.1, "kaynakIzi": "EP3Z3395" },
+  "MAXH": { "deger": 2, "kaynakIzi": "EP3Z3395" },
+  "TAPH": { "deger": 0.25, "kaynakIzi": "EP3Z3395" },
+  "FAR": { "deger": 4, "kaynakIzi": "EP3Z3395" },
+  "WICKY": { "deger": 0.6, "kaynakIzi": "EP3Z3395" },
+  "MANY": { "deger": 3, "kaynakIzi": "EP3Z3395" },
+  "ATRN": { "deger": 14, "kaynakIzi": "AT5HM347" },
+  "IDLE_BELL_MS": { "deger": 604800000, "kaynakIzi": "SZGMA4E6" },
+  "IDLE_CLOSE_MS": { "deger": 1209600000, "kaynakIzi": "SZGMA4E6" }
+ },
+ "metin": {
+  "en": {
+   "baslik": "Accepted or rejected",
+   "vaat": "Read a level. Price comes back to judge.",
+   "nasilCalisir": [
+    "Price: live BTCUSDT from Binance, 1-hour candles.",
+    "Drag over a high or low visited in last 5 days.",
+    "Up to 3 zones are open at once.",
+    "ACCEPTED: price sat there, bodies closed there.",
+    "REJECTED: price was pushed away, mostly wicks.",
+    "Your call locks with the zone. It never changes.",
+    "Unit: ATR(14) of closed candles, set at the lock.",
+    "The first touch starts the score.",
+    "TURNED: price moves 1 ATR back within 6 closes.",
+    "THROUGH: a close past the far edge comes first.",
+    "NO REACTION: neither, after 6 closes.",
+    "REJECTED is right if price turned.",
+    "ACCEPTED is right if it did not.",
+    "Not reached in 72 hours: NOT TESTED, no points.",
+    "No trade record for the touch: VOID, no points.",
+    "A round is 3 zones.",
+    "Leave the app: zones still score on real trades.",
+    "No order, no fill, no fee: you only read.",
+    "No connection: OFFLINE, and you cannot lock."
+   ],
+   "sonucCumleleri": {
+    "isabet": "You read {{ok}} of {{n}} right.",
+    "retDondu": "Rejected calls that turned: {{a}}/{{b}}.",
+    "kabulDonmedi": "Accepted calls that did not turn: {{a}}/{{b}}.",
+    "fitil": "Levels {{wicky}}%+ wick turned it {{a}}/{{b}}.",
+    "govde": "Levels built on bodies turned it {{c}}/{{d}}.",
+    "ziyaretBir": "Levels visited once turned it {{a}}/{{b}}.",
+    "ziyaretCok": "Levels with {{many}}+ visits: {{c}}/{{d}}.",
+    "turBitmedi": "The sentence comes after a {{round}}-zone round."
+   }
+  },
+  "tr": {
+   "baslik": "Kabul mü, ret mi",
+   "vaat": "Seviyeyi oku. Fiyat geri gelip karar verir.",
+   "nasilCalisir": [
+    "Fiyat: Binance'ten canlı BTCUSDT, 1 saatlik mum.",
+    "Son 5 günde uğranan tepe ya da dibe sürükle.",
+    "Aynı anda en çok 3 bölge açık olur.",
+    "KABUL: fiyat orada durdu, gövdeler orada kapandı.",
+    "RET: fiyat itildi, çoğunlukla fitil kaldı.",
+    "Okuman bölgeyle kilitlenir. Sonra değişmez.",
+    "Birim: kapanmış mumların ATR(14) değeri, kilitte.",
+    "İlk değme puanı başlatır.",
+    "DÖNDÜ: 6 kapanış içinde fiyat 1 ATR geri gider.",
+    "GEÇTİ: önce bir kapanış uzak kenarın ötesindedir.",
+    "TEPKİSİZ: 6 kapanışta ikisi de olmaz.",
+    "RET, fiyat döndüyse doğrudur.",
+    "KABUL, dönmediyse doğrudur.",
+    "72 saatte ulaşılmazsa: SINANMADI, puan yok.",
+    "Değme anının işlem kaydı yoksa: VOID, puan yok.",
+    "Bir tur 3 bölgedir.",
+    "Çıksan da bölgeler gerçek işlemlerle puanlanır.",
+    "Emir yok, dolum yok, ücret yok: yalnız okursun.",
+    "Bağlantı yoksa: ÇEVRİMDIŞI, kilit kapalı."
+   ],
+   "sonucCumleleri": {
+    "isabet": "{{n}} okumanın {{ok}} tanesi doğru.",
+    "retDondu": "Dönen RET okumaları: {{a}}/{{b}}.",
+    "kabulDonmedi": "Dönmeyen KABUL okumaları: {{a}}/{{b}}.",
+    "fitil": "Fitili %{{wicky}}+ seviyeler {{a}}/{{b}} çevirdi.",
+    "govde": "Gövdeli seviyeler {{c}}/{{d}} çevirdi.",
+    "ziyaretBir": "Bir kez uğranan seviyeler {{a}}/{{b}} çevirdi.",
+    "ziyaretCok": "{{many}}+ ziyaretli seviyeler: {{c}}/{{d}}.",
+    "turBitmedi": "Cümle {{round}} bölgelik turdan sonra gelir."
+   }
+  }
+ },
+ "sorular": [
+  {
+   "id": "ilk-fitil",
+   "bicim": "tanima-turu",
+   "kurulum": {
+    "aralik": "1h",
+    "kosul": "bolge-kilidi"
+   },
+   "soru": {
+    "en": "A first test leaves a long wick. What next?",
+    "tr": "İlk denemede uzun fitil kaldı. Sırada ne var?"
+   },
+   "secenekler": [
+    {
+     "id": "ret",
+     "metin": {
+      "en": "Rejection more likely",
+      "tr": "Ret daha olası"
+     }
+    },
+    {
+     "id": "kabul",
+     "metin": {
+      "en": "Acceptance more likely",
+      "tr": "Kabul daha olası"
+     }
+    }
+   ],
+   "puanlama": {
+    "kural": "p17-ilk-fitil"
+   },
+   "neden": {
+    "en": "A wick shows price was pushed away.",
+    "tr": "Fitil, fiyatın itildiğini gösterir."
+   }
+  }
+ ],
+ "telif": { "skor": 0, "bayrakli": 0, "adIsabeti": 0, "olcumTarihi": "2026-11-06" },
+ "pilotKaynagi": "icerik/pilotlar/P17-T110-kabul-ret.html"
+}

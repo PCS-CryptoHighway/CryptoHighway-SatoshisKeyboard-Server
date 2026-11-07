@@ -32,7 +32,7 @@
   "READER_KARARI": "oyunun kendi kuralı; kaynak = Reader KARARI + dosya:satır"
  },
  "olcum": {
-  "kayit": 181,
+  "kayit": 182,
   "kod_cakismasi": 0,
   "govde_cakismasi_oneksiz": 0,
   "anahtar_cakismasi": 0
@@ -40,7 +40,7 @@
  "sayim": {
   "UYUSMUYOR": 20,
   "DOGRULANDI": 61,
-  "DOGRULANAMADI": 63,
+  "DOGRULANAMADI": 64,
   "READER_KARARI": 37
  },
  "kayitlar": [
@@ -230,6 +230,15 @@
      "satir": 12,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "C-P16 2026-11-06; P16-PLAN-2026-11-06 d1 §3 «Ders sabitleri»; kullanım numaraları iniş sırasına göre kayar."
+    },
+    {
+     "no": 835,
+     "kalem": "Train P17 ders sabiti (kabul-ret)",
+     "deger": "ATRN = 14",
+     "dosya": "Server/src/content/sk/train/dersler/p17.json",
+     "satir": 28,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "C-P17 2026-11-06; P17-PLAN-2026-11-06 d1 §3 «Ders sabitleri»; kullanım numaraları iniş sırasına göre kayar."
     }
    ],
    "balon": {
@@ -6008,6 +6017,15 @@
      "satir": 11,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "Pilottan aynen: icerik/pilotlar/P09-T012-trend-yatay.html:256 (C-P09 2026-11-02)."
+    },
+    {
+     "no": 834,
+     "kalem": "Train P17 ders sabiti (kabul-ret)",
+     "deger": "SYM = BTCUSDT",
+     "dosya": "Server/src/content/sk/train/dersler/p17.json",
+     "satir": 11,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "C-P17 2026-11-06; P17-PLAN-2026-11-06 d1 §3 «Ders sabitleri»; kullanım numaraları iniş sırasına göre kayar."
     }
    ],
    "balon": {
@@ -11931,6 +11949,15 @@
      "satir": 29,
      "oyuncu_gordugu_yer": "7. gün zil satırı (train:p04.sure.hatirlat) · süresi dolan seferin karne satırı (train:p04.sure.kapandi)",
      "not": "Bayrak SK_TRAIN_SURE_TAVANI kapalı doğar (P09 ile tek bayrak)."
+    },
+    {
+     "no": 836,
+     "kalem": "Train P17 ders sabiti (kabul-ret)",
+     "deger": "IDLE_BELL_MS = 604800000 · IDLE_CLOSE_MS = 1209600000 (P04 değerleri, P17-PLAN §4 S9)",
+     "dosya": "Server/src/content/sk/train/dersler/p17.json",
+     "satir": 29,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "C-P17 2026-11-06; P17-PLAN-2026-11-06 d1 §3 «Ders sabitleri»; kullanım numaraları iniş sırasına göre kayar."
     }
    ],
    "balon": {
@@ -12346,6 +12373,55 @@
     "kisa": {
      "en": "Impulse lesson: a closed 15-minute candle with range ≥1.5 ATR, volume above its 20-candle average and a 70% body; 12 candles set its path.",
      "tr": "İtki dersi: aralığı ≥1,5 ATR, hacmi 20 mum ortalamasının üstünde, gövdesi %70 olan kapanmış 15 dk mum; yolu 12 mumda belli olur."
+    },
+    "kaynak": {
+     "en": "Game setting · no decision record",
+     "tr": "Oyun ayarı · karar kaydı yok"
+    },
+    "oyunda": null,
+    "gercekte": null
+   }
+  },
+  {
+   "kod": "EP3Z3395",
+   "anahtar": "p17-kabul-ret-parametreleri",
+   "kategori": "esik_parametre",
+   "tur": "OYUN_KURALI",
+   "durum": "DOGRULANAMADI",
+   "olgu": "P17: BTCUSDT 1sa; kilitte son 119 kapanmış 1sa (ATR Wilder 14, fitil payı, ziyaret, gövde kapanışı) ve 89 kapanmış 4sa mum; bölge boyu 0,1–2 ATR (dokunuş 0,25 ATR), fiyata en az 0,25 ATR; en çok 3 açık bölge; ilk değmeden sonra 1 ATR geri dönüş DÖNDÜ, uzak kenarın ötesinde kapanış GEÇTİ, 6 kapanışta ikisi de yoksa TEPKİSİZ; 72 sa ulaşılmazsa SINANMADI; fitil eşiği %60, çok ziyaret 3",
+   "gercek_deger": null,
+   "kaynak": {
+    "ad": null,
+    "url": null,
+    "erisim_tarihi": null,
+    "canli_olcum": null,
+    "karar_satiri": null
+   },
+   "kanit": "oyun ayarı · türetildi. Ders (dersin kendi kampüsü, KARAR 16 süreci) kabul ve reddi fiyatın seviyede geçirdiği zaman, gövde kapanışları ve fitil olarak anlatır; sayı vermez. K, AWAY, EXPIRE, MINGAP ve 5 günlük pencere P04 bölge kalıbından (5m → 1sa), fitil eşiği %60 ve çok ziyaret 3 pilotta türetildi (pilot yan panel). Pencere 119/89: pilot 120/90 mum ister, oluşan mumu düşürür (C-P17 vektörü kilitte 119/89 kapanmış mumla ölçtü; P17-PLAN d1 K1). Karar kaydı satırı yok.",
+   "kullanim": [
+    {
+     "no": 837,
+     "kalem": "P17 pilot sabitleri",
+     "deger": "IV='1h' · NK=120 (oluşan mum düşer → 119) · IV4='4h' · NK4=90 (→ 89) · K=6 · AWAY=1 · MAXZ=3 · EXPIRE=72 sa · MINGAP=0.25 · MINH=0.1 · MAXH=2 · TAPH=0.25 · FAR=4 · WICKY=0.6 · MANY=3",
+     "dosya": "icerik/pilotlar/P17-T110-kabul-ret.html",
+     "satir": 247,
+     "oyuncu_gordugu_yer": "kare 1 EN ÇOK 3 BÖLGE; kare 2 taslak (genişlik · uzaklık ATR); kare 3 kilit ölçüleri (fitil · ziyaret · gövde kapanışı); kare 4 durum (DÖNDÜ · GEÇTİ · TEPKİSİZ · SINANMADI); ⓘ madde 1–6",
+     "not": "Pilotun kendi notu: K, AWAY, EXPIRE, MINGAP ve 5 gün P04'ten türetildi; WICKY ve MANY türetildi."
+    },
+    {
+     "no": 838,
+     "kalem": "Train P17 ders sabitleri (kabul-ret)",
+     "deger": "IV = 1h · IVMS = 3600000 · NK = 119 · IV4 = 4h · NK4 = 89 · K = 6 · AWAY = 1 · MAXZ = 3 · EXPIRE = 259200000 · MINGAP = 0.25 · MINH = 0.1 · MAXH = 2 · TAPH = 0.25 · FAR = 4 · WICKY = 0.6 · MANY = 3",
+     "dosya": "Server/src/content/sk/train/dersler/p17.json",
+     "satir": 12,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan: icerik/pilotlar/P17-T110-kabul-ret.html:247; NK/NK4 pilotun gerçek penceresi (limit − oluşan mum), C-P17 vektörüyle ölçüldü."
+    }
+   ],
+   "balon": {
+    "kisa": {
+     "en": "Accept/reject lesson: levels from the last 5 days of 1-hour candles; first touch scores in 1 ATR or 6 closes; 72 hours to be reached.",
+     "tr": "Kabul/ret dersi: son 5 günün 1 saatlik mumlarından seviye; ilk değme 1 ATR ya da 6 kapanışta puanlanır; ulaşmak için 72 saat."
     },
     "kaynak": {
      "en": "Game setting · no decision record",
