@@ -53,12 +53,14 @@ let simdi = 0
 let canli: CanliFiyat | null = null
 const ziller: TrainBildirimi[] = []
 const okumalar: string[] = []
+/** X22 N3: sembolün borsadaki ilk günü (Binance `klines` bundan önce mum vermez); 0 = tam geçmiş. */
+let listelemeMs = 0
 /** Gerçek ETH 1d kapanışları (vektörün `gunluk`u) — motorun mum kaynağı; her okuma sayılır (kabul j). */
 const gunlukMumlar: Mum[] = GUNLER.map(([T, c]) => ({ openTime: T - G + 1, closeTime: T, open: c, high: c, low: c, close: c, volume: 0 }))
 const mumKaynagi: MumKaynagi = {
   getir: async (sembol, aralik, bas, limit) => {
     okumalar.push(`${sembol}|${aralik}`)
-    return sembol === V.cfg.sym && aralik === '1d' ? gunlukMumlar.filter((m) => m.openTime >= bas).slice(0, limit) : []
+    return sembol === V.cfg.sym && aralik === '1d' ? gunlukMumlar.filter((m) => m.openTime >= Math.max(bas, listelemeMs)).slice(0, limit) : []
   },
 } as MumKaynagi
 const ortam = (): TurOrtami => ({
@@ -98,6 +100,7 @@ describe('S-P14-2b · DB: P14 dersi uçtan uca (gerçek ETH 7 × 1h vektörü)',
     await prisma.skTrainSefer.deleteMany({})
     ziller.length = 0
     okumalar.length = 0
+    listelemeMs = 0
     simdi = V.cfg.basMs + 500
     canli = { sembol: V.cfg.sym, fiyat: V.adimlar[0].dolum.p, zamanMs: V.cfg.basMs }
     svc = new TurServisi(ortam())
@@ -178,6 +181,38 @@ describe('S-P14-2b · DB: P14 dersi uçtan uca (gerçek ETH 7 × 1h vektörü)',
       expect(z.veri).toMatchObject({ adim: String(i + 2), toplamAdim: '7', turId, seferId })
     }
     expect(adimZilleri.some((z) => /paced did not/.test(z.metin.en.govde))).toBe(true) // vektörde nobuy adımı var
+  })
+
+  it('X22 N3 · 100 günlük sembol: önizleme göstergesi 100 günle, tur açılır (iç karar 100 gün); 59 günde önizleme göstergesiz, açılış 409 GOSTERGE_YOK', async () => {
+    const kapanmis = gunlukMumlar.filter((m) => m.closeTime < V.cfg.basMs)
+    listelemeMs = kapanmis[kapanmis.length - 100]!.openTime
+    const { turId, o } = await planAc()
+    expect(o.gosterge!.gun).toBe(100)
+    const dv = await durumVerisi(turId)
+    expect(dv.gunler).toHaveLength(100)
+    expect(dv.gunler[0]![0]).toBe(kapanmis[kapanmis.length - 100]!.closeTime)
+    listelemeMs = kapanmis[kapanmis.length - 59]!.openTime
+    simdi += G // yeni gün sınırı: önizleme memosu tazelenir
+    const s = (await svc.seferAc(UID, 'P14', 'en')).sefer
+    const o2 = P14OnizlemeDtoSemasi.parse(await svc.onizleme(UID, s.id, { sembol: V.cfg.sym }))
+    expect(o2.gosterge).toBeNull()
+    const h = await svc.turAc(UID, s.id, { kalip: 'zamana-yayma', karar: KARAR }).catch((x) => x)
+    expect([h.kod, h.ayrinti?.neden]).toEqual(['MARKET_OFFLINE', 'GOSTERGE_YOK'])
+  })
+
+  it('X22 N4 · imleç null iken ilk adımın kaydı tavana takıldı (DB `voidEt`): yalnız adım VOID, imleç null, tur sürer ve kapanır', async () => {
+    const { turId } = await planAc()
+    const once = await prisma.skTrainTur.findUniqueOrThrow({ where: { id: turId } })
+    expect(motorOku(once.sonucJson).sonIslenenMumMs).toBeNull()
+    const dv0 = await durumVerisi(turId)
+    const t = await svc.voidEt(turId, 'market-data-unavailable', { eksikMumMs: dv0.startAt + dv0.ivMs, kaynak: 'aggTrades' }, new Date(simdi))
+    expect([t.durum, motorOku(t.sonucJson).sonIslenenMumMs, t.acilisMumMs]).toEqual(['ACIK', null, null])
+    const dv = await durumVerisi(turId)
+    expect([dv.k, dv.adimlar[1]!.not, dv.adimlar[1]!.kaynak]).toEqual([2, 'void', 'void'])
+    await besle(turId)
+    const son = await prisma.skTrainTur.findUniqueOrThrow({ where: { id: turId } })
+    expect(son.durum).toBe('KAPANDI')
+    expect((son.sonucJson as Herhangi).voidAdim).toBe(1)
   })
 
   it('plan bırakıldı (VOID): kayıt kalır, gorunurDurum canlı sayı göstermez; karne yok', async () => {

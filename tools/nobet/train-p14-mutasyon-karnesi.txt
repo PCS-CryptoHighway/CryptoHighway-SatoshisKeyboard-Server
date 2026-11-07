@@ -54,4 +54,12 @@ x01c-kayit-eski-kural-aggTrade	ÖLDÜ
 x01d-kayit-iki-nokta-yok	ÖLDÜ
 x02-kayit-bayragi-void-disi	ÖLDÜ (yeniden)
 x07-karne-kayit-sayaci-ayri-kural	ÖLDÜ (yeniden)
-öldü 48 / 49 · eşdeğer 1 · yaşayan 0
+# X22 · 2026-11-07 · Server-p07 sk-x22 · kilitli · test:file · N3 kısa geçmiş + N4 imleçsiz adım VOID (n01/n05 ilk biçimi derlenmedi → derlenen biçimle yeniden; derlenmeyen öldü sayılmadı)
+n01-kisa-gecmis-sorgusu-yok	ÖLDÜ
+n02-en-az-gun-denetimi-yok	ÖLDÜ
+n03-acilis-en-az-vermez	ÖLDÜ
+n04-onizleme-en-az-vermez	ÖLDÜ
+n05-servis-en-azi-yutar	ÖLDÜ
+n06-imlecsiz-adim-void-yok	ÖLDÜ
+n07-imlecsiz-yol-mumu-da-gecer	ÖLDÜ
+öldü 55 / 56 · eşdeğer 1 · yaşayan 0

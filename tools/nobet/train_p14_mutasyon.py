@@ -14,6 +14,7 @@ Z = 'src/features/sk-train/kalip/zamana-yayma.ts'
 K = 'src/features/sk-train/kalip.kayit.ts'
 C = 'src/features/sk-train/sonuc.cumlesi.ts'
 TS = 'src/features/sk-train/tur.service.ts'
+M = 'src/features/sk-train/mum.service.ts'
 T = ['tests/sk/sk-train-kalip-p14.test.ts']
 TK = ['tests/sk/sk-train-k.test.ts']
 G = ['tests/sk/sk-train-p14-gorunur.test.ts']
@@ -122,6 +123,21 @@ MUTANTLAR = [
      '(siradakiAdimMs ?? d.startAt) + P14_CEVRIMDISI_GECIKMESI_MS', G),
     ('x07-karne-kayit-sayaci-ayri-kural', P, 'kayittanAdim: r.adimlar.filter((a) => p14KayittanMi(a.kaynak)).length,',
      "kayittanAdim: r.adimlar.filter((a) => a.kaynak !== 'void' && a.kaynak !== 'canli').length,", G),
+    # n: X22 — N3 kısa geçmişli sembol (60–999 gün) · N4 imleçsiz adım VOID
+    ('n01-kisa-gecmis-sorgusu-yok', M, '  const ilk = (await kaynak.getir(sembol, aralik, bas, 1))?.[0];',
+     '  if (bas > 0) return null;\n  const ilk = (await kaynak.getir(sembol, aralik, bas, 1))?.[0];', G),
+    ('n02-en-az-gun-denetimi-yok', M, 'r.mumlar.length >= enAz &&',
+     'r.mumlar.length >= 1 &&', G),
+    ('n03-acilis-en-az-vermez', P, "b.kapanmisMumlar(k.data.sembol, '1d', s.pencere.max, s.pencere.min)",
+     "b.kapanmisMumlar(k.data.sembol, '1d', s.pencere.max)", G + T),
+    ('n04-onizleme-en-az-vermez', P, "b.kapanmisMumlar(plan.sembol, '1d', s.pencere.max, s.pencere.min)])",
+     "b.kapanmisMumlar(plan.sembol, '1d', s.pencere.max)])", D),
+    ('n05-servis-en-azi-yutar', TS, 'sonKapanmisMumlarEnFazla(sembol, aralik, n, enAz, simdi, kaynak)',
+     'sonKapanmisMumlarEnFazla(sembol, aralik, n, n, simdi, kaynak)', D),
+    ('n06-imlecsiz-adim-void-yok', P, 'if (r0.k >= r0.n || g !== siradakiOlay(r0)) return null',
+     'if (r0.k >= r0.n || g !== siradakiOlay(r0) || tur.sonIslenenMumMs === null) return null', G + T + D),
+    ('n07-imlecsiz-yol-mumu-da-gecer', P, 'if (g % DAKIKA_MS !== 0 || tur.sonIslenenMumMs === null || g !== tur.sonIslenenMumMs + DAKIKA_MS) return null',
+     'if (g % DAKIKA_MS !== 0 || (tur.sonIslenenMumMs !== null && g !== tur.sonIslenenMumMs + DAKIKA_MS)) return null', T),
 ]
 
 

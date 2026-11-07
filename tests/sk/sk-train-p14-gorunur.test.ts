@@ -22,9 +22,11 @@ import type { CanliFiyat, DersSabitleri } from '../../src/features/sk-train/kali
 import { p14GorunurDurum, p14Karnesi, p14OlayZilleri, trainKalipKaydi } from '../../src/features/sk-train/kalip.kayit'
 import {
   P14_CEVRIMDISI_GECIKMESI_MS,
+  gunlukKapanislar,
   p14AdimDoldur,
   p14AdimVoid,
   p14Gostergesi,
+  p14IstemciTurAc,
   p14Kalibi,
   p14KayittanMi,
   p14Sabitleri,
@@ -36,6 +38,7 @@ import {
   type P14Sonucu,
 } from '../../src/features/sk-train/kalip/zamana-yayma-p14'
 import { aggTradeOrnegi, canliOrnegi } from '../../src/features/sk-train/kalip/tp-sl-tur'
+import { sonKapanmisMumlar, sonKapanmisMumlarEnFazla, type MumKaynagi } from '../../src/features/sk-train/mum.service'
 import { p14Cumleleri, p14DefterFarki, sablonTutuculari, type CumleSatiri, type P14CumleGirdisi } from '../../src/features/sk-train/sonuc.cumlesi'
 import { CumleSatiriSemasi, P14GorunurDurumSemasi, P14KarnesiSemasi, P14SonucSemasi } from '../../src/features/sk-train/train.schema'
 
@@ -398,18 +401,71 @@ describe('S-P14-2b · G · görünür durum (pilot kare 3) + zil (K8) + T9', () 
 
 // ─── B · beyanlar (DENETIM-INIS-SP14-2a N3 · N4; DURUM) ──────────────────────
 
-describe('S-P14-2b · B · beyan edilen sınırlar sabitlenir', () => {
-  it('N3: gösterge penceresi 1000 gün ister (motorun `sonKapanmisMumlar`ı tam n mum okur); ders sembolleri BTC/ETH/SOL ve üçünün de ≥ 1000 gerçek günü var — yeni sembol eklenirse bu test kırmızı: önce 60–999 gün yolu çözülmeli', () => {
-    expect([S.semboller, S.pencere]).toEqual([['BTCUSDT', 'ETHUSDT', 'SOLUSDT'], { min: 60, max: 1000 }])
-    for (const x of S.semboller) expect([x, (V.gunluk[x] as unknown[]).length >= S.pencere.max]).toEqual([x, true])
+describe('X22 · N3 kısa geçmişli sembol + N4 imleçsiz adım VOID (S-P14-2b beyanları kapandı)', () => {
+  const G = 864e5
+  const sym = 'BTCUSDT'
+  const gunluk = V.gunluk[sym] as GunKapanisi[] // gerçek Binance 1d kapanışları
+  const tumMumlar: Mum[] = gunluk.map(([T, c]) => ({ openTime: T - G + 1, closeTime: T, open: c, high: c, low: c, close: c, volume: 0 }))
+  const simdi = gunluk[gunluk.length - 1]![0] + 1 + 3_600_000 // son gün kapandıktan 1 sa sonra
+  /** Binance `klines` gibi: `startTime`tan sonraki İLK var olan mumdan başlar (listeleme öncesi mum yok); `delik` = kayıtta boşluk. */
+  const kaynakOf = (listeleme: number, delik: number | null = null, istekler: unknown[] = []): MumKaynagi => ({
+    getir: async (s, iv, bas, limit) => {
+      istekler.push([s, iv, bas, limit])
+      return tumMumlar.filter((m) => m.openTime >= Math.max(bas, listeleme) && m.openTime !== delik).slice(0, limit)
+    },
+  })
+  const son = tumMumlar[tumMumlar.length - 1]!
+  const gunOnce = (n: number) => son.openTime - (n - 1) * G // son n günün ilk mumu
+
+  it('N3 · tam geçmiş (≥ 1000 gün): bugünkü yol aynen — sonKapanmisMumlar ile birebir, ek sorgu yok', async () => {
+    expect(gunluk.length).toBeGreaterThanOrEqual(1000)
+    const ist: unknown[] = []
+    const r = await sonKapanmisMumlarEnFazla(sym, '1d', 1000, 60, simdi, kaynakOf(0, null, ist))
+    expect(r).toEqual(await sonKapanmisMumlar(sym, '1d', 1000, simdi, kaynakOf(0)))
+    expect([r!.length, ist.length]).toEqual([1000, 1])
   })
 
-  it('N4: imleç hiç ilerlemeden (ilk 1m mum işlenmeden) ilk adımın kaydı tavana takılırsa adım VOID değil, tur VOID (null) — motor sözleşmesi: imleç sayı ister, işlenmemiş mum yazılamaz (E1)', () => {
+  it('N3 · 100 günlük sembol: listelemeden bu yana 100 gerçek gün; tur açılır, gösterge 100 günle (pilot gibi)', async () => {
+    const r = (await sonKapanmisMumlarEnFazla(sym, '1d', 1000, 60, simdi, kaynakOf(gunOnce(100))))!
+    expect([r.length, r[0]!.openTime, r[99]!.openTime]).toEqual([100, gunOnce(100), son.openTime])
+    expect(r.every((m, i) => i === 0 || m.openTime - r[i - 1]!.openTime === G)).toBe(true)
+    const istenen: unknown[] = []
+    const govde = { sembol: sym, tutar: 5000, adim: 7, aralik: '1d', baslangic: 'gentle', secim: 'flat' }
+    const e = await p14IstemciTurAc({
+      sabitler: SB, karar: govde, simdiMs: simdi,
+      kapanmisMumlar: (s, iv, n, enAz) => (istenen.push([s, iv, n, enAz]), sonKapanmisMumlarEnFazla(s, iv, n, enAz!, simdi, kaynakOf(gunOnce(100)))),
+    })
+    expect(istenen).toEqual([[sym, '1d', 1000, 60]])
+    expect(e.karar.gunler).toEqual(gunlukKapanislar(r, simdi))
+    expect(p14Gostergesi(e.karar.gunler, { sembol: sym, fiyat: son.close, zamanMs: simdi }, simdi, S)!.gun).toBe(100)
+  })
+
+  it('N3 · sınırlar: 60 gün açılır, 59 gün null (409 GOSTERGE_YOK); listelemeden sonra boşluk null; pencere içi boşluk null; kaynak düşerse null', async () => {
+    expect((await sonKapanmisMumlarEnFazla(sym, '1d', 1000, 60, simdi, kaynakOf(gunOnce(60))))!.length).toBe(60)
+    expect(await sonKapanmisMumlarEnFazla(sym, '1d', 1000, 60, simdi, kaynakOf(gunOnce(59)))).toBeNull()
+    const h = await p14IstemciTurAc({
+      sabitler: SB, karar: { sembol: sym, tutar: 5000, adim: 7, aralik: '1d', baslangic: 'gentle', secim: 'flat' }, simdiMs: simdi,
+      kapanmisMumlar: (s, iv, n, enAz) => sonKapanmisMumlarEnFazla(s, iv, n, enAz!, simdi, kaynakOf(gunOnce(59))),
+    }).catch((x) => x)
+    expect([h.kod, h.ayrinti.neden, h.ayrinti.gun]).toEqual(['MARKET_OFFLINE', 'GOSTERGE_YOK', 0])
+    expect(await sonKapanmisMumlarEnFazla(sym, '1d', 1000, 60, simdi, kaynakOf(gunOnce(100), gunOnce(50)))).toBeNull() // kısa geçmişte delik
+    expect(await sonKapanmisMumlarEnFazla(sym, '1d', 1000, 60, simdi, kaynakOf(0, gunOnce(500)))).toBeNull() // tam geçmişte delik: kısalmaz
+    expect(await sonKapanmisMumlarEnFazla(sym, '1d', 1000, 60, simdi, { getir: async () => null })).toBeNull()
+    await expect(sonKapanmisMumlarEnFazla(sym, '1d', 1000, 0, simdi, kaynakOf(0))).rejects.toThrow(RangeError)
+    await expect(sonKapanmisMumlarEnFazla(sym, '1d', 1000, 1001, simdi, kaynakOf(0))).rejects.toThrow(RangeError)
+  })
+
+  it('N4 · imleç null iken ilk adımın kaydı tavana takıldı: yalnız adım VOID, imleç null kalır (işlenmemiş mum yazılmaz); bellek motoru imleci değiştirmez', () => {
     const v = SEFERLER.find((x) => x.ad === 'btc-orta-yumusak-14x1m')!
     const karar = p14Kalibi.dogrula(SB, { ...karariOf(v.cfg), gunler: (V.gunluk[v.cfg.sym] as GunKapanisi[]).filter(([T]) => T < v.cfg.basMs) })
     const dv = p14Kalibi.ac(SB, karar, { sembol: v.cfg.sym, fiyat: v.adimlar[0].dolum.p, zamanMs: v.cfg.basMs }).durumVerisi
     const ayrinti = { eksikMumMs: dv.startAt + dv.ivMs, kaynak: 'aggTrades' }
-    expect(p14Kalibi.kismiVoid(SB, turu(karar, dv, null), 'market-data-unavailable', ayrinti)).toBeNull()
-    expect(p14Kalibi.kismiVoid(SB, turu(karar, dv, dv.startAt), 'market-data-unavailable', ayrinti)!.adim.durumVerisi.adimlar[1]!.not).toBe('void')
+    const k = p14Kalibi.kismiVoid(SB, turu(karar, dv, null), 'market-data-unavailable', ayrinti)!
+    expect([k.sonIslenenMumMs, k.adim.durum, k.adim.durumVerisi.k, k.adim.durumVerisi.adimlar[1]!.not, k.adim.dolumlar]).toEqual([null, 'ACIK', 2, 'void', []])
+    expect(dv.k).toBe(1) // girdi değişmedi
+    const imlecli = p14Kalibi.kismiVoid(SB, turu(karar, dv, dv.startAt), 'market-data-unavailable', ayrinti)!
+    expect([imlecli.sonIslenenMumMs, imlecli.adim.durumVerisi.adimlar[1]!.not]).toEqual([dv.startAt, 'void'])
+    // adım dışı eksik (bitiş, yanlış an) imleçsiz de bütün tur VOID (null) kalır
+    expect(p14Kalibi.kismiVoid(SB, turu(karar, dv, null), 'x', { eksikMumMs: dv.startAt + 2 * dv.ivMs, kaynak: 'aggTrades' })).toBeNull()
   })
 })

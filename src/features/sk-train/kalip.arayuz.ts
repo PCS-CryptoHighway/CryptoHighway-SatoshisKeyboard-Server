@@ -288,10 +288,14 @@ export interface TrainKalibi<K, S> {
   uykuda?(sabitler: DersSabitleri, durumVerisi: S): boolean
 }
 
-/** `kismiVoid` sonucu: uygulanacak adım + boşluğun ötesindeki imleç. */
+/**
+ * `kismiVoid` sonucu: uygulanacak adım + boşluğun ötesindeki imleç. X22 (N4): `null` = imleç DEĞİŞMEZ — henüz hiç mum
+ * işlenmemiş turda (imleç null) eksik olan bir yol mumu değil, ayrı bir örnekse (P14 adım kaydı) parça yine VOID edilir;
+ * işlenmemiş mum imlece yazılmaz (E1), motor yolu açılıştan okumaya devam eder.
+ */
 export interface KismiVoid<S> {
   adim: KalipAdimi<S>
-  sonIslenenMumMs: number
+  sonIslenenMumMs: number | null
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -597,8 +601,10 @@ export class BellekTurMotoru {
     const sefer = this.seferler.get(tur.seferId)!
     const k = this.kalip(tur.kalip).kismiVoid?.(sefer.sabitler, this.gorunum(tur), neden, ayrinti) ?? null
     if (k) {
-      tur.acilisMumMs ??= k.sonIslenenMumMs
-      tur.sonIslenenMumMs = k.sonIslenenMumMs
+      if (k.sonIslenenMumMs !== null) {
+        tur.acilisMumMs ??= k.sonIslenenMumMs
+        tur.sonIslenenMumMs = k.sonIslenenMumMs
+      }
       const sonra = this.uygula(tur, k.adim, 'SUNUCU')
       if (TERMINAL_TUR_DURUMLARI.has(sonra.durum)) sonra.kapanisMumMs = sonra.sonIslenenMumMs
       return sonra

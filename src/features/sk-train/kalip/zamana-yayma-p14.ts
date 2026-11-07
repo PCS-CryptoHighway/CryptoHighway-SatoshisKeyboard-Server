@@ -523,6 +523,8 @@ export const p14Kalibi = {
   /**
    * KARAR 140 (§6 S3 · E2): motor gerçek kaydı alamadı.
    * - Eksik olan sıradaki ADIMIN örneğiyse (k < n): yalnız o adım VOID (iki planda alım yok), imleç yerinde; tur sürer.
+   *   X22 (N4): imleç henüz null ise (1m aralıkta ilk mum işlenmeden ilk adımın kaydı tavana takıldı) de yalnız adım VOID;
+   *   imleç null kalır (`KismiVoid.sonIslenenMumMs` null = değişmez), tur VOID olmaz.
    * - Eksik olan bitiş örneğiyse: null → motor turu VOID eder (E2; bitiş VOID olmaz, beklemez de).
    * - Eksik olan sıradaki 1m YOL mumuysa: o dakika atlanır (imleç geçer); günün son dakikasıysa o günün kapanışı eksik kalır
    *   (KARAR A: sayılmaz, uydurulmaz).
@@ -533,7 +535,7 @@ export const p14Kalibi = {
     if (typeof g !== 'number' || !Number.isSafeInteger(g)) return null
     const r0 = tur.durumVerisi
     if (typeof ayrinti.kaynak === 'string') {
-      if (r0.k >= r0.n || g !== siradakiOlay(r0) || tur.sonIslenenMumMs === null) return null
+      if (r0.k >= r0.n || g !== siradakiOlay(r0)) return null
       const r = kopya(r0)
       adimVoid(r)
       return { adim: { durum: tur.durum, dolumlar: [], durumVerisi: r }, sonIslenenMumMs: tur.sonIslenenMumMs }
@@ -564,18 +566,18 @@ export function gunlukKapanislar(mumlar: readonly Mum[] | null, simdiMs: number)
 
 /**
  * Tur açma (§3.11 uç bağı): oyuncunun gövdesi `.strict()` (gün listesi gönderemez) → sunucu kapanmış 1d kapanışları
- * (`GOSTERGE_PENCERE` max) okur, iç karara ekler. Okunamazsa 409 MARKET_OFFLINE (ara hâl 2: gösterge yok, BAŞLAT kilitli).
+ * (`GOSTERGE_PENCERE` max; X22 N3: geçmişi kısa sembolde listelemeden bu yana olanlar, en az `GOSTERGE_PENCERE` min) okur, iç karara ekler. Okunamazsa 409 MARKET_OFFLINE (ara hâl 2: gösterge yok, BAŞLAT kilitli).
  */
 export async function p14IstemciTurAc(b: {
   sabitler: DersSabitleri
   karar: Record<string, unknown>
   simdiMs: number
-  kapanmisMumlar(sembol: string, aralik: string, n: number): Promise<Mum[] | null>
+  kapanmisMumlar(sembol: string, aralik: string, n: number, enAz?: number): Promise<Mum[] | null>
 }): Promise<{ eylem: 'ac'; karar: P14IcKarari }> {
   const k = P14KarariSemasi.safeParse(b.karar)
   if (!k.success) throw new TrainHatasi('INVALID_DECISION', 'Invalid plan', { hatalar: k.error.issues.map((i) => i.path.join('.') || i.code) })
   const s = p14Sabitleri(b.sabitler)
-  const gunler = gunlukKapanislar(await b.kapanmisMumlar(k.data.sembol, '1d', s.pencere.max), b.simdiMs)
+  const gunler = gunlukKapanislar(await b.kapanmisMumlar(k.data.sembol, '1d', s.pencere.max, s.pencere.min), b.simdiMs)
   if (!gunler || gunler.length < s.pencere.min) throw new TrainHatasi('MARKET_OFFLINE', 'No valuation gauge yet', { neden: 'GOSTERGE_YOK', gun: gunler?.length ?? 0 })
   return { eylem: 'ac', karar: { ...k.data, gunler } }
 }
@@ -596,7 +598,7 @@ export async function p14Onizlemesi(b: {
   sabitler: DersSabitleri
   sorgu: Record<string, unknown>
   simdiMs: number
-  kapanmisMumlar(sembol: string, aralik: string, n: number): Promise<Mum[] | null>
+  kapanmisMumlar(sembol: string, aralik: string, n: number, enAz?: number): Promise<Mum[] | null>
   canli(sembol: string): Promise<CanliFiyat | null>
 }): Promise<Record<string, unknown>> {
   const q = P14OnizlemeSorgusuSemasi.safeParse(b.sorgu)
@@ -605,7 +607,7 @@ export async function p14Onizlemesi(b: {
   const varsayilan = { sembol: metinSabiti(sb, 'CFG_SYM'), tutar: tamsayiSabiti(sb, 'CFG_AMOUNT'), adim: tamsayiSabiti(sb, 'CFG_N'), aralik: metinSabiti(sb, 'CFG_IV'), baslangic: s.baslangiclar[0] as P14Karari['baslangic'] }
   const plan = { ...varsayilan, ...q.data }
   p14Kalibi.dogrula(sb, { ...plan, secim: 'flat', gunler: [] }) // seçenek dışı → 400 (hatalar: alan adları)
-  const [canlilar, mumlar] = await Promise.all([Promise.all(s.semboller.map((x) => b.canli(x))), b.kapanmisMumlar(plan.sembol, '1d', s.pencere.max)])
+  const [canlilar, mumlar] = await Promise.all([Promise.all(s.semboller.map((x) => b.canli(x))), b.kapanmisMumlar(plan.sembol, '1d', s.pencere.max, s.pencere.min)])
   const canliHarita = Object.fromEntries(s.semboller.map((x, i) => {
     const c = canlilar[i]
     return [x, c && c.sembol === x && c.fiyat > 0 ? { fiyat: c.fiyat, zamanMs: c.zamanMs } : null]

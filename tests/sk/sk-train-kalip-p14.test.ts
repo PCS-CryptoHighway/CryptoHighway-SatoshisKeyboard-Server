@@ -180,7 +180,7 @@ describe('K · kurallar', () => {
     const istenen: unknown[] = []
     const b = (m: Mum[] | null) => ({ sabitler: S, karar: govde as Record<string, unknown>, simdiMs: simdi, kapanmisMumlar: async (...a: unknown[]) => (istenen.push(a), m) })
     const e = await p14IstemciTurAc(b(mumlar))
-    expect(istenen[0]).toEqual(['BTCUSDT', '1d', 1000])
+    expect(istenen[0]).toEqual(['BTCUSDT', '1d', 1000, 60]) // X22 N3: en az GOSTERGE_PENCERE min (kısa geçmişli sembol)
     expect(e.karar.gunler.length).toBe(99) // son mumun kapanışı simdi'den sonra → kapanmamış, dışarıda
     expect(e.karar.gunler.every(([T]) => T < simdi)).toBe(true)
     const h400 = await p14IstemciTurAc({ ...b(mumlar), karar: { ...govde, gunler: [] } }).catch((x) => x)
@@ -231,7 +231,9 @@ describe('K · kurallar', () => {
       for (const ayrinti of [{ eksikMumMs: t0 + 2 * GUN, kaynak: 'aggTrades' }, { eksikMumMs: t0 + 5 * 60_000 }, { eksikMumMs: 'x' }, {}]) {
         expect(p14Kalibi.kismiVoid(S, turu(k, dv, t0 + 60_000), 'x', ayrinti as Herhangi)).toBeNull()
       }
-      expect(p14Kalibi.kismiVoid(S, turu(k, dv, null), 'x', { eksikMumMs: t0 + GUN, kaynak: 'aggTrades' })).toBeNull()
+      // X22 N4: imleç null iken SIRADAKİ adımın kaydı eksikse artık yalnız adım VOID (imleç null kalır); yol mumu imleçsiz → null
+      expect(p14Kalibi.kismiVoid(S, turu(k, dv, null), 'x', { eksikMumMs: t0 + GUN, kaynak: 'aggTrades' })!.sonIslenenMumMs).toBeNull()
+      expect(p14Kalibi.kismiVoid(S, turu(k, dv, null), 'x', { eksikMumMs: t0 + 60_000 })).toBeNull()
     })
     it('BIRAK → VOID BIRAKILDI (adım sayısıyla); plan saati bittiyse 409 WINDOW_CLOSED; başka gövde 400', () => {
       const dv = ac()

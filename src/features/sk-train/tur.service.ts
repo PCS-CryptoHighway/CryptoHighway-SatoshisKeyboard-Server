@@ -106,6 +106,7 @@ import {
   onbellekliIslemKaydi,
   sonHazirMumMs,
   sonKapanmisMumlar,
+  sonKapanmisMumlarEnFazla,
   uyananImlec,
   kanitSirasi,
   kaynakBicimi,
@@ -428,7 +429,8 @@ export interface OnizlemeBaglami {
   sabitler: DersSabitleri;
   sorgu: Record<string, unknown>;
   simdiMs: number;
-  kapanmisMumlar(sembol: string, aralik: string, n: number): Promise<Mum[] | null>;
+  /** X22 (N3): `enAz` verilirse kısa geçmişli sembolde listelemeden bu yana olanlar (en az `enAz`, en fazla `n`; `sonKapanmisMumlarEnFazla`). */
+  kapanmisMumlar(sembol: string, aralik: string, n: number, enAz?: number): Promise<Mum[] | null>;
   canli(sembol: string): Promise<CanliFiyat | null>;
   /**
    * P10 KUYRUK K3: yalnız GÖSTERİM için son GERÇEK işlem (`canli.fiyat.ts` › `sonIslemFiyati`) — seyrek işlem gören
@@ -503,7 +505,8 @@ export interface IstemciTurBaglami {
   /** İstemcinin `Idempotency-Key`i; yoksa null. */
   anahtar: string | null;
   /** Son `n` KAPANMIŞ mum (önbelleksiz, sınır + 5 sn); eksiksiz gelmezse null. */
-  kapanmisMumlar(sembol: string, aralik: string, n: number): Promise<Mum[] | null>;
+  /** X22 (N3): `enAz` verilirse kısa geçmişli sembolde listelemeden bu yana olanlar (en az `enAz`, en fazla `n`; `sonKapanmisMumlarEnFazla`). */
+  kapanmisMumlar(sembol: string, aralik: string, n: number, enAz?: number): Promise<Mum[] | null>;
   /** Oluşan (kapanmamış) mum — yalnız bağlam (P08 saat mumu); yoksa null. */
   olusanMum(sembol: string, aralik: string): Promise<Mum | null>;
   derinlik(sembol: string, limit: number, secenek: { enErkenMs?: number }): Promise<DerinlikSonucu>;
@@ -1027,7 +1030,7 @@ export class TurServisi implements HatServisi {
       return { ...bos, ...(await o.kalip.bekleme({
         dersId: o.ders.id, sabitler: o.ders.sabitler, simdiMs: simdi, tazeMs: this.o.tazeMs,
         turlar: s.turlar.map((t) => this.gorunum({ ...t, dolumlar: [] }, motorOku(t.sonucJson))),
-        kapanmisMumlar: (sembol, aralik, n) => this.onizlemeMumlari(sembol, aralik, n, simdi, kaynak, islemMi ? 'perp' : 'spot'),
+        kapanmisMumlar: (sembol, aralik, n, enAz) => this.onizlemeMumlari(sembol, aralik, n, simdi, kaynak, islemMi ? 'perp' : 'spot', enAz),
         canli: (sembol) => this.canliVarsa(sembol, simdi, o.kalip.piyasa),
       })) };
     } catch (error) {
@@ -1152,7 +1155,7 @@ export class TurServisi implements HatServisi {
     const kaynak = this.baglamMumKaynagi(o.kalip.piyasa);
     return o.kalip.onizleme({
       dersId: o.ders.id, sabitler: o.ders.sabitler, sorgu, simdiMs: simdi, bakiyeP1x: Number(sefer.bakiyeP1x),
-      kapanmisMumlar: (sembol, aralik, n) => this.onizlemeMumlari(sembol, aralik, n, simdi, kaynak, this.memoEtiketi(o.kalip.piyasa)),
+      kapanmisMumlar: (sembol, aralik, n, enAz) => this.onizlemeMumlari(sembol, aralik, n, simdi, kaynak, this.memoEtiketi(o.kalip.piyasa), enAz),
       perpCanli: (sembol) => (o.kalip.piyasa === 'usdm-perp-islem' ? this.perpIslemCanliVarsa(sembol, simdi) : this.perpCanliPaylasimli(sembol, simdi)),
       canli: (sembol) => this.canliVarsa(sembol, simdi, o.kalip.piyasa),
       sonIslem: (sembol) => sonIslemFiyati(this.o.canli, sembol, simdi, this.o.tazeMs),
@@ -1173,17 +1176,17 @@ export class TurServisi implements HatServisi {
    * atılır. Eksik veri (null) ya da hata memoda KALMAZ — sonraki istek yeniden dener (bayat/sahte yok).
    */
   private readonly onizlemeMemo = new Map<string, { son: number; p: Promise<Mum[] | null> }>();
-  private onizlemeMumlari(sembol: string, aralik: string, n: number, simdi: number, kaynak: MumKaynagi, tur: 'spot' | 'mark' | 'perp' = 'spot'): Promise<Mum[] | null> {
+  private onizlemeMumlari(sembol: string, aralik: string, n: number, simdi: number, kaynak: MumKaynagi, tur: 'spot' | 'mark' | 'perp' = 'spot', enAz?: number): Promise<Mum[] | null> {
     const son = sonHazirMumMs(aralik, simdi);
     // S-P11-2 (plan Q6): eskiyen kayıt yalnız AYNI kaynak · sembol · aralığın önceki sınırı. Önceden her çağrı sınırı farklı
     // BÜTÜN kayıtları siliyordu → iki aralık okuyan önizleme (P11: 1m + 15m) her istekte öbür aralığın memosunu düşürüp iki
     // kline isteğini her 5 sn'de yineliyordu (ölçüldü: ikinci önizleme 2 okuma). Tek aralıklı kalıplarda davranış aynı.
     const onek = `${tur}|${sembol}|${aralik}|`;
     for (const [k, v] of this.onizlemeMemo) if (v.son !== son && k.startsWith(onek)) this.onizlemeMemo.delete(k);
-    const anahtar = `${onek}${n}|${son}`;
+    const anahtar = `${onek}${n}${enAz === undefined ? '' : `>=${enAz}`}|${son}`;
     const var_ = this.onizlemeMemo.get(anahtar);
     if (var_) return var_.p;
-    const p = sonKapanmisMumlar(sembol, aralik, n, simdi, kaynak);
+    const p = enAz === undefined ? sonKapanmisMumlar(sembol, aralik, n, simdi, kaynak) : sonKapanmisMumlarEnFazla(sembol, aralik, n, enAz, simdi, kaynak);
     this.onizlemeMemo.set(anahtar, { son, p });
     const birak = () => {
       if (this.onizlemeMemo.get(anahtar)?.p === p) this.onizlemeMemo.delete(anahtar);
@@ -1357,7 +1360,7 @@ export class TurServisi implements HatServisi {
       dersId: o.ders.id, seferId: sefer.id, sabitler: o.ders.sabitler, karar, simdiMs: simdi, bakiyeP1x: Number(sefer.bakiyeP1x), hedefTur: sefer.hedefTur, bitenTur: sefer.bitenTur, anahtar,
       // P09 tur hızı: kilit, önizlemeyle AYNI memodan okur (aynı `sonHazirMumMs` sınırında kapanmış mumlar aynıdır; önizleme
       // aynı `n`i ister) → oyuncu önizlemeyi görüp kilitlediğinde Binance'e yeni istek yok. Memo yoksa `sonKapanmisMumlar` aynen.
-      kapanmisMumlar: (sembol, aralik, n) => this.onizlemeMumlari(sembol, aralik, n, simdi, kaynak, this.memoEtiketi(o.kalip.piyasa)),
+      kapanmisMumlar: (sembol, aralik, n, enAz) => this.onizlemeMumlari(sembol, aralik, n, simdi, kaynak, this.memoEtiketi(o.kalip.piyasa), enAz),
       olusanMum: async (sembol, aralik) => {
         const ms = aralikMs(aralik);
         if (ms === null) return null;
@@ -1790,7 +1793,7 @@ export class TurServisi implements HatServisi {
       const m = motorOku(t.sonucJson);
       const b = birikimBaslat(t, m);
       const k = this.kalip(t.kalip)?.kismiVoid?.(m.sabitler, this.gorunum(t, m), neden, ayrinti) ?? null;
-      if (k) adimEkle(b, k.adim, k.sonIslenenMumMs);
+      if (k) adimEkle(b, k.adim, k.sonIslenenMumMs ?? undefined); // X22 N4: null = imleç yerinde (işlenmemiş mum yazılmaz)
       else adimEkle(b, { durum: 'VOID', dolumlar: [], durumVerisi: m.durumVerisi, sonuc: { void: neden, ...ayrinti } });
       return this.yaz(tx, t, b, 'SUNUCU', simdi);
     });

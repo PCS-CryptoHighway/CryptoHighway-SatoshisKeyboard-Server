@@ -188,6 +188,29 @@ export async function sonKapanmisMumlar(
   return r.eksikMs === null && r.mumlar.length === n ? r.mumlar : null;
 }
 
+/**
+ * X22 (N3) · kısa geçmişli sembol: son `enFazla` kapanmış mum; borsada o kadar geçmiş yoksa listelemeden bu yana olanların
+ * HEPSİ (en az `enAz`). Önce `sonKapanmisMumlar` (tam pencere; bugünkü yol, ek istek yok). Tam pencere gelmezse ve eksik ilk
+ * mumsa tek sorgu: pencere başından sonraki İLK gerçek mum (Binance `startTime` → ilk var olan mum = listeleme). Oradan
+ * sona dek boşluksuz okunur; arada boşluk, ağ hatası ya da `enAz`dan az mum → null (kısa pencere uydurulmaz, OFFLINE).
+ * Pencere başında borsa kesintisi olan eski sembol de aynı yoldan kısa pencereye düşer: kalan mumlar yine gerçek ve
+ * boşluksuzdur (P14 göstergesi 60–1000 gün kabul eder; pilot da elindeki kadar günle açar).
+ */
+export async function sonKapanmisMumlarEnFazla(
+  sembol: string, aralik: string, enFazla: number, enAz: number, simdiMs: number, kaynak: MumKaynagi = binanceMumKaynagi(),
+): Promise<Mum[] | null> {
+  if (!Number.isInteger(enAz) || enAz < 1 || enAz > enFazla) throw new RangeError(`train: en az mum ${enAz}`);
+  const tam = await sonKapanmisMumlar(sembol, aralik, enFazla, simdiMs, kaynak);
+  if (tam) return tam;
+  const ms = iv(aralik);
+  const son = sonHazirMumMs(aralik, simdiMs);
+  const bas = son - (enFazla - 1) * ms;
+  const ilk = (await kaynak.getir(sembol, aralik, bas, 1))?.[0];
+  if (!ilk || ilk.openTime <= bas || ilk.openTime > son || (ilk.openTime - bas) % ms !== 0) return null;
+  const r = await kapanmisMumlar(kaynak, sembol, aralik, ilk.openTime, son, simdiMs);
+  return r.eksikMs === null && r.mumlar.length >= enAz && r.mumlar[r.mumlar.length - 1]!.openTime === son ? r.mumlar : null;
+}
+
 // ─── FİYAT ÖRNEKLERİ + İŞLEM KAYDI (TS-1b · B8; TS-2a arayüzü) ───────────────
 
 export type OrnekKaynagi = 'canli-1s' | 'gecmis-aggTrades';
