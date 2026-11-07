@@ -219,13 +219,13 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     expect(manifest.i18n.cogul['train:kart.itki']).toBe('p1');
     expect(Object.keys(B).map((k) => `train:${k}`).filter((k) => manifest.i18n.onaysiz.tr.includes(k))).toEqual([]); // Onay 242 ONAY
   });
-  it('S-P16-3 · i18n: karne bekleme satırı `p16.karakter.bekliyor` pilot P16-T106 :823 baytında (ROUND 6 yazılı, P15 emsali biçim); onaysız defterde', () => {
+  it('S-P16-3 · i18n: karne bekleme satırı `p16.karakter.bekliyor` pilot P16-T106 :823 baytında (ROUND 6 yazılı, P15 emsali biçim); Onay 247 ONAY → defterde değil', () => {
     const oku = (d: string) => JSON.parse(fs.readFileSync(path.join(__dirname, `../../src/content/sk/i18n/${d}/train.json`), 'utf8')) as Record<string, string>;
     const [EN, TR] = [oku('en'), oku('tr')];
     expect([EN['p16.karakter.bekliyor'], TR['p16.karakter.bekliyor']]).toEqual(['The sentence comes after 6 called impulses, from your own calls.', 'Cümle 6 çağrılı itkiden sonra, senin çağrılarınla gelir.']);
     expect([EN['p15.karakter.bekliyor']!.startsWith('The sentence comes after '), TR['p15.karakter.bekliyor']!.startsWith('Cümle ')]).toEqual([true, true]); // aynı rol, aynı biçim
     const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '../../src/content/sk/index.json'), 'utf8'));
-    expect(manifest.i18n.onaysiz.tr).toContain('train:p16.karakter.bekliyor');
+    expect(manifest.i18n.onaysiz.tr).not.toContain('train:p16.karakter.bekliyor'); // Onay 247 ONAY
   });
   it('S-P15-1 · sözleşme: akış rozeti sınıfı sayılarla tutarlı (pilot sırası); oyuncu gövdesi rozet taşıyamaz; görünür durum katı', () => {
     const R = (sinif: string, s: number | null, k: number | null, kismi: boolean) =>
