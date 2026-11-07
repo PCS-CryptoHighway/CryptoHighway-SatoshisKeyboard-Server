@@ -773,9 +773,18 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     const muhur = (j: Record<string, string>) => sha(JSON.stringify(ks.map((k) => [k, j[k]])));
     expect([muhur(TR), muhur(EN)]).toEqual(['e2b4a8d263f0', '45813f417473']);
     const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
-    // X56-S: Onay 247'den sonra P01 · P11 tur olay cümleleri (7 satır) defterde — TR Onay bekler (yazan onaylamaz, KARAR 81 c).
-    expect(manifest.i18n.onaysiz.tr).toEqual(SOZ_374_I18N_ONAYSIZ);
-    expect(SOZ_374_I18N_ONAYSIZ).toEqual(['train:p01.olay.tpVurdu', 'train:p01.olay.slVurdu', 'train:p01.olay.void', 'train:p11.olay.tpVurdu', 'train:p11.olay.tpVurduEksi', 'train:p11.olay.slVurdu', 'train:p11.olay.void']);
+    expect(manifest.i18n.onaysiz.tr).toEqual([]);
+  });
+
+  it('onay 249: P01 · P11 tur olay cümleleri (X56-S) 7 satır TR + EN onaylı baytta (tek mühür, pilot kare 2 `#son2` baytı); defter boş', () => {
+    // `DENETIM-TR-ONAY-249.md` (başka göz): 7/7 ONAY, bayt aynen. Mühür = sha256[:12] of JSON [[anahtar, değer], …] liste sırasıyla.
+    const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
+    const ks = ['p01.olay.tpVurdu', 'p01.olay.slVurdu', 'p01.olay.void', 'p11.olay.tpVurdu', 'p11.olay.tpVurduEksi', 'p11.olay.slVurdu', 'p11.olay.void'];
+    const muhur = (j: Record<string, string>) => sha(JSON.stringify(ks.map((k) => [k, j[k]])));
+    expect([muhur(TR), muhur(EN)]).toEqual(['e40d9cb42b99', '88c66f822418']);
+    const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
+    expect(manifest.i18n.onaysiz.tr).toEqual([]);
+    expect(SOZ_374_I18N_ONAYSIZ).toEqual([]);
   });
 
   it('onay 242: P16 kart satırı + 5 ara hâl sözü (S-P16-1n) 7 satır TR + EN onaylı baytta (tek mühür, pilot baytı); defter boş', () => {
@@ -838,7 +847,7 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     // sırasıyla (ONAY_220 biçimi). EN `p11.kalan_one` + `_other` onaydan sonra KARAR (orkestra 11-06, «them» belirsizliği; iniş
     // denetimi: çift tutarlı) ile «your rounds» oldu — EN-only, TR değişmedi; mühür bugünkü EN baytıyla.
     const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
-    // X56-S: `p11.olay.*` Onay 223'ten sonra doğdu (pilot kare 2 `#son2` baytı, 547 bulgusu) → mühür dışında, kendi Onay'ına dek onaysız defterde.
+    // X56-S: `p11.olay.*` Onay 223'ten sonra doğdu (pilot kare 2 `#son2` baytı, 547 bulgusu) → Onay 223 mührü dışında; kendi mührü «onay 249».
     const p11 = (j: Record<string, string>) => Object.keys(j).filter((k) => (k.startsWith('p11.') && !k.startsWith('p11.olay.')) || k.startsWith('kart.mumSecimi')).sort();
     expect(p11(TR)).toEqual(p11(EN));
     expect(p11(TR)).toHaveLength(38);

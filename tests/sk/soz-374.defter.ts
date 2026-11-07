@@ -215,12 +215,5 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // pilot kare 2 `#son2` baytı (P01-T024:655-656 · P11-T130:613-616); P11'in «TP geldi ama net eksi» dalı `tpVurduEksi` (brüt + net).
 // `${r.res}` iki anahtara açıldı (TP · SL harfi literal). {{p1}} tur sırası · {{p2}} net · {{p3}} brüt (sunucu değeri, KARAR 61).
 // TR Onay bekler. Yazan onaylamaz (KARAR 81 c).
-export const SOZ_374_I18N_ONAYSIZ: string[] = [
-  'train:p01.olay.tpVurdu',
-  'train:p01.olay.slVurdu',
-  'train:p01.olay.void',
-  'train:p11.olay.tpVurdu',
-  'train:p11.olay.tpVurduEksi',
-  'train:p11.olay.slVurdu',
-  'train:p11.olay.void',
-];
+// Onay 249 (`DENETIM-TR-ONAY-249.md`, başka göz): 7/7 ONAY, bayt aynen → mühür `sk-train-etiket` «onay 249» (+ EN); defter boş.
+export const SOZ_374_I18N_ONAYSIZ: string[] = [];

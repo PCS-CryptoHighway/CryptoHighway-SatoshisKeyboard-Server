@@ -387,7 +387,7 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     const kat = (d: string) => JSON.parse(fs.readFileSync(path.join(__dirname, '../../src/content/sk/i18n', d, 'train.json'), 'utf8')) as Record<string, string>;
     const EN = kat('en');
     const TR = kat('tr');
-    // X56-S: `p11.olay.*` Onay 223'ten sonra doğdu (kendi Onay'ına dek onaysız defterde) → S-P11-1 sayımının dışında.
+    // X56-S: `p11.olay.*` Onay 223'ten sonra doğdu (kendi mührü Onay 249, `sk-train-etiket`) → S-P11-1 sayımının dışında.
     const yeni = Object.keys(EN).filter((k) => (k.startsWith('p11.') && !k.startsWith('p11.olay.')) || k.startsWith('kart.mumSecimi'));
     expect(yeni.length).toBe(38);
     for (const k of yeni) expect([k, typeof TR[k]]).toEqual([k, 'string']);

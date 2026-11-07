@@ -1,5 +1,10 @@
 # DURUM — Server
 
+## 2026-11-08 · 541 · X56-Sm — Onay 249 mührü (P01 · P11 tur olay cümleleri, 7 satır) · dal `sk-x56` (X56-S 02c05f58 üstüne)
+
+- `DENETIM-TR-ONAY-249.md` (başka göz): 7/7 ONAY, bayt aynen. 7 anahtar onaysız defterden çıktı: `i18n.onaysiz.tr` [] · `SOZ_374_I18N_ONAYSIZ` [] · manifest yeniden üretildi (onaysız 0).
+- Mühür `sk-train-etiket` «onay 249»: TR `e40d9cb42b99` · EN `88c66f822418` (sha256[:12] of JSON [[anahtar, değer], …] liste sırasıyla); Onay 247 testi yine «defter boş».
+
 ## 2026-11-08 · 541 · X56-S — P01 · P11 tur olay cümlesi (TP · SL · VOID; P04 olay rolü) · dal `sk-x56` ← sk f0c54bea · **iniş orkestranın; iOS aynası 547 aynı anda**
 
 - **Neden (547 iOS ölçümü):** P01/P11 `sonucCumleleri`nde tek tur olay anahtarı yoktu (P04'te `tuttu`…, P10'da `isabetOldu`… var).
