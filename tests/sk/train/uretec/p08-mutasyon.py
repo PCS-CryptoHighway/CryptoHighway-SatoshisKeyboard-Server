@@ -34,7 +34,8 @@ MUT = [
  ('M17 açılışta mark çizgi ötesi reddi yok', K, "if (cizgiyeDegdi(yon, tasfiye, c.mark.fiyat)) throw gecersiz('That leverage would liquidate you now'", "if (false && cizgiyeDegdi(yon, tasfiye, c.mark.fiyat)) throw gecersiz('That leverage would liquidate you now'"),
  ('M18 olay anı biten mumdan ÖNCE', P, "const ust = olayMs !== null ? Math.min(sonHazir, olayMs - DK) : sonHazir;", "const ust = olayMs !== null ? Math.min(sonHazir, olayMs - 2 * DK) : sonHazir;"),
  ('M19 kayıt yoksa sessizce geç', P, "return { girdi, eksikMs: null, fundingBekliyorMs: olayMs, eksikKaynak: 'fundingRate' };", "return { girdi, eksikMs: null, fundingBekliyorMs: null, eksikKaynak: 'fundingRate' };"),
- ('M20 mark mumu yerine son işlem mumu', P, "markMumlari: binanceMumKaynagi(`${PERP_REST}/markPriceKlines`),", "markMumlari: binanceMumKaynagi(`${PERP_REST}/klines`),"),
+ # X50: P08 mark mum ucu bütçe argümanı aldı; anlam aynı (mark mumu yerine son işlem mumu)
+ ('M20 mark mumu yerine son işlem mumu', P, "markMumlari: binanceMumKaynagi(`${PERP_REST}/markPriceKlines`, {", "markMumlari: binanceMumKaynagi(`${PERP_REST}/klines`, {"),
  ('M21 bayat mark kabul', T, "if (!canliTazeMi(c, simdi, this.o.tazeMs) || !canliTazeMi(m, simdi, this.o.tazeMs)) {", "if (!canliTazeMi(c, simdi, this.o.tazeMs) || !m) {"),
  ('M22 karar öncesi funding döngüsü tek adım', T, "      if (g.girdi.length === 0 || !g.girdi.some((x) => (x as { olay?: unknown }).olay === 'funding')) return;\n", "      return;\n"),
  # X48: çapa S-P15-M'de (c18a99b8) `baglamMumKaynagi`ye taşındı (önizleme + açılış bağlamı aynı yol); anlam aynı (P08 ATR bağlamı spot mumdan)

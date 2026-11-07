@@ -25,12 +25,14 @@ MUTANTLAR = [
     ('m09-kopusTara-spot', TS, "taze.set(tk, (await this.canliVarsa(t.sembol, simdi, kalip.piyasa)) !== null);", "taze.set(tk, (await this.canliVarsa(t.sembol, simdi)) !== null);"),
     ('m10-kopus-anahtar-piyasasiz', TS, "const tk = `${kalip.piyasa ?? 'spot'}|${t.sembol}`;", "const tk = `${t.sembol}`;"),
     ('m11-bekleme-kaynak-spot', TS, "const kaynak = islemMi ? this.perpIslemMumlari() : (this.o.mumlar ?? binanceMumKaynagi());", "const kaynak = islemMi && simdi < 0 ? this.perpIslemMumlari() : (this.o.mumlar ?? binanceMumKaynagi());"),
-    ('m12-bekleme-canli-spot', TS, "islemMi ? 'perp' : 'spot'),\n        canli: (sembol) => this.canliVarsa(sembol, simdi, o.kalip.piyasa),", "islemMi ? 'perp' : 'spot'),\n        canli: (sembol) => this.canliVarsa(sembol, simdi),"),
+    # X50: çapa X22'de (98b4cbc6) `enAz` argümanıyla değişti; anlam aynı (bekleme canlısı piyasasız → spot)
+    ('m12-bekleme-canli-spot', TS, "islemMi ? 'perp' : 'spot', enAz),\n        canli: (sembol) => this.canliVarsa(sembol, simdi, o.kalip.piyasa),", "islemMi ? 'perp' : 'spot', enAz),\n        canli: (sembol) => this.canliVarsa(sembol, simdi),"),
     ('m13-baglam-kaynak-spot', TS, "    if (piyasa === 'usdm-perp-islem') return this.perpIslemMumlari();", "    if (piyasa === 'usdm-perp-islem' && piyasa.length < 0) return this.perpIslemMumlari();"),
     ('m14-gorunur-canli-spot', TS, "        if (kalip.piyasa === 'usdm-perp-islem') {\n          out.set(t.id, await this.perpIslemCanliVarsa", "        if (kalip.piyasa === 'usdm-perp-islem' && t.sembol === '') {\n          out.set(t.id, await this.perpIslemCanliVarsa"),
     ('m15-onizleme-perpCanli-mark', TS, "(o.kalip.piyasa === 'usdm-perp-islem' ? this.perpIslemCanliVarsa(sembol, simdi) : this.perpCanliPaylasimli(sembol, simdi))", "(o.kalip.piyasa === 'usdm-perp-islem' ? this.perpCanliPaylasimli(sembol, simdi) : this.perpCanliPaylasimli(sembol, simdi))"),
     ('m16-kararVerSunucu-oyuncu', TS, "return this.kararVerIc(null, turId, karar, { oyuncu: false, icKarar: true });", "return this.kararVerIc(null, turId, karar, { oyuncu: true, icKarar: true });"),
-    ('m17-mum-ucu-mark', PK, "return binanceMumKaynagi(`${PERP_REST}/klines`);", "return binanceMumKaynagi(`${PERP_REST}/markPriceKlines`);"),
+    # X50: P15 mum ucu bütçe argümanı aldı; anlam aynı (P15 mumu mark ucundan)
+    ('m17-mum-ucu-mark', PK, "return binanceMumKaynagi(`${PERP_REST}/klines`, {", "return binanceMumKaynagi(`${PERP_REST}/markPriceKlines`, {"),
     ('m18-taker-v0', PK, "if (!(hacim > 0) || alici < 0 || alici > hacim) return null;", "if (alici < 0 || alici > hacim) return null;"),
     ('m19-taker-acilis', PK, "if (ac !== acilisMs || !Number.isFinite(hacim)", "if ((ac !== acilisMs && ac < 0) || !Number.isFinite(hacim)"),
     ('m20-memo-etiketi-ortak', TS, "return piyasa === 'usdm-perp' ? 'mark' : piyasa === 'usdm-perp-islem' ? 'perp' : 'spot';", "return piyasa === 'usdm-perp' ? 'mark' : piyasa === 'usdm-perp-islem' ? 'spot' : 'spot';"),

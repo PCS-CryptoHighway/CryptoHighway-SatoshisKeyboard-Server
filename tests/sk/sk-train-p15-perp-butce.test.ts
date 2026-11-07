@@ -11,6 +11,8 @@
  *      dakikalık ağırlık ölçülür; hedef ≤ %10 (240), eski yol 3600.
  *  S — X26 (DENETIM-INIS-SP15-M2 N3): süreçler arası tek uçuş (`SET NX` kilidi; kilidi alamayan kaynağa gitmez, belleği
  *      bekler, gelmezse null) + atomik sayaç (`INCRBY` ayırma; aynı anda iki ayırmadan yalnız tavana sığan geçer).
+ *  X — X50 (DENETIM-INIS-X26 N1–N3): kilit Lua «karşılaştır-sil» ile bırakılır (el değiştiren kilit silinmez) · bekleme
+ *      2,5 sn (p99 ≈ 2,4 sn içinde, kilit ömrü 3 sn altında) · Redis ayırmadan sonra düşerse tavanı geçen yine reddedilir.
  */
 import { fapiAyir } from '../../src/features/market/fapi.butce';
 import { FAPI_BEKLE_ANAHTARI, fapiAgirlikAnahtari } from '../../src/features/market/mark-klines.service';
@@ -20,7 +22,10 @@ import {
   P15_FIYAT_ANAHTARI,
   P15_FIYAT_KILIDI,
   P15_KAYNAK_ONEKI,
+  P15_KILIT_BEKLE_ADIM_MS,
   P15_KILIT_BEKLE_DENEME,
+  P15_KILIT_BIRAK_LUA,
+  P15_KILIT_MS,
   PERP_FIYAT_URL,
   PERP_KLINES_URL,
   perpSonFiyatlari,
@@ -50,6 +55,12 @@ class SahteRedis {
   }
   async del(k: string) {
     return this.m.delete(k) ? 1 : 0
+  }
+  /** Yalnız kilit bırakma betiği: «karşılaştır-sil» ise jeton eşitse siler; koşulsuz `del` betiği ise siler (mutant ayırt edilsin). */
+  async eval(betik: string, o: { keys: string[]; arguments: string[] }) {
+    const k = o.keys[0]!
+    if (betik.includes('== ARGV[1]')) return (await this.get(k)) === o.arguments[0] ? this.del(k) : 0
+    return this.del(k)
   }
   /** Gerçek Redis gibi atomik: okuma + yazma tek eşzamanlı adımda (araya await yok). */
   async incrBy(k: string, n: number) {
@@ -258,6 +269,48 @@ describe('S · X26 süreçler arası tek uçuş + atomik sayaç (DENETIM-INIS-SP
     const sonuc = await Promise.all([fapiAyir(r as never, simdi, 2, P15_FAPI_TAVANI, 'a'), fapiAyir(r as never, simdi, 2, P15_FAPI_TAVANI, 'b')])
     expect(sonuc.map((x) => x.tamam).sort()).toEqual([false, true])
     expect(await r.get(fapiAgirlikAnahtari(simdi))).toBe(String(P15_FAPI_TAVANI - 1))
+  })
+})
+
+describe('X · X50 kilit ve sayaç kenarları (DENETIM-INIS-X26 N1–N3)', () => {
+  it('N1: kilit isteğin ortasında el değiştirirse (sahibin kilidi düştü, başka süreç aldı) bırakma başkasınınkini SİLMEZ', async () => {
+    const simdi = T0 + 10_000
+    const r = new SahteRedis(() => simdi)
+    const o: P15PerpOrtami = {
+      ...ortam(r, []),
+      getir: async () => {
+        await r.set(P15_FIYAT_KILIDI, 'baska-surec', { PX: 3000 }) // kilit düştü + başka süreç aldı
+        return { status: 200, headers: {}, data: FIYATLAR }
+      },
+    }
+    expect(await perpSonFiyatlari(simdi, o)).not.toBeNull()
+    expect(await r.get(P15_FIYAT_KILIDI)).toBe('baska-surec')
+    expect(P15_KILIT_BIRAK_LUA).toContain("redis.call('get', KEYS[1]) == ARGV[1]")
+  })
+
+  it('N2: bekleme süresi isteğin p99’unu (≈ 2,4 sn, binance.ajani ölçümü) kapsar ve kilit ömründen kısadır', () => {
+    const bekleme = P15_KILIT_BEKLE_DENEME * P15_KILIT_BEKLE_ADIM_MS
+    expect(bekleme).toBeGreaterThanOrEqual(2400)
+    expect(bekleme).toBeLessThan(P15_KILIT_MS)
+  })
+
+  it('N3: ayırmadan sonra Redis düşerse (ömür ya da geri alma hatası) tavanı geçen ayırma yine reddedilir', async () => {
+    const simdi = T0 + 10_000
+    for (const bozuk of ['pExpire', 'decrBy'] as const) {
+      const r = new SahteRedis(() => simdi)
+      await r.set(fapiAgirlikAnahtari(simdi), String(P15_FAPI_TAVANI - 1))
+      ;(r as unknown as Record<string, unknown>)[bozuk] = async () => {
+        throw new Error('redis koptu')
+      }
+      expect([bozuk, (await fapiAyir(r as never, simdi, 2, P15_FAPI_TAVANI, 'x')).tamam]).toEqual([bozuk, false])
+    }
+    // tavan içindeyken ömür yazımı düşerse istek geçer (ayırma sayaçta, yumuşak bağımlılık)
+    const r = new SahteRedis(() => simdi)
+    ;(r as unknown as Record<string, unknown>).pExpire = async () => {
+      throw new Error('redis koptu')
+    }
+    expect((await fapiAyir(r as never, simdi, 2, P15_FAPI_TAVANI, 'x')).tamam).toBe(true)
+    expect(await r.get(fapiAgirlikAnahtari(simdi))).toBe('2')
   })
 })
 

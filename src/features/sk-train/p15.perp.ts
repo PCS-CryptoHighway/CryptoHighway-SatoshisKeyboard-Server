@@ -23,7 +23,8 @@
  * (240/dk); sayaç `get` + `set` idi (kayıp ağırlık). Şimdi:
  *  · Süreçler arası tek uçuş: bellek boşsa `SET NX PX` kilidi (`P15_FIYAT_KILIDI`, `P15_KILIT_MS`). Kilidi alamayan
  *    süreç kaynağa GİTMEZ; ortak belleği `P15_KILIT_BEKLE_ADIM_MS` arayla en çok `P15_KILIT_BEKLE_DENEME` kez okur,
- *    gelmezse null (dürüst OFFLINE). Kilidi tutan iş bitince kilidi bırakır (yalnız kendi jetonuysa).
+ *    gelmezse null (dürüst OFFLINE). Kilidi tutan iş bitince kilidi bırakır (yalnız kendi jetonuysa; X50: tek Lua
+ *    komutuyla karşılaştır-sil, `GET`+`DEL` arasında kilit el değiştirse bile başkasınınki silinmez).
  *  · Sayaç: ortak atomik ayırma (`market/fapi.butce.ts` › `fapiAyir` · `fapiCevapYaz`; P08 ve mark-klines aynı).
  */
 import axios from 'axios';
@@ -49,7 +50,13 @@ export const P15_FIYAT_ANAHTARI = 'sk:p15:perp-fiyat';
 export const P15_FIYAT_KILIDI = 'sk:p15:perp-fiyat:ucus';
 export const P15_KILIT_MS = 3000;
 export const P15_KILIT_BEKLE_ADIM_MS = 100;
-export const P15_KILIT_BEKLE_DENEME = 15;
+/**
+ * X50 (DENETIM-INIS-X26 N2): bekleme 25 × 100 ms = 2,5 sn — isteğin p99'u (≈ 2,4 sn) bekleyenin içinde kalır;
+ * kilit ömrünün (3 sn) altında, böylece sahibi düşen kilitte bekleyen süreç kilit düşmeden null döner, asılı kalmaz.
+ */
+export const P15_KILIT_BEKLE_DENEME = 25;
+/** X50 (N1): kilit bırakma atomik «karşılaştır-sil» — başka sürecin aldığı kilit silinmez. */
+export const P15_KILIT_BIRAK_LUA = "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) else return 0 end";
 /**
  * DENETIM-INIS-SP15-M2 N2: P15 dolum/canlı kaynak öneki — değer borsanın SON İŞLEM ZAMANI (ms). P08'in
  * `perp-son-islem:<aggTrade kimliği>` önekinden ayrı (iki anlam tek önekte yanlış eşleşme doğururdu; `tasfiye.canliAcilisMi`).
@@ -63,7 +70,7 @@ export interface PerpFiyati {
   zamanMs: number;
 }
 
-type Redisimsi = FapiRedisi & Pick<typeof redisClient, 'del'>;
+type Redisimsi = FapiRedisi & Pick<typeof redisClient, 'eval'>;
 export interface P15PerpOrtami {
   redis: Redisimsi;
   getir(url: string, params: Record<string, string | number>): Promise<{ status: number; headers: unknown; data: unknown }>;
@@ -165,7 +172,7 @@ export async function perpSonFiyatlari(simdiMs: number, o: P15PerpOrtami = varsa
         return await kaynaktanTablo(o, simdiMs, s);
       } finally {
         try {
-          if ((await o.redis.get(P15_FIYAT_KILIDI)) === jeton) await o.redis.del(P15_FIYAT_KILIDI);
+          await o.redis.eval(P15_KILIT_BIRAK_LUA, { keys: [P15_FIYAT_KILIDI], arguments: [jeton] });
         } catch (err) {
           logger.warn('sk.train.p15_perp_unlock_failed', { err: String(err) });
         }

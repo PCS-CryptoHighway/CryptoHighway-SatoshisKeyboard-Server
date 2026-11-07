@@ -47,22 +47,35 @@ export type FapiAyirma = { tamam: true } | { tamam: false; neden: 'bekleme' | 'b
  * (ayırma geri alınır). Redis okunamazsa `tamam: true` (yumuşak bağımlılık).
  */
 export async function fapiAyir(r: FapiRedisi, simdiMs: number, agirlik: number, tavan: number, ne: string): Promise<FapiAyirma> {
+  const anahtar = fapiAgirlikAnahtari(simdiMs);
+  let yeni: number;
   try {
     const bekle = Number(await r.get(FAPI_BEKLE_ANAHTARI));
     if (Number.isFinite(bekle) && bekle > simdiMs) {
       logger.warn('market.fapi.backoff', { ne, bekleMs: bekle - simdiMs });
       return { tamam: false, neden: 'bekleme', bekleMs: bekle - simdiMs };
     }
-    const anahtar = fapiAgirlikAnahtari(simdiMs);
-    const yeni = await r.incrBy(anahtar, agirlik);
-    await r.pExpire(anahtar, FAPI_SAYAC_OMRU_MS);
-    if (yeni > tavan) {
-      await r.decrBy(anahtar, agirlik);
-      logger.warn('market.fapi.budget', { ne, kullanilan: yeni - agirlik, agirlik, tavan });
-      return { tamam: false, neden: 'butce', bekleMs: (Math.floor(simdiMs / DK) + 1) * DK - simdiMs };
-    }
+    yeni = await r.incrBy(anahtar, agirlik);
   } catch (err) {
+    // Sayaç hiç okunamadı/artırılamadı: yumuşak bağımlılık (istek borsanın kendi sınırına kalır).
     logger.warn('market.fapi.budget_read_failed', { ne, err: String(err) });
+    return { tamam: true };
+  }
+  // X50 (DENETIM-INIS-X26 N3): tavan kararı Redis'in sonraki adımlarından ÖNCE ve onlardan bağımsız — geri alma
+  // ya da ömür yazımı yarıda düşse de tavanı geçen ayırma kaynağa gitmez.
+  if (yeni > tavan) {
+    try {
+      await r.decrBy(anahtar, agirlik);
+    } catch (err) {
+      logger.warn('market.fapi.budget_rollback_failed', { ne, err: String(err) }); // sayaç temkinli yönde fazla kalır
+    }
+    logger.warn('market.fapi.budget', { ne, kullanilan: yeni - agirlik, agirlik, tavan });
+    return { tamam: false, neden: 'butce', bekleMs: (Math.floor(simdiMs / DK) + 1) * DK - simdiMs };
+  }
+  try {
+    await r.pExpire(anahtar, FAPI_SAYAC_OMRU_MS);
+  } catch (err) {
+    logger.warn('market.fapi.budget_ttl_failed', { ne, err: String(err) });
   }
   return { tamam: true };
 }

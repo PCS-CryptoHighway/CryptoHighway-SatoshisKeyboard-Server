@@ -12,6 +12,8 @@
  *  K — kayıt bağı: piyasa · olay anı · görünür durum.
  *  B — X26 (DENETIM-INIS-SP15-M2 N4): P08 okumaları P15 + mark-klines ile AYNI IP sayacından atomik ayırır; tavan
  *      (`P08_FAPI_TAVANI`) ya da 429/418 beklemesi (başka yolun yazdığı dahil) → kaynağa gidilmez, null (kopuş).
+ *      X50 (DENETIM-INIS-X26 N4): mum uçları da — P08 `markPriceKlines` (P08 tavanı) ve P15 `fapi/v1/klines` (P15 tavanı);
+ *      ağırlık limit kademesiyle; 429 → bekleme yazılır.
  */
 import fs from 'fs'
 import path from 'path'
@@ -26,6 +28,7 @@ import { GERI_DOLUM_DENEME, MumHatti, VOID_NEDENI, type HatServisi, type HatTuru
 import {
   P08_FAPI_TAVANI,
   PERP_REST,
+  perpIslemMumKaynagi,
   binancePerpKaynagi,
   fundingOlayi,
   fundingSatiri,
@@ -320,6 +323,52 @@ describe('B · P08 okumaları ortak IP bütçesinde (X26 · DENETIM-INIS-SP15-M2
     const b2 = butce()
     b2.m.set(FAPI_BEKLE_ANAHTARI, String(AN + 5_000)) // başka yolun (P15) yazdığı bekleme
     expect(await binancePerpKaynagi(b2).sonIslem('BTCUSDT')).toBeNull()
+    expect(get).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('B · mum uçları da ortak IP bütçesinde (X50 · DENETIM-INIS-X26 N4)', () => {
+  afterEach(() => jest.restoreAllMocks())
+  const AN = 1790967498342
+  function butce() {
+    const m = new Map<string, string>()
+    return {
+      m,
+      redis: {
+        get: async (k: string) => m.get(k) ?? null,
+        set: async (k: string, v: string) => (m.set(k, v), 'OK'),
+        incrBy: async (k: string, n: number) => (m.set(k, String(Number(m.get(k) ?? 0) + n)), Number(m.get(k))),
+        decrBy: async (k: string, n: number) => (m.set(k, String(Number(m.get(k) ?? 0) - n)), Number(m.get(k))),
+        pExpire: async () => true,
+      } as never,
+      saat: () => AN,
+    }
+  }
+  const MUM = { status: 200, headers: {}, data: [[1790967420000, '84140.3', '84253.3', '84137.7', '84207.8', '0', 1790967479999, '0', 60, '0', '0', '0']] }
+
+  it('markPriceKlines: limit kademesiyle ayırır (1 → 1 · 500 → 5); P08 tavanı doluysa GİDİLMEZ (null); P15 tavanı P08’i durdurmaz', async () => {
+    const b = butce()
+    const get = jest.spyOn(axios, 'get').mockResolvedValue(MUM as never)
+    const k = binancePerpKaynagi(b)
+    expect(await k.markMumlari.getir('BTCUSDT', '1m', 1790967420000, 1)).toHaveLength(1)
+    await k.markMumlari.getir('BTCUSDT', '1m', 1790967420000, 500)
+    expect(b.m.get(fapiAgirlikAnahtari(AN))).toBe('6')
+    b.m.set(fapiAgirlikAnahtari(AN), '2100') // P15 tavanının (2000) üstü, P08'in (2300) altı
+    expect(await k.markMumlari.getir('BTCUSDT', '1m', 1790967420000, 1)).not.toBeNull()
+    expect(await perpIslemMumKaynagi(b).getir('BTCUSDT', '15m', 1790967420000, 1)).toBeNull() // P15 durur
+    b.m.set(fapiAgirlikAnahtari(AN), String(P08_FAPI_TAVANI))
+    const n = get.mock.calls.length
+    expect(await k.markMumlari.getir('BTCUSDT', '1m', 1790967420000, 1)).toBeNull()
+    expect(get.mock.calls.length).toBe(n)
+  })
+
+  it('429 Retry-After → bekleme yazılır; bekleme sürerken markPriceKlines ve P15 klines borsaya gitmez', async () => {
+    const b = butce()
+    const get = jest.spyOn(axios, 'get').mockRejectedValueOnce(Object.assign(new Error('Request failed with status code 429'), { response: { status: 429, headers: { 'retry-after': '20' } } }))
+    expect(await perpIslemMumKaynagi(b).getir('ETHUSDT', '15m', 1790967420000, 1)).toBeNull()
+    expect(Number(b.m.get(FAPI_BEKLE_ANAHTARI))).toBe(AN + 20_000)
+    expect(await binancePerpKaynagi(b).markMumlari.getir('BTCUSDT', '1m', 1790967420000, 1)).toBeNull()
+    expect(await perpIslemMumKaynagi(b).getir('ETHUSDT', '15m', 1790967420000, 1)).toBeNull()
     expect(get).toHaveBeenCalledTimes(1)
   })
 })

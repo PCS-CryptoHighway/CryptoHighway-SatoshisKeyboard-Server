@@ -141,7 +141,7 @@ export function binancePerpKaynagi(b: PerpButceOrtami = varsayilanButce()): Perp
         return null;
       }
     },
-    markMumlari: binanceMumKaynagi(`${PERP_REST}/markPriceKlines`),
+    markMumlari: binanceMumKaynagi(`${PERP_REST}/markPriceKlines`, { ...b, tavan: P08_FAPI_TAVANI, ne: 'p08-markPriceKlines' }), // X50 · N4
     async fundingKayitlari(sembol, basMs, sonMs) {
       try {
         const d = await al(b, P08_FAPI_TAVANI, 'fundingRate', { symbol: sembol, startTime: basMs, endTime: sonMs, limit: 1000 });
@@ -266,8 +266,8 @@ export function perpHatKaynagi(k: PerpKaynagi = binancePerpKaynagi()): PerpHatKa
  * spot klines ile aynı (`binanceSatiri`: OHLCV + `closeTime` denetimi). Paylaşılan
  * `Mum` tipi genişletilmez (CH ortak, d1 K3).
  */
-export function perpIslemMumKaynagi(): MumKaynagi {
-  return binanceMumKaynagi(`${PERP_REST}/klines`);
+export function perpIslemMumKaynagi(b: PerpButceOrtami = varsayilanButce()): MumKaynagi {
+  return binanceMumKaynagi(`${PERP_REST}/klines`, { ...b, tavan: P15_FAPI_TAVANI, ne: 'p15-klines' }); // X50 · N4
 }
 
 /** Açık perp mumunun alıcı taker payı (P15 d1 K3; yalnız gösterim, puana girmez). */

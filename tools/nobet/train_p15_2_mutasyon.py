@@ -13,6 +13,7 @@ SI = 'src/features/sk-train/sunucu.isleri.ts'
 PP = 'src/features/sk-train/p15.perp.ts'
 FB = 'src/features/market/fapi.butce.ts'
 PK = 'src/features/sk-train/perp.kaynak.ts'
+MS = 'src/features/sk-train/mum.service.ts'
 TEST = ['tests/sk/sk-train-kalip-p15.test.ts', 'tests/sk/sk-train-p15-db.test.ts', 'tests/sk/sk-train-p15-perp-butce.test.ts', 'tests/sk/sk-train-p08-perp.test.ts', 'tests/market/mark-klines.test.ts']
 
 MUTANTLAR = [
@@ -40,7 +41,7 @@ MUTANTLAR = [
     ('m22-push-baslik-p03', SI, "? { en: trainEn['push.baslik.p15'], tr: trainTr['push.baslik.p15'] }", "? { en: 'Train · range break', tr: 'Train · kırılım' }"),
     # S-P15-3a · DENETIM-INIS-SP15-M2 N1: `p15.perp.ts` bütçe/bellek kodu
     # X26 · DENETIM-INIS-SP15-M2 N3/N4: bütçe ortak atomik modülde (`market/fapi.butce.ts`); P15 süreçler arası kilit; P08 bütçeli
-    ('p01-tavan-agirliksiz', FB, "    if (yeni > tavan) {", "    if (yeni - agirlik > tavan) {"),
+    ('p01-tavan-agirliksiz', FB, "  if (yeni > tavan) {", "  if (yeni - agirlik > tavan) {"),
     ('p02-bekleme-okunmaz', FB, "if (Number.isFinite(bekle) && bekle > simdiMs) {", "if (Number.isFinite(bekle) && bekle > simdiMs + 1e12) {"),
     ('p03-429-beklemesiz', FB, "  if (cevap.status === 429 || cevap.status === 418) {", "  if (cevap.status === 418) {"),
     ('p04-borsa-basligi-yok', FB, "    if (Number.isFinite(borsa) && borsa > 0) {", "    if (Number.isFinite(borsa) && borsa < 0) {"),
@@ -48,10 +49,18 @@ MUTANTLAR = [
     ('p06-ortak-bellek-yasi', PP, "if (t && simdiMs - t.alindiMs < P15_FIYAT_MEMO_MS && t.alindiMs - simdiMs <= ileriPayMs) return t;", "if (t && simdiMs - t.alindiMs < 60_000 && t.alindiMs - simdiMs <= ileriPayMs) return t;"),
     ('p07-kilit-nx-yok', PP, "{ NX: true, PX: P15_KILIT_MS }", "{ PX: P15_KILIT_MS }"),
     ('p08-ayirma-geri-alinmaz', FB, "      await r.decrBy(anahtar, agirlik);\n", ""),
-    ('p09-kilit-birakilmaz', PP, "if ((await o.redis.get(P15_FIYAT_KILIDI)) === jeton) await o.redis.del(P15_FIYAT_KILIDI);", "if ((await o.redis.get(P15_FIYAT_KILIDI)) === 'yok') await o.redis.del(P15_FIYAT_KILIDI);"),
+    ('p09-kilit-birakilmaz', PP, "{ keys: [P15_FIYAT_KILIDI], arguments: [jeton] }", "{ keys: [P15_FIYAT_KILIDI], arguments: ['yok'] }"),
     ('p10-bekleyen-kaynaga-gider', PP, "P15_KILIT_BEKLE_ADIM_MS });\n        return null;", "P15_KILIT_BEKLE_ADIM_MS });\n        return await kaynaktanTablo(o, simdiMs, s);"),
     ('p11-p08-butcesiz', PK, "  if (!ayir.tamam) throw new Error(", "  if (!ayir.tamam && simdiMs < 0) throw new Error("),
     ('p12-p08-429-yazmaz', PK, "    if (cevap) await fapiCevapYaz(b.redis, simdiMs, cevap, `perp-${uc}`);", "    void cevap;"),
+    # X50 · DENETIM-INIS-X26 N1–N4
+    ('p13-kilit-kosulsuz-silinir', PP, "\"if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) else return 0 end\"", "\"return redis.call('del', KEYS[1])\""),
+    ('p14-bekleme-1-5-sn', PP, "export const P15_KILIT_BEKLE_DENEME = 25;", "export const P15_KILIT_BEKLE_DENEME = 15;"),
+    ('p15-geri-alma-dusunce-gecer', FB, "      logger.warn('market.fapi.budget_rollback_failed', { ne, err: String(err) }); // sayaç temkinli yönde fazla kalır", "      return { tamam: true };"),
+    ('p16-mark-mumlari-butcesiz', PK, "binanceMumKaynagi(`${PERP_REST}/markPriceKlines`, { ...b, tavan: P08_FAPI_TAVANI, ne: 'p08-markPriceKlines' })", "binanceMumKaynagi(`${PERP_REST}/markPriceKlines`)"),
+    ('p17-p15-mumlari-butcesiz', PK, "binanceMumKaynagi(`${PERP_REST}/klines`, { ...b, tavan: P15_FAPI_TAVANI, ne: 'p15-klines' })", "binanceMumKaynagi(`${PERP_REST}/klines`)"),
+    ('p18-mum-429-yazmaz', MS, "        if (butce && cevap) await fapiCevapYaz(", "        if (butce && cevap && simdiMs < 0) await fapiCevapYaz("),
+    ('p19-mum-agirlik-kademesiz', MS, "markKlinesAgirligi(limit), butce.tavan", "1, butce.tavan"),
 ]
 
 

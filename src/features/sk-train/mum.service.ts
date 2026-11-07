@@ -30,7 +30,9 @@
 import axios from 'axios';
 
 import logger from '../../core/config/logger';
+import { fapiAyir, fapiCevapYaz, type FapiRedisi } from '../market/fapi.butce';
 import { KLINES_KAYNAK_URL, type Mum } from '../market/klines.service';
+import { markKlinesAgirligi } from '../market/mark-klines.service';
 import { BINANCE_AJANI } from './binance.ajani';
 import { KLINE_ARALIK_MS, KLINE_LIMIT_UST, type KlineAraligi } from '../market/klines.schema';
 import { TAZE_MS } from '../sk-onboarding/strike.fiyat';
@@ -110,20 +112,44 @@ export function binanceSatiri(satir: unknown, aralik: string): Mum | null {
   return m.closeTime === m.openTime + iv(aralik) - 1 ? m : null;
 }
 
-export function binanceMumKaynagi(url: string = KLINES_KAYNAK_URL): MumKaynagi {
+/**
+ * X50 (DENETIM-INIS-X26 N4): USDⓈ-M (fapi) mum uçları IP bütçesinden geçer — P08 `markPriceKlines` (tavan P08) ve
+ * P15 `fapi/v1/klines` (tavan P15). Ağırlık limit kademesiyle (`markKlinesAgirligi`: <100 → 1 · <500 → 2 · ≤1000 → 5);
+ * ayrılamazsa (bütçe dolu ya da 429/418 beklemesi) kaynağa gidilmez → null (eksik mum, KARAR 33: dener, tavanda VOID).
+ * Spot `api/v3/klines` ayrı IP sınırındadır; bütçesiz (önceki davranış).
+ */
+export interface MumButcesi {
+  redis: FapiRedisi;
+  saat(): number;
+  tavan: number;
+  ne: string;
+}
+
+export function binanceMumKaynagi(url: string = KLINES_KAYNAK_URL, butce?: MumButcesi): MumKaynagi {
   return {
     async getir(sembol, aralik, baslangicMs, limit) {
+      const simdiMs = butce?.saat() ?? 0;
+      if (butce) {
+        const ayir = await fapiAyir(butce.redis, simdiMs, markKlinesAgirligi(limit), butce.tavan, butce.ne);
+        if (!ayir.tamam) {
+          logger.warn('sk.train.klines_budget', { sembol, aralik, baslangicMs, ne: butce.ne, neden: ayir.neden });
+          return null;
+        }
+      }
       try {
-        const { data } = await axios.get(url, {
+        const { data, status, headers } = await axios.get(url, {
           params: { symbol: sembol, interval: aralik, startTime: baslangicMs, limit },
           headers: { 'User-Agent': 'CryptoHighway-Server/Train' },
           timeout: ISTEK_ZAMAN_ASIMI_MS,
           httpsAgent: BINANCE_AJANI, // P09 tur hızı: açık bağlantı (yeni TLS ≈ 2,3–3,1 sn, açıkta ≈ 0,27 sn — ölçüldü)
         });
+        if (butce) await fapiCevapYaz(butce.redis, simdiMs, { status, headers }, butce.ne);
         if (!Array.isArray(data)) return null;
         const mumlar = data.map((s) => binanceSatiri(s, aralik));
         return mumlar.every((m): m is Mum => m !== null) ? mumlar : null;
       } catch (error) {
+        const cevap = (error as { response?: { status?: number; headers?: unknown } })?.response;
+        if (butce && cevap) await fapiCevapYaz(butce.redis, simdiMs, cevap, butce.ne);
         logger.warn('sk.train.klines_failed', { sembol, aralik, baslangicMs, error: String((error as Error)?.message ?? error) });
         return null;
       }

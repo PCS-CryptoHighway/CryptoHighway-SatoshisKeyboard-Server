@@ -19,8 +19,8 @@ MUTANTLAR = [
     ('p02-kademe-1000', SV, "  if (limit <= 1000) return 5;", "  if (limit < 1000) return 5;", T),
     # bütçe kapısı
     # X26 (DENETIM-INIS-SP15-M2 N3): bütçe kodu ortak atomik modülde (`fapi.butce.ts`); mutantlar oraya taşındı, hedef test aynı
-    ('p03-tavan-sinirda-kapanir', FB, "    if (yeni > tavan) {", "    if (yeni >= tavan) {", T),
-    ('p04-agirlik-sayilmaz', FB, "    if (yeni > tavan) {", "    if (yeni - agirlik > tavan) {", T),
+    ('p03-tavan-sinirda-kapanir', FB, "  if (yeni > tavan) {", "  if (yeni >= tavan) {", T),
+    ('p04-agirlik-sayilmaz', FB, "  if (yeni > tavan) {", "  if (yeni - agirlik > tavan) {", T),
     ('p05-bekleme-yok-sayilir', FB, "if (Number.isFinite(bekle) && bekle > simdiMs) {", "if (Number.isFinite(bekle) && bekle < simdiMs) {", T),
     ('p06-bekleme-varsayilan-30', FB, "export const FAPI_BEKLEME_VARSAYILAN_SN = 60;", "export const FAPI_BEKLEME_VARSAYILAN_SN = 30;", T),
     ('p07-borsa-basligi-yok-sayilir', FB, "      if (fark > 0) {", "      if (fark > 0 && borsa < 0) {", T),
