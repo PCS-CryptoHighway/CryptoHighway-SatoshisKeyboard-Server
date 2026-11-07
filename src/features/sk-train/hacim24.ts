@@ -20,6 +20,7 @@ import axios from 'axios'
 
 import logger from '../../core/config/logger'
 import redisClient from '../../core/config/redis'
+import { SPOT_IP_SINIRI, spotAyir, spotCevapYaz, type SpotRedisi } from '../market/spot.butce'
 import { BINANCE_AJANI } from './binance.ajani'
 import { SEMBOL_DESENI } from './kalip/likidite'
 
@@ -61,6 +62,17 @@ interface HizDurumu {
 const h: HizDurumu = { dakika: -1, kullanilan: 0, bekleBitisMs: 0 }
 
 /** Test: hız durumunu sıfırla. */
+/**
+ * X52 (DENETIM-INIS-X43 N2): süreç içi başlık durumu (`h`) KALIR; ayrıca her istek ORTAK spot IP sayacından ayırır ve cevabı
+ * oraya yazar (`market/spot.butce.ts`; iki host tek sayaç, ölçüldü) — 429/418 `market:spot:bekle`'ye düşer, klines yolları da
+ * durur (418 yasak riski). Ayırma tavanı IP sınırı (`SPOT_IP_SINIRI` 6000; tavan sırası `spot.butce.ts`).
+ */
+export const HACIM24_SPOT_TAVANI = SPOT_IP_SINIRI
+let spotRedisi: SpotRedisi = redisClient as unknown as SpotRedisi
+/** Test: ortak spot kapısının Redis'i (verilmezse üretim istemcisi). */
+export function hacim24SpotRedisiniAyarla(r?: SpotRedisi): void {
+  spotRedisi = r ?? (redisClient as unknown as SpotRedisi)
+}
 export function hacim24HizDurumunuSifirla(): void {
   Object.assign(h, { dakika: -1, kullanilan: 0, bekleBitisMs: 0 })
 }
@@ -102,6 +114,10 @@ export async function hacim24Al(sembol: string, omurMs: number, secenek: { saat?
       son = { durum: 'OFFLINE', sebep: 'HIZ_SINIRI' }
       continue
     }
+    if (!(await spotAyir(spotRedisi, once, HACIM24_AGIRLIGI, HACIM24_SPOT_TAVANI, 'hacim24')).tamam) {
+      son = { durum: 'OFFLINE', sebep: 'HIZ_SINIRI' } // ortak sayaç dolu ya da borsa beklemesi (iki host aynı IP)
+      continue
+    }
     let cevap: { status: number; headers: unknown; data: unknown }
     try {
       cevap = await axios.get(url, {
@@ -118,6 +134,7 @@ export async function hacim24Al(sembol: string, omurMs: number, secenek: { saat?
     }
     const alindiMs = saat()
     const dakika = Math.floor(alindiMs / DAKIKA_MS)
+    await spotCevapYaz(spotRedisi, alindiMs, cevap, 'hacim24', (dakika + 1) * DAKIKA_MS - alindiMs) // başlık farkı + 429/418 ortak bekleme (başlıksız → dakika sonu, aşağıdaki kural)
     const okunan = Number(baslik(cevap.headers, 'x-mbx-used-weight-1m'))
     if (Number.isFinite(okunan)) {
       h.dakika = dakika

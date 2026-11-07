@@ -33,7 +33,7 @@ import { perpHatKaynagi, perpIslemMumKaynagi } from '../features/sk-train/perp.k
 import { P15_KAYNAK_ONEKI, perpSonIslemFiyati } from '../features/sk-train/p15.perp';
 import { KLINES_KAYNAK_URL } from '../features/market/klines.service';
 import { P16_SPOT_TAVANI } from '../features/market/spot.butce';
-import { spotButcesiVarMi } from '../features/sk-train/p16.okuma';
+import { p16SpotBekleMs, spotButcesiVarMi } from '../features/sk-train/p16.okuma';
 import { redisCanliFiyat } from '../features/sk-train/canli.fiyat';
 import { TrainSunucuIsleri, trainSinyalBildirici, type SunucuIsiSonucu } from '../features/sk-train/sunucu.isleri';
 import { turServisi } from '../features/sk-train/tur.service';
@@ -60,6 +60,7 @@ export const varsayilanIsler = (): TrainSunucuIsleri =>
     perpIslem: p15PerpKaynagi(),
     p16Butce: (simdiMs) => spotButcesiVarMi(redisClient, simdiMs), // X37: yeniden deneme spot sayacını aşmaz
     p16Mumlar: binanceMumKaynagi(KLINES_KAYNAK_URL, spotMumButcesi(P16_SPOT_TAVANI, 'p16-klines')), // X43: ilk okuma da ortak spot kapısından
+    p16BekleMs: (simdiMs) => p16SpotBekleMs(redisClient, simdiMs), // X52 N1: bütçe reddi kapanışı yakmaz, kapı açılana dek erteler
   });
 
 /**

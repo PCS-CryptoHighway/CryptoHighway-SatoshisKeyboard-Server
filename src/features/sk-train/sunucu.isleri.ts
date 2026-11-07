@@ -79,6 +79,12 @@ export interface SunucuIsleriOrtami {
    * okuma da kapıdan geçer, ayrılamazsa null (kaynak hatası gibi → X37 tek yeniden deneme). Yoksa `mumlar`.
    */
   p16Mumlar?: MumKaynagi;
+  /**
+   * X52 (DENETIM-INIS-X43 N1): okuma düşünce P16 spot kapısının açılmasına kalan ms (açıksa 0; `p16.okuma › p16SpotBekleMs`).
+   * > 0 ise düşüş bütçe/bekleme reddidir (kapı–ayırma yarışı dahil): kapanış YAKILMAZ, deneme bu kadar ertelenir (geç
+   * açılış sınırı yine keser). Yoksa 0 sayılır (X37 davranışı aynen).
+   */
+  p16BekleMs?: (simdiMs: number) => Promise<number>;
 }
 
 /** X37: P16 mum okuması ağ hatasıyla düşerse aynı kapanışta tek yeniden deneme, en erken bu kadar sonra (CALL_S penceresi içinde). */
@@ -433,9 +439,13 @@ export class TrainSunucuIsleri {
           },
         };
         const mumlar = await sonKapanmisMumlar(sym, c.aralik, c.atrLook + 1, t, izli).catch(() => null); // kaynak istisnası `izli`de yakalanır; buraya yalnız RangeError (programcı hatası) düşer
-        if (!mumlar && kaynakHatasi && !yeniden) {
-          this.p16Deneme.set(anahtar, { hazir, sonrakiMs: t + P16_YENIDEN_DENEME_MS }); // kapanış yakılmaz: tek yeniden deneme
-          continue;
+        if (!mumlar && kaynakHatasi) {
+          // X52 (N1): kapı kapalıysa düşüş bütçe/bekleme reddidir → yakılmaz, kapı açılana dek ertelenir (sayılan okuma değil).
+          const bekleMs = this.o.p16BekleMs ? await this.o.p16BekleMs(t).catch(() => 0) : 0;
+          if (!yeniden || bekleMs > 0) {
+            this.p16Deneme.set(anahtar, { hazir, sonrakiMs: t + Math.max(yeniden ? 0 : P16_YENIDEN_DENEME_MS, bekleMs) }); // kapanış yakılmaz
+            continue;
+          }
         }
         this.p16Son.set(anahtar, hazir); // okundu (ya da yeniden deneme de düştü): bu kapanışta bir daha okunmaz (Ş1)
         this.p16Deneme.delete(anahtar);

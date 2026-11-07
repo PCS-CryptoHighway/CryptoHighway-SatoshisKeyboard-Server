@@ -271,6 +271,53 @@ describe('D · P16 sunucu işi + motor (DB)', () => {
     expect((await prisma.skTrainTur.findMany({ where: { seferId: sefer.id } })).map((t) => t.sembol)).toEqual(['ETHUSDT'])
   })
 
+  it('X52 (N1) · kapı–ayırma yarışı: yeniden deneme bütçe/bekleme reddiyle düşerse kapanış YANMAZ, kapı açılmasına kalan süre kadar ertelenir; kapı açıkken düşen yeniden deneme yine yanar (X37)', async () => {
+    diziler = { BTCUSDT: { itki: true, delik: false } }
+    agHatasi = { BTCUSDT: { kalan: 2 } } // ilk okuma + yeniden deneme düşer
+    let bekleMs = 0
+    const sorulan: number[] = []
+    const { sefer } = await svc.seferAc(UID, 'X16', 'en')
+    const isler = new TrainSunucuIsleri({
+      db: prisma, servis: svc, icerik: () => ICERIK, mumlar: mumlar as never, canli: { son: async (s: string) => (canliVar ? canliFiyat(s) : null) } as never, tazeMs: TAZE_MS, bildirici,
+      p16Butce: async () => true, // kapı «açık» dedi …
+      p16BekleMs: async (t) => (sorulan.push(t), bekleMs),
+    })
+    const t0 = simdi
+    await isler.tikle(new Date(t0))
+    simdi = t0 + P16_YENIDEN_DENEME_MS
+    bekleMs = 7_000 // … ama ayırma reddetti (yarış): kapı şimdi 7 sn kapalı
+    expect((await isler.tikle(new Date(simdi))).p16).toBe(0)
+    expect(istekler.filter((s) => s === 'BTCUSDT').length).toBe(2)
+    bekleMs = 0
+    for (let i = 1; i < 7; i++) {
+      simdi = t0 + P16_YENIDEN_DENEME_MS + i * 1_000
+      expect((await isler.tikle(new Date(simdi))).p16).toBe(0)
+    }
+    expect(istekler.filter((s) => s === 'BTCUSDT').length).toBe(2) // ertelenen süre dolmadan okuma yok
+    simdi = t0 + P16_YENIDEN_DENEME_MS + 7_000
+    expect((await isler.tikle(new Date(simdi))).p16).toBe(1) // yanmadı: kapı açılınca okudu, çağrı açıldı
+    expect((await prisma.skTrainTur.findMany({ where: { seferId: sefer.id } })).map((t) => t.sembol)).toEqual(['BTCUSDT'])
+    expect(sorulan.length).toBeGreaterThanOrEqual(2)
+    // kapı açıkken (bekleMs 0) düşen yeniden deneme: X37 gibi yanar
+    await prisma.skTrainTur.deleteMany({})
+    await prisma.skTrainSefer.deleteMany({})
+    p16BellekleriniSil()
+    istekler.length = 0
+    const isler2 = new TrainSunucuIsleri({
+      db: prisma, servis: svc, icerik: () => ICERIK, mumlar: mumlar as never, canli: { son: async (s: string) => (canliVar ? canliFiyat(s) : null) } as never, tazeMs: TAZE_MS, bildirici,
+      p16Butce: async () => true, p16BekleMs: async () => 0,
+    })
+    simdi = t0
+    agHatasi = { BTCUSDT: { kalan: 2 } }
+    await svc.seferAc(UID, 'X16', 'en')
+    let acilan = 0
+    for (let i = 0; i < 60; i++) {
+      simdi = t0 + i * 1_000
+      acilan += (await isler2.tikle(new Date(simdi))).p16
+    }
+    expect([acilan, istekler.filter((s) => s === 'BTCUSDT').length]).toEqual([0, 2])
+  })
+
   it('X43 (N1/N2) · P16 işi İLK okumayı da ortak spot kapısından yapar (p16Mumlar): sayaç tavanda → istek yok, kapanış yanmaz; açılınca yeniden deneme okur ve sayaca yazar; 429 → Retry-After beklemesi; ortak `mumlar` P16 için kullanılmaz', async () => {
     diziler = { BTCUSDT: { itki: true, delik: false } }
     const depo = new Map<string, string>()

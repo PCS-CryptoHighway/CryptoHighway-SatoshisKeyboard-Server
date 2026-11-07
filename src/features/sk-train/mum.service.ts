@@ -333,9 +333,31 @@ export interface IslemKaydiKaynagi {
 /** Tek aggTrades isteği: gövde (dizi beklenir) ya da hata. */
 export type AggIstegi = (params: Record<string, string | number>) => Promise<unknown>;
 
-export function axiosAggIstegi(url: string = AGG_TRADES_KAYNAK_URL): AggIstegi {
-  return async (params) =>
-    (await axios.get(url, { params, headers: { 'User-Agent': 'CryptoHighway-Server/Train' }, timeout: ISTEK_ZAMAN_ASIMI_MS, httpsAgent: BINANCE_AJANI })).data;
+/** aggTrades ağırlığı (ölçüldü 2026-10-02, aşağıdaki not). */
+export const AGG_TRADES_AGIRLIGI = 4;
+
+/**
+ * X52 (DENETIM-INIS-X43 N2): her sayfa ORTAK spot kapısından (train hattı tavanı) ayırır; ayrılamazsa (bütçe ya da
+ * `market:spot:bekle`) istek atılmaz → hata (`binanceIslemKaydi` null döner, eski ağ hatası sözleşmesi). Cevap başlığı ve
+ * 429/418 `Retry-After` ortak sayaca/beklemeye yazılır.
+ */
+export function axiosAggIstegi(url: string = AGG_TRADES_KAYNAK_URL, butce: MumButcesi | null = spotMumButcesi(SPOT_TRAIN_TAVANI, 'aggTrades')): AggIstegi {
+  return async (params) => {
+    const simdiMs = butce?.saat() ?? 0;
+    if (butce) {
+      const ayir = await spotAyir(butce.redis, simdiMs, AGG_TRADES_AGIRLIGI, butce.tavan, butce.ne);
+      if (!ayir.tamam) throw new Error(`spot budget: ${ayir.neden}`);
+    }
+    try {
+      const { data, status, headers } = await axios.get(url, { params, headers: { 'User-Agent': 'CryptoHighway-Server/Train' }, timeout: ISTEK_ZAMAN_ASIMI_MS, httpsAgent: BINANCE_AJANI });
+      if (butce) await spotCevapYaz(butce.redis, simdiMs, { status, headers }, butce.ne);
+      return data;
+    } catch (error) {
+      const cevap = (error as { response?: { status?: number; headers?: unknown } })?.response;
+      if (butce && cevap) await spotCevapYaz(butce.redis, simdiMs, cevap, butce.ne);
+      throw error;
+    }
+  };
 }
 
 /**

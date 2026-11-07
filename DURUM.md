@@ -1,5 +1,13 @@
 # DURUM — Server
 
+## 2026-11-07 · 536 · X52 — DENETIM-INIS-X43 notları: N2 derinlik · hacim24 · aggTrades ortak spot kapısında · N1 yarış ertelenir · N4 kanıt · worker testi · dal `sk-x52` ← sk d579c9c3
+- N2: `derinlik.ts` · `hacim24.ts` süreç içi başlık durumu KALIR + her istek ortak sayaçtan ayırır (`spotAyir`, limit ağırlığı; tavan IP 6000) ve cevabı yazar (`spotCevapYaz`: başlık farkı, 429/418 → `market:spot:bekle`; klines yolları da durur). Ret → OFFLINE HIZ_SINIRI. Testler için `derinlikSpotRedisiniAyarla` / `hacim24SpotRedisiniAyarla` (bellek içi `tests/utils/sahte-spot-redis.ts`; paylaşılan Redis'e sahte saatli bekleme yazılmaz). `axiosAggIstegi` sayfa başına ağırlık 4 (train tavanı), ret → hata → `binanceIslemKaydi` null; 429 hatası ortak beklemeye.
+- N1: `spotKapiBekleMs` (kapı kapalıysa açılmasına kalan ms) · `p16.okuma › p16SpotBekleMs` · sunucu işi `p16BekleMs`: okuma düşünce kapı kapalıysa (bütçe/bekleme reddi, kapı–ayırma yarışı dahil) kapanış YAKILMAZ, `sonrakiMs = t + max(ilk ? 10 sn : 0, bekleMs)`; kapı açıkken düşen yeniden deneme X37 gibi yanar. Not: kapı kapalıyken rastlantısal ağ hatası da ertelenir (okuma sayısı tavanı bu durumda > 2 olabilir; geç açılış sınırı keser).
+- N3 izlenir (Redis bağımlılığı, X50 kabulü aynı). Worker: `p16Mumlar` + `p16BekleMs` bağlantısı testte (P16 tavanı, ne `p16-klines`).
+- N4 · X43 kanıtı (d38f21b3 = d579c9c3 ağacı, kilitli 18:21–18:39): tsc 0 · `tests/sk/sk-train-*` 60/60 süit 1779/1779 · `x43_spot_mutasyon` 19/19 · `train_p16_2` 27/27 · pre-push çıkış 0 (27 KAPI, 26 nöbet 862/862).
+- Mutasyon: `x43_spot_mutasyon.py` 34 (X52 +15: x01–x15); `train_p16_2` c01/c02/b05 çapaları taşındı.
+- Kanıt (f4a29269 ağacı; bu satır dışında aynı, kilitli 18:55–19:21): tsc 0 · `tests/sk/sk-train-*` 60/60 süit 1785/1785 · `x43_spot_mutasyon` 34/34 · `train_p16_2` 27/27 · pre-push çıkış 0 (27 KAPI, 26 nöbet 862/862).
+
 ## 2026-11-07 · 536 · X43 + X51 N1 — ortak spot IP ağırlık kapısı `market/spot.butce.ts` · dal `sk-x43` ← sk a41659f0
 - ÖLÇÜLDÜ (15:14Z): `data-api.binance.vision` ve `api.binance.com` TEK IP sayacı (data·data·api·data·api·api klines → `x-mbx-used-weight-1m` 2·4·6·8·10·12). Ayrı data-api sınırı gözlenmedi → host'tan bağımsız tek sayaç `market:spot:agirlik:<dk>` + `market:spot:bekle` (anahtarlar aynı kaldı).
 - `spot.butce.ts` (fapi.butce emsali): `spotAyir` atomik INCRBY/DECRBY · `spotCevapYaz` başlık FARKı + 429/418 Retry-After (yoksa 60 sn) · `spotKapisiAcikMi` salt okuma. Tavanlar: P16 3000 < P18 4500 < train hattı 5500 < IP 6000.

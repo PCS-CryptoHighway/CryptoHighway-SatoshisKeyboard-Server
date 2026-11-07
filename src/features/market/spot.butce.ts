@@ -81,15 +81,23 @@ export async function spotAyir(r: SpotRedisi, simdiMs: number, agirlik: number, 
  * (kapanış yakılmasın diye bütçe kapalıyken denemeyi ertelemek için) bunu sorar; asıl ayırma okumanın kendisinde.
  */
 export async function spotKapisiAcikMi(r: Pick<SpotRedisi, 'get'>, simdiMs: number, agirlik: number, tavan: number): Promise<boolean> {
+  return (await spotKapiBekleMs(r, simdiMs, agirlik, tavan)) === 0;
+}
+
+/**
+ * X52 (DENETIM-INIS-X43 N1): kapı kapalıysa açılmasına kalan süre (ms) — bekleme sürüyorsa beklemenin sonuna, sayaç doluysa
+ * dakika sonuna; açıksa 0. Salt okuma (ayırmaz); sayaç okunamazsa 0 (yumuşak bağımlılık).
+ */
+export async function spotKapiBekleMs(r: Pick<SpotRedisi, 'get'>, simdiMs: number, agirlik: number, tavan: number): Promise<number> {
   try {
     const bekle = Number(await r.get(SPOT_BEKLE_ANAHTARI));
-    if (Number.isFinite(bekle) && bekle > simdiMs) return false;
+    if (Number.isFinite(bekle) && bekle > simdiMs) return bekle - simdiMs;
     const kullanilan = Number((await r.get(spotAgirlikAnahtari(simdiMs))) ?? 0);
-    if (Number.isFinite(kullanilan) && kullanilan + agirlik > tavan) return false;
+    if (Number.isFinite(kullanilan) && kullanilan + agirlik > tavan) return (Math.floor(simdiMs / DK) + 1) * DK - simdiMs;
   } catch (err) {
     logger.warn('market.spot.budget_read_failed', { ne: 'kapi', err: String(err) });
   }
-  return true;
+  return 0;
 }
 
 const baslik = (h: unknown, ad: string): number => {
@@ -97,12 +105,15 @@ const baslik = (h: unknown, ad: string): number => {
   return Number(typeof k?.get === 'function' ? k.get(ad) : k?.[ad]);
 };
 
-/** Cevaptan sonra: borsa başlığı sayaçtan büyükse fark eklenir; 429/418 → bekleme. Dönen: yazılan bekleme (sn) ya da null. */
-export async function spotCevapYaz(r: SpotRedisi, simdiMs: number, cevap: { status?: number; headers?: unknown }, ne: string): Promise<number | null> {
+/**
+ * Cevaptan sonra: borsa başlığı sayaçtan büyükse fark eklenir; 429/418 → bekleme. Dönen: yazılan bekleme (sn) ya da null.
+ * `varsayilanBekleMs`: `Retry-After` yoksa bekleme (verilmezse 60 sn; derinlik/hacim24 kendi kuralıyla dakika sonunu verir).
+ */
+export async function spotCevapYaz(r: SpotRedisi, simdiMs: number, cevap: { status?: number; headers?: unknown }, ne: string, varsayilanBekleMs?: number): Promise<number | null> {
   let bekleSn: number | null = null;
   if (cevap.status === 429 || cevap.status === 418) {
     const ra = baslik(cevap.headers, 'retry-after');
-    bekleSn = Number.isFinite(ra) && ra > 0 ? ra : SPOT_BEKLEME_VARSAYILAN_SN;
+    bekleSn = Number.isFinite(ra) && ra > 0 ? ra : varsayilanBekleMs !== undefined && varsayilanBekleMs > 0 ? varsayilanBekleMs / 1000 : SPOT_BEKLEME_VARSAYILAN_SN;
   }
   try {
     const borsa = baslik(cevap.headers, 'x-mbx-used-weight-1m');

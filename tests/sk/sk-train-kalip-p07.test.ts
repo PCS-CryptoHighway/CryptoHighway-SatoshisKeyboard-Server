@@ -25,6 +25,7 @@ import path from 'path'
 
 import axios from 'axios'
 
+import { sahteSpotRedis } from '../utils/sahte-spot-redis'
 import redisClient from '../../src/core/config/redis'
 import { TAZE_MS } from '../../src/features/sk-onboarding/strike.fiyat'
 import { dolardanP1x } from '../../src/features/sk-cekirdek/para.rules'
@@ -34,6 +35,7 @@ import {
   DERINLIK_ONBELLEK_MS,
   derinlikAl,
   derinlikHizDurumunuSifirla,
+  derinlikSpotRedisiniAyarla,
   derinlikOnbellekAnahtari,
   hamDefterCevir,
 } from '../../src/features/sk-train/derinlik'
@@ -436,12 +438,14 @@ describe('D · derinlik.ts (Binance depth REST)', () => {
     if (!redisClient.isOpen) await redisClient.connect()
   })
   afterAll(async () => {
+    derinlikSpotRedisiniAyarla()
     await redisClient.del(ANAHTARLAR)
     await redisClient.quit()
   })
   beforeEach(async () => {
     axiosGet.mockReset()
     derinlikHizDurumunuSifirla()
+    derinlikSpotRedisiniAyarla(sahteSpotRedis().r) // X52: ortak spot kapısı test başına bellek içi
     await redisClient.del(ANAHTARLAR)
   })
 

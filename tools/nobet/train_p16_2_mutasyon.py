@@ -38,10 +38,11 @@ MUTANTLAR = [
     ('b03-gec-acilis-sinirsiz', SI, "      if (t >= hazir + c.ivMs + MUM_GECIKME_MS + c.kararMs) continue;", "      if (t < 0) continue;"),
     ('b04-null-bellekte-degil', OK, "  p.catch(() => piyasaMemo.delete(anahtar));", "  p.then((x) => { if (x === null) piyasaMemo.delete(anahtar); }).catch(() => piyasaMemo.delete(anahtar));"),
     # X43: kapı ortak modülde (`market/spot.butce.ts › spotKapisiAcikMi`); P16 yeniden denemesi onu sorar.
-    ('b05-spot-tavan-agirliksiz', 'src/features/market/spot.butce.ts', "if (Number.isFinite(kullanilan) && kullanilan + agirlik > tavan) return false;", "if (Number.isFinite(kullanilan) && kullanilan > tavan) return false;"),
+    ('b05-spot-tavan-agirliksiz', 'src/features/market/spot.butce.ts', "if (Number.isFinite(kullanilan) && kullanilan + agirlik > tavan) return (Math.floor", "if (Number.isFinite(kullanilan) && kullanilan > tavan) return (Math.floor"),
     # X37 (N7): ağ hatasında tek yeniden deneme
-    ('c01-ag-hatasi-yakar', SI, "        if (!mumlar && kaynakHatasi && !yeniden) {", "        if (!mumlar && kaynakHatasi && !yeniden && t < 0) {"),
-    ('c02-sinirsiz-deneme', SI, "        if (!mumlar && kaynakHatasi && !yeniden) {", "        if (!mumlar && kaynakHatasi) {"),
+    # X52: koşul `!yeniden || bekleMs > 0` biçimine taşındı
+    ('c01-ag-hatasi-yakar', SI, "          if (!yeniden || bekleMs > 0) {", "          if ((!yeniden && t < 0) || bekleMs > 0) {"),
+    ('c02-sinirsiz-deneme', SI, "          if (!yeniden || bekleMs > 0) {", "          if (true) {"),
     ('c03-delik-de-denenir', SI, "            if (r === null) kaynakHatasi = true;", "            kaynakHatasi = true;"),
     ('c04-bekleme-yok', SI, "        if (yeniden && t < deneme!.sonrakiMs) continue;", "        if (yeniden && t < 0) continue;"),
     ('c05-butce-sorulmaz', SI, "        if (yeniden && this.o.p16Butce && !(await this.o.p16Butce(t))) continue;", "        if (yeniden && this.o.p16Butce && t < 0) continue;"),

@@ -14,7 +14,7 @@ import logger from '../../core/config/logger';
 import redisClient from '../../core/config/redis';
 import type { Mum } from '../market/klines.service';
 import { wilderAtr } from './atr';
-import { P16_SPOT_TAVANI, SPOT_KLINES_AGIRLIGI, spotAyir, spotCevapYaz, spotKapisiAcikMi, type SpotRedisi } from '../market/spot.butce';
+import { P16_SPOT_TAVANI, SPOT_KLINES_AGIRLIGI, spotAyir, spotCevapYaz, spotKapiBekleMs, spotKapisiAcikMi, type SpotRedisi } from '../market/spot.butce';
 import { BINANCE_AJANI } from './binance.ajani';
 import { piyasaYollari, type ItkiMumu, type ItkiSabitleri, type ItkiSonucYolu } from './kalip/itki';
 
@@ -60,6 +60,11 @@ export function varsayilanP16SpotOrtami(): P16SpotOrtami {
  */
 export async function spotButcesiVarMi(redis: Pick<SpotRedisi, 'get'>, simdi: number): Promise<boolean> {
   return spotKapisiAcikMi(redis, simdi, SPOT_KLINES_AGIRLIGI, P16_SPOT_TAVANI);
+}
+
+/** X52 (N1): P16 kapısının açılmasına kalan ms (açıksa 0) — sunucu işi bütçe reddini yakmadan bu kadar erteler. */
+export async function p16SpotBekleMs(redis: Pick<SpotRedisi, 'get'>, simdi: number): Promise<number> {
+  return spotKapiBekleMs(redis, simdi, SPOT_KLINES_AGIRLIGI, P16_SPOT_TAVANI);
 }
 
 /** Bütçeli spot klines: ayrılamazsa (bekleme ya da tavan) istek yok (null); cevap başlığı sayacı düzeltir; 429/418 → bekleme. */

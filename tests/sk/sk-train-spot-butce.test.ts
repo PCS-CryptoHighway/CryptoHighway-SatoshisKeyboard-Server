@@ -7,6 +7,8 @@
  *  D — okuyucular: spot `binanceMumKaynagi` (varsayılan train tavanı) · P18 `binanceFarkKaynagi` (P18 tavanı) · bekleme ve
  *      429 uyulur · iki host (data-api, api.binance.com) TEK sayaca yazar.
  *  E — tavan sırası: P16 < P18 < train < IP sınırı.
+ *  F — X52: derinlik · hacim24 · aggTrades ortak sayaca ayırır ve 429/418'i ortak beklemeye yazar; kapı bekleme süresi;
+ *      worker `p16Mumlar` / `p16BekleMs` bağlantısı (P16 tavanı).
  */
 import axios from 'axios'
 
@@ -22,11 +24,14 @@ import {
   spotAgirlikAnahtari,
   spotAyir,
   spotCevapYaz,
+  spotKapiBekleMs,
   spotKapisiAcikMi,
 } from '../../src/features/market/spot.butce'
-import { AGIRLIK_TAVANI_DK } from '../../src/features/sk-train/derinlik'
-import { binanceFarkKaynagi, binanceMumKaynagi, type MumButcesi } from '../../src/features/sk-train/mum.service'
+import { AGIRLIK_TAVANI_DK, DERINLIK_AGIRLIGI, DERINLIK_SPOT_TAVANI, derinlikAl, derinlikHizDurumunuSifirla, derinlikSpotRedisiniAyarla } from '../../src/features/sk-train/derinlik'
+import { HACIM24_AGIRLIGI, HACIM24_SPOT_TAVANI, hacim24Al, hacim24HizDurumunuSifirla, hacim24SpotRedisiniAyarla } from '../../src/features/sk-train/hacim24'
+import { AGG_TRADES_AGIRLIGI, axiosAggIstegi, binanceFarkKaynagi, binanceIslemKaydi, binanceMumKaynagi, type MumButcesi } from '../../src/features/sk-train/mum.service'
 import { varsayilanP16Okuyuculari } from '../../src/features/sk-train/p16.okuma'
+import { varsayilanIsler } from '../../src/workers/sk-train.worker'
 
 const T = 1_793_836_800_000 + 12_345
 const IV = 15 * 60_000
@@ -181,5 +186,96 @@ describe('E · tavan sırası', () => {
   it('P16 < P18 < train < IP sınırı (= derinlik tavanı, ölçülmüş 6000/dk)', () => {
     expect(P16_SPOT_TAVANI < P18_SPOT_TAVANI && P18_SPOT_TAVANI < SPOT_TRAIN_TAVANI && SPOT_TRAIN_TAVANI < SPOT_IP_SINIRI).toBe(true)
     expect([SPOT_IP_SINIRI, AGIRLIK_TAVANI_DK]).toEqual([6000, 6000])
+  })
+})
+
+describe('F · X52 — kapsam dışı kalan spot okuyucular ortak kapıda; P16 bekleme süresi; worker bağlantısı', () => {
+  const HAM_DEFTER = { lastUpdateId: 1, bids: [['100.0', '1.0']], asks: [['100.1', '1.0']] }
+  const T24 = { symbol: 'ATOMUSDT', priceChange: '-0.046', priceChangePercent: '-3.036', quoteVolume: '1801439.65670000', lastPrice: '1.469' }
+  afterEach(() => {
+    derinlikSpotRedisiniAyarla()
+    hacim24SpotRedisiniAyarla()
+    derinlikHizDurumunuSifirla()
+    hacim24HizDurumunuSifirla()
+  })
+
+  it('kapı bekleme süresi: bekleme → kalan; sayaç dolu → dakika sonu; açık → 0; okunamazsa 0', async () => {
+    const s = sahteRedis()
+    expect(await spotKapiBekleMs(s.r, T, 2, 10)).toBe(0)
+    s.depo.set(spotAgirlikAnahtari(T), '9')
+    expect(await spotKapiBekleMs(s.r, T, 2, 10)).toBe(60_000 - (T % 60_000))
+    s.depo.set(SPOT_BEKLE_ANAHTARI, String(T + 4_321))
+    expect(await spotKapiBekleMs(s.r, T, 2, 10)).toBe(4_321)
+    expect(await spotKapiBekleMs({ get: async () => { throw new Error('down') } } as never, T, 2, 10)).toBe(0)
+  })
+
+  it('derinlik: limit ağırlığıyla ortak sayaçtan ayırır, başlığı yazar; ortak bekleme/tavan → istek yok (HIZ_SINIRI); 429 ve 418 ortak beklemeye', async () => {
+    const s = sahteRedis()
+    derinlikSpotRedisiniAyarla(s.r)
+    const get = jest.spyOn(axios, 'get').mockResolvedValue({ status: 200, headers: { 'x-mbx-used-weight-1m': '77' }, data: HAM_DEFTER })
+    expect((await derinlikAl('BTCUSDT', 500, { saat: () => T })).durum).toBe('VAR')
+    expect(s.cagri[0]).toBe(`incrBy ${spotAgirlikAnahtari(T)} ${DERINLIK_AGIRLIGI[500]}`)
+    expect(s.depo.get(spotAgirlikAnahtari(T))).toBe('77')
+    s.depo.set(SPOT_BEKLE_ANAHTARI, String(T + 10_000))
+    expect(await derinlikAl('BTCUSDT', 100, { saat: () => T, enErkenMs: T + 1 })).toEqual({ durum: 'OFFLINE', sebep: 'HIZ_SINIRI' })
+    s.depo.delete(SPOT_BEKLE_ANAHTARI)
+    s.depo.set(spotAgirlikAnahtari(T), String(DERINLIK_SPOT_TAVANI))
+    expect(await derinlikAl('BTCUSDT', 100, { saat: () => T, enErkenMs: T + 1 })).toEqual({ durum: 'OFFLINE', sebep: 'HIZ_SINIRI' })
+    expect(get).toHaveBeenCalledTimes(1)
+    s.depo.set(spotAgirlikAnahtari(T), '0')
+    get.mockResolvedValue({ status: 429, headers: { 'retry-after': '9' }, data: {} })
+    expect(await derinlikAl('BTCUSDT', 100, { saat: () => T, enErkenMs: T + 1 })).toEqual({ durum: 'OFFLINE', sebep: 'HIZ_SINIRI' })
+    expect(Number(s.depo.get(SPOT_BEKLE_ANAHTARI))).toBe(T + 9_000)
+    derinlikHizDurumunuSifirla()
+    s.depo.delete(SPOT_BEKLE_ANAHTARI)
+    get.mockResolvedValue({ status: 418, headers: {}, data: {} })
+    await derinlikAl('BTCUSDT', 100, { saat: () => T, enErkenMs: T + 1 })
+    expect(Number(s.depo.get(SPOT_BEKLE_ANAHTARI))).toBe((Math.floor(T / 60_000) + 1) * 60_000) // başlıksız: derinlik kuralı dakika sonu
+  })
+
+  it('hacim24: ağırlık 2 ortak sayaçtan; ortak bekleme → istek yok; 429 → ortak bekleme', async () => {
+    const s = sahteRedis()
+    hacim24SpotRedisiniAyarla(s.r)
+    const get = jest.spyOn(axios, 'get').mockResolvedValue({ status: 200, headers: {}, data: T24 })
+    expect((await hacim24Al('ATOMUSDT', 1, { saat: () => T })).durum).toBe('VAR')
+    expect([s.cagri[0], HACIM24_SPOT_TAVANI]).toEqual([`incrBy ${spotAgirlikAnahtari(T)} ${HACIM24_AGIRLIGI}`, SPOT_IP_SINIRI])
+    s.depo.set(SPOT_BEKLE_ANAHTARI, String(T + 1))
+    expect(await hacim24Al('ATOMUSDT', 1, { saat: () => T })).toEqual({ durum: 'OFFLINE', sebep: 'HIZ_SINIRI' })
+    expect(get).toHaveBeenCalledTimes(1)
+    s.depo.delete(SPOT_BEKLE_ANAHTARI)
+    get.mockResolvedValue({ status: 429, headers: { 'retry-after': '3' }, data: {} })
+    expect(await hacim24Al('ATOMUSDT', 1, { saat: () => T })).toEqual({ durum: 'OFFLINE', sebep: 'HIZ_SINIRI' })
+    expect(Number(s.depo.get(SPOT_BEKLE_ANAHTARI))).toBe(T + 3_000)
+  })
+
+  it('aggTrades: sayfa başına ağırlık 4 ayırır; ayrılamazsa istek yok → işlem kaydı null; 429 (axios hatası) → ortak bekleme; varsayılan train tavanı', async () => {
+    const s = sahteRedis()
+    const get = jest.spyOn(axios, 'get').mockResolvedValue({ status: 200, headers: { 'x-mbx-used-weight-1m': '12' }, data: [] })
+    const istek = axiosAggIstegi(undefined, butce(s.r, 100, 'aggTrades'))
+    expect(await istek({ symbol: 'BTCUSDT' })).toEqual([])
+    expect([s.cagri[0], s.depo.get(spotAgirlikAnahtari(T))]).toEqual([`incrBy ${spotAgirlikAnahtari(T)} ${AGG_TRADES_AGIRLIGI}`, '12'])
+    s.depo.set(spotAgirlikAnahtari(T), '99')
+    expect(await binanceIslemKaydi(istek).getir('BTCUSDT', 0, 1_000, 5)).toBeNull()
+    expect(get).toHaveBeenCalledTimes(1)
+    s.depo.set(spotAgirlikAnahtari(T), '0')
+    get.mockRejectedValueOnce(Object.assign(new Error('429'), { response: { status: 429, headers: { 'retry-after': '11' } } }))
+    await expect(istek({ symbol: 'BTCUSDT' })).rejects.toThrow('429')
+    expect(Number(s.depo.get(SPOT_BEKLE_ANAHTARI))).toBe(T + 11_000)
+    const ayir = jest.spyOn(spot, 'spotAyir').mockResolvedValue({ tamam: false, neden: 'bekleme', bekleMs: 1 })
+    await expect(axiosAggIstegi()({ symbol: 'BTCUSDT' })).rejects.toThrow('spot budget')
+    expect(ayir.mock.calls[0]!.slice(2)).toEqual([AGG_TRADES_AGIRLIGI, SPOT_TRAIN_TAVANI, 'aggTrades'])
+  })
+
+  it('worker: P16 işi `p16Mumlar` (P16 tavanı, ne p16-klines) ve `p16BekleMs` (P16 tavanı) ile kurulur', async () => {
+    const o = (varsayilanIsler() as unknown as { o: { p16Mumlar?: { getir: Function }; p16BekleMs?: (t: number) => Promise<number>; p16Butce?: Function } }).o
+    expect([typeof o.p16Mumlar?.getir, typeof o.p16BekleMs, typeof o.p16Butce]).toEqual(['function', 'function', 'function'])
+    const ayir = jest.spyOn(spot, 'spotAyir').mockResolvedValue({ tamam: false, neden: 'butce', bekleMs: 1 })
+    const get = jest.spyOn(axios, 'get')
+    expect(await o.p16Mumlar!.getir('BTCUSDT', '15m', 0, 101)).toBeNull()
+    expect(ayir.mock.calls[0]!.slice(2)).toEqual([SPOT_KLINES_AGIRLIGI, P16_SPOT_TAVANI, 'p16-klines'])
+    expect(get).not.toHaveBeenCalled()
+    const bekle = jest.spyOn(spot, 'spotKapiBekleMs').mockResolvedValue(1234)
+    expect(await o.p16BekleMs!(T)).toBe(1234)
+    expect(bekle.mock.calls[0]!.slice(1)).toEqual([T, SPOT_KLINES_AGIRLIGI, P16_SPOT_TAVANI])
   })
 })

@@ -26,7 +26,8 @@ import redisClient from '../../src/core/config/redis'
 import { TAZE_MS } from '../../src/features/sk-onboarding/strike.fiyat'
 import { BINANCE_AJANI, BINANCE_SOKET_OMRU_MS } from '../../src/features/sk-train/binance.ajani'
 import { hamDefterCevir } from '../../src/features/sk-train/derinlik'
-import { HACIM24_KAYNAKLARI, hacim24Al, hacim24HizDurumunuSifirla, hacim24OnbellekAnahtari, hamHacimCevir } from '../../src/features/sk-train/hacim24'
+import { HACIM24_KAYNAKLARI, hacim24Al, hacim24HizDurumunuSifirla, hacim24OnbellekAnahtari, hacim24SpotRedisiniAyarla, hamHacimCevir } from '../../src/features/sk-train/hacim24'
+import { sahteSpotRedis } from '../utils/sahte-spot-redis'
 import { BellekTurMotoru, TrainHatasi, type DersSabitleri } from '../../src/features/sk-train/kalip.arayuz'
 import {
   LIKIDITE_MERDIVEN_OLCEGI,
@@ -447,9 +448,11 @@ describe('H · hacim24.ts (ticker/24hr)', () => {
   beforeEach(async () => {
     get.mockReset()
     hacim24HizDurumunuSifirla()
+    hacim24SpotRedisiniAyarla(sahteSpotRedis().r) // X52: ortak spot kapısı test başına bellek içi
     await redisClient.del(hacim24OnbellekAnahtari('ATOMUSDT'))
   })
   afterAll(async () => {
+    hacim24SpotRedisiniAyarla()
     await redisClient.del(hacim24OnbellekAnahtari('ATOMUSDT'))
     await redisClient.quit()
   })
