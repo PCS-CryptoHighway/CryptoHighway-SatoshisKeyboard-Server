@@ -332,90 +332,102 @@ describe('/sk/arcade (HTTP)', () => {
   });
 
   it('A3 · A4 · A6 · giriş 201 → gold −1, $ −stake → havuz gerçek → ALREADY_IN → NO_GOLD/NO_FUNDS → OPEN gövdesi', async () => {
-    await tikYaz(100_000);
-    const t = await request(app).get('/sk/arcade/round').set('Authorization', tok(A));
-    expect(t.status).toBe(200);
-    const goldOnce = await gold(A);
-    const p1xOnce = await p1x(A);
+    // X53: uçlar "şimdi"yi parametre almaz (controller `new Date()`); test gerçek saatle koşunca yük altında
+    // 60 sn'lik tur testin ortasında kilide giriyor, NO_GOLD yerine 409 ROUND_LOCKED dönüyordu. Yalnız `Date`
+    // dondurulur (sk-efsane G10 emsali): dakika başı + 1 sn → çağrılan tur kilide ~59 sn uzakta ve test boyunca
+    // orada kalır. Zamanlayıcılar, Redis ve Postgres gerçek; ürün davranışı değişmez.
+    jest.useFakeTimers({
+      now: Math.floor(Date.now() / 60_000) * 60_000 + 1_000,
+      doNotFake: ['hrtime', 'nextTick', 'performance', 'queueMicrotask', 'setImmediate', 'clearImmediate', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'],
+    });
+    try {
+      await tikYaz(100_000);
+      const t = await request(app).get('/sk/arcade/round').set('Authorization', tok(A));
+      expect(t.status).toBe(200);
+      const goldOnce = await gold(A);
+      const p1xOnce = await p1x(A);
 
-    // Gövde doğrulaması
-    expect((await request(app).post('/sk/arcade/entry').set('Authorization', tok(A)).send({ roundId: t.body.id, side: 'long', stake: 10 })).status).toBe(400);
-    expect((await request(app).post('/sk/arcade/entry').set('Authorization', tok(A)).send({ roundId: t.body.id, side: 'up', stake: 33 })).status).toBe(400);
-    expect((await request(app).post('/sk/arcade/entry').set('Authorization', tok(A)).send({ side: 'up', stake: 10 })).status).toBe(400); // roundId ya da poolId
-    expect((await request(app).post('/sk/onboarding/arcade/entry').set('Authorization', tok(A)).send({ poolId: 'BTC-1m', side: 'up', stake: 10 })).status).toBe(400); // takma ad roundId ister
+      // Gövde doğrulaması
+      expect((await request(app).post('/sk/arcade/entry').set('Authorization', tok(A)).send({ roundId: t.body.id, side: 'long', stake: 10 })).status).toBe(400);
+      expect((await request(app).post('/sk/arcade/entry').set('Authorization', tok(A)).send({ roundId: t.body.id, side: 'up', stake: 33 })).status).toBe(400);
+      expect((await request(app).post('/sk/arcade/entry').set('Authorization', tok(A)).send({ side: 'up', stake: 10 })).status).toBe(400); // roundId ya da poolId
+      expect((await request(app).post('/sk/onboarding/arcade/entry').set('Authorization', tok(A)).send({ poolId: 'BTC-1m', side: 'up', stake: 10 })).status).toBe(400); // takma ad roundId ister
 
-    const g = await request(app).post('/sk/arcade/entry').set('Authorization', tok(A)).send({ roundId: t.body.id, side: 'up', stake: 100 });
-    expect(g.status).toBe(201);
-    expect(anahtarlar(g.body)).toEqual([...SOZLESME.entry201].sort());
-    expect(g.body).toMatchObject({ round: t.body.id, poolId: 'BTC-1m', side: 'up', stake: 100, lockAt: t.body.lockAt, closeAt: t.body.closeAt });
-    expect(await gold(A)).toBe(goldOnce - 1);
-    expect(await p1x(A)).toBe(p1xOnce - 100 * P1X_PER_DOLAR);
+      const g = await request(app).post('/sk/arcade/entry').set('Authorization', tok(A)).send({ roundId: t.body.id, side: 'up', stake: 100 });
+      expect(g.status).toBe(201);
+      expect(anahtarlar(g.body)).toEqual([...SOZLESME.entry201].sort());
+      expect(g.body).toMatchObject({ round: t.body.id, poolId: 'BTC-1m', side: 'up', stake: 100, lockAt: t.body.lockAt, closeAt: t.body.closeAt });
+      expect(await gold(A)).toBe(goldOnce - 1);
+      expect(await p1x(A)).toBe(p1xOnce - 100 * P1X_PER_DOLAR);
 
-    // Havuz YALNIZ gerçek girişten; kendi girişin görünür (iki yoldan)
-    const t2 = await request(app).get('/sk/arcade/round').set('Authorization', tok(A));
-    expect(t2.body).toMatchObject({ id: t.body.id, pools: { up: 100, down: 0 }, entries: 1, myEntryId: g.body.id });
-    const tb = await request(app).get('/sk/onboarding/arcade/round').set('Authorization', tok(B));
-    expect(tb.body).toMatchObject({ id: t.body.id, pools: { up: 100, down: 0 }, entries: 1, myEntryId: null });
+      // Havuz YALNIZ gerçek girişten; kendi girişin görünür (iki yoldan)
+      const t2 = await request(app).get('/sk/arcade/round').set('Authorization', tok(A));
+      expect(t2.body).toMatchObject({ id: t.body.id, pools: { up: 100, down: 0 }, entries: 1, myEntryId: g.body.id });
+      const tb = await request(app).get('/sk/onboarding/arcade/round').set('Authorization', tok(B));
+      expect(tb.body).toMatchObject({ id: t.body.id, pools: { up: 100, down: 0 }, entries: 1, myEntryId: null });
 
-    // ALREADY_IN — para oynamaz
-    const iki = await request(app).post('/sk/arcade/entry').set('Authorization', tok(A)).send({ roundId: t.body.id, side: 'down', stake: 10 });
-    expect(iki.status).toBe(409);
-    expect(JSON.stringify(iki.body)).toContain('ALREADY_IN');
-    expect(await gold(A)).toBe(goldOnce - 1);
-    expect(await p1x(A)).toBe(p1xOnce - 100 * P1X_PER_DOLAR);
+      // ALREADY_IN — para oynamaz
+      const iki = await request(app).post('/sk/arcade/entry').set('Authorization', tok(A)).send({ roundId: t.body.id, side: 'down', stake: 10 });
+      expect(iki.status).toBe(409);
+      expect(JSON.stringify(iki.body)).toContain('ALREADY_IN');
+      expect(await gold(A)).toBe(goldOnce - 1);
+      expect(await p1x(A)).toBe(p1xOnce - 100 * P1X_PER_DOLAR);
 
-    // Başka (geçmiş) turun kimliği → ROUND_LOCKED; eski biçim de okunur ve aynı kapıya düşer
-    const lockAt = new Date(t.body.lockAt).getTime();
-    for (const eski of [`BTC-1m-${lockAt - 60_000}`, `BTC-60s-${lockAt - 60_000}`, 'BTC-1m-123', 'bilinmeyen']) {
-      const kilitli = await request(app).post('/sk/arcade/entry').set('Authorization', tok(B)).send({ roundId: eski, side: 'up', stake: 10 });
-      expect({ eski, status: kilitli.status, kod: JSON.stringify(kilitli.body).includes('ROUND_LOCKED') }).toEqual({ eski, status: 409, kod: true });
+      // Başka (geçmiş) turun kimliği → ROUND_LOCKED; eski biçim de okunur ve aynı kapıya düşer
+      const lockAt = new Date(t.body.lockAt).getTime();
+      for (const eski of [`BTC-1m-${lockAt - 60_000}`, `BTC-60s-${lockAt - 60_000}`, 'BTC-1m-123', 'bilinmeyen']) {
+        const kilitli = await request(app).post('/sk/arcade/entry').set('Authorization', tok(B)).send({ roundId: eski, side: 'up', stake: 10 });
+        expect({ eski, status: kilitli.status, kod: JSON.stringify(kilitli.body).includes('ROUND_LOCKED') }).toEqual({ eski, status: 409, kod: true });
+      }
+
+      // NO_GOLD — C'nin gold'u yok; $ ve satır dokunulmaz
+      const cP1x = await p1x(C);
+      const goldsuz = await request(app).post('/sk/arcade/entry').set('Authorization', tok(C)).send({ roundId: t.body.id, side: 'down', stake: 10 });
+      expect(goldsuz.status).toBe(409);
+      expect(JSON.stringify(goldsuz.body)).toContain('NO_GOLD');
+      expect(await p1x(C)).toBe(cP1x);
+
+      // NO_FUNDS — C'ye gold veriyoruz: 30 $ ile 50 $ ister → NO_FUNDS, gold DÜŞMEZ.
+      await goldVer(C, 1);
+      const yetmez = await request(app).post('/sk/arcade/entry').set('Authorization', tok(C)).send({ roundId: t.body.id, side: 'down', stake: 50 });
+      expect(yetmez.status).toBe(409);
+      expect(JSON.stringify(yetmez.body)).toContain('NO_FUNDS');
+      expect(await gold(C)).toBe(1); // tek transaction: gold geri
+      expect(await p1x(C)).toBe(cP1x);
+      expect(await sayim('SkArcadeEntry', `WHERE "userId" = '${C}'`)).toBe(0);
+
+      // A6 · OPEN gövdesi
+      const d = await request(app).get(`/sk/arcade/entry/${g.body.id}`).set('Authorization', tok(A));
+      expect(d.status).toBe(200);
+      expect(anahtarlar(d.body)).toEqual([...SOZLESME.durumOrtak, ...SOZLESME.durumOpen].sort());
+      expect(d.body).toMatchObject({ status: 'OPEN', poolId: 'BTC-1m', market: 'BTC', side: 'up', stake: 100, lockAt: t.body.lockAt, closeAt: t.body.closeAt, live: true, multiple: 1 });
+      expect(d.body.remainingMs).toBeGreaterThan(0);
+      expect(d.body.remainingMs).toBeLessThanOrEqual(new Date(t.body.lockAt).getTime() - Date.now() + 1_000);
+      // Takma ad aynı gövde
+      expect((await request(app).get(`/sk/onboarding/arcade/entry/${g.body.id}`).set('Authorization', tok(A))).body).toEqual(expect.objectContaining({ status: 'OPEN', poolId: 'BTC-1m' }));
+
+      // Başkasının girişi 404
+      expect((await request(app).get(`/sk/arcade/entry/${g.body.id}`).set('Authorization', tok(B))).status).toBe(404);
+
+      // B karşı tarafa `poolId` ile girer (= çağrılan tur): multiple kendi stake'i dâhil havuzdan (up 100 / down 50 → up ×1,5 · down ×3)
+      const gb = await request(app).post('/sk/arcade/entry').set('Authorization', tok(B)).send({ poolId: 'BTC-1m', side: 'down', stake: 50 });
+      expect(gb.status).toBe(201);
+      expect(gb.body.round).toBe(t.body.id);
+      const da = await request(app).get(`/sk/arcade/entry/${g.body.id}`).set('Authorization', tok(A));
+      expect(da.body.multiple).toBeCloseTo(1.5, 9);
+      const db = await request(app).get(`/sk/arcade/entry/${gb.body.id}`).set('Authorization', tok(B));
+      expect(db.body.multiple).toBeCloseTo(3, 9);
+
+      // `pools` kartında da aynı tur ve aynı havuz
+      const hv = await request(app).get('/sk/arcade/pools').set('Authorization', tok(A));
+      expect(hv.status).toBe(200);
+      expect(anahtarlar(hv.body)).toEqual([...SOZLESME.pools].sort());
+      const btc = hv.body.pools.find((p: { id: string }) => p.id === 'BTC-1m');
+      expect(anahtarlar(btc)).toEqual([...SOZLESME.havuzKarti].sort());
+      expect(btc).toMatchObject({ round: { id: t.body.id }, pools: { up: 100, down: 50 }, entries: 2, myEntryId: g.body.id, live: true });
+    } finally {
+      jest.useRealTimers();
     }
-
-    // NO_GOLD — C'nin gold'u yok; $ ve satır dokunulmaz
-    const cP1x = await p1x(C);
-    const goldsuz = await request(app).post('/sk/arcade/entry').set('Authorization', tok(C)).send({ roundId: t.body.id, side: 'down', stake: 10 });
-    expect(goldsuz.status).toBe(409);
-    expect(JSON.stringify(goldsuz.body)).toContain('NO_GOLD');
-    expect(await p1x(C)).toBe(cP1x);
-
-    // NO_FUNDS — C'ye gold veriyoruz: 30 $ ile 50 $ ister → NO_FUNDS, gold DÜŞMEZ.
-    await goldVer(C, 1);
-    const yetmez = await request(app).post('/sk/arcade/entry').set('Authorization', tok(C)).send({ roundId: t.body.id, side: 'down', stake: 50 });
-    expect(yetmez.status).toBe(409);
-    expect(JSON.stringify(yetmez.body)).toContain('NO_FUNDS');
-    expect(await gold(C)).toBe(1); // tek transaction: gold geri
-    expect(await p1x(C)).toBe(cP1x);
-    expect(await sayim('SkArcadeEntry', `WHERE "userId" = '${C}'`)).toBe(0);
-
-    // A6 · OPEN gövdesi
-    const d = await request(app).get(`/sk/arcade/entry/${g.body.id}`).set('Authorization', tok(A));
-    expect(d.status).toBe(200);
-    expect(anahtarlar(d.body)).toEqual([...SOZLESME.durumOrtak, ...SOZLESME.durumOpen].sort());
-    expect(d.body).toMatchObject({ status: 'OPEN', poolId: 'BTC-1m', market: 'BTC', side: 'up', stake: 100, lockAt: t.body.lockAt, closeAt: t.body.closeAt, live: true, multiple: 1 });
-    expect(d.body.remainingMs).toBeGreaterThan(0);
-    expect(d.body.remainingMs).toBeLessThanOrEqual(new Date(t.body.lockAt).getTime() - Date.now() + 1_000);
-    // Takma ad aynı gövde
-    expect((await request(app).get(`/sk/onboarding/arcade/entry/${g.body.id}`).set('Authorization', tok(A))).body).toEqual(expect.objectContaining({ status: 'OPEN', poolId: 'BTC-1m' }));
-
-    // Başkasının girişi 404
-    expect((await request(app).get(`/sk/arcade/entry/${g.body.id}`).set('Authorization', tok(B))).status).toBe(404);
-
-    // B karşı tarafa `poolId` ile girer (= çağrılan tur): multiple kendi stake'i dâhil havuzdan (up 100 / down 50 → up ×1,5 · down ×3)
-    const gb = await request(app).post('/sk/arcade/entry').set('Authorization', tok(B)).send({ poolId: 'BTC-1m', side: 'down', stake: 50 });
-    expect(gb.status).toBe(201);
-    expect(gb.body.round).toBe(t.body.id);
-    const da = await request(app).get(`/sk/arcade/entry/${g.body.id}`).set('Authorization', tok(A));
-    expect(da.body.multiple).toBeCloseTo(1.5, 9);
-    const db = await request(app).get(`/sk/arcade/entry/${gb.body.id}`).set('Authorization', tok(B));
-    expect(db.body.multiple).toBeCloseTo(3, 9);
-
-    // `pools` kartında da aynı tur ve aynı havuz
-    const hv = await request(app).get('/sk/arcade/pools').set('Authorization', tok(A));
-    expect(hv.status).toBe(200);
-    expect(anahtarlar(hv.body)).toEqual([...SOZLESME.pools].sort());
-    const btc = hv.body.pools.find((p: { id: string }) => p.id === 'BTC-1m');
-    expect(anahtarlar(btc)).toEqual([...SOZLESME.havuzKarti].sort());
-    expect(btc).toMatchObject({ round: { id: t.body.id }, pools: { up: 100, down: 50 }, entries: 2, myEntryId: g.body.id, live: true });
   });
 });
 

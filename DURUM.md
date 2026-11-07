@@ -1,5 +1,10 @@
 # DURUM — Server
 
+## 2026-11-07 · 541 · X53 — `sk-arcade` A3 zamanlama kırmızısı (yük altında NO_GOLD yerine 409 ROUND_LOCKED) · dal `sk-x53` ← sk d579c9c3 · **iniş orkestranın**
+
+- **Kök:** HTTP uçları "şimdi"yi parametre almaz (`arcade.controller.ts` `new Date()` / servis varsayılanı). A3 gerçek saatle çağrılan 60 sn'lik BTC-1m turuna girip on küsur istek atıyor; yük altında tur testin ortasında kilide giriyor.
+- **Onarım (yalnız test, ürün kodu değişmedi):** A3 gövdesi `jest.useFakeTimers({ now: dakika başı + 1 sn, doNotFake: [zamanlayıcılar…] })` + `finally useRealTimers` içinde — yalnız `Date` donar (sk-efsane G10 emsali); Redis, Postgres, setTimeout gerçek.
+- **Kanıt (test-izole.sh, kilit altında):** 3 tekrar 18/18 · 18/18 · 18/18; yük altında (6 × `yes`, loadavg 15,3) 18/18. Gecikme sınavı (NO_GOLD'dan önce 75 sn): eski test → A3 ✕ `Expected "NO_GOLD"` · `Received … ROUND_LOCKED` (bildirilen belirti birebir) + A16 zincir ✕; yeni test → 18/18.
 ## 2026-11-07 · 536 · X52 — DENETIM-INIS-X43 notları: N2 derinlik · hacim24 · aggTrades ortak spot kapısında · N1 yarış ertelenir · N4 kanıt · worker testi · dal `sk-x52` ← sk d579c9c3
 - N2: `derinlik.ts` · `hacim24.ts` süreç içi başlık durumu KALIR + her istek ortak sayaçtan ayırır (`spotAyir`, limit ağırlığı; tavan IP 6000) ve cevabı yazar (`spotCevapYaz`: başlık farkı, 429/418 → `market:spot:bekle`; klines yolları da durur). Ret → OFFLINE HIZ_SINIRI. Testler için `derinlikSpotRedisiniAyarla` / `hacim24SpotRedisiniAyarla` (bellek içi `tests/utils/sahte-spot-redis.ts`; paylaşılan Redis'e sahte saatli bekleme yazılmaz). `axiosAggIstegi` sayfa başına ağırlık 4 (train tavanı), ret → hata → `binanceIslemKaydi` null; 429 hatası ortak beklemeye.
 - N1: `spotKapiBekleMs` (kapı kapalıysa açılmasına kalan ms) · `p16.okuma › p16SpotBekleMs` · sunucu işi `p16BekleMs`: okuma düşünce kapı kapalıysa (bütçe/bekleme reddi, kapı–ayırma yarışı dahil) kapanış YAKILMAZ, `sonrakiMs = t + max(ilk ? 10 sn : 0, bekleMs)`; kapı açıkken düşen yeniden deneme X37 gibi yanar. Not: kapı kapalıyken rastlantısal ağ hatası da ertelenir (okuma sayısı tavanı bu durumda > 2 olabilir; geç açılış sınırı keser).
