@@ -175,7 +175,7 @@ const COGUL_BEKLENEN: Record<string, string> = {
   'train:kart.adim.1m': 'p1',
   'train:kart.adim.1h': 'p1',
   'train:kart.adim.1d': 'p1',
-  // S-P14-2d (548 eki; Onay 233 bekliyor, TR one = other): P14 dolum defteri sayacı — adım sayısı (p1).
+  // S-P14-2d (548 eki; Onay 236 ONAY, TR one = other): P14 dolum defteri sayacı — adım sayısı (p1).
   'train:p14.defter.sayac': 'p1',
   // KUYRUK (Onay 200, yalnız EN tekil): Events başlığı açık piyasa sayısı; «1 OPEN MARKETS» → «1 OPEN MARKET».
   'events:acikSayisi': 'p1',
@@ -302,10 +302,7 @@ describe('Blok 166 · C — çoğul', () => {
     // S-P12-2: `train:p12.cumle.izleniyor` yeni doğdu; `_one` + `_other` TR'si Onay 232'ye kadar defterdeydi (adlı istisna).
     // Onay 232 ONAY → satırlar defterden çıktı, istisna kalktı.
     const d: string[] = man.onaysiz.tr;
-    // S-P14-2d: P14 defter sayacı Onay 233'ü bekler (onaysız defterde) — mühürde bu dar bekleme kalkar, liste yalnız daralır.
-    const ONAY_233_BEKLEYEN = ['train:p14.defter.sayac'];
-    expect(ONAY_233_BEKLEYEN.flatMap((gk) => [`${gk}_one`, `${gk}_other`]).every((b) => d.includes(b))).toBe(true); // bekleme bayatlarsa kırmızı
-    const okunmus = Object.keys(COGUL_BEKLENEN).filter((gk) => !ONAY_233_BEKLEYEN.includes(gk));
+    const okunmus = Object.keys(COGUL_BEKLENEN);
     expect(okunmus.map((gk) => `${gk}_one`).filter((b) => d.includes(b))).toEqual([]);
     expect(okunmus.map((gk) => `${gk}_other`).filter((b) => d.includes(b))).toEqual([]);
   });

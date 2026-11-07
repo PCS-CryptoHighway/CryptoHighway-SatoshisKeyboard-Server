@@ -1,5 +1,8 @@
 # DURUM — Server
 
+## 2026-11-07 · 542 · S-P14-2dm' — Onay 236 mührü (548 eki 3 söz) · dal `sk-p14-2d` · **iniş orkestranın; 548 I-P14b ile aynı saatte**
+- **Onay 236** (`DENETIM-TR-ONAY-236.md`, başka göz): `p14.defter.sayac_{one,other}` · `p14.defter.kayit` ONAY, değişiklik yok (EN tekil «STEP» doğru: pilot 1 adımda «1 STEPS» derdi). Mühür `sk-train-p14-sozlesme` ONAY_236 (TR + EN sha256[:12]); onaysız defter boş; `tr-dilim-166` C4 dar beklemesi `ONAY_233_BEKLEYEN` kalktı (liste daraldı). Mühür mutantı kırmızı.
+
 ## 2026-11-07 · 542 · S-P14-2dm — Onay 233 mührü (45 söz) + iki bayt kararı · dal `sk-p14-2d` · **iniş orkestranın; iOS aynası 548 (I-P14b)**
 - **Onay 233** (`DENETIM-TR-ONAY-233.md`, başka göz): 45/45 ONAY. Orkestra KARARLARI: (a) P14 karnesi kendi anahtarı `train:p14.karne.nakitBitis` EN «on {{p1}} · end price {{p2}}» / TR «nakit {{p1}} · bitiş fiyatı {{p2}}» (P14 kurulumu «NAKİT»); ortak `ikiplan.tutarBitis` P06'da aynen «tutar …». (b) ortak `ikiplan.berabere` TR «BERABERE {{p1}}» → «NEREDEYSE BERABERE {{p1}}» (P06 + P14; EN «NEAR TIE» aynen; fark sıfır değil, KARAR 10; iki dersin cümlesi zaten «Neredeyse berabere»).
 - **Onay 190 #14:** mühür iOS'ta (`Localizable.strings` TR sha) — Server'da bu anahtarın mührü yoktu; yeni bayt Server'da ONAY_233'te (gerekçe yorumda: Onay 233 b). iOS mührü + aynası 548'e bildirildi; RN aynası da aynı bayt ister.

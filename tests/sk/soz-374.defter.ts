@@ -179,10 +179,7 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // S-P14-2d (orkestra 11-07, 544 I-P14b bulgusu): P14 kare 3 · kare 4 · giriş durumunun eksik 45 pilot sözü (pilot P14 baytı;
 // var olan rol sözleri yeniden kullanıldı, liste testte) + 548'in 2 eki (dolum defteri sayacı :603, kaynak etiketi :610). TR Onay 233 bekler. Yazan onaylamaz (KARAR 81 c).
 // Onay 233 (DENETIM-TR-ONAY-233.md, başka göz): S-P14-2d'nin 45 sözü ONAY + 2 bayt kararı (a) `p14.karne.nakitBitis` «nakit …» (b) ortak
-// `ikiplan.berabere` TR «NEREDEYSE BERABERE {{p1}}» → mühür `sk-train-p14-sozlesme` ONAY_233. Defterde kalan: 548'in ek 3 sözü (dolum
-// defteri sayacı :603 · kaynak etiketi :610) — Onay 233 okumasına girmedi, ayrı onay bekler.
-export const SOZ_374_I18N_ONAYSIZ: string[] = [
-  'train:p14.defter.kayit',
-  'train:p14.defter.sayac_one',
-  'train:p14.defter.sayac_other',
-];
+// `ikiplan.berabere` TR «NEREDEYSE BERABERE {{p1}}» → mühür `sk-train-p14-sozlesme` ONAY_233.
+// Onay 236 (DENETIM-TR-ONAY-236.md, başka göz): 548 eki 3 söz (dolum defteri sayacı :603 · kaynak etiketi :610) ONAY, değişiklik yok
+// (EN tekil «STEP» doğru) → mühür ONAY_236; defter boş.
+export const SOZ_374_I18N_ONAYSIZ: string[] = [];

@@ -61,11 +61,7 @@
    "tr": []
   },
   "onaysiz": {
-   "tr": [
-    "train:p14.defter.kayit",
-    "train:p14.defter.sayac_one",
-    "train:p14.defter.sayac_other"
-   ]
+   "tr": []
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",
