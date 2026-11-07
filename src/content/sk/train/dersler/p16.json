@@ -1,0 +1,151 @@
+{
+ "id": "P16",
+ "kavramlar": ["T106"],
+ "tur": "ALGI",
+ "kalip": "itki",
+ "yol": null,
+ "durum": "denetimli",
+ "durumTr": "pending",
+ "icerikSurumu": 1,
+ "sabitler": {
+  "IV": { "deger": "15m", "kaynakIzi": "MAVJMJWV" },
+  "ATR_N": { "deger": 14, "kaynakIzi": "AT5HM347" },
+  "ATR_LOOK": { "deger": 100, "kaynakIzi": "EP0VR6DF" },
+  "RANGE_K": { "deger": 1.5, "kaynakIzi": "EP0VR6DF" },
+  "VOL_N": { "deger": 20, "kaynakIzi": "EP0VR6DF" },
+  "VOL_K": { "deger": 1.0, "kaynakIzi": "EP0VR6DF" },
+  "BODY_MIN": { "deger": 0.7, "kaynakIzi": "EP0VR6DF" },
+  "M": { "deger": 12, "kaynakIzi": "EP0VR6DF" },
+  "CALL_S": { "deger": 60, "kaynakIzi": "EP0VR6DF" },
+  "ROUND": { "deger": 6, "kaynakIzi": "EP0VR6DF" },
+  "SYMS": { "deger": "BTCUSDT,ETHUSDT,SOLUSDT", "kaynakIzi": "FKFSJ7D8" },
+  "PIYASA_PENCERESI": { "deger": 400, "kaynakIzi": "EP0VR6DF" }
+ },
+ "metin": {
+  "en": {
+   "baslik": "Impulse: four paths",
+   "vaat": "An impulse closes. Pick the path it takes.",
+   "nasilCalisir": [
+    "Price: live BTC, ETH and SOL spot from Binance.",
+    "Chart: 15-minute candles. Only closes count.",
+    "Range unit: ATR(14) of the closed candles.",
+    "Impulse: a closed candle with all three:",
+    "its range is 1.5 units or more,",
+    "its volume beats the last 20 candles' average,",
+    "its body is 70% of its range or more.",
+    "Two of three is no impulse, and no call.",
+    "Far end: an up impulse's high, a down one's low.",
+    "Near end: the impulse candle's opposite tip.",
+    "Call: 60 seconds after the impulse closes.",
+    "Pick one of four paths before time runs out.",
+    "STRAIGHT ON: the next close passes the far end.",
+    "RETEST, THEN GO: a close dips back into the body,",
+    "then a close passes the far end.",
+    "REST, THEN GO: closes wait past the body,",
+    "then one passes the far end.",
+    "IT FAILS: a close passes the near end first.",
+    "Paths are read close by close, up to 12 candles.",
+    "No path in 12 candles: UNDECIDED, no score.",
+    "One call open at a time across the three coins.",
+    "A round is 6 impulses you answered.",
+    "Lazy pick: the round's most common path, always.",
+    "Beat its hits and you win the round.",
+    "No choice in time: kept, not counted.",
+    "A candle record is missing: VOID, no score.",
+    "Leave the app: calls still score on real candles.",
+    "No order, no fill, no fee: you only read.",
+    "No connection: OFFLINE, and no call opens."
+   ],
+   "sonucCumleleri": {
+    "puanlanan": "{{scored}} of your {{n}} impulses were scored.",
+    "isabet": "You called {{hits}} right.",
+    "tembel": "Picking {{path}} every time would hit {{lazy}}.",
+    "kararsiz": "{{undecided}} undecided.",
+    "dagilim": "You picked {{picked}}; the market did {{market}}.",
+    "turBitmedi": "The sentence comes after {{round}} calls."
+   }
+  },
+  "tr": {
+   "baslik": "İtki: dört yol",
+   "vaat": "İtki kapanır. Hangi yoldan gideceğini seç.",
+   "nasilCalisir": [
+    "Fiyat: Binance'ten canlı spot BTC, ETH ve SOL.",
+    "Grafik: 15 dakikalık mum. Yalnız kapanış sayılır.",
+    "Aralık birimi: kapanmış mumların ATR(14) değeri.",
+    "İtki: üçünü birden taşıyan kapanmış mum:",
+    "aralığı 1,5 birim ya da daha fazla,",
+    "hacmi son 20 mumun ortalamasının üstünde,",
+    "gövdesi aralığının %70'i ya da daha fazla.",
+    "Üçün ikisi itki değildir, çağrı da yok.",
+    "Uzak uç: yukarı itkide tepe, aşağıda dip.",
+    "Yakın uç: itki mumunun karşı ucu.",
+    "Çağrı: itki kapandıktan sonra 60 saniye.",
+    "Süre bitmeden dört yoldan birini seç.",
+    "DOĞRUDAN DEVAM: sonraki kapanış uzak ucu geçer.",
+    "GERİ TEST, DEVAM: bir kapanış gövdeye döner,",
+    "sonra bir kapanış uzak ucu geçer.",
+    "DİNLENME, DEVAM: kapanışlar gövdenin önünde",
+    "bekler, sonra biri uzak ucu geçer.",
+    "BAŞARISIZ: önce bir kapanış yakın ucu geçer.",
+    "Yol mum mum okunur, en çok 12 mum.",
+    "12 mumda yol yoksa: KARARSIZ, puan yok.",
+    "Üç sembolde aynı anda tek çağrı açık olur.",
+    "Bir tur, yanıtladığın 6 itkidir.",
+    "Tembel seçim: turun en sık yolunu hep seçmek.",
+    "İsabetin onunkini geçerse turu kazanırsın.",
+    "Süre içinde seçim yoksa: kalır, sayılmaz.",
+    "Bir mumun kaydı yoksa: VOID, puan yok.",
+    "Çıksan da çağrılar gerçek mumlarla puanlanır.",
+    "Emir yok, dolum yok, ücret yok: yalnız okursun.",
+    "Bağlantı yoksa: ÇEVRİMDIŞI, çağrı açılmaz."
+   ],
+   "sonucCumleleri": {
+    "puanlanan": "{{n}} itkinin {{scored}} tanesi puanlandı.",
+    "isabet": "{{hits}} tanesini bildin.",
+    "tembel": "Her seferinde {{path}} seçmek {{lazy}} tutturdu.",
+    "kararsiz": "{{undecided}} kararsız.",
+    "dagilim": "Seçimin {{picked}}; piyasa {{market}} yaptı.",
+    "turBitmedi": "Cümle {{round}} çağrıdan sonra gelir."
+   }
+  }
+ },
+ "sorular": [
+  {
+   "id": "itki-basarisiz",
+   "bicim": "tanima-turu",
+   "kurulum": {
+    "aralik": "15m",
+    "kosul": "itki-kapandi"
+   },
+   "soru": {
+    "en": "An impulse closes up. Which close says it failed?",
+    "tr": "İtki yukarı kapandı. Hangi kapanış başarısız der?"
+   },
+   "secenekler": [
+    {
+     "id": "dibin-alti",
+     "metin": {
+      "en": "A close below the impulse low",
+      "tr": "İtkinin dibinin altında kapanış"
+     }
+    },
+    {
+     "id": "govdeye-donus",
+     "metin": {
+      "en": "A close back into its body",
+      "tr": "Gövdesine geri dönen kapanış"
+     }
+    }
+   ],
+   "puanlama": {
+    "kural": "p16-basarisiz-kapanis"
+   },
+   "neden": {
+    "en": "Back into the body can still be a retest.",
+    "tr": "Gövdeye dönüş hâlâ geri test olabilir."
+   }
+  }
+ ],
+ "telif": { "skor": 0, "bayrakli": 0, "adIsabeti": 0, "olcumTarihi": "2026-11-06" },
+ "pilotKaynagi": "icerik/pilotlar/P16-T106-itki-dort-yol.html"
+}

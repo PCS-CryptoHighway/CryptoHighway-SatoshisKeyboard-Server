@@ -32,7 +32,7 @@
   "READER_KARARI": "oyunun kendi kuralı; kaynak = Reader KARARI + dosya:satır"
  },
  "olcum": {
-  "kayit": 180,
+  "kayit": 181,
   "kod_cakismasi": 0,
   "govde_cakismasi_oneksiz": 0,
   "anahtar_cakismasi": 0
@@ -40,7 +40,7 @@
  "sayim": {
   "UYUSMUYOR": 20,
   "DOGRULANDI": 61,
-  "DOGRULANAMADI": 62,
+  "DOGRULANAMADI": 63,
   "READER_KARARI": 37
  },
  "kayitlar": [
@@ -221,6 +221,15 @@
      "satir": 15,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "C-P12 2026-11-06; P12-PLAN-2026-11-06 §3 «Ders sabitleri»."
+    },
+    {
+     "no": 830,
+     "kalem": "Train P16 ders sabiti (itki)",
+     "deger": "ATR_N = 14",
+     "dosya": "Server/src/content/sk/train/dersler/p16.json",
+     "satir": 12,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "C-P16 2026-11-06; P16-PLAN-2026-11-06 d1 §3 «Ders sabitleri»; kullanım numaraları iniş sırasına göre kayar."
     }
    ],
    "balon": {
@@ -5626,6 +5635,15 @@
      "satir": 17,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "C-P14 2026-11-06; P14-PLAN-2026-11-06 d1 §3 «Ders sabitleri»."
+    },
+    {
+     "no": 831,
+     "kalem": "Train P16 ders sabiti (itki)",
+     "deger": "SYMS = BTCUSDT,ETHUSDT,SOLUSDT",
+     "dosya": "Server/src/content/sk/train/dersler/p16.json",
+     "satir": 21,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "C-P16 2026-11-06; P16-PLAN-2026-11-06 d1 §3 «Ders sabitleri»; kullanım numaraları iniş sırasına göre kayar."
     }
    ],
    "balon": {
@@ -8201,6 +8219,15 @@
      "satir": 12,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "C-P15 2026-11-06; P15-PLAN-2026-11-06 d1 §3 «Sözleşme» (P03 değerleri, perp piyasa)."
+    },
+    {
+     "no": 829,
+     "kalem": "Train P16 ders sabiti (itki)",
+     "deger": "IV = 15m",
+     "dosya": "Server/src/content/sk/train/dersler/p16.json",
+     "satir": 11,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "C-P16 2026-11-06; P16-PLAN-2026-11-06 d1 §3 «Ders sabitleri»; kullanım numaraları iniş sırasına göre kayar."
     }
    ],
    "balon": {
@@ -12274,6 +12301,55 @@
     "kaynak": {
      "en": "Binance Futures API · live exchange info",
      "tr": "Binance Futures API · canlı borsa bilgisi"
+    },
+    "oyunda": null,
+    "gercekte": null
+   }
+  },
+  {
+   "kod": "EP0VR6DF",
+   "anahtar": "p16-itki-parametreleri",
+   "kategori": "esik_parametre",
+   "tur": "OYUN_KURALI",
+   "durum": "DOGRULANAMADI",
+   "olgu": "P16: itki = kapanmış 15m mum; aralık ≥ 1,5 × ATR (Wilder 14, itkiden önceki 100 kapanmış mum), hacim > önceki 20 mumun ortalaması × 1,0, gövde ≥ aralığın %70'i; çağrı itki kapanışından sonra 60 sn, dört yol; yol 12 mumda kapanışla okunur, yoksa KARARSIZ; tur 6 yanıtlanmış itki; piyasa yolları son 400 kapanmış mum",
+   "gercek_deger": null,
+   "kaynak": {
+    "ad": null,
+    "url": null,
+    "erisim_tarihi": null,
+    "canli_olcum": null,
+    "karar_satiri": null
+   },
+   "kanit": "oyun ayarı · kısmen türetildi. Ders (dersin kendi kampüsü, KARAR 16 süreci; yol P16-PLAN §4 S2) itkinin üç öğesini verir: geniş aralık, ortalama üstü hacim (20 mumluk ortalama, 1,0 kat), gövde payı (%70 «iyi başlangıç»); aralık için ölçek ve 1,0 kat verir. 1,5 kat sıkılaştırma, 100 mumluk ATR penceresi, 12 mumluk yol penceresi, 60 sn çağrı, 6'lık tur ve 400 mumluk piyasa penceresi pilotta türetildi (pilot yan panel ve sabit satırı). ATR penceresi gerçek veride itki kümesini değiştirir (100 ↔ 500 mum: BTC 7 · ETH 8 · SOL 2 mum, C-P16 ölçümü). Karar kaydı satırı yok.",
+   "kullanim": [
+    {
+     "no": 832,
+     "kalem": "P16 pilot itki sabitleri",
+     "deger": "ATR_LOOK=100 · RANGE_K=1.5 · VOL_N=20 · VOL_K=1.0 · BODY_MIN=0.70 · M=12 · CALL_S=60 · ROUND=6 · HIST=400",
+     "dosya": "icerik/pilotlar/P16-T106-itki-dort-yol.html",
+     "satir": 383,
+     "oyuncu_gordugu_yer": "kare 1 nöbet ölçüleri (ARALIK BİRİMİ · ORT. HACİM); kare 2 çağrı sayacı ve dört yol; kare 3 MUM n/12; kare 4 piyasa yolları; ⓘ madde 2–6",
+     "not": "Pilotun kendi notu: ATR_LOOK, RANGE_K 1,5 ve M türetildi; VOL_N, VOL_K, BODY_MIN dersin sayısı (sabit satırları 383–389)."
+    },
+    {
+     "no": 833,
+     "kalem": "Train P16 ders sabitleri (itki)",
+     "deger": "ATR_LOOK = 100 · RANGE_K = 1.5 · VOL_N = 20 · VOL_K = 1.0 · BODY_MIN = 0.7 · M = 12 · CALL_S = 60 · ROUND = 6 · PIYASA_PENCERESI = 400",
+     "dosya": "Server/src/content/sk/train/dersler/p16.json",
+     "satir": 13,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P16-T106-itki-dort-yol.html:383-389 (C-P16 2026-11-06)."
+    }
+   ],
+   "balon": {
+    "kisa": {
+     "en": "Impulse lesson: a closed 15-minute candle with range ≥1.5 ATR, volume above its 20-candle average and a 70% body; 12 candles set its path.",
+     "tr": "İtki dersi: aralığı ≥1,5 ATR, hacmi 20 mum ortalamasının üstünde, gövdesi %70 olan kapanmış 15 dk mum; yolu 12 mumda belli olur."
+    },
+    "kaynak": {
+     "en": "Game setting · no decision record",
+     "tr": "Oyun ayarı · karar kaydı yok"
     },
     "oyunda": null,
     "gercekte": null
