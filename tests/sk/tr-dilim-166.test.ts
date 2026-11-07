@@ -384,7 +384,13 @@ describe('Blok 166 · D — KARAR 89', () => {
       'info-tr/train.icerik.tr.json.sayfalar.train.ders.p09.nasil[1]',
       'info-tr/train.icerik.tr.json.sayfalar.train.ders.p09.nasil[3]',
       'info-tr/train.icerik.tr.json.sayfalar.train.ders.p09.nasil[4]',
+      // S-P18-1 (orkestra 11-07 «(a) olur»): P18 bant satırı «flat / yatay» = fiyat yön almadı (yönsüz fiyat) — P09 YATAY ile aynı rol.
+      'i18n/tr/train.json.p18.bant',
     ]);
+    // §C ii'nin TEK adlı istisnası (genel gevşetme yok): P18 fiyat bandında EN «flat» = hareketsiz fiyat, düz-sonuç değil (pilot
+    // P18-T095:755 baytı, Onay 139). Başka her «flat → yatay» satırı kırmızı kalır. C-P18 ⓘ satırı (pilot :367) i18n/info-tr'ye
+    // girerse yalnız ADIYLA buraya eklenir. P18 TR Onay okumasında işaretli.
+    const FLAT_ADLI_ISTISNA = new Set(['i18n/tr/train.json.p18.bant']);
     const aday = [
       ...jsonDizeleri(path.join(SK, 'i18n/tr')).map(([y, s]) => [`i18n/tr/${y}`, s] as [string, string]),
       ...jsonDizeleri(path.join(SK, 'info-tr')).map(([y, s]) => [`info-tr/${y}`, s] as [string, string]),
@@ -397,7 +403,7 @@ describe('Blok 166 · D — KARAR 89', () => {
       ...jsonDizeleri(path.join(SK, 'info')).map(([y, s]) => [`info-tr/${y.replace(/^([^.]+)\.icerik\.json/, '$1.icerik.tr.json')}`, s] as [string, string]),
     ]);
     expect(yatay.filter((y) => !en.has(y))).toEqual([]); // vakum: her «yatay» satırının EN eşi bulundu
-    expect(yatay.filter((y) => /\bflat\b/i.test(en.get(y)!) || /^info-tr\/strike\./.test(y) || /\.strike\./.test(y))).toEqual([]);
+    expect(yatay.filter((y) => (/\bflat\b/i.test(en.get(y)!) && !FLAT_ADLI_ISTISNA.has(y)) || /^info-tr\/strike\./.test(y) || /\.strike\./.test(y))).toEqual([]);
     expect(aday.filter(([, s]) => /düz dahil/.test(s)).map(([y]) => y)).toEqual([
       'info-tr/strike.icerik.tr.json.sayfalar.strike.offer.nasil[3]',
     ]);
