@@ -1,4 +1,3 @@
 # ONAYSIZ TR — Server Blok 391 (DERSLER KARAR 121 dalga 1 + 59 c · 59 i · 60 b · 57 f · 91; nöbet ek_391_guard.py Y5)
 # Yazan satırı ÇIKARMAZ (KARAR 81 c) — onay 87 başka göz; onay satırı buradan ek391_onayli.txt'ye AYNI commit'te taşır.
 # Biçim: dosya<TAB>anahtar   (eski → yeni bayt ek391_capa.json'da)
-src/content/sk/info-tr/train.icerik.tr.json	sayfalar.train.ders.p02.nedir

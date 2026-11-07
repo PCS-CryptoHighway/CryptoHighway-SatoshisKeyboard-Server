@@ -71,7 +71,7 @@ describe('Blok 391 · KARAR 121 dalga 1 (İngilizce söze TR ek)', () => {
 
   // X32-y9 (Onay 237 bulgusu): Y9 cins isme yapışık TR eki görür («stopsuz», «stopun»); TR sözü (bonus), başka söz olan
   // eşleşme (ticker) ve kesmeli biçim (Y3'ün işi) dışarıda. Deneme bayrağı nöbetin kendi kalıbını koşar.
-  test('K6 Y9 yapışık ek: doğru ve yanlış örnekler', () => {
+  test('K6 Y9 yapışık ek: doğru ve yanlış örnekler + Onay 238 mührü', () => {
     const dene = (s: string) =>
       JSON.parse(spawnSync('python3', ['-I', path.join(KOK, 'tools/nobet/ek_391_guard.py'), '--y9-dene', s], { encoding: 'utf8' }).stdout);
     expect(dene('GİRİŞTEN SONRA seçildiyse tur stopsuz açılır.')).toEqual(['stopsuz']);
@@ -84,6 +84,12 @@ describe('Blok 391 · KARAR 121 dalga 1 (İngilizce söze TR ek)', () => {
     expect(json('info-tr/train.icerik.tr.json').sayfalar['train.ders.p02'].nedir).toBe(
       'Kural sabit ve yazılı. Yönü ve zamanı sen seçmezsin. Tek seçimin: stop tetiklenirse bakiyenden ne kadar gideceği.',
     );
+    // Onay 238 mührü (`DENETIM-TR-ONAY-238.md`, başka göz: 1/1 ONAY): bayt yukarıda, sha256[:12] = `info-tr-onay.json` mührü; defterlerde değil.
+    expect(json('info-tr-onay.json').muhur.tr['train:train.ders.p02.nedir']).toBe('de66133b229b');
+    expect(json('info-tr-onay.json').onaysiz.tr).not.toContain('train:train.ders.p02.nedir');
+    const satir = 'src/content/sk/info-tr/train.icerik.tr.json\tsayfalar.train.ders.p02.nedir';
+    expect(fs.readFileSync(path.join(KOK, 'tools/nobet/ek391_onayli.txt'), 'utf8').split('\n')).toContain(satir);
+    expect(fs.readFileSync(path.join(KOK, 'tools/nobet/ek391_onaysiz_tr.txt'), 'utf8').split('\n')).not.toContain(satir);
   });
 
   test('K3 Train P07 dersi ⓘ ile aynı söz', () => {

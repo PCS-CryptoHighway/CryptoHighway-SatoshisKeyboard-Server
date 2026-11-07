@@ -45,7 +45,9 @@
 // X32-y9 (orkestra 2026-11-07): ek nöbeti Y9 (cins isme yapışık ek) onaylı `train.ders.p02.nedir` «bir stopun» satırını
 // buldu → «stop tetiklenirse» (anlam aynı); `info-tr-onay.mjs --yaz` listeye koydu (yazan onaylamaz — KARAR 81 c) → TR onayı
 // bekliyor → **Onay 238**. Satır `ek391_onaysiz_tr.txt`te de (Y5).
-export const SOZ_374_INFO_ONAYSIZ: string[] = ['train:train.ders.p02.nedir'];
+// Onay 238 (`DENETIM-TR-ONAY-238.md`, başka göz): 1/1 ONAY, değişiklik yok → p02.nedir listeden çıktı; satır `ek391_onayli.txt`ye
+// taşındı; mühür `ek-391` K6 (bayt + sha256[:12]); defter yine boş.
+export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // Blok 481 (KARAR 57 eki, onay 120 Y-1): `paket` roll = «atış» — üç TR satırı yazıldı (yazan onaylamaz, KARAR 81 c);
 // onay okuması satırları buradan ve `index.json › i18n.onaysiz.tr`den aynı commit'te çıkarır (`paket-zar-481` D1).
 // Onay 124 (`DENETIM-TR-ONAY-124-SERVER-WEB-481-ZAR-2026-10-26.md`, başka göz): 9/9 ONAY, 0 DÜZELT → üç satır listeden

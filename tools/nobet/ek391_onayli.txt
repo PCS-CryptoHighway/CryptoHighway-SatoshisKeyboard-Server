@@ -1,6 +1,16 @@
 # EK 391 onaylı satırlar (onay 87). Ters kural: hem burada hem onaysız defterde olan satır 🔴.
 # Onay 87 (`DENETIM-TR-ONAY-87-EK-2026-10-22.md`, başka göz): 62 ONAY + 1 DÜZELT (§B-2 btcfall.page.nasil[0]);
 # DÜZELT baytları okuyanın baytına Python ile eşit (sha256[:12] 04c22a846dd6) → orkestra kuralı 10-22, satır çıkar.
+# Blok 466 (KARAR 134 d): lfa.focus.nedir «LSA:» bağıyla yeniden yazıldı (onay 87 önceki baytı okudu); onay 116 yeni baytı ONAY'ladı:
+# Onay 89 (`DENETIM-TR-ONAY-89-SERVER-2026-10-23.md`, başka göz): #85 DÜZELT, 129 kr bayt Python == okuyanın baytı
+# (sha256[:12] b7d5091c7fbc; K5 ≤ 140) → orkestra kuralı 10-22, satır çıkar.
+# Onay 94-S (`DENETIM-TR-ONAY-94S-SERVER-2026-10-23.md`, başka göz): Blok 426 (KARAR 123 S2) 21 ONAY + 2 DÜZELT (§C #21 · #22);
+# DÜZELT baytları Python == okuyanın baytı (sha256[:12] e3f82932ee03 · 081501b9aa14) → orkestra kuralı 10-22, satır çıkar.
+# Onay 106 (`DENETIM-TR-ONAY-106-SERVER-438-2026-10-24.md`, başka göz): Blok 438-S (KARAR 123 S2 devamı) 19/19 ONAY, 0 DÜZELT;
+# «Battle Royale» başlığı da ONAY (mod adı). NFC 19/19 · çapa 19/19 · muhur.tr 14/14.
+# Onay 116 (`DENETIM-TR-ONAY-116-SERVER-466-SOZ-2026-10-24.md`, başka göz): Blok 466 (KARAR 133 S1 bedel · KARAR 134 S1 LSA / kademe /
+# yuva düğmeleri) 16/16 ONAY, 0 DÜZELT; TR 10 alan (lfa.focus.nedir yukarıda yerine döndü). NFC 16/16 · muhur.tr 10/10.
+# Onay 238 (`DENETIM-TR-ONAY-238.md`, başka göz): X34 Y9 bulgusu `train.ders.p02.nedir` «stop tetiklenirse» ONAY, değişiklik yok.
 src/content/sk/i18n/tr/ajan.json	sozluk.lfa
 src/content/sk/i18n/tr/m3.json	piyasa.benimkiler
 src/content/sk/i18n/tr/m3.json	piyasa.form.sanal
@@ -31,7 +41,6 @@ src/content/sk/info-tr/launch.icerik.tr.json	sayfalar.launch.fees.nedir
 src/content/sk/info-tr/launch.icerik.tr.json	sayfalar.launch.rug.prototip
 src/content/sk/info-tr/lfa.icerik.tr.json	sayfalar.lfa.page.nedir
 src/content/sk/info-tr/lfa.icerik.tr.json	sayfalar.lfa.page.nasil[1]
-# Blok 466 (KARAR 134 d): lfa.focus.nedir «LSA:» bağıyla yeniden yazıldı (onay 87 önceki baytı okudu); onay 116 yeni baytı ONAY'ladı:
 src/content/sk/info-tr/lfa.icerik.tr.json	sayfalar.lfa.focus.nedir
 src/content/sk/info-tr/manip.icerik.tr.json	sayfalar.manip.page.nedir
 src/content/sk/info-tr/manip.icerik.tr.json	sayfalar.manip.page.nasil[0]
@@ -66,12 +75,8 @@ src/content/sk/kaynak-izi/kayit.json	kayitlar[166].balon.kaynak.tr
 src/content/sk/kaynak-izi/kayit.json	kayitlar[167].balon.kaynak.tr
 src/content/sk/train/dersler/p07.json	metin.tr.nasilCalisir[5]
 
-# Onay 89 (`DENETIM-TR-ONAY-89-SERVER-2026-10-23.md`, başka göz): #85 DÜZELT, 129 kr bayt Python == okuyanın baytı
-# (sha256[:12] b7d5091c7fbc; K5 ≤ 140) → orkestra kuralı 10-22, satır çıkar.
 src/content/sk/kaynak-izi/kayit.json	kayitlar[49].balon.kisa.tr
 
-# Onay 94-S (`DENETIM-TR-ONAY-94S-SERVER-2026-10-23.md`, başka göz): Blok 426 (KARAR 123 S2) 21 ONAY + 2 DÜZELT (§C #21 · #22);
-# DÜZELT baytları Python == okuyanın baytı (sha256[:12] e3f82932ee03 · 081501b9aa14) → orkestra kuralı 10-22, satır çıkar.
 src/content/sk/i18n/tr/ors.json	durum.kapali
 src/content/sk/info-tr/arena.icerik.tr.json	sayfalar.arena.page.prototip
 src/content/sk/info-tr/arena.icerik.tr.json	sayfalar.arena.elimination.nasil[2]
@@ -96,8 +101,6 @@ src/content/sk/info-tr/transparency.icerik.tr.json	sayfalar.transparency.locked.
 src/content/sk/info-tr/vote.icerik.tr.json	sayfalar.vote.weight.nasil[0]
 src/content/sk/info-tr/wallet.icerik.tr.json	sayfalar.wallet.handle.prototip
 
-# Onay 106 (`DENETIM-TR-ONAY-106-SERVER-438-2026-10-24.md`, başka göz): Blok 438-S (KARAR 123 S2 devamı) 19/19 ONAY, 0 DÜZELT;
-# «Battle Royale» başlığı da ONAY (mod adı). NFC 19/19 · çapa 19/19 · muhur.tr 14/14.
 src/content/sk/info-tr/bar.icerik.tr.json	sayfalar.bar.trial.prototip
 src/content/sk/info-tr/strike.icerik.tr.json	sayfalar.strike.trial.nasil[2]
 src/content/sk/info-tr/landing.icerik.tr.json	sayfalar.landing.price.prototip
@@ -118,8 +121,6 @@ src/content/sk/kaynak-izi/kayit.json	kayitlar[15].balon.kisa.tr
 src/content/sk/kaynak-izi/kayit.json	kayitlar[160].balon.kisa.tr
 src/features/sk-ilerleme/ilerleme.metin.tr.ts	satır 46
 
-# Onay 116 (`DENETIM-TR-ONAY-116-SERVER-466-SOZ-2026-10-24.md`, başka göz): Blok 466 (KARAR 133 S1 bedel · KARAR 134 S1 LSA / kademe /
-# yuva düğmeleri) 16/16 ONAY, 0 DÜZELT; TR 10 alan (lfa.focus.nedir yukarıda yerine döndü). NFC 16/16 · muhur.tr 10/10.
 src/content/sk/info-tr/forge.icerik.tr.json	sayfalar.forge.chance.nasil[3]
 src/content/sk/info-tr/forge.icerik.tr.json	sayfalar.forge.recipe.nasil[1]
 src/content/sk/info-tr/bar.icerik.tr.json	sayfalar.bar.trial.nasil[2]
@@ -129,3 +130,4 @@ src/content/sk/info-tr/lfa.icerik.tr.json	sayfalar.lfa.powers.prototip
 src/content/sk/info-tr/lfa.icerik.tr.json	sayfalar.lfa.reflex.nasil[4]
 src/content/sk/info-tr/overlay.icerik.tr.json	sayfalar.overlay.purchase.nedir
 src/content/sk/info-tr/overlay.icerik.tr.json	sayfalar.overlay.purchase.nasil[0]
+src/content/sk/info-tr/train.icerik.tr.json	sayfalar.train.ders.p02.nedir

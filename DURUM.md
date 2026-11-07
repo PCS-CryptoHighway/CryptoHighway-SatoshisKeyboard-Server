@@ -1,5 +1,10 @@
 # DURUM — Server
 
+## 2026-11-07 · 541 · X34m — Onay 238 mührü (`train.ders.p02.nedir`, Y9 bulgusu) · dal `sk-x32` · **iniş orkestranın, 550 iOS aynasıyla (p02.nedir yeni TR dahil)**
+- **Onay 238** (`DENETIM-TR-ONAY-238.md`, başka göz): 1/1 ONAY, değişiklik yok; Y9 kuralı da uygun.
+- **Mühür:** satır `ek391_onaysiz_tr.txt` → `ek391_onayli.txt` (aynı commit) · `info-tr-onay.json › onaysiz.tr` = [] · `SOZ_374_INFO_ONAYSIZ` = [] · `ek-391` K6: bayt + sha256[:12] `de66133b229b` + iki defterde değil / onaylıda var.
+- **Kanıt:** ek_391 yeşil (çapa 118/118, defter 0) · `info-tr-onay --denetle` onaysız 0 · tsc tests 0 · **X32-zincir:** X32 + X32m + X34 + X34m `origin/sk` ce81d853 üstüne taşındı (çakışma yalnız DURUM.md, iki taraf korundu) · `cikar` / `i18n-tohum` / `info-tr-onay --denetle` fark 0 · ek_391 (yeni uçtaki 49 i18n satırı dahil) · tr_parite · i18n_parite · islem_sozu yeşil · kilitli hedefli 70 süit 69/70 (tek kırmızı bilinen `apple-iki-ortam`) · pre-push GEÇTİ: 27 KAPI, 862/862 (push yok).
+
 ## 2026-11-07 · 541 · X34 — ek nöbeti Y9 (cins isme yapışık TR eki) + `train.ders.p02.nedir` «stopun» · dal `sk-x32` (23c8825c ←) · **Onay 238 bekliyor** · iniş orkestranın
 - **Neden (Onay 237 bulgusu):** `ek_391_guard.py` kesmeli eki (Y3) ve token/coin'in yapışık hâlini (Y1) görüyordu; «stopsuz» / «stopun» gibi cins isme yapışık ek kaçıyordu.
 - **Y9 (yalnız Server, Y7/Y8 gibi; öbür depolar ayna dalgasında):** CINS kümesindeki söz + yapışık TR eki 0. Dışarıda: `Y9_TR_SOZU` (bonus — TR'de de söz), eşleşmenin kendisi CINS/OZEL söz olduğunda (ticker), token/coin (Y1'in işi), kesmeli biçim (Y3'ün işi). `--y9-dene "metin"` deneme bayrağı. Ölçüm: bütün TR değerlerinde (+ `*.tr.ts`) tek isabet onaylı `p02.nedir`.
