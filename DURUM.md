@@ -1,5 +1,9 @@
 # DURUM — Server
 
+## 2026-11-07 · 536 · X30 — `sk-ilerleme` T5 gün sınırı (saat enjeksiyonu) · dal `sk-536-x30` ← sk 26248b2c · Opus 5.5 · orkestra local_938ef051
+- **Kusur (ölçüldü 11-07 02:23–02:29 yerel = 23:2x UTC tam koşu):** T5 `t1 = trialStartedAt + 31 dk`; `trialStartedAt` T4'te GERÇEK saatten. t1 ile t1 + 5 dk farklı UTC günlerine düşünce «günde bir» kuralı ikinci replay'e izin verir → `REPLAY_USED` beklenirken başarı (207/208). Ürün kuralı doğru; test saate bağlıydı.
+- **Düzeltme (yalnız test):** t1 ≥ start + 30 dk korunarak, t1 · t1 + 1 dk · t1 + 5 dk aynı UTC gününde değilse ertesi günün başına (+1 dk) kaydırılır; aynı-gün iddiası testte. `denemeReplay`te üst zaman sınırı yok (okundu) → kaydırma kuralı değiştirmez.
+
 ## 2026-11-07 · t-2 · S-P12-3 (kısım 1) — P12 kart sözleri + yayın kapısı testleri · dal `sk-p12-3` ← `sk-p12-2` 1e22c915 · **çevirme YOK** · iniş orkestranın
 - **Kapsam (orkestra 11-07):** `p12.json` `durum: yayinda` çevirmesi KARAR 149/151 gereği App Store'daki build P12'yi tanımadan **yapılmaz** → bu kısım yalnız kart sözleri + kapı testleri.
 - **i18n:** `train:kart.aynaYeri` EN «MIRROR IN» / TR «AYNA» · `train:kart.aynaYeri.deger` EN «TRAIN › PROGRESS» / TR «TRAIN › İLERLEME» (GENEL, P12 öneki yok; 543 önerisi) → `index.json onaysiz.tr` + `SOZ_374_I18N_ONAYSIZ` → **Onay 234** bekliyor. **Onay 234** (`DENETIM-TR-ONAY-234.md`): ONAY, ayraç «›» (pilot P12-T067:63 · aynı kartın «FUN › TERMINAL» satırı, tek ayraç) → mühür `sk-train-etiket` «onay 234»; defter boş.

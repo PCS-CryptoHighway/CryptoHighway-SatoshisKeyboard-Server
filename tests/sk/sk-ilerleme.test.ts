@@ -432,7 +432,12 @@ describe('trial', () => {
 
     // D'nin ilk 30 dakikası (T4'te) bitti: saat enjekte edilerek.
     const start = (await prisma.skWallet.findUnique({ where: { userId: D_ } }))!.trialStartedAt!.getTime();
-    const t1 = start + 31 * MIN;
+    // X30 (gün sınırı): `start` gerçek saatten (T4) gelir; t1 ile t1 + 5 dk farklı UTC günlerine düşerse «günde bir» kuralı ikinci
+    // replay'e izin verir ve test saate bağlı kırmızı olurdu (11-07 23:2x UTC ölçüldü). t1 ≥ start + 30 dk korunarak, gerekirse
+    // ertesi UTC gününün başına kaydırılır → üç an (t1, t1 + 1 dk, t1 + 5 dk) her saatte aynı gün.
+    const aday = start + 31 * MIN;
+    const t1 = Math.floor(aday / DAY) === Math.floor((aday + 5 * MIN) / DAY) ? aday : (Math.floor(aday / DAY) + 1) * DAY + MIN;
+    expect(Math.floor(t1 / DAY)).toBe(Math.floor((t1 + 5 * MIN) / DAY));
     const r = await denemeReplay(D_, 'ancient', new Date(t1));
     expect(r.keyboard).toMatchObject({ tier: 'ancient', plus: 150, equipped: true, status: 'ACTIVE', trialEndsAt: new Date(t1 + 5 * MIN).toISOString() });
     expect(r.replayDay).toBe(new Date(t1).toISOString().slice(0, 10));
