@@ -13,7 +13,7 @@
  *       karar satırı · UYUSMUYOR → (url ya da karar satırı) ve balonda
  *       oyunda + gercekte iki dilde.
  *  K5 — balon.kisa en/tr ≤ 140 karakter, "simulat" yok.
- *  K5b — kayıtlı ölçümün oyuncu metni (`canli_olcum.sonuc_dil`) iki dilde
+ *  K5b — kayıtlı ölçümün oyuncu metni (`canli_olcum.sonuc_dil`) iki dilde (binlik ayırıcı yalnız kayıttaki ham sayıya açılır, Onay 244 E-1)
  *       dolu, EN'de Türkçe harf yok, EN/TR/araştırma `sonuc`unda sayı kümesi aynı.
  *  K6 — oyuncu yükü (`GET /sk/kaynak-izi`) sözleşmedeki alanları taşır,
  *       iç alanları (kullanim, kanit, karar_satiri, anahtar, olgu,
@@ -204,6 +204,13 @@ describe('KAYNAK İZİ — kayıt', () => {
 describe('KAYNAK İZİ — kayıtlı ölçüm iki dilde', () => {
   const SAYI = /\d+(?:\.\d+)?/g;
   const sayilar = (s: string) => [...new Set(s.match(SAYI) ?? [])].sort();
+  /** Onay 244 E-1 (C-P18): oyuncu metni binlik ayırıcı taşıyabilir (TR «267.547» · EN «267,547»). Gruplu sayı yalnız
+   *  ham hâli kayıtlı ölçümde varsa açılır; «0.325» gibi ondalık, kayıtta «0325» olmadığı için dokunulmadan kalır. */
+  const binlikAc = (s: string, dil: 'tr' | 'en', kayitli: string[]) =>
+    s.replace(dil === 'tr' ? /\b\d{1,3}(?:\.\d{3})+\b(?!,\d)/g : /\b\d{1,3}(?:,\d{3})+\b(?!\.\d)/g, (m) => {
+      const ham = m.replace(/[.,]/g, '');
+      return kayitli.includes(ham) ? ham : m;
+    });
   const olculen = KAYITLAR.filter((k) => k.kaynak.canli_olcum);
 
   it('K5b · her canli_olcum iki dilde; EN Türkçe harf taşımaz; sayılar aynı küme', () => {
@@ -219,8 +226,8 @@ describe('KAYNAK İZİ — kayıtlı ölçüm iki dilde', () => {
       }
       if (/[çğıöşüÇĞÖŞÜİ]/.test(d!.en)) ihlal.push(`${k.kod} EN Türkçe harf: ${d!.en}`);
       const kayitli = sayilar(c.sonuc);
-      if (JSON.stringify(sayilar(d!.en)) !== JSON.stringify(kayitli)) ihlal.push(`${k.kod} EN sayı ≠ kayıt`);
-      if (JSON.stringify(sayilar(d!.tr)) !== JSON.stringify(kayitli)) ihlal.push(`${k.kod} TR sayı ≠ kayıt`);
+      if (JSON.stringify(sayilar(binlikAc(d!.en, 'en', kayitli))) !== JSON.stringify(kayitli)) ihlal.push(`${k.kod} EN sayı ≠ kayıt`);
+      if (JSON.stringify(sayilar(binlikAc(d!.tr, 'tr', kayitli))) !== JSON.stringify(kayitli)) ihlal.push(`${k.kod} TR sayı ≠ kayıt`);
     }
     expect(ihlal).toEqual([]);
   });
@@ -228,6 +235,11 @@ describe('KAYNAK İZİ — kayıtlı ölçüm iki dilde', () => {
   it('K5c · VAKUM: sayı kümesi denetimi gerçekten ayırt ediyor', () => {
     expect(sayilar('bid 0.5–1.2')).not.toEqual(sayilar('bid 0.5–1.3'));
     expect(/[çğıöşüÇĞÖŞÜİ]/.test('anahtarsız 200')).toBe(true);
+    // Binlik açma yalnız kayıttaki ham sayıya döner: yanlış sayı ve ondalık yakalanmaya devam eder.
+    expect(sayilar(binlikAc('267.547 işlem', 'tr', ['267547']))).toEqual(['267547']);
+    expect(sayilar(binlikAc('267,547 trades', 'en', ['267547']))).toEqual(['267547']);
+    expect(sayilar(binlikAc('267.548 işlem', 'tr', ['267547']))).not.toEqual(['267547']);
+    expect(sayilar(binlikAc('ETH 0.325', 'tr', ['0.325']))).toEqual(['0.325']);
   });
 });
 
