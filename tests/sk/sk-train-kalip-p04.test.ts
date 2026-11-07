@@ -24,6 +24,7 @@ import type { Mum } from '../../src/features/market/klines.service';
 import { TAZE_MS } from '../../src/features/sk-onboarding/strike.fiyat';
 import { wilderAtr } from '../../src/features/sk-train/atr';
 import {
+  AnlikDegistiHatasi,
   BellekTurMotoru,
   TRAIN_KALIPLARI,
   TrainHatasi,
@@ -481,6 +482,23 @@ describe('G · gövde, tazelik, idempotency, mum bütünlüğü, ücret yok', ()
       { id: 'g-4', cizim: c.cizim, baglam: { mumlar5m: kl120(c.kilitMs), aktif: 3, n: 4 } }, canli(c.kilitFiyat, c.kilitMs), c.kilitMs));
     expect(e.kod).toBe('INVALID_DECISION');
     expect(e.ayrinti?.neden).toBe('TUR_DOLU');
+  });
+
+  it('X57: bayat bağlam (kilit dışı okunmuş aktif/n) → AnlikDegistiHatasi (motor tazeden kurar), RangeError/500 değil; taze bağlam kabul', () => {
+    const { ciz } = temel({ t: c.kilitMs });
+    const r = ciz(); // tur: 1 bölge, n=1, aktif (wait)
+    const uzak = V.cizimler.find((x) => x.id === 'sinanmadi-uzak')!;
+    const gorunum = { kalip: 'bolge' as const, durum: 'ACIK' as const, sembol: 'BTCUSDT', aralik: '1m', karar: r.tur.karar as BolgeKarari,
+      durumVerisi: r.tur.durumVerisi as BolgeTurDurumu, acilisMumMs: r.tur.acilisMumMs, sonIslenenMumMs: null, dolumlar: [], oyuncuKarari: true };
+    const ver = (aktif: number, n: number) => () => bolgeKalibi.kararVer!(BOLGE_SABITLERI, gorunum,
+      { id: `x57-${aktif}-${n}`, cizim: uzak.cizim, baglam: { mumlar5m: kl120(c.kilitMs), aktif, n } }, canli(uzak.kilitFiyat, c.kilitMs), c.kilitMs);
+    // ikisi birden bayat (ilk bölge yazılmadan okunmuş anlık) · yalnız sıra alınmış · yalnız açık sayı eski
+    for (const [aktif, n] of [[0, 1], [1, 1], [0, 2]] as const) {
+      let yakalanan: unknown = null;
+      try { ver(aktif, n)(); } catch (e) { yakalanan = e; }
+      expect([aktif, n, (yakalanan as Error | null)?.constructor]).toEqual([aktif, n, AnlikDegistiHatasi]);
+    }
+    expect((ver(1, 2)().durumVerisi as BolgeTurDurumu).bolgeler.map((z) => z.n)).toEqual([1, 2]);
   });
 
   it('kapalı seferde çizim yok (CAMPAIGN_CLOSED)', () => {

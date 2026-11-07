@@ -37,6 +37,7 @@ import type { Mum } from '../../market/klines.service'
 import { ATR_KAYNAK_IZI, mumDizisiniDenetle, wilderAtr } from '../atr'
 import {
   TERMINAL_TUR_DURUMLARI,
+  AnlikDegistiHatasi,
   TrainHatasi,
   sayiSabiti,
   type BellekTur,
@@ -682,7 +683,9 @@ export const bolgeKalibi: TrainKalibi<BolgeKarari, BolgeTurDurumu> = {
     const onceki = tur.durumVerisi
     if (onceki.bolgeler.some((z) => z.id === k.id)) return { durum: tur.durum, dolumlar: [], durumVerisi: onceki }
     if (onceki.bolgeler.length >= BOLGE_KURAL_LITERALLERI.TUR_BOYU.deger) throw bolgeTurDoluHatasi()
-    if (k.baglam.aktif < onceki.bolgeler.filter(aktifMi).length) throw new RangeError('bolge: sefer açık bölge sayısı turunkinden az')
+    // X57: bağlam (aktif · n) kilit dışında okundu; tur o arada bölge aldıysa anlık eskidir → motor tazeden kurar (500 değil).
+    if (k.baglam.aktif < onceki.bolgeler.filter(aktifMi).length) throw new AnlikDegistiHatasi('bolge: sefer açık bölge sayısı turunkinden az')
+    if (onceki.bolgeler.some((z) => z.n >= k.baglam.n)) throw new AnlikDegistiHatasi('bolge: sıra numarası alınmış')
     // İşlenmiş ufuk: turun son işlenen 1m mumu kilit anını geçtiyse kilit oraya kayar
     // (o olaylar öteki bölgelere uygulandı; yeni bölge onları görmez — pilotta lockT = son görülen tik).
     const ufuk = tur.sonIslenenMumMs === null ? -Infinity : tur.sonIslenenMumMs + BOLGE_YOL_KURALI.aralikMs - 1

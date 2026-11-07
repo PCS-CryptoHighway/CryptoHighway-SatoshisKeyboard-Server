@@ -620,6 +620,12 @@ const bolgeEki: KalipEki = {
     return { eylem: 'ac', karar, idemKey: `bolge:${b.seferId}:${id}` };
   },
   /**
+   * X57 (DENETIM-INIS-SP17-2 N3): `istemciTurAc` bağlamı (`aktif` · `n` · hangi tur) seferin bölgelerinden kilit dışında kurulur;
+   * imza = bölge kimlikleri sırasıyla. Eşzamanlı ikinci çizim kilidi bekler, imza değişmiştir → motor tazeden kurar (500 yok).
+   * Bölge durumu (`wait`→`eval`→bitti) imzaya girmez: açık bölge sayısı yalnız YENİ bölgeyle artar, düşüş eski davranış.
+   */
+  anlikImzasi: (turlar) => turlar.flatMap((t) => bolgeleri(t.durumVerisi).map((z) => z.id)).join('\n'),
+  /**
    * Blok 541-c: oyuncu `POST /tur/:id/karar` ile bölge kararı veremez — iç karar sunucu bağlamı (5m mumlar,
    * sayım) taşır ve yalnız `istemciTurAc` kurar (§3.11); gövdeden gelen mum oyuncunun puanını uydururdu.
    */

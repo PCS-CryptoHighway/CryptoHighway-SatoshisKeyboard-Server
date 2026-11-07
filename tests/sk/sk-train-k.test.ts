@@ -60,7 +60,7 @@ import {
   TasfiyeSonucSemasi,
   TurAcGovdesiSemasi,
 } from '../../src/features/sk-train/train.schema';
-import { PERP_ONIZLEME_MEMO_MS, TurServisi, kaliplariYukle, motorBaslangicSonucu, motorOku, type TurOrtami } from '../../src/features/sk-train/tur.service';
+import { ANLIK_DENEME, PERP_ONIZLEME_MEMO_MS, TurServisi, kaliplariYukle, motorBaslangicSonucu, motorOku, type TurOrtami } from '../../src/features/sk-train/tur.service';
 import type { Prisma } from '@prisma/client';
 import { sinyalBul, teklifUygunMu, utcGunAraligi } from '../../src/features/sk-train/kalip/sinyal-seferi';
 import { ATR_GECMISI } from '../../src/features/sk-train/atr';
@@ -1067,6 +1067,85 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     expect([b.yeni, b.tur.durum]).toEqual([true, 'ACIK']);
     expect((await prisma.skTrainTur.findMany({ where: { seferId: sefer.id }, orderBy: { sira: 'asc' } })).map((t) => [t.sira, t.durum])).toEqual([[1, 'KAPANDI'], [2, 'ACIK']]);
   });
+
+  /**
+   * X57 (DENETIM-INIS-SP17-2 N3): P04 bağlamı (`aktif` · `n` · hangi tur) kilit dışında okunur. Aynı oyuncunun iki çizimi
+   * aynı anlığı okur (engel: ikisi de mum okumada buluşur), birincisi yazar; ikincisinin anlığı eskimiştir. Önceden
+   * `RangeError` → 500 (karar yolu) ya da 409 «sefer bitti» (açılış yolu). Şimdi motor tazeden kurar: dürüst kalıp cevabı.
+   */
+  const p04Yaris = async (onceden: number) => {
+    const V = VEKTOR('p04.json');
+    const c = V.cizimler.find((x: Herhangi) => x.id === 'yarim-dakika-kilit');
+    const c2 = V.cizimler.find((x: Herhangi) => x.id === 'sinir-sure-dolarken-ilk-nokta-degdi');
+    seriler = { 'BTCUSDT|5m': V.mumlar5m.map(mum) };
+    simdi = c.kilitMs;
+    canli = { BTCUSDT: { sembol: 'BTCUSDT', fiyat: c.kilitFiyat, zamanMs: c.kilitMs } };
+    const { sefer } = await svc.seferAc(UID, 'P04', 'en');
+    if (onceden) await svc.turAc(UID, sefer.id, { kalip: 'bolge', karar: { cizim: c.cizim } }, 'x57-once');
+    simdi = c2.kilitMs;
+    canli = { BTCUSDT: { sembol: 'BTCUSDT', fiyat: c2.kilitFiyat, zamanMs: c2.kilitMs } };
+    engel = { gelen: 0, hedef: 2, bekleyen: [] };
+    const sonuc = await Promise.allSettled(['x57-a', 'x57-b'].map((k) => new TurServisi(ortam()).turAc(UID, sefer.id, { kalip: 'bolge', karar: { cizim: c2.cizim } }, k)));
+    expect(engel).toBeNull(); // engel açıldı = iki istek de anlığı okuyup mum okumada buluştu (yarış kuruldu)
+    const turlar = await prisma.skTrainTur.findMany({ where: { seferId: sefer.id }, orderBy: { sira: 'asc' } });
+    const bolgeler = turlar.flatMap((t) => (motorOku(t.sonucJson).durumVerisi as Herhangi).bolgeler as Herhangi[]);
+    return { sonuc, turlar, bolgeler };
+  };
+  const reddi = (x: PromiseSettledResult<unknown>) =>
+    x.status === 'rejected' ? [x.reason instanceof TrainHatasi ? x.reason.http : 500, x.reason.kod ?? x.reason.name, x.reason.ayrinti?.neden ?? null] : null;
+
+  for (const onceden of [1, 0]) {
+    it(`X57 P04: eşzamanlı iki çizim (${onceden ? 'açık tura ekleme — karar yolu' : 'boş sefer — açılış yolu'}): 500 yok, «sefer bitti» yok; ikincisi tazeden kurulur → tek tur, sıra numaraları tekil`, async () => {
+      const { sonuc, turlar, bolgeler } = await p04Yaris(onceden);
+      const redler = sonuc.map(reddi).filter((r) => r !== null);
+      // dürüst cevap: ikisi de eklenir ya da kalıbın kendi reddi (400 INVALID_DECISION, neden kodlu) — 500 ve CAMPAIGN_CLOSED değil
+      for (const r of redler) expect(r).toEqual([400, 'INVALID_DECISION', expect.any(String)]);
+      expect(sonuc.filter((x) => x.status === 'fulfilled').length + redler.length).toBe(2);
+      expect(sonuc.some((x) => x.status === 'fulfilled')).toBe(true);
+      expect(turlar).toHaveLength(1); // hedefTur 1 (KARAR 39): ikinci çizim aynı tura eklenir, yeni tur yok
+      expect(bolgeler.map((z) => z.n)).toEqual(bolgeler.map((_z, i) => i + 1)); // n çakışmaz, boşluk yok
+      expect(new Set(bolgeler.map((z) => z.id)).size).toBe(bolgeler.length);
+      expect(bolgeler.length).toBe(onceden + sonuc.filter((x) => x.status === 'fulfilled').length);
+    });
+  }
+
+  for (const yol of ['acilis', 'karar'] as const) {
+    it(`X57 kapı (${yol} yolu): anlık her denemede değişirse tavanda dürüst 400 ESZAMANLI (500 değil), yazım yok; değişmeyen anlıkta tek deneme`, async () => {
+      const V = VEKTOR('p04.json');
+      const c = V.cizimler.find((x: Herhangi) => x.id === 'yarim-dakika-kilit');
+      const c2 = V.cizimler.find((x: Herhangi) => x.id === 'sinir-sure-dolarken-ilk-nokta-degdi');
+      seriler = { 'BTCUSDT|5m': V.mumlar5m.map(mum) };
+      simdi = c.kilitMs;
+      canli = { BTCUSDT: { sembol: 'BTCUSDT', fiyat: c.kilitFiyat, zamanMs: c.kilitMs } };
+      const { sefer } = await svc.seferAc(UID, 'P04', 'en');
+      if (yol === 'karar') {
+        await svc.turAc(UID, sefer.id, { kalip: 'bolge', karar: { cizim: c.cizim } }, 'x57-ilk');
+        simdi = c2.kilitMs;
+        canli = { BTCUSDT: { sembol: 'BTCUSDT', fiyat: c2.kilitFiyat, zamanMs: c2.kilitMs } };
+      }
+      const cizim = (yol === 'karar' ? c2 : c).cizim;
+      const bolgeSayisi = async () => (await prisma.skTrainTur.findMany({ where: { seferId: sefer.id } })).flatMap((t) => (motorOku(t.sonucJson).durumVerisi as Herhangi).bolgeler).length;
+      const once = [await prisma.skTrainTur.count({ where: { seferId: sefer.id } }), await bolgeSayisi()];
+      const ek = trainKalipKaydi().find((k) => k.id === 'bolge')!;
+      let sayac = 0;
+      const imza = jest.spyOn(ek, 'anlikImzasi' as never).mockImplementation((() => String(sayac++)) as never);
+      try {
+        const h = await hata(() => svc.turAc(UID, sefer.id, { kalip: 'bolge', karar: { cizim } }, 'x57-tavan'));
+        expect([h.http, h.kod, h.ayrinti?.neden]).toEqual([400, 'INVALID_DECISION', 'ESZAMANLI']);
+        expect(sayac).toBe(2 * ANLIK_DENEME); // her denemede bir okuma + bir kilit altı ölçüm
+        expect([await prisma.skTrainTur.count({ where: { seferId: sefer.id } }), await bolgeSayisi()]).toEqual(once); // hiçbir deneme yazmadı
+      } finally {
+        imza.mockRestore();
+      }
+      const okuma = jest.spyOn(ek, 'anlikImzasi' as never);
+      try {
+        const r = await svc.turAc(UID, sefer.id, { kalip: 'bolge', karar: { cizim } }, 'x57-tek');
+        expect([r.yeni, okuma.mock.calls.length, await bolgeSayisi()]).toEqual([yol === 'acilis', 2, once[1]! + 1]);
+      } finally {
+        okuma.mockRestore();
+      }
+    });
+  }
 
   it('Y3 (P11 KUYRUK K4) P01: eşzamanlı iki ilk tur isteği (ayrı anahtar, ayrı servis) — kapı kilit İÇİNDE: biri açar, öbürü 400, tek tur', async () => {
     const V = VEKTOR('p01.json');

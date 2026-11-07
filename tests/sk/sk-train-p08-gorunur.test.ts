@@ -283,7 +283,8 @@ describe('N · MARKET_OFFLINE makinece okunur neden (d1 Z1)', () => {
     for (const l of atislar) expect([l.trim(), /neden: '[A-Z_]+'/.test(l)]).toEqual([l.trim(), true])
     const kodlar = [tasfiye, oku('tur.service.ts'), oku('kalip.kayit.ts')].flatMap((s) => [...s.matchAll(/neden: '([A-Z_]+)'/g)].map((m) => m[1]!))
     for (const k of ['SAAT_OTURUYOR', 'FUNDING_BEKLIYOR', 'CANLI_BAYAT', 'ATR_YOK']) expect(kodlar).toContain(k)
-    const piyasa = kodlar.filter((k) => !['MAXZ', 'FIYATI_KAPSIYOR', 'FIYATA_YAKIN', 'TUR_DOLU', 'ERTESI_GUN'].includes(k))
+    // 400 INVALID_DECISION nedenleri (piyasa kapanışı değil) — X57 `ESZAMANLI`: anlık tavanı (eşzamanlı çizim).
+    const piyasa = kodlar.filter((k) => !['MAXZ', 'FIYATI_KAPSIYOR', 'FIYATA_YAKIN', 'TUR_DOLU', 'ERTESI_GUN', 'ESZAMANLI'].includes(k))
     expect(piyasa.filter((k) => !(PIYASA_KAPALI_NEDENLERI as readonly string[]).includes(k))).toEqual([])
   })
 })

@@ -114,6 +114,20 @@ export class TrainHatasi extends HttpError {
   }
 }
 
+/**
+ * X57 (DENETIM-INIS-SP17-2 N3): kalıbın kararı, kilit dışında okunmuş bir sefer anlığından kuruldu ve kilit
+ * altında o anlık değişmiş (aynı oyuncunun eşzamanlı ikinci isteği araya girdi). İSTEMCİYE GİTMEZ: motor
+ * (`TurServisi.turAc`) yakalar ve isteği TAZE okumayla yeniden kurar; sonuç dürüst kalıp cevabıdır (bölge
+ * eklenir · 400 MAXZ/TUR_DOLU · 409 CAMPAIGN_CLOSED). Önceden `RangeError` → 500 idi.
+ */
+export class AnlikDegistiHatasi extends Error {
+  constructor(readonly neden: string) {
+    super(`train: sefer anlığı kilit altında değişti (${neden})`)
+    this.name = 'AnlikDegistiHatasi'
+    Object.setPrototypeOf(this, new.target.prototype)
+  }
+}
+
 /** Ders sabiti: değer + kaynak izi kodu (ders JSON `sabitler`; kod zorunlu). */
 export interface DersSabiti {
   deger: number | string | boolean

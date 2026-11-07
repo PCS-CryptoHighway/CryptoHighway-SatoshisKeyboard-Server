@@ -79,6 +79,7 @@ import type { CumleSatiri } from './sonuc.cumlesi';
 import { olayZilMetni, zilMetni } from './zil.metni';
 import { turYeriAta } from './tur.atama';
 import {
+  AnlikDegistiHatasi,
   TERMINAL_TUR_DURUMLARI,
   TRAIN_KALIPLARI,
   TUR_GECISLERI,
@@ -223,6 +224,12 @@ export interface KalipEki {
    * yeni tur mu açık tura ekleme mi seçer (`eylem: 'karar'`). Yoksa gövde aynen.
    */
   istemciTurAc?(b: IstemciTurBaglami): Promise<IstemciTurEylemi>;
+  /**
+   * X57 (DENETIM-INIS-SP17-2 N3): `istemciTurAc`ın okuduğu sefer anlığının imzası (`b.turlar()` sonucundan). Tanımlıysa motor
+   * aynı imzayı yazım işleminin sefer KİLİDİ İÇİNDE yeniden ölçer; farklıysa (aynı oyuncunun eşzamanlı ikinci isteği araya
+   * girdi) karar yazılmaz, istek taze okumayla baştan kurulur (`ANLIK_DENEME`). P04: seferin bölge kimlikleri.
+   */
+  anlikImzasi?(turlar: readonly SeferTuru[]): string;
   /**
    * P11 KUYRUK K4 (Y3): sefer başına tek AÇIK oyuncu turu; değer = red mesajı (400 `INVALID_DECISION`). Kapıyı motor sorar,
    * tek yardımcıyla (`tekAcikTurKapisi`) iki kez: `istemciTurAc`tan ÖNCE (mum okunmadan hızlı ret) ve tur açma işleminin
@@ -835,6 +842,13 @@ interface SeferOzeti {
 }
 
 type Tx = Prisma.TransactionClient;
+type TurAcGovdesi = { kalip: TrainKalipId; karar: Record<string, unknown> };
+/**
+ * X57: anlık değişince `turAc`ın toplam deneme sayısı. Her yeniden deneme araya giren bir yazımdan doğar (P04: yeni bölge);
+ * seferin bölge sayısı tur boyu × hedef tur ile sınırlı olduğundan yazımlar biter ve kalıbın kendi reddi (TUR_DOLU · MAXZ ·
+ * hedef-tur) gelir. Tavan yalnız sonsuz döngüye karşı; aşılırsa 400 `ESZAMANLI` (500 değil).
+ */
+export const ANLIK_DENEME = 5;
 
 const HAZIR_DEGIL = 'hazir-degil' as const;
 
@@ -1353,6 +1367,19 @@ export class TurServisi implements HatServisi {
   async turAc(userId: string, seferId: string, govde: unknown, istemciAnahtari?: string): Promise<{ tur: TurDto; yeni: boolean }> {
     const g = TurAcGovdesiSemasi.safeParse(govde);
     if (!g.success) throw new TrainHatasi('INVALID_DECISION', 'Invalid round body', { sorunlar: g.error.issues.map((i) => i.path.join('.')) });
+    // X57: anlık kilit altında değiştiyse (eşzamanlı ikinci istek) yazım yok → sefer ve turlar TAZE okunup karar yeniden kurulur.
+    // Her yeniden deneme araya giren bir yazımın sonucudur; tavan aşılırsa yine 500 değil, dürüst ret.
+    for (let deneme = 1; ; deneme++) {
+      try {
+        return await this.turAcDene(userId, seferId, g, istemciAnahtari);
+      } catch (e) {
+        if (!(e instanceof AnlikDegistiHatasi)) throw e;
+        if (deneme >= ANLIK_DENEME) throw new TrainHatasi('INVALID_DECISION', 'The campaign changed while deciding; try again', { neden: 'ESZAMANLI' });
+      }
+    }
+  }
+
+  private async turAcDene(userId: string, seferId: string, g: { data: TurAcGovdesi }, istemciAnahtari?: string): Promise<{ tur: TurDto; yeni: boolean }> {
     const sefer = await this.o.db.skTrainSefer.findFirst({ where: { id: seferId, userId } });
     if (!sefer) throw new HttpError(404, 'Campaign not found', undefined, 'CAMPAIGN_NOT_FOUND');
     const idemKey = istemciAnahtari ? `tur:${userId}:${istemciAnahtari}` : null;
@@ -1363,19 +1390,38 @@ export class TurServisi implements HatServisi {
       if (onceki) return { tur: this.dto(onceki), yeni: false };
       const tekAcikTur = o.kalip.tekAcikTur?.(sefer.dersId) ?? null;
       if (tekAcikTur) await tekAcikTurKapisi(this.o.db, sefer.id, tekAcikTur); // hızlı ret: mum okunmadan (kilit içinde yeniden)
-      const e = await o.kalip.istemciTurAc(this.istemciBaglami(o, sefer, g.data.karar, istemciAnahtari ?? null));
+      const gozlem: { turlar: SeferTuru[] | null } = { turlar: null };
+      const e = await o.kalip.istemciTurAc(this.istemciBaglami(o, sefer, g.data.karar, istemciAnahtari ?? null, gozlem));
+      const anlikKapisi = this.anlikKapisi(o, sefer.id, gozlem.turlar);
       if (e.eylem === 'karar') {
         // Blok 541-c: `e.karar` sunucunun kurduğu iç karardır (bağlam ölçüldü) → `istemciKarari` süzgeci uygulanmaz.
-        const tur = await this.kararVerIc(userId, e.turId, e.karar, { oyuncu: true, icKarar: true });
+        const tur = await this.kararVerIc(userId, e.turId, e.karar, { oyuncu: true, icKarar: true, anlikKapisi });
         return { tur, yeni: false };
       }
-      return this.turAcIc({ sefer, kalipId: g.data.kalip, karar: e.karar, idemKey: e.idemKey ?? idemKey, oyuncuKarari: e.oyuncuKarari ?? true, sinyalId: null, tekAcikTur });
+      return this.turAcIc({ sefer, kalipId: g.data.kalip, karar: e.karar, idemKey: e.idemKey ?? idemKey, oyuncuKarari: e.oyuncuKarari ?? true, sinyalId: null, tekAcikTur, anlikKapisi });
     }
     return this.turAcIc({ sefer, kalipId: g.data.kalip, karar: g.data.karar, idemKey, oyuncuKarari: true, sinyalId: null });
   }
 
   /** Uç bağlamı: sunucunun ölçtüğü veri (kapanmış mum, defter, bakiye, sefer turları). İstemci bunları veremez. */
-  private istemciBaglami(o: OynanabilirDers, sefer: SkTrainSefer, karar: Record<string, unknown>, anahtar: string | null): IstemciTurBaglami {
+  /** X57: kilit altında sefer turları — `istemciBaglami.turlar` ile aynı şekil (anlık imzası iki yerde aynı girdiden). */
+  private async seferTurlari(db: Pick<Tx, 'skTrainTur'>, seferId: string): Promise<SeferTuru[]> {
+    return (await db.skTrainTur.findMany({ where: { seferId }, orderBy: { sira: 'asc' } })).map((t) => ({
+      id: t.id, sira: t.sira, durum: t.durum, sembol: t.sembol, oyuncuKarari: t.oyuncuKarari, durumVerisi: motorOku(t.sonucJson).durumVerisi,
+    }));
+  }
+
+  /** X57: `istemciTurAc`ın gördüğü anlık değiştiyse (kilit altında ölçülür) `AnlikDegistiHatasi` — çağıran tazeden kurar. */
+  private anlikKapisi(o: OynanabilirDers, seferId: string, gorulen: SeferTuru[] | null): ((tx: Tx) => Promise<void>) | undefined {
+    const imza = o.kalip.anlikImzasi;
+    if (!imza || gorulen === null) return undefined;
+    const beklenen = imza(gorulen);
+    return async (tx) => {
+      if (imza(await this.seferTurlari(tx, seferId)) !== beklenen) throw new AnlikDegistiHatasi('anlık imzası');
+    };
+  }
+
+  private istemciBaglami(o: OynanabilirDers, sefer: SkTrainSefer, karar: Record<string, unknown>, anahtar: string | null, gozlem?: { turlar: SeferTuru[] | null }): IstemciTurBaglami {
     const simdi = this.o.saat();
     // P08-perp: ATR bağlamı da MARK mumlarından (tetik ve uyarı aynı fiyatla ölçülür).
     const kaynak = this.baglamMumKaynagi(o.kalip.piyasa);
@@ -1395,10 +1441,11 @@ export class TurServisi implements HatServisi {
       farkMumlari: (sembol, aralik, basMs, n) => this.fark().oku(sembol, aralik, basMs, n, simdi),
       derinlik: this.o.derinlik ?? ((sembol, limit, sc) => derinlikAl(sembol, limit, sc)),
       rastgele: this.o.rastgele ?? Math.random,
-      turlar: async () =>
-        (await this.o.db.skTrainTur.findMany({ where: { seferId: sefer.id }, orderBy: { sira: 'asc' } })).map((t) => ({
-          id: t.id, sira: t.sira, durum: t.durum, sembol: t.sembol, oyuncuKarari: t.oyuncuKarari, durumVerisi: motorOku(t.sonucJson).durumVerisi,
-        })),
+      turlar: async () => {
+        const turlar = await this.seferTurlari(this.o.db, sefer.id);
+        if (gozlem) gozlem.turlar = turlar; // X57: anlık imzası bu okumadan
+        return turlar;
+      },
     };
   }
 
@@ -1409,7 +1456,7 @@ export class TurServisi implements HatServisi {
     return this.turAcIc({ sefer, kalipId: o?.ders.kalip ?? '', karar: g.karar, idemKey: g.idemKey, oyuncuKarari: false, sinyalId: g.sinyalId ?? null });
   }
 
-  private async turAcIc(g: { sefer: SkTrainSefer; kalipId: string; karar: unknown; idemKey: string | null; oyuncuKarari: boolean; sinyalId: string | null; tekAcikTur?: string | null }): Promise<{ tur: TurDto; yeni: boolean }> {
+  private async turAcIc(g: { sefer: SkTrainSefer; kalipId: string; karar: unknown; idemKey: string | null; oyuncuKarari: boolean; sinyalId: string | null; tekAcikTur?: string | null; anlikKapisi?: (tx: Tx) => Promise<void> }): Promise<{ tur: TurDto; yeni: boolean }> {
     const { sefer } = g;
     const simdi = this.o.saat();
     const tekrar = async () => {
@@ -1435,6 +1482,7 @@ export class TurServisi implements HatServisi {
         if (s.durum !== 'ACIK') throw new TrainHatasi('CAMPAIGN_CLOSED', 'Campaign is closed', { durum: s.durum });
         if (g.idemKey && (await tx.skTrainTur.findUnique({ where: { idemKey: g.idemKey }, select: { id: true } }))) return null; // aynı anahtar ikizi kilidi bekledi: ilk tur döner
         if (g.tekAcikTur) await tekAcikTurKapisi(tx, s.id, g.tekAcikTur); // Y3: kapı kilit İÇİNDE (birincinin turu görünür)
+        if (g.anlikKapisi) await g.anlikKapisi(tx); // X57: istemciTurAc'ın anlığı kilit altında hâlâ geçerli mi
         const acik = await tx.skTrainTur.count({ where: { seferId: s.id, durum: { in: ACIK_DURUMLAR } } });
         if (s.hedefTur !== null && s.bitenTur + acik >= s.hedefTur) throw new TrainHatasi('CAMPAIGN_CLOSED', 'Campaign has all its rounds', { neden: 'hedef-tur', hedefTur: s.hedefTur });
         const son = await tx.skTrainTur.aggregate({ where: { seferId: s.id }, _max: { sira: true } });
@@ -1494,7 +1542,7 @@ export class TurServisi implements HatServisi {
    * `icKarar`: gövde istemciden değil `istemciTurAc`ın kurduğu iç karardan gelir
    * (P04 açık tura bölge ekler) — süzgeç atlanır, öteki oyuncu adımları aynen.
    */
-  private async kararVerIc(userId: string | null, turId: string, kararGovdesi: unknown, ayar: { oyuncu: boolean; icKarar?: true }): Promise<TurDto> {
+  private async kararVerIc(userId: string | null, turId: string, kararGovdesi: unknown, ayar: { oyuncu: boolean; icKarar?: true; anlikKapisi?: (tx: Tx) => Promise<void> }): Promise<TurDto> {
     const t0 = await this.o.db.skTrainTur.findFirst({ where: userId === null ? { id: turId } : { id: turId, userId } });
     if (!t0) throw new HttpError(404, 'Round not found', undefined, 'ROUND_NOT_FOUND');
     if (TERMINAL_TUR_DURUMLARI.has(t0.durum)) throw new TrainHatasi('ROUND_CLOSED', 'Round is closed', { durum: t0.durum });
@@ -1516,6 +1564,7 @@ export class TurServisi implements HatServisi {
 
     const sonuc = await this.o.db.$transaction(async (tx) => {
       await this.kilitle(tx, t0.seferId, t0.id);
+      if (ayar.anlikKapisi) await ayar.anlikKapisi(tx); // X57: istemciTurAc'ın anlığı kilit altında hâlâ geçerli mi
       // S-P12-0 (d1 E3): dersin bayrağı açıksa karar anı kilit ALINDIKTAN sonra (hattın son tiki < simdi; KARAR 42 a).
       if (kalip.kararAniKilitte) {
         const { dersId } = await tx.skTrainSefer.findUniqueOrThrow({ where: { id: t0.seferId }, select: { dersId: true } });
