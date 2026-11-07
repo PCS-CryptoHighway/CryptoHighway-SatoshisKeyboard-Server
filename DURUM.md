@@ -1,5 +1,10 @@
 # DURUM — Server
 
+## 2026-11-07 · 536 · P16-vektör — C-P16 vektörü ↔ P16 motoru (S-P16-2 kabul a) · dal `sk-p16-vektor` ← sk 1e4db2f9
+- YENİ `tests/sk/sk-train-p16-vektor.test.ts` (DB'siz, 44 test): A sabitler = ders `p16.json` · O/S 26 gerçek vaka × `itkiOlc`/`itkiMi`/`itkiSinifi` (göreli 1e-9; ATR 500 kolu) · P üç sembolün 400 mumluk penceresi × `piyasaYollari` (sayım + itki listesi) · G aynı kapanış → kapı yalnız `acilanAyniKapanis` · K 12 tembel dizisi: yollar piyasa mumlarından yeniden sınıflanır, karne kancası + cümle değerleri pilot EN/TR cümlesiyle.
+- İlk koşu yeşil (motor değişmedi). Mutasyon (elle, itki.ts): j1 · gövdeye iniş · hacim dilimi · kazandı eşitliği · tembel sırası ÖLDÜ; hacim eşiği `>`→`>=` vektörde SAĞ (vektör «hacim/ort tam 1,0» ölçülemedi) ama `kalip-p16` öldürür; piyasa deliği vektörde SAĞ (pencereler deliksiz) ama `kalip-p16` öldürür; ATR penceresi ilk aralık delik denetimi (`j = i − ATR_LOOK`) ikisinde de SAĞ → açık (bkz. «hazır» notu).
+- Kanıt: «hazır» satırında.
+
 ## 2026-11-07 · 533 · S-P17-0 — P17 ad çifti: `kabul-ret` TRAIN_KALIPLARI'na · dal `sk-p17-0-ad` ← sk da6f5cc3 (ilk taban 1e4db2f9; S-P16-0 + C-P16 + S-P18-M sonrası; P17-PLAN §6 S14 sırası S-P15-0 → S-P16-0 → S-P17-0) · worktree `../Server-p17-0` · Opus 5.5 · orkestra local_938ef051 · **iOS eşi I-P17a-0 aynı saatte iner (T7)**
 - **Değişen** (`P17-PLAN-2026-11-06.md` §3 Dalga 0 satırı, S-P16-0 ec3a23e4 dosya listesiyle birebir): `kalip.arayuz.ts` `TRAIN_KALIPLARI` + `'kabul-ret'` · `sema.json` `kalip` enum aynası · yeni `kalip/kabul-ret.ts` iskelet (her bağ 400 `INVALID_DECISION`; saf) · `kalip.kayit.ts` `KALIP_BAGLARI` + `[kabulRetKalibi, kabulRetEki]` (`seferTanimi` null → ders hazır değil, listede yok; bağlar S-P17-2). Dosya adı kalıp kimliğiyle aynı (`tp-sl-tur.ts` · `sinyal-seferi.ts` emsali); plan `kabulRet.ts` yazıyor — S-P17-2 bu dosyayı doldurur.
 - **Test:** `sk-train-icerik` ad kümesi = tablodaki kalıplar + `ikili` + `sikisma` + `itki` + `kabul-ret` (P17 dersi yokken boş) · `sk-train-k` R: `kabul-ret` iskeleti kayıtta, `seferTanimi` null, üç bağ 400. Hedefli 3 süit 184/184.

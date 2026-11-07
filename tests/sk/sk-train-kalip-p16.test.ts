@@ -1,7 +1,7 @@
 /**
  * TRAIN · S-P16-2 — kalıp `itki` (P16) saf kuralı + kayıt eki (sahte okuyucu). P16-PLAN-2026-11-06 §3 kabul S-P16-2.
- * Pilot birim vakaları (elle hesaplanabilir sentetik mumlar; ürün verisi DEĞİL). C-P16 vektörüyle birebir sınama (kabul a)
- * içerik inince ayrı testte.
+ * Pilot birim vakaları (elle hesaplanabilir sentetik mumlar; ürün verisi DEĞİL). C-P16 vektörüyle birebir sınama (kabul a):
+ * `sk-train-p16-vektor.test.ts`.
  *
  *  O — ölçü: ATR tam ATR_LOOK dilimi (itki hariç) · delikli pencere null (atmaz) · şart üçlüsü.
  *  S — sınıf: DOGRUDAN · GERI_TEST · DINLENME · BASARISIZ · KARARSIZ · aşağı ayna · eksik mum null; piyasa yolları deliği atlar.
