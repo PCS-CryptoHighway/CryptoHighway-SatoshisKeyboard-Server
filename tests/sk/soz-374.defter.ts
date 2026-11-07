@@ -171,4 +171,7 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // S-P12-2 (orkestra 11-07): EN `izleniyor` çoğul çifti `p12.cumle.izleniyor_one/_other` (TR one = other) → Onay 232.
 // Onay 232 (`DENETIM-TR-ONAY-232.md`, başka göz): 3/3 ONAY, değişiklik yok (izleniyor pilot :515 bayt bayt) → mühür `sk-train-etiket`
 // «onay 232» (+ EN); defter yine boş.
-export const SOZ_374_I18N_ONAYSIZ: string[] = [];
+// S-P12-3 (orkestra 11-07, 543 önerisi): ders kartı «MIRROR IN» satırının iki GENEL sözü (P12'ye özel değil; ileride başka derslerin
+// «sonuç şurada» satırı da kullanır) `kart.aynaYeri` «MIRROR IN»/«AYNA» · `kart.aynaYeri.deger` «TRAIN · PROGRESS»/«TRAIN · İLERLEME»
+// (pilot P12-T067:63) → defterde, Onay 234 bekliyor. Yazan onaylamaz (KARAR 81 c).
+export const SOZ_374_I18N_ONAYSIZ: string[] = ['train:kart.aynaYeri', 'train:kart.aynaYeri.deger'];

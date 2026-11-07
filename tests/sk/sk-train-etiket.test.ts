@@ -831,8 +831,7 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     expect([muhur(TR), muhur(EN)]).toEqual(['2b969c2dc0fe', 'b4614efb7aff']);
     expect(TR['p12.cumle.izleniyor_one']).toBe(TR['p12.cumle.izleniyor_other']); // TR one = other (Blok 166)
     const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
-    expect(ANAHTAR.filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
-    expect(manifest.i18n.onaysiz.tr).toEqual([]);
+    expect(ANAHTAR.filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual([]); // bu üç satır defterde değil (S-P12-3 kart sözleri Onay 234'te ayrı)
   });
 
   it('onay 197: likidite dolum zili TR (DÜZELT «emir defteri») + EN onaylı baytta (sha256[:12]) ve onaysız defterde değil', () => {

@@ -26,7 +26,7 @@
    "en",
    "tr"
   ],
-  "anahtar": 1700,
+  "anahtar": 1702,
   "grup": {
    "bar": 9,
    "deneme": 22,
@@ -55,13 +55,16 @@
    "caravan": 7,
    "ors": 88,
    "paket": 63,
-   "train": 715
+   "train": 717
   },
   "bekleyen": {
    "tr": []
   },
   "onaysiz": {
-   "tr": []
+   "tr": [
+    "train:kart.aynaYeri",
+    "train:kart.aynaYeri.deger"
+   ]
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",
