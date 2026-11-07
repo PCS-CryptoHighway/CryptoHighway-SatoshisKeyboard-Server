@@ -5,6 +5,11 @@
    "belge": "DENETIM-TR-ONAY-244.md",
    "tarih": "2026-11-07",
    "kapsam": "bütün balon.*.tr (geriye dönük, 16 kayıt DÜZELT baytı okuyanın baytı) + E-2 sonuc_dil FKFSJ7D8 · FKVERH4C (+ C-P18: E-1 EPCXWBM7)"
+  },
+  "245": {
+   "belge": "DENETIM-TR-ONAY-245.md",
+   "tarih": "2026-11-07",
+   "kapsam": "FK6JTC1W.balon.oyunda (SOL 140, kaynak ölçümü; X54 bekleyen satırı)"
   }
  },
  "muhur": {
@@ -819,6 +824,10 @@
   "FK6JTC1W.balon.kisa": {
    "sha": "d975fb5990a4",
    "onay": 244
+  },
+  "FK6JTC1W.balon.oyunda": {
+   "sha": "6a784f654022",
+   "onay": 245
   },
   "FK6V5H73.balon.kaynak": {
    "sha": "a7d15080300d",
@@ -1637,12 +1646,7 @@
    "onay": 244
   }
  },
- "bekleyen": {
-  "FK6JTC1W.balon.oyunda": {
-   "sha": "6a784f654022",
-   "neden": "Onay 244 içerik notu: «SOL 150» kaynakta 140 (grid-feed.service.ts FALLBACK_PRICES solana 140; iOS «$150 if none» 8edc7f42'de kalktı). Yeni bayt yazanın; TR onayı bekliyor."
-  }
- },
+ "bekleyen": {},
  "onaysiz": {
   "AT5HM347.sonuc_dil": "12196e59b6ee",
   "ATGXFPPC.sonuc_dil": "5c74bfd47adf",
