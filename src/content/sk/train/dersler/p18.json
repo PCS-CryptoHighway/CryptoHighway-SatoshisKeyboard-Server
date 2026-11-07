@@ -87,7 +87,7 @@
     "EMİLİM: itiş var, fiyat yatay kalır.",
     "AYRIŞMA: fiyat itişin tersine gider.",
     "DENGE: itiş yok, fiyat ne yaparsa yapsın.",
-    "Fark düzken fiyat gitse de okuma DENGE'dir.",
+    "İtiş yokken fiyat gitse de okuma DENGE'dir.",
     "Kart, sen izlerken kendiliğinden açılır.",
     "Pencere başına bir kart, aynı anda tek kart.",
     "Çağrı: kayıt gelince 60 saniye.",
@@ -156,6 +156,6 @@
    }
   }
  ],
- "telif": { "skor": 0, "bayrakli": 0, "adIsabeti": 0, "olcumTarihi": "2026-11-06" },
+ "telif": { "skor": 0, "bayrakli": 0, "adIsabeti": 0, "olcumTarihi": "2026-11-07" },
  "pilotKaynagi": "icerik/pilotlar/P18-T095-birikimli-fark.html"
 }

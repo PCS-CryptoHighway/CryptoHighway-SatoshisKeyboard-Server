@@ -12484,8 +12484,8 @@
      "saat_utc": "2026-11-06 19:39:14",
      "sonuc": "27 pencere (3 sembol × 9 okuma, 2026-11-06 UTC), 267547 işlem, 281 istek: v, tb (alınan = isBuyerMaker false), her dakikanın alınan/satılanı, açılış = ilk işlem, kapanış = son işlem → hepsi ondalık KESİN eşit (fark 0)",
      "sonuc_dil": {
-      "en": "27 windows (3 symbols × 9 readings, 2026-11-06 UTC), 267547 trades, 281 requests: v, taker buy, each minute's bought/sold, open = first trade, close = last trade → all exactly equal in decimals (difference 0)",
-      "tr": "27 pencere (3 sembol × 9 okuma, 2026-11-06 UTC), 267547 işlem, 281 istek: v, tb (alınan = isBuyerMaker false), her dakikanın alınan/satılanı, açılış = ilk işlem, kapanış = son işlem → hepsi ondalık KESİN eşit (fark 0)"
+      "en": "27 windows (3 symbols × 9 readings, 2026-11-06 UTC), 267,547 trades, 281 requests: v, taker buy, each minute's bought/sold, open = first trade, close = last trade → all exactly equal in decimals (difference 0)",
+      "tr": "27 pencere (3 sembol × 9 okuma, 2026-11-06 UTC), 267.547 işlem, 281 istek: hacim, alınan hacim, her dakikanın alınanı ve satılanı, açılış = ilk işlem, kapanış = son işlem → hepsi ondalığına dek eşit (fark 0)"
      }
     },
     "karar_satiri": null
