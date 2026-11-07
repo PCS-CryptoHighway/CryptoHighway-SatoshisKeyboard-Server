@@ -1,5 +1,11 @@
 # DURUM — Server
 
+## 2026-11-07 · 536 · X27 — P15 karnesine `sayilan` (iOS HESAP İSTİSNASI kalkar, KARAR 61) · dal `sk-x27-sayilan` ← sk a48474ef · **iniş orkestranın, iOS aynası 549**
+- `SikismaKarnesiSemasi.sayilan` (int ≥ 0, zorunlu) = puanı biten SEÇİMLİ çağrılar (`sonuc.sayilir`: GİT + TERS + GEÇ); YOK, süren, VOID sayılmaz. `sikismaKarnesi` hesaplar; karne kancası ve kare 5 cümlesi aynı sayıyı kullanır. Yeni TR metni yok → Onay yok.
+- Ek alan: iOS'un bugünkü çözücüsü kırılmaz. Eski saklı karneJson'da alan yok — 549 alanı isteğe bağlı çözsün (yoksa GİT+TERS+GEÇ).
+- Pilot farkı (DENETIM-INIS-IP15b): pilot `counted()` puanı süren seçimli çağrıyı da sayar; Server yalnız biteni sayar (değişmedi).
+- Kanıt: yapımcı (kilitli 12:53–12:54) tsc 0 · 6 hedefli süit 344/344 (kalip-p15, k, p15-db, p15-perp-butce, tpsl-gorunur, etiket) · pre-push 27 KAPI 862/862. Bağımsız iniş denetimi `DENETIM-INIS-X27.md` İNER: p15 17/17 (DB'siz), tsc ana+test 0, ec3a23e4 ile temiz birleşim. iOS eşi I-X27 (549) aynı saatte.
+
 ## 2026-11-07 · 541 · X34m — Onay 238 mührü (`train.ders.p02.nedir`, Y9 bulgusu) · dal `sk-x32` · **iniş orkestranın, 550 iOS aynasıyla (p02.nedir yeni TR dahil)**
 - **Onay 238** (`DENETIM-TR-ONAY-238.md`, başka göz): 1/1 ONAY, değişiklik yok; Y9 kuralı da uygun.
 - **Mühür:** satır `ek391_onaysiz_tr.txt` → `ek391_onayli.txt` (aynı commit) · `info-tr-onay.json › onaysiz.tr` = [] · `SOZ_374_INFO_ONAYSIZ` = [] · `ek-391` K6: bayt + sha256[:12] `de66133b229b` + iki defterde değil / onaylıda var.

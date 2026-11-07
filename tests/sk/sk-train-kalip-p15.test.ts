@@ -14,7 +14,7 @@ import fs from 'fs'
 import path from 'path'
 
 import type { Mum } from '../../src/features/market/klines.service'
-import { dolumUcretiP1x, type CanliFiyat, type DersSabitleri, type TurGorunumu } from '../../src/features/sk-train/kalip.arayuz'
+import { dolumUcretiP1x, type CanliFiyat, type DersSabitleri, type TrainTurDurumu, type TurGorunumu } from '../../src/features/sk-train/kalip.arayuz'
 import { cagriAraligi, isaretliP1x, pilotDolumu } from '../../src/features/sk-train/kalip/cagri'
 import {
   akisRozeti,
@@ -36,6 +36,7 @@ import {
   SikismaGorunurDurumSemasi,
   SikismaKarnesiSemasi,
   SikismaSonucSemasi,
+  type SikismaKarnesi,
 } from '../../src/features/sk-train/train.schema'
 import type { AkisOkumasi } from '../../src/features/sk-train/zorunlu-akis.okuyucu'
 
@@ -197,6 +198,31 @@ describe('R · karne, cümle, görünür durum, push', () => {
     // N2 (orkestra KARAR; bayrak kapalı → hepsi part): sıfırlı akış satırı yok, yalnız «kısmen ölçüldü»
     expect(p15Cumleleri({ kirilim: 5, ucretP1x: 799, akis: { on: { n: 0, tuttu: 0 }, off: { n: 0, tuttu: 0 }, part: { n: 5, tuttu: 3 } }, secim: { GIT: { n: 2, netP1x: -11 }, TERS: { n: 2, netP1x: 115 }, GEC: { n: 1, netP1x: null } } }).map((c) => c.anahtar))
       .toEqual(['kismi', 'git', 'ters', 'gec', 'ucret'])
+  })
+
+  it('X27 · `sayilan` = puanı biten SEÇİMLİ çağrılar (GİT + TERS + GEÇ); seçimsiz (YOK), süren ve VOID sayılmaz; karne kancası sunucu sayısını verir (istemci saymaz, KARAR 61)', () => {
+    const t = acik(1)
+    const ilk = sikismaKalibi.ilerlet(S, t, [KIRILIM])
+    const yok = sikismaKalibi.ilerlet(S, { ...t, durumVerisi: ilk.durumVerisi }, MUMLAR.slice(21, 26))
+    expect([yok.durum, (yok.sonuc as { sayilir: boolean }).sayilir]).toEqual(['KACIRILDI_GECERLI', false])
+    const yokTuru = { durum: yok.durum, ucretP1x: 0, sonuc: yok.sonuc as Record<string, unknown> }
+    const surenTuru = { durum: 'ACIK' as const, ucretP1x: 0, sonuc: null }
+    const voidTuru = { durum: 'VOID' as const, ucretP1x: 100, sonuc: { void: 'offline' } }
+    const secimli = [kapandi(1, 'GIT', ROZET_ON), kapandi(-1, 'TERS', akisRozeti(okuma(0, 0))), kapandi(1, 'GEC', null)]
+    const k = sikismaKarnesi([...secimli, yokTuru, surenTuru, voidTuru])
+    expect([k.kirilim, k.sayilan, k.secim.YOK.n]).toEqual([4, 3, 1])
+    expect(k.sayilan).toBe(k.secim.GIT.n + k.secim.TERS.n + k.secim.GEC.n)
+    expect(sikismaKarnesi([yokTuru, surenTuru, voidTuru]).sayilan).toBe(0)
+    expect(sikismaKarnesi([]).sayilan).toBe(0)
+    const ozet = (x: { durum: TrainTurDurumu; ucretP1x: number; sonuc: Record<string, unknown> | null }) => ({ ...x, oyuncuKarari: true, netP1x: null })
+    const turlar = [...secimli, yokTuru, surenTuru, voidTuru].map(ozet)
+    const ek = sikismaEkiKur({} as P15Okuyuculari)
+    const acikKarne = ek.karne!(S, { dersId: 'p15', durum: 'ACIK', baslangicP1x: 1_000_000, turlar, dersTurlari: turlar }) as SikismaKarnesi
+    expect([acikKarne.sayilan, acikKarne.kirilim, acikKarne.cumle]).toEqual([3, 4, null])
+    const bitti = ek.karne!(S, { dersId: 'p15', durum: 'BITTI', baslangicP1x: 1_000_000, turlar, dersTurlari: turlar }) as SikismaKarnesi
+    expect(bitti.sayilan).toBe(3)
+    expect(bitti.cumle![0]!.degerler.n).toEqual({ tur: 'sayi', deger: bitti.sayilan, ondalik: 0 }) // cümle de aynı sayıdan
+    expect(SikismaKarnesiSemasi.safeParse(bitti).success).toBe(true)
   })
 
   it('cümle anahtarları ve yer tutucuları ders içeriğiyle birebir (`p15.json › sonucCumleleri`, EN + TR; C-P15)', () => {

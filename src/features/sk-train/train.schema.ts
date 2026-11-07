@@ -1564,13 +1564,15 @@ const sikismaSecimSatiri = z.object({ n: z.number().int().min(0), netP1x: p1x.nu
 /**
  * `SeferDto.karne` / `araKarne` — kalıp `sikisma` (pilot kare 4 iki tablo + kare 5). `akis` = puanlanan çağrılar akış
  * sınıfına göre (N · TUT · DÖN); `secim` = seçime göre (N · NET; işlem yoksa null); toplamlar sunucuda (§3.11).
- * `cumle` sefer sürerken null; `puan` yok (KARAR 32 a/148).
+ * `cumle` sefer sürerken null; `puan` yok (KARAR 32 a/148). `sayilan` (X27) = puanı biten SEÇİMLİ çağrılar
+ * (`sonuc.sayilir`, GİT + TERS + GEÇ) — pilot «şimdiye dek sayılan»; istemci saymaz (KARAR 61).
  */
 export const SikismaKarnesiSemasi = z
   .object({
     akis: z.object({ on: sikismaSayim, off: sikismaSayim, part: sikismaSayim }).strict(),
     secim: z.object({ GIT: sikismaSecimSatiri, TERS: sikismaSecimSatiri, GEC: sikismaSecimSatiri, YOK: sikismaSecimSatiri }).strict(),
     kirilim: z.number().int().min(0),
+    sayilan: z.number().int().min(0),
     tuttu: z.number().int().min(0),
     geriDondu: z.number().int().min(0),
     brutP1x: p1x,

@@ -192,10 +192,10 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     const karne = {
       akis: { on: say, off: { n: 0, tuttu: 0, geriDondu: 0 }, part: { n: 0, tuttu: 0, geriDondu: 0 } },
       secim: { GIT: { n: 1, netP1x: 490 }, TERS: { n: 0, netP1x: null }, GEC: { n: 0, netP1x: null }, YOK: { n: 0, netP1x: null } },
-      kirilim: 1, tuttu: 1, geriDondu: 0, brutP1x: 691, ucretP1x: 201, netP1x: 490, void: { n: 0, ucretP1x: 0 }, cumle: null, puan: null,
+      kirilim: 1, sayilan: 1, tuttu: 1, geriDondu: 0, brutP1x: 691, ucretP1x: 201, netP1x: 490, void: { n: 0, ucretP1x: 0 }, cumle: null, puan: null,
     };
     expect(SikismaKarnesiSemasi.safeParse(karne).success).toBe(true);
-    for (const x of [{ ...karne, puan: 3 }, { ...karne, secim: { ...karne.secim, BEKLE: { n: 0, netP1x: null } } }, { ...karne, akis: { ...karne.akis, gap: say } }, { ...karne, bekleEngel: { n: 0 } }])
+    for (const x of [{ ...karne, puan: 3 }, { ...karne, secim: { ...karne.secim, BEKLE: { n: 0, netP1x: null } } }, { ...karne, akis: { ...karne.akis, gap: say } }, { ...karne, bekleEngel: { n: 0 } }, { ...karne, sayilan: -1 }, { ...karne, sayilan: 1.5 }, (({ sayilan: _s, ...r }) => r)(karne)])
       expect(SikismaKarnesiSemasi.safeParse(x).success).toBe(false);
   });
   it('S-P15-1 · i18n: 53 P15 anahtarı EN + TR aynı yer tutucularla; Onay 227 ONAY → defterde değil; ortak rol sözleri P03/P10/etiket anahtarlarında (kopya yok)', () => {

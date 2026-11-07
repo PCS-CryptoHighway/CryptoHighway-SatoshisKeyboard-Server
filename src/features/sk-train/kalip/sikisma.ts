@@ -341,6 +341,7 @@ export function sikismaKarnesi(turlar: readonly SikismaKarneTuru[]): Omit<Sikism
       return [s, { n: a.length, netP1x: islemNet(a) }]
     })) as SikismaKarnesi['secim'],
     kirilim: biten.length,
+    sayilan: biten.filter((r) => r.sayilir === true).length, // X27: GİT + TERS + GEÇ (YOK sayılmaz) — istemci saymaz
     tuttu: biten.filter((r) => r.tuttu === true).length,
     geriDondu: biten.filter((r) => r.tuttu === false).length,
     brutP1x: topla(islemler.map((r) => Number(r.brutP1x))),
