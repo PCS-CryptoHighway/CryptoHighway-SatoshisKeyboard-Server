@@ -22,7 +22,7 @@ b04-kalan-nakit-duz-planin	ÖLDÜ
 b05-piyasa-lehine-secimi-yazar	ÖLDÜ
 b06-void-notu-yok	ÖLDÜ
 b07-canli-yokken-deger	ÖLDÜ
-b08-siradaki-adim-kayik	ÖLDÜ
+b08-siradaki-adim-kayik	ÖLDÜ (X35: çapa `const siradakiAdimMs` satırına taşındı, yeniden koşuldu)
 b09-zil-anahtari-duz-tutara-bakar	ÖLDÜ
 b10-zil-acilis-adimini-da-yazar	ÖLDÜ
 b11-ucret-defterden-degil	ÖLDÜ
@@ -39,4 +39,12 @@ c01-kart-yayma-p14te-dolu	ÖLDÜ
 c02-kart-adim-4h-uretir	ÖLDÜ (S-P14-2cm; önceki c02 «P06'da dolu» kanca daraltılınca eşdeğer oldu — P06 sabitleri p14Sabitleri'nde atar → null)
 c03-kart-suresi-adimi-saymaz	ÖLDÜ
 c04-kart-adim-araligi-denetlenmez	ÖLDÜ
-öldü 38 / 39 · eşdeğer 1 · yaşayan 0
+# X35 · 2026-11-07 · Server-p07 sk-x35 · kilitli · test:file (CLAUDE.md 5b: test-izole.sh reset'i kullanılmaz) · 7 yeni + b08 yeniden
+x01-kayit-kurali-gevsek	ÖLDÜ
+x02-kayit-bayragi-void-disi	ÖLDÜ
+x03-sayac-her-notu-void-sayar	ÖLDÜ
+x04-cevrimdisi-gecikmesiz	ÖLDÜ
+x05-cevrimdisi-bitmis-turda-dolu	ÖLDÜ
+x06-cevrimdisi-bitiste-baslangic	ÖLDÜ
+x07-karne-kayit-sayaci-ayri-kural	ÖLDÜ
+öldü 45 / 46 · eşdeğer 1 · yaşayan 0

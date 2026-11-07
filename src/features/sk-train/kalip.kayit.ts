@@ -220,7 +220,7 @@ import {
 } from './sonuc.cumlesi';
 import { ARALIK_MS, zamanaYaymaAnlik, zamanaYaymaKalibi, zamanaYaymaSiradakiOlayMs, type ParcaDolumu, type ZamanaYaymaDurumu, type ZamanaYaymaSonucu } from './kalip/zamana-yayma';
 import { p14KipiMi, zamanaYaymaKipi } from './kalip/zamana-yayma-kip';
-import { p14Gostergesi, p14IstemciTurAc, p14Onizlemesi, p14PlanAnlik, p14Sabitleri, p14SiradakiOlayMs, type P14Durumu, type P14Sonucu } from './kalip/zamana-yayma-p14';
+import { P14_CEVRIMDISI_GECIKMESI_MS, p14Gostergesi, p14IstemciTurAc, p14KayittanMi, p14Onizlemesi, p14PlanAnlik, p14Sabitleri, p14SiradakiOlayMs, type P14Durumu, type P14Sonucu } from './kalip/zamana-yayma-p14';
 import type { IstemciTurBaglami, IstemciTurEylemi, KalipEki, KalipZilOlayi, KarneGirdisi, KayitliKalip, OnizlemeBaglami, SeferTurOzeti } from './tur.service';
 import type { SureSabitDegerleri, YarimTurSuresi } from './kalip/sure.tavani';
 
@@ -729,19 +729,22 @@ export function p14GorunurDurum(sabitler: DersSabitleri, d: P14Durumu, canli?: C
   if (!grafik) throw new RangeError(`train: koşu grafiği aralığı yok: ${d.iv}`);
   const flat = p14PlanAnlik(d, 'flat', c ? c.fiyat : null);
   const paced = p14PlanAnlik(d, 'paced', c ? c.fiyat : null);
+  const siradakiAdimMs = d.k < d.n ? d.startAt + d.k * d.ivMs : null;
   return P14GorunurDurumSemasi.parse({
     kip: 'p14',
     plan: { sembol: d.sym, tutar: d.amount, adim: d.n, aralik: d.iv, baslangic: d.start, secim: d.pick },
     adim: d.k, toplamAdim: d.n, baslangicMs: d.startAt, planBitisMs: d.endAt, turBitisMs: acik ? null : kapandiMs,
-    siradakiAdimMs: d.k < d.n ? d.startAt + d.k * d.ivMs : null,
+    siradakiAdimMs,
     dip: c ? Math.min(d.low, c.fiyat) : d.low,
     tepe: c ? Math.max(d.high, c.fiyat) : d.high,
     planlar: { flat, paced },
     adimlar: d.adimlar.map((a) => ({
       k: a.k, planMs: a.planMs, zamanMs: a.t, fiyat: a.p, kaynak: a.kaynak, puan: a.puan, gun: a.gun, pay: a.pay,
-      aP1x: Math.round(a.aUsd * 100), bP1x: Math.round(a.bUsd * 100), not: a.not,
+      aP1x: Math.round(a.aUsd * 100), bP1x: Math.round(a.bUsd * 100), not: a.not, kayit: p14KayittanMi(a.kaynak),
     })),
     nakitTukendiAdim: d.B.dry,
+    defterSayaci: { adim: d.adimlar.length, void: d.adimlar.filter((a) => a.not === 'void').length },
+    cevrimdisiSatirMs: acik ? (siradakiAdimMs ?? d.endAt) + P14_CEVRIMDISI_GECIKMESI_MS : null,
     fark: c ? paced.net! - flat.net! : null,
     gosterge: c ? p14Gostergesi(d.gunler, c, c.zamanMs, p14Sabitleri(sabitler)) : null,
     grafik: { aralik: grafik, baslangicMs: d.startAt },

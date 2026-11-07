@@ -1130,7 +1130,8 @@ const P14KararSemasi = P14PlanSecimiSemasi.extend({ secim: z.enum(P14_PLAN_ANAHT
 /**
  * Dolum defteri satırı (pilot kare 3 `row`). `planMs` = plan saati T_k; `zamanMs`/`fiyat` dolum örneği (VOID adımda null).
  * `puan`/`gun` dolum anından ÖNCE kapanmış günlerle (gösterge yoksa null). `pay` hızlı planın payı (%); `aP1x`/`bP1x` iki
- * planın bu adımda harcadığı tutar (cent; ücret hariç). `kaynak` motorun etiketi (`void` = kayıt gelmedi).
+ * planın bu adımda harcadığı tutar (cent; ücret hariç). `kaynak` motorun etiketi (`void` = kayıt gelmedi). `kayit` (X35, KARAR 61)
+ * defterin «kayıt» etiketi: dolum borsa kaydından (`p14KayittanMi`; karnenin `kayittanAdim` kuralı) — istemci `kaynak`ı yorumlamaz.
  */
 export const P14AdimSatiriSemasi = z
   .object({
@@ -1145,6 +1146,7 @@ export const P14AdimSatiriSemasi = z
     aP1x: p1x.nonnegative(),
     bP1x: p1x.nonnegative(),
     not: z.enum(P14_ADIM_NOTLARI).nullable(),
+    kayit: z.boolean(),
   })
   .strict();
 
@@ -1172,6 +1174,10 @@ const P14PlanSatiriSemasi = z
  * P06'nınki: canlı fiyat yoksa ya da tur bittiyse `canli`, `planlar.*.deger`/`net`, `fark` ve `gosterge` null. `siradakiAdimMs`
  * bütün adımlar işlenince null (bitiş `planBitisMs`'ten sonraki ilk gerçek örnekte). `gosterge` = canlı fiyatın şimdiki puanı
  * (turun kapanmış günleriyle; gün az ya da σ = 0 → null).
+ * X35 (KARAR 61: istemci türetmez): `defterSayaci` = pilot `run-defter-say` (:603; satır sayısı · VOID satır sayısı).
+ * `cevrimdisiSatirMs` = OFFLINE adım satırının gösterilebileceği ilk an: bekleyen olay (sıradaki adım, yoksa plan bitişi) +
+ * `P14_CEVRIMDISI_GECIKMESI_MS` (pilot :591 `dueAt + 60e3`); tur bittiyse null. İstemci yalnız sunucu saatiyle karşılaştırır ve
+ * satırı bağlantı yokken gösterir.
  */
 export const P14GorunurDurumSemasi = z
   .object({
@@ -1188,6 +1194,8 @@ export const P14GorunurDurumSemasi = z
     planlar: z.object({ flat: P14PlanSatiriSemasi, paced: P14PlanSatiriSemasi }).strict(),
     adimlar: z.array(P14AdimSatiriSemasi),
     nakitTukendiAdim: z.number().int().nonnegative().nullable(),
+    defterSayaci: z.object({ adim: z.number().int().nonnegative(), void: z.number().int().nonnegative() }).strict(),
+    cevrimdisiSatirMs: ms.nullable(),
     fark: dolar.nullable(),
     gosterge: P14GostergeSemasi.nullable(),
     grafik: z.object({ aralik: z.enum(KOSU_GRAFIGI_ARALIKLARI), baslangicMs: ms }).strict(),

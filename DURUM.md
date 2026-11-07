@@ -1,5 +1,15 @@
 # DURUM — Server
 
+## 2026-11-07 · 542 · X35 (Server) — P14 istemci türetmeleri sunucuya (KARAR 61): defter «kayıt» bayrağı · defter sayacı · OFFLINE satır anı · dal `sk-x35` ← sk 77e2b8eb · **iniş orkestranın, iOS aynası 549**
+- **Kaynak:** `DENETIM-INIS-IP14b.md` not 2 (a)(b) + not 3 (pilot :591 `dueAt + 60e3`). Yeni TR metni yok → Onay yok.
+- `P14AdimSatiriSemasi.kayit` (bool, zorunlu) = `p14KayittanMi(kaynak)` (`aggTrade` öneki). Tek kural: karnenin `kayittanAdim` sayacı da aynı fonksiyonu çağırır. iOS `kaynak.hasPrefix("aggTrade")` yerine bunu okur.
+- `P14GorunurDurumSemasi.defterSayaci` {adim, void} = pilot `run-defter-say` (:603): satır sayısı · `not === 'void'` satır sayısı. iOS çoğulu `p14.defter.sayac` bu iki sayıyla.
+- `P14GorunurDurumSemasi.cevrimdisiSatirMs` = açık turda (sıradaki adım, yoksa plan bitişi) + `P14_CEVRIMDISI_GECIKMESI_MS` (60 sn = kaydın 1m mumu kapanır); tur bitince null; canlı fiyattan bağımsız. iOS «ÇEVRİMDIŞI: adım bekler» satırını yalnız sunucu saati ≥ bu an VE bağlantı yokken gösterir (pilot eşliği; bugün hemen gösteriyor).
+- Ek alanlar: eski saklı veri yok (görünür durum her istekte üretilir); iOS çözücüsü kırılmaz.
+- Testler: `sk-train-p14-gorunur` G · X35 (6 kaynak çeşidi, `xaggTrade` dahil · VOID sayacı · kayittanAdim = bayrak toplamı · 60 sn · bitişte planBitis+60 sn · kapalı turda null · boş defter 0·0). Mutasyon `train_p14_mutasyon.py` x01–x07 (+ b08 çapası yeni satıra).
+- Yan düzeltme: `train_p14_mutasyon.py` artık `test:file` ile koşar (`test-izole.sh` gömülü onay dizesiyle `prisma migrate reset` çağırıyordu — CLAUDE.md 5b).
+- Kanıt (kilitli 14:03 öncesi): tsc src + tests 0 · P14 saf 4 süit 92/92 · hedefli 12 süit 473/473 · geniş `sk-train*` + `soz*` + `tr-dilim*` 63 süit 1712/1712 · mutasyon x01–x07 + b08 **8/8 öldü** (karne 45/46, eşdeğer 1) · pre-push 27 KAPI KIRMIZI YOK.
+
 ## 2026-11-07 · 536 · X28 (Server) — ortak defter başlığı sözleşmesi: GEÇ «—» (P03+P15) + VOID olay satırında giriş ücreti · dal `sk-x28` ← sk 1cc78ee2 · **iniş orkestranın, iOS aynası 549**
 - **Ürün kodu değişmedi; veri zaten sunucuda.** Yalnız sözleşme testleri eklendi. Yeni TR metni yok → Onay yok.
 - **GEÇ / işlemsiz tur:** tur `netP1x` 0 kalır (sefer bakiyesine katkı; motor «KAPANDI tamsayı net» kuralı, P16 K5 emsali). «İşlem yok» bilgisi `sonuc.islem` false + `sonuc.netP1x` null (P03 `cagri` ve P15 `sikisma` aynı adlar). iOS başlıkta neti `sonuc.islem == false` iken «—» çizer (pilot P15 `pnl` null → «—»).

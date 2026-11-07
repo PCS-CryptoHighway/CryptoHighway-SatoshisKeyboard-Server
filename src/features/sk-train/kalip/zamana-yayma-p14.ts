@@ -49,6 +49,17 @@ export type P14PlanId = (typeof P14_PLANLAR)[number]
 export const P14_NOTLARI = ['nogauge', 'nobuy', 'dry', 'void'] as const
 export type P14Notu = (typeof P14_NOTLARI)[number]
 
+/**
+ * X35 (KARAR 61: istemci türetmez) — defter satırının «kayıt» etiketi: dolum borsa kaydından (`aggTrade…` örneği) mı. Tek kural:
+ * karnenin `kayittanAdim` sayacı ve görünür durumun satır bayrağı bunu çağırır.
+ */
+export const p14KayittanMi = (kaynak: string): boolean => kaynak.startsWith('aggTrade')
+/**
+ * X35 — OFFLINE adım satırı gecikmesi (pilot :474/:591 `dueAt + 60e3`): adımın kaydı (1m mum) vadeden bir dakika sonra kapanır;
+ * o ana dek adım canlı fiyat bekler, sonra «ÇEVRİMDIŞI: adım bekler» satırı çıkar.
+ */
+export const P14_CEVRIMDISI_GECIKMESI_MS = DAKIKA_MS
+
 // ─── SABİTLER ───────────────────────────────────────────────────────────────
 
 function liste(s: DersSabitleri, ad: string): string[] {
@@ -405,7 +416,7 @@ export function p14Sonucla(r: P14Durumu, p: number, t: number, kaynak: string, k
     adimSayisi: r.n,
     ucuzAdim: r.adimlar.filter((a) => a.puan !== null && a.puan <= k14.alimBolgesi).length,
     voidAdim: r.adimlar.filter((a) => a.not === 'void').length,
-    kayittanAdim: r.adimlar.filter((a) => a.kaynak.startsWith('aggTrade')).length,
+    kayittanAdim: r.adimlar.filter((a) => p14KayittanMi(a.kaynak)).length,
     nakitTukendiAdim: r.B.dry,
     adimlar: r.adimlar,
     netP1x: s.netP1x, ucretP1x: s.ucretP1x,

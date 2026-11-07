@@ -21,10 +21,12 @@ import type { Mum } from '../../src/features/market/klines.service'
 import type { CanliFiyat, DersSabitleri } from '../../src/features/sk-train/kalip.arayuz'
 import { p14GorunurDurum, p14Karnesi, p14OlayZilleri, trainKalipKaydi } from '../../src/features/sk-train/kalip.kayit'
 import {
+  P14_CEVRIMDISI_GECIKMESI_MS,
   p14AdimDoldur,
   p14AdimVoid,
   p14Gostergesi,
   p14Kalibi,
+  p14KayittanMi,
   p14Sabitleri,
   p14Sonucla,
   p14YeniDurum,
@@ -322,6 +324,33 @@ describe('S-P14-2b · G · görünür durum (pilot kare 3) + zil (K8) + T9', () 
     expect(g.adimlar.filter((a) => a.not === 'dry').map((a) => a.k)[0]).toBe(v.ozet.B.dry)
     const ek = kayit().gorunurDurum!(SB, { durum: 'ACIK', durumVerisi: dv, kapandiMs: null } as Herhangi, canli)
     expect(ek).toEqual(p14GorunurDurum(SB, dv, canli, true))
+  })
+
+  it('X35 · KARAR 61: «kayıt» bayrağı, defter sayacı ve OFFLINE satır anı sunucudan; istemci `kaynak`ı yorumlamaz, satır saymaz', () => {
+    const kopya = structuredClone(dv) as P14Durumu
+    const kaynaklar = ['aggTrade:42', 'canli', 'void', 'xaggTrade', 'aggTrade', 'mum']
+    kopya.adimlar.forEach((a, i) => { a.kaynak = kaynaklar[i % kaynaklar.length]! })
+    kopya.adimlar[2]!.not = 'void'
+    kopya.adimlar[7]!.not = 'void'
+    const g = p14GorunurDurum(SB, kopya, canli, true)
+    P14GorunurDurumSemasi.parse(g)
+    expect(g.adimlar.map((a) => a.kayit)).toEqual(kopya.adimlar.map((_, i) => [true, false, false, false, true, false][i % 6]))
+    expect(g.adimlar.map((a) => a.kayit)).toEqual(kopya.adimlar.map((a) => p14KayittanMi(a.kaynak)))
+    expect(g.defterSayaci).toEqual({ adim: 12, void: 2 })
+    // tek kural: karnenin kayittanAdim sayacı satır bayraklarının toplamı
+    expect(p14Sonucla(kopya, 80, kopya.endAt, 'canli', S).kayittanAdim).toBe(g.adimlar.filter((a) => a.kayit).length)
+    // OFFLINE satır anı = bekleyen olay + 60 sn (pilot :591); canlı fiyattan bağımsız; tur bitince null
+    expect(P14_CEVRIMDISI_GECIKMESI_MS).toBe(60_000)
+    expect(g.cevrimdisiSatirMs).toBe(g.siradakiAdimMs! + 60_000)
+    expect(p14GorunurDurum(SB, kopya, null, true).cevrimdisiSatirMs).toBe(g.cevrimdisiSatirMs)
+    expect(p14GorunurDurum(SB, kopya, canli, false, 1_790_000_000_000).cevrimdisiSatirMs).toBeNull()
+    const tam = motor(v).durumlar
+    const sonAdim = p14GorunurDurum(SB, tam[tam.length - 2]!, null, true)
+    expect([sonAdim.siradakiAdimMs, sonAdim.cevrimdisiSatirMs]).toEqual([null, v.cfg.bitisMs + 60_000])
+    expect(sonAdim.defterSayaci).toEqual({ adim: 30, void: v.ozet.voids })
+    // boş defter: sayaç 0 · 0
+    const bos = { ...structuredClone(dv), adimlar: [] } as P14Durumu
+    expect(p14GorunurDurum(SB, bos, null, true).defterSayaci).toEqual({ adim: 0, void: 0 })
   })
 
   it('zil (K8): adım başına tek kayıt; hızlı aldıysa «iki plan aldı», almadıysa «yalnız düz aldı», VOID «kayıt yok»; açılış adımı zil değil', () => {

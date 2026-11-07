@@ -65,8 +65,8 @@ MUTANTLAR = [
      'return r.voidAdim > 99 ?', G + D),
     ('b07-canli-yokken-deger', K, "const flat = p14PlanAnlik(d, 'flat', c ? c.fiyat : null);",
      "const flat = p14PlanAnlik(d, 'flat', d.low);", G + D),
-    ('b08-siradaki-adim-kayik', K, 'siradakiAdimMs: d.k < d.n ? d.startAt + d.k * d.ivMs : null,',
-     'siradakiAdimMs: d.k < d.n ? d.startAt + (d.k + 1) * d.ivMs : null,', G + D),
+    ('b08-siradaki-adim-kayik', K, 'const siradakiAdimMs = d.k < d.n ? d.startAt + d.k * d.ivMs : null;',
+     'const siradakiAdimMs = d.k < d.n ? d.startAt + (d.k + 1) * d.ivMs : null;', G + D),
     ('b09-zil-anahtari-duz-tutara-bakar', K, "a.bUsd > 0 ? 'train:p14.olay.adim.iki'",
      "a.aUsd > 0 ? 'train:p14.olay.adim.iki'", G + D),
     ('b10-zil-acilis-adimini-da-yazar', K, 'return s.adimlar.slice(once).map((a) => {',
@@ -100,6 +100,21 @@ MUTANTLAR = [
      "|| mumSecimi !== null ? null", TK),
     ('c04-kart-adim-araligi-denetlenmez', K, "!(ADIM_ARALIKLARI as readonly string[]).includes(a.aralik)",
      "false", T),
+    # x: X35 (KARAR 61) — «kayıt» bayrağı · defter sayacı · OFFLINE satır anı sunucudan
+    ('x01-kayit-kurali-gevsek', P, "export const p14KayittanMi = (kaynak: string): boolean => kaynak.startsWith('aggTrade')",
+     "export const p14KayittanMi = (kaynak: string): boolean => kaynak.includes('aggTrade')", G),
+    ('x02-kayit-bayragi-void-disi', K, 'kayit: p14KayittanMi(a.kaynak)',
+     "kayit: a.kaynak !== 'void'", G),
+    ('x03-sayac-her-notu-void-sayar', K, "void: d.adimlar.filter((a) => a.not === 'void').length",
+     'void: d.adimlar.filter((a) => a.not !== null).length', G),
+    ('x04-cevrimdisi-gecikmesiz', P, 'export const P14_CEVRIMDISI_GECIKMESI_MS = DAKIKA_MS',
+     'export const P14_CEVRIMDISI_GECIKMESI_MS = 0', G),
+    ('x05-cevrimdisi-bitmis-turda-dolu', K, 'cevrimdisiSatirMs: acik ? (siradakiAdimMs ?? d.endAt)',
+     'cevrimdisiSatirMs: true ? (siradakiAdimMs ?? d.endAt)', G),
+    ('x06-cevrimdisi-bitiste-baslangic', K, '(siradakiAdimMs ?? d.endAt) + P14_CEVRIMDISI_GECIKMESI_MS',
+     '(siradakiAdimMs ?? d.startAt) + P14_CEVRIMDISI_GECIKMESI_MS', G),
+    ('x07-karne-kayit-sayaci-ayri-kural', P, 'kayittanAdim: r.adimlar.filter((a) => p14KayittanMi(a.kaynak)).length,',
+     "kayittanAdim: r.adimlar.filter((a) => a.kaynak !== 'void' && a.kaynak !== 'canli').length,", G),
 ]
 
 
@@ -120,7 +135,8 @@ def main() -> int:
                 print(f'{ad}\tDERLENMEDİ', flush=True)
                 sonuc.append(False)
                 continue
-            r = subprocess.run(['bash', 'scripts/test-izole.sh', *testler], capture_output=True, text=True)
+            # CLAUDE.md 5b: test-izole.sh `prisma migrate reset` (AI onay kapısı) çağırır → yalnız test:file (DB'ye `migrate deploy` uygulanmış).
+            r = subprocess.run(['npm', 'run', '-s', 'test:file', '--', *testler], capture_output=True, text=True)
             olu = r.returncode != 0
             print(f"{ad}\t{'ÖLDÜ' if olu else 'YAŞADI'}", flush=True)
             sonuc.append(olu)
