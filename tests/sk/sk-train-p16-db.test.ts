@@ -7,17 +7,20 @@
  *  · oyuncu: istemci tur açma 400; liste dışı yol 400; seçim dört yoldan biri; süre sonrası 409; çevrimdışı 409.
  * Mumlar pilot birim vakası (elle hesaplanabilir sentetik dizi; ürün verisi değil).
  */
+import axios from 'axios'
 import fs from 'fs'
 import os from 'os'
 import path from 'path'
 
 import prisma from '../../src/core/config/db'
 import type { Mum } from '../../src/features/market/klines.service'
+import { P16_SPOT_TAVANI, SPOT_BEKLE_ANAHTARI, spotAgirlikAnahtari } from '../../src/features/market/spot.butce'
 import { TAZE_MS } from '../../src/features/sk-onboarding/strike.fiyat'
 import { trainIcerigiOku, trainSemaJson, type TrainIcerigi } from '../../src/features/sk-train/icerik.yukleyici'
 import type { CanliFiyat } from '../../src/features/sk-train/kalip.arayuz'
 import { itkiKalibi } from '../../src/features/sk-train/kalip/itki'
 import { itkiEkiKur } from '../../src/features/sk-train/kalip.kayit'
+import { binanceMumKaynagi } from '../../src/features/sk-train/mum.service'
 import { p16BellekleriniSil } from '../../src/features/sk-train/p16.okuma'
 import type { TrainSinyalBildirici, TrainTurOlayiBildirimi } from '../../src/features/sk-train/sinyal.service'
 import { P16_YENIDEN_DENEME_MS, TrainSunucuIsleri } from '../../src/features/sk-train/sunucu.isleri'
@@ -266,6 +269,47 @@ describe('D · P16 sunucu işi + motor (DB)', () => {
     const { sefer } = await svc.seferAc(UID, 'X16', 'en')
     expect((await yeniIsler().tikle(new Date(simdi))).p16).toBe(1)
     expect((await prisma.skTrainTur.findMany({ where: { seferId: sefer.id } })).map((t) => t.sembol)).toEqual(['ETHUSDT'])
+  })
+
+  it('X43 (N1/N2) · P16 işi İLK okumayı da ortak spot kapısından yapar (p16Mumlar): sayaç tavanda → istek yok, kapanış yanmaz; açılınca yeniden deneme okur ve sayaca yazar; 429 → Retry-After beklemesi; ortak `mumlar` P16 için kullanılmaz', async () => {
+    diziler = { BTCUSDT: { itki: true, delik: false } }
+    const depo = new Map<string, string>()
+    const art = async (k: string, n: number) => { const v = Number(depo.get(k) ?? 0) + n; depo.set(k, String(v)); return v }
+    const redis = { get: async (k: string) => depo.get(k) ?? null, set: async (k: string, v: string) => (depo.set(k, v), 'OK'), incrBy: art, decrBy: (k: string, n: number) => art(k, -n), pExpire: async () => true }
+    const p16Mumlar = binanceMumKaynagi('https://data-api.binance.vision/api/v3/klines', { redis: redis as never, saat: () => simdi, tavan: P16_SPOT_TAVANI, ne: 'p16-klines', kapi: 'spot' })
+    let cevap: 'tamam' | '429' = 'tamam'
+    const get = jest.spyOn(axios, 'get').mockImplementation(async (_u: string, c?: { params?: { symbol: string; startTime: number; limit: number } }) => {
+      if (cevap === '429') throw Object.assign(new Error('429'), { response: { status: 429, headers: { 'retry-after': '7' } } })
+      const p = c!.params!
+      return { status: 200, headers: { 'x-mbx-used-weight-1m': '9' }, data: dizi(p.symbol).filter((m) => m.openTime >= p.startTime).slice(0, p.limit).map((m) => [m.openTime, String(m.open), String(m.high), String(m.low), String(m.close), String(m.volume), m.closeTime]) }
+    })
+    try {
+      const { sefer } = await svc.seferAc(UID, 'X16', 'en')
+      const isler = new TrainSunucuIsleri({
+        db: prisma, servis: svc, icerik: () => ICERIK, mumlar: mumlar as never, canli: { son: async (s: string) => (canliVar ? canliFiyat(s) : null) } as never, tazeMs: TAZE_MS, bildirici,
+        p16Butce: async (t) => (butceSoruldu.push(t), butce), p16Mumlar,
+      })
+      const t0 = simdi
+      depo.set(spotAgirlikAnahtari(t0), String(P16_SPOT_TAVANI - 1)) // ilk okuma: ayırma tavanı geçer
+      expect((await isler.tikle(new Date(t0))).p16).toBe(0)
+      expect([get.mock.calls.length, depo.get(spotAgirlikAnahtari(t0))]).toEqual([0, String(P16_SPOT_TAVANI - 1)]) // istek yok, ayırma geri alındı
+      depo.clear()
+      simdi = t0 + P16_YENIDEN_DENEME_MS
+      expect((await isler.tikle(new Date(simdi))).p16).toBe(1) // kapanış yanmadı: yeniden deneme okudu
+      expect(get.mock.calls.length).toBeGreaterThan(0)
+      expect(Number(depo.get(spotAgirlikAnahtari(simdi)))).toBe(9 + 2 * (get.mock.calls.length - 1)) // ilk okuma 2 → başlık 9'a düzeltir; sonrakiler +2 (başlık küçük: sayaç set ile ezilmez)
+      expect((await prisma.skTrainTur.findMany({ where: { seferId: sefer.id } })).map((t) => t.sembol)).toEqual(['BTCUSDT'])
+      expect(istekler).toEqual([]) // ortak `mumlar` (P02/P03/P05) P16 için okunmadı
+      cevap = '429'
+      expect(await p16Mumlar.getir('ETHUSDT', '15m', T0, 1)).toBeNull()
+      expect(Number(depo.get(SPOT_BEKLE_ANAHTARI))).toBe(simdi + 7_000)
+      const n = get.mock.calls.length
+      cevap = 'tamam'
+      expect(await p16Mumlar.getir('ETHUSDT', '15m', T0, 1)).toBeNull() // bekleme sürüyor: kaynağa gidilmez
+      expect(get.mock.calls.length).toBe(n)
+    } finally {
+      get.mockRestore()
+    }
   })
 
   it('oyuncu: istemci tur açma 400; liste dışı yol 400; dört yoldan biri kabul; süre sonrası 409; çevrimdışı 409', async () => {

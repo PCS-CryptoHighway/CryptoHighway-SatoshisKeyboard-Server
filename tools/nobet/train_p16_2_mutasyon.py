@@ -13,7 +13,7 @@ SI = 'src/features/sk-train/sunucu.isleri.ts'
 KL = 'src/features/sk-train/kalip/itki.ts'
 OK = 'src/features/sk-train/p16.okuma.ts'
 SI = 'src/features/sk-train/sunucu.isleri.ts'
-TEST = ['tests/sk/sk-train-kalip-p16.test.ts', 'tests/sk/sk-train-p16-db.test.ts']
+TEST = ['tests/sk/sk-train-kalip-p16.test.ts', 'tests/sk/sk-train-p16-db.test.ts', 'tests/sk/sk-train-spot-butce.test.ts']  # X43: b05 kapısı spot.butce'de
 
 MUTANTLAR = [
     ('a01-atr-dilimi-kayik', KL, "atr = wilderAtr(mumlar.slice(i - c.atrLook, i), c.atrN)", "atr = wilderAtr(mumlar.slice(i - c.atrLook + 1, i + 1), c.atrN)"),
@@ -37,14 +37,15 @@ MUTANTLAR = [
     ('b02-canli-denetimi-yok', SI, "        if (!canliTazeMi(fiyat, t, this.o.tazeMs)) continue; // okunmadı", "        if (!fiyat) continue; // okunmadı"),
     ('b03-gec-acilis-sinirsiz', SI, "      if (t >= hazir + c.ivMs + MUM_GECIKME_MS + c.kararMs) continue;", "      if (t < 0) continue;"),
     ('b04-null-bellekte-degil', OK, "  p.catch(() => piyasaMemo.delete(anahtar));", "  p.then((x) => { if (x === null) piyasaMemo.delete(anahtar); }).catch(() => piyasaMemo.delete(anahtar));"),
-    ('b05-spot-tavan-agirliksiz', OK, "kullanilan + SPOT_KLINES_AGIRLIGI > P16_SPOT_TAVANI", "kullanilan > P16_SPOT_TAVANI"),
+    # X43: kapı ortak modülde (`market/spot.butce.ts › spotKapisiAcikMi`); P16 yeniden denemesi onu sorar.
+    ('b05-spot-tavan-agirliksiz', 'src/features/market/spot.butce.ts', "if (Number.isFinite(kullanilan) && kullanilan + agirlik > tavan) return false;", "if (Number.isFinite(kullanilan) && kullanilan > tavan) return false;"),
     # X37 (N7): ağ hatasında tek yeniden deneme
     ('c01-ag-hatasi-yakar', SI, "        if (!mumlar && kaynakHatasi && !yeniden) {", "        if (!mumlar && kaynakHatasi && !yeniden && t < 0) {"),
     ('c02-sinirsiz-deneme', SI, "        if (!mumlar && kaynakHatasi && !yeniden) {", "        if (!mumlar && kaynakHatasi) {"),
     ('c03-delik-de-denenir', SI, "            if (r === null) kaynakHatasi = true;", "            kaynakHatasi = true;"),
     ('c04-bekleme-yok', SI, "        if (yeniden && t < deneme!.sonrakiMs) continue;", "        if (yeniden && t < 0) continue;"),
     ('c05-butce-sorulmaz', SI, "        if (yeniden && this.o.p16Butce && !(await this.o.p16Butce(t))) continue;", "        if (yeniden && this.o.p16Butce && t < 0) continue;"),
-    ('c06-istisna-hata-sayilmaz', SI, "const r = await this.o.mumlar.getir(s0, a0, b0, l0).catch(() => null);", "const r = await this.o.mumlar.getir(s0, a0, b0, l0).catch(() => [] as Mum[]);"),
+    ('c06-istisna-hata-sayilmaz', SI, "const r = await (this.o.p16Mumlar ?? this.o.mumlar).getir(s0, a0, b0, l0).catch(() => null);", "const r = await (this.o.p16Mumlar ?? this.o.mumlar).getir(s0, a0, b0, l0).catch(() => [] as Mum[]);"),
 ]
 
 

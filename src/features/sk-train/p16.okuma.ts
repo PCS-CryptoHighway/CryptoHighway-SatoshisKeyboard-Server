@@ -14,6 +14,7 @@ import logger from '../../core/config/logger';
 import redisClient from '../../core/config/redis';
 import type { Mum } from '../market/klines.service';
 import { wilderAtr } from './atr';
+import { P16_SPOT_TAVANI, SPOT_KLINES_AGIRLIGI, spotAyir, spotCevapYaz, spotKapisiAcikMi, type SpotRedisi } from '../market/spot.butce';
 import { BINANCE_AJANI } from './binance.ajani';
 import { piyasaYollari, type ItkiMumu, type ItkiSabitleri, type ItkiSonucYolu } from './kalip/itki';
 
@@ -28,54 +29,44 @@ export interface P16Okuyuculari {
   acikMum(sembol: string, aralik: string, acilisMs: number): Promise<AcikMum | null>;
 }
 
-// ─── Spot ağırlık bütçesi (Ş2; P15-M2 `market:fapi` emsali — spot sayacı yoktu, açıldı) ─────────────
+// ─── Spot ağırlık bütçesi — X43: ortak spot kapısı `market/spot.butce.ts` (tek IP sayacı, iki host; atomik) ─────────────
 
+export { P16_SPOT_TAVANI, SPOT_BEKLE_ANAHTARI, SPOT_KLINES_AGIRLIGI, spotAgirlikAnahtari } from '../market/spot.butce';
+
+/**
+ * API okuyucusunun ucu. `data-api.binance.vision` ile aynı IP sayacını paylaşır (ölçüldü, `spot.butce.ts`); sayaç host'tan
+ * bağımsız tek anahtardır.
+ */
 export const SPOT_KLINES = 'https://api.binance.com/api/v3/klines';
-/** Spot `klines` ağırlığı (limit 1–1000: 2; Binance REQUEST_WEIGHT). */
-export const SPOT_KLINES_AGIRLIGI = 2;
-/** Spot IP sınırı 6000/dk (`derinlik.ts` › AGIRLIK_TAVANI_DK); P16 yarısını aşmaz (P02/P03/P05 hatları ve derinliğe pay). */
-export const P16_SPOT_TAVANI = 3000;
-export const SPOT_BEKLE_ANAHTARI = 'market:spot:bekle';
-export const spotAgirlikAnahtari = (simdiMs: number) => `market:spot:agirlik:${Math.floor(simdiMs / 60_000)}`;
 
 export interface P16SpotOrtami {
-  redis: Pick<typeof redisClient, 'get' | 'set'>;
+  redis: SpotRedisi;
   getir(url: string, params: Record<string, string | number>): Promise<{ status: number; headers: unknown; data: unknown }>;
   saat(): number;
 }
 
 export function varsayilanP16SpotOrtami(): P16SpotOrtami {
   return {
-    redis: redisClient,
+    redis: redisClient as unknown as SpotRedisi,
     getir: (url, params) => axios.get(url, { params, headers: { 'User-Agent': 'CryptoHighway-Server/Proxy' }, httpsAgent: BINANCE_AJANI, timeout: 10_000, validateStatus: () => true }),
     saat: () => Date.now(),
   };
 }
 
 /**
- * Spot bütçe kapısı (tek yer): borsa bekletiyorsa ya da bu dakikanın sayacı + bir klines ağırlığı P16 tavanını aşıyorsa false.
- * Sayaç okunamazsa true (sayaç yalnız fren; okunamaması isteği durdurmaz — S-P16-2 Ş2 kuralı aynen). X37: sunucu işinin
- * ağ hatası sonrası yeniden denemesi de bu kapıdan geçer.
+ * P16 spot kapısı (salt okuma): borsa bekletiyorsa ya da bu dakikanın ORTAK spot sayacı + bir klines ağırlığı P16 tavanını
+ * aşıyorsa false; sayaç okunamazsa true. X37: sunucu işinin yeniden denemesi bunu sorar (bütçe kapalıyken kapanış
+ * yakılmasın). X43 N1/N2: işin kendi okumaları da (ilk okuma dahil) aynı sayaçtan `spotAyir` ile geçer (worker `p16Mumlar`).
  */
-export async function spotButcesiVarMi(redis: P16SpotOrtami['redis'], simdi: number): Promise<boolean> {
-  try {
-    const bekle = Number(await redis.get(SPOT_BEKLE_ANAHTARI));
-    if (Number.isFinite(bekle) && bekle > simdi) return false;
-    const kullanilan = Number((await redis.get(spotAgirlikAnahtari(simdi))) ?? 0);
-    if (Number.isFinite(kullanilan) && kullanilan + SPOT_KLINES_AGIRLIGI > P16_SPOT_TAVANI) {
-      logger.warn('sk.train.p16_spot_budget', { kullanilan, tavan: P16_SPOT_TAVANI });
-      return false;
-    }
-  } catch (err) {
-    logger.warn('sk.train.p16_spot_budget_read_failed', { err: String(err) });
-  }
-  return true;
+export async function spotButcesiVarMi(redis: Pick<SpotRedisi, 'get'>, simdi: number): Promise<boolean> {
+  return spotKapisiAcikMi(redis, simdi, SPOT_KLINES_AGIRLIGI, P16_SPOT_TAVANI);
 }
 
-/** Bütçeli spot klines: bekleme ya da sayaç + 2 > tavan → istek yok (null); başlık sayacı düzeltir; 429/418 → bekleme. */
+/** Bütçeli spot klines: ayrılamazsa (bekleme ya da tavan) istek yok (null); cevap başlığı sayacı düzeltir; 429/418 → bekleme. */
 export async function spotKlines(o: P16SpotOrtami, params: Record<string, string | number>): Promise<unknown[] | null> {
   const simdi = o.saat();
-  if (!(await spotButcesiVarMi(o.redis, simdi))) return null;
+  const ayir = await spotAyir(o.redis, simdi, SPOT_KLINES_AGIRLIGI, P16_SPOT_TAVANI, 'p16-api');
+  if (!ayir.tamam) return null;
   let cevap: { status: number; headers: unknown; data: unknown };
   try {
     cevap = await o.getir(SPOT_KLINES, params);
@@ -83,19 +74,7 @@ export async function spotKlines(o: P16SpotOrtami, params: Record<string, string
     logger.warn('sk.train.p16_spot_klines_failed', { error: String((error as Error)?.message ?? error) });
     return null;
   }
-  try {
-    const anahtar = spotAgirlikAnahtari(simdi);
-    const once = Number((await o.redis.get(anahtar)) ?? 0);
-    const borsa = Number((cevap.headers as Record<string, unknown> | undefined)?.['x-mbx-used-weight-1m']);
-    await o.redis.set(anahtar, String(Math.max((Number.isFinite(once) ? once : 0) + SPOT_KLINES_AGIRLIGI, Number.isFinite(borsa) ? borsa : 0)), { PX: 61_000 });
-    if (cevap.status === 429 || cevap.status === 418) {
-      const ra = Number((cevap.headers as Record<string, unknown> | undefined)?.['retry-after']);
-      const sn = Number.isFinite(ra) && ra > 0 ? ra : 60;
-      await o.redis.set(SPOT_BEKLE_ANAHTARI, String(simdi + sn * 1000), { PX: sn * 1000 });
-    }
-  } catch (err) {
-    logger.warn('sk.train.p16_spot_budget_write_failed', { err: String(err) });
-  }
+  await spotCevapYaz(o.redis, simdi, cevap, 'p16-api');
   return cevap.status === 200 && Array.isArray(cevap.data) ? cevap.data : null;
 }
 

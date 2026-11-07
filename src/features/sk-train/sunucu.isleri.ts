@@ -74,6 +74,11 @@ export interface SunucuIsleriOrtami {
    * açık sayılır (testler); üretim worker'ı Redis sayacına bağlar.
    */
   p16Butce?: (simdiMs: number) => Promise<boolean>;
+  /**
+   * X43 (N1/N2): P16 işinin mum kaynağı — üretimde ortak spot sayacından P16 tavanıyla (`spot.butce`) ayıran kaynak; İLK
+   * okuma da kapıdan geçer, ayrılamazsa null (kaynak hatası gibi → X37 tek yeniden deneme). Yoksa `mumlar`.
+   */
+  p16Mumlar?: MumKaynagi;
 }
 
 /** X37: P16 mum okuması ağ hatasıyla düşerse aynı kapanışta tek yeniden deneme, en erken bu kadar sonra (CALL_S penceresi içinde). */
@@ -422,7 +427,7 @@ export class TrainSunucuIsleri {
         let kaynakHatasi = false;
         const izli: MumKaynagi = {
           getir: async (s0, a0, b0, l0) => {
-            const r = await this.o.mumlar.getir(s0, a0, b0, l0).catch(() => null);
+            const r = await (this.o.p16Mumlar ?? this.o.mumlar).getir(s0, a0, b0, l0).catch(() => null);
             if (r === null) kaynakHatasi = true;
             return r;
           },

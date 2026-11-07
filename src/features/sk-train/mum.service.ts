@@ -30,7 +30,9 @@
 import axios from 'axios';
 
 import logger from '../../core/config/logger';
+import redisClient from '../../core/config/redis';
 import { fapiAyir, fapiCevapYaz, type FapiRedisi } from '../market/fapi.butce';
+import { P18_SPOT_TAVANI, SPOT_KLINES_AGIRLIGI, SPOT_TRAIN_TAVANI, spotAyir, spotCevapYaz } from '../market/spot.butce';
 import { KLINES_KAYNAK_URL, type Mum } from '../market/klines.service';
 import { markKlinesAgirligi } from '../market/mark-klines.service';
 import { BINANCE_AJANI } from './binance.ajani';
@@ -116,21 +118,35 @@ export function binanceSatiri(satir: unknown, aralik: string): Mum | null {
  * X50 (DENETIM-INIS-X26 N4): USDⓈ-M (fapi) mum uçları IP bütçesinden geçer — P08 `markPriceKlines` (tavan P08) ve
  * P15 `fapi/v1/klines` (tavan P15). Ağırlık limit kademesiyle (`markKlinesAgirligi`: <100 → 1 · <500 → 2 · ≤1000 → 5);
  * ayrılamazsa (bütçe dolu ya da 429/418 beklemesi) kaynağa gidilmez → null (eksik mum, KARAR 33: dener, tavanda VOID).
- * Spot `api/v3/klines` ayrı IP sınırındadır; bütçesiz (önceki davranış).
+ * X43 + X51 N1: spot `api/v3/klines` (data-api ya da api.binance.com — tek IP sayacı, ölçüldü) de bütçeden geçer:
+ * `kapi: 'spot'` → `market/spot.butce.ts` (ağırlık 2, bekleme + 429/418 `Retry-After`). Varsayılan spot kaynak train hattının
+ * tavanıyla (`SPOT_TRAIN_TAVANI`) bütçelidir; fapi çağıranlar bütçeyi açıkça verir (`kapi` yok = fapi).
  */
 export interface MumButcesi {
   redis: FapiRedisi;
   saat(): number;
   tavan: number;
   ne: string;
+  kapi?: 'fapi' | 'spot';
 }
 
-export function binanceMumKaynagi(url: string = KLINES_KAYNAK_URL, butce?: MumButcesi): MumKaynagi {
+/** Spot bütçesi (üretim Redis'i, gerçek saat). */
+export function spotMumButcesi(tavan: number, ne: string): MumButcesi {
+  return { redis: redisClient as unknown as FapiRedisi, saat: () => Date.now(), tavan, ne, kapi: 'spot' };
+}
+
+/** Bütçe yolu: spot → `spot.butce` (sabit ağırlık 2), fapi → `fapi.butce` (limit kademesi). */
+const ayirFn = (b: MumButcesi, simdiMs: number, limit: number) =>
+  b.kapi === 'spot' ? spotAyir(b.redis, simdiMs, SPOT_KLINES_AGIRLIGI, b.tavan, b.ne) : fapiAyir(b.redis, simdiMs, markKlinesAgirligi(limit), b.tavan, b.ne);
+const cevapFn = (b: MumButcesi, simdiMs: number, cevap: { status?: number; headers?: unknown }) =>
+  b.kapi === 'spot' ? spotCevapYaz(b.redis, simdiMs, cevap, b.ne) : fapiCevapYaz(b.redis, simdiMs, cevap, b.ne);
+
+export function binanceMumKaynagi(url: string = KLINES_KAYNAK_URL, butce: MumButcesi | null = spotMumButcesi(SPOT_TRAIN_TAVANI, 'train-klines')): MumKaynagi {
   return {
     async getir(sembol, aralik, baslangicMs, limit) {
       const simdiMs = butce?.saat() ?? 0;
       if (butce) {
-        const ayir = await fapiAyir(butce.redis, simdiMs, markKlinesAgirligi(limit), butce.tavan, butce.ne);
+        const ayir = await ayirFn(butce, simdiMs, limit);
         if (!ayir.tamam) {
           logger.warn('sk.train.klines_budget', { sembol, aralik, baslangicMs, ne: butce.ne, neden: ayir.neden });
           return null;
@@ -143,13 +159,13 @@ export function binanceMumKaynagi(url: string = KLINES_KAYNAK_URL, butce?: MumBu
           timeout: ISTEK_ZAMAN_ASIMI_MS,
           httpsAgent: BINANCE_AJANI, // P09 tur hızı: açık bağlantı (yeni TLS ≈ 2,3–3,1 sn, açıkta ≈ 0,27 sn — ölçüldü)
         });
-        if (butce) await fapiCevapYaz(butce.redis, simdiMs, { status, headers }, butce.ne);
+        if (butce) await cevapFn(butce, simdiMs, { status, headers });
         if (!Array.isArray(data)) return null;
         const mumlar = data.map((s) => binanceSatiri(s, aralik));
         return mumlar.every((m): m is Mum => m !== null) ? mumlar : null;
       } catch (error) {
         const cevap = (error as { response?: { status?: number; headers?: unknown } })?.response;
-        if (butce && cevap) await fapiCevapYaz(butce.redis, simdiMs, cevap, butce.ne);
+        if (butce && cevap) await cevapFn(butce, simdiMs, cevap);
         logger.warn('sk.train.klines_failed', { sembol, aralik, baslangicMs, error: String((error as Error)?.message ?? error) });
         return null;
       }
@@ -474,21 +490,35 @@ export interface FarkKaynagi {
   getir(sembol: string, aralik: string, baslangicMs: number, limit: number): Promise<FarkMumu[] | null>;
 }
 
-/** Aynı anahtarsız public uç (`KLINES_KAYNAK_URL`); `binanceMumKaynagi` ile aynı ajan ve zaman aşımı, ayrı satır okuması. */
-export function binanceFarkKaynagi(url: string = KLINES_KAYNAK_URL): FarkKaynagi {
+/**
+ * Aynı anahtarsız public uç (`KLINES_KAYNAK_URL`); `binanceMumKaynagi` ile aynı ajan ve zaman aşımı, ayrı satır okuması.
+ * X51 N1: spot bütçesinden geçer (tavan `P18_SPOT_TAVANI`; bekleme ve 429/418 `Retry-After` uyulur) — ayrılamazsa null.
+ */
+export function binanceFarkKaynagi(url: string = KLINES_KAYNAK_URL, butce: MumButcesi | null = spotMumButcesi(P18_SPOT_TAVANI, 'p18-fark')): FarkKaynagi {
   return {
     async getir(sembol, aralik, baslangicMs, limit) {
+      const simdiMs = butce?.saat() ?? 0;
+      if (butce) {
+        const ayir = await ayirFn(butce, simdiMs, limit);
+        if (!ayir.tamam) {
+          logger.warn('sk.train.fark_klines_budget', { sembol, aralik, baslangicMs, ne: butce.ne, neden: ayir.neden });
+          return null;
+        }
+      }
       try {
-        const { data } = await axios.get(url, {
+        const { data, status, headers } = await axios.get(url, {
           params: { symbol: sembol, interval: aralik, startTime: baslangicMs, limit },
           headers: { 'User-Agent': 'CryptoHighway-Server/Train' },
           timeout: ISTEK_ZAMAN_ASIMI_MS,
           httpsAgent: BINANCE_AJANI,
         });
+        if (butce) await cevapFn(butce, simdiMs, { status, headers });
         if (!Array.isArray(data)) return null;
         const mumlar = data.map((s) => farkSatiri(s, aralik));
         return mumlar.every((m): m is FarkMumu => m !== null) ? mumlar : null;
       } catch (error) {
+        const cevap = (error as { response?: { status?: number; headers?: unknown } })?.response;
+        if (butce && cevap) await cevapFn(butce, simdiMs, cevap);
         logger.warn('sk.train.fark_klines_failed', { sembol, aralik, baslangicMs, error: String((error as Error)?.message ?? error) });
         return null;
       }

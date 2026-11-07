@@ -252,7 +252,8 @@ describe('E · kayıt eki', () => {
     const depo = new Map<string, string>()
     let saat = T0
     const istek: string[] = []
-    const redis = { get: async (k: string) => depo.get(k) ?? null, set: async (k: string, v: string) => (depo.set(k, v), 'OK') }
+    const art = async (k: string, n: number) => { const v = Number(depo.get(k) ?? 0) + n; depo.set(k, String(v)); return v }
+    const redis = { get: async (k: string) => depo.get(k) ?? null, set: async (k: string, v: string) => (depo.set(k, v), 'OK'), incrBy: art, decrBy: (k: string, n: number) => art(k, -n), pExpire: async () => true }
     const ortam = (durum = 200, baslik: Record<string, string> = {}) => ({ redis: redis as never, saat: () => saat, getir: async (u: string) => (istek.push(u), { status: durum, headers: baslik, data: durum === 200 ? [[T0, '1', '2', '0.5', '1.5', '10', T0 + IV - 1]] : [] }) })
     expect(await varsayilanP16Okuyuculari(ortam(200, { 'x-mbx-used-weight-1m': '41' })).mumlar('BTCUSDT', '15m', T0, 1)).toHaveLength(1)
     expect(depo.get(spotAgirlikAnahtari(saat))).toBe('41')

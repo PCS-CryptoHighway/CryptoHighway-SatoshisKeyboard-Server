@@ -28,9 +28,11 @@ import { redisCanliOrnekler } from '../features/sk-train/canli.fiyat';
 import prisma from '../core/config/db';
 import redisClient from '../core/config/redis';
 import { trainIcerigi } from '../features/sk-train/icerik.yukleyici';
-import { MumHatti, binanceIslemKaydi, binanceMumKaynagi, type TikSonucu } from '../features/sk-train/mum.service';
+import { MumHatti, binanceIslemKaydi, binanceMumKaynagi, spotMumButcesi, type TikSonucu } from '../features/sk-train/mum.service';
 import { perpHatKaynagi, perpIslemMumKaynagi } from '../features/sk-train/perp.kaynak';
 import { P15_KAYNAK_ONEKI, perpSonIslemFiyati } from '../features/sk-train/p15.perp';
+import { KLINES_KAYNAK_URL } from '../features/market/klines.service';
+import { P16_SPOT_TAVANI } from '../features/market/spot.butce';
 import { spotButcesiVarMi } from '../features/sk-train/p16.okuma';
 import { redisCanliFiyat } from '../features/sk-train/canli.fiyat';
 import { TrainSunucuIsleri, trainSinyalBildirici, type SunucuIsiSonucu } from '../features/sk-train/sunucu.isleri';
@@ -57,6 +59,7 @@ export const varsayilanIsler = (): TrainSunucuIsleri =>
     bildirici: trainSinyalBildirici(),
     perpIslem: p15PerpKaynagi(),
     p16Butce: (simdiMs) => spotButcesiVarMi(redisClient, simdiMs), // X37: yeniden deneme spot sayacını aşmaz
+    p16Mumlar: binanceMumKaynagi(KLINES_KAYNAK_URL, spotMumButcesi(P16_SPOT_TAVANI, 'p16-klines')), // X43: ilk okuma da ortak spot kapısından
   });
 
 /**
