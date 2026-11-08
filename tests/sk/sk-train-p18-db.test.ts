@@ -52,7 +52,9 @@ const fark: FarkOkuyucu = {
 
 let simdi = 0
 let canliVar = true
-const canli = async (sym: string): Promise<CanliFiyat | null> => (canliVar ? { sembol: sym, fiyat: 100, zamanMs: simdi - 1_000 } : null)
+/** Bayat semboller: canlı yalnız bu sembollerde yok (kartın KENDİ sembolü okunuyor mu). */
+const bayat = new Set<string>()
+const canli = async (sym: string): Promise<CanliFiyat | null> => (canliVar && !bayat.has(sym) ? { sembol: sym, fiyat: 100, zamanMs: simdi - 1_000 } : null)
 const kalip = { ...akisKalibi, ...akisEkiKur({ canli: (s) => canli(s), fark: (s, a, b, n, t) => fark.oku(s, a, b, n, t) }) } as KayitliKalip
 const ortam = (): TurOrtami => ({
   db: prisma, saat: () => simdi, tazeMs: TAZE_MS,
@@ -83,6 +85,7 @@ describe('P18 · akisEki DB uçtan uca', () => {
       data: { id: UID, username: 'trp18db_01', email: null, isGuest: true, identities: { anonymous: [UID] }, provider: 'anonymous', platform: 'IOS', isVerified: false, status: 'ACTIVE', birthDate: new Date('2000-01-01') },
     })
     canliVar = true
+    bayat.clear()
     okumaSayisi = 0
     akisPiyasaMemoSifirla()
   }, 60_000)
@@ -94,6 +97,11 @@ describe('P18 · akisEki DB uçtan uca', () => {
     const { sefer } = await svc.seferAc(UID, 'P18', 'en')
     const { tur } = await kart(sefer.id, v.sym, 'k1')
     expect([tur.durum, tur.karar]).toEqual(['ACIK', { islem: 'kart', sym: v.sym, W: v.W }])
+    // idem anahtarı sembolsüz (plan §3: pencere başına tek kart)
+    expect((await prisma.skTrainTur.findUniqueOrThrow({ where: { id: tur.id } })).idemKey).toBe(`p18:${sefer.id}:${v.W}`)
+    // Açık sefer: ara karne cümlesi «tur bitmedi» (cümle yalnız tur kapanınca)
+    const ara = AkisKarnesiSemasi.parse(SeferDtoSemasi.parse(await svc.sefer(UID, sefer.id)).araKarne)
+    expect([ara.sayilan, ara.cumle?.map((x) => x.anahtar)]).toEqual([0, ['turBitmedi']])
     const tekrar = await kart(sefer.id, v.sym, 'k1') // aynı Idempotency-Key → aynı tur, ikinci kart yok
     expect([tekrar.tur.id, (await kartlar(tur.id)).length]).toEqual([tur.id, 1])
     expect(await hata(() => kart(sefer.id, v.sym === 'ETHUSDT' ? 'SOLUSDT' : 'ETHUSDT', 'k2'))).toMatchObject({ kod: 'KART_ACIK', http: 409 })
@@ -125,6 +133,44 @@ describe('P18 · akisEki DB uçtan uca', () => {
     canliVar = false
     expect(await hata(() => kart(sefer.id, 'SOLUSDT', 'k4'))).toMatchObject({ kod: 'MARKET_OFFLINE', http: 409 })
     expect(await hata(() => kart(sefer.id, 'XRPUSDT', 'k5'))).toMatchObject({ kod: 'INVALID_DECISION', http: 400 })
+  }, 120_000)
+
+  it('(e)(f) canlı KARTIN sembolünden (tur sembolü ilk kartınki): bayat ilk-kart sembolü ikinci kartın çağrısını ve seçimini etkilemez', async () => {
+    const [a, b] = [OLCULU.find((x) => x.sym === 'BTCUSDT')!, OLCULU.filter((x) => x.sym !== 'BTCUSDT')[2]!]
+    const [ilk, ikinci] = a.W < b.W ? [a, b] : [b, a]
+    simdi = ilk.W + 60_000
+    const { sefer } = await svc.seferAc(UID, 'P18', 'en')
+    const { tur } = await kart(sefer.id, ilk.sym, 'k1')
+    await tara(ilk.W + WIN + GEC)
+    simdi += 1_000
+    await sec(sefer.id, 'H', 's1')
+    simdi = ikinci.W + 60_000
+    await kart(sefer.id, ikinci.sym, 'k2')
+    bayat.add(ilk.sym) // turun sembolü bayat, kartınki taze
+    await tara(ikinci.W + WIN + GEC)
+    expect((await kartlar(tur.id))[1]!.durum).toBe('CAGRI')
+    simdi += 1_000
+    const s = await sec(sefer.id, 'A', 's2')
+    expect((await kartlar(s.tur.id))[1]!.durum).toBe('KILITLI')
+    // tersi: kartın sembolü bayat → çağrı açılmaz (KAYIT, ölçü yazılı), seçim yok
+    bayat.clear()
+  }, 120_000)
+
+  it('(f) K7 ortak tik bütçesi: aynı kapanışta 9 kart → bir tikte en çok 8 ölçü denemesi (BEKLEYEN_TIK_TAVANI), dokuzuncusu sonraki tikte', async () => {
+    const v = OLCULU[3]!
+    simdi = v.W + 60_000
+    const turlar: string[] = []
+    for (let i = 0; i < 9; i++) {
+      const uid = `${UID}_b${i}`
+      await prisma.user.create({ data: { id: uid, username: `trp18b${i}`, email: null, isGuest: true, identities: { anonymous: [uid] }, provider: 'anonymous', platform: 'IOS', isVerified: false, status: 'ACTIVE', birthDate: new Date('2000-01-01') } })
+      const { sefer } = await svc.seferAc(uid, 'P18', 'en')
+      turlar.push((await svc.turAc(uid, sefer.id, { kalip: 'akis', karar: { islem: 'kart', sym: v.sym } }, `b${i}`)).tur.id)
+    }
+    const r = await tara(v.W + WIN + GEC)
+    const durumlar = async () => (await Promise.all(turlar.map(kartlar))).map((k) => k[0]!.durum)
+    expect([r.denenen, (await durumlar()).filter((d) => d === 'CAGRI').length]).toEqual([8, 8])
+    await tara(v.W + WIN + GEC + 1_000)
+    expect((await durumlar()).filter((d) => d === 'CAGRI').length).toBe(9)
   }, 120_000)
 
   it('(f) süre dolumu: çağrının son anı geçti → canlı taze SEÇİLMEDİ (yer tutmaz) · bayat VOID offline', async () => {
@@ -211,6 +257,9 @@ describe('P18 · akisEki DB uçtan uca', () => {
     simdi = sonW + WIN + 10_000
     const o2 = AkisOnizlemeDtoSemasi.parse(await svc.onizleme(UID, sefer.id, {}))
     expect([o2.piyasa!.length, o2.piyasa!.some((x) => x.W === sonW)]).toEqual([3 * 671, false])
+    // Nöbet (`p18Izleme`) aynı kuralla: etkin kartın W'si hiçbir sembolün hükümlerinde yok; son 5 pencere
+    const iz = SeferDtoSemasi.parse(await svc.sefer(UID, sefer.id)).p18Izleme!
+    expect([iz.length, iz.every((r) => r.hukumler.length === 5 && !r.hukumler.some((h) => h.W === sonW))]).toEqual([3, true])
     // Kartı olmayan başka oyuncu: aynı anda son pencere üç sembolde görünür
     const UID2 = 'sk_train_p18db_oyuncu_02'
     await prisma.user.create({ data: { id: UID2, username: 'trp18db_02', email: null, isGuest: true, identities: { anonymous: [UID2] }, provider: 'anonymous', platform: 'IOS', isVerified: false, status: 'ACTIVE', birthDate: new Date('2000-01-01') } })
