@@ -15,12 +15,12 @@ import type { Mum } from '../../src/features/market/klines.service'
 import { TAZE_MS } from '../../src/features/sk-onboarding/strike.fiyat'
 import { trainIcerigiOku, trainSemaJson, type TrainIcerigi } from '../../src/features/sk-train/icerik.yukleyici'
 import { turKapanisi } from '../../src/features/sk-train/ilerleme.service'
-import type { CanliFiyat } from '../../src/features/sk-train/kalip.arayuz'
+import { TrainHatasi, type CanliFiyat } from '../../src/features/sk-train/kalip.arayuz'
 import { trainKalipKaydi } from '../../src/features/sk-train/kalip.kayit'
 import type { KabulRetTurDurumu } from '../../src/features/sk-train/kalip/kabul-ret'
 import { IslemKaydiYok, aggTradeOrnegi, type IslemKaydiKaynagi, type MumKaynagi } from '../../src/features/sk-train/mum.service'
 import { KabulRetGorunurDurumSemasi, KabulRetOnizlemeDtoSemasi, SeferDtoSemasi } from '../../src/features/sk-train/train.schema'
-import { TurServisi, motorOku, type TurOrtami } from '../../src/features/sk-train/tur.service'
+import { TurServisi, motorOku, type IstemciTurBaglami, type TurOrtami } from '../../src/features/sk-train/tur.service'
 import { resetDatabase } from '../utils/resetDatabase'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -61,8 +61,22 @@ const okumalar: string[] = []
 const kayitIstekleri: string[] = []
 let kayitYok = false
 const kapanislar: Herhangi[] = []
+/** X58 yarış engeli (sk-train-k Y3 emsali): kurulunca her mum okuması `hedef` okuma gelene dek bekler → iki istek de anlığı okumuş olur. */
+let engel: { gelen: number; hedef: number; bekleyen: Array<() => void> } | null = null
+async function engeldenGec(): Promise<void> {
+  const e = engel
+  if (!e) return
+  e.gelen += 1
+  if (e.gelen >= e.hedef) {
+    engel = null
+    e.bekleyen.splice(0).forEach((f) => f())
+    return
+  }
+  await new Promise<void>((r) => e.bekleyen.push(r))
+}
 const mumKaynagi: MumKaynagi = {
   getir: async (sembol, aralik, bas, limit) => {
+    await engeldenGec()
     okumalar.push(`${sembol}|${aralik}`)
     const kaynak = aralik === '1h' ? M1H : aralik === '4h' ? M4H : []
     return kaynak.filter((m) => m.openTime >= bas).slice(0, limit)
@@ -111,6 +125,7 @@ describe('S-P17-2 · DB: P17 dersi uçtan uca (gerçek BTC kaydı)', () => {
     kayitIstekleri.length = 0
     kayitYok = false
     kapanislar.length = 0
+    engel = null
     simdi = L + 500
     canli = { sembol: 'BTCUSDT', fiyat: p, zamanMs: L }
     svc = new TurServisi(ortam())
@@ -196,4 +211,92 @@ describe('S-P17-2 · DB: P17 dersi uçtan uca (gerçek BTC kaydı)', () => {
     const d = motorOku(t.sonucJson).durumVerisi as KabulRetTurDurumu
     expect(d.bolgeler.map((z) => [z.id, z.st])).toEqual([['b1', 'void'], ['b2', 'wait']])
   })
+
+  // ─── X58 (DENETIM-INIS-SP17-2 N3 · DENETIM-INIS-X57 N1/N3): P17 anlık kapısı ──────────────────────────────────────
+  const reddi = (x: PromiseSettledResult<unknown>) =>
+    x.status === 'rejected' ? [x.reason instanceof TrainHatasi ? x.reason.http : 500, x.reason.kod ?? x.reason.name, x.reason.ayrinti?.neden ?? null] : null
+  const bolgelerOf = async (seferId: string) => {
+    const turlar = await prisma.skTrainTur.findMany({ where: { seferId }, orderBy: { sira: 'asc' } })
+    return { turlar, bolgeler: turlar.flatMap((t) => (motorOku(t.sonucJson).durumVerisi as KabulRetTurDurumu).bolgeler) }
+  }
+
+  for (const onceden of [1, 0]) {
+    it(`X58 P17: eşzamanlı iki bölge (${onceden ? 'açık tura ekleme — karar yolu' : 'boş sefer — açılış yolu'}): 500 yok, «sefer bitti» yok; ikincisi tazeden kurulur → tek tur, sıra numaraları tekil`, async () => {
+      const s = (await svc.seferAc(UID, 'P17', 'en')).sefer
+      if (onceden) await svc.turAc(UID, s.id, { kalip: 'kabul-ret', karar: { cizim: yakin, okuma: 'RET' } }, 'x58-once')
+      engel = { gelen: 0, hedef: 4, bekleyen: [] } // iki istek × (1h + 4h) okuma: ikisi de anlığı okuyup mum okumada buluşur
+      const sonuc = await Promise.allSettled(['x58-a', 'x58-b'].map((k) => new TurServisi(ortam()).turAc(UID, s.id, { kalip: 'kabul-ret', karar: { cizim: uzak, okuma: 'KABUL' } }, k)))
+      expect(engel).toBeNull() // engel açıldı = yarış kuruldu
+      const redler = sonuc.map(reddi).filter((r) => r !== null)
+      for (const r of redler) expect(r).toEqual([400, 'INVALID_DECISION', expect.any(String)]) // kalıbın kendi reddi; 500 / CAMPAIGN_CLOSED değil
+      expect(sonuc.some((x) => x.status === 'fulfilled')).toBe(true)
+      const { turlar, bolgeler } = await bolgelerOf(s.id)
+      expect(turlar).toHaveLength(1) // hedefTur 1: ikinci bölge aynı tura eklenir
+      expect(bolgeler.map((z) => z.n)).toEqual(bolgeler.map((_z, i) => i + 1))
+      expect(new Set(bolgeler.map((z) => z.id)).size).toBe(bolgeler.length)
+      expect(bolgeler.length).toBe(onceden + sonuc.filter((x) => x.status === 'fulfilled').length)
+    })
+  }
+
+  /**
+   * N1: `istemciTurAc` açık turu okuduktan sonra tur kapanırsa (süre tavanı · VOID; burada yalnız tur, sefer açık kalır) iç karar
+   * 409 ROUND_CLOSED değil — istek taze okumayla baştan kurulur, yeni tur açılır. İki pencere: (once) okuma → kilit öncesi tur
+   * okuması; (kilit) eşzamanlı yazıcı sefer kilidini tutarken turu kapatır — kapı kilit ALTINDA ölçmeli (N3: kilitten önceki kapı
+   * eski anlığı görür, kilitten sonra 409 olur).
+   */
+  for (const pencere of ['once', 'kilit'] as const) {
+    it(`X58 N1 P17 (${pencere}): okuma ile kilit arasında tur kapanırsa 409 ROUND_CLOSED değil, taze okumayla yeni tur`, async () => {
+      const s = (await svc.seferAc(UID, 'P17', 'en')).sefer
+      const ilk = (await svc.turAc(UID, s.id, { kalip: 'kabul-ret', karar: { cizim: yakin, okuma: 'RET' } }, 'x58-n1-ilk')).tur
+      const kapat = (db: Pick<typeof prisma, 'skTrainTur'>) => db.skTrainTur.update({ where: { id: ilk.id }, data: { durum: 'VOID', kapandi: new Date(simdi) } })
+      const ek = trainKalipKaydi().find((k) => k.id === 'kabul-ret')! as unknown as { istemciTurAc: (b: IstemciTurBaglami) => Promise<unknown> }
+      const asil = ek.istemciTurAc
+      let istek: Promise<PromiseSettledResult<unknown>>
+      if (pencere === 'once') {
+        const casus = jest.spyOn(ek, 'istemciTurAc').mockImplementationOnce(async (b) => {
+          const e = await asil.call(ek, b)
+          await kapat(prisma)
+          return e
+        })
+        try {
+          istek = Promise.allSettled([svc.turAc(UID, s.id, { kalip: 'kabul-ret', karar: { cizim: uzak, okuma: 'KABUL' } }, 'x58-n1')]).then((r) => r[0]!)
+          await istek
+        } finally {
+          casus.mockRestore()
+        }
+      } else {
+        let birak!: () => void
+        const bekle = new Promise<void>((r) => (birak = r))
+        let tutucuPid!: number
+        let kilitte!: () => void
+        const kilitAlindi = new Promise<void>((r) => (kilitte = r))
+        const tutucu = prisma.$transaction(async (tx) => {
+          await tx.$queryRaw`SELECT "id" FROM "SkTrainSefer" WHERE "id" = ${s.id} FOR UPDATE`
+          tutucuPid = ((await tx.$queryRaw<Array<{ pid: number }>>`SELECT pg_backend_pid() AS pid`)[0]!).pid
+          kilitte()
+          await bekle
+          await kapat(tx)
+        }, { timeout: 20_000 })
+        await kilitAlindi
+        istek = Promise.allSettled([new TurServisi(ortam()).turAc(UID, s.id, { kalip: 'kabul-ret', karar: { cizim: uzak, okuma: 'KABUL' } }, 'x58-n1')]).then((r) => r[0]!)
+        // istek tutucunun kilidini BEKLİYOR olmalı (kapı kilit altında ölçülsün diye); bekleyen yoksa ölçüm kurulamadı → test düşer
+        let bekleyen = 0
+        for (let i = 0; i < 400 && bekleyen === 0; i++) {
+          const r = await prisma.$queryRaw<Array<{ n: number }>>`SELECT count(*)::int AS n FROM pg_stat_activity WHERE ${tutucuPid}::int = ANY(pg_blocking_pids(pid))`
+          bekleyen = r[0]!.n
+          if (!bekleyen) await new Promise((r2) => setTimeout(r2, 25))
+        }
+        expect(bekleyen).toBeGreaterThan(0)
+        birak()
+        await tutucu
+      }
+      const r = await istek
+      expect(reddi(r)).toBeNull() // önceden 409 ROUND_CLOSED
+      const t = (r as PromiseFulfilledResult<{ tur: { id: string }; yeni: boolean }>).value
+      expect([t.yeni, t.tur.id === ilk.id]).toEqual([true, false])
+      const { turlar, bolgeler } = await bolgelerOf(s.id)
+      expect(turlar.map((x) => x.durum)).toEqual(['VOID', 'ACIK'])
+      expect(bolgeler.map((z) => z.n)).toEqual([1, 2])
+    })
+  }
 })

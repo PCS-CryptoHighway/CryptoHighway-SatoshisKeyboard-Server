@@ -29,6 +29,7 @@ import type { Mum } from '../../market/klines.service'
 import { KLINE_ARALIK_MS } from '../../market/klines.schema'
 import { ATR_KAYNAK_IZI, wilderAtr } from '../atr'
 import {
+  AnlikDegistiHatasi,
   TrainHatasi,
   sayiSabiti,
   type CanliFiyat,
@@ -586,7 +587,9 @@ export const kabulRetKalibi: TrainKalibi<KabulRetKarari, KabulRetTurDurumu> = {
     const onceki = tur.durumVerisi
     if (onceki.bolgeler.some((z) => z.id === k.id)) return { durum: tur.durum, dolumlar: [], durumVerisi: onceki }
     if (onceki.bolgeler.length >= TUR_BOYU) throw kabulRetTurDoluHatasi()
-    if (k.baglam.aktif < onceki.bolgeler.filter(aktifMi).length) throw new RangeError('kabul-ret: sefer açık bölge sayısı turunkinden az')
+    // X58 (X57 emsali): bağlam kilit dışında kuruldu; eskimişse motor tazeden kurar (`AnlikDegistiHatasi` → yeniden deneme, 500 yok).
+    if (k.baglam.aktif < onceki.bolgeler.filter(aktifMi).length) throw new AnlikDegistiHatasi('kabul-ret: sefer açık bölge sayısı turunkinden az')
+    if (onceki.bolgeler.some((z) => z.n >= k.baglam.n)) throw new AnlikDegistiHatasi('kabul-ret: sıra numarası alınmış')
     // İşlenmiş ufuk (P04 emsali): turun son işlenen 1m mumu kilit anını geçtiyse kilit oraya kayar.
     const ufuk = tur.sonIslenenMumMs === null ? -Infinity : tur.sonIslenenMumMs + DAKIKA_MS - 1
     const z = bolgeKilitle(s, k, canli, Math.max(canli?.zamanMs ?? 0, ufuk))

@@ -14,7 +14,7 @@ import fs from 'fs'
 import path from 'path'
 
 import type { Mum } from '../../src/features/market/klines.service'
-import type { CanliFiyat, DersSabitleri, TurGorunumu } from '../../src/features/sk-train/kalip.arayuz'
+import { AnlikDegistiHatasi, type CanliFiyat, type DersSabitleri, type TurGorunumu } from '../../src/features/sk-train/kalip.arayuz'
 import { wilderAtr } from '../../src/features/sk-train/atr'
 import {
   kabulRetCumleGirdisi,
@@ -127,6 +127,18 @@ describe('B · kilit', () => {
     expect(t.durumVerisi.bolgeler.map((z) => [z.n, z.round])).toEqual([[1, 1], [2, 1], [3, 1]])
     expect(hata(() => kabulRetKalibi.kararVer!(S, gor(t), ham('d', cizim('R', 2), 'RET', 0, 4), CANLI, L))).toEqual({ kod: 'INVALID_DECISION', neden: 'TUR_DOLU' })
     expect(kabulRetKalibi.kararVer!(S, gor(t), ham('b', cizim('S', 0.8), 'RET', 2, 2), CANLI, L).durumVerisi).toBe(t.durumVerisi)
+  })
+
+  it('X58: bayat bağlam (kilit dışı okunmuş aktif/n) → AnlikDegistiHatasi (motor tazeden kurar), RangeError/500 değil; taze bağlam kabul', () => {
+    const t = ac({ id: 'a', c: cizim('S', 1.2) }) // 1 bölge, n=1, açık
+    const ver = (aktif: number, n: number) => () => kabulRetKalibi.kararVer!(S, gor(t), ham(`x58-${aktif}-${n}`, cizim('R', 2), 'RET', aktif, n), CANLI, L)
+    // ikisi birden bayat (ilk bölge yazılmadan okunmuş anlık) · yalnız sıra alınmış · yalnız açık sayı eski
+    for (const [aktif, n] of [[0, 1], [1, 1], [0, 2]] as const) {
+      let yakalanan: unknown = null
+      try { ver(aktif, n)() } catch (e) { yakalanan = e }
+      expect([aktif, n, (yakalanan as Error | null)?.constructor]).toEqual([aktif, n, AnlikDegistiHatasi])
+    }
+    expect(ver(1, 2)().durumVerisi.bolgeler.map((z) => z.n)).toEqual([1, 2])
   })
 })
 

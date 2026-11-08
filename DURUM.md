@@ -1,5 +1,13 @@
 # DURUM — Server
 
+## 2026-11-08 · 536 · X58 — P17 anlık kapısı + imzada tur durumu (DENETIM-INIS-X57 N1 · N3) · dal `sk-x58` ← sk 5be3fbfe · **iniş orkestranın**
+
+- P17 `kabul-ret` eki `anlikImzasi` aldı; P04 ile ortak `bolgeAnlikImzasi` (tur kimliği + **durum** + bölge kimlikleri). P17 `kararVer` bayat `aktif`/`n` → `AnlikDegistiHatasi` (önceden `RangeError` → 500; `n` kontrolü yeni, P04 emsali).
+- N1: `kararVerIc` kapı tanımlıyken kilit dışı «tur kapalı» okuması 409 ROUND_CLOSED değil yeniden deneme; kilit altındaki aynı durumu imza yakalar → taze okumayla yeni tur.
+- N3: «kapı kilitten önce» mutantları (karar · açılış) `tools/nobet/x58_anlik_mutasyon.py`; karar yolunu N1 «kilit» testi öldürür (sefer kilidini tutan yazıcı + `pg_blocking_pids` ile bekleme ölçülür). X57 betiğinin `k01` çapası ortak imzaya taşındı.
+- Kırmızı kanıtı `74530dcf` (5be3fbfe + yalnız testler): P17 karar yolu 500 RangeError · açılış yolu 409 CAMPAIGN_CLOSED · N1 (P04 kilit, P17 once/kilit) 409 ROUND_CLOSED — 5/5 düştü.
+- Not: gerçekte P04/P17'de tur süre tavanıyla kapanınca sefer de kapanır (hedefTur 1) → taze okuma dürüst 409 CAMPAIGN_CLOSED verir; testler yalnız turu kapatır (sefer açık) ki mekanizma ölçülsün.
+
 ## 2026-11-08 · 541 · X56-Sm — Onay 249 mührü (P01 · P11 tur olay cümleleri, 7 satır) · dal `sk-x56` (X56-S 02c05f58 üstüne)
 
 - `DENETIM-TR-ONAY-249.md` (başka göz): 7/7 ONAY, bayt aynen. 7 anahtar onaysız defterden çıktı: `i18n.onaysiz.tr` [] · `SOZ_374_I18N_ONAYSIZ` [] · manifest yeniden üretildi (onaysız 0).

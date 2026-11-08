@@ -21,7 +21,8 @@ MUTANTLAR = [
     ('a05-gozlem-yazilmaz', TS, "        if (gozlem) gozlem.turlar = turlar;", "        void gozlem;"),
     ('a06-kapi-ters-karsilastirir', TS, "if (imza(await this.seferTurlari(tx, seferId)) !== beklenen) throw", "if (imza(await this.seferTurlari(tx, seferId)) === beklenen) throw"),
     ('a07-kapi-eski-anligi-olcer', TS, "if (imza(await this.seferTurlari(tx, seferId)) !== beklenen) throw", "if (imza(gorulen) !== beklenen) throw"),
-    ('k01-p04-imzasi-sabit', KK, "  anlikImzasi: (turlar) => turlar.flatMap((t) => bolgeleri(t.durumVerisi).map((z) => z.id)).join('\\n'),", "  anlikImzasi: (_turlar) => '',"),
+    # X58: P04 imzası ortak `bolgeAnlikImzasi`ya taşındı (çapa yeni satır).
+    ('k01-p04-imzasi-sabit', KK, "  anlikImzasi: (turlar) => bolgeAnlikImzasi(turlar, bolgeleri),", "  anlikImzasi: (_turlar) => '',"),
     ('b01-bolge-sira-kontrolu-yok', BO, "    if (onceki.bolgeler.some((z) => z.n >= k.baglam.n)) throw new AnlikDegistiHatasi", "    if (onceki.bolgeler.some((z) => z.n > k.baglam.n)) throw new AnlikDegistiHatasi"),
     ('b02-bolge-aktif-kontrolu-yok', BO, "    if (k.baglam.aktif < onceki.bolgeler.filter(aktifMi).length) throw new AnlikDegistiHatasi", "    if (k.baglam.aktif < 0) throw new AnlikDegistiHatasi"),
     ('b03-bolge-500-e-doner', BO, "throw new AnlikDegistiHatasi('bolge: sıra numarası alınmış')", "throw new RangeError('bolge: sıra numarası alınmış')"),

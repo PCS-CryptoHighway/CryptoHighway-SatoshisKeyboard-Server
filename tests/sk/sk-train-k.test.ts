@@ -1226,6 +1226,54 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     });
   }
 
+  /**
+   * X58 (DENETIM-INIS-X57 N1 · N3) P04: eşzamanlı bir yazıcı sefer kilidini tutarken açık turu kapatır (süre tavanı · VOID; burada
+   * yalnız tur). İstek `istemciTurAc`ta turu ACIK okumuş, kilidi bekliyor. Kapı kilit ALTINDA ölçer ve imzada tur durumu var →
+   * taze okumayla yeni tur (önceden 409 ROUND_CLOSED). Kilitten önce ölçen kapı eski anlığı görürdü (N3 mutantı).
+   */
+  it('X58 N1 P04: okuma ile kilit arasında tur kapanırsa 409 ROUND_CLOSED değil, taze okumayla yeni tur (kapı kilit altında)', async () => {
+    const V = VEKTOR('p04.json');
+    const c = V.cizimler.find((x: Herhangi) => x.id === 'yarim-dakika-kilit');
+    const c2 = V.cizimler.find((x: Herhangi) => x.id === 'sinir-sure-dolarken-ilk-nokta-degdi');
+    seriler = { 'BTCUSDT|5m': V.mumlar5m.map(mum) };
+    simdi = c.kilitMs;
+    canli = { BTCUSDT: { sembol: 'BTCUSDT', fiyat: c.kilitFiyat, zamanMs: c.kilitMs } };
+    const { sefer } = await svc.seferAc(UID, 'P04', 'en');
+    const ilk = (await svc.turAc(UID, sefer.id, { kalip: 'bolge', karar: { cizim: c.cizim } }, 'x58-ilk')).tur;
+    simdi = c2.kilitMs;
+    canli = { BTCUSDT: { sembol: 'BTCUSDT', fiyat: c2.kilitFiyat, zamanMs: c2.kilitMs } };
+    let birak!: () => void;
+    const bekle = new Promise<void>((r) => (birak = r));
+    let tutucuPid!: number;
+    let kilitte!: () => void;
+    const kilitAlindi = new Promise<void>((r) => (kilitte = r));
+    const tutucu = prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT "id" FROM "SkTrainSefer" WHERE "id" = ${sefer.id} FOR UPDATE`;
+      tutucuPid = ((await tx.$queryRaw<Array<{ pid: number }>>`SELECT pg_backend_pid() AS pid`)[0]!).pid;
+      kilitte();
+      await bekle;
+      await tx.skTrainTur.update({ where: { id: ilk.id }, data: { durum: 'VOID', kapandi: new Date(simdi) } });
+    }, { timeout: 20_000 });
+    await kilitAlindi;
+    const istek = Promise.allSettled([new TurServisi(ortam()).turAc(UID, sefer.id, { kalip: 'bolge', karar: { cizim: c2.cizim } }, 'x58-n1')]).then((r) => r[0]!);
+    let bekleyen = 0; // istek tutucunun kilidini bekliyor olmalı; bekleyen yoksa ölçüm kurulamadı → test düşer
+    for (let i = 0; i < 400 && bekleyen === 0; i++) {
+      const r = await prisma.$queryRaw<Array<{ n: number }>>`SELECT count(*)::int AS n FROM pg_stat_activity WHERE ${tutucuPid}::int = ANY(pg_blocking_pids(pid))`;
+      bekleyen = r[0]!.n;
+      if (!bekleyen) await new Promise((r2) => setTimeout(r2, 25));
+    }
+    expect(bekleyen).toBeGreaterThan(0);
+    birak();
+    await tutucu;
+    const r = await istek;
+    expect(reddi(r)).toBeNull(); // önceden [409, 'ROUND_CLOSED', null]
+    const t = (r as PromiseFulfilledResult<{ tur: { id: string }; yeni: boolean }>).value;
+    expect([t.yeni, t.tur.id === ilk.id]).toEqual([true, false]);
+    const turlar = await prisma.skTrainTur.findMany({ where: { seferId: sefer.id }, orderBy: { sira: 'asc' } });
+    expect(turlar.map((x) => x.durum)).toEqual(['VOID', 'ACIK']);
+    expect(turlar.flatMap((x) => (motorOku(x.sonucJson).durumVerisi as Herhangi).bolgeler.map((z: Herhangi) => z.n))).toEqual([1, 2]);
+  });
+
   it('Y3 (P11 KUYRUK K4) P01: eşzamanlı iki ilk tur isteği (ayrı anahtar, ayrı servis) — kapı kilit İÇİNDE: biri açar, öbürü 400, tek tur', async () => {
     const V = VEKTOR('p01.json');
     const v = V.vakalar.find((x: Herhangi) => x.ad === 'p01-tp-1x1x');

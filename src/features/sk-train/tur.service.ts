@@ -227,7 +227,7 @@ export interface KalipEki {
   /**
    * X57 (DENETIM-INIS-SP17-2 N3): `istemciTurAc`ın okuduğu sefer anlığının imzası (`b.turlar()` sonucundan). Tanımlıysa motor
    * aynı imzayı yazım işleminin sefer KİLİDİ İÇİNDE yeniden ölçer; farklıysa (aynı oyuncunun eşzamanlı ikinci isteği araya
-   * girdi) karar yazılmaz, istek taze okumayla baştan kurulur (`ANLIK_DENEME`). P04: seferin bölge kimlikleri.
+   * girdi) karar yazılmaz, istek taze okumayla baştan kurulur (`ANLIK_DENEME`). P04 · P17: `bolgeAnlikImzasi` (X58: tur durumu da).
    */
   anlikImzasi?(turlar: readonly SeferTuru[]): string;
   /**
@@ -1565,7 +1565,11 @@ export class TurServisi implements HatServisi {
   private async kararVerIc(userId: string | null, turId: string, kararGovdesi: unknown, ayar: { oyuncu: boolean; icKarar?: true; anlikKapisi?: (tx: Tx) => Promise<void> }): Promise<TurDto> {
     const t0 = await this.o.db.skTrainTur.findFirst({ where: userId === null ? { id: turId } : { id: turId, userId } });
     if (!t0) throw new HttpError(404, 'Round not found', undefined, 'ROUND_NOT_FOUND');
-    if (TERMINAL_TUR_DURUMLARI.has(t0.durum)) throw new TrainHatasi('ROUND_CLOSED', 'Round is closed', { durum: t0.durum });
+    // X58 (DENETIM-INIS-X57 N1): iç karar `istemciTurAc`ın anlığından geldiyse (kapı tanımlı) tur o okumadan sonra kapanmış
+    // demektir → 409 ROUND_CLOSED değil, istek taze okumayla baştan kurulur. Kilit altındaki aynı durumu imza yakalar (tur durumu imzada).
+    const kapaliTur = (durum: string) =>
+      ayar.anlikKapisi ? new AnlikDegistiHatasi('tur kapandı') : new TrainHatasi('ROUND_CLOSED', 'Round is closed', { durum });
+    if (TERMINAL_TUR_DURUMLARI.has(t0.durum)) throw kapaliTur(t0.durum);
     const kalip = this.kalip(t0.kalip);
     if (!kalip?.kararVer) throw new TrainHatasi('INVALID_DECISION', 'This round takes no in-round decision');
     const karar = ayar.oyuncu && !ayar.icKarar && kalip.istemciKarari ? kalip.istemciKarari(kararGovdesi) : kararGovdesi;
@@ -1573,7 +1577,7 @@ export class TurServisi implements HatServisi {
     if (ayar.oyuncu && kalip.kararOncesiMumlar) {
       await this.kararOncesiIsle(t0, kalip);
       const t1 = await this.o.db.skTrainTur.findUniqueOrThrow({ where: { id: t0.id } });
-      if (TERMINAL_TUR_DURUMLARI.has(t1.durum)) throw new TrainHatasi('ROUND_CLOSED', 'Round is closed', { durum: t1.durum });
+      if (TERMINAL_TUR_DURUMLARI.has(t1.durum)) throw kapaliTur(t1.durum);
       if (kalip.piyasa === 'usdm-perp') araBasMs = this.siradaki(t1.aralik, motorOku(t1.sonucJson));
     }
     let simdi = this.o.saat();

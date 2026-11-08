@@ -271,7 +271,7 @@ import {
 import { ARALIK_MS, zamanaYaymaAnlik, zamanaYaymaKalibi, zamanaYaymaSiradakiOlayMs, type ParcaDolumu, type ZamanaYaymaDurumu, type ZamanaYaymaSonucu } from './kalip/zamana-yayma';
 import { p14KipiMi, zamanaYaymaKipi } from './kalip/zamana-yayma-kip';
 import { P14_CEVRIMDISI_GECIKMESI_MS, p14Gostergesi, p14IstemciTurAc, p14KayittanMi, p14Onizlemesi, p14PlanAnlik, p14Sabitleri, p14SiradakiOlayMs, type P14Durumu, type P14Sonucu } from './kalip/zamana-yayma-p14';
-import type { IstemciTurBaglami, IstemciTurEylemi, KalipEki, KalipZilOlayi, KarneGirdisi, KayitliKalip, OnizlemeBaglami, SeferTurOzeti } from './tur.service';
+import type { IstemciTurBaglami, IstemciTurEylemi, KalipEki, KalipZilOlayi, KarneGirdisi, KayitliKalip, OnizlemeBaglami, SeferTuru, SeferTurOzeti } from './tur.service';
 import type { SureSabitDegerleri, YarimTurSuresi } from './kalip/sure.tavani';
 
 // ─── yardımcılar ────────────────────────────────────────────────────────────
@@ -584,6 +584,17 @@ export function bolgeOlayCumlesi(z: Pick<Bolge, 'side' | 'n' | 'st' | 'touchP'>,
 
 const bolgeleri = (dv: unknown): Bolge[] => (dv as BolgeTurDurumu | null)?.bolgeler ?? [];
 
+/**
+ * X57 (DENETIM-INIS-SP17-2 N3) · X58 (DENETIM-INIS-X57 N1): bölge kalıplarının (P04 `bolge` · P17 `kabul-ret`) sefer anlığı imzası.
+ * `istemciTurAc` bağlamı (`aktif` · `n` · hangi tur) seferin turlarından kilit dışında kurulur; imza = her tur için kimlik +
+ * durum + bölge kimlikleri, sırasıyla. Eşzamanlı ikinci çizim kilidi bekler, imza değişmiştir → motor tazeden kurar (500 yok).
+ * Tur durumu (X58 N1): okuma ile kilit arasında tur kapanırsa (süre tavanı · VOID) karar 409 ROUND_CLOSED değil, taze okumayla
+ * yeniden kurulur. Bölge durumu (`wait`→`eval`→bitti) imzaya girmez: açık bölge sayısı yalnız YENİ bölgeyle artar.
+ */
+export function bolgeAnlikImzasi(turlar: readonly SeferTuru[], oku: (dv: unknown) => readonly { id: string }[]): string {
+  return turlar.map((t) => [t.id, t.durum, ...oku(t.durumVerisi).map((z) => z.id)].join(' ')).join('\n');
+}
+
 const bolgeEki: KalipEki = {
   seferTanimi(s) {
     return { baslangicP1x: 0, hedefTur: 1, aralik: metin(s, 'IV'), sembol: metin(s, 'SYM') };
@@ -650,12 +661,8 @@ const bolgeEki: KalipEki = {
     }
     return { eylem: 'ac', karar, idemKey: `bolge:${b.seferId}:${id}` };
   },
-  /**
-   * X57 (DENETIM-INIS-SP17-2 N3): `istemciTurAc` bağlamı (`aktif` · `n` · hangi tur) seferin bölgelerinden kilit dışında kurulur;
-   * imza = bölge kimlikleri sırasıyla. Eşzamanlı ikinci çizim kilidi bekler, imza değişmiştir → motor tazeden kurar (500 yok).
-   * Bölge durumu (`wait`→`eval`→bitti) imzaya girmez: açık bölge sayısı yalnız YENİ bölgeyle artar, düşüş eski davranış.
-   */
-  anlikImzasi: (turlar) => turlar.flatMap((t) => bolgeleri(t.durumVerisi).map((z) => z.id)).join('\n'),
+  /** X57 · X58: `bolgeAnlikImzasi` (bölge kimlikleri + tur kimliği ve durumu). */
+  anlikImzasi: (turlar) => bolgeAnlikImzasi(turlar, bolgeleri),
   /**
    * Blok 541-c: oyuncu `POST /tur/:id/karar` ile bölge kararı veremez — iç karar sunucu bağlamı (5m mumlar,
    * sayım) taşır ve yalnız `istemciTurAc` kurar (§3.11); gövdeden gelen mum oyuncunun puanını uydururdu.
@@ -1983,6 +1990,8 @@ const kabulRetEki: KalipEki = {
     throw gecersiz('Zones are locked via POST /sefer/:id/tur; this round takes no client decision');
   },
   onizleme: kabulRetOnizlemesi,
+  /** X58: P04 emsali — `istemciTurAc` bağlamı (`aktif` · `n` · hangi tur) kilit dışında kurulur (`bolgeAnlikImzasi`). */
+  anlikImzasi: (turlar) => bolgeAnlikImzasi(turlar, kabulRetBolgeleri),
   /** Ders karnesi bütün seferlerin bölgelerinden (KARAR 147, P04 emsali). */
   dersTurlariGerekir: true,
   karne(s, g) {
