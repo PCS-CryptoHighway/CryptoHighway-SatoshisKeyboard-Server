@@ -230,8 +230,16 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     expect(AkisOnizlemeDtoSemasi.safeParse({ kalip: 'akis', piyasa: Array(3 * 672 + 1).fill(hukum) }).success).toBe(false);
     const s0 = { n: 0, isabet: 0 };
     const karne = { sayilan: 6, isabet: 4, tembel: { okuma: 'H', isabet: 3 }, kazandi: true, secim: { H: { n: 3, isabet: 2 }, A: { n: 2, isabet: 1 }, D: { n: 1, isabet: 1 }, B: s0 }, piyasa: { H: 3, A: 1, D: 1, B: 1 }, secilmedi: 1, void: { n: 2, nodata: 1, offline: 1 }, cumle: null, puan: null };
-    expect(AkisKarnesiSemasi.safeParse(karne).success).toBe(true);
-    for (const x of [{ ...karne, puan: 1 }, { ...karne, tembel: { okuma: 'X', isabet: 1 } }, { ...karne, secim: { ...karne.secim, YOK: s0 } }, { ...karne, odul: {} }]) expect(AkisKarnesiSemasi.safeParse(x).success).toBe(false);
+    // S-P18-2 T1 (orkestra 11-08): karne = tur + ders + puan (P17 emsali); tur SURESI_DOLDU'da rozet + süre satırı (İ1); ders `sefer` taşır.
+    const sureSatiri = { anahtar: 'train:p18.sure.kapandi', degerler: { p1: { tur: 'sayi', deger: 1, ondalik: 0 }, p2: { tur: 'sayi', deger: 14, ondalik: 0 } } };
+    const tam = { tur: karne, ders: { ...karne, sefer: 2 }, puan: null };
+    expect(AkisKarnesiSemasi.safeParse(tam).success).toBe(true);
+    expect(AkisKarnesiSemasi.safeParse({ ...tam, tur: { ...karne, rozet: 'SURESI_DOLDU', sureSatiri } }).success).toBe(true);
+    for (const x of [
+      karne, { ...tam, puan: 1 }, { ...tam, tur: { ...karne, puan: 1 } }, { ...tam, tur: { ...karne, tembel: { okuma: 'X', isabet: 1 } } },
+      { ...tam, tur: { ...karne, secim: { ...karne.secim, YOK: s0 } } }, { ...tam, odul: {} }, { ...tam, ders: karne }, { ...tam, tur: { ...karne, rozet: 'BITTI' } },
+      { ...tam, ders: { ...karne, sefer: 1, rozet: 'SURESI_DOLDU' } },
+    ]) expect(AkisKarnesiSemasi.safeParse(x).success).toBe(false);
     const kartAlani = DersKartiDtoSemasi.shape.akis;
     for (const v of [undefined, null, { sayi: 6, sembolSayisi: 3, aralik: '15m' }]) expect([v, kartAlani.safeParse(v).success]).toEqual([v, true]);
     for (const v of [{ sayi: 6, sembolSayisi: 3, aralik: '7m' }, { sayi: 0, sembolSayisi: 3, aralik: '15m' }, { aralik: '15m', sembolSayisi: 3 }]) expect([v, kartAlani.safeParse(v).success]).toEqual([v, false]);

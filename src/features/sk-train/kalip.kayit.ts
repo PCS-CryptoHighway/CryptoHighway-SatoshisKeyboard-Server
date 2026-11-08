@@ -2213,17 +2213,28 @@ export function akisEkiKur(o: AkisOkuyuculari): KalipEki {
       }
       return { p18Izleme: satirlar.length ? P18IzlemeSemasi.parse(satirlar) : null };
     },
-    /** Pilot kare 5: karne (tur = sefer, tek kaynak `karneJson`); açıkken `turBitmedi`. Ders karnesi şemada yok (S-P18-1 tek karne). */
+    /** T1 (orkestra 11-08 · plan §3 ders 13): ders karnesi oyuncunun bütün P18 seferlerinden (ikili · P17 emsali). */
+    dersTurlariGerekir: true,
+    /**
+     * Pilot kare 5: tur karnesi (tur = sefer) + ders karnesi (bütün seferler) + `puan: null`. Tur cümlesi: açıkken `turBitmedi`,
+     * KAPANDI'da sonuç, SURESI_DOLDU'da yok (rozet + süre satırı, İ1). Ders cümlesi sayılan ≥ ROUND olunca (aynı anahtarlar).
+     */
     karne(s, g) {
       const c = akisSabitleri(s);
-      const ks = g.turlar.flatMap((t) => (Array.isArray(t.sonuc?.kartKayitlari) ? (t.sonuc!.kartKayitlari as AkisKarti[]) : akisKartlari(t.durumVerisi)));
-      const k = akisTurKarnesi(c, ks);
-      const cumle = g.durum === 'ACIK'
-        ? p18TurBitmedi(c.tur)
-        : k.sayilan && k.tembel
-          ? p18Cumleleri({ sayilan: k.sayilan, isabet: k.isabet, tembel: k.tembel, secilen: okumaDizisi((x) => k.secim[x].n), piyasa: okumaDizisi((x) => k.piyasa[x]) })
-          : null;
-      return AkisKarnesiSemasi.parse({ ...k, cumle, puan: null });
+      const kartlar = (t: SeferTurOzeti) => (Array.isArray(t.sonuc?.kartKayitlari) ? (t.sonuc!.kartKayitlari as AkisKarti[]) : akisKartlari(t.durumVerisi));
+      const cumleOf = (k: ReturnType<typeof akisTurKarnesi>) => (k.sayilan && k.tembel
+        ? p18Cumleleri({ sayilan: k.sayilan, isabet: k.isabet, tembel: k.tembel, secilen: okumaDizisi((x) => k.secim[x].n), piyasa: okumaDizisi((x) => k.piyasa[x]) })
+        : null);
+      const tk = akisTurKarnesi(c, g.turlar.flatMap(kartlar));
+      const tur = g.durum === 'ACIK'
+        ? { ...tk, cumle: p18TurBitmedi(c.tur), puan: null }
+        : g.durum === 'SURESI_DOLDU'
+          // İ1 (P10 emsali): süre tavanıyla kapanan tur rozet + süre satırı taşır (anahtar Onay 250'de); tur cümlesi yok.
+          ? { ...tk, cumle: null, puan: null, rozet: 'SURESI_DOLDU' as const, sureSatiri: { anahtar: 'train:p18.sure.kapandi', degerler: { p1: sayi(tk.sayilan), p2: sayi(GUN_SAY(sureSabitleri(s, 'akis').IDLE_CLOSE_MS)) } } }
+          : { ...tk, cumle: cumleOf(tk), puan: null };
+      const dk = akisTurKarnesi(c, g.dersTurlari.flatMap(kartlar));
+      const ders = { ...dk, cumle: dk.sayilan >= c.tur ? cumleOf(dk) : null, puan: null, sefer: g.dersTurlari.filter((t) => akisSayilanlar(kartlar(t)).length > 0).length };
+      return AkisKarnesiSemasi.parse({ tur, ders, puan: null });
     },
   };
 }

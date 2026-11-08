@@ -2059,25 +2059,35 @@ export type AkisOnizlemeDto = z.infer<typeof AkisOnizlemeDtoSemasi>;
 
 const akisOkumaSayisi = z.object({ H: z.number().int().min(0), A: z.number().int().min(0), D: z.number().int().min(0), B: z.number().int().min(0) }).strict();
 const akisSecimSatiri = z.object({ n: z.number().int().min(0), isabet: z.number().int().min(0) }).strict();
+/** Tur ve ders karnesinin ortak çekirdeği (pilot kare 5; SEÇİLMEDİ ve VOID sayılmaz, `puan` null). */
+const akisKarneCekirdegi = {
+  sayilan: z.number().int().min(0),
+  isabet: z.number().int().min(0),
+  tembel: z.object({ okuma: z.enum(AKIS_OKUMALARI), isabet: z.number().int().min(0) }).strict().nullable(),
+  kazandi: z.boolean().nullable(),
+  secim: z.object({ H: akisSecimSatiri, A: akisSecimSatiri, D: akisSecimSatiri, B: akisSecimSatiri }).strict(),
+  piyasa: akisOkumaSayisi,
+  secilmedi: z.number().int().min(0),
+  void: z.object({ n: z.number().int().min(0), nodata: z.number().int().min(0), offline: z.number().int().min(0) }).strict(),
+  cumle: z.array(CumleSatiriSemasi).nullable(),
+  puan: z.null(),
+};
 /**
- * `SeferDto.karne` / `araKarne` — kalıp `akis` (pilot kare 5; tur = sefer, tek kaynak `karneJson`). `tembel` = sayılan kartlarda
- * en sık ölçülen okuma (eşitlikte `TEMBEL_SIRASI` H → A → D → B) ve onun isabeti; `kazandi = isabet > tembel.isabet` (katı; ödül
- * kapısı değil). `piyasa` aynı sayılan kartların pencerelerinde ölçülen okuma dağılımı. SEÇİLMEDİ ve VOID sayılmaz.
+ * Tur karnesi (tur = sefer, tek kaynak `karneJson`). `tembel` = sayılan kartlarda en sık ölçülen okuma (eşitlikte `TEMBEL_SIRASI`
+ * H → A → D → B) ve onun isabeti; `kazandi = isabet > tembel.isabet` (katı; ödül kapısı değil). `piyasa` aynı sayılan kartların
+ * pencerelerinde ölçülen okuma dağılımı. Cümle: açıkken `turBitmedi`, KAPANDI'da sonuç cümlesi, SURESI_DOLDU'da yok.
+ * DENETIM-INIS-SP18-2 İ1 (P10 emsali): SURESI_DOLDU'da `rozet` + tek satır `train:p18.sure.kapandi` {p1 sayılan, p2 gün}.
  */
-export const AkisKarnesiSemasi = z
-  .object({
-    sayilan: z.number().int().min(0),
-    isabet: z.number().int().min(0),
-    tembel: z.object({ okuma: z.enum(AKIS_OKUMALARI), isabet: z.number().int().min(0) }).strict().nullable(),
-    kazandi: z.boolean().nullable(),
-    secim: z.object({ H: akisSecimSatiri, A: akisSecimSatiri, D: akisSecimSatiri, B: akisSecimSatiri }).strict(),
-    piyasa: akisOkumaSayisi,
-    secilmedi: z.number().int().min(0),
-    void: z.object({ n: z.number().int().min(0), nodata: z.number().int().min(0), offline: z.number().int().min(0) }).strict(),
-    cumle: z.array(CumleSatiriSemasi).nullable(),
-    puan: z.null(),
-  })
+export const AkisTurKarnesiSemasi = z
+  .object({ ...akisKarneCekirdegi, rozet: z.literal('SURESI_DOLDU').optional(), sureSatiri: CumleSatiriSemasi.optional() })
   .strict();
+/**
+ * Ders karnesi (orkestra 11-08 T1 · plan §3 ders 13 `dersTurlariGerekir`): oyuncunun bu dersteki BÜTÜN seferlerinin kartlarından
+ * aynı çekirdek; `sefer` = sayılan kartı olan sefer sayısı. Cümle (aynı `sonucCumleleri` anahtarları) sayılan ≥ ROUND olunca.
+ */
+export const AkisDersKarnesiSemasi = z.object({ ...akisKarneCekirdegi, sefer: z.number().int().min(0) }).strict();
+/** `SeferDto.karne` / `araKarne` — kalıp `akis` (P17 emsali: tur + ders + puan). */
+export const AkisKarnesiSemasi = z.object({ tur: AkisTurKarnesiSemasi, ders: AkisDersKarnesiSemasi, puan: z.null() }).strict();
 export type AkisKarnesi = z.infer<typeof AkisKarnesiSemasi>;
 
 /** Gövdeyi şemayla doğrular, verilen nesneyi AYNEN döndürür (Zod çıktısı anahtar sırasını şemaya çevirirdi — ham değer değişmesin). */
