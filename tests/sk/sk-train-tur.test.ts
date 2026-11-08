@@ -895,7 +895,7 @@ describe('U · /sk/train uçları', () => {
     const akisKapsam = await kartAkisKapsami(trainKalipKaydi().find((k) => k.id === 'tp-sl-tur'), SABITLER as unknown as DersSabitleri, Date.now());
     expect(r.body.data[0]).toEqual({
       id: 'X01', baslik: 'Test lesson X01', vaat: 'Two rounds on BTC, 15m candles', kalip: 'tp-sl-tur', tur: 'KARAR', yol: 'deneme-yolu',
-      sure: { aralik: '15m', tur: 2 }, yayma: null, turSuresi: null, bitis: null, okuma: null, bolge: null, tahmin: null, mumSecimi: null, adim: null, itki: null, aynaYeri: null, akisKapsam, kaynakIzleri: ['BK69CW0G', 'EPPPYHXV', 'MAVJMJWV', 'UCT88WB1'], oyuncuDurumu: 'acik', kosul: null, sunucuAcar: false, yeniSeferAcilis: null,
+      sure: { aralik: '15m', tur: 2 }, yayma: null, turSuresi: null, bitis: null, okuma: null, bolge: null, tahmin: null, mumSecimi: null, adim: null, itki: null, akis: null, aynaYeri: null, akisKapsam, kaynakIzleri: ['BK69CW0G', 'EPPPYHXV', 'MAVJMJWV', 'UCT88WB1'], oyuncuDurumu: 'acik', kosul: null, sunucuAcar: false, yeniSeferAcilis: null,
     });
     expect(r.body.data[2]).toMatchObject({ id: 'X04', oyuncuDurumu: 'kilitli', kosul: 'Finish “Test lesson X01” in Test path to open — a loss counts too' });
     const tr = await request(app).get('/sk/train/dersler?yol=deneme-yolu').set('Authorization', tok).set('Accept-Language', 'tr-TR');
