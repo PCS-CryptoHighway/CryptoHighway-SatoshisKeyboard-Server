@@ -91,7 +91,7 @@
     "Kart, sen izlerken kendiliğinden açılır.",
     "Pencere başına bir kart, aynı anda tek kart.",
     "Çağrı: kayıt gelince 60 saniye.",
-    "Bantlar kilitten önce, sayılar sonra açılır.",
+    "Bantlar seçimden önce, sayılar sonra açılır.",
     "Süresinde seçim yoksa: SEÇİLMEDİ, sayılmaz.",
     "5 dakikada borsa kaydı yoksa: VOID, puan yok.",
     "Süre bitince canlı veri yoksa: VOID.",
@@ -156,6 +156,6 @@
    }
   }
  ],
- "telif": { "skor": 0, "bayrakli": 0, "adIsabeti": 0, "olcumTarihi": "2026-11-07" },
+ "telif": { "skor": 0, "bayrakli": 0, "adIsabeti": 0, "olcumTarihi": "2026-11-09" },
  "pilotKaynagi": "icerik/pilotlar/P18-T095-birikimli-fark.html"
 }

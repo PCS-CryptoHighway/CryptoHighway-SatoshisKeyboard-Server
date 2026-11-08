@@ -120,8 +120,8 @@ describe('İ1 · gerçek depo: yükleyici · sayaçlar · durum', () => {
     const P16_OLCUM = { skor: 0, bayrakli: 0, adIsabeti: 0, olcumTarihi: '2026-11-06' };
     // C-P17 (2026-11-06): P17 tek koşuyla ölçüldü; TR onayı bekliyor (yazan onaylamaz).
     const P17_OLCUM = { skor: 0, bayrakli: 0, adIsabeti: 0, olcumTarihi: '2026-11-06' };
-    // C-P18 (2026-11-06; Onay 244 TR düzeltmesinden sonra 2026-11-07 son hâlde yeniden): tek koşu; TR onayı bekliyor (yazan onaylamaz).
-    const P18_OLCUM = { skor: 0, bayrakli: 0, adIsabeti: 0, olcumTarihi: '2026-11-07' };
+    // C-P18 (2026-11-06; Onay 244 TR düzeltmesinden sonra 2026-11-07, X77 «Bantlar seçimden önce» satırından sonra 2026-11-09 son hâlde yeniden): tek koşu; TR onayı bekliyor (yazan onaylamaz).
+    const P18_OLCUM = { skor: 0, bayrakli: 0, adIsabeti: 0, olcumTarihi: '2026-11-09' };
     for (const d of DERSLER) {
       if (d.id === 'P14') {
         expect(d.telif).toEqual(P14_OLCUM);
