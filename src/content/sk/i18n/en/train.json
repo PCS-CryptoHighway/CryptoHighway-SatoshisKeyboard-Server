@@ -956,6 +956,11 @@
  "p18.defter.son": "Last windows · grey = no call",
  "p18.defterBos": "No window yet. The ledger fills itself as windows close.",
  "p18.void.nodata": "VOID: the exchange record for its trades never came; the strip stays broken. No score.",
+ "p18.void.offline": "VOID: the live feed was down, so the call could not be timed. No score.",
+ "p18.okumaKisa": "H/A/D/B",
+ "p18.olay.nodata": "Card #{{p1}} ({{p2}}): the exchange record for its window never came. VOID, no score.",
+ "p18.olay.offline": "Card #{{p1}} ({{p2}}): the live feed was down, so the call could not be timed. VOID, no score.",
+ "p18.olay.secilmedi": "Card #{{p1}} ({{p2}}): the call closed with no pick. Not counted.",
  "p18.karne.baslik": "Delta round",
  "p18.karne.bos": "No round finished yet. Rewards come after 6 called windows.",
  "p18.karne.sayilan": "Counted so far: {{p1}}"

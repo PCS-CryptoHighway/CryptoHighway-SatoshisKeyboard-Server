@@ -835,7 +835,8 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     // Mühür = sha256[:12] of JSON [[anahtar, değer], …] anahtar sırasıyla.
     const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
     // S-P18-2: `p18.sure.*` (süre tavanı zil satırları) ayrı TR Onay bekler; mühür Onay 243'ün 54 satırı.
-    const p18 = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p18.') && !k.startsWith('p18.sure.')).sort();
+    // X63: `p18.olay.*` · `p18.void.offline` · `p18.okumaKisa` ayrı TR Onay (255) bekler; Onay 243 kümesine girmez.
+    const p18 = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p18.') && !k.startsWith('p18.sure.') && !k.startsWith('p18.olay.') && k !== 'p18.void.offline' && k !== 'p18.okumaKisa').sort();
     expect(p18(TR)).toEqual(p18(EN));
     expect(p18(TR)).toHaveLength(54);
     const muhur = (j: Record<string, string>) => sha(JSON.stringify(p18(j).map((k) => [k, j[k]])));

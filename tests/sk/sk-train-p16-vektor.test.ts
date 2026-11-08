@@ -176,7 +176,10 @@ describe('K · karne + cümle (12 tembel dizisi)', () => {
     expect([en, tr, dEn, dTr].every(Boolean)).toBe(true)
     expect([deger(k, 'puanlanan', 'scored'), deger(k, 'puanlanan', 'n'), deger(k, 'isabet', 'hits')]).toEqual([Number(en![1]), Number(en![2]), Number(en![3])])
     expect([Number(tr![2]), Number(tr![1]), Number(tr![3])]).toEqual([Number(en![1]), Number(en![2]), Number(en![3])])
-    const yol = deger(k, 'tembel', 'path') as string
+    // X63: `path` = `etiket` (train: i18n anahtarı, istemci t() ile çizer); anahtar iki katalogda pilotun kısa adı.
+    const yolAnahtari = deger(k, 'tembel', 'path') as string | undefined
+    expect(yolAnahtari === undefined || /^train:p16\.yolKisa\.[A-Z_]+$/.test(yolAnahtari)).toBe(true)
+    const yol = yolAnahtari?.slice('train:p16.yolKisa.'.length)
     expect([EN[`p16.yolKisa.${yol}`], TR[`p16.yolKisa.${yol}`], deger(k, 'tembel', 'lazy')]).toEqual([en![4], tr![4], Number(en![5])])
     expect(deger(k, 'kararsiz', 'undecided')).toBe(en![6] === undefined ? undefined : Number(en![6]))
     expect([deger(k, 'dagilim', 'picked'), deger(k, 'dagilim', 'market')]).toEqual([dEn![1], dEn![2]])

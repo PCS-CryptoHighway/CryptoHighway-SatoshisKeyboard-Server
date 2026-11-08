@@ -248,7 +248,8 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     const oku = (d: string) => JSON.parse(fs.readFileSync(path.join(__dirname, `../../src/content/sk/i18n/${d}/train.json`), 'utf8')) as Record<string, string>;
     const [EN, TR] = [oku('en'), oku('tr')];
     // S-P18-2: `p18.sure.*` (süre tavanı zil satırları) ayrı TR Onay bekler; Onay 243 kümesi 54 satır olarak kalır.
-    const p18 = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p18.') && !k.startsWith('p18.sure.')).sort();
+    // X63: `p18.olay.*` · `p18.void.offline` · `p18.okumaKisa` ayrı TR Onay (255) bekler; Onay 243 kümesine girmez.
+    const p18 = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p18.') && !k.startsWith('p18.sure.') && !k.startsWith('p18.olay.') && k !== 'p18.void.offline' && k !== 'p18.okumaKisa').sort();
     expect(p18(EN)).toEqual(p18(TR));
     expect(p18(EN)).toHaveLength(54);
     const yt = (v: string) => (v.match(/\{\{p\d\}\}/g) ?? []).sort();

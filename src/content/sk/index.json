@@ -26,7 +26,7 @@
    "en",
    "tr"
   ],
-  "anahtar": 1945,
+  "anahtar": 1950,
   "grup": {
    "bar": 9,
    "deneme": 22,
@@ -55,13 +55,19 @@
    "caravan": 7,
    "ors": 88,
    "paket": 63,
-   "train": 960
+   "train": 965
   },
   "bekleyen": {
    "tr": []
   },
   "onaysiz": {
-   "tr": []
+   "tr": [
+    "train:p18.olay.nodata",
+    "train:p18.olay.offline",
+    "train:p18.olay.secilmedi",
+    "train:p18.okumaKisa",
+    "train:p18.void.offline"
+   ]
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",
@@ -3104,6 +3110,36 @@
     ]
    },
    "train:p18.sure.kapandi": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:p18.olay.nodata": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:p18.olay.offline": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:p18.olay.secilmedi": {
     "en": [
      "%1$@",
      "%2$@"

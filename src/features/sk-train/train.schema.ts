@@ -715,8 +715,15 @@ export const CumleSatiriSemasi = z
           ondalik: z.number().int().min(0).max(4),
           /** S-P07: değerin önüne aynen yazılan sınır işareti (`<` · `>` · `≥`); yoksa alan yok. */
           sinir: z.enum(CUMLE_SINIRLARI).optional(),
+          /** X63: değerin önüne çizilen ad (`train:` i18n anahtarı, istemci t(); katalogda yoksa «—»). */
+          onEtiket: z.string().regex(/^train:[a-z][a-zA-Z0-9._]*$/).optional(),
         })
-        .strict(),
+        .strict()
+        // X63: `etiket` değeri `train:` önekli i18n anahtarıdır (istemci t() ile çizer); boş ya da öneksiz olamaz.
+        .refine((v) => v.tur !== 'etiket' || (typeof v.deger === 'string' && /^train:[a-z][a-zA-Z0-9._]*$/.test(v.deger)), {
+          message: 'etiket deger must be a train: i18n key',
+          path: ['deger'],
+        }),
     ),
   })
   .strict();

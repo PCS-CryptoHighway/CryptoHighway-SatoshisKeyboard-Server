@@ -21,22 +21,28 @@
  *   metin          olduğu gibi (P04 bölge adı «S1»; sunucunun adı)
  *   plan           iki planlı kalıbın plan anahtarı (P06 `now` · `spread`; P14 `flat` · `paced`); istemci plan etiketine çevirir
  *   carpan         oran / sapma katı (pilot `CK.kx`)  ("2.3x" · "12x")
+ *   etiket         X63: `train:` i18n anahtarı; istemci t() ile oyuncunun dilinde çizer (P18 okuma adı · P16 yol adı;
+ *                  karne dilden bağımsız saklandığı için ad sunucuda tek dilde çözülemez — KARAR 61, istemci eşleme kuralı yok)
  * `ondalik` pilotun basamağıdır; `deger: null` → istemci «—» yazar (uydurma yok).
  * `sinir` (isteğe bağlı, S-P07): değerin önüne aynen yazılan sınır işareti — `<` gerçek değer daha küçük
  * («<0.001%»), `>` alt sınır («>12x»), `≥` defter bitti, en az bu kadar («≥-0.84%»). Yoksa işaret yok.
+ * `onEtiket` (isteğe bağlı, X63 · orkestra 11-08): değerin önüne yazılan ad — `train:` i18n anahtarı, istemci t() ile çizer,
+ * araya bir boşluk koyar (`sinir` emsali; şablon değişmez). Katalogda yoksa ham anahtar basılmaz, «—» (P18 `dagilim` harf dizisi
+ * «H/A/D/B 3/4/2/0» · TR «U/E/A/D …», pilot `READS.map(rI)`).
  */
 
-export const CUMLE_DEGER_TURLERI = ['sayi', 'para', 'tutar', 'fiyat', 'yuzde', 'yuzdeIsaretli', 'kat', 'r', 'sure', 'metin', 'plan', 'carpan'] as const;
+export const CUMLE_DEGER_TURLERI = ['sayi', 'para', 'tutar', 'fiyat', 'yuzde', 'yuzdeIsaretli', 'kat', 'r', 'sure', 'metin', 'plan', 'carpan', 'etiket'] as const;
 export const CUMLE_SINIRLARI = ['<', '>', '≥'] as const;
 export type CumleSiniri = (typeof CUMLE_SINIRLARI)[number];
 export type CumleDegerTuru = (typeof CUMLE_DEGER_TURLERI)[number];
 
 export interface CumleDegeri {
   tur: CumleDegerTuru;
-  /** `metin` · `plan` türünde dize (ör. P04 bölge adı «S1» · plan `now`); öteki türlerde sayı. */
+  /** `metin` · `plan` · `etiket` türünde dize (ör. P04 bölge adı «S1» · plan `now`); öteki türlerde sayı. */
   deger: number | string | null;
   ondalik: number;
   sinir?: CumleSiniri;
+  onEtiket?: string;
 }
 
 /**
@@ -469,6 +475,8 @@ function carpanDegeri(v: number, altSinir: boolean): CumleDegeri {
   return altSinir ? { ...c, sinir: '>' } : c;
 }
 export const metinDegeri = (v: string): CumleDegeri => ({ tur: 'metin', deger: v, ondalik: 0 });
+/** X63: `etiket` değeri; `anahtar` `train:` önekli i18n anahtarı (iki katalogda da var — nöbet `sk-train-x63`). */
+export const etiketDegeri = (anahtar: string): CumleDegeri => ({ tur: 'etiket', deger: anahtar, ondalik: 0 });
 
 /** Bir likidite turunun cümleye giren alanları (`LikiditeTurSonucu` · `kalip/likidite.ts`). */
 export interface LikiditeCumleGirdisi {
@@ -658,11 +666,11 @@ export interface P16CumleGirdisi {
 /**
  * Pilot iki cümlesi satırlara bölünür; anahtarlar ve yer tutucular `p16.json › sonucCumleleri` (C-P16): `puanlanan` {scored, n}
  * · `isabet` {hits} · `tembel` {path, lazy} (yalnız puanlanan varsa) · `kararsiz` {undecided} (yalnız varsa) · `dagilim`
- * {picked, market}. `path` yolun anahtarı (`metin`: DOGRUDAN…; istemci `train:p16.yolKisa.<yol>` ile çizer).
+ * {picked, market}. `path` yolun kısa adı (X63 `etiket`: `train:p16.yolKisa.<yol>`).
  */
 export function p16Cumleleri(s: P16CumleGirdisi): CumleSatiri[] {
   const out: CumleSatiri[] = [satir('puanlanan', { scored: sayi(s.puanlanan), n: sayi(s.sayilan) }), satir('isabet', { hits: sayi(s.isabet) })];
-  if (s.tembel) out.push(satir('tembel', { path: metinDegeri(s.tembel.yol), lazy: sayi(s.tembel.isabet) }));
+  if (s.tembel) out.push(satir('tembel', { path: etiketDegeri(`train:p16.yolKisa.${s.tembel.yol}`), lazy: sayi(s.tembel.isabet) }));
   if (s.kararsiz > 0) out.push(satir('kararsiz', { undecided: sayi(s.kararsiz) }));
   out.push(satir('dagilim', { picked: metinDegeri(s.secilen), market: metinDegeri(s.piyasa) }));
   return out;
@@ -723,15 +731,17 @@ export interface P18CumleGirdisi {
 /**
  * Pilot iki cümlesi satırlara bölünür; anahtarlar ve yer tutucular `p18.json › sonucCumleleri` (C-P18): `isabet` {hits, n} ·
  * `tembel` {read, lazy} (yalnız sayılan varsa) · tembel üç hâli (C-P18 kabulü: geçti `tembelGecti` · eşit `tembelEsit` · altında
- * `tembelAlti`; `kazandi` katı) · `dagilim` {picked, market}. `read` okumanın kodu (`metin`: H/A/D/B; istemci `train:p18.okuma.<kod>`).
+ * `tembelAlti`; `kazandi` katı) · `dagilim` {picked, market}. `read` okumanın adı (X63 `etiket`: `train:p18.okuma.<kod>`, kod H/A/D/B).
  */
 export function p18Cumleleri(s: P18CumleGirdisi): CumleSatiri[] {
   const out: CumleSatiri[] = [satir('isabet', { hits: sayi(s.isabet), n: sayi(s.sayilan) })];
   if (s.tembel) {
-    out.push(satir('tembel', { read: metinDegeri(s.tembel.okuma), lazy: sayi(s.tembel.isabet) }));
+    out.push(satir('tembel', { read: etiketDegeri(`train:p18.okuma.${s.tembel.okuma}`), lazy: sayi(s.tembel.isabet) }));
     out.push(satir(s.isabet > s.tembel.isabet ? 'tembelGecti' : s.isabet === s.tembel.isabet ? 'tembelEsit' : 'tembelAlti'));
   }
-  out.push(satir('dagilim', { picked: metinDegeri(s.secilen), market: metinDegeri(s.piyasa) }));
+  // X63: dörder sayı aynen; harf dizisi `onEtiket` (pilot «H/A/D/B 3/4/2/0» · TR «U/E/A/D …»), dile göre istemcide.
+  const okumaKisa = (v: string): CumleDegeri => ({ ...metinDegeri(v), onEtiket: 'train:p18.okumaKisa' });
+  out.push(satir('dagilim', { picked: okumaKisa(s.secilen), market: okumaKisa(s.piyasa) }));
   return out;
 }
 

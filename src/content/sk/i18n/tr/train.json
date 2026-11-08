@@ -956,6 +956,11 @@
  "p18.defter.son": "Son pencereler · gri = çağrısız",
  "p18.defterBos": "Henüz pencere yok. Defter pencereler kapandıkça kendiliğinden dolar.",
  "p18.void.nodata": "VOID: işlemlerinin borsa kaydı gelmedi; şerit kesik kalır. Puan yok.",
+ "p18.void.offline": "VOID: canlı akış koptu, çağrı zamanlanamadı. Puan yok.",
+ "p18.okumaKisa": "U/E/A/D",
+ "p18.olay.nodata": "Kart #{{p1}} ({{p2}}): penceresinin borsa kaydı gelmedi. VOID, puan yok.",
+ "p18.olay.offline": "Kart #{{p1}} ({{p2}}): canlı akış koptu, çağrı zamanlanamadı. VOID, puan yok.",
+ "p18.olay.secilmedi": "Kart #{{p1}} ({{p2}}): çağrı seçimsiz kapandı. Sayılmaz.",
  "p18.karne.baslik": "Fark turu",
  "p18.karne.bos": "Henüz biten tur yok. Ödül 6 çağrılı pencereden sonra gelir.",
  "p18.karne.sayilan": "Şimdiye dek sayılan: {{p1}}"

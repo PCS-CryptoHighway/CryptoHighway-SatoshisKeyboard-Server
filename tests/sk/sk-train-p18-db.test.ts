@@ -10,6 +10,7 @@ import path from 'path'
 import prisma from '../../src/core/config/db'
 import { TAZE_MS } from '../../src/features/sk-onboarding/strike.fiyat'
 import { trainIcerigiOku, type TrainIcerigi } from '../../src/features/sk-train/icerik.yukleyici'
+import type { TrainBildirimi } from '../../src/features/sk-train/bildirim'
 import type { CanliFiyat } from '../../src/features/sk-train/kalip.arayuz'
 import { akisEkiKur } from '../../src/features/sk-train/kalip.kayit'
 import { akisKalibi, type AkisKarti } from '../../src/features/sk-train/kalip/akis'
@@ -65,12 +66,15 @@ const canli = async (sym: string): Promise<CanliFiyat | null> => {
   }
   return canliVar && !bayat.has(sym) ? { sembol: sym, fiyat: 100, zamanMs: simdi - 1_000 } : null
 }
+/** X63: motorun yolladığı zil kayıtları (gerçek `bildir` yerine yakalanır; olay + iki dil metni). */
+const bildirimler: TrainBildirimi[] = []
+const akisZilleri = () => bildirimler.filter((b) => b.olay.includes(':akis:')).map((b) => [b.olay.replace(/^tur:[^:]+:/, ''), b.aksiyon, b.metin.en.govde, b.metin.tr.govde])
 const kalip = { ...akisKalibi, ...akisEkiKur({ canli: (s) => canli(s), fark: (s, a, b, n, t) => fark.oku(s, a, b, n, t) }) } as KayitliKalip
 const ortam = (): TurOrtami => ({
   db: prisma, saat: () => simdi, tazeMs: TAZE_MS,
   canli: { son: async (s) => canli(s) },
   kaliplar: () => [kalip], icerik: () => YAYIN,
-  bildir: async () => undefined, pushIptal: async () => undefined, yayinla: async () => undefined,
+  bildir: async (b) => void bildirimler.push(b), pushIptal: async () => undefined, yayinla: async () => undefined,
   kancalar: { kaynak: 'test', turKapanisi: async () => undefined, seferSonu: async () => undefined },
   islemKaydi: { getir: async () => null }, mumlar: { getir: async () => null },
   farkMumlari: fark,
@@ -100,6 +104,7 @@ describe('P18 · akisEki DB uçtan uca', () => {
     bariyer = null
     bayat.clear()
     okumaSayisi = 0
+    bildirimler.length = 0
     akisPiyasaMemoSifirla()
   }, 60_000)
   afterAll(async () => prisma.$disconnect())
@@ -300,6 +305,12 @@ describe('P18 · akisEki DB uçtan uca', () => {
     expect(ks.map((x) => [x.durum, x.voidNeden, x.etkin])).toEqual([['SECILMEDI', null, false], ['VOID', 'offline', false]])
     const g = AkisGorunurDurumSemasi.parse(SeferDtoSemasi.parse(await svc.sefer(UID, sefer.id)).turlar[0]!.gorunurDurum)
     expect([g.turYeri, g.kartlar.map((x) => x.durum)]).toEqual([null, ['SECILMEDI', 'VOID']])
+    // X63: sunucunun kapattığı iki sonuç zile birer kayıt (push yok); tekrar tarama ikinci kayıt yazmaz.
+    await tara(son2 + 60_000)
+    expect(akisZilleri()).toEqual([
+      ['akis:1:SECILMEDI', false, `Card #1 (${a.sym}): the call closed with no pick. Not counted.`, `Kart #1 (${a.sym}): çağrı seçimsiz kapandı. Sayılmaz.`],
+      ['akis:2:VOID', false, `Card #2 (${b.sym}): the live feed was down, so the call could not be timed. VOID, no score.`, `Kart #2 (${b.sym}): canlı akış koptu, çağrı zamanlanamadı. VOID, puan yok.`],
+    ])
   }, 120_000)
 
   it('(g) N3 tavan: ölçüsü olmayan pencere 10 deneme ∧ 5 dk → VOID nodata; sonra bir daha okunmaz (fark okuması durur)', async () => {
@@ -312,6 +323,9 @@ describe('P18 · akisEki DB uçtan uca', () => {
     expect((await kartlar(tur.id))[0]!).toMatchObject({ durum: 'KAYIT', deneme: 10, ol: null })
     await tara(t0 + 300_000)
     expect((await kartlar(tur.id))[0]!).toMatchObject({ durum: 'VOID', voidNeden: 'nodata', deneme: 11, etkin: false })
+    expect(akisZilleri()).toEqual([
+      ['akis:1:VOID', false, `Card #1 (${v.sym}): the exchange record for its window never came. VOID, no score.`, `Kart #1 (${v.sym}): penceresinin borsa kaydı gelmedi. VOID, puan yok.`],
+    ])
     const once = okumaSayisi
     for (let i = 1; i <= 3; i++) await tara(t0 + 300_000 + i * 30_000)
     expect(okumaSayisi).toBe(once)
@@ -345,6 +359,10 @@ describe('P18 · akisEki DB uçtan uca', () => {
     expect([dto.durum, karne.sayilan, karne.isabet, karne.secilmedi, karne.void.n, karne.cumle?.[0]?.anahtar]).toEqual(['BITTI', 6, isabet, 0, 0, 'isabet'])
     expect(karne.piyasa).toEqual(Object.fromEntries(['H', 'A', 'D', 'B'].map((o) => [o, okumalar.filter((x) => x === o).length])))
     expect(karne.kazandi).toBe(isabet > karne.tembel!.isabet)
+    // X63: oyuncunun kilidi (KİLİTLİ) zil değil — oyuncu ekranda görür; altı kilitte akış zili 0.
+    expect(akisZilleri()).toEqual([])
+    // X63: tembel okumanın adı `etiket` (train: i18n anahtarı), ham kod değil.
+    expect(karne.cumle!.find((c) => c.anahtar === 'tembel')!.degerler.read).toEqual({ tur: 'etiket', deger: `train:p18.okuma.${karne.tembel!.okuma}`, ondalik: 0 })
   }, 180_000)
 
   it('(d) önizleme piyasa tablosu: kapanış + DUE_MS öncesi son pencere yok, sonra var; etkin kartın W\'si üç sembolde gizli', async () => {

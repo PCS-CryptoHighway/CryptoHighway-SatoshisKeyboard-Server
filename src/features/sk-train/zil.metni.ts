@@ -49,12 +49,26 @@ export function zilMetni(tur: { sira: number; netP1x: bigint | null }, dersId: s
 const TRAIN_KATALOGU: Record<TrainDil, Readonly<Record<string, string>>> = { en: trainEn, tr: trainTr };
 const TRAIN_ONEKI = 'train:';
 
-/** Değer türünün oyuncunun dilindeki metni; bu yolun biçimlemediği tür null (uydurma biçim yok). */
+/** `train:` i18n anahtarının oyuncunun dilindeki metni; öneksiz ya da katalogda yoksa null (ham anahtar basılmaz). */
+const katalogMetni = (anahtar: string, dil: TrainDil): string | null =>
+  anahtar.startsWith(TRAIN_ONEKI) ? TRAIN_KATALOGU[dil][anahtar.slice(TRAIN_ONEKI.length)] ?? null : null;
+
+/** X63: `onEtiket` varsa değerin önüne adı + bir boşluk (`sinir` emsali); ad çözülmezse satır yazılmaz (null). */
 function degerMetni(d: CumleDegeri, dil: TrainDil): string | null {
+  const m = cipDegerMetni(d, dil);
+  if (m === null || d.onEtiket === undefined) return m;
+  const ad = katalogMetni(d.onEtiket, dil);
+  return ad === null ? null : `${ad} ${m}`;
+}
+
+/** Değer türünün oyuncunun dilindeki metni; bu yolun biçimlemediği tür null (uydurma biçim yok). */
+function cipDegerMetni(d: CumleDegeri, dil: TrainDil): string | null {
   if (d.deger === null) return '—';
   const hane = { min: d.ondalik, max: d.ondalik };
   switch (d.tur) {
     case 'metin': return String(d.deger);
+    // X63: `etiket` = `train:` i18n anahtarı → oyuncunun dilindeki ad; katalogda yoksa null (ham anahtar basılmaz).
+    case 'etiket': return typeof d.deger === 'string' ? katalogMetni(d.deger, dil) : null;
     case 'sayi': return typeof d.deger === 'number' ? sayiMetni(d.deger, dil, hane) : null;
     case 'fiyat': return typeof d.deger === 'number' ? `$${sayiMetni(d.deger, dil, hane)}` : null;
     // S-P08 · funding zili: işaretli P1X (tur zilinin net biçimi, KARAR 52 `isaretli`)

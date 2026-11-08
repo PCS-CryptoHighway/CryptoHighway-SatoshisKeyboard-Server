@@ -2042,6 +2042,30 @@ const kabulRetEki: KalipEki = {
 // ─── P18 · akis (S-P18-2) ──────────────────────────────────────────────────
 
 const akisKartlari = (dv: unknown): AkisKarti[] => (dv as AkisTurDurumu | null)?.kartlar ?? [];
+
+/**
+ * X63 · P18 olay cümlesi: yalnız SUNUCUNUN kapattığı kart sonuçları (oyuncunun kilidi KİLİTLİ zil değil, ekranda görür).
+ * `train:p18.olay.*` — nodata (kayıt tavanı, ölçü yok) · offline (ölçü var ama canlı akış kopuk: çağrı zamanlanamadı /
+ * çağrı bayatken bitti) · secilmedi (çağrı canlıyken seçimsiz bitti). p1 kart sırası, p2 sembol.
+ */
+export function akisOlayCumlesi(k: Pick<AkisKarti, 'n' | 'sym' | 'durum' | 'voidNeden'>): CumleSatiri | null {
+  const degerler = { p1: sayi(k.n), p2: metinDegeri(k.sym) };
+  if (k.durum === 'SECILMEDI') return { anahtar: 'train:p18.olay.secilmedi', degerler };
+  if (k.durum === 'VOID' && k.voidNeden) return { anahtar: `train:p18.olay.${k.voidNeden}`, degerler };
+  return null;
+}
+
+/** X63: etkin (PENCERE/KAYIT/CAGRI) → SEÇİLMEDİ/VOID geçişi zile bir kayıt (tekil `akis:<n>:<durum>`, an = bitiş), push yok (KARAR 138). */
+export function akisOlayZilleri(onceki: unknown, sonraki: unknown): KalipZilOlayi[] {
+  const eski = new Map(akisKartlari(onceki).map((k) => [k.n, k.durum]));
+  return akisKartlari(sonraki)
+    .filter((k) => { const e = eski.get(k.n); return e === 'PENCERE' || e === 'KAYIT' || e === 'CAGRI'; }) // etkin olan (öncekinde yoksa geçiş değil); cümle yalnız terminal sonuçta
+    .sort((p, q) => (p.bitisMs ?? 0) - (q.bitisMs ?? 0) || p.n - q.n)
+    .flatMap((k) => {
+      const cumle = akisOlayCumlesi(k);
+      return cumle ? [{ olay: `akis:${k.n}:${k.durum}`, cumle, ...(k.bitisMs === null ? {} : { anMs: k.bitisMs }), veri: { kartN: String(k.n), kartDurumu: k.durum } }] : [];
+    });
+}
 const akisDurumu = (dv: unknown): AkisTurDurumu => ({ kartlar: akisKartlari(dv) });
 /** Bu seferin etkin kartlarının pencereleri (hüküm gizliliği: üç sembolde birden). */
 const etkinPencereler = (turlar: readonly { durumVerisi: unknown }[]) => new Set(turlar.flatMap((t) => akisKartlari(t.durumVerisi)).filter(akisEtkinMi).map((k) => k.W));
@@ -2084,6 +2108,8 @@ export function akisEkiKur(o: AkisOkuyuculari): KalipEki {
       const c = akisSabitleri(s);
       return { sayi: c.tur, sembolSayisi: c.semboller.length, aralik: c.aralik };
     },
+    /** X63: sunucunun kapattığı kart sonuçları (VOID nodata · VOID offline · SEÇİLMEDİ) zile bir kayıt; KİLİTLİ zil değil. */
+    olayZilleri: (_s, onceki, sonraki) => akisOlayZilleri(onceki, sonraki),
     gorunurDurum(s, tur) {
       const c = akisSabitleri(s);
       const d = akisDurumu(tur.durumVerisi);
