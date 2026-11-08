@@ -382,13 +382,21 @@ describe('Blok 166 · D — KARAR 89', () => {
       'info-tr/train.icerik.tr.json.sayfalar.train.ders.p09.nasil[1]',
       'info-tr/train.icerik.tr.json.sayfalar.train.ders.p09.nasil[3]',
       'info-tr/train.icerik.tr.json.sayfalar.train.ders.p09.nasil[4]',
+      // X77 (2026-11-09): P18 ders ⓘ sayfası — fiyat «yatay» = P18 okuma rolü (p18.json «0,3 birimin altında fiyat yataydır»).
+      'info-tr/train.icerik.tr.json.sayfalar.train.ders.p18.nasil[2]',
+      'info-tr/train.icerik.tr.json.sayfalar.train.ders.p18.nasil[3]',
       // S-P18-1 (orkestra 11-07 «(a) olur»): P18 bant satırı «flat / yatay» = fiyat yön almadı (yönsüz fiyat) — P09 YATAY ile aynı rol.
       'i18n/tr/train.json.p18.bant',
     ]);
     // §C ii'nin TEK adlı istisnası (genel gevşetme yok): P18 fiyat bandında EN «flat» = hareketsiz fiyat, düz-sonuç değil (pilot
     // P18-T095:755 baytı, Onay 139). Başka her «flat → yatay» satırı kırmızı kalır. C-P18 ⓘ satırı (pilot :367) i18n/info-tr'ye
     // girerse yalnız ADIYLA buraya eklenir. P18 TR Onay okumasında işaretli.
-    const FLAT_ADLI_ISTISNA = new Set(['i18n/tr/train.json.p18.bant']);
+    // X77 (2026-11-09): C-P18 ⓘ satırları (pilot :366-367) adıyla girdi; aynı rol, Onay okumasında işaretli.
+    const FLAT_ADLI_ISTISNA = new Set([
+      'i18n/tr/train.json.p18.bant',
+      'info-tr/train.icerik.tr.json.sayfalar.train.ders.p18.nasil[2]',
+      'info-tr/train.icerik.tr.json.sayfalar.train.ders.p18.nasil[3]',
+    ]);
     const aday = [
       ...jsonDizeleri(path.join(SK, 'i18n/tr')).map(([y, s]) => [`i18n/tr/${y}`, s] as [string, string]),
       ...jsonDizeleri(path.join(SK, 'info-tr')).map(([y, s]) => [`info-tr/${y}`, s] as [string, string]),

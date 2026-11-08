@@ -336,6 +336,50 @@
     "Her dolum %0,1 ücret öder (sanal $)."
    ],
    "prototip": "Canlı Binance vadeli verisi. Eğitim · SANAL $ · yatırım tavsiyesi değil."
+  },
+  "train.ders.p16": {
+   "baslik": "İtki: dört yol",
+   "nedir": "Bazı mumlar çevresindekilerden daha büyük, daha hacimli ve daha temizdir. Böyle bir mum kapanınca fiyat çoğu zaman dört şeyden birini yapar. Hangisini sen söylersin; sonraki mumlar gerçekte ne olduğunu gösterir.",
+   "nasil": [
+    "Piyasa: spot BTC ETH SOL, 15 dakikalık mum. Aralık birimi = kapanmış son 14 mumun ortalama gerçek aralığı.",
+    "İtki: aralığı ≥ 1,5 birim, hacmi son 20 mumun ortalamasının üstünde, gövdesi aralığının ≥ %70'i olan kapanmış mum. Üçü birden, yoksa çağrı yok.",
+    "Çağrı: itki kapandıktan sonra 60 saniye. Dört yoldan birini seç.",
+    "Doğrudan devam: hemen sonraki mum itkinin uzak ucunu kapanışla geçer. Geri test, devam: önce bir kapanış itkinin gövdesine döner, yakın ucu geçmez, sonra bir kapanış uzak ucu geçer. Dinlenme, devam: kapanışlar itki kapanışı ile uzak uç arasında tutunur, sonra biri geçer. Başarısız: önce bir kapanış yakın ucu geçer.",
+    "Puan: yalnız kapanışlar sayılır, 12 muma (3 saat) kadar mum mum okunur. 12 mumda karar yoksa puan yok; kart defterinde kalır.",
+    "Tur: 6 çağrılı itki. İsabetin tembel seçimi geçerse kazanırsın; tembel seçim = turun en sık yolunu her seferinde seçmek.",
+    "Süre içinde seçim yoksa: defterinde kalır ama tura ve Daily Streak'e sayılmaz. Pozisyon yok, ücret yok."
+   ],
+   "prototip": "Canlı Binance verisi. Eğitim · SANAL $ · yatırım tavsiyesi değil."
+  },
+  "train.ders.p17": {
+   "baslik": "Kabul ve ret",
+   "nedir": "Fiyat bir seviyede vakit geçirip mum gövdelerini orada kapatıyorsa seviye kabul görmüştür. Fiyat içeri uzanıp çoğunlukla fitil bırakarak dışarı itiliyorsa reddedilmiştir. Fiyatın hiç yerleşemediği seviye onu yeniden geri itmeye daha yatkındır.",
+   "nasil": [
+    "Fiyatın son 5 günde uğradığı bir tepe ya da dibin üstünde sürükle (BTCUSDT 1SA). Aynı anda en çok 3 açık.",
+    "Oku: fiyat orada durup mum kapattıysa KABUL, hızla itildiyse RET. Okuman bölgeyle birlikte kilitlenir.",
+    "Birim: ATR, kapanmış 14 mumun yumuşatılmış gerçek aralık ortalaması; kilitlediğin an bir kez belirlenir.",
+    "İlk değme puanı başlatır. DÖNDÜ: 6 mum içinde fiyat 1 ATR geri gider. GEÇTİ: önce bir mum uzak kenarın ötesinde kapanır. TEPKİSİZ: ikisi de olmaz.",
+    "RET, fiyat döndüyse doğrudur. KABUL, dönmediyse doğrudur.",
+    "72 saatte ulaşılmazsa: SINANMADI, puan yok. Değme anının işlem kaydı yoksa: VOID, puan yok."
+   ],
+   "dengeler": [
+    "Fiyat geri gelene kadar okuman yalnızca bir tahmindir."
+   ],
+   "prototip": "Eğitim · SANAL $ · yatırım tavsiyesi değil."
+  },
+  "train.ders.p18": {
+   "baslik": "Birikimli fark: itişi oku",
+   "nedir": "Her işlemde makası geçen bir taraf vardır: satış emrini alan alıcı ya da alış emrine satan satıcı. Fark, bu işlemlerde alınan hacim eksi satılan hacimdir; dakika dakika toplanınca bir çizgi olur. Çizgiyi fiyatın altına koy ve sor: itiş fiyatı taşıdı mı?",
+   "nasil": [
+    "Piyasa: spot BTC ETH SOL. Her canlı işlem, dakikalık adımlarla toplanır. Bir pencere = bir 15 dakikalık mum.",
+    "İtiş: pencerenin farkı hacminin en az onda biri kadar olur. Azı itiş yok demektir.",
+    "Fiyat: kapanış eksi açılış, aralık birimiyle (kapanmış 14 mumun ortalama gerçek aralığı). 0,3 birimin altı yataydır.",
+    "Uyum: itiş ve fiyat aynı yöne gider. Emilim: itiş var, fiyat yatay kalır. Ayrışma: fiyat itişin tersine gider. Denge: itiş yok, fiyat ne yaparsa yapsın.",
+    "Çağrı: pencere kapanıp kaydı gelince 60 saniye. Bantlar çizilidir; sayılar seçimden sonra açılır.",
+    "Tur: 6 çağrılı pencere. İsabetin tembel seçimi geçerse kazanırsın; tembel seçim = turun en sık okumasını her seferinde seçmek.",
+    "Süre içinde seçim yoksa: defterinde kalır ama tura ve Daily Streak'e sayılmaz. Pozisyon yok, ücret yok."
+   ],
+   "prototip": "Canlı Binance verisi. Eğitim · SANAL $ · yatırım tavsiyesi değil."
   }
  }
 }

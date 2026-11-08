@@ -379,6 +379,56 @@
    ],
    "prototip": "Live Binance futures data. Education · VIRTUAL $ · not investment advice.",
    "kararRef": "Pilot P15 · T099 ⓘ sheet (icerik/pilotlar/P15-T099-zorunlu-cikis.html tpl-sheet; data-en/data-tr) · TR ek kuralı (ek_391: coin/stop ek almaz) için TR yeniden kuruldu, anlam aynı · X32 (orkestra 2026-11-07): pilot baytı, ders içeriği değişmedi · DERSLER KARAR 3, 10 · TRAIN-MIMARI-NOTU §3.6 sikisma"
+  },
+  "train.ders.p16": {
+   "baslik": "Impulse: four paths",
+   "zincir": "off-chain",
+   "nedir": "Some candles are bigger, busier and cleaner than the ones around them. When one closes, price usually does one of four things next. You call which one; the following candles show what really happened.",
+   "nasil": [
+    "Market: spot BTC ETH SOL, 15-minute candles. Range unit = the average true range of the last 14 closed candles.",
+    "Impulse: a closed candle with range ≥ 1.5 units, volume above the last 20 candles' average, and body ≥ 70% of its range. All three, or no call.",
+    "Call: 60 seconds after the impulse closes. Pick one of four paths.",
+    "Straight on: the very next candle already closes past the impulse's far end. Retest, then go: a close returns into the impulse body first, never past its near end, then a close passes the far end. Rest, then go: closes hold between the impulse close and its far end, then one passes it. It fails: a close passes the near end first.",
+    "Score: only closes count, read candle by candle for up to 12 candles (3 hours). No decision in 12: no score, the card stays in your ledger.",
+    "Round: 6 called impulses. You win it if your hits beat the lazy pick, which is choosing the round's most common path every time.",
+    "No choice in time: it stays in your ledger but does not count toward the round or the Daily Streak. No positions, no fees."
+   ],
+   "prototip": "Live Binance data. Education · VIRTUAL $ · not investment advice.",
+   "kararRef": "Pilot P16 · T106 ⓘ sheet (icerik/pilotlar/P16-T106-itki-dort-yol.html tpl-sheet; data-en/data-tr) · X77 (orkestra 2026-11-09): pilot baytı, ders içeriği değişmedi · DERSLER KARAR 3, 10 · TRAIN-MIMARI-NOTU §3.6 itki"
+  },
+  "train.ders.p17": {
+   "baslik": "Acceptance and rejection",
+   "zincir": "off-chain",
+   "nedir": "A level is accepted when price spends time there and candle bodies close inside it. It is rejected when price pokes in and gets pushed out, mostly leaving wicks. A level price never settled in is more likely to push it back again.",
+   "nasil": [
+    "Drag over a high or low price visited in the last 5 days (BTCUSDT 1H). Up to 3 open at once.",
+    "Call it: ACCEPTED if price sat there and closed candles there, REJECTED if price was pushed away fast. Your call locks with the zone.",
+    "Unit: ATR, a smoothed average of the true range over 14 closed candles, set once when you lock.",
+    "First touch starts the score. TURNED: price moves 1 ATR back within 6 candles. THROUGH: a candle closes past the far edge first. NO REACTION: neither.",
+    "REJECTED is right if price turned. ACCEPTED is right if it did not.",
+    "Not reached within 72 hours: NOT TESTED, no points. If the trade record for a touch is missing: VOID, no points."
+   ],
+   "dengeler": [
+    "Your read is only a guess until price comes back."
+   ],
+   "prototip": "Education · VIRTUAL $ · not investment advice.",
+   "kararRef": "Pilot P17 · T110 ⓘ sheet (icerik/pilotlar/P17-T110-kabul-ret.html sheetHTML(); T(en,tr)) · X77 (orkestra 2026-11-09): pilot baytı, ders içeriği değişmedi · DERSLER KARAR 3, 10 · TRAIN-MIMARI-NOTU §3.6 kabul-ret"
+  },
+  "train.ders.p18": {
+   "baslik": "Cumulative delta: read the push",
+   "zincir": "off-chain",
+   "nedir": "Every trade has one side that crossed the spread: a buyer taking an offer, or a seller hitting a bid. Delta is bought minus sold volume from those trades; added up minute by minute it becomes a line. Put it under price and ask: did the push move price?",
+   "nasil": [
+    "Market: spot BTC ETH SOL. Every live trade, summed in 1-minute steps. One window = one 15-minute candle.",
+    "Push: the window's delta reaches at least a tenth of its volume. Less is no push.",
+    "Price: close minus open, in range units (average true range of 14 closed candles). Under 0.3 units is flat.",
+    "Harmony: push and price go the same way. Absorption: a push, but price stays flat. Divergence: price goes against the push. Balance: no push, whatever price does.",
+    "Call: 60 seconds once the window has closed and its record is in. The bands are drawn; the numbers open after you lock.",
+    "Round: 6 called windows. You win it if your hits beat the lazy pick, which is choosing the round's most common reading every time.",
+    "No choice in time: it stays in your ledger but does not count toward the round or the Daily Streak. No positions, no fees."
+   ],
+   "prototip": "Live Binance data. Education · VIRTUAL $ · not investment advice.",
+   "kararRef": "Pilot P18 · T095 ⓘ sheet (icerik/pilotlar/P18-T095-birikimli-fark.html tpl-sheet; data-en/data-tr) · nasil[4] ürün gerçeği: kart pencere kapanıp kaydı gelince açılır (p18.json nasilCalisir; pilot yan paneli :266) · X77 (orkestra 2026-11-09): ders içeriği değişmedi · DERSLER KARAR 3, 10 · TRAIN-MIMARI-NOTU §3.6 akis"
   }
  }
 }
