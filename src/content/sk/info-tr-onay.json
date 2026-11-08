@@ -2,7 +2,9 @@
  "aciklama": "ⓘ TR onay defteri (DERSLER KARAR 81 ⓘ uzantısı). onaysiz.tr: okunmamış TR alanları; onay = listeden çıkarmak. muhur.tr: her alanın sha256 ilk 12 hanesi. TR yazan `node tools/sk-icerik/info-tr-onay.mjs --yaz` koşar.",
  "bicim": "katalog:anahtar.alan[indeks]",
  "onaysiz": {
-  "tr": []
+  "tr": [
+   "packs:packs.odds.prototip"
+  ]
  },
  "muhur": {
   "tr": {
@@ -1262,7 +1264,7 @@
    "packs:packs.odds.nasil[1]": "d8a93d823d02",
    "packs:packs.odds.nasil[2]": "100b2cdb8ebc",
    "packs:packs.odds.nedir": "c59fc6bec8f4",
-   "packs:packs.odds.prototip": "e4351362edb8",
+   "packs:packs.odds.prototip": "7996b25851e3",
    "packs:packs.openings.baslik": "30f42730a466",
    "packs:packs.openings.nasil[0]": "3eeb882706d4",
    "packs:packs.openings.nedir": "3c64b2eefc2a",
