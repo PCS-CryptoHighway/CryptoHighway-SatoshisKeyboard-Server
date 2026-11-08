@@ -61,12 +61,7 @@
    "tr": []
   },
   "onaysiz": {
-   "tr": [
-    "train:hata.KART_ACIK",
-    "train:hata.PENCERE_KULLANILDI",
-    "train:p18.sure.hatirlat",
-    "train:p18.sure.kapandi"
-   ]
+   "tr": []
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",
