@@ -80,6 +80,9 @@ const KODLAR: EngelKodu[] = [
 /** Blok 426 (KARAR 123 S2) onaylı bir satırı yeniden yazdı: cins isim «reforge» ek almaz. Yeni bayt onay 94'ün
  *  defterindeydi; onay 94-S ONAYladı → `tools/nobet/ek391_onayli.txt` (Blok 391 emsali); 140'ın okuması tarihçe olarak kalır. */
 const SONRA_426: Record<string, string> = { 'ors:durum.kapali': 'Klavye reforge işlemi bu hesapta açık değil.' };
+/** X68-S (KARAR 121 c + 136 harf): «Reforge» ad olarak büyük harf. Yazan onaylamadı; Onay 254 (başka göz) ONAYladı →
+ *  `tools/nobet/ek391_capa.json` yeni halka «onay254»; 140 ve 426 okumaları tarihçe olarak kalır. */
+const SONRA_X68: Record<string, string> = { 'ors:durum.kapali': 'Klavye Reforge işlemi bu hesapta açık değil.' };
 
 describe('SK i18n · TR onay okuması 2 uygulaması (Blok 146, KARAR 81 c)', () => {
   it('P1 · defterde 140 ONAY\'ı 0; Blok 166 (TR onay okuması 3 §C3) secici.trial\'ı okudu → defterden çıktı', () => {
@@ -91,8 +94,8 @@ describe('SK i18n · TR onay okuması 2 uygulaması (Blok 146, KARAR 81 c)', () 
 
   it('P2 · onay okunan cümleyi bağlar: 12 + 1 (166) onaylı satır deftere değil, okunan TR\'ye eşit', () => {
     const d = onaysiz();
-    const ayrisan = [...ONAY_140, ...ONAY_166].filter(([b, okunan]) => d.includes(b) || tr(b) !== (SONRA_426[b] ?? okunan)).map(
-      ([b, okunan]) => `${b}: «${tr(b)}» (okunan «${SONRA_426[b] ?? okunan}»)${d.includes(b) ? ' · defterde' : ''}`,
+    const ayrisan = [...ONAY_140, ...ONAY_166].filter(([b, okunan]) => d.includes(b) || tr(b) !== (SONRA_X68[b] ?? SONRA_426[b] ?? okunan)).map(
+      ([b, okunan]) => `${b}: «${tr(b)}» (okunan «${SONRA_X68[b] ?? SONRA_426[b] ?? okunan}»)${d.includes(b) ? ' · defterde' : ''}`,
     );
     expect(ayrisan).toEqual([]);
   });

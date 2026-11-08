@@ -1,5 +1,12 @@
 # DURUM — Server
 
+## 2026-11-08 · 541 · X68-S + mühür — «Reforge» ad olarak büyük harf (2 TR satırı; KARAR 121 c + 136, Onay 252 emsali) · dal `sk-x68s` ← sk 239a4ea7 · **iniş orkestranın; iOS aynası 550**
+
+- X68-S 8920cdfc: `ajan:sozluk.ranked` «…sayılmaz: Reforge bedeli savunmadır.» `6da17c7d4a64` · `ors:durum.kapali` «Klavye Reforge işlemi bu hesapta açık değil.» `f3ae2598aae6` (sha256[:12], TR değeri). Fiil ailesi («reforge et», «reforge edilemez») küçük kalır. EN değişmedi.
+- Mühür: `DENETIM-TR-ONAY-254.md` (başka göz) 8/8 ONAY, bayt düzeltmesi yok. İki anahtar `i18n.onaysiz.tr`'den çıktı (defter [], `--denetle` fark 0).
+- Çiviler: `i18n-tr-onay-140` P2 yeni `SONRA_X68` katmanı (ONAY_140 ve SONRA_426 tarihçe); `ek391_capa.json` d2 halkasının ardına `onay254` halkası (zincir d2 → onay254; `ek391_onayli.txt` değişmedi). `ajan:sozluk.ranked` için bayt çivisi yoktu.
+- Kapsam dışı, bildirildi: sk 239a4ea7'de `carpan-glifi-nobet` C1–C3 kırmızı (P11 `sorular.0.soru.tr` «1×» yapışık glif) — bu dalın işi değil. info-tr'de ad olarak küçük «reforge» kalan yerler rol kuralı adayı (ayrı dilim, ayrı onay).
+
 ## 2026-11-08 · 536 · X58 — P17 anlık kapısı + imzada tur durumu (DENETIM-INIS-X57 N1 · N3) · dal `sk-x58` ← sk 5be3fbfe · **iniş orkestranın**
 
 - P17 `kabul-ret` eki `anlikImzasi` aldı; P04 ile ortak `bolgeAnlikImzasi` (tur kimliği + **durum** + bölge kimlikleri). P17 `kararVer` bayat `aktif`/`n` → `AnlikDegistiHatasi` (önceden `RangeError` → 500; `n` kontrolü yeni, P04 emsali).

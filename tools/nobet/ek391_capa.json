@@ -853,4 +853,12 @@
   "yeni": "ELO, standart satranç derecelendirme formülünü kullanır: 400 puanlık ölçek, K = 32; 1.200 başlangıç oyunun seçimi.",
   "kaynak": "onay246"
  }
+,
+ {
+  "dosya": "src/content/sk/i18n/tr/ors.json",
+  "anahtar": "durum.kapali",
+  "eski": "Klavye reforge işlemi bu hesapta açık değil.",
+  "yeni": "Klavye Reforge işlemi bu hesapta açık değil.",
+  "kaynak": "onay254"
+ }
 ]
