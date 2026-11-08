@@ -819,7 +819,8 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     // `DENETIM-TR-ONAY-243.md` (başka göz): 54 ONAY — 52 bayt aynen, `p18.red.pencereKullanildi` · `p18.red.kartAcik` TR düzeltildi (EN aynı).
     // Mühür = sha256[:12] of JSON [[anahtar, değer], …] anahtar sırasıyla.
     const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
-    const p18 = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p18.')).sort();
+    // S-P18-2: `p18.sure.*` (süre tavanı zil satırları) ayrı TR Onay bekler; mühür Onay 243'ün 54 satırı.
+    const p18 = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p18.') && !k.startsWith('p18.sure.')).sort();
     expect(p18(TR)).toEqual(p18(EN));
     expect(p18(TR)).toHaveLength(54);
     const muhur = (j: Record<string, string>) => sha(JSON.stringify(p18(j).map((k) => [k, j[k]])));

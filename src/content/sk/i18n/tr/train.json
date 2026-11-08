@@ -901,6 +901,8 @@
  "p17.durum.broken": "GEÇTİ",
  "p17.sure.hatirlat": "İşaretli bölge: {{p1}}/3. Yeni bölge işaretle; yoksa bu tur {{p2}} gün sonra Daily Streak vermeden kapanır.",
  "p17.sure.kapandi": "Tur {{p1}}/3 bölgeyle kapandı: {{p2}} gündür yeni bölge yok. Daily Streak vermez.",
+ "p18.sure.hatirlat": "Çağrılı pencere: {{p1}}/6. Yeni kart aç; yoksa bu tur {{p2}} gün sonra Daily Streak vermeden kapanır.",
+ "p18.sure.kapandi": "Tur {{p1}}/6 çağrılı pencereyle kapandı: {{p2}} gündür yeni kart yok. Daily Streak vermez.",
  "p17.kilit.HAZIR_DEGIL": "{{p1}} kapanmış mum ve ATR bekleniyor.",
  "p17.atrBaslik": "ATR(14) {{p1}}",
  "p18.kart.sefer_one": "{{p1}} PENCERE · {{p2}} COIN · 15DK",

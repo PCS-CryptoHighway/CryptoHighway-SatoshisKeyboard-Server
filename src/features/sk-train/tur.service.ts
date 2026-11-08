@@ -74,7 +74,7 @@ import { binancePerpKaynagi, markAraligi, perpGirdisi, perpIslemMumKaynagi, type
 import { P15_KAYNAK_ONEKI, perpSonIslemFiyati } from './p15.perp';
 import { trainIcerigi, type TrainIcerigi } from './icerik.yukleyici';
 import { ustalikDurumu } from './ilerleme.service';
-import { kartAdimi, kartAkisKapsami, kartAynaYeri, kartBolgesi, kartItkisi, kartMumSecimi, kartOkumasi, kartTahmini, kartYaymasi, sunucuAcarMi, trainKalipKaydi } from './kalip.kayit';
+import { kartAdimi, kartAkisi, kartAkisKapsami, kartAynaYeri, kartBolgesi, kartItkisi, kartMumSecimi, kartOkumasi, kartTahmini, kartYaymasi, sunucuAcarMi, trainKalipKaydi } from './kalip.kayit';
 import type { CumleSatiri } from './sonuc.cumlesi';
 import { olayZilMetni, zilMetni } from './zil.metni';
 import { turYeriAta } from './tur.atama';
@@ -321,6 +321,11 @@ export interface KalipEki {
    * `kalip.kayit.ts` › `kartItkisi` (iki kart üreticisi); kanca atsa ya da bozuk sayı verse kart `itki` null (ATMAZ).
    */
   kartItki?(sabitler: DersSabitleri): { sayi: number; sembol: number; aralik: string };
+  /**
+   * S-P18-2 (P18-PLAN §3 «Uçlar»): sefer `sayi` sayılan pencereyle biter → kart `akis` {sayi, sembolSayisi, aralik}. Tek kaynak:
+   * `kalip.kayit.ts` › `kartAkisi` (iki kart üreticisi); kanca atsa ya da bozuk sayı verse kart `akis` null (ATMAZ).
+   */
+  kartAkis?(sabitler: DersSabitleri): { sayi: number; sembolSayisi: number; aralik: string };
   /**
    * P11-PLAN §4 S5: tur başına mumu oyuncu seçer → kart `mumSecimi` (`train:kart.mumSecimi`). Kalıp düzeyinde değil DERS
    * düzeyinde (`tp-sl-tur` P01 · P05 · P11): null = bu ders mum seçtirmiyor. Doluysa `sure` null. Tek kaynak:
@@ -992,6 +997,7 @@ export class TurServisi implements HatServisi {
     const mumSecimi = kartMumSecimi(o.kalip, ders.sabitler);
     const adim = kartAdimi(o.kalip, ders.sabitler);
     const itki = kartItkisi(o.kalip, ders.sabitler);
+    const akis = kartAkisi(o.kalip, ders.sabitler);
     return {
       id: ders.id,
       baslik: ders.metin[dil].baslik,
@@ -1000,7 +1006,7 @@ export class TurServisi implements HatServisi {
       tur: ders.tur,
       yol: ders.yol,
       // KARAR 39: null → kart süresi yok · Z1: parçalı kalıpta süre `yayma`da
-      sure: tanim.hedefTur === null || yayma !== null || turSuresi !== null || okuma !== null || bolge !== null || tahmin !== null || mumSecimi !== null || adim !== null ? null : { aralik: tanim.aralik, tur: tanim.hedefTur },
+      sure: tanim.hedefTur === null || yayma !== null || turSuresi !== null || okuma !== null || bolge !== null || tahmin !== null || mumSecimi !== null || adim !== null || akis !== null ? null : { aralik: tanim.aralik, tur: tanim.hedefTur },
       yayma,
       turSuresi, // P07 K1: tur başına kalıpta süre burada
       bitis, // S-P08: koşulla biten sefer (KARAR 39)
@@ -1010,6 +1016,7 @@ export class TurServisi implements HatServisi {
       mumSecimi, // P11 §4 S5: tur sayısı · oyuncunun seçtiği iki mum
       adim, // S-P14-2c K7: P14 adım sayısı · aralık
       itki, // S-P16-M: itki çağrısı sayısı · coin · mum
+      akis, // S-P18-2: sayılan pencere · coin · mum
       aynaYeri: kartAynaYeri(o.kalip, ders.sabitler), // S-P12-3: «MIRROR IN · TRAIN › PROGRESS» (P12)
       akisKapsam, // X20 · S-P15-K: P15 canlı akış kapsam satırı (öteki kalıplar null)
       kaynakIzleri: [...new Set(Object.values(ders.sabitler).map((x) => x.kaynakIzi))].sort(),

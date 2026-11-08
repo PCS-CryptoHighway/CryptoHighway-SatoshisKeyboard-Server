@@ -148,6 +148,20 @@ export function akisOlc(c: Pick<AkisSabitleri, 'winMs' | 'iv1Ms' | 'dFlat' | 'pF
   return { o, c: cl, v, tb, alinan, satilan, dX, pX, atr, okuma: akisOkuma(c, pX, dX), seri }
 }
 
+/**
+ * Piyasa tablosunun hükmü (yalnız 15m mum + ATR; şerit istemez): `akisOlc`un okuma · dX · pX'iyle aynı formül. Pencerenin 15m
+ * `v`/`tb`'si 1m kovalarının toplamına birebir eşit (K3, 1520/1520). `v = 0` / bozuk mum / ATR yok → null (KESİK).
+ */
+export function akisPencereHukmu(c: Pick<AkisSabitleri, 'dFlat' | 'pFlat'>, mum15: FarkMumu, atr: number | null): { okuma: AkisOkumaKodu; dX: number; pX: number } | null {
+  if (atr === null || !(atr > 0)) return null
+  const v = sayi(mum15.hacim), tb = sayi(mum15.takerAlis)
+  if (!(v > 0) || !(tb >= 0) || tb > v) return null
+  const alinan = tb, satilan = v - tb
+  const dX = (alinan - satilan) / (alinan + satilan) // `akisOlc` ile aynı vektör formülü (float-birebir)
+  const pX = (sayi(mum15.c) - sayi(mum15.o)) / atr
+  return { okuma: akisOkuma(c, pX, dX), dX, pX }
+}
+
 /** Kilitten ÖNCE çizilen bantlar (pilot `bandOf`): fiyat o ± P_FLAT·ATR · fark ± D_FLAT·v (girdiler açık, d1 K4). */
 export function akisBant(c: Pick<AkisSabitleri, 'dFlat' | 'pFlat'>, o: Pick<AkisOlcusu, 'o' | 'atr' | 'v'>) {
   return { fiyatAlt: o.o - c.pFlat * o.atr, fiyatUst: o.o + c.pFlat * o.atr, farkAlt: -c.dFlat * o.v, farkUst: c.dFlat * o.v }
@@ -210,6 +224,11 @@ export interface AkisKarti {
   isabet: boolean | null
   voidNeden: AkisVoidNedeni | null
   bitisMs: number | null
+  /** = durum ∈ {PENCERE, KAYIT, CAGRI}; motorun `bekleyenSuzgeci` tek jsonb deseniyle süzsün diye yazılır (`damgala`). */
+  etkin: boolean
+  /** İstemcinin tekrar anahtarları (`Idempotency-Key`): aynı anahtarla gelen kart / seçim no-op (ağ tekrarı 409 değil). */
+  anahtar: string | null
+  secimAnahtari: string | null
 }
 export interface AkisTurDurumu {
   kartlar: AkisKarti[]
@@ -221,6 +240,8 @@ export const akisEtkinKart = (d: AkisTurDurumu): AkisKarti | null => d.kartlar.f
 export const akisSayilanlar = (kartlar: readonly AkisKarti[]) => kartlar.filter((k) => k.durum === 'KILITLI').sort((a, b) => a.n - b.n)
 
 const kartKopyasi = (k: AkisKarti): AkisKarti => ({ ...k, ol: k.ol && { ...k.ol, seri: k.ol.seri.map((x) => ({ ...x })) } })
+/** `etkin` alanını durumdan yeniden yazar (her geçişin çıkışında). */
+const damgala = (k: AkisKarti): AkisKarti => ({ ...k, etkin: ETKIN_KART.has(k.durum) })
 const durumKopyasi = (d: AkisTurDurumu): AkisTurDurumu => ({ kartlar: d.kartlar.map(kartKopyasi) })
 
 /**
@@ -235,12 +256,14 @@ export function akisKartKapisi(c: Pick<AkisSabitleri, 'semboller'>, kartlar: rea
 }
 
 /** Yeni kart (kapıdan sonra): oluşan pencere → PENCERE; kapanış + DUE_MS içinde açılan → KAYIT (ölçü bekleniyor). */
-export function akisKartEkle(c: Pick<AkisSabitleri, 'semboller'>, d: AkisTurDurumu, k: { sym: string; W: number; kapandi: boolean; simdiMs: number }): AkisTurDurumu {
+export function akisKartEkle(c: Pick<AkisSabitleri, 'semboller'>, d: AkisTurDurumu, k: { sym: string; W: number; kapandi: boolean; simdiMs: number; anahtar?: string | null }): AkisTurDurumu {
+  if (k.anahtar && d.kartlar.some((x) => x.anahtar === k.anahtar)) return d // aynı istek: no-op
   akisKartKapisi(c, d.kartlar, k.sym, k.W)
   const y = durumKopyasi(d)
   y.kartlar.push({
     n: d.kartlar.length + 1, sym: k.sym, W: k.W, acilisMs: k.simdiMs, durum: k.kapandi ? 'KAYIT' : 'PENCERE', ol: null, sonKararMs: null,
-    deneme: 0, ilkDenemeMs: null, sonDenemeMs: null, secim: null, kilitMs: null, isabet: null, voidNeden: null, bitisMs: null,
+    deneme: 0, ilkDenemeMs: null, sonDenemeMs: null, secim: null, kilitMs: null, isabet: null, voidNeden: null, bitisMs: null, etkin: true,
+    anahtar: k.anahtar ?? null, secimAnahtari: null,
   })
   return y
 }
@@ -278,30 +301,31 @@ export function akisDenemeUygula(
   const y = kartKopyasi(k)
   if (k.durum === 'CAGRI') {
     if (simdiMs <= k.sonKararMs!) throw new RangeError(`akis: kart ${k.n} çağrısı sürüyor`)
-    return girdi.canli ? { ...y, durum: 'SECILMEDI', bitisMs: simdiMs } : { ...y, durum: 'VOID', voidNeden: 'offline', bitisMs: simdiMs }
+    return damgala(girdi.canli ? { ...y, durum: 'SECILMEDI', bitisMs: simdiMs } : { ...y, durum: 'VOID', voidNeden: 'offline', bitisMs: simdiMs })
   }
   y.durum = 'KAYIT'
   y.deneme += 1
   y.ilkDenemeMs ??= simdiMs
   y.sonDenemeMs = simdiMs
   if (!y.ol && girdi.olcu) y.ol = girdi.olcu
-  if (y.ol && girdi.canli) return { ...y, durum: 'CAGRI', sonKararMs: girdi.canli.zamanMs + c.kararMs }
-  if (y.deneme >= c.tryMax && simdiMs - y.ilkDenemeMs >= c.tryMs) return { ...y, durum: 'VOID', voidNeden: y.ol ? 'offline' : 'nodata', bitisMs: simdiMs }
-  return y
+  if (y.ol && girdi.canli) return damgala({ ...y, durum: 'CAGRI', sonKararMs: girdi.canli.zamanMs + c.kararMs })
+  if (y.deneme >= c.tryMax && simdiMs - y.ilkDenemeMs >= c.tryMs) return damgala({ ...y, durum: 'VOID', voidNeden: y.ol ? 'offline' : 'nodata', bitisMs: simdiMs })
+  return damgala(y)
 }
 
 /**
  * Seçim (plan §3 «Seçim»): `READS` dışı 400 · CAGRI kartı yok 409 `WINDOW_CLOSED` · kilit içi an > `sonKararMs` 409 `WINDOW_CLOSED`
  * (sınır dahil: an = sonKararMs kilitlenir). İsabet = seçim = ölçülen okuma.
  */
-export function akisSec(c: Pick<AkisSabitleri, 'okumalar'>, d: AkisTurDurumu, okuma: string, simdiMs: number): AkisTurDurumu {
+export function akisSec(c: Pick<AkisSabitleri, 'okumalar'>, d: AkisTurDurumu, okuma: string, simdiMs: number, anahtar: string | null = null): AkisTurDurumu {
+  if (anahtar && d.kartlar.some((x) => x.secimAnahtari === anahtar)) return d // aynı istek: no-op
   if (!(c.okumalar as readonly string[]).includes(okuma)) throw new TrainHatasi('INVALID_DECISION', 'Reading is not in this lesson', { okuma, okumalar: c.okumalar })
   const i = d.kartlar.findIndex((k) => k.durum === 'CAGRI')
   if (i < 0) throw new TrainHatasi('WINDOW_CLOSED', 'No reading call is open', { durum: akisEtkinKart(d)?.durum ?? null })
   const k = d.kartlar[i]!
   if (simdiMs > k.sonKararMs!) throw new TrainHatasi('WINDOW_CLOSED', 'Reading call closed', { sonKararMs: k.sonKararMs })
   const y = durumKopyasi(d)
-  y.kartlar[i] = { ...y.kartlar[i]!, durum: 'KILITLI', secim: okuma as AkisOkumaKodu, kilitMs: simdiMs, isabet: okuma === k.ol!.okuma, bitisMs: simdiMs }
+  y.kartlar[i] = damgala({ ...y.kartlar[i]!, durum: 'KILITLI', secim: okuma as AkisOkumaKodu, kilitMs: simdiMs, isabet: okuma === k.ol!.okuma, bitisMs: simdiMs, secimAnahtari: anahtar })
   return y
 }
 
@@ -372,8 +396,8 @@ const msSemasi = z.number().int().nonnegative()
  * (`akisAcilisPenceresi`), `simdiMs` açılış anı. `sec`: kilit anı motorun `simdiMs`i (kilit içinde).
  */
 export const AkisIcKarariSemasi = z.discriminatedUnion('islem', [
-  z.object({ islem: z.literal('kart'), sym: z.string().regex(/^[A-Z0-9]{2,20}$/), W: msSemasi, kapandi: z.boolean(), simdiMs: msSemasi }).strict(),
-  z.object({ islem: z.literal('sec'), okuma: z.enum(AKIS_OKUMA_KODLARI) }).strict(),
+  z.object({ islem: z.literal('kart'), sym: z.string().regex(/^[A-Z0-9]{2,20}$/), W: msSemasi, kapandi: z.boolean(), simdiMs: msSemasi, anahtar: z.string().min(1).nullable() }).strict(),
+  z.object({ islem: z.literal('sec'), okuma: z.enum(AKIS_OKUMA_KODLARI), anahtar: z.string().min(1).nullable() }).strict(),
 ])
 export type AkisIcKarari = z.infer<typeof AkisIcKarariSemasi>
 
@@ -413,7 +437,7 @@ export const akisKalibi: TrainKalibi<AkisIcKarari, AkisTurDurumu> = {
   kararVer(sabitler, tur, karar, _canli, simdiMs) {
     const c = akisSabitleri(sabitler)
     const k = akisKarari(karar)
-    const d = k.islem === 'kart' ? akisKartEkle(c, tur.durumVerisi, k) : akisSec(c, tur.durumVerisi, k.okuma, simdiMs)
+    const d = k.islem === 'kart' ? akisKartEkle(c, tur.durumVerisi, k) : akisSec(c, tur.durumVerisi, k.okuma, simdiMs, k.anahtar)
     return akisAdimi(c, tur.durum, d)
   },
   /** Aralık '-': mum hattı bu turu işlemez; çağrılırsa durum aynen. */

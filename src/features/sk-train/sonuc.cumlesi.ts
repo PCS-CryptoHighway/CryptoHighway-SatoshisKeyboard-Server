@@ -706,3 +706,36 @@ export function p17Cumleleri(s: P17CumleGirdisi): CumleSatiri[] {
 export function p17TurBitmedi(round: number): CumleSatiri[] {
   return [satir('turBitmedi', { round: sayi(round) })];
 }
+
+// ─── P18 (pilot `sentence(list)` P18-T095:913-920) ───────────────────────────
+
+export interface P18CumleGirdisi {
+  /** Turun sayılan (KİLİTLİ) kartları — pilot `list` (çağrılı pencere). */
+  sayilan: number;
+  isabet: number;
+  /** En sık ölçülen okuma (eşitlikte H → A → D → B) ve isabeti; sayılan yoksa null. */
+  tembel: { okuma: string; isabet: number } | null;
+  /** Seçilen ve piyasanın gösterdiği okumaların sayısı, H/A/D/B sırasıyla «a/b/c/d» (pilot `READS.map(n|m).join('/')`). */
+  secilen: string;
+  piyasa: string;
+}
+
+/**
+ * Pilot iki cümlesi satırlara bölünür; anahtarlar ve yer tutucular `p18.json › sonucCumleleri` (C-P18): `isabet` {hits, n} ·
+ * `tembel` {read, lazy} (yalnız sayılan varsa) · tembel üç hâli (C-P18 kabulü: geçti `tembelGecti` · eşit `tembelEsit` · altında
+ * `tembelAlti`; `kazandi` katı) · `dagilim` {picked, market}. `read` okumanın kodu (`metin`: H/A/D/B; istemci `train:p18.okuma.<kod>`).
+ */
+export function p18Cumleleri(s: P18CumleGirdisi): CumleSatiri[] {
+  const out: CumleSatiri[] = [satir('isabet', { hits: sayi(s.isabet), n: sayi(s.sayilan) })];
+  if (s.tembel) {
+    out.push(satir('tembel', { read: metinDegeri(s.tembel.okuma), lazy: sayi(s.tembel.isabet) }));
+    out.push(satir(s.isabet > s.tembel.isabet ? 'tembelGecti' : s.isabet === s.tembel.isabet ? 'tembelEsit' : 'tembelAlti'));
+  }
+  out.push(satir('dagilim', { picked: metinDegeri(s.secilen), market: metinDegeri(s.piyasa) }));
+  return out;
+}
+
+/** Tur bitmeden: cümle yerine `turBitmedi` {round} (C-P18; `round` = sayılan kart hedefi). */
+export function p18TurBitmedi(round: number): CumleSatiri[] {
+  return [satir('turBitmedi', { round: sayi(round) })];
+}

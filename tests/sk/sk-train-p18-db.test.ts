@@ -1,0 +1,221 @@
+/**
+ * SK TRAIN · P18 `akis` — motor bağı (`akisEki`) DB uçtan uca · S-P18-2 (2026-11-08)
+ * `P18-PLAN-2026-11-06.md` §3 kabul (c) açılış · (d) gizlilik · (e) seçim · (f) durum tablosu motor üstünden · (g) tavan · (h) tur sonu ·
+ * (i) seri günü. Mumlar C-P18 vektöründen (gerçek Binance kline, `tests/sk/train/vektorler/p18.json`); canlı kalıbın okuyucusundan
+ * (kartın KENDİ sembolü). Gerçek `TurServisi` (test DB), gerçek `bekleyenTara` (worker tiki).
+ */
+import fs from 'fs'
+import path from 'path'
+
+import prisma from '../../src/core/config/db'
+import { TAZE_MS } from '../../src/features/sk-onboarding/strike.fiyat'
+import { trainIcerigiOku, type TrainIcerigi } from '../../src/features/sk-train/icerik.yukleyici'
+import type { CanliFiyat } from '../../src/features/sk-train/kalip.arayuz'
+import { akisEkiKur } from '../../src/features/sk-train/kalip.kayit'
+import { akisKalibi, type AkisKarti } from '../../src/features/sk-train/kalip/akis'
+import type { FarkMumu, FarkOkuyucu } from '../../src/features/sk-train/mum.service'
+import { akisPiyasaMemoSifirla } from '../../src/features/sk-train/p18.okuma'
+import { AkisGorunurDurumSemasi, AkisKarnesiSemasi, AkisOnizlemeDtoSemasi, SeferDtoSemasi } from '../../src/features/sk-train/train.schema'
+import { TurServisi, motorOku, type KayitliKalip, type TurOrtami } from '../../src/features/sk-train/tur.service'
+import { resetDatabase } from '../utils/resetDatabase'
+
+type Satir1 = [number, string, string, string, string, string, string, number]
+interface Vaka { id: string; sym: string; W: number; k15: Array<[number, string, string, string]> | null; k1: Satir1[] | null; pencere: Satir1 | null; urun: null | { okuma: string; dX: number; pX: number; atr: number } }
+const V = JSON.parse(fs.readFileSync(path.join(__dirname, 'train/vektorler/p18.json'), 'utf8'))
+const ICERIK = trainIcerigiOku()
+const YAYIN: TrainIcerigi = { ...ICERIK, dersler: new Map([...ICERIK.dersler].map(([id, d]) => [id, id === 'P18' ? { ...d, durum: 'yayinda' } : d])) as TrainIcerigi['dersler'] }
+const WIN = 900_000
+const GEC = 5_000
+
+/** Fark okuyucusu: vektörün mumları (15m: ATR dilimi h/l/c + pencere satırı · 1m: W'nin 15'i), kapanmış + 5 sn süzgeci. */
+const M15 = new Map<string, Map<number, FarkMumu>>()
+const M1 = new Map<string, Map<number, FarkMumu>>()
+const koy = (m: Map<string, Map<number, FarkMumu>>, sym: string, x: FarkMumu) => (m.get(sym) ?? m.set(sym, new Map()).get(sym)!).set(x.acilisMs, x)
+for (const v of V.vakalar as Vaka[]) {
+  for (const [t, h, l, c] of v.k15 ?? []) if (!M15.get(v.sym)?.has(t)) koy(M15, v.sym, { acilisMs: t, o: c, h, l, c, hacim: '0', takerAlis: '0' })
+  if (v.pencere) { const [t, o, h, l, c, hv, tb] = v.pencere; koy(M15, v.sym, { acilisMs: t, o, h, l, c, hacim: hv, takerAlis: tb }) }
+  for (const [t, o, h, l, c, hv, tb] of v.k1 ?? []) koy(M1, v.sym, { acilisMs: t, o, h, l, c, hacim: hv, takerAlis: tb })
+}
+let okumaSayisi = 0
+const fark: FarkOkuyucu = {
+  async oku(sym, aralik, bas, n, simdiMs) {
+    okumaSayisi += 1
+    const iv = aralik === '15m' ? WIN : 60_000
+    const m = (aralik === '15m' ? M15 : M1).get(sym)
+    if (!m) return null
+    const out: FarkMumu[] = []
+    for (let t = bas; t < bas + n * iv; t += iv) { const x = m.get(t); if (x && t + iv + GEC <= simdiMs) out.push(x) }
+    return out
+  },
+  boyut: () => ({ girdi: 0, mum: 0 }),
+}
+
+let simdi = 0
+let canliVar = true
+const canli = async (sym: string): Promise<CanliFiyat | null> => (canliVar ? { sembol: sym, fiyat: 100, zamanMs: simdi - 1_000 } : null)
+const kalip = { ...akisKalibi, ...akisEkiKur({ canli: (s) => canli(s), fark: (s, a, b, n, t) => fark.oku(s, a, b, n, t) }) } as KayitliKalip
+const ortam = (): TurOrtami => ({
+  db: prisma, saat: () => simdi, tazeMs: TAZE_MS,
+  canli: { son: async (s) => canli(s) },
+  kaliplar: () => [kalip], icerik: () => YAYIN,
+  bildir: async () => undefined, pushIptal: async () => undefined, yayinla: async () => undefined,
+  kancalar: { kaynak: 'test', turKapanisi: async () => undefined, seferSonu: async () => undefined },
+  islemKaydi: { getir: async () => null }, mumlar: { getir: async () => null },
+  farkMumlari: fark,
+})
+const svc = new TurServisi(ortam())
+const UID = 'sk_train_p18db_oyuncu_01'
+const kart = (seferId: string, sym: string, anahtar: string) => svc.turAc(UID, seferId, { kalip: 'akis', karar: { islem: 'kart', sym } }, anahtar)
+const sec = (seferId: string, okuma: string, anahtar: string) => svc.turAc(UID, seferId, { kalip: 'akis', karar: { islem: 'sec', okuma } }, anahtar)
+const kartlar = async (turId: string) => (motorOku((await prisma.skTrainTur.findUniqueOrThrow({ where: { id: turId } })).sonucJson).durumVerisi as { kartlar: AkisKarti[] }).kartlar
+const tara = async (an: number) => { simdi = an; return svc.bekleyenTara(new Date(an)) }
+async function hata(f: () => Promise<unknown>): Promise<{ kod?: string; http?: number }> {
+  try { await f() } catch (e) { return e as { kod?: string; http?: number } }
+  throw new Error('hata bekleniyordu')
+}
+/** Ölçüsü olan vektör vakaları, W'ye göre artan, tekil W. */
+const OLCULU = (V.vakalar as Vaka[]).filter((v) => v.urun).sort((a, b) => a.W - b.W).filter((v, i, a) => i === 0 || a[i - 1]!.W !== v.W)
+
+describe('P18 · akisEki DB uçtan uca', () => {
+  beforeEach(async () => {
+    await resetDatabase()
+    await prisma.user.create({
+      data: { id: UID, username: 'trp18db_01', email: null, isGuest: true, identities: { anonymous: [UID] }, provider: 'anonymous', platform: 'IOS', isVerified: false, status: 'ACTIVE', birthDate: new Date('2000-01-01') },
+    })
+    canliVar = true
+    okumaSayisi = 0
+    akisPiyasaMemoSifirla()
+  }, 60_000)
+  afterAll(async () => prisma.$disconnect())
+
+  it('(c)(d)(e)(f) kart: W sunucu saatinden, idem sembolsüz · kapanışta gerçek ölçü · çağrıda hüküm yok · seçim kilitler · ret kodları', async () => {
+    const v = OLCULU[0]!
+    simdi = v.W + 120_000
+    const { sefer } = await svc.seferAc(UID, 'P18', 'en')
+    const { tur } = await kart(sefer.id, v.sym, 'k1')
+    expect([tur.durum, tur.karar]).toEqual(['ACIK', { islem: 'kart', sym: v.sym, W: v.W }])
+    const tekrar = await kart(sefer.id, v.sym, 'k1') // aynı Idempotency-Key → aynı tur, ikinci kart yok
+    expect([tekrar.tur.id, (await kartlar(tur.id)).length]).toEqual([tur.id, 1])
+    expect(await hata(() => kart(sefer.id, v.sym === 'ETHUSDT' ? 'SOLUSDT' : 'ETHUSDT', 'k2'))).toMatchObject({ kod: 'KART_ACIK', http: 409 })
+    expect(await hata(() => sec(sefer.id, 'H', 's0'))).toMatchObject({ kod: 'WINDOW_CLOSED', http: 409 })
+    // Kapanış + 5 sn: bekleyen tarama ölçer (vektörle birebir), canlı taze → CAGRI
+    await tara(v.W + WIN + GEC - 1)
+    expect((await kartlar(tur.id))[0]!.durum).toBe('PENCERE')
+    await tara(v.W + WIN + GEC)
+    const k = (await kartlar(tur.id))[0]!
+    expect([k.durum, k.ol?.okuma, k.ol?.dX, k.ol?.pX, k.ol?.atr, k.sonKararMs]).toEqual(['CAGRI', v.urun!.okuma, v.urun!.dX, v.urun!.pX, v.urun!.atr, simdi - 1_000 + 60_000])
+    // Gizlilik: GET /sefer → görünür durumda hüküm yok; piyasa önizlemesinde W yok (etkin kart)
+    const dto = SeferDtoSemasi.parse(await svc.sefer(UID, sefer.id))
+    const g = AkisGorunurDurumSemasi.parse(dto.turlar[0]!.gorunurDurum)
+    expect([g.etkinKart?.durum, g.son, JSON.stringify(g.etkinKart).match(/okuma|"dX"|"pX"|isabet/)]).toEqual(['CAGRI', null, null])
+    // Seçim: kartın sembolü bayatsa 409 MARKET_OFFLINE (kalıptan önce); taze → KİLİTLİ
+    canliVar = false
+    expect(await hata(() => sec(sefer.id, v.urun!.okuma, 's1'))).toMatchObject({ kod: 'MARKET_OFFLINE', http: 409 })
+    canliVar = true
+    simdi += 1_000
+    const s = await sec(sefer.id, v.urun!.okuma, 's2')
+    const g2 = AkisGorunurDurumSemasi.parse(s.tur.gorunurDurum)
+    expect([s.tur.durum, g2.etkinKart, g2.son?.isabet, g2.son?.ol.okuma, g2.turYeri]).toEqual(['ACIK', null, true, v.urun!.okuma, { turNo: 1, yer: 1 }])
+    const s2 = await sec(sefer.id, 'D', 's2') // aynı Idempotency-Key (ağ tekrarı) → no-op, seçim değişmez
+    expect([s2.tur.id, (await kartlar(tur.id)).map((x) => [x.durum, x.secim])]).toEqual([tur.id, [['KILITLI', v.urun!.okuma]]])
+    // Aynı W'ye ikinci kart (başka sembolle de) 409 PENCERE_KULLANILDI; çevrimdışı sembolle kart açılmaz
+    simdi = v.W + WIN + 9_000
+    expect(await hata(() => kart(sefer.id, 'SOLUSDT', 'k3'))).toMatchObject({ kod: 'PENCERE_KULLANILDI', http: 409 })
+    simdi = v.W + WIN + 60_000
+    canliVar = false
+    expect(await hata(() => kart(sefer.id, 'SOLUSDT', 'k4'))).toMatchObject({ kod: 'MARKET_OFFLINE', http: 409 })
+    expect(await hata(() => kart(sefer.id, 'XRPUSDT', 'k5'))).toMatchObject({ kod: 'INVALID_DECISION', http: 400 })
+  }, 120_000)
+
+  it('(f) süre dolumu: çağrının son anı geçti → canlı taze SEÇİLMEDİ (yer tutmaz) · bayat VOID offline', async () => {
+    const [a, b] = [OLCULU[1]!, OLCULU[2]!]
+    simdi = a.W + 60_000
+    const { sefer } = await svc.seferAc(UID, 'P18', 'en')
+    const { tur } = await kart(sefer.id, a.sym, 'k1')
+    await tara(a.W + WIN + GEC)
+    const son = (await kartlar(tur.id))[0]!.sonKararMs!
+    await tara(son) // sınır: henüz değil
+    expect((await kartlar(tur.id))[0]!.durum).toBe('CAGRI')
+    await tara(son + 1)
+    expect((await kartlar(tur.id))[0]!.durum).toBe('SECILMEDI')
+    simdi = b.W + 60_000
+    await kart(sefer.id, b.sym, 'k2')
+    await tara(b.W + WIN + GEC)
+    const son2 = (await kartlar(tur.id))[1]!.sonKararMs!
+    canliVar = false
+    await tara(son2 + 1)
+    const ks = await kartlar(tur.id)
+    expect(ks.map((x) => [x.durum, x.voidNeden, x.etkin])).toEqual([['SECILMEDI', null, false], ['VOID', 'offline', false]])
+    const g = AkisGorunurDurumSemasi.parse(SeferDtoSemasi.parse(await svc.sefer(UID, sefer.id)).turlar[0]!.gorunurDurum)
+    expect([g.turYeri, g.kartlar.map((x) => x.durum)]).toEqual([null, ['SECILMEDI', 'VOID']])
+  }, 120_000)
+
+  it('(g) N3 tavan: ölçüsü olmayan pencere 10 deneme ∧ 5 dk → VOID nodata; sonra bir daha okunmaz (fark okuması durur)', async () => {
+    const v = (V.vakalar as Vaka[]).find((x) => !x.urun && x.pencere && x.sym === 'BTCUSDT')!
+    simdi = v.W + 60_000
+    const { sefer } = await svc.seferAc(UID, 'P18', 'en')
+    const { tur } = await kart(sefer.id, v.sym, 'k1')
+    const t0 = v.W + WIN + GEC
+    for (let i = 0; i < 10; i++) await tara(t0 + i * 30_000)
+    expect((await kartlar(tur.id))[0]!).toMatchObject({ durum: 'KAYIT', deneme: 10, ol: null })
+    await tara(t0 + 300_000)
+    expect((await kartlar(tur.id))[0]!).toMatchObject({ durum: 'VOID', voidNeden: 'nodata', deneme: 11, etkin: false })
+    const once = okumaSayisi
+    for (let i = 1; i <= 3; i++) await tara(t0 + 300_000 + i * 30_000)
+    expect(okumaSayisi).toBe(once)
+  }, 120_000)
+
+  it('(h)(i) 6 sayılan kartla tur KAPANDI → sefer BITTI; karne (tembel · isabet · dağılım · cümle) · seri günü = 6. kilit', async () => {
+    const vs = OLCULU.slice(0, 6)
+    simdi = vs[0]!.W + 60_000
+    const { sefer } = await svc.seferAc(UID, 'P18', 'en')
+    let turId = ''
+    const kilitler: number[] = []
+    for (const [i, v] of vs.entries()) {
+      simdi = v.W + 60_000
+      const r = await kart(sefer.id, v.sym, `k${i}`)
+      turId = r.tur.id
+      await tara(v.W + WIN + GEC)
+      simdi += 2_000
+      kilitler.push(simdi)
+      const s = await sec(sefer.id, i % 2 ? 'B' : v.urun!.okuma, `s${i}`) // tek sıralılar tutar, çift sıralılar B
+      expect(s.tur.durum).toBe(i === 5 ? 'KAPANDI' : 'ACIK')
+    }
+    const t = await prisma.skTrainTur.findUniqueOrThrow({ where: { id: turId } })
+    expect(t.kararAni?.getTime()).toBe(kilitler[5])
+    const dto = SeferDtoSemasi.parse(await svc.sefer(UID, sefer.id))
+    const karne = AkisKarnesiSemasi.parse(dto.karne)
+    const okumalar = vs.map((v) => v.urun!.okuma)
+    const isabet = vs.filter((v, i) => (i % 2 ? 'B' : v.urun!.okuma) === v.urun!.okuma).length
+    expect([dto.durum, karne.sayilan, karne.isabet, karne.secilmedi, karne.void.n, karne.cumle?.[0]?.anahtar]).toEqual(['BITTI', 6, isabet, 0, 0, 'isabet'])
+    expect(karne.piyasa).toEqual(Object.fromEntries(['H', 'A', 'D', 'B'].map((o) => [o, okumalar.filter((x) => x === o).length])))
+    expect(karne.kazandi).toBe(isabet > karne.tembel!.isabet)
+  }, 180_000)
+
+  it('(d) önizleme piyasa tablosu: kapanış + DUE_MS öncesi son pencere yok, sonra var; etkin kartın W\'si üç sembolde gizli', async () => {
+    const pk = V.piyasaKline as Record<string, Array<[number, string, string, string, string, string, string]>>
+    for (const [sym, rows] of Object.entries(pk)) for (const [t, o, h, l, c, hv, tb] of rows) koy(M15, sym, { acilisMs: t, o, h, l, c, hacim: hv, takerAlis: tb })
+    const sonW = Math.max(...pk.BTCUSDT!.map((r) => r[0]))
+    simdi = sonW + WIN + 9_000
+    const { sefer } = await svc.seferAc(UID, 'P18', 'en')
+    const o1 = AkisOnizlemeDtoSemasi.parse(await svc.onizleme(UID, sefer.id, {}))
+    expect([o1.piyasa!.length, o1.piyasa!.some((x) => x.W === sonW)]).toEqual([3 * 671, false])
+    // Vektörle birebir (K4): sonW hariç bütün satırlar C-P18 piyasa okumalarıyla aynı
+    const pv = V.piyasa as Record<string, Array<[number, string, number, number]>>
+    for (const x of o1.piyasa!) {
+      const r = pv[x.sym]!.find((y) => y[0] === x.W)!
+      expect('kesik' in x ? null : [x.okuma, x.dX, x.pX]).toEqual([r[1], r[2], r[3]])
+    }
+    // Kapanış + 9 sn'de açılan kart W = sonW (KAYIT): kapanış + DUE_MS geçse de üç sembolde gizli (etkin kart)
+    await kart(sefer.id, 'ETHUSDT', 'k1')
+    simdi = sonW + WIN + 10_000
+    const o2 = AkisOnizlemeDtoSemasi.parse(await svc.onizleme(UID, sefer.id, {}))
+    expect([o2.piyasa!.length, o2.piyasa!.some((x) => x.W === sonW)]).toEqual([3 * 671, false])
+    // Kartı olmayan başka oyuncu: aynı anda son pencere üç sembolde görünür
+    const UID2 = 'sk_train_p18db_oyuncu_02'
+    await prisma.user.create({ data: { id: UID2, username: 'trp18db_02', email: null, isGuest: true, identities: { anonymous: [UID2] }, provider: 'anonymous', platform: 'IOS', isVerified: false, status: 'ACTIVE', birthDate: new Date('2000-01-01') } })
+    const s2 = await svc.seferAc(UID2, 'P18', 'en')
+    const o3 = AkisOnizlemeDtoSemasi.parse(await svc.onizleme(UID2, s2.sefer.id, {}))
+    expect([o3.piyasa!.length, o3.piyasa!.filter((x) => x.W === sonW).length]).toEqual([3 * 672, 3])
+  }, 120_000)
+})

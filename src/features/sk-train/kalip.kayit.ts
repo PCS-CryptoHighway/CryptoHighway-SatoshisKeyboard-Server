@@ -115,6 +115,11 @@ import {
   type KabulRetOnizlemeDto,
   type IkiliGorunurDurum,
   type IkiliOnizlemeDto,
+  AkisGorunurDurumSemasi,
+  AkisKarariSemasi,
+  AkisKarnesiSemasi,
+  AkisOnizlemeDtoSemasi,
+  P18IzlemeSemasi,
 } from './train.schema';
 import { cagriAraligi, cagriKalibi, cagriKarnesi, cagriSabitleri, cagriSeferHedefi, cagriTurAcIsle, kopusVoidEdilirMi, p03Izleme, type CagriAcilisi, type CagriDurumu } from './kalip/cagri';
 import {
@@ -218,7 +223,27 @@ import {
   type KabulRetBolgesi,
   type KabulRetTurDurumu,
 } from './kalip/kabul-ret';
-import { akisKalibi } from './kalip/akis';
+import {
+  akisAcilisPenceresi,
+  akisAtr,
+  akisBekleyenIs,
+  akisDenemeAdimi,
+  akisEtkinMi,
+  akisGorunurDurum,
+  akisHukumAcikMi,
+  akisKalibi,
+  akisKartKapisi,
+  akisOlc,
+  akisSabitleri,
+  akisSayilanlar,
+  akisTurKararAni,
+  akisTurKarnesi,
+  type AkisKarti,
+  type AkisSabitleri,
+  type AkisTurDurumu,
+} from './kalip/akis';
+import { akisPiyasa, varsayilanAkisOkuyuculari, type AkisOkuyuculari, type AkisPiyasaSatiri } from './p18.okuma';
+import { sureSabitleri, yarimTurSuresi } from './kalip/sure.tavani';
 import { olusanOlcu, p16Piyasa, varsayilanP16Okuyuculari, type P16Okuyuculari } from './p16.okuma';
 import { MUM_GECIKME_MS, aralikMs, sonHazirMumMs } from './mum.service';
 import { p02Ayari, p02GorunurDurum, p02Karnesi, sinyalSeferiKalibi, yeniSeferAcilisMs, type P02Durumu, type P02KarneIslemi, type P02Teklifi } from './kalip/sinyal-seferi';
@@ -259,6 +284,8 @@ import {
   p16TurBitmedi,
   p17Cumleleri,
   p17TurBitmedi,
+  p18Cumleleri,
+  p18TurBitmedi,
   ikiliCumleleri,
   metinDegeri,
   p05Cumleleri,
@@ -2011,12 +2038,180 @@ const kabulRetEki: KalipEki = {
   },
 };
 
-// ─── P18 · akis (S-P18-0 iskelet) ──────────────────────────────────────────
+// ─── P18 · akis (S-P18-2) ──────────────────────────────────────────────────
 
-/** P18-PLAN §3 Dalga 0: yalnız ad. `seferTanimi` null → ders HAZIR DEĞİL (listede yok); bağlar S-P18-2'de. */
-const akisEki: KalipEki = {
-  seferTanimi: () => null,
-};
+const akisKartlari = (dv: unknown): AkisKarti[] => (dv as AkisTurDurumu | null)?.kartlar ?? [];
+const akisDurumu = (dv: unknown): AkisTurDurumu => ({ kartlar: akisKartlari(dv) });
+/** Bu seferin etkin kartlarının pencereleri (hüküm gizliliği: üç sembolde birden). */
+const etkinPencereler = (turlar: readonly { durumVerisi: unknown }[]) => new Set(turlar.flatMap((t) => akisKartlari(t.durumVerisi)).filter(akisEtkinMi).map((k) => k.W));
+const okumaDizisi = (f: (o: 'H' | 'A' | 'D' | 'B') => number) => (['H', 'A', 'D', 'B'] as const).map(f).join('/');
+
+/**
+ * Kartın ölçüsü (kapanış sonrası; S-P18-M okuyucusu): 15m `ATR_LOOK + 1` mum (W'dan önceki ATR dilimi + W) ve W'nin 15 × 1m'si.
+ * Okuma eksik / delikli / v = 0 → null (deneme sayılır; tavanda VOID nodata).
+ */
+async function akisKartOlcusu(c: AkisSabitleri, oku: (s: string, a: string, bas: number, n: number) => Promise<import('./mum.service').FarkMumu[] | null>, k: Pick<AkisKarti, 'sym' | 'W'>) {
+  const [m15, m1] = await Promise.all([oku(k.sym, c.aralik, k.W - c.atrLook * c.winMs, c.atrLook + 1), oku(k.sym, '1m', k.W, c.winMs / c.iv1Ms)]);
+  if (!m15 || !m1) return null;
+  return akisOlc(c, k.W, m15.find((m) => m.acilisMs === k.W) ?? null, m1, akisAtr(c, m15, k.W));
+}
+
+/** Piyasa satırı gizlilik süzgecinden geçer mi (d1 E2 + K4): kapanış + DUE_MS ∧ bu seferde W'nin etkin kartı yok. */
+const acikSatir = (c: AkisSabitleri, simdiMs: number, etkin: ReadonlySet<number>) => (x: AkisPiyasaSatiri) => akisHukumAcikMi(c, x.W, simdiMs, etkin);
+
+/**
+ * S-P18-2 (P18-PLAN §3 · d1 E1/E2/K4/K7). Sefer = 1 tur (`0, 1, '-'`, ikili emsali); oyuncunun iki eylemi de `POST /sefer/:id/tur`
+ * (`kart` → ilk kartta `ac`, sonra `karar`; `sec` → `karar`). Kart geçişleri `bekleyenleriDene`de (motor tur durumu ACIK). Canlı
+ * tazelik KARTIN sembolünden (kalıbın okuyucusu, `p18.okuma.ts`): turun sembolü ilk kartınkidir. `tekAcikTur` TANIMLANMAZ —
+ * kartlar aynı açık tura eklenir; motorun «açık tur varsa ret» kapısı ikinci kartı reddederdi (tek etkin kart kuralı kalıpta, 409).
+ */
+export function akisEkiKur(o: AkisOkuyuculari): KalipEki {
+  return {
+    seferTanimi(s) {
+      akisSabitleri(s); // eksik/bozuk sabit → RangeError (ders listeden düşer, liste düşmez — plan ders 6)
+      return { baslangicP1x: 0, hedefTur: 1, aralik: '-' };
+    },
+    /** Kart `akis`: «6 PENCERE · 3 COIN · 15DK» (`train:p18.kart.sefer`); ATMAZ (`kartAkisi` sarar). */
+    kartAkis(s) {
+      const c = akisSabitleri(s);
+      return { sayi: c.tur, sembolSayisi: c.semboller.length, aralik: c.aralik };
+    },
+    gorunurDurum(s, tur) {
+      const c = akisSabitleri(s);
+      const d = akisDurumu(tur.durumVerisi);
+      const sayilan = akisSayilanlar(d.kartlar).length;
+      return AkisGorunurDurumSemasi.parse({ ...akisGorunurDurum(c, d), turYeri: sayilan ? siraninTurYeri(sayilan, c.tur) : null });
+    },
+    /**
+     * İki eylem (plan §3 «Pencere ve açılış» · «Seçim»): `kart` — W sunucu saatinden; kartın sembolü çevrimdışıysa 409
+     * MARKET_OFFLINE (ara hâl 2); kapı (tek etkin kart · pencere başına tek kart) okumadan önce de sorulur, kalıp kilit altında
+     * yeniden sorar. İlk kartın idem anahtarı sembolsüz `p18:<sefer>:<W>`. `sec` — kartın sembolü bayatsa 409 MARKET_OFFLINE
+     * (kalıptan önce); süre ve seçim kapısı kilit içindeki anla `kararVer`de.
+     */
+    async istemciTurAc(b) {
+      const g = AkisKarariSemasi.safeParse(b.karar);
+      if (!g.success) throw gecersiz('Invalid card body', { sorunlar: g.error.issues.map((i) => i.path.join('.')) });
+      const c = akisSabitleri(b.sabitler);
+      const turlar = await b.turlar();
+      const son = turlar[turlar.length - 1];
+      if (son && TERMINAL_TUR_DURUMLARI.has(son.durum)) throw new TrainHatasi('ROUND_CLOSED', 'Round is closed', { durum: son.durum });
+      const kartlar = son ? akisKartlari(son.durumVerisi) : [];
+      const canliKapisi = async (sym: string) => {
+        if (!(await o.canli(sym, b.simdiMs))) throw new TrainHatasi('MARKET_OFFLINE', 'Live price is stale', { sym });
+      };
+      // Aynı Idempotency-Key (ağ tekrarı): kalıp no-op'u (`akisKartEkle` / `akisSec` anahtarı görür), kapı ve canlı sorulmaz.
+      const tekrar = b.anahtar ? kartlar.find((k) => k.anahtar === b.anahtar || k.secimAnahtari === b.anahtar) : undefined;
+      if (son && tekrar) {
+        const karar = tekrar.anahtar === b.anahtar
+          ? { islem: 'kart' as const, sym: tekrar.sym, W: tekrar.W, kapandi: false, simdiMs: tekrar.acilisMs, anahtar: b.anahtar }
+          : { islem: 'sec' as const, okuma: tekrar.secim!, anahtar: b.anahtar };
+        return { eylem: 'karar', turId: son.id, karar };
+      }
+      if (g.data.islem === 'kart') {
+        const { W, kapandi } = akisAcilisPenceresi(c, b.simdiMs);
+        akisKartKapisi(c, kartlar, g.data.sym, W);
+        await canliKapisi(g.data.sym);
+        const karar = { islem: 'kart' as const, sym: g.data.sym, W, kapandi, simdiMs: b.simdiMs, anahtar: b.anahtar };
+        return son ? { eylem: 'karar', turId: son.id, karar } : { eylem: 'ac', karar, idemKey: `p18:${b.seferId}:${W}` };
+      }
+      const cagri = kartlar.find((k) => k.durum === 'CAGRI');
+      if (!son || !cagri) throw new TrainHatasi('WINDOW_CLOSED', 'No reading call is open', { durum: kartlar.find(akisEtkinMi)?.durum ?? null });
+      await canliKapisi(cagri.sym);
+      return { eylem: 'karar', turId: son.id, karar: { islem: 'sec' as const, okuma: g.data.okuma, anahtar: b.anahtar } };
+    },
+    /** `POST /tur/:id/karar` oyuncuya kapalı: iki eylem de `POST /sefer/:id/tur`dan (ikili emsali). */
+    istemciKarari: () => {
+      throw gecersiz('Cards open and lock through the campaign round endpoint');
+    },
+    /** Turun `karar`ı ilk kartın açılışıdır: istemciye sembol + pencere (hüküm yok). */
+    kararGorunur: (k) => (k.islem === 'kart' ? { islem: 'kart', sym: k.sym, W: k.W } : { islem: k.islem, okuma: k.okuma }),
+    /**
+     * Kart geçişleri (tablo): etkin kartın sıradaki işi. `olc` ağa gider (tikin bütçesinden bir hak; bağlamın fark okuyucusu, zaman
+     * aşımlı); `canli` / `sure` ağsız. Canlı kartın sembolünden. İş yoksa null (ağ yok). Terminal kart okunmaz (X51 N3).
+     */
+    async bekleyenleriDene(b) {
+      const c = akisSabitleri(b.sabitler);
+      const d = akisDurumu(b.tur.durumVerisi);
+      const i = d.kartlar.findIndex(akisEtkinMi);
+      if (i < 0) return null;
+      const k = d.kartlar[i]!;
+      const is = akisBekleyenIs(c, k, b.simdiMs, MUM_GECIKME_MS);
+      if (!is) return null;
+      if (is === 'olc' && !b.butce.al()) return null; // ortak tik tavanı doldu → sonraki tik
+      const olcu = is === 'olc' ? await akisKartOlcusu(c, b.farkMumlari, k).catch(() => null) : null;
+      const canli = await o.canli(k.sym, b.simdiMs).catch(() => null);
+      return akisDenemeAdimi(c, { durum: b.tur.durum, durumVerisi: d }, i, { olcu, canli }, b.simdiMs);
+    },
+    /** Tarama yalnız etkin kartı olan turları okur (jsonb @>; `etkin` damgası kalıpta). */
+    bekleyenSuzgeci: { yol: ['durumVerisi', 'kartlar'], icerir: [{ etkin: true }] },
+    /** (i) KARAR 32: seri günü = ROUND'uncu sayılan kartın kilit anı. */
+    turKararAni: (s, dv) => akisTurKararAni(akisSabitleri(s), akisDurumu(dv)),
+    /** KARAR 149: `p18` zil anahtarları yalnız ders `yayinda` iken. */
+    sureYalnizYayinda: true,
+    /** Süre tavanı (ikili emsali, P09 EXPIRE d1): son kart bitiminden 7 gün tek dönüş zili · 14 gün SURESI_DOLDU; etkin kart varken işlemez. */
+    sureTavani(s, dv, simdi) {
+      const t = sureSabitleri(s, 'akis');
+      const ks = akisKartlari(dv);
+      const d = yarimTurSuresi(t, ks.map((k) => ({ lockT: k.bitisMs ?? k.acilisMs, aktif: akisEtkinMi(k) })), simdi);
+      return sureTavaniOlaylari('akis', 'p18', 'sayilan', t, d && { ...d, adet: akisSayilanlar(ks).length });
+    },
+    sureSonucu: (s, dv) => ({ ...akisTurKarnesi(akisSabitleri(s), akisKartlari(dv)), kartKayitlari: akisKartlari(dv) }),
+    /** Piyasa tablosu (`PIYASA_PENCERESI` × 3 sembol), gizlilik kuralıyla; bir sembol okunamazsa null (OFFLINE). */
+    async onizleme(b) {
+      const c = akisSabitleri(b.sabitler);
+      const acik = b.acikTur ? await b.acikTur() : null;
+      const etkin = etkinPencereler(acik && !TERMINAL_TUR_DURUMLARI.has(acik.durum) ? [acik] : []);
+      const okumalar = await Promise.all(c.semboller.map((x) => akisPiyasa(c, o, x, b.simdiMs)));
+      const piyasa = okumalar.every((x) => x !== null) ? okumalar.flatMap((x) => x!.satirlar.filter(acikSatir(c, b.simdiMs, etkin))) : null;
+      return AkisOnizlemeDtoSemasi.parse({ kalip: 'akis', piyasa });
+    },
+    /**
+     * P18 nöbeti (pilot kare 2): sembol başına son 60 dk 1m (fiyat çizgisi) + pencere şeritleri (her 15m başında 0) · oluşan pencerenin
+     * ATR'si · son 5 pencerenin hükmü (gizlilikle). Oluşan dakikanın kısmi noktası kapanmış-mum okuyucusundan gelmez → `olusan` null.
+     */
+    async bekleme(b) {
+      const c = akisSabitleri(b.sabitler);
+      const etkin = etkinPencereler(b.turlar.filter((t) => t.kalip === 'akis' && !TERMINAL_TUR_DURUMLARI.has(t.durum)));
+      const satirlar = [];
+      for (const sym of c.semboller) {
+        const hazir1 = sonHazirMumMs('1m', b.simdiMs);
+        const [m1, p] = await Promise.all([o.fark(sym, '1m', hazir1 - 59 * c.iv1Ms, 60, b.simdiMs).catch(() => null), akisPiyasa(c, o, sym, b.simdiMs)]);
+        if (!m1 && !p) continue;
+        let toplam = 0;
+        const serit = (m1 ?? []).map((m) => {
+          if (m.acilisMs % c.winMs === 0) toplam = 0;
+          const a = Number(m.takerAlis);
+          toplam += a - (Number(m.hacim) - a);
+          return { dakikaMs: m.acilisMs, birikimli: toplam };
+        });
+        satirlar.push({
+          sembol: sym,
+          atr: p?.atr ?? null,
+          mumlar: (m1 ?? []).map((m) => ({ dakikaMs: m.acilisMs, o: Number(m.o), h: Number(m.h), l: Number(m.l), c: Number(m.c) })),
+          serit,
+          olusan: null,
+          hukumler: p ? p.satirlar.filter(acikSatir(c, b.simdiMs, etkin)).slice(-5) : [],
+        });
+      }
+      return { p18Izleme: satirlar.length ? P18IzlemeSemasi.parse(satirlar) : null };
+    },
+    /** Pilot kare 5: karne (tur = sefer, tek kaynak `karneJson`); açıkken `turBitmedi`. Ders karnesi şemada yok (S-P18-1 tek karne). */
+    karne(s, g) {
+      const c = akisSabitleri(s);
+      const ks = g.turlar.flatMap((t) => (Array.isArray(t.sonuc?.kartKayitlari) ? (t.sonuc!.kartKayitlari as AkisKarti[]) : akisKartlari(t.durumVerisi)));
+      const k = akisTurKarnesi(c, ks);
+      const cumle = g.durum === 'ACIK'
+        ? p18TurBitmedi(c.tur)
+        : k.sayilan && k.tembel
+          ? p18Cumleleri({ sayilan: k.sayilan, isabet: k.isabet, tembel: k.tembel, secilen: okumaDizisi((x) => k.secim[x].n), piyasa: okumaDizisi((x) => k.piyasa[x]) })
+          : null;
+      return AkisKarnesiSemasi.parse({ ...k, cumle, puan: null });
+    },
+  };
+}
+
+/** Üretim eki (gerçek okuyucular). */
+const akisEki: KalipEki = akisEkiKur(varsayilanAkisOkuyuculari());
 
 // ─── KAYIT ──────────────────────────────────────────────────────────────────
 
@@ -2126,6 +2321,21 @@ export function kartItkisi(kalip: Pick<KalipEki, 'kartItki'> | null | undefined,
     if (!t) return null;
     if (!Number.isInteger(t.sayi) || t.sayi < 1 || !Number.isInteger(t.sembol) || t.sembol < 1 || aralikMs(t.aralik) === null) return null;
     return { sayi: t.sayi, sembol: t.sembol, aralik: t.aralik };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * S-P18-2 (P18-PLAN §3 «Uçlar»): ders kartının `akis`ı — kalıp ekinin `kartAkis(sabitler)`ı; tanımlı değilse null. İki kart
+ * üreticisi bu tek yerden okur; kanca ATARSA ya da sayılar tamsayı ≥ 1 / aralık tanınan mum değilse null (P14 E4 b, liste düşmez).
+ */
+export function kartAkisi(kalip: Pick<KalipEki, 'kartAkis'> | null | undefined, sabitler: DersSabitleri): { sayi: number; sembolSayisi: number; aralik: string } | null {
+  try {
+    const t = kalip?.kartAkis?.(sabitler);
+    if (!t) return null;
+    if (!Number.isInteger(t.sayi) || t.sayi < 1 || !Number.isInteger(t.sembolSayisi) || t.sembolSayisi < 1 || aralikMs(t.aralik) === null) return null;
+    return { sayi: t.sayi, sembolSayisi: t.sembolSayisi, aralik: t.aralik };
   } catch {
     return null;
   }

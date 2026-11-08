@@ -26,7 +26,7 @@
    "en",
    "tr"
   ],
-  "anahtar": 1943,
+  "anahtar": 1945,
   "grup": {
    "bar": 9,
    "deneme": 22,
@@ -55,7 +55,7 @@
    "caravan": 7,
    "ors": 88,
    "paket": 63,
-   "train": 958
+   "train": 960
   },
   "bekleyen": {
    "tr": []
@@ -63,7 +63,9 @@
   "onaysiz": {
    "tr": [
     "train:hata.KART_ACIK",
-    "train:hata.PENCERE_KULLANILDI"
+    "train:hata.PENCERE_KULLANILDI",
+    "train:p18.sure.hatirlat",
+    "train:p18.sure.kapandi"
    ]
   },
   "cogul": {
@@ -3094,6 +3096,26 @@
     ],
     "tr": [
      "%@"
+    ]
+   },
+   "train:p18.sure.hatirlat": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:p18.sure.kapandi": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
     ]
    }
   }

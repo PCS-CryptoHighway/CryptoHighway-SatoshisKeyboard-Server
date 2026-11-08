@@ -901,6 +901,8 @@
  "p17.durum.broken": "THROUGH",
  "p17.sure.hatirlat": "Zones marked: {{p1}}/3. Mark a new zone, or this round closes in {{p2}} days with no streak.",
  "p17.sure.kapandi": "Round closed with {{p1}}/3 zones: no new zone for {{p2}} days. No streak.",
+ "p18.sure.hatirlat": "Called windows: {{p1}}/6. Open a new card, or this round closes in {{p2}} days with no streak.",
+ "p18.sure.kapandi": "Round closed with {{p1}}/6 called windows: no new card for {{p2}} days. No streak.",
  "p17.kilit.HAZIR_DEGIL": "Waiting for {{p1}} closed candles and ATR.",
  "p17.atrBaslik": "ATR(14) {{p1}}",
  "p18.kart.sefer_one": "{{p1}} WINDOW · {{p2}} COINS · 15M",

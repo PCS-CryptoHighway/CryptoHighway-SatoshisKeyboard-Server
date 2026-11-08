@@ -49,7 +49,7 @@ import type { Dil } from '../sk-ilerleme/ilerleme.metin.tr';
 import { etkinSeri } from '../sk-ilerleme/seri.service';
 import { trainIcerigi, type TrainIcerigi } from './icerik.yukleyici';
 import { bitenDeneyimMi } from './kalip.arayuz';
-import { kartAdimi, kartAkisKapsami, kartAynaYeri, kartBolgesi, kartItkisi, kartMumSecimi, kartOkumasi, kartTahmini, kartYaymasi, sunucuAcarMi, trainKalipKaydi } from './kalip.kayit';
+import { kartAdimi, kartAkisi, kartAkisKapsami, kartAynaYeri, kartBolgesi, kartItkisi, kartMumSecimi, kartOkumasi, kartTahmini, kartYaymasi, sunucuAcarMi, trainKalipKaydi } from './kalip.kayit';
 import { P02TeklifSemasi, girisGecikmesiMs, kisiselSureOzeti } from './kalip/sinyal-seferi';
 import { KOSUL_ANAHTARI, ODUL_ANAHTARI, USTALIK_ANAHTARI, YOL_ANAHTARI, odulYaz, rozetKazanildiMi } from './odul';
 import { TRAIN_ODUL_OLAYLARI, odulSatiri, odulTablosu, type OdulTablosu } from './odul.okuyucu';
@@ -284,6 +284,7 @@ export function dersKarti(
     mumSecimi: kartMumSecimi(trainKalipKaydi().find((k) => k.id === d.kalip), d.sabitler),
     adim: kartAdimi(trainKalipKaydi().find((k) => k.id === d.kalip), d.sabitler),
     itki: kartItkisi(trainKalipKaydi().find((k) => k.id === d.kalip), d.sabitler),
+    akis: kartAkisi(trainKalipKaydi().find((k) => k.id === d.kalip), d.sabitler), // S-P18-2
     aynaYeri: kartAynaYeri(trainKalipKaydi().find((k) => k.id === d.kalip), d.sabitler), // S-P12-3
     akisKapsam, // X20 · S-P15-K
     kaynakIzleri: [...new Set(Object.values(d.sabitler).map((s) => s.kaynakIzi))].sort(),
@@ -336,7 +337,7 @@ export function kalipSuresi(d: TrainDersi): { aralik: string; tur: number } | nu
     const t = k.seferTanimi(d.sabitler, d.id);
     if (!t) return undefined;
     // Z1: parçalı kalıpta süre `yayma`da (kart `sure` null) — iki yol (dersler · bugünün dersi) aynı kural.
-    return t.hedefTur === null || k.kartYayma || k.kartTurSuresi || k.kartOkuma || k.kartBolge || k.kartTahmin || kartMumSecimi(k, d.sabitler) ? null : { aralik: t.aralik, tur: t.hedefTur }; // K1: tur başına kalıp da · S-P04k bölge · P11 mum seçimi (ders düzeyi)
+    return t.hedefTur === null || k.kartYayma || k.kartTurSuresi || k.kartOkuma || k.kartBolge || k.kartTahmin || kartMumSecimi(k, d.sabitler) || kartAkisi(k, d.sabitler) ? null : { aralik: t.aralik, tur: t.hedefTur }; // K1: tur başına kalıp da · S-P04k bölge · P11 mum seçimi (ders düzeyi)
   } catch {
     return undefined;
   }

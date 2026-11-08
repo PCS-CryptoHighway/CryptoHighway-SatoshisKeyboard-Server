@@ -186,15 +186,15 @@ describe('S-P18-2 · akis kart durum makinesi', () => {
   })
 
   it('kalıp nesnesi: `ac` ilk kartla turu açar (aralık "-", tur ACIK) · `sec` ile açılamaz · `kararVer` kart + seçim · iç karar katı', () => {
-    const k = { islem: 'kart' as const, sym: 'ETHUSDT', W, kapandi: false, simdiMs: W + 1 }
+    const k = { islem: 'kart' as const, sym: 'ETHUSDT', W, kapandi: false, simdiMs: W + 1, anahtar: 'k1' }
     const a = akisKalibi.ac(S, k, null)
     expect([a.durum, a.sembol, a.aralik, a.durumVerisi.kartlar.length]).toEqual(['ACIK', 'ETHUSDT', '-', 1])
-    expect(() => akisKalibi.ac(S, { islem: 'sec', okuma: 'H' }, null)).toThrow(kod('INVALID_DECISION', 400))
+    expect(() => akisKalibi.ac(S, { islem: 'sec', okuma: 'H', anahtar: null }, null)).toThrow(kod('INVALID_DECISION', 400))
     expect(() => akisKalibi.dogrula(S, { islem: 'kart', sym: 'ETHUSDT' })).toThrow(kod('INVALID_DECISION', 400))
     const tur = { kalip: 'akis' as const, durum: 'ACIK' as const, sembol: 'ETHUSDT', aralik: '-', karar: k, durumVerisi: cagrida(a.durumVerisi), acilisMumMs: null, sonIslenenMumMs: null, dolumlar: [], oyuncuKarari: true }
-    const s = akisKalibi.kararVer!(S, tur, { islem: 'sec', okuma: 'H' }, null, W + WIN + GEC + 2)
+    const s = akisKalibi.kararVer!(S, tur, { islem: 'sec', okuma: 'H', anahtar: 's1' }, null, W + WIN + GEC + 2)
     expect([s.durum, s.durumVerisi.kartlar[0]!.durum]).toEqual(['ACIK', 'KILITLI'])
-    const ikinci = akisKalibi.kararVer!(S, { ...tur, durumVerisi: s.durumVerisi }, { ...k, sym: 'SOLUSDT', W: W + WIN }, null, W + WIN + 100)
+    const ikinci = akisKalibi.kararVer!(S, { ...tur, durumVerisi: s.durumVerisi }, { ...k, sym: 'SOLUSDT', W: W + WIN, anahtar: 'k2' }, null, W + WIN + 100)
     expect(ikinci.durumVerisi.kartlar.map((x) => [x.n, x.sym, x.durum])).toEqual([[1, 'ETHUSDT', 'KILITLI'], [2, 'SOLUSDT', 'PENCERE']])
     expect([akisKalibi.seferTamamMi!([{ durum: 'ACIK', durumVerisi: bos }], S), akisKalibi.seferTamamMi!([{ durum: 'KAPANDI', durumVerisi: bos }], S)]).toEqual([false, true])
   })
