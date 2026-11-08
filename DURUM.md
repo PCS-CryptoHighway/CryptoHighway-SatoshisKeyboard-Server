@@ -5,6 +5,8 @@
 - **Şema:** `etiket` değeri ve `onEtiket` yalnız `^train:[a-z][a-zA-Z0-9._]*$`. Zil yolu (`zil.metni`) ikisini oyuncunun dilinde çizer; katalogda yoksa satır yazılmaz (ham anahtar basılmaz). **iOS:** t() çözülmezse «—».
 - **TR:** 5 satır (`p18.olay.nodata|offline|secilmedi` · `p18.void.offline` · `p18.okumaKisa`) `i18n.onaysiz.tr` + `SOZ_374_I18N_ONAYSIZ` → **TR Onay 255**. Onay 243 sabitleri (`sk-train-k` · `sk-train-etiket`) bu satırları mühür dışında tutar.
 - **Kanıt:** `tests/sk/sk-train-x63.test.ts` 11 test (tür + şema · P18/P16 etiket iki dilde · onEtiket zil çizimi · koşul (a) kaynak taraması: her `onEtiket`/`etiketDegeri` anahtarı EN + TR katalogda · olay geçişleri · cümle baytları · katalog) · `sk-train-p18-db` (f)(g) gerçek tarama zilleri iki dilde, tekrar taramada tekil; (h)(i) altı kilitte zil 0 + karne `read` etiket · mutasyon **25/25 ÖLDÜ** (`tools/nobet/train_x63_mutasyon.py`, karne `tools/nobet/train-x63-mutasyon-karnesi.txt`) · iOS aynası ihlal 0 (geride, beklenen) · **kilitli tam** `tests/sk` 231/231 dosya · 4537 geçti + 1 atlandı · `tests/user` 258/258 · pre-push GEÇTİ (27 kapı · 862/862).
+- **P16 `dagilim` harfleri — KARAR (orkestra 11-08):** eklenmez; P16 bugünkü hâliyle kalır (harfler iki dilde aynı; «pilot şartnamedir»).
+- **Sıra (orkestra):** TR Onay 255 bağımsız okuyucuda → ONAY gelince mühür (533). İniş: önce S-P18-2 + I-P18b, sonra X63 + iOS eşi (545).
 - **Açık not:** P16 `dagilim` harfleri (pilot «A/B/C/D …») de şablonda yok; harfler iki dilde aynı, X63 kapsamı P18. Ayrı karar.
 ## 2026-11-08 · 541 · X72 — `sk-cuzdan-paket` P4 kırmızısı: kod değil, kopyalanmış `node_modules/node_modules` bağlantısı · dal `sk-x72` ← sk 47d573a4 · **iniş orkestranın**
 
