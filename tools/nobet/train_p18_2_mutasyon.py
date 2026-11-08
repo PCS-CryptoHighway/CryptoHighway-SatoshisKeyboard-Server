@@ -51,7 +51,7 @@ MUTANTLAR = [
     ('b06-suzgec-ters', KY, "icerir: [{ etkin: true }] },", "icerir: [{ etkin: false }] },"),
     ('b07-sure-etkin-sayilmaz', KY, "aktif: akisEtkinMi(k) })), simdi);", "aktif: false })), simdi);"),
     ('b08-kart-sayi-kayik', KY, "      return { sayi: c.tur, sembolSayisi: c.semboller.length, aralik: c.aralik };", "      return { sayi: c.tur + 1, sembolSayisi: c.semboller.length, aralik: c.aralik };"),
-    ('b09-acik-karne-cumlesiz', KY, "        ? p18TurBitmedi(c.tur)", "        ? null"),
+    ('b09-acik-karne-cumlesiz', KY, "        ? { ...tk, cumle: p18TurBitmedi(c.tur), puan: null }", "        ? { ...tk, cumle: null, puan: null }"),
     ('b10-onizleme-gizliliksiz', KY, "okumalar.flatMap((x) => x!.satirlar.filter(acikSatir(c, b.simdiMs, etkin)))", "okumalar.flatMap((x) => x!.satirlar)"),
     ('b11-nobet-gizliliksiz', KY, "hukumler: p ? p.satirlar.filter(acikSatir(c, b.simdiMs, etkin)).slice(-5) : [],", "hukumler: p ? p.satirlar.slice(-5) : [],"),
     ('b12-tik-paylasimi-yok', KY, "        let p = tikOlcu.olcu.get(anahtar);", "        let p = tikOlcu.olcu.get(`${anahtar}#paylasilmaz`);"),  # K1 kararı (orkestra 11-08 b)

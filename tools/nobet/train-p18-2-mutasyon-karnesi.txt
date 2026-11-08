@@ -1,0 +1,46 @@
+# S-P18-2 mutation karne · Server sk-p18-2 · code at 58dcaad9 (tests unchanged) · 2026-11-08
+# full sweep: olcum-p18-yuk/mutasyon-p18-2c.log (b09 anchor re-set, rerun alone: mutasyon-p18-2c-b09.log)
+a01-acilis-sinir-dahil-degil	ÖLDÜ
+a02-tek-etkin-kart-yok	ÖLDÜ
+a03-pencere-sembol-basina	ÖLDÜ
+a04-ilk-deneme-gecikmesiz	ÖLDÜ
+a05-deneme-araliksiz	ÖLDÜ
+a06-n3-terminal-yeniden-okunur	ÖLDÜ
+a07-tavan-ya-da	ÖLDÜ
+a08-void-neden-hep-nodata	ÖLDÜ
+a09-bayat-canlida-cagri	ÖLDÜ
+a10-sure-dolumu-hep-secilmedi	ÖLDÜ
+a11-secim-sinir	ÖLDÜ
+a12-isabet-ters	ÖLDÜ
+a13-seri-gunu-ilk-kilit	ÖLDÜ
+a14-tembel-esitlik	ÖLDÜ
+a15-kazandi-esit	ÖLDÜ
+a16-defter-hukum-sizar	ÖLDÜ
+a17-hukum-due-yok	ÖLDÜ
+a18-hukum-etkin-kart-yok	ÖLDÜ
+a19-piyasa-payda-hacim	ÖLDÜ
+a20-bant-kayik	ÖLDÜ
+a21-deneme-sayilmaz	ÖLDÜ
+a22-son-an-yazim-saati	ÖLDÜ
+a23-kart-tekrari-noop-yok	ÖLDÜ
+a24-secim-tekrari-noop-yok	ÖLDÜ
+b01-kart-canli-sorulmaz	ÖLDÜ
+b02-secim-canli-tur-sembolu	ÖLDÜ
+b03-bekleyen-canli-tur-sembolu	ÖLDÜ
+b04-tik-butcesi-sorulmaz	ÖLDÜ
+b05-idem-sembollu	ÖLDÜ
+b14-idem-istemci-anahtarsiz	ÖLDÜ
+b15-anlik-imzasi-yok	ÖLDÜ
+b16-sure-rozetsiz	ÖLDÜ
+b06-suzgec-ters	ÖLDÜ
+b07-sure-etkin-sayilmaz	ÖLDÜ
+b08-kart-sayi-kayik	ÖLDÜ
+b09-acik-karne-cumlesiz	ÖLDÜ
+b10-onizleme-gizliliksiz	ÖLDÜ
+b11-nobet-gizliliksiz	ÖLDÜ
+b12-tik-paylasimi-yok	ÖLDÜ
+b13-paylasim-anahtari-sembolsuz	ÖLDÜ
+b17-ders-karnesi-tur-turlarindan	ÖLDÜ
+c01-null-bellekte-kalir	ÖLDÜ
+c02-bellek-kapanissiz	ÖLDÜ
+öldü 43 / 43
