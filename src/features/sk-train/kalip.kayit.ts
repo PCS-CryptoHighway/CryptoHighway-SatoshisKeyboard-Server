@@ -2120,7 +2120,9 @@ export function akisEkiKur(o: AkisOkuyuculari): KalipEki {
         akisKartKapisi(c, kartlar, g.data.sym, W);
         await canliKapisi(g.data.sym);
         const karar = { islem: 'kart' as const, sym: g.data.sym, W, kapandi, simdiMs: b.simdiMs, anahtar: b.anahtar };
-        return son ? { eylem: 'karar', turId: son.id, karar } : { eylem: 'ac', karar, idemKey: `p18:${b.seferId}:${W}` };
+        // İ2 (DENETIM-INIS-SP18-2): idem anahtarı sembolsüz + istemcinin anahtarı. Yalnız `p18:<sefer>:<W>` olsaydı motorun idem ikizi
+        // (anlık kapısından ÖNCE) eşzamanlı ikinci karta birincinin turunu 200 ile verirdi; doğrusu anlık kapısından 409 KART_ACIK.
+        return son ? { eylem: 'karar', turId: son.id, karar } : { eylem: 'ac', karar, idemKey: `p18:${b.seferId}:${W}:${b.anahtar ?? randomUUID()}` };
       }
       const cagri = kartlar.find((k) => k.durum === 'CAGRI');
       if (!son || !cagri) throw new TrainHatasi('WINDOW_CLOSED', 'No reading call is open', { durum: kartlar.find(akisEtkinMi)?.durum ?? null });
@@ -2131,6 +2133,11 @@ export function akisEkiKur(o: AkisOkuyuculari): KalipEki {
     istemciKarari: () => {
       throw gecersiz('Cards open and lock through the campaign round endpoint');
     },
+    /**
+     * İ2 (X58 deseni, P04 · P17 emsali): `istemciTurAc`ın kilit dışında okuduğu anlık = tur kimliği + durumu + kartların n|W|durum
+     * dizisi. Kilit altında farklıysa (eşzamanlı ikinci istek) istek taze okumayla kurulur → 409 KART_ACIK (sefer bitti yanılgısı yok).
+     */
+    anlikImzasi: (turlar) => turlar.map((t) => [t.id, t.durum, ...akisKartlari(t.durumVerisi).map((k) => `${k.n}|${k.W}|${k.durum}`)].join(' ')).join('\n'),
     /** Turun `karar`ı ilk kartın açılışıdır: istemciye sembol + pencere (hüküm yok). */
     kararGorunur: (k) => (k.islem === 'kart' ? { islem: 'kart', sym: k.sym, W: k.W } : { islem: k.islem, okuma: k.okuma }),
     /**

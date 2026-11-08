@@ -16,7 +16,7 @@ import { akisKalibi, type AkisKarti } from '../../src/features/sk-train/kalip/ak
 import type { FarkMumu, FarkOkuyucu } from '../../src/features/sk-train/mum.service'
 import { akisPiyasaMemoSifirla } from '../../src/features/sk-train/p18.okuma'
 import { AkisGorunurDurumSemasi, AkisKarnesiSemasi, AkisOnizlemeDtoSemasi, SeferDtoSemasi } from '../../src/features/sk-train/train.schema'
-import { TurServisi, motorOku, type KayitliKalip, type TurOrtami } from '../../src/features/sk-train/tur.service'
+import { SK_TRAIN_SURE_TAVANI_BAYRAGI, TurServisi, motorOku, type KayitliKalip, type TurOrtami } from '../../src/features/sk-train/tur.service'
 import { resetDatabase } from '../utils/resetDatabase'
 
 type Satir1 = [number, string, string, string, string, string, string, number]
@@ -54,7 +54,17 @@ let simdi = 0
 let canliVar = true
 /** Bayat semboller: canlı yalnız bu sembollerde yok (kartın KENDİ sembolü okunuyor mu). */
 const bayat = new Set<string>()
-const canli = async (sym: string): Promise<CanliFiyat | null> => (canliVar && !bayat.has(sym) ? { sembol: sym, fiyat: 100, zamanMs: simdi - 1_000 } : null)
+/** Yarış bariyeri: `kalan` istek canlı okumasına gelene dek hepsi bekler (kilit dışı okuma ↔ kilitli yazım arasına iki istek girer). */
+let bariyer: { kalan: number; ac?: () => void; p?: Promise<void> } | null = null
+const canli = async (sym: string): Promise<CanliFiyat | null> => {
+  if (bariyer) {
+    const b = bariyer
+    b.p ??= new Promise<void>((r) => (b.ac = r))
+    if (--b.kalan <= 0) b.ac!()
+    await b.p
+  }
+  return canliVar && !bayat.has(sym) ? { sembol: sym, fiyat: 100, zamanMs: simdi - 1_000 } : null
+}
 const kalip = { ...akisKalibi, ...akisEkiKur({ canli: (s) => canli(s), fark: (s, a, b, n, t) => fark.oku(s, a, b, n, t) }) } as KayitliKalip
 const ortam = (): TurOrtami => ({
   db: prisma, saat: () => simdi, tazeMs: TAZE_MS,
@@ -64,6 +74,7 @@ const ortam = (): TurOrtami => ({
   kancalar: { kaynak: 'test', turKapanisi: async () => undefined, seferSonu: async () => undefined },
   islemKaydi: { getir: async () => null }, mumlar: { getir: async () => null },
   farkMumlari: fark,
+  bayrak: async (k: string) => k === SK_TRAIN_SURE_TAVANI_BAYRAGI,
 })
 const svc = new TurServisi(ortam())
 const UID = 'sk_train_p18db_oyuncu_01'
@@ -86,6 +97,7 @@ describe('P18 · akisEki DB uçtan uca', () => {
       data: { id: UID, username: 'trp18db_01', email: null, isGuest: true, identities: { anonymous: [UID] }, provider: 'anonymous', platform: 'IOS', isVerified: false, status: 'ACTIVE', birthDate: new Date('2000-01-01') },
     })
     canliVar = true
+    bariyer = null
     bayat.clear()
     okumaSayisi = 0
     akisPiyasaMemoSifirla()
@@ -99,10 +111,10 @@ describe('P18 · akisEki DB uçtan uca', () => {
     const { tur } = await kart(sefer.id, v.sym, 'k1')
     expect([tur.durum, tur.karar]).toEqual(['ACIK', { islem: 'kart', sym: v.sym, W: v.W }])
     // idem anahtarı sembolsüz (plan §3: pencere başına tek kart)
-    expect((await prisma.skTrainTur.findUniqueOrThrow({ where: { id: tur.id } })).idemKey).toBe(`p18:${sefer.id}:${v.W}`)
+    expect((await prisma.skTrainTur.findUniqueOrThrow({ where: { id: tur.id } })).idemKey).toBe(`p18:${sefer.id}:${v.W}:k1`)
     // Açık sefer: ara karne cümlesi «tur bitmedi» (cümle yalnız tur kapanınca)
     const ara = AkisKarnesiSemasi.parse(SeferDtoSemasi.parse(await svc.sefer(UID, sefer.id)).araKarne)
-    expect([ara.sayilan, ara.cumle?.map((x) => x.anahtar)]).toEqual([0, ['turBitmedi']])
+    expect([ara.tur.sayilan, ara.tur.cumle?.map((x) => x.anahtar), ara.ders.sayilan, ara.ders.cumle]).toEqual([0, ['turBitmedi'], 0, null])
     const tekrar = await kart(sefer.id, v.sym, 'k1') // aynı Idempotency-Key → aynı tur, ikinci kart yok
     expect([tekrar.tur.id, (await kartlar(tur.id)).length]).toEqual([tur.id, 1])
     expect(await hata(() => kart(sefer.id, v.sym === 'ETHUSDT' ? 'SOLUSDT' : 'ETHUSDT', 'k2'))).toMatchObject({ kod: 'KART_ACIK', http: 409 })
@@ -203,6 +215,59 @@ describe('P18 · akisEki DB uçtan uca', () => {
     }
   }, 120_000)
 
+  it('İ2 yarış (X58): eşzamanlı iki kart — boş seferde ve açık turda — ikincisi 409 KART_ACIK; 200 ikiz yok, «sefer bitti» yok, 500 yok', async () => {
+    const [a, b] = [OLCULU[4]!, OLCULU[5]!]
+    simdi = a.W + 60_000
+    const { sefer } = await svc.seferAc(UID, 'P18', 'en')
+    // İki istek aynı sembolle (vektörde o W'nin verisi olan): kazanan hangisi olursa olsun ölçü gelir; kapı sembolden bağımsız.
+    const yaris = async (sym: string, anahtarlar: [string, string]) => {
+      bariyer = { kalan: 2 }
+      const r = await Promise.allSettled([kart(sefer.id, sym, anahtarlar[0]), kart(sefer.id, sym, anahtarlar[1])])
+      bariyer = null
+      return r
+    }
+    const r1 = await yaris(a.sym, ['y1', 'y2'])
+    const ok1 = r1.filter((x) => x.status === 'fulfilled')
+    const red1 = r1.flatMap((x) => (x.status === 'rejected' ? [x.reason as { kod?: string; http?: number }] : []))
+    expect([ok1.length, red1.map((e) => [e.kod, e.http])]).toEqual([1, [['KART_ACIK', 409]]])
+    const tur = (ok1[0] as PromiseFulfilledResult<{ tur: { id: string } }>).value.tur
+    expect((await kartlar(tur.id)).length).toBe(1)
+    // Açık tur: ilk kart kilitlenir, sonraki pencerede yine eşzamanlı iki kart
+    await tara(a.W + WIN + GEC)
+    simdi += 1_000
+    await sec(sefer.id, 'H', 's1')
+    simdi = b.W + 60_000
+    const r2 = await yaris(b.sym, ['y3', 'y4'])
+    const red2 = r2.flatMap((x) => (x.status === 'rejected' ? [(x.reason as { kod?: string }).kod] : []))
+    expect([r2.filter((x) => x.status === 'fulfilled').length, red2, (await kartlar(tur.id)).length]).toEqual([1, ['KART_ACIK'], 2])
+  }, 120_000)
+
+  it('İ1 süre tavanı (P10 emsali): son kart bitiminden 14 gün − 1 dk açık, + 1 dk SURESI_DOLDU; karne rozet + `p18.sure.kapandi` {sayılan, 14}, cümle yok', async () => {
+    const v = OLCULU[6]!
+    simdi = v.W + 60_000
+    const { sefer } = await svc.seferAc(UID, 'P18', 'en')
+    const { tur } = await kart(sefer.id, v.sym, 'k1')
+    await tara(v.W + WIN + GEC)
+    simdi += 1_000
+    await sec(sefer.id, 'H', 's1')
+    const kilit = (await kartlar(tur.id))[0]!.bitisMs!
+    const GUN = 86_400_000
+    simdi = kilit + 14 * GUN - 60_000
+    await svc.kopusTara(new Date(simdi))
+    expect((await prisma.skTrainTur.findUniqueOrThrow({ where: { id: tur.id } })).durum).toBe('ACIK')
+    simdi = kilit + 14 * GUN + 60_000
+    await svc.kopusTara(new Date(simdi))
+    const dto = SeferDtoSemasi.parse(await svc.sefer(UID, sefer.id))
+    const k = AkisKarnesiSemasi.parse(dto.karne).tur
+    expect([dto.durum, k.rozet, k.sureSatiri, k.cumle, k.sayilan]).toEqual([
+      'SURESI_DOLDU', 'SURESI_DOLDU', { anahtar: 'train:p18.sure.kapandi', degerler: { p1: { tur: 'sayi', deger: 1, ondalik: 0 }, p2: { tur: 'sayi', deger: 14, ondalik: 0 } } }, null, 1,
+    ])
+    // T1: ders karnesi seferler arası — yeni seferin ara karnesinde tur 0, ders önceki seferin sayılan kartını taşır (sefer 1)
+    const s2 = await svc.seferAc(UID, 'P18', 'en')
+    expect(AkisKarnesiSemasi.parse(SeferDtoSemasi.parse(await svc.sefer(UID, s2.sefer.id)).araKarne).ders).toMatchObject({ sayilan: 1, sefer: 1, cumle: null })
+    expect(AkisKarnesiSemasi.parse(SeferDtoSemasi.parse(await svc.sefer(UID, s2.sefer.id)).araKarne).tur.sayilan).toBe(0)
+  }, 120_000)
+
   it('(f) süre dolumu: çağrının son anı geçti → canlı taze SEÇİLMEDİ (yer tutmaz) · bayat VOID offline', async () => {
     const [a, b] = [OLCULU[1]!, OLCULU[2]!]
     simdi = a.W + 60_000
@@ -260,7 +325,10 @@ describe('P18 · akisEki DB uçtan uca', () => {
     const t = await prisma.skTrainTur.findUniqueOrThrow({ where: { id: turId } })
     expect(t.kararAni?.getTime()).toBe(kilitler[5])
     const dto = SeferDtoSemasi.parse(await svc.sefer(UID, sefer.id))
-    const karne = AkisKarnesiSemasi.parse(dto.karne)
+    const tum = AkisKarnesiSemasi.parse(dto.karne)
+    const karne = tum.tur
+    // T1: tek sefer → ders karnesi turunkiyle aynı sayılar, `sefer` 1, cümle (sayılan = ROUND) var
+    expect([tum.ders.sayilan, tum.ders.isabet, tum.ders.sefer, tum.ders.cumle?.[0]?.anahtar, tum.puan]).toEqual([6, karne.isabet, 1, 'isabet', null])
     const okumalar = vs.map((v) => v.urun!.okuma)
     const isabet = vs.filter((v, i) => (i % 2 ? 'B' : v.urun!.okuma) === v.urun!.okuma).length
     expect([dto.durum, karne.sayilan, karne.isabet, karne.secilmedi, karne.void.n, karne.cumle?.[0]?.anahtar]).toEqual(['BITTI', 6, isabet, 0, 0, 'isabet'])

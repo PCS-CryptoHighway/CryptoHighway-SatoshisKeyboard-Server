@@ -43,7 +43,11 @@ MUTANTLAR = [
     ('b02-secim-canli-tur-sembolu', KY, "      await canliKapisi(cagri.sym);", "      await canliKapisi(son.sembol);"),
     ('b03-bekleyen-canli-tur-sembolu', KY, "      const canli = await o.canli(k.sym, b.simdiMs).catch(() => null);", "      const canli = await o.canli(b.tur.sembol, b.simdiMs).catch(() => null);"),
     ('b04-tik-butcesi-sorulmaz', KY, "          if (!b.butce.al()) return null;", "          if (b.simdiMs < 0) return null;"),
-    ('b05-idem-sembollu', KY, "idemKey: `p18:${b.seferId}:${W}` };", "idemKey: `p18:${b.seferId}:${W}:${g.data.sym}` };"),
+    ('b05-idem-sembollu', KY, "idemKey: `p18:${b.seferId}:${W}:${b.anahtar ?? randomUUID()}` };", "idemKey: `p18:${b.seferId}:${W}:${g.data.sym}:${b.anahtar ?? randomUUID()}` };"),
+    ('b14-idem-istemci-anahtarsiz', KY, "idemKey: `p18:${b.seferId}:${W}:${b.anahtar ?? randomUUID()}` };", "idemKey: `p18:${b.seferId}:${W}` };"),  # İ2 (1): ikiz 200
+    ('b15-anlik-imzasi-yok', KY, "    anlikImzasi: (turlar) => turlar.map((t) => [t.id, t.durum, ...akisKartlari(t.durumVerisi).map((k) => `${k.n}|${k.W}|${k.durum}`)].join(' ')).join('\\n'),\n", ""),  # İ2 (2): CAMPAIGN_CLOSED
+    ('b16-sure-rozetsiz', KY, "        : g.durum === 'SURESI_DOLDU'\n", "        : g.durum === ('X_YOK' as string)\n"),  # İ1
+
     ('b06-suzgec-ters', KY, "icerir: [{ etkin: true }] },", "icerir: [{ etkin: false }] },"),
     ('b07-sure-etkin-sayilmaz', KY, "aktif: akisEtkinMi(k) })), simdi);", "aktif: false })), simdi);"),
     ('b08-kart-sayi-kayik', KY, "      return { sayi: c.tur, sembolSayisi: c.semboller.length, aralik: c.aralik };", "      return { sayi: c.tur + 1, sembolSayisi: c.semboller.length, aralik: c.aralik };"),
@@ -52,6 +56,7 @@ MUTANTLAR = [
     ('b11-nobet-gizliliksiz', KY, "hukumler: p ? p.satirlar.filter(acikSatir(c, b.simdiMs, etkin)).slice(-5) : [],", "hukumler: p ? p.satirlar.slice(-5) : [],"),
     ('b12-tik-paylasimi-yok', KY, "        let p = tikOlcu.olcu.get(anahtar);", "        let p = tikOlcu.olcu.get(`${anahtar}#paylasilmaz`);"),  # K1 kararı (orkestra 11-08 b)
     ('b13-paylasim-anahtari-sembolsuz', KY, "        const anahtar = `${k.sym}|${k.W}`;", "        const anahtar = `${k.W}`;"),  # (a): kart başka sembolün ölçüsünü alır
+    ('b17-ders-karnesi-tur-turlarindan', KY, "      const dk = akisTurKarnesi(c, g.dersTurlari.flatMap(kartlar));", "      const dk = akisTurKarnesi(c, g.turlar.flatMap(kartlar));"),  # T1
     # ── okuyucular (p18.okuma.ts) ──
     ('c01-null-bellekte-kalir', OK, "  void p.then((r) => { if (!r) piyasaMemo.delete(anahtar) })", "  void p.then((r) => { if (r === undefined) piyasaMemo.delete(anahtar) })"),
     ('c02-bellek-kapanissiz', OK, "  const anahtar = `${sym}|${hazirW}|${c.piyasaPenceresi}|${c.atrLook}`", "  const anahtar = `${sym}|${c.piyasaPenceresi}|${c.atrLook}`"),
