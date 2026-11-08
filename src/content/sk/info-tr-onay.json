@@ -2,7 +2,10 @@
  "aciklama": "ⓘ TR onay defteri (DERSLER KARAR 81 ⓘ uzantısı). onaysiz.tr: okunmamış TR alanları; onay = listeden çıkarmak. muhur.tr: her alanın sha256 ilk 12 hanesi. TR yazan `node tools/sk-icerik/info-tr-onay.mjs --yaz` koşar.",
  "bicim": "katalog:anahtar.alan[indeks]",
  "onaysiz": {
-  "tr": []
+  "tr": [
+   "bar:bar.trial.nasil[2]",
+   "craft:craft.trial.nasil[0]"
+  ]
  },
  "muhur": {
   "tr": {
@@ -210,7 +213,7 @@
    "bar:bar.trial.dengeler[0]": "f70224a885e1",
    "bar:bar.trial.nasil[0]": "f7c67434a42a",
    "bar:bar.trial.nasil[1]": "a12c3fa9a05b",
-   "bar:bar.trial.nasil[2]": "d6101e9ebeba",
+   "bar:bar.trial.nasil[2]": "bf82a7176d73",
    "bar:bar.trial.nasil[3]": "fec4b909c791",
    "bar:bar.trial.nasil[4]": "daa50b589b14",
    "bar:bar.trial.nedir": "ec65ae9cd50a",
@@ -491,7 +494,7 @@
    "craft:craft.team.nedir": "e7e49b4f45c7",
    "craft:craft.team.prototip": "0f491c4cd07d",
    "craft:craft.trial.baslik": "b89757654aa0",
-   "craft:craft.trial.nasil[0]": "f9a749e912d3",
+   "craft:craft.trial.nasil[0]": "aca6f51c8168",
    "craft:craft.trial.nasil[1]": "1387dbaec1f3",
    "craft:craft.trial.nedir": "d1ef8df4eea0",
    "craft:craft.trial.prototip": "f5c02c70b9ee",

@@ -930,5 +930,19 @@
   "eski": "Bir klavye, reforge işlemlerine harcanan KEYS kadar ağırlık taşır.",
   "yeni": "Bir klavye, Reforge işlemlerine harcanan KEYS kadar ağırlık taşır.",
   "kaynak": "onay257"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/bar.icerik.tr.json",
+  "anahtar": "sayfalar.bar.trial.nasil[2]",
+  "eski": "Ranked'in KEYS kulvarlarına sayılmazlar, çünkü sybil savunması reforge bedelidir.",
+  "yeni": "Ranked'in KEYS kulvarlarına sayılmazlar, çünkü sybil savunması Reforge bedelidir.",
+  "kaynak": "x73e"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/craft.icerik.tr.json",
+  "anahtar": "sayfalar.craft.trial.nasil[0]",
+  "eski": "Sybil savunması reforge bedelidir: yeni bir hesap Standard klavyeyle en çok 2x açar.",
+  "yeni": "Sybil savunması Reforge bedelidir: yeni bir hesap Standard klavyeyle en çok 2x açar.",
+  "kaynak": "x73e"
  }
 ]

@@ -41,7 +41,7 @@
    "baslik": "Deneme klavyeleri Fun'da kalır",
    "nedir": "Deneme klavyeleri Ranked pozisyonu açamaz ve KEYS kulvarlarına sayılmaz.",
    "nasil": [
-    "Sybil savunması reforge bedelidir: yeni bir hesap Standard klavyeyle en çok 2x açar.",
+    "Sybil savunması Reforge bedelidir: yeni bir hesap Standard klavyeyle en çok 2x açar.",
     "Binlerce sahte hesap binlerce reforge demek olurdu."
    ],
    "prototip": "Emir panelinde engellidir."

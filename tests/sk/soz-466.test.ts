@@ -66,8 +66,8 @@ describe('Blok 466 · KARAR 133 S1 + KARAR 134 S1 (Server söz)', () => {
     expect([en('forge')['forge.recipe'].nasil[1], en('forge')['forge.chance'].nasil[3]]).toEqual([EN_F, EN_F]);
     expect(KAYIP_BEYANI.tr).toBe('Başarısızlıkta eşya asla yanmaz. Malzemeler tüketilir, bedeller harcanır.');
     expect(sha12(KAYIP_BEYANI.en)).toBe('0dba066155dd'); // onay 100'ün EN baytı, değişmedi
-    expect(tr('bar')['bar.trial'].nasil[2]).toBe("Ranked'in KEYS kulvarlarına sayılmazlar, çünkü sybil savunması reforge bedelidir.");
-    expect(tr('craft')['craft.trial'].nasil[0]).toBe('Sybil savunması reforge bedelidir: yeni bir hesap Standard klavyeyle en çok 2x açar.');
+    expect(tr('bar')['bar.trial'].nasil[2]).toBe("Ranked'in KEYS kulvarlarına sayılmazlar, çünkü sybil savunması Reforge bedelidir."); // X73 ek: ad büyük (KARAR 121 c, Onay 254 #7 «Reforge bedeli»)
+    expect(tr('craft')['craft.trial'].nasil[0]).toBe('Sybil savunması Reforge bedelidir: yeni bir hesap Standard klavyeyle en çok 2x açar.'); // X73 ek
     expect(tr('lfa')['lfa.plus'].nasil[1]).toBe("Bedel: 15 gold, ulaşılan her seviye için 1,5 kat: +0'da 15, +1'de 23, +9'da 577 (oyun içi).");
   });
 
