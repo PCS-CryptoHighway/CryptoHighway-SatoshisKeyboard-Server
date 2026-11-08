@@ -391,7 +391,7 @@ describe('Blok 166 · D — KARAR 89', () => {
     // §C ii'nin TEK adlı istisnası (genel gevşetme yok): P18 fiyat bandında EN «flat» = hareketsiz fiyat, düz-sonuç değil (pilot
     // P18-T095:755 baytı, Onay 139). Başka her «flat → yatay» satırı kırmızı kalır. C-P18 ⓘ satırı (pilot :367) i18n/info-tr'ye
     // girerse yalnız ADIYLA buraya eklenir. P18 TR Onay okumasında işaretli.
-    // X77 (2026-11-09): C-P18 ⓘ satırları (pilot :366-367) adıyla girdi; aynı rol, Onay okumasında işaretli.
+    // X77 (2026-11-09): C-P18 ⓘ satırları (pilot :367-368) adıyla girdi; aynı rol, Onay okumasında işaretli.
     const FLAT_ADLI_ISTISNA = new Set([
       'i18n/tr/train.json.p18.bant',
       'info-tr/train.icerik.tr.json.sayfalar.train.ders.p18.nasil[2]',

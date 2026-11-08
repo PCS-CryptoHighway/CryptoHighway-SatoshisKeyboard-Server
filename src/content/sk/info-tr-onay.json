@@ -2,38 +2,7 @@
  "aciklama": "ⓘ TR onay defteri (DERSLER KARAR 81 ⓘ uzantısı). onaysiz.tr: okunmamış TR alanları; onay = listeden çıkarmak. muhur.tr: her alanın sha256 ilk 12 hanesi. TR yazan `node tools/sk-icerik/info-tr-onay.mjs --yaz` koşar.",
  "bicim": "katalog:anahtar.alan[indeks]",
  "onaysiz": {
-  "tr": [
-   "train:train.ders.p16.baslik",
-   "train:train.ders.p16.nasil[0]",
-   "train:train.ders.p16.nasil[1]",
-   "train:train.ders.p16.nasil[2]",
-   "train:train.ders.p16.nasil[3]",
-   "train:train.ders.p16.nasil[4]",
-   "train:train.ders.p16.nasil[5]",
-   "train:train.ders.p16.nasil[6]",
-   "train:train.ders.p16.nedir",
-   "train:train.ders.p16.prototip",
-   "train:train.ders.p17.baslik",
-   "train:train.ders.p17.dengeler[0]",
-   "train:train.ders.p17.nasil[0]",
-   "train:train.ders.p17.nasil[1]",
-   "train:train.ders.p17.nasil[2]",
-   "train:train.ders.p17.nasil[3]",
-   "train:train.ders.p17.nasil[4]",
-   "train:train.ders.p17.nasil[5]",
-   "train:train.ders.p17.nedir",
-   "train:train.ders.p17.prototip",
-   "train:train.ders.p18.baslik",
-   "train:train.ders.p18.nasil[0]",
-   "train:train.ders.p18.nasil[1]",
-   "train:train.ders.p18.nasil[2]",
-   "train:train.ders.p18.nasil[3]",
-   "train:train.ders.p18.nasil[4]",
-   "train:train.ders.p18.nasil[5]",
-   "train:train.ders.p18.nasil[6]",
-   "train:train.ders.p18.nedir",
-   "train:train.ders.p18.prototip"
-  ]
+  "tr": []
  },
  "muhur": {
   "tr": {

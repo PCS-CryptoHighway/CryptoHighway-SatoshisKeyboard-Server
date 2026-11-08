@@ -7,6 +7,7 @@
 - **Testler:** yeni `x77-train-ders-info` B2–B4 · `quantum-reforge-adi` 274 → 277 · `sk-train-k` N → p16–p18, ACIK p16 [3] (12 mum × 15 dk = 3 saat) · `tr-dilim-166` D2 P18 nasil[2], [3] adıyla (`FLAT_ADLI_ISTISNA`, p18.bant rolü). `cikar.mjs` elYazisi 76 → 79.
 - **Kanıt:** kilitli geniş koşu 141 dosya (sk-train-* + tr-* + soz-* + i18n-* + ⓘ okuyanlar): `--maxWorkers=4` ile 20 dosya kırmızı. Kök neden paylaşılan test DB'sinde paralel temizlik (FK ihlali, 40P01), bu koşuda içeriğe bağlı 2 iddia vardı. 20 dosya `--runInBand` tekrar: 19 yeşil + düzeltilen D2 ayrıca yeşil (327/327, ilgili 4 dosya). `ek_391` ✅ 136/136 · `i18n-tohum --denetle` fark 0 · `cikar --denetle` fark 0 · tsc tests 0 · pre-push GEÇTİ: 27 KAPI, 862/862 (push yok).
 - **Telif** (`icerik/araclar/telif_ortusme.py --ad`, 45.654 arşiv dosyası, yeni 3 sayfanın EN+TR 51 ölçülebilir satırı): bayraklı 0 · skor 0,0023 · ad isabeti 0 (2 satırda tek 5-gram, eşik altı).
+- **Onay 261** (`DENETIM-TR-ONAY-261.md`, başka göz): 30/30 ONAY, bayt değişmedi. Mühür `x77-train-ders-info` B3; `onaysiz.tr` [] ; soz-374 aynası []. Taban c0ca7100'e taşındı.
 - `test-izole.sh` kullanılmadı (CLAUDE.md 5b gömülü onay dizesi). Tam süit koşulmadı.
 - **Pilot P02:780 (X36):** eski «bir stopun bakiyenden ne kadar götüreceği» ölçüldü, Onay 238 baytına çekildi. **`icerik/` git dışında: commit yok**, yalnız dosya düzenlemesi. `kareler/_ortak-492-degisen.txt` tarihçe kaydı, dokunulmadı.
 
