@@ -22,3 +22,28 @@ m19-degdi-cumlesi-null	ÖLDÜ
 
 [exited with code 0]
 toplam 19/19 öldü · tek koşu, betikteki çapalarla (hepsi tsc ile derlendi) · 2026-10-30 · Blok 536 d1 (DENETIM-INIS-536 DÜZELT 2)
+
+── X13 · 2026-11-09 · yeniden koşu, düzeltilmiş koşucu (test-izole.sh; ÖLDÜ yalnız gerçek kırmızı test sayısıyla) ──
+m03-sure-sinir-gte	ÖLDÜ
+m04-expired-dali-yok	ÖLDÜ
+m05-sonuclanmisa-dokun	ÖLDÜ
+m06-kilit-siniri-gte	ÖLDÜ
+m07-imlec-ilerlemez	ÖLDÜ
+m08-hepsi-void-some	ÖLDÜ
+m09-tur-void-dali-yok	ÖLDÜ
+m10-imlec-uyusmazligi-gecer	ÖLDÜ
+m11-ilk-mum-siniri-gecer	ÖLDÜ
+m12-void-sinandi-sayilir	ÖLDÜ
+m13-resT-dakika-basi	ÖLDÜ
+m14-void-cumlesi-yanlis	ÖLDÜ
+m15-sema-void-yok	ÖLDÜ
+m17-bellek-imlec-ilerlemez	ÖLDÜ
+m18-void-ayrinti-dusmez	ÖLDÜ
+m20-fiyat-sure-sinir-gte	ÖLDÜ
+m21-mingap-sinir-lte	ÖLDÜ
+m19-degdi-cumlesi-null	ÖLDÜ
+m01-bellek-kanca-yok	ÖLDÜ
+m02-db-kanca-yok	ÖLDÜ
+m16-db-imlec-ilerlemez	ÖLDÜ
+toplam 21/21 öldü · m01 · m02 · m16 çapası yenilendi (kod X22 N4'ten beri değişmişti) · m20 · m21 yeni (X13)
+Not: 10-30 satırları çıplak npx jest ile; DB kilidi 09-27'den beri var, o koşunun ortamı bilinmiyor, bu blok onun yerine geçer.

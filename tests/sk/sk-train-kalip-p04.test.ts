@@ -46,6 +46,7 @@ import {
   bolgeSekli,
   bolgeYargisi,
   donusSay,
+  fiyatOlayi,
   type Bolge,
   type BolgeCumlesi,
   type BolgeKarari,
@@ -222,6 +223,45 @@ describe('Ş · şekil + yargı (pilot shape/judge/countTurns)', () => {
       expect(e.ayrinti?.neden).toBe(d.yargi.neden);
       expect(motor.turlar.size).toBe(0);
     }
+  });
+});
+
+describe('X13 · sınır vektörü: tam eşitlik anı (S-P17-0b B2 · B4)', () => {
+  const A = 2;
+  const FIYAT = 100;
+  const sekilDestek = (gap: number) => ({ y0: FIYAT - gap - 1, y1: FIYAT - gap });
+  const sekilDirenc = (gap: number) => ({ y0: FIYAT + gap, y1: FIYAT + gap + 1 });
+
+  it.each([
+    ['destek', sekilDestek, 'S'],
+    ['direnç', sekilDirenc, 'R'],
+  ] as const)('MINGAP %s: uzaklık tam MINGAP × ATR → geçerli; bir adım altı → FIYATA_YAKIN', (_ad, sekil, taraf) => {
+    const sinir = S.MINGAP * A;
+    const tam = bolgeYargisi(S, A, FIYAT, sekil(sinir), 0, 0);
+    expect([tam.side, tam.gap, tam.ok, tam.neden]).toEqual([taraf, sinir, true, null]);
+    const alti = bolgeYargisi(S, A, FIYAT, sekil(sinir / 2), 0, 0);
+    expect([alti.side, alti.ok, alti.neden]).toEqual([taraf, false, 'FIYATA_YAKIN']);
+  });
+
+  const beklemede = (): Bolge => ({
+    id: 'x', n: 1, round: 1, y0: 100, y1: 101, side: 'S', atr: A, lockT: 1_000, lockP: 102, wAtr: 0.5, dAtr: 0.5, turns: 0, st: 'wait',
+  });
+  const UZAK = 105;
+
+  it('EXPIRE: tam lockT + EXPIRE anında bölge yaşıyor, 1 ms sonra expired ve resT = lockT + EXPIRE', () => {
+    const z = beklemede();
+    const son = z.lockT + S.EXPIRE;
+    expect(fiyatOlayi(S, [z], UZAK, son)).toBe(false);
+    expect([z.st, z.resT]).toEqual(['wait', undefined]);
+    expect(fiyatOlayi(S, [z], UZAK, son + 1)).toBe(true);
+    expect([z.st, z.resT]).toEqual(['expired', son]);
+  });
+
+  it('EXPIRE: tam lockT + EXPIRE anında fiyat bölgeye değerse sayılır (eval), süre dolmuş sayılmaz', () => {
+    const z = beklemede();
+    const son = z.lockT + S.EXPIRE;
+    expect(fiyatOlayi(S, [z], 100.5, son)).toBe(true);
+    expect([z.st, z.touchT, z.touchP]).toEqual(['eval', son, 100.5]);
   });
 });
 

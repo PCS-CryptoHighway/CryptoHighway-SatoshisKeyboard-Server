@@ -2,7 +2,7 @@
 """Blok 536 · KARAR 140 elle mutasyon: her mutant tek tek uygulanır, hedef test koşar, dosya geri yazılır.
 Kullanım: python3 mut536.py <Server-536 kökü> [mutant-adı ...]
 Öldü = hedef test kırmızı (tsc derleme hatası ayrıca sayılır: 'DERLENMEDİ', öldü sayılmaz)."""
-import subprocess, sys, os
+import re, subprocess, sys, os
 
 KOK = sys.argv[1]
 SEC = set(sys.argv[2:])
@@ -16,8 +16,8 @@ K = ['tests/sk/sk-train-k.test.ts']
 
 MUTANTLAR = [
     # (ad, dosya, çapa, mutant, hedef testler)
-    ('m01-bellek-kanca-yok', KA, 'if (k) {\n      tur.acilisMumMs', 'if (k && k.sonIslenenMumMs < 0) {\n      tur.acilisMumMs', P04),
-    ('m02-db-kanca-yok', TS, 'if (k) adimEkle(b, k.adim, k.sonIslenenMumMs);', 'if (k && k.sonIslenenMumMs < 0) adimEkle(b, k.adim, k.sonIslenenMumMs);', K),
+    ('m01-bellek-kanca-yok', KA, 'if (k) {\n      if (k.sonIslenenMumMs !== null) {', 'if (k && k.sonIslenenMumMs === -1) {\n      if (k.sonIslenenMumMs !== null) {', P04),
+    ('m02-db-kanca-yok', TS, 'if (k) adimEkle(b, k.adim, k.sonIslenenMumMs ?? undefined);', 'if (k && k.sonIslenenMumMs === -1) adimEkle(b, k.adim, k.sonIslenenMumMs ?? undefined);', K),
     ('m03-sure-sinir-gte', B, 'ilk - z.lockT > s.EXPIRE', 'ilk - z.lockT >= s.EXPIRE', P04),
     ('m04-expired-dali-yok', B, "if (z.st === 'wait' && ilk - z.lockT > s.EXPIRE)", "if (z.st === 'wait' && ilk - z.lockT > s.EXPIRE && z.lockT < 0)", P04),
     ('m05-sonuclanmisa-dokun', B, "    if (!aktifMi(z)) continue\n    const ilk", "    if (!aktifMi(z) && false) continue\n    const ilk", P04),
@@ -31,21 +31,24 @@ MUTANTLAR = [
     ('m13-resT-dakika-basi', B, 'z.resT = g + aralikMs - 1', 'z.resT = g', P04),
     ('m14-void-cumlesi-yanlis', KY, "case 'void': return { anahtar: 'train:p04.olay.void'", "case 'void': return { anahtar: 'train:p04.olay.degdi'", K),
     ('m15-sema-void-yok', SC, "'expired', 'void'] as const;", "'expired'] as const;", K),
-    ('m16-db-imlec-ilerlemez', TS, 'if (k) adimEkle(b, k.adim, k.sonIslenenMumMs);', 'if (k) adimEkle(b, k.adim);', K),
+    ('m16-db-imlec-ilerlemez', TS, 'if (k) adimEkle(b, k.adim, k.sonIslenenMumMs ?? undefined);', 'if (k) adimEkle(b, k.adim);', K),
     ('m17-bellek-imlec-ilerlemez', KA, '      tur.sonIslenenMumMs = k.sonIslenenMumMs\n', '', P04),
     ('m18-void-ayrinti-dusmez', B, "sonuc: { void: neden, ...ayrinti, ...sonuc } }", "sonuc: { void: neden, ...sonuc } }", P04),
+    # X13: fiyatOlayi süre sınırı (m03 yalnız bolgeKismiVoid'in ayrı karşılaştırmasını sınar) ve MINGAP sınırı
+    ('m20-fiyat-sure-sinir-gte', B, 'tm - z.lockT > s.EXPIRE', 'tm - z.lockT >= s.EXPIRE', P04),
+    ('m21-mingap-sinir-lte', B, 'gap < s.MINGAP * A', 'gap <= s.MINGAP * A', P04),
     ('m19-degdi-cumlesi-null', KY, "    case 'eval': return {\n      anahtar: 'train:p04.olay.degdi',", "    case 'eval' as string: return null; case 'eval': return {\n      anahtar: 'train:p04.olay.degdi',", K),
 ]
 
 
 def kos(testler):
-    env = dict(os.environ)
-    if testler == K:
-        cmd = ['bash', 'scripts/test-izole.sh'] + testler
-    else:
-        cmd = ['npx', 'jest', '--silent'] + testler
-    r = subprocess.run(cmd, cwd=KOK, capture_output=True, text=True, env=env)
-    return r.returncode, (r.stdout + r.stderr)[-1500:]
+    # X13: çıplak `npx jest` test DB kilidinde (DATABASE_URL yok) globalSetup'ta düşer; rc != 0 mutantı
+    # sahte ÖLDÜ yapardı. Her koşu izole DB'de; ÖLDÜ yalnız gerçekten kırmızı test sayısıyla.
+    r = subprocess.run(['bash', 'scripts/test-izole.sh'] + testler, cwd=KOK, capture_output=True, text=True, env=dict(os.environ))
+    cikti = r.stdout + r.stderr
+    if r.returncode != 0 and not re.search(r'^Tests:\s+\d+ failed', cikti, re.M):
+        return None, cikti[-1500:]
+    return r.returncode, cikti[-1500:]
 
 
 sonuc = []
@@ -66,9 +69,9 @@ for ad, dosya, capa, mutant, hedef in MUTANTLAR:
             print(ad, hk, tsc.stdout[-600:], flush=True)
         else:
             rc, cikti = kos(hedef)
-            hk = 'ÖLDÜ' if rc != 0 else 'SAĞ KALDI'
+            hk = 'KOŞU HATASI' if rc is None else ('ÖLDÜ' if rc != 0 else 'SAĞ KALDI')
             print(ad, hk, flush=True)
-            if rc == 0:
+            if rc == 0 or rc is None:
                 print(cikti, flush=True)
         sonuc.append((ad, hk))
     finally:

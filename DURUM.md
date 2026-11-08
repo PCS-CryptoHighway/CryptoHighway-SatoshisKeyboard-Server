@@ -1,5 +1,10 @@
 # DURUM — Server
 
+## 2026-11-09 · 533 · X13 — P04 sınır vektörü: EXPIRE ve MINGAP eşitlik anı · dal `sk-x13` ← sk 6a4ea344 · **iniş orkestranın**
+- **Ölçüm:** `fiyatOlayi` `tm - lockT > EXPIRE`→`>=` ve `bolgeYargisi` `gap < MINGAP×ATR`→`<=` taban P04 testinde (85/85) yaşıyordu. m03 aynı sınırı değil, `bolgeKismiVoid`'in ayrı karşılaştırmasını sınıyor; MINGAP mutantı yoktu.
+- **Test:** `sk-train-kalip-p04` X13 bloğu 4 vaka (MINGAP tam sınır destek + direnç · EXPIRE tam anda bölge yaşıyor, 1 ms sonra expired · tam anda değme eval). 89/89. Ürün kodu diff 0.
+- **Mutasyon betiği:** m20 · m21 eklendi. Koşucu hatası: çıplak `npx jest` DB kilidinde globalSetup'ta düştüğü için mutant sahte ÖLDÜ sayılabiliyordu; artık `test-izole.sh` ve ÖLDÜ yalnız `Tests: n failed` ile, öteki düşüş KOŞU HATASI. m01 · m02 · m16 çapası yenilendi. Yeniden koşu **21/21 ÖLDÜ** (`tools/nobet/train-536-mutasyon-karnesi.txt`).
+- **Kapsam dışı (ölçülmedi):** P17 `kabul-ret.ts` kendi `sureDolumu` karşılaştırmasını taşır; X13 yalnız P04.
 ## 2026-11-08 · 550 · X69-S — `packs.odds.prototip` «Klavye Reforge işlemiyle» + TR Onay 256 mührü · dal `sk-x69s` (sk 88736237) · iOS eşi `sk-x69-550` · orkestra 938ef051 · **push yok**
 - **fb1eb927 (orkestra saha istisnası):** ⓘ `packs:packs.odds.prototip` tek harf r → R (KARAR 121 c ad), sha `e4351362edb8` → `7996b25851e3`; EN değişmedi; iOS `ayna.py --yaz` aynası bayt bayt eşit.
 - **Mühür (Onay 256 ONAY 2/2, `DENETIM-TR-ONAY-256.md`):** `info-tr-onay.json › onaysiz.tr` boşaldı · `soz-374.test.ts` yeni `SONRA_X69` katmanı (O1 + L4; SONRA_426 tarihçe) ve L4 mühür `7996b25851e3` · `ek391_capa.json` onay256 halkası (d2'den sonra). `SOZ_374_INFO_ONAYSIZ` `[]` kalır.
