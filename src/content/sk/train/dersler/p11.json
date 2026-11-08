@@ -110,8 +110,8 @@
     "kosul": "tur-acilisi"
    },
    "soru": {
-    "en": "1-minute candles, stop 1× ATR. If TP hits, net?",
-    "tr": "1 dakikalık mum, stop 1× ATR. TP gelirse net?"
+    "en": "1-minute candles, stop 1x ATR. If TP hits, net?",
+    "tr": "1 dakikalık mum, stop 1x ATR. TP gelirse net?"
    },
    "secenekler": [
     {

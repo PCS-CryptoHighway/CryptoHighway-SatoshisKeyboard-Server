@@ -1,5 +1,12 @@
 # DURUM — Server
 
+## 2026-11-08 · 541 · X70 — `carpan-glifi-nobet` C1–C3 kırmızısı: içerik bozuktu, test doğru · dal `sk-x70` ← sk ea0f21ee · **iniş orkestranın**
+
+- Kök: C-P11 (34fdb12a) `train/dersler/p11.json` `sorular[net-tp-esigi].soru` EN + TR'de «stop 1× ATR» yazdı. KARAR 62: oyuncu metninde sayıya yapışık `×` yok. Katalogdaki her ATR çarpanı «1x ATR» (p01 seçenekleri, kaynak-izi). C-P11 yalnız `tests/sk` koştuğu için `tests/icerik` nöbeti kaçtı.
+- Onarım: iki bayt «1× ATR» → «1x ATR». Test değişmedi. P11 `durumTr: pending`, yeni TR baytı sıradaki TR okumasına gider (yazan onaylamaz).
+- Kanıt (izole DB, kilitli): tabanda (ea0f21ee içeriği) `carpan-glifi-nobet` 2 kırmızı (C1–C3 TR + EN, `yapisikGlif · p11.json.sorular.0.soru «1×»`) → onarımla yeşil. `tests/icerik` + `tests/sk` 253 süit: 252 yeşil.
+- Kapsam dışı, bildirildi: `sk-cuzdan-paket` P4 («Apple/Google kanıtı her yoldan aynı anda», tekrar kayıt 500 ≠ 200) tabanda da kırmızı, tek başına iki koşuda düzenli. Log: P2003 `UserMissionProgress_userId_fkey`. Ayrı iş.
+
 ## 2026-11-08 · 541 · X68-S + mühür — «Reforge» ad olarak büyük harf (2 TR satırı; KARAR 121 c + 136, Onay 252 emsali) · dal `sk-x68s` ← sk 239a4ea7 · **iniş orkestranın; iOS aynası 550**
 
 - X68-S 8920cdfc: `ajan:sozluk.ranked` «…sayılmaz: Reforge bedeli savunmadır.» `6da17c7d4a64` · `ors:durum.kapali` «Klavye Reforge işlemi bu hesapta açık değil.» `f3ae2598aae6` (sha256[:12], TR değeri). Fiil ailesi («reforge et», «reforge edilemez») küçük kalır. EN değişmedi.
