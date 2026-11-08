@@ -33,7 +33,7 @@ MUTANTLAR = [
     ('a17-hukum-due-yok', KL, "return simdiMs >= W + c.winMs + c.dueMs && !etkinKartPencereleri.has(W)", "return simdiMs >= W + c.winMs && !etkinKartPencereleri.has(W)"),
     ('a18-hukum-etkin-kart-yok', KL, "return simdiMs >= W + c.winMs + c.dueMs && !etkinKartPencereleri.has(W)", "return simdiMs >= W + c.winMs + c.dueMs"),
     ('a19-piyasa-payda-hacim', KL, "  const dX = (alinan - satilan) / (alinan + satilan) // `akisOlc` ile aynı", "  const dX = (alinan - satilan) / v // `akisOlc` ile aynı"),
-    ('a20-bant-kapanistan', KL, "return { fiyatAlt: o.o - c.pFlat * o.atr,", "return { fiyatAlt: o.c - c.pFlat * o.atr,"),
+    ('a20-bant-kayik', KL, "return { fiyatAlt: o.o - c.pFlat * o.atr,", "return { fiyatAlt: o.o - c.pFlat * o.atr * 2,"),  # ilk biçim (o.c) derlenmedi: bant girdisi kapanış taşımaz
     ('a21-deneme-sayilmaz', KL, "  y.deneme += 1\n", "  y.deneme += 0\n"),
     ('a22-son-an-yazim-saati', KL, "sonKararMs: girdi.canli.zamanMs + c.kararMs })", "sonKararMs: simdiMs + c.kararMs })"),
     ('a23-kart-tekrari-noop-yok', KL, "  if (k.anahtar && d.kartlar.some((x) => x.anahtar === k.anahtar)) return d", "  if (k.anahtar && k.anahtar.length < 0) return d"),
