@@ -49,13 +49,9 @@
 - **TR:** 7 satır `i18n.onaysiz.tr` + `SOZ_374_I18N_ONAYSIZ` — **TR Onay bekler** (numara orkestranın). Onay 223 (P11) ve 247 sabitleri yeni satırları mühür dışında tutar.
 - **Kanıt:** `tests/sk/x56-tpsl-olay.test.ts` 6/6 (S1–S4 saf, D1 P01 TP · D2 P11 VOID DB) · tpsl-gorunur REST testi gerçek vektör TP'sinde `olay` cümlesini bekler · mutasyon 15/15 ÖLDÜ (`tools/nobet/x56-mutasyon-karnesi.txt`) · X15 fikstürü yeniden üretildi (açık tur `olay: null`).
 
-## 2026-11-07 · 533 · S-P18-2 (SÜRÜYOR) — P18 kalıbı `akis` · dal `sk-p18-2` ← S-P18-0/1/1m'in d579c9c3 (X43) üstüne taşınmışı · worktree `../Server-p17-0` · Opus 5.5 · orkestra local_938ef051 · **devir: `../DEVIR-S-P18-2.md`**
-
-## 2026-11-07 · 533 · S-P18-2 (SÜRÜYOR) — P18 kalıbı `akis` · dal `sk-p18-2` ← `sk-p18-1-2` 27ef9b23 (S-P18-01 zinciri, sk f0c54bea üstü; eski dal `sk-p18-2-eski`) · worktree `../Server-p17-0` · Opus 5.5 · orkestra local_938ef051 · **devir: `../DEVIR-S-P18-2.md`**
-
-## 2026-11-07 · 533 · S-P18-2 (SÜRÜYOR) — P18 kalıbı `akis` · dal `sk-p18-2` ← graf C-P18' 66fcad7a (`sk-c-p18`, taban 27ef9b23 S-P18-01; eski dallar `sk-p18-2-eski` · `sk-p18-2-648`) · worktree `../Server-p17-0` · Opus 5.5 · orkestra local_938ef051 · **devir: `../DEVIR-S-P18-2.md`**
-- **Ölçüm** (`OLCUM-PLANI-S-P18-2-YUK-2026-11-07.md`, orkestra «olur»; betikler repo dışı `../olcum-p18-yuk/`): K2 hazır olma 17 sa (PID 38315) · K3 kesin ondalık eşitlik 1500 + 20 pencere (PID 45814; ortak spot sayacı Redis 6380) · K1 gerçek motorla, bekleyen kancası yazılınca.
-- **Yapılan:** X51 N2 `sk-train-fark-kaynagi` (axios katmanı) · C-P18 tabanda (graf 66fcad7a) · `kalip/akis.ts` saf ölçü (`akisSabitleri` · `akisAtr` · `akisOkuma` · `akisOlc` · `akisBant` · `akisAcilisPenceresi` · `akisHukumAcikMi` · `akisTembel`) + `sk-train-kalip-p18` (8) · **vektör bağı** `sk-train-p18-vektor` (53 vaka + 18 tur float-birebir; kabul b / K4) yeniden eklendi (66fcad7a üstünde 53 vaka + 18 tur yeşil).
+## 2026-11-07 · 533 · S-P18-2 (SÜRÜYOR) — P18 kalıbı `akis` · dal `sk-p18-2` ← sk 239a4ea7 (S-P18-01 + C-P18 indi; eski dallar `sk-p18-2-715` · `sk-p18-2-eski` · `sk-p18-2-648`) · worktree `../Server-p17-0` · Opus 5.5 · orkestra local_938ef051 · **devir: `../DEVIR-S-P18-2.md`**
+- **Ölçüm** (`OLCUM-PLANI-S-P18-2-YUK-2026-11-07.md`, orkestra «olur»; betikler repo dışı `../olcum-p18-yuk/`): **K2 GEÇTİ** (15m p95 4,44 sn ≤ 10; kesinden sonra değişen 0) · **K3 GEÇTİ** (1520/1520 birebir) · K1 gerçek motorla, bekleyen kancası yazılınca.
+- **Yapılan:** X51 N2 `sk-train-fark-kaynagi` (axios katmanı) · C-P18 sk'de · `kalip/akis.ts` saf ölçü (`akisSabitleri` · `akisAtr` · `akisOkuma` · `akisOlc` · `akisBant` · `akisAcilisPenceresi` · `akisHukumAcikMi` · `akisTembel`) + `sk-train-kalip-p18` (8) · **vektör bağı** `sk-train-p18-vektor` (53 vaka + 18 tur float-birebir; kabul b / K4) yeniden eklendi (66fcad7a üstünde 53 vaka + 18 tur yeşil).
 - **Kalan:** kart durum makinesi + `akisEki` (istemciTurAc iki eylem · bekleyenleriDene + tavan · gorunurDurum · bekleme · piyasa · kartAkis · karne · seri) · X51 N3 · `p18Cumleleri` · K1 · mutasyon · tam süit.
 
 ## 2026-11-07 · 533 · S-P18-1m — Onay 243 mührü (P18 54 satır) · dal `sk-p18-1` (06b4a05d üstü) · **iniş orkestranın**
