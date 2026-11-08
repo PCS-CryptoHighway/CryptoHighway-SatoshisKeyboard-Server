@@ -1,5 +1,11 @@
 # DURUM — Server
 
+## 2026-11-08 · 542 · X73-S — ⓘ kataloğunda «Reforge» adı büyük harf (19 yer, 18 alan; KARAR 121 c + 136, Onay 254/256 emsali) · dal `sk-x73` ← sk 88736237 · **iniş orkestranın; iOS ⓘ aynası 543; TR Onay 257**
+
+- X73-S 7d56c9e5. Ayrım ölçütü: «Reforge» bir adı nitelediğinde ad → büyük («Reforge işlemi/işlemleri/işlemine», «Reforge KEYS'i», «Reforge zarı», «Reforge sayısı», «Reforge kaydı», «Reforge vuruşu», «+ seviye ve Reforge»). Tek başına eylem («her reforge», «binlerce reforge», «reforge bedelidir», «tutmayan bir reforge», «2. gün reforge», «reforge = …») ve fiil ailesi («reforge et/edilemez/edilmiş») küçük kalır. EN değişmedi.
+- Orkestranın 10 yeri (bar:86 · landing:28 · forge:24/:69 · inventory:17/:23 · lfa:123 ×2/:134 · legend:87 · vote:28) + aynı roldeki 8 kardeş (lfa:13 · forge:77 · legend:84 · vote:24 · transparency:50/:83 · quests:10 · streak:10). `packs:14` X69'un (fb1eb927), dokunulmadı.
+- `info-tr-onay.mjs --yaz` → 18 alan `onaysiz.tr`'de (yazan çıkaramaz, KARAR 81 c). `ek391_capa.json` 10 zincir halkası (`kaynak: x73`); `ek391_onayli.txt` değişmedi (254 emsali). `m2-bilgi-dogrulugu` forge.dice çivisi yeni bayta.
+- Kanıt: `ek_391_guard.py` ✅ çapa 133/133 · `i18n-tohum --denetle` fark 0 · içerik nöbetleri 73 dosya 1770/1780; 10 kırmızının hepsi aynı tek iddia («onaysız defter boş», alınan = bu 18 anahtar) → Onay 257 mührüyle kapanır (soz-374 L1/L4 · info-tr-onay-defteri N9 · lfk-ad L7 · 372 W3 · 321 S7 · 366 P4 · 335 B4 · onay 57 D4 · X32 B4).
 ## 2026-11-08 · 541 · X64 — Classic Streak «sıradaki ödül» sunucuda: `GET /intel/progress` › `nextDailyStreakReward` · dal `sk-x64` ← sk 88736237 · **iniş orkestranın; iOS eşi 549**
 - KARAR 61: iOS `StreakHubView.tomorrowRewardPreview` `(seri+1)×1000` (kırıkta 1×1000) hesaplıyordu. Artık sunucu verir: `nextDailyStreakReward: { streak, p1x, when: 'today'|'tomorrow', restart }`.
 - Yeni kural yok: `computeNextDailyStreakReward` (`mission.progress.service.ts`), `recordActivity` seri dalının aynası, tutar `computeDailyStreakP1xReward` (`DAILY_STREAK_P1X_PER_DAY` 1000). Bugün sayıldı → yarın `current+1`; son gün dün → bugün `current+1`; daha eski → bugün 1 (`restart`); hiç → bugün 1. Ödenip ödenmeyeceği ayrı alan (`dailyRewardEligible`).
