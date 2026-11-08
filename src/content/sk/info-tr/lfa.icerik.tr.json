@@ -10,7 +10,7 @@
     "LASER: tuşlarda lazer hedefleri yanar, sönmeden basarsın. Üst üste isabet kombo penceresini genişletir.",
     "Odak: tek bir coin için kilitli, süreli ve yoğun bir işlem seansı.",
     "Kombo iyileştikçe düşüş oranı artar: gold ve LFK eşyaları düşer.",
-    "LFK eşyalarının yalnız LFK içinde çalışan pasif ve aktif güçleri var; + seviye ve reforge Quantum Reforge'un zarını kullanır. Tasarım, henüz oyunda değil: H2O ile NFT'ye çevirme.",
+    "LFK eşyalarının yalnız LFK içinde çalışan pasif ve aktif güçleri var; + seviye ve Reforge Quantum Reforge'un zarını kullanır. Tasarım, henüz oyunda değil: H2O ile NFT'ye çevirme.",
     "Kendi tablosu günün en iyi puanını sıralar. Yalnız Fun. Deneme klavyeleri de sürdükleri sürece burada sayılır. Tasarım, henüz oyunda değil: tablonun H2O, gold ve kozmetik ödemesi."
    ],
    "prototip": "Oyun sunucusunda: LASER koşuları ve odak seansları açık. Her koşu girdilerinden yeniden oynanır; gold ve eşyalar bitişte işlenir. CryptoHighway'in kendi Laser Focus Again'i ayrı bir oyundur.",
@@ -120,7 +120,7 @@
     "25 gold × nadirlik çarpanı tutar (oyun içi).",
     "Eşya asla yanmaz."
    ],
-   "prototip": "Oyun sunucusunda: önce gold alınır, sonra Quantum Reforge'un doğrulanabilir zarı iki kez atılır; eşyanın reforge sayısı bir artar ve her deneme eşyanın reforge kaydında durur."
+   "prototip": "Oyun sunucusunda: önce gold alınır, sonra Quantum Reforge'un doğrulanabilir zarı iki kez atılır; eşyanın Reforge sayısı bir artar ve her deneme eşyanın Reforge kaydında durur."
   },
   "lfa.plus": {
    "baslik": "+ seviyeler",
@@ -131,7 +131,7 @@
     "Başarısız deneme eşyayı olduğu gibi bırakır: hiçbir şey yanmaz.",
     "Quantum Reforge'un doğrulanabilir zarının bir atışı."
    ],
-   "prototip": "Oyun sunucusunda: önce gold alınır, sonra Quantum Reforge'un doğrulanabilir zarı bir kez atılır; başarısız deneme eşyayı olduğu gibi bırakır ve her deneme eşyanın reforge kaydında durur."
+   "prototip": "Oyun sunucusunda: önce gold alınır, sonra Quantum Reforge'un doğrulanabilir zarı bir kez atılır; başarısız deneme eşyayı olduğu gibi bırakır ve her deneme eşyanın Reforge kaydında durur."
   },
   "lfa.board": {
    "baslik": "LFK tablosu",

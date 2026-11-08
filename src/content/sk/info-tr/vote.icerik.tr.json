@@ -21,11 +21,11 @@
    "baslik": "Oy ağırlığı",
    "nedir": "Tek birim: KEYS.",
    "nasil": [
-    "Bir klavye, reforge işlemlerine harcanan KEYS kadar ağırlık taşır.",
+    "Bir klavye, Reforge işlemlerine harcanan KEYS kadar ağırlık taşır.",
     "Oy için kilitlenen KEYS bire bir eklenir ve bitince döner, stake edilen JUP gibi.",
     "Tek birim, ayarlanacak oran yok demektir; KEYS'i klavyelere bölmek bir şey kazandırmaz."
    ],
-   "prototip": "Klavyelerinin reforge KEYS'i artı burada kilitlediğin; koruyucu Satoshi's Keyboard'ın 0,2100 KEYS'ini ekler. Master sayılmaz. Ağırlık yoksa oy yok. Tasarım, henüz oyunda değil: KEYS ve reforge edilmiş klavyeler; bugün kimsenin ağırlığı yok.",
+   "prototip": "Klavyelerinin Reforge KEYS'i artı burada kilitlediğin; koruyucu Satoshi's Keyboard'ın 0,2100 KEYS'ini ekler. Master sayılmaz. Ağırlık yoksa oy yok. Tasarım, henüz oyunda değil: KEYS ve reforge edilmiş klavyeler; bugün kimsenin ağırlığı yok.",
    "dengeler": [
     "Standard klavyeye KEYS harcanmaz; bu yüzden KEYS'i olmayan yeni oyuncunun oyu yoktur."
    ]

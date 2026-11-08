@@ -860,5 +860,75 @@
   "eski": "Klavye reforge işlemi bu hesapta açık değil.",
   "yeni": "Klavye Reforge işlemi bu hesapta açık değil.",
   "kaynak": "onay254"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/bar.icerik.tr.json",
+  "anahtar": "sayfalar.bar.standard.prototip",
+  "eski": "Oyun sunucusunda senin: başlangıç paketinin Satoshi's Keyboard Standard +0'ı, kuşanılmış; klavye seviyeleri ve klavye reforge işlemi henüz oyun sunucusunda değil.",
+  "yeni": "Oyun sunucusunda senin: başlangıç paketinin Satoshi's Keyboard Standard +0'ı, kuşanılmış; klavye seviyeleri ve klavye Reforge işlemi henüz oyun sunucusunda değil.",
+  "kaynak": "x73"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/forge.icerik.tr.json",
+  "anahtar": "sayfalar.forge.boost.prototip",
+  "eski": "Scroll paketleri daha çok Boost Scroll verir; klavye ve eşya reforge işlemleri aynı yığından çeker.",
+  "yeni": "Scroll paketleri daha çok Boost Scroll verir; klavye ve eşya Reforge işlemleri aynı yığından çeker.",
+  "kaynak": "x73"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/forge.icerik.tr.json",
+  "anahtar": "sayfalar.forge.dice.prototip",
+  "eski": "Sunucu tohumun oyun sunucusunda tutulur ve her 20 atışta açıklanır. Klavye ve Master vuruşları ile paket açılışları bu zarı kullanır ve defterinde listelenir; öteki eşyaların reforge işlemi kullanmaz.",
+  "yeni": "Sunucu tohumun oyun sunucusunda tutulur ve her 20 atışta açıklanır. Klavye ve Master vuruşları ile paket açılışları bu zarı kullanır ve defterinde listelenir; öteki eşyaların Reforge işlemi kullanmaz.",
+  "kaynak": "x73"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/inventory.icerik.tr.json",
+  "anahtar": "sayfalar.inventory.history.nedir",
+  "eski": "Klavye kendi kaydını tutar: onunla açılan pozisyonlar ve onda yapılan reforge işlemleri.",
+  "yeni": "Klavye kendi kaydını tutar: onunla açılan pozisyonlar ve onda yapılan Reforge işlemleri.",
+  "kaynak": "x73"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/inventory.icerik.tr.json",
+  "anahtar": "sayfalar.inventory.history.prototip",
+  "eski": "Pozisyonlar bu klavyeyle açılan her pozisyonu sayar; reforge işlemleri ondaki her vuruşu. En iyi sıra ve kazanılan sezonlar tutulmaz.",
+  "yeni": "Pozisyonlar bu klavyeyle açılan her pozisyonu sayar; Reforge işlemleri ondaki her vuruşu. En iyi sıra ve kazanılan sezonlar tutulmaz.",
+  "kaynak": "x73"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/landing.icerik.tr.json",
+  "anahtar": "sayfalar.landing.keyboard.prototip",
+  "eski": "Satoshi's Keyboard Standard +0'ın oyun sunucusunda gerçek bir eşya, başlangıç paketinden; seviyeler, kademeler ve klavye reforge işlemi henüz oyun sunucusunda değil.",
+  "yeni": "Satoshi's Keyboard Standard +0'ın oyun sunucusunda gerçek bir eşya, başlangıç paketinden; seviyeler, kademeler ve klavye Reforge işlemi henüz oyun sunucusunda değil.",
+  "kaynak": "x73"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/quests.icerik.tr.json",
+  "anahtar": "sayfalar.quests.page.nasil[0]",
+  "eski": "Altı görev: ilk 10 pozisyonunu kapat, art arda üç kârlı gün, ilk reforge işlemin, bir paket aç, bir Ranked işlemi kapat ve Daily Streak'i 3 gün koru.",
+  "yeni": "Altı görev: ilk 10 pozisyonunu kapat, art arda üç kârlı gün, ilk Reforge işlemin, bir paket aç, bir Ranked işlemi kapat ve Daily Streak'i 3 gün koru.",
+  "kaynak": "x73"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/transparency.icerik.tr.json",
+  "anahtar": "sayfalar.transparency.stock.nasil[0]",
+  "eski": "1 USDC'den geri alınan KEYS, reforge işlemine harcanan KEYS, Satoshi's Keyboard, günlük kalkanı ve KEYS paketleri, ayrıca pazar komisyonları ve key olarak alınan ücretlerle dolar.",
+  "yeni": "1 USDC'den geri alınan KEYS, Reforge işlemine harcanan KEYS, Satoshi's Keyboard, günlük kalkanı ve KEYS paketleri, ayrıca pazar komisyonları ve key olarak alınan ücretlerle dolar.",
+  "kaynak": "x73"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/transparency.icerik.tr.json",
+  "anahtar": "sayfalar.transparency.locked.nasil[0]",
+  "eski": "Oy birimi KEYS'tir: bir klavye, reforge işlemlerine harcanan KEYS kadar, artı kilitli KEYS bire bir ağırlık taşır.",
+  "yeni": "Oy birimi KEYS'tir: bir klavye, Reforge işlemlerine harcanan KEYS kadar, artı kilitli KEYS bire bir ağırlık taşır.",
+  "kaynak": "x73"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/vote.icerik.tr.json",
+  "anahtar": "sayfalar.vote.weight.nasil[0]",
+  "eski": "Bir klavye, reforge işlemlerine harcanan KEYS kadar ağırlık taşır.",
+  "yeni": "Bir klavye, Reforge işlemlerine harcanan KEYS kadar ağırlık taşır.",
+  "kaynak": "x73"
  }
 ]

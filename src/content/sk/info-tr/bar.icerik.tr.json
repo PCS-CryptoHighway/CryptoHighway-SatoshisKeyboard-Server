@@ -83,7 +83,7 @@
     "Tasarım, henüz oyunda değil: reforge = gold + sanal dolar + aynı eşya (ya da bir Copy Scroll) + bir Boost Scroll = %100 başarı; Boost Scroll yoksa şans düşer (Standard seviyesi için %90, dönüşüm için %50, oyun içi değerler); başarısızlıkta eşya asla yanmaz.",
     "Tasarım, henüz oyunda değil: önce Quantum Reforge Master'ını reforge et, hiçbir klavye Master'ının seviyesini aşamaz; Standard'ın 10 seviyesi KEYS istemez, Paragon dönüşümünden sonraki her adım ister."
    ],
-   "prototip": "Oyun sunucusunda senin: başlangıç paketinin Satoshi's Keyboard Standard +0'ı, kuşanılmış; klavye seviyeleri ve klavye reforge işlemi henüz oyun sunucusunda değil."
+   "prototip": "Oyun sunucusunda senin: başlangıç paketinin Satoshi's Keyboard Standard +0'ı, kuşanılmış; klavye seviyeleri ve klavye Reforge işlemi henüz oyun sunucusunda değil."
   }
  }
 }

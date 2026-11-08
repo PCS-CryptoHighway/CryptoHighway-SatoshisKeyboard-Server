@@ -188,7 +188,7 @@ describe('M3 — iki motor, Boost farkı koddan (h.29)', () => {
   it('forge.dice: zar yalnız klavye/Master ve paket; öteki eşya kullanmaz', () => {
     expect(EN['forge.dice'].prototip).toMatch(/other items' reforge doesn't use them/);
     // Blok 426 (KARAR 123 S2): cins isim «reforge» ek almaz → «reforge işlemi».
-    expect(TR['forge.dice'].prototip).toMatch(/öteki eşyaların reforge işlemi kullanmaz/);
+    expect(TR['forge.dice'].prototip).toMatch(/öteki eşyaların Reforge işlemi kullanmaz/);
   });
 });
 

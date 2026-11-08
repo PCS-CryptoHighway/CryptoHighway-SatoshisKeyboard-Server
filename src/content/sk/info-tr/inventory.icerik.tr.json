@@ -14,13 +14,13 @@
   },
   "inventory.history": {
    "baslik": "Eşya geçmişi",
-   "nedir": "Klavye kendi kaydını tutar: onunla açılan pozisyonlar ve onda yapılan reforge işlemleri.",
+   "nedir": "Klavye kendi kaydını tutar: onunla açılan pozisyonlar ve onda yapılan Reforge işlemleri.",
    "nasil": [
     "StatTrak dersi: değer büyük bir sayıdan değil, sayacın var olmasından gelir.",
     "Şişirilebilen istatistikler az şey söyler; kayıt yalnız oyun sunucusunun saydığını gösterir.",
     "Kayıt klavyede kalıcı olarak durur."
    ],
-   "prototip": "Pozisyonlar bu klavyeyle açılan her pozisyonu sayar; reforge işlemleri ondaki her vuruşu. En iyi sıra ve kazanılan sezonlar tutulmaz."
+   "prototip": "Pozisyonlar bu klavyeyle açılan her pozisyonu sayar; Reforge işlemleri ondaki her vuruşu. En iyi sıra ve kazanılan sezonlar tutulmaz."
   },
   "inventory.weight": {
    "baslik": "Kaldıraç",
