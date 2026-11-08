@@ -1,5 +1,14 @@
 # DURUM — Server
 
+## 2026-11-08 · 541 · X72 — `sk-cuzdan-paket` P4 kırmızısı: kod değil, kopyalanmış `node_modules/node_modules` bağlantısı · dal `sk-x72` ← sk 47d573a4 · **iniş orkestranın**
+
+- Belirti: P4'te ikinci `POST /users` (aynı Apple uid) 200 yerine 500. `tx.user.create` P2002 atıyor; `user.service` idempotent yolu `error instanceof PrismaClientKnownRequestError` ile ayırıyor ve ölçümde false çıktı (sınıf adı aynı, kod P2002).
+- Kök: `Server/node_modules/node_modules` adında bir bağlantı var (11-07 02:46, sebep ölçülemedi) → `~/Documents/CryptoH1/CryptoHighwayServer/node_modules` → gerçek yolu ana `Server/node_modules`. Ana Server'da kendine döner, zararsız. `cp -cR` ile kopyalanan worktree'de ise ANA Server'a gider. Node `node_modules/node_modules` aramaz, jest arar: jest altında `.prisma/client`, `@prisma/client/runtime/library.js`'i ana Server'dan yükledi (ölçüldü: `require.resolve(…, {paths:[.prisma/client]})` → `Server/node_modules/…`; düz node → kendi kopyası). İki runtime → iki sınıf → `instanceof` false → P2002 idempotent yola ve `utils/problems` 409 eşlemesine girmez, 500.
+- Kanıt: bağlantı varken P4 iki koşuda düzenli kırmızı; kopyadan silinince iki koşuda 11/11 yeşil. X70'teki «tabanda da kırmızı» bu ortam artığıydı.
+- Onarım (ürün kodu değişmedi): `tests/utils/tek-node-modules.ts` kilidi jest `globalSetup`'ta. İç içe bağlantı başka ağaca gidiyorsa koşu açık mesajla durur; kendine dönen bağlantı (ana Server hâli) geçer. Nöbet `tests/utils/tek-node-modules.test.ts` N1–N4. Kırmızı: bağlantı geri konunca globalSetup «🔴 TEK node_modules KİLİDİ» ile durdu; silinince 15/15.
+- Geniş koşu (izole DB, kilitli): `tests/sk` + `tests/utils` + `tests/icerik` 258/258 süit yeşil.
+- Açık: ana `Server/node_modules/node_modules` bağlantısı yerinde (ana klasöre yazılmadı). Yeni worktree kopyalarından sonra `rm node_modules/node_modules` gerekir; kilit unutulursa yakalar.
+
 ## 2026-11-08 · 541 · X70 — `carpan-glifi-nobet` C1–C3 kırmızısı: içerik bozuktu, test doğru · dal `sk-x70` ← sk ea0f21ee · **iniş orkestranın**
 
 - Kök: C-P11 (34fdb12a) `train/dersler/p11.json` `sorular[net-tp-esigi].soru` EN + TR'de «stop 1× ATR» yazdı. KARAR 62: oyuncu metninde sayıya yapışık `×` yok. Katalogdaki her ATR çarpanı «1x ATR» (p01 seçenekleri, kaynak-izi). C-P11 yalnız `tests/sk` koştuğu için `tests/icerik` nöbeti kaçtı.
