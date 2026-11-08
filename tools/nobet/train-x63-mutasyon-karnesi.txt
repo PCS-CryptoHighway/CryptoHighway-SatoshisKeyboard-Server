@@ -1,0 +1,28 @@
+# X63 mutation karne · Server sk-x63 · run on 8a709736; rebased to 371327a7 (X63 diff identical, base +X68 two TR lines) · 2026-11-08
+# log: olcum-p18-yuk/mutasyon-x63b.log
+e01-p18-tembel-ham-kod	ÖLDÜ
+e02-p16-yol-ham-kod	ÖLDÜ
+e03-p16-uzun-yol-adi	ÖLDÜ
+e04-sema-oneksiz-kabul	ÖLDÜ
+e05-sema-etiket-denetimsiz	ÖLDÜ
+e06-zil-etiket-ham	ÖLDÜ
+e07-zil-etiket-tek-dil	ÖLDÜ
+n01-onetiket-duser	ÖLDÜ
+n02-onetiket-yanlis-anahtar	ÖLDÜ
+n03-onetiket-yalniz-picked	ÖLDÜ
+n04-zil-onetiket-yok-sayilir	ÖLDÜ
+n05-zil-onetiket-ham-anahtar	ÖLDÜ
+n06-sema-onetiket-serbest	ÖLDÜ
+n07-zil-onetiket-bosluksuz	ÖLDÜ
+o01-kanca-yok	ÖLDÜ
+o02-kilitli-de-zil	ÖLDÜ
+o03-secilmedi-zilsiz	ÖLDÜ
+o04-void-neden-sabit	ÖLDÜ
+o05-gecis-sartsiz	ÖLDÜ
+o06-yeni-kart-da-zil	ÖLDÜ
+o07-kayit-gecisi-yok	ÖLDÜ
+o08-an-sirasiz	ÖLDÜ
+o09-olay-anahtari-durumsuz	ÖLDÜ
+o10-ansiz	ÖLDÜ
+o11-p2-sembolsuz	ÖLDÜ
+öldü 25 / 25
