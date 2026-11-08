@@ -61,13 +61,7 @@
    "tr": []
   },
   "onaysiz": {
-   "tr": [
-    "train:p18.olay.nodata",
-    "train:p18.olay.offline",
-    "train:p18.olay.secilmedi",
-    "train:p18.okumaKisa",
-    "train:p18.void.offline"
-   ]
+   "tr": []
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",

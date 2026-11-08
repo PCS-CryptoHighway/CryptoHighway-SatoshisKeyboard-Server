@@ -148,7 +148,7 @@ describe('X63 · P18 olay zilleri', () => {
 })
 
 describe('X63 · katalog', () => {
-  it('`p18.void.offline` orkestra baytı; beş yeni satır EN + TR aynı yer tutucularla; TR onaysız defterde (Onay 255)', () => {
+  it('`p18.void.offline` orkestra baytı; beş yeni satır EN + TR aynı yer tutucularla; Onay 255 ONAY → onaysız defterde değil', () => {
     expect([EN['p18.void.offline'], TR['p18.void.offline']]).toEqual([
       'VOID: the live feed was down, so the call could not be timed. No score.',
       'VOID: canlı akış koptu, çağrı zamanlanamadı. Puan yok.',
@@ -157,6 +157,6 @@ describe('X63 · katalog', () => {
     const yt = (v: string) => (v.match(/\{\{p\d\}\}/g) ?? []).sort()
     for (const k of yeni) expect([k, yt(TR[k]!)]).toEqual([k, yt(EN[k]!)])
     const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'))
-    expect(yeni.filter((k) => !manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual([])
+    expect(yeni.filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual([])
   })
 })

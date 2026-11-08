@@ -791,6 +791,20 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     expect(manifest.i18n.onaysiz.tr.filter((k: string) => ks.includes(k.replace(/^train:/, '')))).toEqual([]);
   });
 
+  it('onay 255: P18 kart olay zilleri + VOID offline + okuma harfleri (X63) 5 satır TR + EN onaylı baytta (tek mühür); defter boş', () => {
+    // `DENETIM-TR-ONAY-255.md` (başka göz): 5/5 ONAY, bayt düzeltmesi yok. Mühür = sha256[:12] of JSON [[anahtar, değer], …] liste sırasıyla.
+    // Onay 243 mührü (54 satır) bu beşini dışarıda tutar (`p18.olay.*` · `p18.void.offline` · `p18.okumaKisa`); mühürleri ayrı.
+    const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
+    const ks = ['p18.olay.nodata', 'p18.olay.offline', 'p18.olay.secilmedi', 'p18.void.offline', 'p18.okumaKisa'];
+    const muhur = (j: Record<string, string>) => sha(JSON.stringify(ks.map((k) => [k, j[k]])));
+    expect([muhur(TR), muhur(EN)]).toEqual(['9aef67d30514', '4e591f25ccf1']);
+    // Okuyucu notu (rol): olay satırı ile VOID kart satırı aynı gövde («canlı akış koptu, çağrı zamanlanamadı»).
+    expect([TR['p18.olay.offline']!.endsWith('canlı akış koptu, çağrı zamanlanamadı. VOID, puan yok.'), TR['p18.void.offline']]).toEqual([true, 'VOID: canlı akış koptu, çağrı zamanlanamadı. Puan yok.']);
+    const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
+    const bu = (k: string) => ks.includes(k.replace(/^train:/, ''));
+    expect([manifest.i18n.onaysiz.tr.filter(bu), SOZ_374_I18N_ONAYSIZ.filter(bu)]).toEqual([[], []]);
+  });
+
   it('onay 250: P18 ret kodu satırları + süre tavanı zilleri (S-P18-2) 4 satır TR + EN onaylı baytta (tek mühür); aynı rolün iki anahtarı bayt aynı; defter boş', () => {
     // `DENETIM-TR-ONAY-250.md` (başka göz): 4/4 ONAY, bayt düzeltmesi yok. Mühür = sha256[:12] of JSON [[anahtar, değer], …] liste sırasıyla.
     const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
