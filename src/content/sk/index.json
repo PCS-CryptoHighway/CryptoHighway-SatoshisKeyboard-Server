@@ -61,7 +61,10 @@
    "tr": []
   },
   "onaysiz": {
-   "tr": []
+   "tr": [
+    "ajan:sozluk.ranked",
+    "ors:durum.kapali"
+   ]
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",
