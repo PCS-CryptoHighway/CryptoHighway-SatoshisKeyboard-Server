@@ -944,5 +944,12 @@
   "eski": "Sybil savunması reforge bedelidir: yeni bir hesap Standard klavyeyle en çok 2x açar.",
   "yeni": "Sybil savunması Reforge bedelidir: yeni bir hesap Standard klavyeyle en çok 2x açar.",
   "kaynak": "onay259"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/packs.icerik.tr.json",
+  "anahtar": "sayfalar.packs.odds.prototip",
+  "eski": "Klavye reforge işlemiyle aynı doğrulanabilir zar, oyun sunucusunda. Kozmetik paketi, nadirliği içinden bir kozmetik seçmek için ikinci bir atış yapar. Oyun sunucusu zarı tam olarak gördüğün oranlara göre atar.",
+  "yeni": "Klavye Reforge işlemiyle aynı doğrulanabilir zar, oyun sunucusunda. Kozmetik paketi, nadirliği içinden bir kozmetik seçmek için ikinci bir atış yapar. Oyun sunucusu zarı tam olarak gördüğün oranlara göre atar.",
+  "kaynak": "onay256"
  }
 ]

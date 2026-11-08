@@ -1,5 +1,9 @@
 # DURUM — Server
 
+## 2026-11-08 · 550 · X69-S — `packs.odds.prototip` «Klavye Reforge işlemiyle» + TR Onay 256 mührü · dal `sk-x69s` (sk 88736237) · iOS eşi `sk-x69-550` · orkestra 938ef051 · **push yok**
+- **fb1eb927 (orkestra saha istisnası):** ⓘ `packs:packs.odds.prototip` tek harf r → R (KARAR 121 c ad), sha `e4351362edb8` → `7996b25851e3`; EN değişmedi; iOS `ayna.py --yaz` aynası bayt bayt eşit.
+- **Mühür (Onay 256 ONAY 2/2, `DENETIM-TR-ONAY-256.md`):** `info-tr-onay.json › onaysiz.tr` boşaldı · `soz-374.test.ts` yeni `SONRA_X69` katmanı (O1 + L4; SONRA_426 tarihçe) ve L4 mühür `7996b25851e3` · `ek391_capa.json` onay256 halkası (d2'den sonra). `SOZ_374_INFO_ONAYSIZ` `[]` kalır.
+- **Kanıt:** `ek_391` ✅ çapa 124/124 · `npm run test:file` 18 dosya (soz-374 · info-tr-onay-defteri · lfk-ad · teklif-335 · soz-372 · rol-366 · tr-onay-216-p04 · i18n-tr-onay-140 · ek-391 · soz-387/436/466 · rol-sozu-241/321 · islem-sozu-241 · realize-kunye-289 · sanal-baslik-57 · x32-train-ders-info) **132/132** · tam süit koşulmadı (kilit) · ad taraması 0.
 ## 2026-11-08 · 542 · X73-S — ⓘ kataloğunda «Reforge» adı büyük harf (19 yer, 18 alan; KARAR 121 c + 136, Onay 254/256 emsali) · dal `sk-x73` ← sk 88736237 · **iniş orkestranın; iOS ⓘ aynası 543; TR Onay 257**
 
 - X73-S 7d56c9e5. Ayrım ölçütü: «Reforge» bir adı nitelediğinde ad → büyük («Reforge işlemi/işlemleri/işlemine», «Reforge KEYS'i», «Reforge zarı», «Reforge sayısı», «Reforge kaydı», «Reforge vuruşu», «+ seviye ve Reforge»). Tek başına eylem («her reforge», «binlerce reforge», «tutmayan bir reforge», «2. gün reforge», «reforge = …») ve fiil ailesi («reforge et/edilemez/edilmiş») küçük kalır. EN değişmedi. (Ek 14e56eca: «reforge bedelidir» bu listeden çıktı, ad sayıldı — Onay 259.)
