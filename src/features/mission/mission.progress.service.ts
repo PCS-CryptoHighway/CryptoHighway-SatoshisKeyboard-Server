@@ -39,6 +39,46 @@ export const DAILY_STREAK_P1X_PER_DAY = 1000;
 export const computeDailyStreakP1xReward = (streakDays: number): string =>
   Math.max(0, streakDays * DAILY_STREAK_P1X_PER_DAY).toString();
 
+/**
+ * X64 · KARAR 61 (istemci hesap yapmaz) — SIRADAKİ günlük seri ödülü.
+ * `recordActivity`in seri dalının birebir aynası (yeni kural yok):
+ *  - bugün zaten sayıldı → ödül YARIN, seri `current + 1`;
+ *  - son gün dün → ödül BUGÜN, seri `current + 1`;
+ *  - daha eski / hiç → ödül BUGÜN, seri 1'den başlar (`restart`).
+ * Tutar `computeDailyStreakP1xReward` ile; ödenip ödenmeyeceği AYRI alandır
+ * (`dailyRewardEligible`) — bu alan "kural ne öder"i söyler, "bu hesaba"yı değil.
+ */
+export interface NextDailyStreakReward {
+  streak: number;
+  p1x: string;
+  when: 'today' | 'tomorrow';
+  restart: boolean;
+}
+
+export const computeNextDailyStreakReward = (
+  progress: { currentStreak: number; lastActiveDate: Date | null },
+  now: Date = new Date(),
+): NextDailyStreakReward => {
+  const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  const la = progress.lastActiveDate;
+  const son = la ? Date.UTC(la.getUTCFullYear(), la.getUTCMonth(), la.getUTCDate()) : null;
+  let streak: number;
+  let when: 'today' | 'tomorrow';
+  let restart = false;
+  if (son !== null && son >= today) {
+    streak = progress.currentStreak + 1;
+    when = 'tomorrow';
+  } else if (son !== null && son === today - 86_400_000) {
+    streak = progress.currentStreak + 1;
+    when = 'today';
+  } else {
+    streak = 1;
+    when = 'today';
+    restart = son !== null;
+  }
+  return { streak, p1x: computeDailyStreakP1xReward(streak), when, restart };
+};
+
 const getToday = () => {
   const now = new Date();
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
@@ -781,5 +821,8 @@ export const getProgress = async (userId: string) => {
     // basılmayacağına bu alan karar verir. KARAR 53: ödeme yolu ile aynı
     // Classic yüklemi (`sk-ilerleme/hesap.ts`).
     dailyRewardEligible: await classicOdulUygunMu(userId),
+    // X64 · KARAR 61 — sıradaki seri ödülü SUNUCUDA hesaplanır; iOS
+    // `(seri+1)×1000` türetmez, bu alanı basar.
+    nextDailyStreakReward: computeNextDailyStreakReward(progress),
   };
 };

@@ -134,6 +134,22 @@ router.get('/can-execute', canExecuteHandler);
  *     responses:
  *       200:
  *         description: Kullanıcının intel progress bilgisi
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 dailyRewardEligible:
+ *                   type: boolean
+ *                   description: Günlük seri P1X bu hesaba ödenir mi (KARAR 53)
+ *                 nextDailyStreakReward:
+ *                   type: object
+ *                   description: X64 · KARAR 61 — sıradaki günlük seri ödülü (sunucu hesaplar)
+ *                   properties:
+ *                     streak: { type: integer, description: 'Ödülün ödeneceği seri günü' }
+ *                     p1x: { type: string, description: 'streak × DAILY_STREAK_P1X_PER_DAY (Decimal string)' }
+ *                     when: { type: string, enum: [today, tomorrow] }
+ *                     restart: { type: boolean, description: 'Seri kırık, 1''den başlar' }
  */
 router.get('/progress', getProgressHandler);
 
