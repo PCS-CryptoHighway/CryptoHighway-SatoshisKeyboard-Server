@@ -240,6 +240,17 @@ describe('P18 · akisEki DB uçtan uca', () => {
     const r2 = await yaris(b.sym, ['y3', 'y4'])
     const red2 = r2.flatMap((x) => (x.status === 'rejected' ? [(x.reason as { kod?: string }).kod] : []))
     expect([r2.filter((x) => x.status === 'fulfilled').length, red2, (await kartlar(tur.id)).length]).toEqual([1, ['KART_ACIK'], 2])
+    // N2 (536 notu): AYNI anahtarla eşzamanlı iki istek (ağ tekrarı yarışı) → ikisi de aynı tur, tek kart (409 değil)
+    const v3 = OLCULU[8]!
+    simdi = v3.W + 60_000
+    const U3 = `${UID}_n2` // ayrı oyuncu: aynı oyuncunun açık seferi `seferAc`ta geri döner (önceki yarışın etkin kartı orada)
+    await prisma.user.create({ data: { id: U3, username: 'trp18n2', email: null, isGuest: true, identities: { anonymous: [U3] }, provider: 'anonymous', platform: 'IOS', isVerified: false, status: 'ACTIVE', birthDate: new Date('2000-01-01') } })
+    const s3 = await svc.seferAc(U3, 'P18', 'en')
+    const kart3 = () => svc.turAc(U3, s3.sefer.id, { kalip: 'akis', karar: { islem: 'kart', sym: v3.sym } }, 'ayni')
+    bariyer = { kalan: 2 }
+    const r3 = await Promise.all([kart3(), kart3()])
+    bariyer = null
+    expect([r3[0].tur.id === r3[1].tur.id, (await kartlar(r3[0].tur.id)).length]).toEqual([true, 1])
   }, 120_000)
 
   it('İ1 süre tavanı (P10 emsali): son kart bitiminden 14 gün − 1 dk açık, + 1 dk SURESI_DOLDU; karne rozet + `p18.sure.kapandi` {sayılan, 14}, cümle yok', async () => {
