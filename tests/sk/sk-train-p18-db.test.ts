@@ -188,15 +188,17 @@ describe('P18 · akisEki DB uçtan uca', () => {
       const bu = vs.find((v) => v.sym === s && (a === '1m' ? v.W === b : v.W === b + C_ATR_LOOK * WIN))
       return bu === okunamaz ? Promise.resolve(null) : fark.oku(s, a, b, n, simdi)
     }
-    const adimlar = await Promise.all(vs.flatMap((v) => [0, 1].map(() => {
+    // Aynı W'de başka sembol (SOL, bu W'de verisi yok): anahtarı sembolsüz paylaşım BTC ölçüsünü ona verirdi.
+    const sol: Vaka = { ...btc[0]!, sym: 'SOLUSDT', urun: null }
+    const adimlar = await Promise.all([...vs.flatMap((v) => [v, v]), sol].map((v) => {
       const kart = akisKalibi.ac(S, { islem: 'kart', sym: v.sym, W: v.W, kapandi: false, simdiMs: v.W, anahtar: null }, null)
       const tur = { kalip: 'akis' as const, durum: 'ACIK' as const, sembol: v.sym, aralik: '-', karar: {}, durumVerisi: kart.durumVerisi, acilisMumMs: null, sonIslenenMumMs: null, dolumlar: [], oyuncuKarari: true }
       return ek.bekleyenleriDene!({ sabitler: S, tur, simdiMs: simdi, kaynak: { getir: async () => null }, butce, farkMumlari }).then((a) => [v, a!.durumVerisi as { kartlar: AkisKarti[] }] as const)
-    })))
-    expect(hak).toBe(4) // 8 kart, 4 ayrık (sembol, W)
+    }))
+    expect(hak).toBe(5) // 9 kart, 5 ayrık (sembol, W)
     for (const [v, d] of adimlar) {
       const k = d.kartlar[0]!
-      if (v === okunamaz) expect([k.durum, k.deneme, k.ol]).toEqual(['KAYIT', 1, null])
+      if (v === okunamaz || v === sol) expect([k.durum, k.deneme, k.ol]).toEqual(['KAYIT', 1, null])
       else expect([k.durum, k.ol?.okuma, k.ol?.dX, k.ol?.pX, k.ol?.seri[0]?.dakikaMs]).toEqual(['CAGRI', v.urun!.okuma, v.urun!.dX, v.urun!.pX, v.W])
     }
   }, 120_000)
