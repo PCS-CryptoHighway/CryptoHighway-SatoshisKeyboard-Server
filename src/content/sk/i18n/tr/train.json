@@ -481,6 +481,8 @@
  "kart.tahmin_one": "{{p1}} TAHMİN · GÜNLÜK KAPANIŞ",
  "kart.tahmin_other": "{{p1}} TAHMİN · GÜNLÜK KAPANIŞ",
  "hata.PENCERE_ESKI": "Yeni günün penceresi hazır. Grafiğe bak, yeniden kilitle.",
+ "hata.PENCERE_KULLANILDI": "Bu pencerenin kartı zaten var.",
+ "hata.KART_ACIK": "Bir kart zaten açık.",
  "p10.sayac.sonCift": "SON ÇİFT",
  "p10.sayac.sonOlcum": "SON ÖLÇÜM",
  "p10.sayac.tur": "TURUN",

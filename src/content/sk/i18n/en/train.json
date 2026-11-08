@@ -481,6 +481,8 @@
  "kart.tahmin_one": "{{p1}} GUESS · DAILY CLOSES",
  "kart.tahmin_other": "{{p1}} GUESSES · DAILY CLOSES",
  "hata.PENCERE_ESKI": "A new day's window is ready. Check the chart and lock again.",
+ "hata.PENCERE_KULLANILDI": "This window already has a card.",
+ "hata.KART_ACIK": "A card is already open.",
  "p10.sayac.sonCift": "LAST PAIR",
  "p10.sayac.sonOlcum": "LAST MEASURE",
  "p10.sayac.tur": "YOUR ROUND",

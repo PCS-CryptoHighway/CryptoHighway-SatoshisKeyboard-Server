@@ -92,6 +92,10 @@ export const TRAIN_HATA_HTTP = {
    * eski → istemci önizlemeyi tazeler (yeni pencere, sürgü korunur; ara hâl 6).
    */
   PENCERE_ESKI: 409,
+  /** S-P18-2 (P18-PLAN §3 «Pencere ve açılış»): bu seferde W'nin kartı zaten var (VOID / SEÇİLMEDİ biten de) · `details.anahtar` `train:p18.red.pencereKullanildi`. */
+  PENCERE_KULLANILDI: 409,
+  /** S-P18-2 (pilot `busy` H:530): aynı anda tek etkin kart (PENCERE · KAYIT · CAGRI) · `details.anahtar` `train:p18.red.kartAcik`. */
+  KART_ACIK: 409,
   INVALID_DECISION: 400,
 } as const
 export type TrainHataKodu = keyof typeof TRAIN_HATA_HTTP

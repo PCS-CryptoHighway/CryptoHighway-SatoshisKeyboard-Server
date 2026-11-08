@@ -26,7 +26,7 @@
    "en",
    "tr"
   ],
-  "anahtar": 1941,
+  "anahtar": 1943,
   "grup": {
    "bar": 9,
    "deneme": 22,
@@ -55,13 +55,16 @@
    "caravan": 7,
    "ors": 88,
    "paket": 63,
-   "train": 956
+   "train": 958
   },
   "bekleyen": {
    "tr": []
   },
   "onaysiz": {
-   "tr": []
+   "tr": [
+    "train:hata.KART_ACIK",
+    "train:hata.PENCERE_KULLANILDI"
+   ]
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",

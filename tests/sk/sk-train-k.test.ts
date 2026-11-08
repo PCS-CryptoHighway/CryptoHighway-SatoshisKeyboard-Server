@@ -144,12 +144,12 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     }
     expect(KALIP_BAGLARI.map(([k]) => k)).toEqual(expect.arrayContaining([tpSlKalibi, cagriKalibi, likiditeKalibi, tasfiyeKalibi]));
   });
-  it('S-P18-0 · `akis` iskeleti: kayıtta, ders hazır değil (`seferTanimi` null), her bağ 400 INVALID_DECISION', () => {
+  it('S-P18-2 · `akis` kayıtta (S-P18-0 iskeleti kalktı): bozuk iç karar 400 INVALID_DECISION; durum makinesi `sk-train-p18-kart`', () => {
     const k = trainKalipKaydi().find((x) => x.id === 'akis')!;
-    expect(k.seferTanimi!({}, 'P18')).toBeNull();
-    for (const bag of [() => k.dogrula({}, {}), () => k.ac({}, undefined as never, null), () => k.ilerlet({}, undefined as never, [])]) {
+    for (const bag of [() => k.dogrula({}, {}), () => k.ac({}, undefined as never, null), () => k.dogrula({}, { islem: 'kart', sym: 'BTCUSDT' })]) {
       expect(bag).toThrow(expect.objectContaining({ kod: 'INVALID_DECISION', http: 400 }));
     }
+    expect([k.canliFiyatGerekir, typeof k.kararVer, typeof k.seferTamamMi]).toEqual([false, 'function', 'function']);
   });
   it('S-P17-2 · `kabul-ret` kayıtta (S-P17-0 iskeleti kalktı): sabitsiz ders tanımı kalıp kusuru (RangeError); P04 kancaları + işlem kaydı + önizleme', () => {
     const k = trainKalipKaydi().find((x) => x.id === 'kabul-ret')!;

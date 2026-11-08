@@ -233,4 +233,4 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // Onay 243 (`DENETIM-TR-ONAY-243.md`, başka göz): 54 satır ONAY — 52 bayt aynen, iki TR düzeltmesi (`p18.red.pencereKullanildi`
 // «Bu pencerenin kartı zaten var.» · `p18.red.kartAcik` «Bir kart zaten açık.»; EN aynı); `p18.bant` «yatay» adlı istisnası ONAY
 // (Onay 212 C.2) → mühür `sk-train-etiket` «onay 243» (+ EN); defter yine boş.
-export const SOZ_374_I18N_ONAYSIZ: string[] = [];
+export const SOZ_374_I18N_ONAYSIZ: string[] = ['train:hata.KART_ACIK', 'train:hata.PENCERE_KULLANILDI'];

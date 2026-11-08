@@ -787,7 +787,8 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     const muhur = (j: Record<string, string>) => sha(JSON.stringify(ks.map((k) => [k, j[k]])));
     expect([muhur(TR), muhur(EN)]).toEqual(['e2b4a8d263f0', '45813f417473']);
     const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
-    expect(manifest.i18n.onaysiz.tr).toEqual([]);
+    // S-P18-2: defterde yeni (başka onayın) satırları olabilir; bu mührün satırları defterde değil.
+    expect(manifest.i18n.onaysiz.tr.filter((k: string) => ks.includes(k.replace(/^train:/, '')))).toEqual([]);
   });
 
   it('onay 249: P01 · P11 tur olay cümleleri (X56-S) 7 satır TR + EN onaylı baytta (tek mühür, pilot kare 2 `#son2` baytı); defter boş', () => {
@@ -797,8 +798,9 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     const muhur = (j: Record<string, string>) => sha(JSON.stringify(ks.map((k) => [k, j[k]])));
     expect([muhur(TR), muhur(EN)]).toEqual(['e40d9cb42b99', '88c66f822418']);
     const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
-    expect(manifest.i18n.onaysiz.tr).toEqual([]);
-    expect(SOZ_374_I18N_ONAYSIZ).toEqual([]);
+    // S-P18-2: defterde yeni (başka onayın) satırları olabilir; bu mührün satırları iki defterde de değil.
+    const bu = (k: string) => ks.includes(k.replace(/^train:/, ''));
+    expect([manifest.i18n.onaysiz.tr.filter(bu), SOZ_374_I18N_ONAYSIZ.filter(bu)]).toEqual([[], []]);
   });
 
   it('onay 242: P16 kart satırı + 5 ara hâl sözü (S-P16-1n) 7 satır TR + EN onaylı baytta (tek mühür, pilot baytı); defter boş', () => {
