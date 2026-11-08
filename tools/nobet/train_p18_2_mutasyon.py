@@ -50,6 +50,8 @@ MUTANTLAR = [
     ('b09-acik-karne-cumlesiz', KY, "        ? p18TurBitmedi(c.tur)", "        ? null"),
     ('b10-onizleme-gizliliksiz', KY, "okumalar.flatMap((x) => x!.satirlar.filter(acikSatir(c, b.simdiMs, etkin)))", "okumalar.flatMap((x) => x!.satirlar)"),
     ('b11-nobet-gizliliksiz', KY, "hukumler: p ? p.satirlar.filter(acikSatir(c, b.simdiMs, etkin)).slice(-5) : [],", "hukumler: p ? p.satirlar.slice(-5) : [],"),
+    ('b12-tik-paylasimi-yok', KY, "        let p = tikOlcu.olcu.get(anahtar);", "        let p = tikOlcu.olcu.get(anahtar) && undefined;"),  # K1 kararı (orkestra 11-08 b)
+    ('b13-paylasim-anahtari-sembolsuz', KY, "        const anahtar = `${k.sym}|${k.W}`;", "        const anahtar = `${k.W}`;"),  # (a): kart başka sembolün ölçüsünü alır
     # ── okuyucular (p18.okuma.ts) ──
     ('c01-null-bellekte-kalir', OK, "  void p.then((r) => { if (!r) piyasaMemo.delete(anahtar) })", "  void p.then((r) => { if (r === undefined) piyasaMemo.delete(anahtar) })"),
     ('c02-bellek-kapanissiz', OK, "  const anahtar = `${sym}|${hazirW}|${c.piyasaPenceresi}|${c.atrLook}`", "  const anahtar = `${sym}|${c.piyasaPenceresi}|${c.atrLook}`"),

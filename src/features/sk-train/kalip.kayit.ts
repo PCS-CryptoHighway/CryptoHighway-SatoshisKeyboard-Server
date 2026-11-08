@@ -239,6 +239,7 @@ import {
   akisTurKararAni,
   akisTurKarnesi,
   type AkisKarti,
+  type AkisOlcusu,
   type AkisSabitleri,
   type AkisTurDurumu,
 } from './kalip/akis';
@@ -2066,6 +2067,13 @@ const acikSatir = (c: AkisSabitleri, simdiMs: number, etkin: ReadonlySet<number>
  * kartlar aynı açık tura eklenir; motorun «açık tur varsa ret» kapısı ikinci kartı reddederdi (tek etkin kart kuralı kalıpta, 409).
  */
 export function akisEkiKur(o: AkisOkuyuculari): KalipEki {
+  /**
+   * K1 (orkestra 11-08, Y8 yerine): tik içi ölçü paylaşımı. Ortak bütçenin birimi tik başına AĞ denemesidir; aynı (sembol, W) ölçüsü
+   * zaten tek istektir. Aynı tikte (aynı `simdiMs`) aynı (sembol, W)'yi bekleyen kartlar tek hak + tek okumayı paylaşır; anahtar
+   * sembol ve W'yi taşır (kart başka sembolün / pencerenin sonucunu alamaz). Okuma null / hata → paylaşan her kart kendi okusaydı
+   * nasıl olacaksa öyle (deneme sayılır). Hak alınamazsa bellek yazılmaz (sonraki kart kendi hakkını dener).
+   */
+  let tikOlcu: { simdiMs: number; olcu: Map<string, Promise<AkisOlcusu | null>> } = { simdiMs: -1, olcu: new Map() };
   return {
     seferTanimi(s) {
       akisSabitleri(s); // eksik/bozuk sabit → RangeError (ders listeden düşer, liste düşmez — plan ders 6)
@@ -2137,8 +2145,18 @@ export function akisEkiKur(o: AkisOkuyuculari): KalipEki {
       const k = d.kartlar[i]!;
       const is = akisBekleyenIs(c, k, b.simdiMs, MUM_GECIKME_MS);
       if (!is) return null;
-      if (is === 'olc' && !b.butce.al()) return null; // ortak tik tavanı doldu → sonraki tik
-      const olcu = is === 'olc' ? await akisKartOlcusu(c, b.farkMumlari, k).catch(() => null) : null;
+      let olcu: AkisOlcusu | null = null;
+      if (is === 'olc') {
+        if (tikOlcu.simdiMs !== b.simdiMs) tikOlcu = { simdiMs: b.simdiMs, olcu: new Map() };
+        const anahtar = `${k.sym}|${k.W}`;
+        let p = tikOlcu.olcu.get(anahtar);
+        if (!p) {
+          if (!b.butce.al()) return null; // ortak tik tavanı doldu → sonraki tik
+          p = akisKartOlcusu(c, b.farkMumlari, k).catch(() => null);
+          tikOlcu.olcu.set(anahtar, p);
+        }
+        olcu = await p;
+      }
       const canli = await o.canli(k.sym, b.simdiMs).catch(() => null);
       return akisDenemeAdimi(c, { durum: b.tur.durum, durumVerisi: d }, i, { olcu, canli }, b.simdiMs);
     },

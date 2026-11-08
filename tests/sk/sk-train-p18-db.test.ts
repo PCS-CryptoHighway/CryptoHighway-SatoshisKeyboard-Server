@@ -76,6 +76,7 @@ async function hata(f: () => Promise<unknown>): Promise<{ kod?: string; http?: n
   throw new Error('hata bekleniyordu')
 }
 /** Ölçüsü olan vektör vakaları, W'ye göre artan, tekil W. */
+const C_ATR_LOOK = 100
 const OLCULU = (V.vakalar as Vaka[]).filter((v) => v.urun).sort((a, b) => a.W - b.W).filter((v, i, a) => i === 0 || a[i - 1]!.W !== v.W)
 
 describe('P18 · akisEki DB uçtan uca', () => {
@@ -156,7 +157,7 @@ describe('P18 · akisEki DB uçtan uca', () => {
     bayat.clear()
   }, 120_000)
 
-  it('(f) K7 ortak tik bütçesi: aynı kapanışta 9 kart → bir tikte en çok 8 ölçü denemesi (BEKLEYEN_TIK_TAVANI), dokuzuncusu sonraki tikte', async () => {
+  it('(f) K7 ortak tik bütçesi (K1 kararı 11-08): aynı kapanışta aynı (sembol, W)\'yi bekleyen 9 kart → TEK hak + tek okuma, dokuzu da ilk tikte', async () => {
     const v = OLCULU[3]!
     simdi = v.W + 60_000
     const turlar: string[] = []
@@ -166,11 +167,38 @@ describe('P18 · akisEki DB uçtan uca', () => {
       const { sefer } = await svc.seferAc(uid, 'P18', 'en')
       turlar.push((await svc.turAc(uid, sefer.id, { kalip: 'akis', karar: { islem: 'kart', sym: v.sym } }, `b${i}`)).tur.id)
     }
+    const o0 = okumaSayisi
     const r = await tara(v.W + WIN + GEC)
     const durumlar = async () => (await Promise.all(turlar.map(kartlar))).map((k) => k[0]!.durum)
-    expect([r.denenen, (await durumlar()).filter((d) => d === 'CAGRI').length]).toEqual([8, 8])
-    await tara(v.W + WIN + GEC + 1_000)
-    expect((await durumlar()).filter((d) => d === 'CAGRI').length).toBe(9)
+    // ağ: ölçü başına iki okuma (15m + 1m), kart sayısından bağımsız
+    expect([r.denenen, okumaSayisi - o0, (await durumlar()).filter((d) => d === 'CAGRI').length]).toEqual([1, 2, 9])
+  }, 120_000)
+
+  it('(f) K1 paylaşım doğruluğu: iki sembol × iki W, biri okunamıyor → her kart KENDİ (sembol, W) ölçüsünü alır; okunamayan ikili kendi okusaydı nasıl olacaksa (KAYIT, deneme 1); hak = ayrık ölçü sayısı', async () => {
+    const btc = OLCULU.filter((x) => x.sym === 'BTCUSDT').slice(0, 2)
+    const eth = OLCULU.filter((x) => x.sym === 'ETHUSDT').slice(0, 2)
+    const vs = [...btc, ...eth]
+    const okunamaz = eth[1]!
+    const ek = akisEkiKur({ canli: (s) => canli(s), fark: async () => null })
+    const S = YAYIN.dersler.get('P18')!.sabitler
+    simdi = Math.max(...vs.map((v) => v.W)) + WIN + GEC
+    let hak = 0
+    const butce = { al: () => (hak++, true) }
+    const farkMumlari = (s: string, a: string, b: number, n: number) => {
+      const bu = vs.find((v) => v.sym === s && (a === '1m' ? v.W === b : v.W === b + C_ATR_LOOK * WIN))
+      return bu === okunamaz ? Promise.resolve(null) : fark.oku(s, a, b, n, simdi)
+    }
+    const adimlar = await Promise.all(vs.flatMap((v) => [0, 1].map(() => {
+      const kart = akisKalibi.ac(S, { islem: 'kart', sym: v.sym, W: v.W, kapandi: false, simdiMs: v.W, anahtar: null }, null)
+      const tur = { kalip: 'akis' as const, durum: 'ACIK' as const, sembol: v.sym, aralik: '-', karar: {}, durumVerisi: kart.durumVerisi, acilisMumMs: null, sonIslenenMumMs: null, dolumlar: [], oyuncuKarari: true }
+      return ek.bekleyenleriDene!({ sabitler: S, tur, simdiMs: simdi, kaynak: { getir: async () => null }, butce, farkMumlari }).then((a) => [v, a!.durumVerisi as { kartlar: AkisKarti[] }] as const)
+    })))
+    expect(hak).toBe(4) // 8 kart, 4 ayrık (sembol, W)
+    for (const [v, d] of adimlar) {
+      const k = d.kartlar[0]!
+      if (v === okunamaz) expect([k.durum, k.deneme, k.ol]).toEqual(['KAYIT', 1, null])
+      else expect([k.durum, k.ol?.okuma, k.ol?.dX, k.ol?.pX, k.ol?.seri[0]?.dakikaMs]).toEqual(['CAGRI', v.urun!.okuma, v.urun!.dX, v.urun!.pX, v.W])
+    }
   }, 120_000)
 
   it('(f) süre dolumu: çağrının son anı geçti → canlı taze SEÇİLMEDİ (yer tutmaz) · bayat VOID offline', async () => {
