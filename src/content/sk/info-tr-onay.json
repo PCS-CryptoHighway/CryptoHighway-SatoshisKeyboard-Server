@@ -2,26 +2,7 @@
  "aciklama": "ⓘ TR onay defteri (DERSLER KARAR 81 ⓘ uzantısı). onaysiz.tr: okunmamış TR alanları; onay = listeden çıkarmak. muhur.tr: her alanın sha256 ilk 12 hanesi. TR yazan `node tools/sk-icerik/info-tr-onay.mjs --yaz` koşar.",
  "bicim": "katalog:anahtar.alan[indeks]",
  "onaysiz": {
-  "tr": [
-   "bar:bar.standard.prototip",
-   "forge:forge.boost.prototip",
-   "forge:forge.dice.baslik",
-   "forge:forge.dice.prototip",
-   "inventory:inventory.history.nedir",
-   "inventory:inventory.history.prototip",
-   "landing:landing.keyboard.prototip",
-   "legend:legend.weight.nasil[0]",
-   "legend:legend.weight.prototip",
-   "lfa:lfa.page.nasil[3]",
-   "lfa:lfa.plus.prototip",
-   "lfa:lfa.reforge.prototip",
-   "quests:quests.page.nasil[0]",
-   "streak:streak.page.nasil[0]",
-   "transparency:transparency.locked.nasil[0]",
-   "transparency:transparency.stock.nasil[0]",
-   "vote:vote.weight.nasil[0]",
-   "vote:vote.weight.prototip"
-  ]
+  "tr": []
  },
  "muhur": {
   "tr": {
