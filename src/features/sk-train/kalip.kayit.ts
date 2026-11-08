@@ -2031,8 +2031,14 @@ const kabulRetEki: KalipEki = {
     const dersZ = g.dersTurlari.flatMap(zs);
     const { kapandi, ...tur } = kabulRetTurKarnesi(turZ);
     const ders = kabulRetDersKarnesi(dersZ);
+    // X59 (P04 · P09 · P10 emsali, KARAR 61): süre tavanıyla kapanan sefer — sunucunun sebep satırı; «cümle 3 bölgelik turdan
+    // sonra gelir» sözü artık doğru değil (sefer bitti) → tur cümlesi yok, yerine sebep satırı.
+    const sure = g.durum === 'SURESI_DOLDU' ? kabulRetSureSabitleri(s) : null;
+    const sureSatiri = sure ? { anahtar: 'train:p17.sure.kapandi', degerler: { p1: sayi(tur.okunan), p2: sayi(GUN_SAY(sure.IDLE_CLOSE_MS)) } } : null;
     return {
-      tur: KabulRetTurKarnesiSemasi.parse({ ...tur, cumle: kapandi ? null : p17TurBitmedi(BOLGE_KURAL_LITERALLERI.TUR_BOYU.deger), puan: null }),
+      tur: KabulRetTurKarnesiSemasi.parse({
+        ...tur, cumle: kapandi || sureSatiri ? null : p17TurBitmedi(BOLGE_KURAL_LITERALLERI.TUR_BOYU.deger), puan: null, ...(sureSatiri ? { sureSatiri } : {}),
+      }),
       ders: KabulRetKarnesiSemasi.parse({ ...ders, cumle: ders.puanlanan >= KABUL_RET_KARNE_ESIGI ? p17Cumleleri(kabulRetCumleGirdisi(sb, dersZ)) : null, puan: null }),
       puan: null,
     };

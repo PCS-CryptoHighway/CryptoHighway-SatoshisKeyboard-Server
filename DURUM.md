@@ -50,6 +50,12 @@
 - Ayna: `mission.route.ts` swagger `/intel/progress` yanıt şeması (iki alan). Bu yanıtın TS DTO'su yok (getProgress dönüş tipi çıkarımlı).
 - Kanıt: `tests/mission/next-daily-streak-reward.test.ts` (4 saf dal + DB invaryantı: alanın `p1x`i = `recordActivity`'nin gerçekten ödediği `dailyP1xReward`; ödemeden sonra alan `tomorrow`a geçer).
 
+## 2026-11-08 · 536 · X59 — P17 karnesi SURESI_DOLDU sebep satırı (`tur.sureSatiri`, P04 · P09 · P10 emsali) · dal `sk-x59` ← sk 88736237 · **iniş orkestranın**
+
+- Süre tavanıyla kapanan P17 seferinin tur karnesi `sureSatiri` taşır: mevcut `train:p17.sure.kapandi` (p1 bölge sayısı · p2 gün); yeni TR satırı yok. Şema `KabulRetTurKarnesiSemasi.sureSatiri` isteğe bağlı (yalnız SURESI_DOLDU).
+- O seferde tur cümlesi null: «Cümle 3 bölgelik turdan sonra gelir» sözü sefer kapandıktan sonra doğru değil; yerine sebep satırı.
+- Testler: kalıp birimi (SURESI_DOLDU · ACIK · BITTI) + DB uçtan uca (gerçek vektör bölgesi sonuçlanır, `sureDoldur` 14. günde, `GET /sefer` karnesi). Mutasyon `tools/nobet/x59_sure_mutasyon.py`.
+
 ## 2026-11-08 · 533 · X63 — `etiket` değer türü + `onEtiket` · P18 olay zilleri · `p18.void.offline` · dal `sk-x63` ← `sk-p18-2` e549de91 (sk ea0f21ee üstü) · worktree `../Server-p17-0` · **iniş orkestranın; iOS eşi (545/546) aynı saatte — `CUMLE_DEGER_TURLERI` + `onEtiket` aynası**
 - **Kararlar (orkestra 11-08):** (1) yeni `CumleDegeri.tur` **`etiket`**: `deger` = `train:` i18n anahtarı, istemci t() ile çizer (KARAR 61: istemcide eşleme kuralı yok). P18 `tembel.read` → `train:p18.okuma.<H|A|D|B>` · P16 `tembel.path` → `train:p16.yolKisa.<yol>`. (2) isteğe bağlı **`onEtiket`**: değerin önüne t() + bir boşluk (`sinir` emsali); P18 `dagilim` picked/market dörder sayı (`metin`) + `onEtiket: train:p18.okumaKisa` (pilot `rI` EN H/A/D/B · TR U/E/A/D). C-P18 şablonu ve `sk-train-cumle` nöbeti değişmedi. (3) `akisEki.olayZilleri`: yalnız sunucunun kapattığı kart sonuçları (VOID nodata · VOID offline · SEÇİLMEDİ) zile bir kayıt `akis:<n>:<durum>`, an = bitiş, push yok; KİLİTLİ zil değil. (4) `p18.void.offline` P18'in kendi satırı (orkestra baytı).
 - **Şema:** `etiket` değeri ve `onEtiket` yalnız `^train:[a-z][a-zA-Z0-9._]*$`. Zil yolu (`zil.metni`) ikisini oyuncunun dilinde çizer; katalogda yoksa satır yazılmaz (ham anahtar basılmaz). **iOS:** t() çözülmezse «—».

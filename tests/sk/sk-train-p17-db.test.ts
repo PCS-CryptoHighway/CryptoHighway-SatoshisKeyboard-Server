@@ -212,6 +212,23 @@ describe('S-P17-2 · DB: P17 dersi uçtan uca (gerçek BTC kaydı)', () => {
     expect(d.bolgeler.map((z) => [z.id, z.st])).toEqual([['b1', 'void'], ['b2', 'wait']])
   })
 
+  it('X59 · süre tavanı: tek bölge sonuçlanır, 14 gün yeni bölge yok → tur + sefer SURESI_DOLDU; karne sebep satırını taşır (`train:p17.sure.kapandi`), «tur bitmedi» sözü yok', async () => {
+    const s = (await svc.seferAc(UID, 'P17', 'en')).sefer
+    const { tur } = await svc.turAc(UID, s.id, { kalip: 'kabul-ret', karar: { cizim: yakin, okuma: 'RET' } }, 'x59')
+    await besle(tur.id, SEF.aralik1m[1])
+    expect((await durumVerisi(tur.id)).bolgeler.map((z) => z.st)).toEqual(['held']) // pilot «turned» = sunucu held (DÖNDÜ): bölge sonuçlandı, açık bölge yok (uyku)
+    const kapanis = (Z0.sonuc.lockT as number) + 14 * 86_400_000 + DK // son kilitten 14 gün (IDLE_CLOSE_MS)
+    expect(await svc.sureDoldur(tur.id, new Date(kapanis - 2 * DK))).toBe(false) // 14 gün dolmadan kapanmaz
+    expect(await svc.sureDoldur(tur.id, new Date(kapanis))).toBe(true)
+    const sefer = await prisma.skTrainSefer.findUniqueOrThrow({ where: { id: s.id } })
+    expect([sefer.durum, (await prisma.skTrainTur.findUniqueOrThrow({ where: { id: tur.id } })).durum]).toEqual(['SURESI_DOLDU', 'SURESI_DOLDU'])
+    const k = (SeferDtoSemasi.parse(await svc.sefer(UID, s.id)).karne) as Herhangi
+    expect(k.tur).toMatchObject({
+      okunan: 1, ulasti: 1, cumle: null,
+      sureSatiri: { anahtar: 'train:p17.sure.kapandi', degerler: { p1: { tur: 'sayi', deger: 1, ondalik: 0 }, p2: { tur: 'sayi', deger: 14, ondalik: 0 } } },
+    })
+  }, 120_000)
+
   // ─── X58 (DENETIM-INIS-SP17-2 N3 · DENETIM-INIS-X57 N1/N3): P17 anlık kapısı ──────────────────────────────────────
   const reddi = (x: PromiseSettledResult<unknown>) =>
     x.status === 'rejected' ? [x.reason instanceof TrainHatasi ? x.reason.http : 500, x.reason.kod ?? x.reason.name, x.reason.ayrinti?.neden ?? null] : null

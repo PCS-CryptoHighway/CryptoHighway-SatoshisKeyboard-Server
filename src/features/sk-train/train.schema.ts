@@ -1956,6 +1956,8 @@ export const KabulRetTurKarnesiSemasi = z
     void: z.object({ n: z.number().int().min(0) }).strict(),
     cumle: z.array(CumleSatiriSemasi).nullable(),
     puan: z.null(),
+    /** X59 (P04 · P09 · P10 emsali, KARAR 61): yalnız SURESI_DOLDU seferde — `train:p17.sure.kapandi` (p1 bölge · p2 gün); o zaman `cumle` null. */
+    sureSatiri: CumleSatiriSemasi.optional(),
   })
   .strict();
 export type KabulRetTurKarnesi = z.infer<typeof KabulRetTurKarnesiSemasi>;

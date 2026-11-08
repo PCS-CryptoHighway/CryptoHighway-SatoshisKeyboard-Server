@@ -301,6 +301,20 @@ describe('E · kayıt eki', () => {
     expect([k2.tur.cumle[0].anahtar, k2.ders.dogru, k2.ders.cumle, k2.ders.dogruSayisi]).toEqual(['turBitmedi', null, null, 2])
   })
 
+  it('X59: süre tavanıyla kapanan sefer (SURESI_DOLDU) — tur karnesinde sebep satırı `train:p17.sure.kapandi` (p1 bölge · p2 gün), «tur bitmedi» sözü yok; öteki seferlerde satır yok (P04 · P09 · P10 emsali)', () => {
+    const t = ac({ id: 'a', c: cizim('S', 1.2) }, { id: 'b', c: cizim('S', 0.8), okuma: 'KABUL' })
+    const zs = t.durumVerisi.bolgeler.map((z, i) => ({ ...z, st: (['held', 'expired'] as const)[i]! }))
+    const tur = { durum: 'SURESI_DOLDU', sonuc: { ...EK.sureSonucu!(S, { bolgeler: zs }) } }
+    const g = (durum: string) => EK.karne!(S, { turlar: [tur], dersTurlari: [tur], durum } as Herhangi) as Herhangi
+    expect(g('SURESI_DOLDU').tur).toMatchObject({
+      okunan: 2, cumle: null,
+      sureSatiri: { anahtar: 'train:p17.sure.kapandi', degerler: { p1: { tur: 'sayi', deger: 2, ondalik: 0 }, p2: { tur: 'sayi', deger: 14, ondalik: 0 } } },
+    })
+    expect(g('ACIK').tur).not.toHaveProperty('sureSatiri')
+    expect(g('ACIK').tur.cumle[0].anahtar).toBe('turBitmedi')
+    expect(g('BITTI').tur).not.toHaveProperty('sureSatiri')
+  })
+
   it('cümle: fitil tam WICKY (%60) fitil grubunda (pilot `>=`); ziyaret tam MANY çok-ziyaret grubunda', () => {
     const t = ac({ id: 'a', c: cizim('S', 1.2) }, { id: 'b', c: cizim('S', 0.8) })
     const [a, b] = t.durumVerisi.bolgeler as [KabulRetBolgesi, KabulRetBolgesi]
