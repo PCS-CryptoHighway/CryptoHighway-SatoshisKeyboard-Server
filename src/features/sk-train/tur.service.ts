@@ -358,6 +358,8 @@ export interface KalipEki {
    * kapsayan (jsonb @>) açık turlar okunur. P10: `durumVerisi.tahminler` içinde `{st: 'bekliyor'}`.
    */
   bekleyenSuzgeci?: { yol: readonly string[]; icerir: Prisma.InputJsonValue };
+  /** X104 (Y8): kalıbın tik başına ayrı ağ payı. Ortak `BEKLEYEN_TIK_TAVANI`ndan yemez; pay bitince kalıp sonraki tike kalır (ortağa taşmaz). */
+  bekleyenPayi?: number;
   /**
    * S-P10-2 d1 (denetim Z6): bu yazımda kalıbın olay zili yazıldıysa sunucunun genel tur zili («round closed») yazılmaz —
    * olay zili sonucu zaten söyler (P10: gecikmeli 5. ölçüm tek zil). Tanımsız = iki zil (P04/P09 bugünkü yol).
@@ -1990,13 +1992,28 @@ export class TurServisi implements HatServisi {
         return memo.get(k)!;
       },
     };
-    const butce: BekleyenButcesi = { al: () => (sayac.denenen < BEKLEYEN_TIK_TAVANI ? (sayac.denenen += 1, true) : false) };
+    let ortakKullanilan = 0;
+    const ortakButce: BekleyenButcesi = { al: () => (ortakKullanilan < BEKLEYEN_TIK_TAVANI ? (ortakKullanilan += 1, sayac.denenen += 1, true) : false) };
+    const payKullanilan = new Map<string, number>();
+    const butceOf = (k: KayitliKalip): BekleyenButcesi => {
+      const pay = k.bekleyenPayi;
+      if (pay === undefined) return ortakButce;
+      return {
+        al: () => {
+          const kullanilan = payKullanilan.get(k.id) ?? 0;
+          if (kullanilan >= pay) return false;
+          payKullanilan.set(k.id, kullanilan + 1);
+          sayac.denenen += 1;
+          return true;
+        },
+      };
+    };
     const adimlar = await Promise.all(
       satirlar.map(async (t) => {
         try {
           const kalip = kaliplar.find((k) => k.id === t.kalip)!;
           const m = motorOku(t.sonucJson);
-          const adim = await kalip.bekleyenleriDene!({ sabitler: m.sabitler, tur: this.gorunum(t, m), simdiMs: simdi, kaynak, butce, farkMumlari: (s, a, bas, n) => this.tikFarki()(s, a, bas, n, simdi) });
+          const adim = await kalip.bekleyenleriDene!({ sabitler: m.sabitler, tur: this.gorunum(t, m), simdiMs: simdi, kaynak, butce: butceOf(kalip), farkMumlari: (s, a, bas, n) => this.tikFarki()(s, a, bas, n, simdi) });
           return adim ? { t, adim, okunan: JSON.stringify(m.durumVerisi) } : null;
         } catch (error) {
           logger.error('sk.train.bekleyen_failed', { turId: t.id, error: String((error as Error)?.message ?? error) });

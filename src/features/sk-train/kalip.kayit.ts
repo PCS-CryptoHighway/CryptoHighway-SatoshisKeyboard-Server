@@ -2092,6 +2092,9 @@ async function akisKartOlcusu(c: AkisSabitleri, oku: (s: string, a: string, bas:
 /** Piyasa satırı gizlilik süzgecinden geçer mi (d1 E2 + K4): kapanış + DUE_MS ∧ bu seferde W'nin etkin kartı yok. */
 const acikSatir = (c: AkisSabitleri, simdiMs: number, etkin: ReadonlySet<number>) => (x: AkisPiyasaSatiri) => akisHukumAcikMi(c, x.W, simdiMs, etkin);
 
+/** X104 (Y8): P18 tik başına ayrı ağ payı = sembol sayısı (aynı pencerede her sembole bir ölçü); K1 N = 50'de son 1 sn P10 sırasıydı. */
+export const AKIS_BEKLEYEN_PAYI = 3;
+
 /**
  * S-P18-2 (P18-PLAN §3 · d1 E1/E2/K4/K7). Sefer = 1 tur (`0, 1, '-'`, ikili emsali); oyuncunun iki eylemi de `POST /sefer/:id/tur`
  * (`kart` → ilk kartta `ac`, sonra `karar`; `sec` → `karar`). Kart geçişleri `bekleyenleriDene`de (motor tur durumu ACIK). Canlı
@@ -2205,6 +2208,7 @@ export function akisEkiKur(o: AkisOkuyuculari): KalipEki {
     },
     /** Tarama yalnız etkin kartı olan turları okur (jsonb @>; `etkin` damgası kalıpta). */
     bekleyenSuzgeci: { yol: ['durumVerisi', 'kartlar'], icerir: [{ etkin: true }] },
+    bekleyenPayi: AKIS_BEKLEYEN_PAYI,
     /** (i) KARAR 32: seri günü = ROUND'uncu sayılan kartın kilit anı. */
     turKararAni: (s, dv) => akisTurKararAni(akisSabitleri(s), akisDurumu(dv)),
     /** KARAR 149: `p18` zil anahtarları yalnız ders `yayinda` iken. */
