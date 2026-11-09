@@ -1,5 +1,8 @@
 # DURUM — Server
 
+## 2026-11-10 · 533 · K1 temiz (tek worker) — N = 50 · 4 kapanış · GEÇTİ, **sakin gece etiketi** · kod sk 4caf0f17
+- p95 8,14 · 8,20 · 8,18 · 8,20 sn (eşik 10) · P10 en çok 63 ms · ağırlık 12/6000 · worker sayacı her satırda 1 (API'nin kendi worker'ı). Ayrıntı `OLCUM-P18-YUK-2026-11-08.md` son bölüm.
+- ABD seansı kapalıydı: plan D5-b gereği kapı için bir ABD açılışı temiz koşusu daha gerekir. S-P18-3 kapalı.
 ## 2026-11-09 · 533 · X104 (Y8) — P18 ayrı tik payı · dal `sk-x104` · 1ed5ff92 orkestra push kazasıyla sk'ye kabul öncesi indi (force yok, P18 `denetimli`) · doğrulama bu blok
 - **Kod:** `KayitliKalip.bekleyenPayi`; `akis` 3 (sembol sayısı, `AKIS_BEKLEYEN_PAYI`). Pay ortak `BEKLEYEN_TIK_TAVANI`ndan yemez, bitince ortağa taşmaz; P10 8 hakkı aynı. Tik başına ağ denemesi en çok 8 + 3. Yanıt şekli değişmedi.
 - **Kanıt:** `sk-train-*` hedefli 72/72 dosya, 2027/2027 (1ed5ff92) + `sk-train-x104-pay` 6/6 (eb750a42) · mutasyon 10/10; p01 ilk turda SAĞ KALDI (P18 P10'dan önce koşarsa bütçe yemesini test görmüyordu), eb750a42 ile öldü · pre-push GEÇTİ.
