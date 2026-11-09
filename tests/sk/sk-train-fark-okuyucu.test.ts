@@ -6,6 +6,7 @@
  */
 import {
   FARK_ONBELLEK_OMRU_MS,
+  FarkOkumasiSuruyor,
   MUM_GECIKME_MS,
   farkOkuyucu,
   farkSatiri,
@@ -14,7 +15,7 @@ import {
   type FarkMumu,
   type FarkOkuyucu,
 } from '../../src/features/sk-train/mum.service';
-import { BEKLEYEN_ZAMAN_ASIMI_MS, TurServisi, varsayilanOrtam, type TurOrtami } from '../../src/features/sk-train/tur.service';
+import { TurServisi, varsayilanOrtam, type TurOrtami } from '../../src/features/sk-train/tur.service';
 
 const DK = 60_000;
 const CEYREK = 15 * DK;
@@ -258,17 +259,17 @@ describe('S-P18-M (d) · bağlamdan verilir: TurOrtami seçeneği → IstemciTur
     expect(okunan).toEqual([['BTCUSDT', '1m', W, 15, SIMDI]]);
   });
 
-  it('bekleyenleriDene içinde askıda kalan okuma tik zaman aşımında null olur (tik beklemez)', async () => {
+  it('X103 · bekleyenleriDene içinde askıda kalan okuma tiki tutmaz: FarkOkumasiSuruyor, tik 1 sn altında', async () => {
     const { f } = taklit(() => new Promise<FarkMumu[] | null>(() => undefined));
     let gelen: unknown = 'yok';
     const servis = bekleyenServisi(f, async (b) => {
-      gelen = await b.farkMumlari('BTCUSDT', '1m', W, 15);
+      gelen = await b.farkMumlari('BTCUSDT', '1m', W, 15).catch((e: unknown) => e);
       return null;
     });
     const t0 = Date.now();
     await servis.bekleyenTara(new Date(SIMDI));
-    expect(gelen).toBeNull();
-    expect(Date.now() - t0).toBeLessThan(BEKLEYEN_ZAMAN_ASIMI_MS + 1_500);
+    expect(gelen).toBeInstanceOf(FarkOkumasiSuruyor);
+    expect(Date.now() - t0).toBeLessThan(1_000);
   }, 10_000);
 
   it('seçenek verilmeyen ortamda servis kendi okuyucusunu kurar (tek örnek, çağrılar arası aynı)', () => {
