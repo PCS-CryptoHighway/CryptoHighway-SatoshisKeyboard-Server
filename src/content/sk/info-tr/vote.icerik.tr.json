@@ -54,7 +54,7 @@
   },
   "vote.markets": {
    "baslik": "Piyasa takımı adayları",
-   "nedir": "Ranked'in haftalık takımına hangi piyasalar girebilir.",
+   "nedir": "Ranked'in haftalık piyasa takımına hangi piyasalar girebilir.",
    "nasil": [
     "Zincir üstü bir fiyat oracle'ından fiyat, swap yönlendiricisinin token listesinde doğrulanmış, organik skor çıtasının üstünde, yeterli hacim ve havuz derinliği.",
     "Organik skor, swap yönlendiricisinin bot ve kopya işlemlerini süzen 0–100 skorudur; botla şişirilmiş token dışarıda kalır.",

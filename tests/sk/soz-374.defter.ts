@@ -49,6 +49,7 @@
 // taşındı; mühür `ek-391` K6 (bayt + sha256[:12]); defter yine boş.
 // X77 (orkestra 2026-11-09): ⓘ `train.ders.p16…p18` üç sayfası pilotların ⓘ sheet'inden eklendi; `--yaz` 30 TR alanını listeye koydu.
 // Onay 261 (`DENETIM-TR-ONAY-261.md`, başka göz): 30/30 ONAY, bayt değişmedi; mühür `x77-train-ders-info` B3 (TR + EN sha256[:12]); defter yine boş.
+// X93 (orkestra 2026-11-09): `council.power.nasil[2]` · `vote.markets.nedir` «piyasa takımı» — Onay 264b baytı, mühür `x93-piyasa-takimi`; defter yine boş.
 export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // Blok 481 (KARAR 57 eki, onay 120 Y-1): `paket` roll = «atış» — üç TR satırı yazıldı (yazan onaylamaz, KARAR 81 c);
 // onay okuması satırları buradan ve `index.json › i18n.onaysiz.tr`den aynı commit'te çıkarır (`paket-zar-481` D1).

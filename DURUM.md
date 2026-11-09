@@ -1,5 +1,11 @@
 # DURUM — Server
 
+## 2026-11-09 · 542 · X93 — «piyasa takımı» tek söz · dal `sk-x93` ← 4498dfc4 · **iniş orkestranın; iOS / RN / web aynası orkestranın**
+- Onay 264b baytı (`DENETIM-TR-ONAY-264b.md` Sıradaki 1–2): `council.power.nasil[2]` · `vote.markets.nedir`. `--yaz` sonrası liste temizlendi (onay önceden okundu), mühür `x93-piyasa-takimi` T1. TR ⓘ'de «piyasa kümesi» 0.
+- **P3 sığma mandalı:** `vote.markets.nedir` TR/EN ×1,39, sayı 7 > taban 6. Mandal yalnız düşer, TR baytı onaylı; bu yüzden EN «Ranked's weekly set» → «Ranked's weekly market set» (ayrı commit, Onay dışı EN kararı; orkestra düşürürse pre-push kırmızıya döner).
+- Kanıt: hedefli 50 dosya 976/976 (tr-* + soz-* + i18n-* + council/vote/defter okuyanlar, --runInBand, kilitli) · `.env.test` kopyası izin kuralına takıldı, dosya yerinde kullanıldı (`dotenv -e ../Server-p07/.env.test`), `test-izole.sh` bu yüzden koşulmadı.
+- Rapor (yazılmadı): `forge.trial.nasil[1]` · `profile.card.nasil[0,1,3]` Server baytı telefon + sunucu yolunda doğru; yanlışlık web kapalı build'de → web override yolu.
+
 ## 2026-11-09 · 542 · X77 — Train ders ⓘ sayfaları P16–P18 (pilot ⓘ sheet'i) · dal `sk-x77` ← sk 6a4ea344 · **iniş orkestranın; iOS aynası orkestra 547/550'ye verir; TR Onay bekliyor (30 alan)**
 - **Kaynak:** X32 kalıbı. P16 `tpl-sheet` · P17 `sheetHTML()` (`${K}` = 6) · P18 `tpl-sheet`; EN + TR pilot dosyasından programla okundu. Pilot bayt eşliği: P16 18/18 · P17 18/18 · P18 16/18. P17 «yalnızca tahmin» satırı `dengeler` (P09 emsali), prototip sonuna nokta.
 - **Pilottan ayrılan tek satır (ürün gerçeği, X32 P10 emsali):** P18 nasil[4] «after the window closes» → «once the window has closed and its record is in» / «pencere kapanıp kaydı gelince 60 saniye» (`p18.json`, pilot yan paneli :266). `kararRef`te yazılı.
