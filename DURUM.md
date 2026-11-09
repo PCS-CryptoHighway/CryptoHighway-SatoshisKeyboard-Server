@@ -1,5 +1,10 @@
 # DURUM — Server
 
+## 2026-11-09 · 533 · X104 (Y8) — P18 ayrı tik payı · dal `sk-x104` · 1ed5ff92 orkestra push kazasıyla sk'ye kabul öncesi indi (force yok, P18 `denetimli`) · doğrulama bu blok
+- **Kod:** `KayitliKalip.bekleyenPayi`; `akis` 3 (sembol sayısı, `AKIS_BEKLEYEN_PAYI`). Pay ortak `BEKLEYEN_TIK_TAVANI`ndan yemez, bitince ortağa taşmaz; P10 8 hakkı aynı. Tik başına ağ denemesi en çok 8 + 3. Yanıt şekli değişmedi.
+- **Kanıt:** `sk-train-*` hedefli 72/72 dosya, 2027/2027 (1ed5ff92) + `sk-train-x104-pay` 6/6 (eb750a42) · mutasyon 10/10; p01 ilk turda SAĞ KALDI (P18 P10'dan önce koşarsa bütçe yemesini test görmüyordu), eb750a42 ile öldü · pre-push GEÇTİ.
+- **K1 (worker = 6, etiketli, kapıya kanıt değil):** 19:15 N = 50 p50 9,15 · **p95 10,14 sn** · 19:30 N = 200 p95 9,13 sn · P10 en çok 28 ms · tik en çok 444 ms · ağırlık en çok 72/6000. Bütçe saniyesi kalktı (P18 +5,1'de başlıyor). 19:15'te 50 kartın 34'ü +9,1'de, 16'sı (tek sembol) +10,1'de CAGRI: **N = 50 eşiği yine 144 ms ile KALDI**; darboğaz artık data-api okuması (≈ 4 sn, yeni TLS).
+- **Ortam:** `.env.test` bu ağaçta `.env.example`ten sırsız üretildi (yerel DB/Redis, `NODE_ENV=test`), commit'e girmez. `tests/sk/k1-motor.test.ts` izlenmez, koşu sonrası silindi (kopya `olcum-p18-yuk/x103/`).
 ## 2026-11-09 · 533 · X103 — P18 fark okuması bekleyen tikini tutmaz (K1 ABD açılışı kökü) · dal `sk-x103` ← sk fe8c602a · **iniş orkestranın**
 - **Kök:** ilk deneme kapanış + 5 sn'de; okuma `BEKLEYEN_ZAMAN_ASIMI_MS` 3 sn'de null dönüyor, kart 30 sn sonraki denemede önbellekten geçiyordu (p95 36 sn, `OLCUM-P18-YUK-2026-11-08.md`). 3 sn'lik tik P10'u da 2078 ms'ye dek geride bırakıyordu.
 - **Düzeltme:** `mum.service.ts › tikTutmayanFark`: okuma tik başına 250 ms bekler (`BEKLEYEN_FARK_BEKLEME_MS`), bitmediyse `FarkOkumasiSuruyor` → `akisEki` adım döndürmez, deneme yazılmaz, yeni ağ isteği açılmaz; sonuç bir kez teslim edilir. Null teslimi bugünkü gibi deneme + 30 sn dinlenme. Bitmeyen okuma 15 sn tavanda (`BEKLEYEN_FARK_TAVAN_MS`) «cevap yok»: VOID tavanı kapanmaz. `BEKLEYEN_ZAMAN_ASIMI_MS` ve P10 yolu, 8/tik bütçesi değişmedi. Host değişmedi. Yanıt şekli değişmedi.

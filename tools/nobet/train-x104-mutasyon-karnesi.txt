@@ -1,0 +1,12 @@
+X104 mutasyon · 2026-11-09 · tests/sk/sk-train-x104-pay.test.ts · her mutant tek tek, tsc + test-izole.sh · ÖLDÜ yalnız kırmızı test sayısıyla
+p02-pay-ortaga-tasar	ÖLDÜ
+p03-pay-yok-sayilir	ÖLDÜ
+p04-pay-sinir-bir-eksik	ÖLDÜ
+p05-pay-sinir-bir-fazla	ÖLDÜ
+p06-pay-sayilmaz	ÖLDÜ
+p07-denenen-sayilmaz	ÖLDÜ
+p08-kayit-pay-yok	ÖLDÜ
+p09-pay-degeri	ÖLDÜ
+p11-butce-ortak-kalir	ÖLDÜ
+p01-pay-ortaktan-yer	ÖLDÜ
+toplam 10/10 öldü · p01 ilk turda SAĞ KALDI (P10 hep önce koşuyordu); eb750a42 testi ile öldü
