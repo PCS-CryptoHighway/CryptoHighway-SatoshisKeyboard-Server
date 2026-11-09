@@ -13,7 +13,7 @@ const satir = (id: string, kalip: string) => ({
   oyuncuKarari: true, kapandi: null, dolumlar: [], sonucJson: { _motor: { sabitler: {}, acilisAniMs: 0, durumVerisi: {}, sonIslenenMumMs: null } },
 });
 
-function kur(adet: { p10: number; p18: number }, pay: number | null = AKIS_BEKLEYEN_PAYI) {
+function kur(adet: { p10: number; p18: number }, pay: number | null = AKIS_BEKLEYEN_PAYI, p18Once = false) {
   const alan = { p10: 0, p18: 0 };
   const sira: string[] = [];
   const kanca = (ad: 'p10' | 'p18') => async (b: { butce: { al(): boolean } }) => {
@@ -25,10 +25,9 @@ function kur(adet: { p10: number; p18: number }, pay: number | null = AKIS_BEKLE
     akis: Array.from({ length: adet.p18 }, (_, i) => satir(`p18_${i}`, 'akis')),
   };
   const db = { skTrainTur: { findMany: async ({ where }: { where: { kalip: string } }) => satirlar[where.kalip] ?? [] } };
-  const kaliplar = () => [
-    { id: 'ikili', bekleyenleriDene: kanca('p10') },
-    { id: 'akis', bekleyenleriDene: kanca('p18'), ...(pay === null ? {} : { bekleyenPayi: pay }) },
-  ];
+  const ikili = { id: 'ikili', bekleyenleriDene: kanca('p10') };
+  const akis = { id: 'akis', bekleyenleriDene: kanca('p18'), ...(pay === null ? {} : { bekleyenPayi: pay }) };
+  const kaliplar = () => (p18Once ? [akis, ikili] : [ikili, akis]);
   return { alan, sira, servis: new TurServisi({ ...varsayilanOrtam(), db, kaliplar } as unknown as TurOrtami) };
 }
 
@@ -38,6 +37,13 @@ describe('X104 · P18 ayrı bütçe payı', () => {
     const r = await servis.bekleyenTara(new Date(1_000));
     expect(alan).toEqual({ p10: BEKLEYEN_TIK_TAVANI, p18: 1 });
     expect(r.denenen).toBe(BEKLEYEN_TIK_TAVANI + 1);
+  });
+
+  it('P18 aynı tikte önce koşsa da P10 ortak tavanının tamamını alır', async () => {
+    const { alan, sira, servis } = kur({ p10: BEKLEYEN_TIK_TAVANI + 2, p18: AKIS_BEKLEYEN_PAYI }, AKIS_BEKLEYEN_PAYI, true);
+    await servis.bekleyenTara(new Date(1_000));
+    expect(sira[0]).toBe('p18');
+    expect(alan).toEqual({ p10: BEKLEYEN_TIK_TAVANI, p18: AKIS_BEKLEYEN_PAYI });
   });
 
   it('P18 payı doldurunca sonraki tike kalır, ortağa taşmaz: P10 azken bile', async () => {
