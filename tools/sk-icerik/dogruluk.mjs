@@ -2971,6 +2971,11 @@ export const DUZELTMELER = {
   'vote.markets': {
     kod: 'efsane.service.ts oneriYaz (authoredBy \'reader\' + kararRef şart) · oyVer (voteWeightKey forge + kilit + bekçinin paidKeyUnits; ağırlık 0 → NO_WEIGHT) · oylariKapat (sayım dondurulur, beraberlikte kazanan yok, SK_VOTE_RETURN bir kez) · KOSUL.advisory · scheduler sk.vote.settle \'0 0 * * 1\' · M3 S3-B',
     alanlar: {
+      // X93 (Onay 264b): EN «market set» = sayfanın kendi sözü; onaylı TR «haftalık piyasa takımına» sığma mandalını (P3 taban 6) aşmaz.
+      nedir: {
+        once: 'Which markets can enter Ranked’s weekly set.',
+        sonra: 'Which markets can enter Ranked’s weekly market set.',
+      },
       // Blok 166 (KARAR 90): ⓘ gövdesinde üçüncü taraf adı yok; karşılaştırma sayısı kalır, ad rol
       // adına döner (adın evi KAYNAK İZİ kaydı). Yalnız bu satır; öteki satırlar prototip metni.
       nasil: {

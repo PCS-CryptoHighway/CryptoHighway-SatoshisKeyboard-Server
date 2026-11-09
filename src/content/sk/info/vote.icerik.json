@@ -70,7 +70,7 @@
   "vote.markets": {
    "baslik": "Market set candidates",
    "zincir": "both",
-   "nedir": "Which markets can enter Ranked's weekly set.",
+   "nedir": "Which markets can enter Ranked's weekly market set.",
    "nasil": [
     "A price from an on-chain price oracle, verified on the swap router's token list, above the organic score bar, and enough volume and pool depth.",
     "Organic score is the swap router's 0–100 score that filters out bot and copy trades, keeping bot-inflated tokens out.",

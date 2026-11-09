@@ -20,6 +20,8 @@ describe('X93 · piyasa takımı', () => {
     expect(defter.muhur.tr['council:council.power.nasil[2]']).toBe('46ce47745c2c');
     expect(defter.muhur.tr['vote:vote.markets.nedir']).toBe('3a85720b341e');
     expect(defter.onaysiz.tr).toEqual([]);
+    // P3 sığma mandalı (taban 6): TR ×1,39 olurdu; EN aynı söze çekildi, oran 1,20.
+    expect(oku('info/vote.icerik.json').sayfalar['vote.markets'].nedir).toBe("Which markets can enter Ranked's weekly market set.");
   });
 
   it('T2 TR ⓘ kataloğunda «piyasa kümesi» 0', () => {
