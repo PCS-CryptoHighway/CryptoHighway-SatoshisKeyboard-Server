@@ -1,0 +1,126 @@
+X80 · 2026-11-09 · eşik sınırı mutasyonu · koşucu test-izole.sh (ÖLDÜ yalnız «Tests: n failed» ile) · taban 4498dfc4
+
+── 1. ölçüm: yeni test YOK (mevcut P17 · P09 · P10 · P18 · süre süitleri, saf + DB) ──
+k01-sure-dolumu-gte	SAĞ KALDI
+k02-ihtiyac-kilit-lt	ÖLDÜ
+k03-ihtiyac-destek-lt	SAĞ KALDI
+k04-ihtiyac-direnc-gt	SAĞ KALDI
+k05-ihtiyac-away-destek-gt	SAĞ KALDI
+k06-ihtiyac-away-direnc-lt	SAĞ KALDI
+k07-hist-yuksek-gt	SAĞ KALDI
+k08-hist-dusuk-lt	SAĞ KALDI
+k09-hist-kapanis-alt-gt	SAĞ KALDI
+k10-hist-kapanis-ust-lt	SAĞ KALDI
+k11-saat-kapanis-gte	ÖLDÜ
+k12-saat-tekrar-lt	ÖLDÜ
+k13-dakika-tekrar-lt	SAĞ KALDI
+k14-best-touch-lte	SAĞ KALDI
+k15-void-kilit-gte	SAĞ KALDI
+k16-karne-esigi-gt	ÖLDÜ
+k17-wicky-gt	ÖLDÜ
+k18-wicky-lte	ÖLDÜ
+k19-many-gt	ÖLDÜ
+k20-cizim-mum-lt	ÖLDÜ
+k21-kilit-dakika-gte	ÖLDÜ
+k22-tur-boyu-gt	ÖLDÜ
+k23-aktif-anlik-lte	ÖLDÜ
+k24-sira-anlik-gt	ÖLDÜ
+r01-kutu-lte	SAĞ KALDI
+r02-range-alt-gt	ÖLDÜ
+r03-range-ust-lt	ÖLDÜ
+r04-away-gt	ÖLDÜ
+r05-yer-alt-gt	SAĞ KALDI
+r06-yer-ust-lt	SAĞ KALDI
+r07-yan-ust-gte	SAĞ KALDI
+r08-yan-alt-lte	SAĞ KALDI
+r09-mum-ust-gte	SAĞ KALDI
+r10-mum-alt-lte	SAĞ KALDI
+r11-tur-dolu-gt	ÖLDÜ
+r12-maxo-gt	SAĞ KALDI
+r13-since-gt	SAĞ KALDI
+r14-space-lte	ÖLDÜ
+r15-beklenen-lt	ÖLDÜ
+r16-win-bas-lte	ÖLDÜ
+r17-win-son-gt	ÖLDÜ
+r18-win-sayi-gt	ÖLDÜ
+r19-eksik-bas-lte	SAĞ KALDI
+r20-eksik-son-gt	SAĞ KALDI
+r21-narrow-lt	SAĞ KALDI
+r22-narrow-gte	SAĞ KALDI
+r23-diry-gt	SAĞ KALDI
+r24-diry-lte	SAĞ KALDI
+r25-karne-hazir-gt	ÖLDÜ
+i01-band-ust-gte	ÖLDÜ
+i02-band-alt-lte	ÖLDÜ
+i03-pencere-mum-lte	SAĞ KALDI
+i04-adim-gte	ÖLDÜ
+i05-pencere-bugun-gte	ÖLDÜ
+i06-pencere-omur-lte	ÖLDÜ
+i07-tur-dolu-gt	ÖLDÜ
+i08-deneme-aralik-gt	ÖLDÜ
+i09-canli-ara-lt	ÖLDÜ
+i10-deneme-tavan-gt	SAĞ KALDI
+i11-canli-tavan-gt	ÖLDÜ
+i12-kapandi-gt	ÖLDÜ
+i13-seri-kilit-gt	ÖLDÜ
+a01-atr-mum-lte	ÖLDÜ
+a02-atr-sayi-lte	ÖLDÜ
+a03-dflat-gt	ÖLDÜ
+a04-pflat-gt	ÖLDÜ
+a05-taker-canli-gte	SAĞ KALDI
+a05b-taker-urun-gte	SAĞ KALDI
+a06-acilis-due-lt	ÖLDÜ
+a07-hukum-acik-gt	ÖLDÜ
+a08-olc-ilk-gt	ÖLDÜ
+a09-kayit-ilk-lte	ÖLDÜ
+a10-retry-lte	ÖLDÜ
+a11-cagri-sure-gte	ÖLDÜ
+a12-cagri-suruyor-lt	ÖLDÜ
+a13-try-max-gt	SAĞ KALDI
+a14-try-ms-gt	ÖLDÜ
+a15-secim-son-gte	ÖLDÜ
+a16-kapandi-gt	ÖLDÜ
+a17-seri-kilit-gt	ÖLDÜ
+a18-kazandi-gte	ÖLDÜ
+a19-tembel-esitlik-gte	ÖLDÜ
+s01-zil-gt	ÖLDÜ
+s02-kapanis-gt	ÖLDÜ
+öldü 52 / 84
+
+── 2. ölçüm: tests/sk/sk-train-x80-sinir.test.ts ile yaşayanların yeniden koşusu ──
+k01-sure-dolumu-gte	ÖLDÜ
+k03-ihtiyac-destek-lt	ÖLDÜ
+k04-ihtiyac-direnc-gt	ÖLDÜ
+k05-ihtiyac-away-destek-gt	ÖLDÜ
+k06-ihtiyac-away-direnc-lt	ÖLDÜ
+k07-hist-yuksek-gt	ÖLDÜ
+k08-hist-dusuk-lt	ÖLDÜ
+k09-hist-kapanis-alt-gt	ÖLDÜ
+k10-hist-kapanis-ust-lt	ÖLDÜ
+k14-best-touch-lte	ÖLDÜ
+k15-void-kilit-gte	ÖLDÜ
+r01-kutu-lte	ÖLDÜ
+r05-yer-alt-gt	ÖLDÜ
+r06-yer-ust-lt	ÖLDÜ
+r07-yan-ust-gte	ÖLDÜ
+r08-yan-alt-lte	ÖLDÜ
+r09-mum-ust-gte	ÖLDÜ
+r10-mum-alt-lte	ÖLDÜ
+r13-since-gt	ÖLDÜ
+r19-eksik-bas-lte	ÖLDÜ
+r20-eksik-son-gt	ÖLDÜ
+r21-narrow-lt	ÖLDÜ
+r22-narrow-gte	ÖLDÜ
+r23-diry-gt	ÖLDÜ
+r24-diry-lte	ÖLDÜ
+i03-pencere-mum-lte	ÖLDÜ
+i10-deneme-tavan-gt	ÖLDÜ
+a05-taker-canli-gte	ÖLDÜ
+a05b-taker-urun-gte	ÖLDÜ
+a13-try-max-gt	ÖLDÜ
+öldü 30 / 30
+
+Sonuç: 84 mutant = 52 baştan öldü + 30 yeni testle öldü + 2 eşdeğer. Dağılım: P17 11 yaşıyordu · P09 14 · P10 2 · P18 3 (+ k13, r12 eşdeğer).
+k13 eşdeğer: aynı g'de ikinci dakikaBasi etkisiz (saat kapanışı kapanisSaati ile tek; süre dolumu aynı t ile aynı sonuç).
+r12 eşdeğer: açık okuma ≤ okuma < MAXO (bir üst satır TUR_DOLU); MAXO dalına ulaşılamaz (ölü dal, ürün değişmez ilkesiyle duruyor).
+Kapsam: kalip/{kabul-ret,rejim,ikili,akis,sure.tavani}.ts karşılaştırmaları; kalip.kayit.ts ve tur.service.ts sınırları bu ölçümde yok.

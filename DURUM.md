@@ -6,6 +6,13 @@
 - Kanıt: hedefli 50 dosya 976/976 (tr-* + soz-* + i18n-* + council/vote/defter okuyanlar, --runInBand, kilitli) · `.env.test` kopyası izin kuralına takıldı, dosya yerinde kullanıldı (`dotenv -e ../Server-p07/.env.test`), `test-izole.sh` bu yüzden koşulmadı.
 - Rapor (yazılmadı): `forge.trial.nasil[1]` · `profile.card.nasil[0,1,3]` Server baytı telefon + sunucu yolunda doğru; yanlışlık web kapalı build'de → web override yolu.
 
+## 2026-11-09 · 536 · X80 — P17 · P09 · P10 · P18 eşik sınırı vektörü (X13 deseni; ürün kodu değişmedi) · dal `sk-x80` ← sk 4498dfc4 · **iniş orkestranın**
+
+- Ölçüm: `tools/nobet/x80_sinir_mutasyon.py` 84 sınır mutantı (`kalip/{kabul-ret,rejim,ikili,akis,sure.tavani}.ts`; izole DB, saf + DB süitleri). Yeni test yokken **52/84 öldü**, 32 yaşıyordu. P17 `sureDolumu` (`t - lockT > EXPIRE`) dahil: k01 gerçekten yaşıyordu.
+- Onarım: `tests/sk/sk-train-x80-sinir.test.ts` 16 test, tam eşitlik anı → 30 mutant öldü (P17 11 · P09 14 · P10 2 · P18 3). Karne `tools/nobet/x80-sinir-mutasyon-karnesi.txt`.
+- Eşdeğer 2 (test yazılamaz): k13 aynı dakikada ikinci `dakikaBasi` etkisiz · r12 `MAXO` dalına `TUR_DOLU` kapısından sonra ulaşılamaz (ölü dal, ürün değişmez ilkesiyle duruyor).
+- Kapsam dışı (ölçülmedi): `kalip.kayit.ts` ve `tur.service.ts` sınırları.
+
 ## 2026-11-09 · 542 · X77 — Train ders ⓘ sayfaları P16–P18 (pilot ⓘ sheet'i) · dal `sk-x77` ← sk 6a4ea344 · **iniş orkestranın; iOS aynası orkestra 547/550'ye verir; TR Onay bekliyor (30 alan)**
 - **Kaynak:** X32 kalıbı. P16 `tpl-sheet` · P17 `sheetHTML()` (`${K}` = 6) · P18 `tpl-sheet`; EN + TR pilot dosyasından programla okundu. Pilot bayt eşliği: P16 18/18 · P17 18/18 · P18 16/18. P17 «yalnızca tahmin» satırı `dengeler` (P09 emsali), prototip sonuna nokta.
 - **Pilottan ayrılan tek satır (ürün gerçeği, X32 P10 emsali):** P18 nasil[4] «after the window closes» → «once the window has closed and its record is in» / «pencere kapanıp kaydı gelince 60 saniye» (`p18.json`, pilot yan paneli :266). `kararRef`te yazılı.
