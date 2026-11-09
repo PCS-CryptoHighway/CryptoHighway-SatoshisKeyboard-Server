@@ -340,6 +340,7 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     expect(KabulRetOnizlemeDtoSemasi.safeParse(on).success).toBe(true);
     expect(KabulRetOnizlemeDtoSemasi.safeParse({ ...on, taslak: { ...taslak, ret: 'ZIYARET_YOK' } }).success).toBe(true);
     expect(KabulRetOnizlemeDtoSemasi.safeParse({ ...on, canli: null, atr: null, kilitAcik: false, neden: 'OFFLINE', taslak: null }).success).toBe(true);
+    expect(KabulRetOnizlemeDtoSemasi.safeParse({ ...on, atr: null, kilitAcik: false, neden: 'HAZIR_DEGIL', taslak: null, kilitMum: 21 }).success).toBe(true);
     for (const x of [{ ...on, kalip: 'bolge' }, { ...on, neden: 'ZIYARET_YOK' }, { ...on, taslak: { ...taslak, ret: 'OFFLINE' } }, { ...on, taslak: { ...taslak, ol } }, { ...on, serbest: undefined }])
       expect(KabulRetOnizlemeDtoSemasi.safeParse(x).success).toBe(false);
     for (const x of [

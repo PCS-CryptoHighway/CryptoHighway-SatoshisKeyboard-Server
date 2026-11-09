@@ -1922,6 +1922,8 @@ export const KabulRetOnizlemeDtoSemasi = z
     atr: fiyat.nullable(),
     kilitAcik: z.boolean(),
     neden: z.enum(KABUL_RET_KILIT_NEDENLERI).nullable(),
+    /** Yalnız `HAZIR_DEGIL`: `train:p17.kilit.HAZIR_DEGIL` {{p1}} = gereken kapanmış 1h. Sayı sunucunun kapısı; istemci yazmaz (KARAR 61). */
+    kilitMum: z.number().int().min(1).optional(),
     serbest: z.number().int().min(0),
     taslak: z
       .object({

@@ -1948,6 +1948,8 @@ export async function kabulRetOnizlemesi(b: OnizlemeBaglami): Promise<KabulRetOn
   return KabulRetOnizlemeDtoSemasi.parse({
     kalip: 'kabul-ret', canli: canli ? { fiyat: canli.fiyat, zamanMs: canli.zamanMs } : null, atr: seri ? seri.atr : null,
     kilitAcik: neden === null, neden, serbest, taslak,
+    // Kapı `kabulRetSerileri`: `m1.length <= CIZIM_MUM_ESIGI` reddedilir → gereken kapanmış mum eşik + 1.
+    ...(neden === 'HAZIR_DEGIL' ? { kilitMum: BOLGE_KURAL_LITERALLERI.CIZIM_MUM_ESIGI.deger + 1 } : {}),
   });
 }
 
