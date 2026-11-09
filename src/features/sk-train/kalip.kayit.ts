@@ -246,7 +246,7 @@ import {
 import { akisPiyasa, varsayilanAkisOkuyuculari, type AkisOkuyuculari, type AkisPiyasaSatiri } from './p18.okuma';
 import { sureSabitleri, yarimTurSuresi } from './kalip/sure.tavani';
 import { olusanOlcu, p16Piyasa, varsayilanP16Okuyuculari, type P16Okuyuculari } from './p16.okuma';
-import { MUM_GECIKME_MS, aralikMs, sonHazirMumMs } from './mum.service';
+import { FarkOkumasiSuruyor, MUM_GECIKME_MS, aralikMs, sonHazirMumMs } from './mum.service';
 import { p02Ayari, p02GorunurDurum, p02Karnesi, sinyalSeferiKalibi, yeniSeferAcilisMs, type P02Durumu, type P02KarneIslemi, type P02Teklifi } from './kalip/sinyal-seferi';
 import {
   brutKz,
@@ -2105,7 +2105,7 @@ export function akisEkiKur(o: AkisOkuyuculari): KalipEki {
    * sembol ve W'yi taşır (kart başka sembolün / pencerenin sonucunu alamaz). Okuma null / hata → paylaşan her kart kendi okusaydı
    * nasıl olacaksa öyle (deneme sayılır). Hak alınamazsa bellek yazılmaz (sonraki kart kendi hakkını dener).
    */
-  let tikOlcu: { simdiMs: number; olcu: Map<string, Promise<AkisOlcusu | null>> } = { simdiMs: -1, olcu: new Map() };
+  let tikOlcu: { simdiMs: number; olcu: Map<string, Promise<AkisOlcusu | null | 'suruyor'>> } = { simdiMs: -1, olcu: new Map() };
   return {
     seferTanimi(s) {
       akisSabitleri(s); // eksik/bozuk sabit → RangeError (ders listeden düşer, liste düşmez — plan ders 6)
@@ -2193,10 +2193,12 @@ export function akisEkiKur(o: AkisOkuyuculari): KalipEki {
         let p = tikOlcu.olcu.get(anahtar);
         if (!p) {
           if (!b.butce.al()) return null; // ortak tik tavanı doldu → sonraki tik
-          p = akisKartOlcusu(c, b.farkMumlari, k).catch(() => null);
+          p = akisKartOlcusu(c, b.farkMumlari, k).catch((e): null | 'suruyor' => (e instanceof FarkOkumasiSuruyor ? 'suruyor' : null));
           tikOlcu.olcu.set(anahtar, p);
         }
-        olcu = await p;
+        const okunan = await p;
+        if (okunan === 'suruyor') return null; // X103: okuma sürüyor, deneme yazılmaz; sonraki tikte aynı okuma sorulur
+        olcu = okunan;
       }
       const canli = await o.canli(k.sym, b.simdiMs).catch(() => null);
       return akisDenemeAdimi(c, { durum: b.tur.durum, durumVerisi: d }, i, { olcu, canli }, b.simdiMs);

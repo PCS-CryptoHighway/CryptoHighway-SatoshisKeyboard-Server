@@ -123,6 +123,8 @@ import {
   type MumIsleSecenegi,
   type MumKaynagi,
   type OrnekKipi,
+  tikTutmayanFark,
+  type TikFarkOkuyucusu,
 } from './mum.service';
 import { izlemeAdimi, type IzlemeSonrasi } from './izleme';
 import {
@@ -893,8 +895,14 @@ export class TurServisi implements HatServisi {
 
   /** S-P18-M: ortamın fark okuyucusu; verilmemişse servis başına bir tane (önbellek çağrılar arası paylaşılır). */
   private farkVarsayilani?: FarkOkuyucu;
+  private tikFarkiOkuyucu?: TikFarkOkuyucusu;
   private fark(): FarkOkuyucu {
     return this.o.farkMumlari ?? (this.farkVarsayilani ??= farkOkuyucu());
+  }
+
+  /** X103: bekleyen taramasının fark okuması tiki tutmaz (`tikTutmayanFark`). */
+  private tikFarki(): TikFarkOkuyucusu {
+    return (this.tikFarkiOkuyucu ??= tikTutmayanFark((s, a, bas, n, t) => this.fark().oku(s, a, bas, n, t)));
   }
 
   // ── Ders ────────────────────────────────────────────────────────────────
@@ -1988,7 +1996,7 @@ export class TurServisi implements HatServisi {
         try {
           const kalip = kaliplar.find((k) => k.id === t.kalip)!;
           const m = motorOku(t.sonucJson);
-          const adim = await kalip.bekleyenleriDene!({ sabitler: m.sabitler, tur: this.gorunum(t, m), simdiMs: simdi, kaynak, butce, farkMumlari: (s, a, bas, n) => zamanAsimli(this.fark().oku(s, a, bas, n, simdi), BEKLEYEN_ZAMAN_ASIMI_MS) });
+          const adim = await kalip.bekleyenleriDene!({ sabitler: m.sabitler, tur: this.gorunum(t, m), simdiMs: simdi, kaynak, butce, farkMumlari: (s, a, bas, n) => this.tikFarki()(s, a, bas, n, simdi) });
           return adim ? { t, adim, okunan: JSON.stringify(m.durumVerisi) } : null;
         } catch (error) {
           logger.error('sk.train.bekleyen_failed', { turId: t.id, error: String((error as Error)?.message ?? error) });

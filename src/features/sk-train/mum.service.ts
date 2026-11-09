@@ -622,6 +622,60 @@ export function farkOkuyucu(
   };
 }
 
+/** X103: tik beklediği sürede biten okuma yok; kart bu tikte deneme yazmaz, sonraki tikte aynı okumayı yeniden sorar. */
+export class FarkOkumasiSuruyor extends Error {
+  constructor() {
+    super('fark okuması sürüyor');
+    this.name = 'FarkOkumasiSuruyor';
+  }
+}
+
+/** X103: tik bu kadar bekler; ortak tikin 1 sn ritmi ve P10 denemeleri P18 okumasının arkasında kalmaz. */
+export const BEKLEYEN_FARK_BEKLEME_MS = 250;
+/** X103: bu süreyi aşan okuma «cevap yok» sayılır (`ISTEK_ZAMAN_ASIMI_MS` + bütçe payı): kart denemesi yazılır, tavan işler. */
+export const BEKLEYEN_FARK_TAVAN_MS = 15_000;
+
+export type TikFarkOkuyucusu = (sembol: string, aralik: string, basMs: number, n: number, simdiMs: number) => Promise<FarkMumu[] | null>;
+
+/**
+ * X103 (K1 ABD açılışı 11-09): tik başına sabit zaman aşımı yavaş okumayı «cevap yok» sayıyordu; kart 30 sn sonraki denemeye
+ * kalıyor, istek arkada bitip önbelleğe yazıyordu (p95 36 sn). Burada okuma tik boyunca sürer: bitene dek `FarkOkumasiSuruyor`
+ * (deneme yazılmaz, yeni ağ isteği açılmaz), bitince sonuç bir kez teslim edilir. Null da teslim edilir, kart bildiği gibi 30 sn dinlenir.
+ */
+export function tikTutmayanFark(
+  oku: TikFarkOkuyucusu,
+  ayar: { beklemeMs?: number; tavanMs?: number } = {},
+): TikFarkOkuyucusu {
+  const beklemeMs = ayar.beklemeMs ?? BEKLEYEN_FARK_BEKLEME_MS;
+  const tavanMs = ayar.tavanMs ?? BEKLEYEN_FARK_TAVAN_MS;
+  type Okuma = { t0: number; bitti: boolean; sonuc: FarkMumu[] | null; p: Promise<void> };
+  const surenler = new Map<string, Okuma>();
+  return async (sembol, aralik, basMs, n, simdiMs) => {
+    const anahtar = `${sembol}|${aralik}|${basMs}|${n}`;
+    for (const [k, v] of surenler) if (simdiMs - v.t0 > 2 * tavanMs) surenler.delete(k); // sahibi gitmiş kart (2×: kardeş okuma tavan teslimini kaçırmasın)
+    let o = surenler.get(anahtar);
+    if (!o) {
+      const yeni: Okuma = { t0: simdiMs, bitti: false, sonuc: null, p: Promise.resolve() };
+      yeni.p = oku(sembol, aralik, basMs, n, simdiMs).catch(() => null).then((r) => {
+        yeni.sonuc = r;
+        yeni.bitti = true;
+      });
+      surenler.set(anahtar, yeni);
+      o = yeni;
+    }
+    if (!o.bitti && simdiMs - o.t0 > tavanMs) {
+      surenler.delete(anahtar);
+      return null;
+    }
+    let zaman: ReturnType<typeof setTimeout> | undefined;
+    await Promise.race([o.p, new Promise<void>((coz) => { zaman = setTimeout(coz, beklemeMs); })]);
+    clearTimeout(zaman);
+    if (!o.bitti) throw new FarkOkumasiSuruyor();
+    surenler.delete(anahtar);
+    return o.sonuc;
+  };
+}
+
 /** Canlı örnek okuyucu (`canli.fiyat.ts › redisCanliOrnekler`): [basMs, sonMs] içindeki örnekler; Redis hatası → null. */
 export interface CanliOrnekKaynagi {
   ornekler(sembol: string, basMs: number, sonMs: number): Promise<FiyatOrnegi[] | null>;

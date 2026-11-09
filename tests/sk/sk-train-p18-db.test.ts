@@ -14,7 +14,7 @@ import type { TrainBildirimi } from '../../src/features/sk-train/bildirim'
 import type { CanliFiyat } from '../../src/features/sk-train/kalip.arayuz'
 import { akisEkiKur } from '../../src/features/sk-train/kalip.kayit'
 import { akisKalibi, type AkisKarti } from '../../src/features/sk-train/kalip/akis'
-import type { FarkMumu, FarkOkuyucu } from '../../src/features/sk-train/mum.service'
+import { BEKLEYEN_FARK_TAVAN_MS, FarkOkumasiSuruyor, tikTutmayanFark, type FarkMumu, type FarkOkuyucu } from '../../src/features/sk-train/mum.service'
 import { akisPiyasaMemoSifirla } from '../../src/features/sk-train/p18.okuma'
 import { AkisGorunurDurumSemasi, AkisKarnesiSemasi, AkisOnizlemeDtoSemasi, SeferDtoSemasi } from '../../src/features/sk-train/train.schema'
 import { SK_TRAIN_SURE_TAVANI_BAYRAGI, TurServisi, motorOku, type KayitliKalip, type TurOrtami } from '../../src/features/sk-train/tur.service'
@@ -38,9 +38,16 @@ for (const v of V.vakalar as Vaka[]) {
   for (const [t, o, h, l, c, hv, tb] of v.k1 ?? []) koy(M1, v.sym, { acilisMs: t, o, h, l, c, hacim: hv, takerAlis: tb })
 }
 let okumaSayisi = 0
+/** X103: yavaş Binance: kapı açılana dek okuma bitmez. */
+let farkKapisi: { p: Promise<void>; ac: () => void } | null = null
+let farkNull = false
+const kapiKur = () => { let ac = () => undefined as void; const p = new Promise<void>((r) => { ac = r }); farkKapisi = { p, ac } }
+const kapiAc = async () => { const k = farkKapisi; farkKapisi = null; k?.ac(); await new Promise((r) => setImmediate(r)) }
 const fark: FarkOkuyucu = {
   async oku(sym, aralik, bas, n, simdiMs) {
     okumaSayisi += 1
+    if (farkKapisi) await farkKapisi.p
+    if (farkNull) return null
     const iv = aralik === '15m' ? WIN : 60_000
     const m = (aralik === '15m' ? M15 : M1).get(sym)
     if (!m) return null
@@ -104,6 +111,8 @@ describe('P18 · akisEki DB uçtan uca', () => {
     bariyer = null
     bayat.clear()
     okumaSayisi = 0
+    farkKapisi = null
+    farkNull = false
     bildirimler.length = 0
     akisPiyasaMemoSifirla()
   }, 60_000)
@@ -312,6 +321,78 @@ describe('P18 · akisEki DB uçtan uca', () => {
       ['akis:2:VOID', false, `Card #2 (${b.sym}): the live feed was down, so the call could not be timed. VOID, no score.`, `Kart #2 (${b.sym}): canlı akış koptu, çağrı zamanlanamadı. VOID, puan yok.`],
     ])
   }, 120_000)
+
+  describe('X103 · yavaş fark okuması tiki tutmaz', () => {
+    const kapanis = async (i: number) => {
+      const v = OLCULU[i]!
+      simdi = v.W + 120_000
+      const { sefer } = await svc.seferAc(UID, 'P18', 'en')
+      const { tur } = await kart(sefer.id, v.sym, 'x103')
+      okumaSayisi = 0
+      return { v, tur, k: v.W + WIN + GEC }
+    }
+
+    it('okuma sürerken deneme yazılmaz, ağ isteği yinelenmez, tik 1 sn altında; bitince sonraki tikte CAGRI', async () => {
+      const { v, tur, k } = await kapanis(0)
+      kapiKur()
+      const t0 = Date.now()
+      await tara(k)
+      expect(Date.now() - t0).toBeLessThan(1_000)
+      expect((await kartlar(tur.id))[0]).toMatchObject({ durum: 'PENCERE', deneme: 0, sonDenemeMs: null })
+      const okuma = okumaSayisi
+      expect(okuma).toBe(2) // 15m + 1m
+      await tara(k + 1_000)
+      expect((await kartlar(tur.id))[0]).toMatchObject({ durum: 'PENCERE', deneme: 0 })
+      expect(okumaSayisi).toBe(okuma)
+      await kapiAc()
+      await tara(k + 2_000)
+      const y = (await kartlar(tur.id))[0]!
+      expect([y.durum, y.deneme, y.ol?.okuma, okumaSayisi]).toEqual(['CAGRI', 1, v.urun!.okuma, okuma])
+    }, 60_000)
+
+    it('arkada null biten okuma bir kez teslim edilir: deneme 1, kart 30 sn dinlenir, araya yeni ağ isteği girmez', async () => {
+      const { tur, k } = await kapanis(1)
+      kapiKur()
+      farkNull = true
+      await tara(k)
+      await kapiAc()
+      await tara(k + 1_000)
+      expect((await kartlar(tur.id))[0]).toMatchObject({ durum: 'KAYIT', deneme: 1, ol: null, sonDenemeMs: k + 1_000 })
+      const okuma = okumaSayisi
+      await tara(k + 2_000)
+      await tara(k + 30_999)
+      expect((await kartlar(tur.id))[0]).toMatchObject({ durum: 'KAYIT', deneme: 1 })
+      expect(okumaSayisi).toBe(okuma)
+      await tara(k + 31_000)
+      expect((await kartlar(tur.id))[0]).toMatchObject({ durum: 'KAYIT', deneme: 2 })
+    }, 60_000)
+
+    it('hiç bitmeyen okuma tavanda «cevap yok» sayılır: deneme yazılır, süre tavanı ve VOID yolu kapanmaz', async () => {
+      const { tur, k } = await kapanis(2)
+      kapiKur()
+      await tara(k)
+      await tara(k + BEKLEYEN_FARK_TAVAN_MS)
+      expect((await kartlar(tur.id))[0]).toMatchObject({ durum: 'PENCERE', deneme: 0 })
+      await tara(k + BEKLEYEN_FARK_TAVAN_MS + 1)
+      expect((await kartlar(tur.id))[0]).toMatchObject({ durum: 'KAYIT', deneme: 1, ol: null })
+      await kapiAc()
+    }, 60_000)
+
+    it('tikTutmayanFark: reddedilen okuma null olur; sahipsiz okuma tavandan sonra atılır, aynı anahtar yeni okuma açar', async () => {
+      let n = 0
+      const oku = tikTutmayanFark(async () => { n += 1; throw new Error('ag') }, { beklemeMs: 5 })
+      await expect(oku('BTCUSDT', '1m', 0, 1, 1_000)).resolves.toBeNull()
+      await expect(oku('BTCUSDT', '1m', 0, 1, 1_000)).resolves.toBeNull()
+      expect(n).toBe(2) // teslim edilen bir daha verilmez
+      const bekleyen = new Promise<FarkMumu[] | null>(() => undefined)
+      let m = 0
+      const asili = tikTutmayanFark(() => (m += 1, bekleyen), { beklemeMs: 5, tavanMs: 100 })
+      await expect(asili('BTCUSDT', '1m', 0, 1, 1_000)).rejects.toBeInstanceOf(FarkOkumasiSuruyor)
+      await expect(asili('ETHUSDT', '1m', 0, 1, 1_201)).rejects.toBeInstanceOf(FarkOkumasiSuruyor) // başka anahtar: BTC satırını atar
+      await expect(asili('BTCUSDT', '1m', 0, 1, 1_202)).rejects.toBeInstanceOf(FarkOkumasiSuruyor)
+      expect(m).toBe(3)
+    })
+  })
 
   it('(g) N3 tavan: ölçüsü olmayan pencere 10 deneme ∧ 5 dk → VOID nodata; sonra bir daha okunmaz (fark okuması durur)', async () => {
     const v = (V.vakalar as Vaka[]).find((x) => !x.urun && x.pencere && x.sym === 'BTCUSDT')!
