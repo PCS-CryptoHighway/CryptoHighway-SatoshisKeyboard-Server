@@ -12,23 +12,53 @@ import { TAZE_MS } from '../sk-onboarding/strike.fiyat'
 import { redisCanliFiyat } from './canli.fiyat'
 import { canliTazeMi, type CanliFiyat } from './kalip.arayuz'
 import { akisAtr, akisPencereHukmu, type AkisOkumaKodu, type AkisSabitleri } from './kalip/akis'
-import { farkOkuyucu, sonHazirMumMs, type FarkMumu, type FarkOkuyucu } from './mum.service'
+import { farkOkuyucu, olusanOkuyucu, sonHazirMumMs, type FarkMumu, type FarkOkuyucu, type OlusanOkuyucu } from './mum.service'
 
 export interface AkisOkuyuculari {
   canli(sembol: string, simdiMs: number): Promise<CanliFiyat | null>
   fark(sembol: string, aralik: string, basMs: number, n: number, simdiMs: number): Promise<FarkMumu[] | null>
+  /** Y1-a: `simdiMs`i içeren OLUŞAN mum (kısmi, gerçek). Yalnız nöbetin `olusan` noktası okur; kart ölçüsü okumaz. Yoksa `olusan` null. */
+  olusan?(sembol: string, aralik: string, simdiMs: number): Promise<FarkMumu | null>
 }
 
 export function varsayilanAkisOkuyuculari(): AkisOkuyuculari {
   const kaynak = redisCanliFiyat()
   let f: FarkOkuyucu | undefined
+  let ol: OlusanOkuyucu | undefined
   return {
     async canli(sembol, simdiMs) {
       const c = await kaynak.son(sembol, simdiMs).catch(() => null)
       return canliTazeMi(c, simdiMs, TAZE_MS) ? c : null
     },
     fark: (sembol, aralik, basMs, n, simdiMs) => (f ??= farkOkuyucu()).oku(sembol, aralik, basMs, n, simdiMs),
+    olusan: (sembol, aralik, simdiMs) => (ol ??= olusanOkuyucu()).oku(sembol, aralik, simdiMs),
   }
+}
+
+/**
+ * Y1-a · nöbet şeridinin oluşan noktası (saf). Değer = oluşan mumun penceresinde, oluşandan ÖNCEKİ kapanmış dakikaların
+ * `alınan − satılan` toplamı + oluşanın kısmi farkı — şeritle aynı tanım ve aynı toplama sırası (pencere başında 0).
+ * Pencerenin oluşandan önceki dakikalarından biri kapanmışlar arasında yoksa (borsa deliği ya da kapanıştan sonraki
+ * `MUM_GECIKME_MS` 5 sn'si) nokta null: eksik toplamla nokta çizilmez.
+ */
+export function akisOlusanNoktasi(
+  c: Pick<AkisSabitleri, 'winMs' | 'iv1Ms'>,
+  kapanmis: readonly FarkMumu[],
+  olusan: FarkMumu | null,
+): { dakikaMs: number; birikimli: number } | null {
+  if (!olusan) return null
+  const W = olusan.acilisMs - (olusan.acilisMs % c.winMs)
+  const bul = new Map(kapanmis.map((m) => [m.acilisMs, m]))
+  let toplam = 0
+  for (let t = W; t < olusan.acilisMs; t += c.iv1Ms) {
+    const m = bul.get(t)
+    if (!m) return null
+    const a = Number(m.takerAlis)
+    toplam += a - (Number(m.hacim) - a)
+  }
+  const a = Number(olusan.takerAlis)
+  toplam += a - (Number(olusan.hacim) - a)
+  return Number.isFinite(toplam) ? { dakikaMs: olusan.acilisMs, birikimli: toplam } : null
 }
 
 export type AkisPiyasaSatiri = { W: number; sym: string; okuma: AkisOkumaKodu; dX: number; pX: number } | { W: number; sym: string; kesik: true }

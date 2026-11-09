@@ -1,5 +1,12 @@
 # DURUM — Server
 
+## 2026-11-10 · 542 · Y1-a — P18 nöbetinin oluşan dakika noktası (`olusan`) · dal `sk-y1a` ← sk 27c5a28b · **orkestra «ilerle» (Y1 notu §2 A, KARAR 16 AI-2/AI-3); iniş orkestranın; iOS/RN aynası sonra**
+- **Ne:** `mum.service.ts` › `olusanOkuyucu` + `olusanKaynagi`: Binance `klines` cevabının oluşan satırı (o ana kadarki gerçek `v` ve alan 9). Ayrı okuyucu; `farkOkuyucu`, önbelleği ve kart ölçüsü (`akisKartOlcusu`) değişmedi. Önbellek `sembol|aralık|açılış|⌊simdi/2 sn⌋` (aynı dilimde N istemci = 1 istek; boş sonuç da dilimde kalır). Bütçe: P18 spot kapısı, ad `p18-olusan` (tavan 4500, ağırlık 2; en çok ≈ 3 sembol × 30/dk × 2 = 180/dk).
+- `p18.okuma.ts` › `akisOlusanNoktasi` (saf): pencere başından kapanmış dakikalar + oluşanın kısmi farkı, şeritle aynı tanım ve sıra. Pencerenin bir dakikası eksikse (borsa deliği ya da kapanıştan sonraki 5 sn) null, uydurma yok. `kalip.kayit.ts` › `bekleme`: `olusan` artık dolar; şerit, mumlar, hükümler aynı.
+- **Kilit testleri** (`sk-train-p18-olusan` O1–O5): O3 kart ölçüsü oluşan okuyucuyu hiç çağırmaz, sonuç okuyucu varken ve yokken birebir (6 gerçek vaka, CAGRI + vektör okuması); O4 nöbet şerit/mum/hüküm aynı, yalnız `olusan` dolar.
+- **Mutasyon:** `train_p18_olusan_mutasyon.py` 7/7 öldü (karne `train-p18-olusan-mutasyon-karnesi.txt`).
+- **Kanıt:** hedefli `tests/sk/sk-train-*` 73 dosya 2033/2033 (--runInBand, kilitli) · pre-push GEÇTİ 27 kapı, 862/862 · `.env.test` bu worktree'de yok (cp izin kuralı), dosya yerinde okundu (`dotenv -e ../Server-p07/.env.test`).
+
 ## 2026-11-10 · 533 · K1 temiz (tek worker) — N = 50 · 4 kapanış · GEÇTİ, **sakin gece etiketi** · kod sk 4caf0f17
 - p95 8,14 · 8,20 · 8,18 · 8,20 sn (eşik 10) · P10 en çok 63 ms · ağırlık 12/6000 · worker sayacı her satırda 1 (API'nin kendi worker'ı). Ayrıntı `OLCUM-P18-YUK-2026-11-08.md` son bölüm.
 - ABD seansı kapalıydı: plan D5-b gereği kapı için bir ABD açılışı temiz koşusu daha gerekir. S-P18-3 kapalı.

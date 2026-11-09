@@ -1,0 +1,10 @@
+Y1-a · P18 nöbeti oluşan dakika noktası — elle mutasyon karnesi (2026-11-10, 542, Server sk-y1a ← 27c5a28b)
+Koşu: ENV_DOSYASI=<.env.test> python3 tools/nobet/train_p18_olusan_mutasyon.py <kök>  · hedef test tests/sk/sk-train-p18-olusan.test.ts (DB'siz)
+o1-kart-olusani-okur	ÖLDÜ	(O3: kart ölçüsü oluşan okuyucuyu çağırır)
+o2-onbellek-zamansiz	ÖLDÜ	(O1: 2 sn dilimi yok, bayat kısmi)
+o3-delikte-nokta	ÖLDÜ	(O2: eksik dakikayla nokta; ilk koşuda çapa 2 → bağlamlı çapayla ayrı koşu)
+o4-kapi-yok	ÖLDÜ	(O5: P18 spot kapısı atlanır)
+o5-pencere-sifirlanmaz	ÖLDÜ	(O2: önceki pencereden toplar)
+o6-acilis-sinanmaz	ÖLDÜ	(O1: başka açılışlı satır oluşan sayılır)
+o7-sembol-kayik	ÖLDÜ	(O4: her sembole ilk sembolün oluşanı)
+öldü 7 / 7 · derlenmeyen 0 · sağ kalan 0

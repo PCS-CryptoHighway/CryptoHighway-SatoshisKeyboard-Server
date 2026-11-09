@@ -243,7 +243,7 @@ import {
   type AkisSabitleri,
   type AkisTurDurumu,
 } from './kalip/akis';
-import { akisPiyasa, varsayilanAkisOkuyuculari, type AkisOkuyuculari, type AkisPiyasaSatiri } from './p18.okuma';
+import { akisOlusanNoktasi, akisPiyasa, varsayilanAkisOkuyuculari, type AkisOkuyuculari, type AkisPiyasaSatiri } from './p18.okuma';
 import { sureSabitleri, yarimTurSuresi } from './kalip/sure.tavani';
 import { olusanOlcu, p16Piyasa, varsayilanP16Okuyuculari, type P16Okuyuculari } from './p16.okuma';
 import { FarkOkumasiSuruyor, MUM_GECIKME_MS, aralikMs, sonHazirMumMs } from './mum.service';
@@ -2232,7 +2232,8 @@ export function akisEkiKur(o: AkisOkuyuculari): KalipEki {
     },
     /**
      * P18 nöbeti (pilot kare 2): sembol başına son 60 dk 1m (fiyat çizgisi) + pencere şeritleri (her 15m başında 0) · oluşan pencerenin
-     * ATR'si · son 5 pencerenin hükmü (gizlilikle). Oluşan dakikanın kısmi noktası kapanmış-mum okuyucusundan gelmez → `olusan` null.
+     * ATR'si · son 5 pencerenin hükmü (gizlilikle). Y1-a: oluşan dakikanın kısmi noktası AYRI okuyucudan (`o.olusan`, oluşan mum)
+     * gelir ve yalnız `olusan`a gider; şerit, mumlar ve hükümler kapanmış-mum okuyucusundan değişmeden kalır.
      */
     async bekleme(b) {
       const c = akisSabitleri(b.sabitler);
@@ -2240,7 +2241,11 @@ export function akisEkiKur(o: AkisOkuyuculari): KalipEki {
       const satirlar = [];
       for (const sym of c.semboller) {
         const hazir1 = sonHazirMumMs('1m', b.simdiMs);
-        const [m1, p] = await Promise.all([o.fark(sym, '1m', hazir1 - 59 * c.iv1Ms, 60, b.simdiMs).catch(() => null), akisPiyasa(c, o, sym, b.simdiMs)]);
+        const [m1, p, ol] = await Promise.all([
+          o.fark(sym, '1m', hazir1 - 59 * c.iv1Ms, 60, b.simdiMs).catch(() => null),
+          akisPiyasa(c, o, sym, b.simdiMs),
+          o.olusan ? o.olusan(sym, '1m', b.simdiMs).catch(() => null) : Promise.resolve(null),
+        ]);
         if (!m1 && !p) continue;
         let toplam = 0;
         const serit = (m1 ?? []).map((m) => {
@@ -2254,7 +2259,7 @@ export function akisEkiKur(o: AkisOkuyuculari): KalipEki {
           atr: p?.atr ?? null,
           mumlar: (m1 ?? []).map((m) => ({ dakikaMs: m.acilisMs, o: Number(m.o), h: Number(m.h), l: Number(m.l), c: Number(m.c) })),
           serit,
-          olusan: null,
+          olusan: akisOlusanNoktasi(c, m1 ?? [], ol),
           hukumler: p ? p.satirlar.filter(acikSatir(c, b.simdiMs, etkin)).slice(-5) : [],
         });
       }

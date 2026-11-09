@@ -622,6 +622,51 @@ export function farkOkuyucu(
   };
 }
 
+// ─── Y1-a · OLUŞAN MUM OKUYUCUSU (Y1-AKIS-ISCISI-NOTU-2026-11-10 §2 A; orkestra «ilerle» 11-10) ───
+
+/**
+ * Binance `klines` cevabının son satırı OLUŞAN mumdur: `v` ve alan 9 (taker alış) o ana kadarki gerçek kısmi değerdir.
+ * Bu okuyucu YALNIZ o satırı verir ve `farkOkuyucu`dan AYRIDIR: kapanmış mum okuması, önbelleği ve kart ölçüsü
+ * (`akisKartOlcusu`) buna hiç dokunmaz — oluşan değer ölçüye karışmaz, yalnız nöbet şeridinin `olusan` noktasına gider.
+ *
+ * Önbellek: anahtar `sembol|aralık|açılış|⌊simdi / OLUSAN_ONBELLEK_MS⌋` — aynı 2 sn diliminde N istemci tek istek
+ * (Binance yükü N'den bağımsız; 3 sembol × 30/dk × ağırlık 2 ≈ 180/dk tavanı). Boş sonuç da (bütçe kapalı, ağ hatası)
+ * o dilimde tutulur: aynı dilimde yeniden ağa gidilmez. Sembol-aralık başına yalnız son dilim tutulur.
+ */
+export const OLUSAN_ONBELLEK_MS = 2_000;
+
+export interface OlusanOkuyucu {
+  /** `simdiMs` anını içeren oluşan mum; borsa o mumu vermediyse (henüz işlem yok, delik, bütçe, ağ) null. Uydurmaz. */
+  oku(sembol: string, aralik: string, simdiMs: number): Promise<FarkMumu | null>;
+}
+
+/** Varsayılan kaynak: P18 fark kapısı (`P18_SPOT_TAVANI`), ayrı ad `p18-olusan` (sayaç logunda ayırt edilir). */
+export function olusanKaynagi(butce: MumButcesi | null = spotMumButcesi(P18_SPOT_TAVANI, 'p18-olusan')): FarkKaynagi {
+  return binanceFarkKaynagi(KLINES_KAYNAK_URL, butce);
+}
+
+export function olusanOkuyucu(kaynak: FarkKaynagi = olusanKaynagi(), ayar: { omurMs?: number } = {}): OlusanOkuyucu {
+  const omurMs = ayar.omurMs ?? OLUSAN_ONBELLEK_MS;
+  const son = new Map<string, { dilim: string; p: Promise<FarkMumu | null> }>();
+  return {
+    oku(sembol, aralik, simdiMs) {
+      const ms = iv(aralik);
+      if (!Number.isSafeInteger(simdiMs) || simdiMs < 0) throw new RangeError(`train: oluşan mum anı ${simdiMs}`);
+      const acilis = simdiMs - (simdiMs % ms);
+      const yer = `${sembol}|${aralik}`;
+      const dilim = `${acilis}|${Math.floor(simdiMs / omurMs)}`;
+      const v = son.get(yer);
+      if (v && v.dilim === dilim) return v.p.then((m) => (m ? { ...m } : null));
+      const p = kaynak
+        .getir(sembol, aralik, acilis, 1)
+        .then((g) => g?.find((m) => m.acilisMs === acilis) ?? null)
+        .catch(() => null);
+      son.set(yer, { dilim, p });
+      return p.then((m) => (m ? { ...m } : null));
+    },
+  };
+}
+
 /** X103: tik beklediği sürede biten okuma yok; kart bu tikte deneme yazmaz, sonraki tikte aynı okumayı yeniden sorar. */
 export class FarkOkumasiSuruyor extends Error {
   constructor() {
