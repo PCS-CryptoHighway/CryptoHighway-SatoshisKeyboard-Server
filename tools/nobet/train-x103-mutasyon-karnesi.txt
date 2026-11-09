@@ -1,0 +1,13 @@
+X103 mutasyon · 2026-11-09 · tests/sk/sk-train-p18-db.test.ts · her mutant tek tek, tsc + test-izole.sh · ÖLDÜ yalnız kırmızı test sayısıyla
+a01-bekleme-tiki-tutar	ÖLDÜ
+a03-suruyor-null-sayilir	ÖLDÜ
+a04-her-tik-yeni-okuma	ÖLDÜ
+a05-teslim-silinmez	ÖLDÜ
+a06-tavan-yok	ÖLDÜ
+a07-tavan-erken	ÖLDÜ
+a08-kardes-tavan-kacar	ÖLDÜ
+a09-sahipsiz-atilmaz	ÖLDÜ
+a10-red-yutulmaz	ÖLDÜ
+a11-eski-zaman-asimi	ÖLDÜ
+a02-suruyor-deneme-yazar	ÖLDÜ
+toplam 11/11 öldü · a02 çapası derlenir biçime çevrilip ayrı koşuldu

@@ -1,5 +1,12 @@
 # DURUM — Server
 
+## 2026-11-09 · 533 · X103 — P18 fark okuması bekleyen tikini tutmaz (K1 ABD açılışı kökü) · dal `sk-x103` ← sk fe8c602a · **iniş orkestranın**
+- **Kök:** ilk deneme kapanış + 5 sn'de; okuma `BEKLEYEN_ZAMAN_ASIMI_MS` 3 sn'de null dönüyor, kart 30 sn sonraki denemede önbellekten geçiyordu (p95 36 sn, `OLCUM-P18-YUK-2026-11-08.md`). 3 sn'lik tik P10'u da 2078 ms'ye dek geride bırakıyordu.
+- **Düzeltme:** `mum.service.ts › tikTutmayanFark`: okuma tik başına 250 ms bekler (`BEKLEYEN_FARK_BEKLEME_MS`), bitmediyse `FarkOkumasiSuruyor` → `akisEki` adım döndürmez, deneme yazılmaz, yeni ağ isteği açılmaz; sonuç bir kez teslim edilir. Null teslimi bugünkü gibi deneme + 30 sn dinlenme. Bitmeyen okuma 15 sn tavanda (`BEKLEYEN_FARK_TAVAN_MS`) «cevap yok»: VOID tavanı kapanmaz. `BEKLEYEN_ZAMAN_ASIMI_MS` ve P10 yolu, 8/tik bütçesi değişmedi. Host değişmedi. Yanıt şekli değişmedi.
+- **Yan etki:** askıdaki okumada tek deneme en çok 15 sn gecikir; 10 deneme ∧ 5 dk tavanı korunur, VOID biraz geç düşebilir.
+- **Kanıt:** `sk-train-*` hedefli 71/71 dosya, 2022/2022 · mutasyon 11/11 (`tools/nobet/train-x103-mutasyon-karnesi.txt`) · pre-push GEÇTİ.
+- **K1 (çift worker altında, etiketli, kapıya kanıt değil):** N = 1 p95 9,1 sn · **N = 50 p95 10,14 sn** · N = 200 p95 10,13 sn · P10 en çok 35 ms · tik en çok 431 ms · ağırlık en çok 86/6000. N = 50 eşiği (≤ 10 sn) 137 ms ile **KALDI**. Kalan: 1 sn bütçe sırası (+5,1 tikinde P10 8 hakkı alır, P18 +6,1'de başlar) + yaklaşık 4 sn okuma. Y8 orkestra kararı.
+- **Ortam:** `.env.test` kopyası izin kuralına takıldı (cp reddi); bu ağaçta `.env.example`ten sırsız üretildi (yerel DB/Redis, `NODE_ENV=test`). K1 koşusu `NODE_ENV=production` etiketiyle başladı (ölçüye etkisi gözlenmedi, ölçülmedi).
 ## 2026-11-09 · 542 · X93 — «piyasa takımı» tek söz · dal `sk-x93` ← 4498dfc4 · **iniş orkestranın; iOS / RN / web aynası orkestranın**
 - Onay 264b baytı (`DENETIM-TR-ONAY-264b.md` Sıradaki 1–2): `council.power.nasil[2]` · `vote.markets.nedir`. `--yaz` sonrası liste temizlendi (onay önceden okundu), mühür `x93-piyasa-takimi` T1. TR ⓘ'de «piyasa kümesi» 0.
 - **P3 sığma mandalı:** `vote.markets.nedir` TR/EN ×1,39, sayı 7 > taban 6. Mandal yalnız düşer, TR baytı onaylı; bu yüzden EN «Ranked's weekly set» → «Ranked's weekly market set», üreteç yolundan (`dogruluk.mjs` `vote.markets.nedir`, `duzeltilenAlan` 445) (ayrı commit, Onay dışı EN kararı; orkestra düşürürse pre-push kırmızıya döner).
