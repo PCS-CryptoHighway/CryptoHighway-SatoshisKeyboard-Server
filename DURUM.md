@@ -1,5 +1,13 @@
 # DURUM — Server
 
+## 2026-11-10 · 536 · X51 ölçüm + N3 onarımı — kesin borsa deliği önbelleğe girer · dal `sk-x51` ← sk fd2323ca · **iniş orkestranın; P18 okuma yolu → K1'den (17:30) önce inmeli, 17:00 sınırı**
+
+- **N1 kapalı (ölçüldü):** `binanceFarkKaynagi` ve spot `binanceMumKaynagi` ortak spot kapısında (`spotAyir` · `spotCevapYaz`: SPOT_BEKLE + 429/418 Retry-After). Üretimdeki okuyucu `farkOkuyucu()` varsayılanı = P18 tavanlı kaynak. Kanıt: `sk-train-spot-butce` D (iki okuyucu: bekleme · tavan · 429 · başlık) + `x43_spot_mutasyon.py` m02–m07. data-api ağırlığı X43'te ölçüldü (tek IP sayacı).
+- **N2 kapalı (ölçüldü):** `sk-train-fark-kaynagi` axios taklidi (parametre adları, alan 9 dizgi, tek bozuk satır → null, ağ hatası null).
+- **N3 kart yolu kapalıydı:** VOID kart bir daha okunmaz (`akisBekleyenIs` terminal → null, mutant a06; `bekleyenSuzgeci` `{etkin: true}`, mutant b06).
+- **N3 açıktı, onarıldı:** `farkOkuyucu` yalnız TAM sonucu tutuyordu. Borsa deliği taşıyan pencere hiç önbelleğe girmiyordu; nöbetin son 60 dk 1m okuması (`bekleme`) o delik 60 dk boyunca pencereden çıkana dek her yenilemede ağa gidiyordu (P18 tavanını oyuncu sayısıyla yakar). Yeni kural: aralığın hepsi kapanmış ve en yeni eksik mum kapanışından `FARK_DELIK_KESIN_MS` (30 dk) sonra da eksikse sonuç tutulur; delik dizide eksik kalır (uydurulmaz). 30 dk > P18 kartının son okuması (W + 19 dk 45 sn, test `p18.json`dan denetler) → kart sonucu değişmez. Genç delik eskisi gibi tutulmaz.
+- Testler: `sk-train-fark-okuyucu` X51 N3 4 test (tam sınır ± 1 ms · en yeni delik belirler · açık aralık tutulmaz · kart sınırı eşitsizliği). Mutasyon `tools/nobet/x51_n3_mutasyon.py` 7/7 ÖLDÜ (`x51-n3-mutasyon-karnesi.txt`).
+
 ## 2026-11-10 · 542 · X111 — Signal ekranında «Development signal snapshot» çıkmaz · dal `sk-x111` ← sk fd2323ca · **iniş orkestranın; dev DB satırının silinmesi Reader'da**
 - **Ölçüm (salt okuma):** cümle kodda yalnız yorum ve nöbette (`src/seed/start.ts:932`, `seedSignals` 10-08'de kaldırıldı; `tests/seed/tohum-gelistirici-cumlesi` G1/G2). Kaynak veri: dev DB `cryptohighway_sk` › `Mission` tek satır `seed-signal-1` (2026-09-26 20:13, uydurma 0,72/0,68/0,55). Test DB'de 0. `GET /intel/current` en yeni satırı döndürdüğü için yerel API'ye bağlı iOS/TF onu gösteriyordu. Üretim DB: ölçülemedi (erişim yok, yazılmaz).
 - **Onarım:** `mission.service.ts` › `GERCEK_SINYAL` (`seed-` önekli satır sinyal sayılmaz): oyuncu okuması (`getCurrentSignal`, dolayısıyla uygula/çalıştır), tepki (`reactToSignal`), operatör güncellemesi (`updateCurrentSignal`), panel okuması (`intel-panel.route.ts`). Gerçek sinyal yoksa 404 = dürüst boş hâl; sahte doldurma yok. Gerçek sinyal yalnız `createSignal`dan (uuid) doğar.

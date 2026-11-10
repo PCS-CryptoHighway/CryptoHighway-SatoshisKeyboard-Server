@@ -556,6 +556,13 @@ export function binanceFarkKaynagi(url: string = KLINES_KAYNAK_URL, butce: MumBu
 export const FARK_ONBELLEK_OMRU_MS = 20 * 60_000;
 /** Toplam tutulan mum tavanı (≈ 7 kısa dizgi/mum; 50 bin ≈ birkaç MB). Aşınca en eski girdi düşer. */
 export const FARK_ONBELLEK_MUM_TAVANI = 50_000;
+/**
+ * X51 N3: kapanışından bu kadar sonra hâlâ eksik olan mum borsada KESİN yoktur (gerçek delik); o deliği taşıyan sonuç da
+ * tutulur, her okumada yeniden istenmez. Sınır P18 kartının son okumasından büyüktür: pencerenin ilk dakikası W + 1 dk'da
+ * kapanır, kartın son denemesi en geç W + WIN + DUE + MUM_GECIKME + TRY_MS + RETRY ≈ W + 20 dk 45 sn → kart sonucu değişmez
+ * (`sk-train-fark-okuyucu` X51 N3 bu eşitsizliği `p18.json`dan denetler). Daha genç delik eskisi gibi tutulmaz.
+ */
+export const FARK_DELIK_KESIN_MS = 30 * 60_000;
 
 export interface FarkOkuyucu {
   /**
@@ -563,10 +570,18 @@ export interface FarkOkuyucu {
    * yalnız `sonHazirMumMs(aralik, simdiMs)`e kadar (sınır + `MUM_GECIKME_MS`) — oluşan mum ve sınırdan 5 sn geçmemiş
    * mum dönmez, yarım pencere ölçülmez. Hiçbiri henüz hazır değilse `[]` (ağa gidilmez). Borsa kaydındaki delik
    * dizide EKSİK kalır (uydurulmaz; ardışıklığı ve sayıyı çağıran sınar). Ağ hatası / bozuk gövde → null.
-   * Önbellek anahtarı `sembol|aralık|basMs|n`; yalnız TAM sonuç (n mumun hepsi kapanmış ve boşluksuz) tutulur.
+   * Önbellek anahtarı `sembol|aralık|basMs|n`; TAM sonuç (n mumun hepsi kapanmış ve boşluksuz) tutulur. X51 N3: aralığın
+   * hepsi kapanmış ve her eksik mum kapanışından `FARK_DELIK_KESIN_MS` sonra da eksikse (kesin borsa deliği) delikli sonuç da tutulur.
    */
   oku(sembol: string, aralik: string, basMs: number, n: number, simdiMs: number): Promise<FarkMumu[] | null>;
   boyut(): { girdi: number; mum: number };
+}
+
+/** X51 N3: aralığın hepsi kapanmış ve en yeni eksik mum bile kapanışından `FARK_DELIK_KESIN_MS` geçmiş mi (kesin borsa deliği). */
+function delikKesin(var_: ReadonlyMap<number, unknown>, basMs: number, n: number, ms: number, son: number, simdiMs: number): boolean {
+  if (son !== basMs + (n - 1) * ms) return false;
+  for (let t = son; t >= basMs; t -= ms) if (!var_.has(t)) return t + ms + FARK_DELIK_KESIN_MS <= simdiMs;
+  return true;
 }
 
 export function farkOkuyucu(
@@ -612,9 +627,9 @@ export function farkOkuyucu(
       const tekil = new Map<number, FarkMumu>();
       for (const m of gelen) if (m.acilisMs >= basMs && m.acilisMs <= son && (m.acilisMs - basMs) % ms === 0 && !tekil.has(m.acilisMs)) tekil.set(m.acilisMs, m);
       const sirali = [...tekil.values()].sort((a, b) => a.acilisMs - b.acilisMs);
-      if (sirali.length === n && n <= tavan && !tutulan.has(anahtar)) {
+      if ((sirali.length === n || delikKesin(tekil, basMs, n, ms, son, simdiMs)) && n <= tavan && !tutulan.has(anahtar)) {
         tutulan.set(anahtar, { mumlar: kopya(sirali), t: saat() });
-        mum += n;
+        mum += sirali.length;
         for (const k of tutulan.keys()) { if (mum <= tavan) break; dusur(k) }
       }
       return kopya(sirali);

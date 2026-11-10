@@ -4,7 +4,11 @@
  * süzülür (yarım pencere ölçülmez) · (d) bağlam: `IstemciTurBaglami.farkMumlari` + `bekleyenleriDene` bağlamı +
  * `TurOrtami.farkMumlari` seçeneği (gerçek Binance'e gidilmez) · (f) önbellek: aynı anahtarda ikinci okumada ağ yok.
  */
+import fs from 'fs';
+import path from 'path';
+
 import {
+  FARK_DELIK_KESIN_MS,
   FARK_ONBELLEK_OMRU_MS,
   FarkOkumasiSuruyor,
   MUM_GECIKME_MS,
@@ -115,6 +119,41 @@ describe('S-P18-M (c) · kapanmışlık süzgeci: oluşan mum dönmez', () => {
     expect(r!.some((m) => m.acilisMs === W + 4 * DK)).toBe(false);
     await o.oku('BTCUSDT', '1m', W, 15, simdi);
     expect(cagri).toHaveLength(2);
+  });
+
+  describe('X51 N3 · kesin delik (kapanışından FARK_DELIK_KESIN_MS sonra hâlâ eksik) tutulur, genç delik tutulmaz', () => {
+    const delikKapanis = W + 4 * DK + DK; // W + 4 dk mumunun kapanışı (+ 1 ms sonrası)
+    const oku2 = async (delik: number[], simdi: number, bas = W, n = 15) => {
+      const { k, cagri } = sahte(DK, { delik });
+      const o = farkOkuyucu(k, { saat: () => 0 });
+      const r = await o.oku('BTCUSDT', '1m', bas, n, simdi);
+      await o.oku('BTCUSDT', '1m', bas, n, simdi);
+      return { r, cagri: cagri.length, boyut: o.boyut() };
+    };
+
+    it('tam sınırda kesin: ikinci okumada ağ yok, delik dizide eksik kalır; 1 ms önce yeniden istenir', async () => {
+      const kesin = await oku2([W + 4 * DK], delikKapanis + FARK_DELIK_KESIN_MS);
+      expect([kesin.r!.length, kesin.r!.some((m) => m.acilisMs === W + 4 * DK), kesin.cagri, kesin.boyut]).toEqual([14, false, 1, { girdi: 1, mum: 14 }]);
+      const genc = await oku2([W + 4 * DK], delikKapanis + FARK_DELIK_KESIN_MS - 1);
+      expect([genc.cagri, genc.boyut]).toEqual([2, { girdi: 0, mum: 0 }]);
+    });
+
+    it('iki delikten EN YENİSİ belirler: eski delik kesin, yeni delik genç → tutulmaz', async () => {
+      const r = await oku2([W, W + 10 * DK], W + DK + FARK_DELIK_KESIN_MS + 9 * DK);
+      expect(r.cagri).toBe(2);
+    });
+
+    it('aralığın hepsi kapanmamışsa (oluşan pencereye uzanan istek) eski delik de tutulmaz', async () => {
+      const bas = W - 60 * DK;
+      const r = await oku2([bas], W + 5 * DK + MUM_GECIKME_MS, bas, 75);
+      expect([r.r!.length, r.cagri]).toEqual([64, 2]);
+    });
+
+    it('sınır P18 kartının son okumasından büyük (kart sonucu değişmez): WIN − 1 dk + DUE + gecikme + TRY_MS + RETRY < sınır', () => {
+      const p18 = JSON.parse(fs.readFileSync(path.join(__dirname, '../../src/content/sk/train/dersler/p18.json'), 'utf8')).sabitler as Record<string, { deger: number }>;
+      const kartSonu = p18.WIN_MS!.deger - DK + p18.DUE_MS!.deger + MUM_GECIKME_MS + p18.TRY_MS!.deger + p18.RETRY_MS!.deger;
+      expect([kartSonu, FARK_DELIK_KESIN_MS > kartSonu]).toEqual([19 * DK + 45_000, true]);
+    });
   });
 
   it('ağ hatası → null (tutulmaz); hizasız pencere ve tavan dışı n RangeError', async () => {

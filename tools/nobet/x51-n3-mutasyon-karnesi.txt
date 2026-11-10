@@ -1,0 +1,9 @@
+X51 N3 · 2026-11-10 · kesin delik önbelleği · koşucu test-izole.sh (ÖLDÜ yalnız «Tests: n failed») · hedef sk-train-fark-okuyucu + sk-train-p18-db · taban fd2323ca
+n01-her-delik-tutulur	ÖLDÜ
+n02-delik-hic-tutulmaz	ÖLDÜ
+n03-sinir-kati	ÖLDÜ
+n04-acik-aralik-tutulur	ÖLDÜ
+n05-en-eski-delik-belirler	ÖLDÜ
+n06-mum-sayisi-n	ÖLDÜ
+n07-sinir-kart-icinde	ÖLDÜ
+öldü 7 / 7
