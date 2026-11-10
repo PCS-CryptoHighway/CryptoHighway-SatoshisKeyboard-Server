@@ -35,12 +35,12 @@
   },
   "profile.card": {
    "baslik": "İmzalı işlemler",
-   "nedir": "Kapanmış işlemlerin; her sayı denetlenebilir.",
+   "nedir": "Kapanmış işlemlerin; imzalı kayıttaki her sayı denetlenebilir.",
    "nasil": [
-    "Her işlem kapandığı anda oyun sunucusu tarafından imzalanır.",
-    "İmzalanan: piyasa, yön, kaldıraç, teminat, büyüklük, giriş ve çıkış fiyatı, açılış ve kapanış zamanı, kapanış nedeni, ödeme ve net PnL.",
+    "Oyun sunucusu işlemi kapandığı anda imzalar; sunucunun imza anahtarı yokken kapanan işlem imzasız kalır ve sonradan da imzalanmaz.",
+    "İmza şunları kapsar: piyasa, yön, kaldıraç, teminat, büyüklük, giriş ve çıkış fiyatı, açılış ve kapanış zamanı, kapanış nedeni, ödeme ve net PnL.",
     "Verify her imzayı telefonunda yeniden hesaplar. İmzalı bir sayıyı değiştirirsen imzası tutmaz.",
-    "Yüzde PnL, Fun ya da Ranked etiketi, hediye maliyet işareti ve maliyet toplamı da imzalıdır.",
+    "Yüzde PnL, Fun ya da Ranked etiketi, hediye maliyet işareti ve maliyet toplamı da imzanın kapsamındadır.",
     "Yalnız kapanmış işlemler listelenir."
    ],
    "prototip": "Oyun sunucusunda Ed25519 ile imzalanır; telefonun her imzayı sunucunun açık anahtarıyla kendisi denetler."

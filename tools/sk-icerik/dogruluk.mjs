@@ -1837,7 +1837,7 @@ export const DUZELTMELER = {
       },
       nedir: {
         once: 'A card you can share where every number can be checked.',
-        sonra: 'Your closed trades, where every number can be checked.',
+        sonra: 'Your closed trades, where every number on a signed record can be checked.', // Onay 266 (X110): K4 imzasız kayıt
       },
       nasil: {
         once: [
@@ -1848,10 +1848,10 @@ export const DUZELTMELER = {
           'Only closed trades are on the card.',
         ],
         sonra: [
-          'Each trade is signed by the game server the moment it closes.',
-          'Signed: market, side, leverage, margin, size, entry and exit price, open and close time, close reason, payout and net PnL.',
+          'The game server signs a trade the moment it closes; a trade that closes while the server has no signing key stays unsigned and is never signed later.', // Onay 266: terminal.imza.ts K4
+          'A signature covers: market, side, leverage, margin, size, entry and exit price, open and close time, close reason, payout and net PnL.', // Onay 266
           'Verify recomputes every signature on your phone. Change a signed number and its signature fails.',
-          'Percent PnL, the Fun or Ranked label, the gifted-costs flag and the cost total are signed as well.',
+          'Percent PnL, the Fun or Ranked label, the gifted-costs flag and the cost total are covered by the signature too.', // Onay 266
           'Only closed trades are listed.',
         ],
       },
