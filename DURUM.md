@@ -1,5 +1,12 @@
 # DURUM — Server
 
+## 2026-11-10 · X118 (Server) — margin tek söz «teminat»: ajan üç satırı · dal `sk-x118-teminat` (taban `origin/sk` 36392d37) · Onay 268 · orkestra ba8dd763 · **push orkestrada**
+
+- **TR baytı (EN değişmedi):** `ajan:likMesafesi` «… %1'lik hareket teminatın %{{p3}}'si.» · `ajan:kopyalandi` «… teminat ve tuş senin.» · `ajan:sozluk.liquidation` «Likidasyon teminatın bittiği fiyattır. …». Plan §0.3 rol kuralı: etiket/form her yüzeyde TEMİNAT (`terminal:marjin`, `m3:piyasa.teminat`); «marj» yalnız bu üç satırdaydı.
+- **Onay 268:** öneri `../ONAY-268-ONERI.md`, bağımsız okuma `../DENETIM-TR-ONAY-268.md` (546'nın arka plan ajanı, yazmayan) 1–3 ONAY.
+- **iOS aynası sonraki dalga:** `i18n-tohum --denetle --ref 099067d8` → fark 0 · iOS geride `tr/ajan.json` 3 (beklenen; iOS derleme hakkı dolu). iOS'ta ayrıca `pro.position.marginBurn` «Marj Kaybı» → «Teminat Kaybı», `tpsl.hint.noRoom` «marjının» → «teminatının» (Onay 268 B 7–8 ONAY, yazılmadı) · RN `locales/tr.json` `margin` «Marjin» → «Teminat» (B 9 ONAY, yazılmadı).
+- **Kanıt:** manifest yazıldı (bekleyen 0 · onaysız 0) · ek_391 ✅ (136/136). Jest koşulmadı (test DB kilidi; yalnız TR değeri değişti).
+
 ## 2026-11-10 · 536 · X51 ölçüm + N3 onarımı — kesin borsa deliği önbelleğe girer · dal `sk-x51` ← sk fd2323ca · **iniş orkestranın; P18 okuma yolu → K1'den (17:30) önce inmeli, 17:00 sınırı**
 
 - **N1 kapalı (ölçüldü):** `binanceFarkKaynagi` ve spot `binanceMumKaynagi` ortak spot kapısında (`spotAyir` · `spotCevapYaz`: SPOT_BEKLE + 429/418 Retry-After). Üretimdeki okuyucu `farkOkuyucu()` varsayılanı = P18 tavanlı kaynak. Kanıt: `sk-train-spot-butce` D (iki okuyucu: bekleme · tavan · 429 · başlık) + `x43_spot_mutasyon.py` m02–m07. data-api ağırlığı X43'te ölçüldü (tek IP sayacı).
