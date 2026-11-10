@@ -318,6 +318,16 @@ const reconcileSignalPositions = async (params: {
 };
 
 
+/**
+ * X111 (2026-11-10): tohum doğumlu sinyal satırı oyuncuya sinyal diye sunulmaz. Tam tohumun eski `seedSignals` adımı
+ * (2026-10-08'de kaldırıldı, `src/seed/start.ts:932`) `Mission`'a `seed-signal-1` yazıyordu («Development signal snapshot
+ * for integration tests.», uydurma 0,72 / 0,68 / 0,55); o satır dev DB'de hâlâ duruyor (11-10 salt okundu) ve en yeni satır
+ * olduğu için `GET /intel/current` onu yayınlıyordu. Gerçek sinyal yalnız `createSignal`dan (uuid kimlik) doğar; `seed-`
+ * önekli satır hiçbir okumada sayılmaz → gerçek sinyal yoksa 404 (dürüst boş hâl). Satırın silinmesi Reader'da.
+ */
+export const TOHUM_SINYAL_ONEKI = 'seed-';
+export const GERCEK_SINYAL: Prisma.MissionWhereInput = { NOT: { id: { startsWith: TOHUM_SINYAL_ONEKI } } };
+
 export const createSignal = async (data: unknown) => {
   try {
     const parsed = validate(createSignalCommandSchema, data);
@@ -382,6 +392,7 @@ export const updateCurrentSignal = async (data: unknown) => {
     ensurePermission('signal/CREATE', { allowRoles: ['ADMIN'] });
 
     const currentSignal = await prisma.mission.findFirst({
+      where: GERCEK_SINYAL,
       orderBy: { createdAt: 'desc' },
       include: { assets: true },
     });
@@ -484,6 +495,7 @@ export const getCurrentSignal = async (locale?: string) => {
     ensurePermission('signal/READ', { allowRoles: ['ADMIN', 'USER'] });
     logger.debug('signal.get.current.start');
     const result = await prisma.mission.findFirst({
+      where: GERCEK_SINYAL,
       orderBy: {
         createdAt: 'desc',
       },
@@ -928,7 +940,7 @@ export const applySignal = async (userId: string) => {
 
 export const reactToSignal = async (userId: string, signalId: string, emoji: string) => {
   try {
-    const signal = await prisma.mission.findUnique({ where: { id: signalId } });
+    const signal = await prisma.mission.findFirst({ where: { AND: [{ id: signalId }, GERCEK_SINYAL] } });
     if (!signal) throw new HttpError(404, 'Signal not found');
 
     const reaction = await prisma.$transaction(async tx => {

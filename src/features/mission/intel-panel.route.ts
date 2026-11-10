@@ -34,7 +34,7 @@ import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { HttpError } from '../../core/types/error';
 import { setSecureContext } from '../../core/config/context';
-import { createSignal, updateCurrentSignal } from './mission.service';
+import { GERCEK_SINYAL, createSignal, updateCurrentSignal } from './mission.service';
 import { panelGirdisiniDogrula, type PanelGirdi } from './intel-panel.dogrula';
 import { panelHtml } from './intel-panel.html';
 
@@ -129,6 +129,7 @@ router.get('/intel/current', async (req, res, next) => {
   try {
     kapi(req as never);
     const sinyal = await prisma.mission.findFirst({
+      where: GERCEK_SINYAL, // X111: tohum satırı formu doldurmaz
       orderBy: { createdAt: 'desc' },
       include: { assets: { orderBy: { percentage: 'desc' } } },
     });

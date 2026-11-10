@@ -1,0 +1,8 @@
+X111 · tohum sinyali yayınlanmaz — elle mutasyon karnesi (2026-11-10, 542, Server sk-x111 ← fd2323ca)
+Koşu: ENV_DOSYASI=<.env.test> python3 tools/nobet/tohum_sinyal_mutasyon.py <kök> · hedef tests/mission/tohum-sinyal-yayinlanmaz.test.ts (DB, kilit altında)
+t1-oyuncu-suzgecsiz	ÖLDÜ
+t2-tepki-suzgecsiz	ÖLDÜ
+t3-guncelleme-suzgecsiz	ÖLDÜ
+t4-panel-suzgecsiz	ÖLDÜ
+t5-onek-kayik	ÖLDÜ
+öldü 5 / 5 · derlenmeyen 0 · sağ kalan 0
