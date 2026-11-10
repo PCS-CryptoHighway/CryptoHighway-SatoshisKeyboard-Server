@@ -63,6 +63,7 @@
  "hata.ROUND_CLOSED": "This round is already closed.",
  "hata.CAMPAIGN_CLOSED": "This campaign has already ended.",
  "hata.INVALID_DECISION": "That choice is not valid for this round.",
+ "hata.ESZAMANLI": "The campaign changed in the meantime. Nothing was saved. Try again.",
  "etiket.funding": "FUNDING",
  "etiket.teminattan": "FROM MARGIN",
  "etiket.kisiselSure": "YOUR SIGNAL-TO-ENTRY TIME",

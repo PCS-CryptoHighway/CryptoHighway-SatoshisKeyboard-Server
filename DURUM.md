@@ -1,5 +1,12 @@
 # DURUM — Server
 
+
+## 2026-11-10 · 547 · X58 N2 — eşzamanlı tur isteğinin cevabına söz: `train:hata.ESZAMANLI` (Onay 271) · dal `sk-x58n2-547` ← sk 52710750 · **iniş orkestranın; iOS aynası aynı dal adıyla (iOS sk d619cd89)**
+
+- Ölçüm: eşzamanlı bölge/kart isteğinin dürüst cevabı 409 değil **400 `INVALID_DECISION` + `details.neden` ESZAMANLI** (`tur.service.ts` `turAc`, ANLIK_DENEME tavanı; `sk-train-k.test.ts:1299`). P04 · P17 · P18 (`anlikImzasi`) üçü. iOS bunu genel «Bu seçim bu tur için geçerli değil.» satırına düşürüyordu.
+- Onay 271 (`ONAY-271-ONERI.md` → `DENETIM-TR-ONAY-271.md`, başka göz): **DÜZELT** — değişen şey sefer (imza seferin bütün turları), «bu arada» = «while deciding». Okuyucunun baytı aynen: EN «The campaign changed in the meantime. Nothing was saved. Try again.» · TR «Sefer bu arada değişti. Hiçbir şey kaydedilmedi. Yeniden dene.»
+- `train.json` EN+TR `hata.ESZAMANLI` (`hata.INVALID_DECISION` altına) · manifest 1950 → 1951 (train 966) · mühür `sk-train-etiket` «onay 271» TR `42e375398a01` · EN `071f886b9233`; iki defterde de değil (onaysız 0).
+- Koşu: `sk-train-etiket` 204/204 · `sk-train-icerik` 51/51 · `i18n-tohum --denetle` fark 0 (iOS ayna ihlal 0) · `sk_i18n_parite_guard` 1951/1951 · `sk_train_icerik_guard` temiz. Davranış kodu değişmedi.
 ## 2026-11-10 · X120 (Server) — ⓘ «NFT» basma rolü «zincirde basılı eşya» · dal `sk-x120-zincir` (taban `origin/sk` c8e9bcec) · Onay 269 · orkestra ba8dd763 · **push orkestrada**
 
 - **Ev burası:** orkestranın RN'de işaret ettiği ⓘ satırları RN `bilgi-ayna`, iOS `ayna.py`, web `info-tr-al` ile Server `info-tr`'den iner (dört yüzey 19/19 aynı bayt, okuyucu ölçtü). Yazım burada.

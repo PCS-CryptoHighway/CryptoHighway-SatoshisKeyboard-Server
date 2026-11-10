@@ -820,6 +820,19 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     expect([manifest.i18n.onaysiz.tr.filter(bu), SOZ_374_I18N_ONAYSIZ.filter(bu)]).toEqual([[], []]);
   });
 
+  it('onay 271: eşzamanlı tur isteğinin cevabı `hata.ESZAMANLI` (X58 N2) TR + EN okuyucunun baytında; iki defterde de değil', () => {
+    // `DENETIM-TR-ONAY-271.md` (başka göz): DÜZELT — değişen şey sefer (anlık imzası seferin bütün turları), «bu arada» = sunucunun
+    // «while deciding»i; okuyucunun baytı aynen. Cevap: 400 INVALID_DECISION · details.neden ESZAMANLI (`tur.service.ts` `turAc`).
+    const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
+    const ks = ['hata.ESZAMANLI'];
+    const muhur = (j: Record<string, string>) => sha(JSON.stringify(ks.map((k) => [k, j[k]])));
+    expect([muhur(TR), muhur(EN)]).toEqual(['42e375398a01', '071f886b9233']);
+    expect([TR['hata.ESZAMANLI'], EN['hata.ESZAMANLI']]).toEqual(['Sefer bu arada değişti. Hiçbir şey kaydedilmedi. Yeniden dene.', 'The campaign changed in the meantime. Nothing was saved. Try again.']);
+    const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
+    const bu = (k: string) => ks.includes(k.replace(/^train:/, ''));
+    expect([manifest.i18n.onaysiz.tr.filter(bu), SOZ_374_I18N_ONAYSIZ.filter(bu)]).toEqual([[], []]);
+  });
+
   it('onay 249: P01 · P11 tur olay cümleleri (X56-S) 7 satır TR + EN onaylı baytta (tek mühür, pilot kare 2 `#son2` baytı); defter boş', () => {
     // `DENETIM-TR-ONAY-249.md` (başka göz): 7/7 ONAY, bayt aynen. Mühür = sha256[:12] of JSON [[anahtar, değer], …] liste sırasıyla.
     const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);

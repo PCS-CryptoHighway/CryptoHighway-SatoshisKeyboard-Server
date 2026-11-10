@@ -63,6 +63,7 @@
  "hata.ROUND_CLOSED": "Bu tur zaten kapandı.",
  "hata.CAMPAIGN_CLOSED": "Bu sefer zaten bitti.",
  "hata.INVALID_DECISION": "Bu seçim bu tur için geçerli değil.",
+ "hata.ESZAMANLI": "Sefer bu arada değişti. Hiçbir şey kaydedilmedi. Yeniden dene.",
  "etiket.funding": "FONLAMA",
  "etiket.teminattan": "TEMİNATTAN",
  "etiket.kisiselSure": "SİNYALDEN GİRİŞE SÜREN",
