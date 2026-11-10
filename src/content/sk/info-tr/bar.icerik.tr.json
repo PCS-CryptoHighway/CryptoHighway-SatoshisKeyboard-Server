@@ -30,8 +30,8 @@
    "baslik": "H2O · Su",
    "nedir": "Tasarım, henüz oyunda değil: klavyendeki AI'ı soğutan su, Solana'da sabit arzlı bir SPL token.",
    "nasil": [
-    "Bugün Scroll ve kozmetik paketlerine harcanır. Tasarım, henüz oyunda değil: Ranked bataryalarını ve eşyaları NFT olarak basmak.",
-    "Tasarım, henüz oyunda değil: harcanan H2O'nun hazineye dönüp yeniden satılması ya da Fun ödülü olarak ödenmesi; ağ ücretleri ve NFT basım maliyetinin şirkete gitmesi.",
+    "Bugün Scroll ve kozmetik paketlerine harcanır. Tasarım, henüz oyunda değil: Ranked bataryaları ve eşyaların zincirde basımı.",
+    "Tasarım, henüz oyunda değil: harcanan H2O'nun hazineye dönüp yeniden satılması ya da Fun ödülü olarak ödenmesi; ağ ücretleri ve zincirde basım maliyetinin şirkete gitmesi.",
     "Bugün başlangıç paketinden (40 H2O), günlük kesimin Fun ve Arcade tablolarından, ödüllü reklamdan (2 H2O, günde en çok 3) ve App Store satın almalarından (üç paket) kazanılır. Tasarım, henüz oyunda değil: öteki Fun modülü tabloları ve lansmanın Rewards Hub kampanyası."
    ],
    "prototip": "Oyun sunucusunda yüzde birlerle tutulan, iki ondalıkla gösterilen oyun içi bir bakiye, örneğin 1,25 H2O: başlangıç paketi 40 H2O ekler; günlük kesim, ödüllü reklam ve App Store satın almaları ekler; Scroll ve kozmetik paketleri harcar, H2O ile açılan paket H2O ile geri satılır. Hesabında kalır: öteki oyunculara ya da Item Terminal'de satılamaz. Solana token sürümü henüz oyunda değil.",
@@ -44,7 +44,7 @@
    "nedir": "İlk 30 dakikanda ödünç aldığın klavyeler.",
    "nasil": [
     "0. dakikada Paragon, 10. dakikada Ancient, 20. dakikada Legendary.",
-    "Yalnız Fun modüllerinde geçerli. NFT değiller; satılamaz, reforge edilemez.",
+    "Yalnız Fun modüllerinde geçerli. Zincirde basılı değiller; satılamaz, reforge edilemez.",
     "Ranked'in KEYS kulvarlarına sayılmazlar, çünkü sybil savunması Reforge bedelidir.",
     "30. dakikada kor olup Quantum Reforge'a geri akarlar: “Geri mi istiyorsun? Reforge et.”",
     "Sonrasında rehber her birini günde bir kez beş dakikalığına geri ödünç verir; bu çip onu da sayar."

@@ -10,7 +10,7 @@
     "LASER: tuşlarda lazer hedefleri yanar, sönmeden basarsın. Üst üste isabet kombo penceresini genişletir.",
     "Odak: tek bir coin için kilitli, süreli ve yoğun bir işlem seansı.",
     "Kombo iyileştikçe düşüş oranı artar: gold ve LFK eşyaları düşer.",
-    "LFK eşyalarının yalnız LFK içinde çalışan pasif ve aktif güçleri var; + seviye ve Reforge Quantum Reforge'un zarını kullanır. Tasarım, henüz oyunda değil: H2O ile NFT'ye çevirme.",
+    "LFK eşyalarının yalnız LFK içinde çalışan pasif ve aktif güçleri var; + seviye ve Reforge Quantum Reforge'un zarını kullanır. Tasarım, henüz oyunda değil: H2O ile zincirde basılı eşyaya dönüştürme.",
     "Kendi tablosu günün en iyi puanını sıralar. Yalnız Fun. Deneme klavyeleri de sürdükleri sürece burada sayılır. Tasarım, henüz oyunda değil: tablonun H2O, gold ve kozmetik ödemesi."
    ],
    "prototip": "Oyun sunucusunda: LASER koşuları ve odak seansları açık. Her koşu girdilerinden yeniden oynanır; gold ve eşyalar bitişte işlenir. CryptoHighway'in kendi Laser Focus Again'i ayrı bir oyundur.",
@@ -93,11 +93,11 @@
     "Her birinin bir pasif, bir aktif ve bir ikincil gücü var.",
     "Nadirlik pasifi çarpar: sıradan 1x, nadir 1,25x, destansı 1,5x, kalıntı 2x. Her + pasif ve ikincil güçleri %4 güçlendirir; aktif değişmez.",
     "Üç yuva. Yeni eşya ilk boş yuvaya girer.",
-    "Düşen eşya sezonunu ve klavyelerin ve kozmetiklerinle ortak sayılan bir seri numarasını taşır. Tasarım, henüz oyunda değil: ikisinin NFT'ye taşınması."
+    "Düşen eşya sezonunu ve klavyelerin ve kozmetiklerinle ortak sayılan bir seri numarasını taşır. Tasarım, henüz oyunda değil: ikisinin zincirde basılı eşyaya taşınması."
    ],
    "prototip": "Oyun içi eşya türleri ve değerleri.",
    "dengeler": [
-    "NFT'ye çevrilmemiş eşya satılamaz."
+    "Zincirde basılmamış eşya satılamaz."
    ]
   },
   "lfa.powers": {

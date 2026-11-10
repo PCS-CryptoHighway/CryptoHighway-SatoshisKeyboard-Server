@@ -69,7 +69,7 @@
     "Ancient ya da üstünü yapan birleşme bir tane düşürebilir: Ancient %2, Legendary %5, Ancient Legendary %12, Primal %25, Primal Ancient Legendary %60 (oyun içi).",
     "Üst kademeler daha nadir kozmetik atar.",
     "Ancient ya da üstünü yapan ilk birleşmen hep bir tane düşürür (oyun içi kural).",
-    "Kozmetik oyun bitince envanterine oyun içi eşya olarak iner. Tasarım, henüz oyunda değil: H2O ile NFT'ye çevrilmesi."
+    "Kozmetik oyun bitince envanterine oyun içi eşya olarak iner. Tasarım, henüz oyunda değil: H2O ile zincirde basılı eşyaya dönüştürülmesi."
    ],
    "prototip": "Oyun sunucusunda: atış oyunun yeniden oynanırken sunucu tohumuyla yapılır, kozmetik oyun bitince envanterine eklenir. Geçersiz oyun bir şey düşürmez."
   },

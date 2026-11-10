@@ -1,5 +1,13 @@
 # DURUM — Server
 
+## 2026-11-10 · X120 (Server) — ⓘ «NFT» basma rolü «zincirde basılı eşya» · dal `sk-x120-zincir` (taban `origin/sk` c8e9bcec) · Onay 269 · orkestra ba8dd763 · **push orkestrada**
+
+- **Ev burası:** orkestranın RN'de işaret ettiği ⓘ satırları RN `bilgi-ayna`, iOS `ayna.py`, web `info-tr-al` ile Server `info-tr`'den iner (dört yüzey 19/19 aynı bayt, okuyucu ölçtü). Yazım burada.
+- **TR baytı (EN değişmedi), 7 alan:** `bar.h2o.nasil[0]` «… Ranked bataryaları ve eşyaların zincirde basımı.» · `bar.h2o.nasil[1]` «… zincirde basım maliyetinin …» · `bar.trial.nasil[1]` «… Zincirde basılı değiller; …» · `lfa.page.nasil[3]` «… H2O ile zincirde basılı eşyaya dönüştürme.» · `lfa.items.nasil[4]` «… zincirde basılı eşyaya taşınması.» · `lfa.items.dengeler[0]` «Zincirde basılmamış eşya satılamaz.» · `mf.drops.nasil[3]` «… zincirde basılı eşyaya dönüştürülmesi.»
+- **Onay 269** (`../ONAY-269-ONERI.md` → `../DENETIM-TR-ONAY-269.md`, 546'nın arka plan ajanı, yazmayan): A ONAY 4 + DÜZELT 1 (A1 okuyucunun baytı) · B aynı rol 2 (B3, B4 okuyucunun baytı) · ayrı rol 12 aynen (prestij/kozmetik NFT ödülü, cüzdan, kasa, manip).
+- **Mühür:** `info-tr-onay --yaz` 7 alanı onaysıza yazdı; Onay 269 okuduğu için defter elle `[]` (Onay 76 emsali); `--denetle` rc 0 · onaysız 0. ek_391 ✅.
+- **Aynalar:** RN aynı dalgada (`RN-546-x120`); iOS `ayna.py --i18n`/bilgi ve web `info:al` sonraki dalga.
+
 ## 2026-11-10 · X118 (Server) — margin tek söz «teminat»: ajan üç satırı · dal `sk-x118-teminat` (taban `origin/sk` 36392d37) · Onay 268 · orkestra ba8dd763 · **push orkestrada**
 
 - **TR baytı (EN değişmedi):** `ajan:likMesafesi` «… %1'lik hareket teminatın %{{p3}}'si.» · `ajan:kopyalandi` «… teminat ve tuş senin.» · `ajan:sozluk.liquidation` «Likidasyon teminatın bittiği fiyattır. …». Plan §0.3 rol kuralı: etiket/form her yüzeyde TEMİNAT (`terminal:marjin`, `m3:piyasa.teminat`); «marj» yalnız bu üç satırdaydı.
