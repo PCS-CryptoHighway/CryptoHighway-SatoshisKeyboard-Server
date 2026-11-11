@@ -1,6 +1,9 @@
 # DURUM — Server
 
 
+## 2026-11-11 · 533 · K1 temiz ABD açılışı — GEÇTİ · kod sk a2c60f4d
+- 17:30 N = 50 p95 8,19 sn · 17:45 N = 200 p95 8,20 sn (eşik 10) · P10 en çok 53 ms · ağırlık en çok 32/6000 · worker sayacı 1 · yük 9. Host: data-api p50 1,24 sn, en çok 2,13 sn. Ayrıntı `OLCUM-P18-YUK-2026-11-08.md` son bölüm.
+- Gece temiz koşusuyla birlikte S-P18-3'ün K1 şartı kapandı. Bayrak (`yayinda`) yine App Store adımını bekler; flip/seed yok.
 ## 2026-11-10 · 547 · X58 N2 — eşzamanlı tur isteğinin cevabına söz: `train:hata.ESZAMANLI` (Onay 271) · dal `sk-x58n2-547` ← sk 52710750 · **iniş orkestranın; iOS aynası aynı dal adıyla (iOS sk d619cd89)**
 
 - Ölçüm: eşzamanlı bölge/kart isteğinin dürüst cevabı 409 değil **400 `INVALID_DECISION` + `details.neden` ESZAMANLI** (`tur.service.ts` `turAc`, ANLIK_DENEME tavanı; `sk-train-k.test.ts:1299`). P04 · P17 · P18 (`anlikImzasi`) üçü. iOS bunu genel «Bu seçim bu tur için geçerli değil.» satırına düşürüyordu.
