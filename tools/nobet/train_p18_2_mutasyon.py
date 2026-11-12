@@ -38,6 +38,11 @@ MUTANTLAR = [
     ('a22-son-an-yazim-saati', KL, "sonKararMs: girdi.canli.zamanMs + c.kararMs })", "sonKararMs: simdiMs + c.kararMs })"),
     ('a23-kart-tekrari-noop-yok', KL, "  if (k.anahtar && d.kartlar.some((x) => x.anahtar === k.anahtar)) return d", "  if (k.anahtar && k.anahtar.length < 0) return d"),
     ('a24-secim-tekrari-noop-yok', KL, "  if (anahtar && d.kartlar.some((x) => x.secimAnahtari === anahtar)) return d", "  if (anahtar && anahtar.length < 0) return d"),
+    # X132 (pilot kare 4 PAY)
+    ('a25-pay-kesik-paydada', KL, "  for (const x of satirlar) if ('okuma' in x) n[x.okuma] += 1\n  const tam = n.H + n.A + n.D + n.B\n", "  for (const x of satirlar) if ('okuma' in x) n[x.okuma] += 1\n  const tam = satirlar.length\n"),
+    ('a26-pay-bos-sifir', KL, "[k, tam > 0 ? n[k] / tam : null]", "[k, tam > 0 ? n[k] / tam : 0]"),
+    ('a27-pay-yuzde', KL, "[k, tam > 0 ? n[k] / tam : null]", "[k, tam > 0 ? (100 * n[k]) / tam : null]"),
+    ('b21-pay-gizlisiz', KY, "piyasaPayi: piyasa ? akisPiyasaPayi(piyasa) : null", "piyasaPayi: okumalar.every((x) => x !== null) ? akisPiyasaPayi(okumalar.flatMap((x) => x!.satirlar)) : null"),
     # ── kayıt eki (kalip.kayit.ts) ──
     ('b01-kart-canli-sorulmaz', KY, "        if (!(await o.canli(sym, b.simdiMs))) throw", "        if (!(await o.canli(sym, b.simdiMs)) && sym === '') throw"),
     ('b02-secim-canli-tur-sembolu', KY, "      await canliKapisi(cagri.sym);", "      await canliKapisi(son.sembol);"),

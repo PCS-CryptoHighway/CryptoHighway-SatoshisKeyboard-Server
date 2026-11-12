@@ -491,6 +491,12 @@ describe('P18 · akisEki DB uçtan uca', () => {
       const r = pv[x.sym]!.find((y) => y[0] === x.W)!
       expect('kesik' in x ? null : [x.okuma, x.dX, x.pX]).toEqual([r[1], r[2], r[3]])
     }
+    // X132: PAY = okuma ÷ hükümlü pencere, tablonun AYNI satırlarından (vektörden bağımsız sayım; KESİK paydada değil)
+    const say = (rows: Array<[number, string, number, number]>) => rows.reduce((m, r) => ({ ...m, [r[1]]: (m[r[1]] ?? 0) + 1 }), {} as Record<string, number>)
+    const gorunen = Object.values(pv).flatMap((rows) => rows.filter((r) => r[0] !== sonW && r[1]))
+    const n1 = say(gorunen)
+    expect(o1.piyasaPayi).toEqual(Object.fromEntries(['H', 'A', 'D', 'B'].map((k) => [k, (n1[k] ?? 0) / gorunen.length])))
+    expect(Object.values(o1.piyasaPayi!).reduce((a: number, x) => a + (x ?? 0), 0)).toBeCloseTo(1, 12)
     // Kapanış + 9 sn'de açılan kart W = sonW (KAYIT): kapanış + DUE_MS geçse de üç sembolde gizli (etkin kart)
     await kart(sefer.id, 'ETHUSDT', 'k1')
     simdi = sonW + WIN + 10_000
@@ -505,5 +511,9 @@ describe('P18 · akisEki DB uçtan uca', () => {
     const s2 = await svc.seferAc(UID2, 'P18', 'en')
     const o3 = AkisOnizlemeDtoSemasi.parse(await svc.onizleme(UID2, s2.sefer.id, {}))
     expect([o3.piyasa!.length, o3.piyasa!.filter((x) => x.W === sonW).length]).toEqual([3 * 672, 3])
+    // X132: son pencere görününce PAY da onu sayar (gizli satır paya sızmaz, görünen satır paydan düşmez)
+    const tum = Object.values(pv).flatMap((rows) => rows.filter((r) => r[1]))
+    const n3 = say(tum)
+    expect(o3.piyasaPayi).toEqual(Object.fromEntries(['H', 'A', 'D', 'B'].map((k) => [k, (n3[k] ?? 0) / tum.length])))
   }, 120_000)
 })

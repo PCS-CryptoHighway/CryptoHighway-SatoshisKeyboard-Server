@@ -180,6 +180,18 @@ export function akisAcilisPenceresi(c: Pick<AkisSabitleri, 'winMs' | 'dueMs'>, s
  * Hüküm gizliliği (d1 E2 + K4): W'nin hükmü (okuma · dX · pX · İSABET) yalnız kapanış + DUE_MS geçmişse VE bu seferde W'nin
  * etkin kartı (PENCERE · KAYIT · CAGRI) yoksa açılır — üç sembolde birden (sembolden bağımsız).
  */
+/**
+ * X132 (KARAR 61; pilot kare 4 `renderK4` «PAY / SHARE»): piyasa tablosunda her okumanın PAYI (0–1 oran, P16 `piyasaPayi` emsali) =
+ * okuma ÷ hükümlü pencere — KESİK paydada değil, payı yok (pilot «—»); hükümlü pencere yoksa hepsi null. Yüzde biçimi ve yuvarlama
+ * istemcinin (pilot `pcS(…, 0)`). Girdi önizlemenin (gizlilik süzgecinden geçmiş) satırlarıdır: tablo ile pay aynı satırlardan.
+ */
+export function akisPiyasaPayi(satirlar: ReadonlyArray<{ okuma: AkisOkumaKodu } | { kesik: true }>): Record<AkisOkumaKodu, number | null> {
+  const n = { H: 0, A: 0, D: 0, B: 0 }
+  for (const x of satirlar) if ('okuma' in x) n[x.okuma] += 1
+  const tam = n.H + n.A + n.D + n.B
+  return Object.fromEntries(AKIS_OKUMA_KODLARI.map((k) => [k, tam > 0 ? n[k] / tam : null])) as Record<AkisOkumaKodu, number | null>
+}
+
 export function akisHukumAcikMi(c: Pick<AkisSabitleri, 'winMs' | 'dueMs'>, W: number, simdiMs: number, etkinKartPencereleri: ReadonlySet<number>): boolean {
   return simdiMs >= W + c.winMs + c.dueMs && !etkinKartPencereleri.has(W)
 }

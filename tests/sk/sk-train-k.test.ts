@@ -225,9 +225,14 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     expect(P18IzlemeSemasi.safeParse([{ ...iz[0], atr: null, olusan: null, hukumler: [] }]).success).toBe(true);
     for (const x of [[{ ...iz[0], hukumler: [{ ...hukum, kesik: true }] }], [{ ...iz[0], fazla: 1 }]]) expect(P18IzlemeSemasi.safeParse(x).success).toBe(false);
     expect([SeferDtoSemasi.shape.p18Izleme.safeParse(null).success, SeferDtoSemasi.shape.p18Izleme.safeParse(iz).success]).toEqual([true, true]);
-    expect(AkisOnizlemeDtoSemasi.safeParse({ kalip: 'akis', piyasa: [hukum, { W: 1, sym: 'ETHUSDT', kesik: true }] }).success).toBe(true);
-    expect(AkisOnizlemeDtoSemasi.safeParse({ kalip: 'akis', piyasa: null }).success).toBe(true);
-    expect(AkisOnizlemeDtoSemasi.safeParse({ kalip: 'akis', piyasa: Array(3 * 672 + 1).fill(hukum) }).success).toBe(false);
+    // X132: `piyasaPayi` zorunlu (null olabilir); oran 0–1, okuma başına null olabilir, fazla anahtar yok
+    const pay = { H: 1, A: 0, D: 0, B: null };
+    expect(AkisOnizlemeDtoSemasi.safeParse({ kalip: 'akis', piyasa: [hukum, { W: 1, sym: 'ETHUSDT', kesik: true }], piyasaPayi: pay }).success).toBe(true);
+    expect(AkisOnizlemeDtoSemasi.safeParse({ kalip: 'akis', piyasa: null, piyasaPayi: null }).success).toBe(true);
+    expect(AkisOnizlemeDtoSemasi.safeParse({ kalip: 'akis', piyasa: Array(3 * 672 + 1).fill(hukum), piyasaPayi: pay }).success).toBe(false);
+    for (const p of [undefined, { ...pay, H: 1.01 }, { ...pay, A: -0.1 }, { ...pay, KESIK: 0 }, { H: 1, A: 0, D: 0 }]) {
+      expect(AkisOnizlemeDtoSemasi.safeParse({ kalip: 'akis', piyasa: [hukum], piyasaPayi: p }).success).toBe(false);
+    }
     const s0 = { n: 0, isabet: 0 };
     const karne = { sayilan: 6, isabet: 4, tembel: { okuma: 'H', isabet: 3 }, kazandi: true, secim: { H: { n: 3, isabet: 2 }, A: { n: 2, isabet: 1 }, D: { n: 1, isabet: 1 }, B: s0 }, piyasa: { H: 3, A: 1, D: 1, B: 1 }, secilmedi: 1, void: { n: 2, nodata: 1, offline: 1 }, cumle: null, puan: null };
     // S-P18-2 T1 (orkestra 11-08): karne = tur + ders + puan (P17 emsali); tur SURESI_DOLDU'da rozet + süre satırı (İ1); ders `sefer` taşır.

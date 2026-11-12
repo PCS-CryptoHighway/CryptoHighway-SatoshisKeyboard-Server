@@ -11,6 +11,7 @@ import {
   akisGorunurDurum,
   akisKalibi,
   akisKartEkle,
+  akisPiyasaPayi,
   akisSabitleri,
   akisSec,
   akisTurKararAni,
@@ -47,6 +48,16 @@ const cagrida = (d: AkisTurDurumu, okuma: AkisOkumaKodu = 'H', an = W + WIN + GE
   return { kartlar: d.kartlar.map((k, j) => (j === i ? akisDenemeUygula(C, k, { olcu: ol(okuma), canli: canli(an) }, an) : k)) }
 }
 const kart = (W0: number, sym = 'BTCUSDT', d = bos) => akisKartEkle(C, d, { sym, W: W0, kapandi: false, simdiMs: W0 + 60_000 })
+
+describe('X132 · akisPiyasaPayi (pilot kare 4 PAY)', () => {
+  it('pay = okuma ÷ hükümlü pencere; KESİK paydada değil; hükümlü yoksa dördü null', () => {
+    const h = (okuma: AkisOkumaKodu) => ({ okuma }), k = { kesik: true as const }
+    expect(akisPiyasaPayi([])).toEqual({ H: null, A: null, D: null, B: null })
+    expect(akisPiyasaPayi([k, k])).toEqual({ H: null, A: null, D: null, B: null })
+    expect(akisPiyasaPayi([h('H'), h('H'), h('A'), h('B'), k, k, k])).toEqual({ H: 0.5, A: 0.25, D: 0, B: 0.25 })
+    expect(akisPiyasaPayi([h('D')])).toEqual({ H: 0, A: 0, D: 1, B: 0 })
+  })
+})
 
 describe('S-P18-2 · akis kart durum makinesi', () => {
   it('(c) açılış: W sunucu saatinden — kapanış + 10 sn sınırı (9,9 / 10,1 sn); oluşan pencere PENCERE, yeni kapanan KAYIT', () => {

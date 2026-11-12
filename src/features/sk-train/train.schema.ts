@@ -2064,7 +2064,18 @@ export type AkisGorunurDurum = z.infer<typeof AkisGorunurDurumSemasi>;
 
 /** GET /sefer/:id/onizleme — kalıp `akis`: piyasanın okumaları (`PIYASA_PENCERESI` × 3 sembol, gizlilik kuralıyla); okunamazsa null. */
 export const AkisOnizlemeDtoSemasi = z
-  .object({ kalip: z.literal('akis'), piyasa: z.array(z.union([AkisHukmuSemasi, AkisKesikSemasi])).max(3 * 672).nullable() })
+  .object({
+    kalip: z.literal('akis'),
+    piyasa: z.array(z.union([AkisHukmuSemasi, AkisKesikSemasi])).max(3 * 672).nullable(),
+    /**
+     * X132 (KARAR 61; pilot kare 4 PAY): her okumanın payı (0–1 oran, P16 `piyasaPayi` emsali) = okuma ÷ hükümlü pencere; KESİK paydada
+     * değil. Hükümlü pencere yoksa dördü null; `piyasa` null ise null. Yüzde biçimi istemcinin (0 ondalık).
+     */
+    piyasaPayi: z
+      .object({ H: z.number().min(0).max(1).nullable(), A: z.number().min(0).max(1).nullable(), D: z.number().min(0).max(1).nullable(), B: z.number().min(0).max(1).nullable() })
+      .strict()
+      .nullable(),
+  })
   .strict();
 export type AkisOnizlemeDto = z.infer<typeof AkisOnizlemeDtoSemasi>;
 

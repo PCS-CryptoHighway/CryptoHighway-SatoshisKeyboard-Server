@@ -234,6 +234,7 @@ import {
   akisKalibi,
   akisKartKapisi,
   akisOlc,
+  akisPiyasaPayi,
   akisSabitleri,
   akisSayilanlar,
   akisTurKararAni,
@@ -2232,7 +2233,7 @@ export function akisEkiKur(o: AkisOkuyuculari): KalipEki {
       const etkin = etkinPencereler(acik && !TERMINAL_TUR_DURUMLARI.has(acik.durum) ? [acik] : []);
       const okumalar = await Promise.all(c.semboller.map((x) => akisPiyasa(c, o, x, b.simdiMs)));
       const piyasa = okumalar.every((x) => x !== null) ? okumalar.flatMap((x) => x!.satirlar.filter(acikSatir(c, b.simdiMs, etkin))) : null;
-      return AkisOnizlemeDtoSemasi.parse({ kalip: 'akis', piyasa });
+      return AkisOnizlemeDtoSemasi.parse({ kalip: 'akis', piyasa, piyasaPayi: piyasa ? akisPiyasaPayi(piyasa) : null });
     },
     /**
      * P18 nöbeti (pilot kare 2): sembol başına son 60 dk 1m (fiyat çizgisi) + pencere şeritleri (her 15m başında 0) · oluşan pencerenin
