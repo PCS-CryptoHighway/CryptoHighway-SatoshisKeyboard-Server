@@ -1,5 +1,5 @@
-# S-P18-2 mutation karne · Server sk-565-p18-n1 · code at 86202a5b (N1 idem replay per action) · 2026-11-12
-# full sweep 46 mutants (43 earlier + b18/b19/b20 N1); log kept in session scratchpad
+# S-P18-2 mutation karne · Server sk-x132 · code at 9f11538f (X132 piyasaPayi) · 2026-11-13
+# full sweep 50 mutants (46 earlier + a25-a27, b21 X132); log kept in session scratchpad
 a01-acilis-sinir-dahil-degil	ÖLDÜ
 a02-tek-etkin-kart-yok	ÖLDÜ
 a03-pencere-sembol-basina	ÖLDÜ
@@ -24,6 +24,10 @@ a21-deneme-sayilmaz	ÖLDÜ
 a22-son-an-yazim-saati	ÖLDÜ
 a23-kart-tekrari-noop-yok	ÖLDÜ
 a24-secim-tekrari-noop-yok	ÖLDÜ
+a25-pay-kesik-paydada	ÖLDÜ
+a26-pay-bos-sifir	ÖLDÜ
+a27-pay-yuzde	ÖLDÜ
+b21-pay-gizlisiz	ÖLDÜ
 b01-kart-canli-sorulmaz	ÖLDÜ
 b02-secim-canli-tur-sembolu	ÖLDÜ
 b03-bekleyen-canli-tur-sembolu	ÖLDÜ
@@ -46,4 +50,4 @@ b20-secim-kart-anahtarini-yutar	ÖLDÜ
 b17-ders-karnesi-tur-turlarindan	ÖLDÜ
 c01-null-bellekte-kalir	ÖLDÜ
 c02-bellek-kapanissiz	ÖLDÜ
-öldü 46 / 46
+öldü 50 / 50
