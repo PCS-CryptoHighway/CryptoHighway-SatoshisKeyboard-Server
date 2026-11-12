@@ -2145,9 +2145,13 @@ export function akisEkiKur(o: AkisOkuyuculari): KalipEki {
         if (!(await o.canli(sym, b.simdiMs))) throw new TrainHatasi('MARKET_OFFLINE', 'Live price is stale', { sym });
       };
       // Aynı Idempotency-Key (ağ tekrarı): kalıp no-op'u (`akisKartEkle` / `akisSec` anahtarı görür), kapı ve canlı sorulmaz.
-      const tekrar = b.anahtar ? kartlar.find((k) => k.anahtar === b.anahtar || k.secimAnahtari === b.anahtar) : undefined;
+      // N1 (DENETIM-INIS-IP18): tekrar AYNI eylemdir — kartın anahtarı yalnız `kart`ı, seçimin anahtarı yalnız `sec`i yutar. Eylemden
+      // bağımsız eşleşme, düşen kart isteğinin anahtarıyla gelen seçimi «kart tekrarı» sayıp yutuyordu (ve tersi: kart, seçim tekrarı).
+      const tekrar = b.anahtar
+        ? kartlar.find((k) => (g.data.islem === 'kart' ? k.anahtar : k.secimAnahtari) === b.anahtar)
+        : undefined;
       if (son && tekrar) {
-        const karar = tekrar.anahtar === b.anahtar
+        const karar = g.data.islem === 'kart'
           ? { islem: 'kart' as const, sym: tekrar.sym, W: tekrar.W, kapandi: false, simdiMs: tekrar.acilisMs, anahtar: b.anahtar }
           : { islem: 'sec' as const, okuma: tekrar.secim!, anahtar: b.anahtar };
         return { eylem: 'karar', turId: son.id, karar };

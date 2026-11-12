@@ -162,6 +162,37 @@ describe('P18 · akisEki DB uçtan uca', () => {
     expect(await hata(() => kart(sefer.id, 'XRPUSDT', 'k5'))).toMatchObject({ kod: 'INVALID_DECISION', http: 400 })
   }, 120_000)
 
+  it('N1 yön 1 (DENETIM-INIS-IP18): kart isteği cevapta düştü, aynı anahtarla gelen SEÇİM yutulmaz (kart tekrarı sayılmaz)', async () => {
+    const v = OLCULU[0]!
+    simdi = v.W + 60_000
+    const { sefer } = await svc.seferAc(UID, 'P18', 'en')
+    const { tur } = await kart(sefer.id, v.sym, 'K') // Server kartı K ile açtı, cevap istemciye ulaşmadı
+    await tara(v.W + WIN + GEC)
+    expect((await kartlar(tur.id))[0]!.durum).toBe('CAGRI')
+    simdi += 1_000
+    const s = await sec(sefer.id, v.urun!.okuma, 'K') // istemci saklı K ile seçer → seçim YAZILIR
+    expect([s.tur.id, (await kartlar(tur.id)).map((x) => [x.durum, x.secim, x.anahtar, x.secimAnahtari])]).toEqual([tur.id, [['KILITLI', v.urun!.okuma, 'K', 'K']]])
+    await sec(sefer.id, 'D', 'K') // aynı eylemin tekrarı hâlâ no-op
+    await kart(sefer.id, v.sym, 'K') // kartın kendi tekrarı hâlâ no-op (kart sayısı 1)
+    expect((await kartlar(tur.id)).map((x) => [x.durum, x.secim])).toEqual([['KILITLI', v.urun!.okuma]])
+  }, 120_000)
+
+  it('N1 yön 2 (DENETIM-INIS-IP18): seçim isteği cevapta düştü, aynı anahtarla gelen sonraki KART yutulmaz (seçim tekrarı sayılmaz)', async () => {
+    const [ilk, ikinci] = [OLCULU[0]!, OLCULU.find((x) => x.W >= OLCULU[0]!.W + 2 * WIN)!]
+    simdi = ilk.W + 60_000
+    const { sefer } = await svc.seferAc(UID, 'P18', 'en')
+    const { tur } = await kart(sefer.id, ilk.sym, 'K1')
+    await tara(ilk.W + WIN + GEC)
+    simdi += 1_000
+    await sec(sefer.id, ilk.urun!.okuma, 'S') // Server seçimi S ile yazdı, cevap istemciye ulaşmadı
+    simdi = ikinci.W + 60_000
+    const k2 = await kart(sefer.id, ikinci.sym, 'S') // istemci saklı S ile sonraki pencerenin kartını yollar → kart AÇILIR
+    expect([k2.tur.id, (await kartlar(tur.id)).map((x) => [x.W, x.durum, x.anahtar])]).toEqual([tur.id, [[ilk.W, 'KILITLI', 'K1'], [ikinci.W, 'PENCERE', 'S']]])
+    await kart(sefer.id, ikinci.sym, 'S') // aynı eylemin tekrarı hâlâ no-op
+    await sec(sefer.id, 'D', 'S') // seçimin kendi tekrarı hâlâ no-op (ilk kartın seçimi değişmez)
+    expect((await kartlar(tur.id)).map((x) => [x.W, x.durum, x.secim])).toEqual([[ilk.W, 'KILITLI', ilk.urun!.okuma], [ikinci.W, 'PENCERE', null]])
+  }, 120_000)
+
   it('(e)(f) canlı KARTIN sembolünden (tur sembolü ilk kartınki): bayat ilk-kart sembolü ikinci kartın çağrısını ve seçimini etkilemez', async () => {
     const [a, b] = [OLCULU.find((x) => x.sym === 'BTCUSDT')!, OLCULU.filter((x) => x.sym !== 'BTCUSDT')[2]!]
     const [ilk, ikinci] = a.W < b.W ? [a, b] : [b, a]

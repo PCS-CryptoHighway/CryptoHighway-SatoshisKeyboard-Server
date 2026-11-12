@@ -56,6 +56,10 @@ MUTANTLAR = [
     ('b11-nobet-gizliliksiz', KY, "hukumler: p ? p.satirlar.filter(acikSatir(c, b.simdiMs, etkin)).slice(-5) : [],", "hukumler: p ? p.satirlar.slice(-5) : [],"),
     ('b12-tik-paylasimi-yok', KY, "        let p = tikOlcu.olcu.get(anahtar);", "        let p = tikOlcu.olcu.get(`${anahtar}#paylasilmaz`);"),  # K1 kararı (orkestra 11-08 b)
     ('b13-paylasim-anahtari-sembolsuz', KY, "        const anahtar = `${k.sym}|${k.W}`;", "        const anahtar = `${k.W}`;"),  # (a): kart başka sembolün ölçüsünü alır
+    # N1 (DENETIM-INIS-IP18, Blok 565): tekrar AYNI eylemdir
+    ('b18-tekrar-eylemden-bagimsiz', KY, "        ? kartlar.find((k) => (g.data.islem === 'kart' ? k.anahtar : k.secimAnahtari) === b.anahtar)", "        ? kartlar.find((k) => k.anahtar === b.anahtar || k.secimAnahtari === b.anahtar)"),  # seçim kart tekrarı sayılır
+    ('b19-kart-secim-anahtarini-yutar', KY, "        ? kartlar.find((k) => (g.data.islem === 'kart' ? k.anahtar : k.secimAnahtari) === b.anahtar)", "        ? kartlar.find((k) => (g.data.islem === 'kart' ? k.anahtar === b.anahtar || k.secimAnahtari === b.anahtar : k.secimAnahtari === b.anahtar))"),  # yalnız yön 2
+    ('b20-secim-kart-anahtarini-yutar', KY, "        ? kartlar.find((k) => (g.data.islem === 'kart' ? k.anahtar : k.secimAnahtari) === b.anahtar)", "        ? kartlar.find((k) => (g.data.islem === 'kart' ? k.anahtar === b.anahtar : k.anahtar === b.anahtar || k.secimAnahtari === b.anahtar))"),  # yalnız yön 1
     ('b17-ders-karnesi-tur-turlarindan', KY, "      const dk = akisTurKarnesi(c, g.dersTurlari.flatMap(kartlar));", "      const dk = akisTurKarnesi(c, g.turlar.flatMap(kartlar));"),  # T1
     # ── okuyucular (p18.okuma.ts) ──
     ('c01-null-bellekte-kalir', OK, "  void p.then((r) => { if (!r) piyasaMemo.delete(anahtar) })", "  void p.then((r) => { if (r === undefined) piyasaMemo.delete(anahtar) })"),
