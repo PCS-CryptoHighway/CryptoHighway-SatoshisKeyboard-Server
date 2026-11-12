@@ -5,7 +5,7 @@
  "kalip": "akis",
  "yol": null,
  "durum": "denetimli",
- "durumTr": "pending",
+ "durumTr": "onayli",
  "icerikSurumu": 1,
  "sabitler": {
   "IV": { "deger": "15m", "kaynakIzi": "MAVJMJWV" },
@@ -105,7 +105,7 @@
     "isabet": "{{n}} pencerenin {{hits}} tanesini doğru okudun.",
     "tembel": "Her seferinde {{read}} seçmek {{lazy}} tutturdu.",
     "tembelGecti": "Tembel seçimi geçtin.",
-    "tembelEsit": "Tembel seçimle eşitsin: kazanç değil.",
+    "tembelEsit": "Tembel seçimle eşitsin: turu kazanmadın.",
     "tembelAlti": "Tembel seçimin altındasın.",
     "dagilim": "Seçimin {{picked}}; piyasa {{market}} yaptı.",
     "turBitmedi": "Cümle {{round}} çağrıdan sonra gelir."
@@ -156,6 +156,6 @@
    }
   }
  ],
- "telif": { "skor": 0, "bayrakli": 0, "adIsabeti": 0, "olcumTarihi": "2026-11-09" },
+ "telif": { "skor": 0, "bayrakli": 0, "adIsabeti": 0, "olcumTarihi": "2026-11-12" },
  "pilotKaynagi": "icerik/pilotlar/P18-T095-birikimli-fark.html"
 }

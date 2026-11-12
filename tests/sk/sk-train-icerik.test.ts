@@ -120,8 +120,9 @@ describe('İ1 · gerçek depo: yükleyici · sayaçlar · durum', () => {
     const P16_OLCUM = { skor: 0, bayrakli: 0, adIsabeti: 0, olcumTarihi: '2026-11-06' };
     // C-P17 (2026-11-06): P17 tek koşuyla ölçüldü; TR onayı bekliyor (yazan onaylamaz).
     const P17_OLCUM = { skor: 0, bayrakli: 0, adIsabeti: 0, olcumTarihi: '2026-11-06' };
-    // C-P18 (2026-11-06; Onay 244 TR düzeltmesinden sonra 2026-11-07, X77 «Bantlar seçimden önce» satırından sonra 2026-11-09 son hâlde yeniden): tek koşu; TR onayı bekliyor (yazan onaylamaz).
-    const P18_OLCUM = { skor: 0, bayrakli: 0, adIsabeti: 0, olcumTarihi: '2026-11-09' };
+    // C-P18 (2026-11-06; Onay 244 TR düzeltmesinden sonra 2026-11-07, X77 «Bantlar seçimden önce» satırından sonra 2026-11-09, Blok 565
+    // `tembelEsit` düzeltmesinden sonra 2026-11-12 son hâlde yeniden: 69 satır, eşleşen n-gram 0): TR onaylı (`DENETIM-TR-ONAY-P18-DERS-565.md`).
+    const P18_OLCUM = { skor: 0, bayrakli: 0, adIsabeti: 0, olcumTarihi: '2026-11-12' };
     for (const d of DERSLER) {
       if (d.id === 'P14') {
         expect(d.telif).toEqual(P14_OLCUM);
@@ -137,7 +138,7 @@ describe('İ1 · gerçek depo: yükleyici · sayaçlar · durum', () => {
       }
       if (d.id === 'P18') {
         expect(d.telif).toEqual(P18_OLCUM);
-        expect(d.durumTr).toBe('pending');
+        expect(d.durumTr).toBe('onayli');
         expect(d.pilotKaynagi).toBe('icerik/pilotlar/P18-T095-birikimli-fark.html');
         continue;
       }
@@ -243,6 +244,26 @@ describe('İ2 · kalıp ve tür', () => {
     // E4 (c): her zamana-yayma dersi tek kipe çözülür.
     const kipler = Object.fromEntries(DERSLER.filter((d) => d.kalip === 'zamana-yayma').map((d) => [d.id, zamanaYaymaKipi(d.sabitler)]));
     expect(kipler).toEqual({ P06: 'p06', P14: 'p14' });
+  });
+
+  it('Blok 565 TR onayı: P18 ders metni (başlık · vaat · 26 ⓘ · 7 cümle · soru · 3 seçenek · neden) onaylı baytta (tek mühür) → durumTr onaylı', () => {
+    // `DENETIM-TR-ONAY-P18-DERS-565.md` (başka göz, KARAR 81 c): 40 satır, 39 ONAY · 1 DÜZELT (`sonuc.tembelEsit` «kazanç değil» →
+    // «turu kazanmadın»; EN aynı) → uygulandı. Mühür = sha256[:12] of JSON [[yer, metin], …] (Onay 225 biçimi; sonuç anahtarları sıralı).
+    // `durum` `denetimli` KALIR: yayına geçiş ayrı karar (S-P18-3).
+    const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
+    const p18 = DERSLER.find((d) => d.id === 'P18')!;
+    const satirlar = (l: 'en' | 'tr') => {
+      const m = p18.metin[l], q = p18.sorular![0]!;
+      return [
+        ['baslik', m.baslik], ['vaat', m.vaat], ...m.nasilCalisir.map((x, i) => [`nasilCalisir.${i}`, x]),
+        ...Object.keys(m.sonucCumleleri!).sort().map((k) => [`sonuc.${k}`, m.sonucCumleleri![k]]),
+        ['soru', q.soru[l]], ...q.secenekler.map((o) => [`secenek.${o.id}`, o.metin[l]]), ['neden', q.neden![l]],
+      ];
+    };
+    expect([satirlar('tr').length, satirlar('en').length]).toEqual([40, 40]);
+    expect([sha(JSON.stringify(satirlar('tr'))), sha(JSON.stringify(satirlar('en')))]).toEqual(['014f14bf79a4', 'd71665cd926b']);
+    expect(p18.metin.tr.sonucCumleleri!.tembelEsit).toBe('Tembel seçimle eşitsin: turu kazanmadın.');
+    expect([p18.durum, p18.durumTr]).toEqual(['denetimli', 'onayli']);
   });
 
   it('onay 225: P14 içeriği (başlık · vaat · 42 ⓘ · 33 cümle · soru · 2 seçenek · neden) + EPG8RZZC balonu TR + EN onaylı baytta (tek mühür)', () => {

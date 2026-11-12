@@ -1,5 +1,5 @@
-# S-P18-2 mutation karne · Server sk-p18-2 · code at 58dcaad9 (tests unchanged) · 2026-11-08
-# full sweep: olcum-p18-yuk/mutasyon-p18-2c.log (b09 anchor re-set, rerun alone: mutasyon-p18-2c-b09.log)
+# S-P18-2 mutation karne · Server sk-565-p18-n1 · code at 86202a5b (N1 idem replay per action) · 2026-11-12
+# full sweep 46 mutants (43 earlier + b18/b19/b20 N1); log kept in session scratchpad
 a01-acilis-sinir-dahil-degil	ÖLDÜ
 a02-tek-etkin-kart-yok	ÖLDÜ
 a03-pencere-sembol-basina	ÖLDÜ
@@ -40,7 +40,10 @@ b10-onizleme-gizliliksiz	ÖLDÜ
 b11-nobet-gizliliksiz	ÖLDÜ
 b12-tik-paylasimi-yok	ÖLDÜ
 b13-paylasim-anahtari-sembolsuz	ÖLDÜ
+b18-tekrar-eylemden-bagimsiz	ÖLDÜ
+b19-kart-secim-anahtarini-yutar	ÖLDÜ
+b20-secim-kart-anahtarini-yutar	ÖLDÜ
 b17-ders-karnesi-tur-turlarindan	ÖLDÜ
 c01-null-bellekte-kalir	ÖLDÜ
 c02-bellek-kapanissiz	ÖLDÜ
-öldü 43 / 43
+öldü 46 / 46
