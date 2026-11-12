@@ -121,7 +121,7 @@ describe('İ1 · gerçek depo: yükleyici · sayaçlar · durum', () => {
     // C-P17 (2026-11-06): P17 tek koşuyla ölçüldü; TR onayı bekliyor (yazan onaylamaz).
     const P17_OLCUM = { skor: 0, bayrakli: 0, adIsabeti: 0, olcumTarihi: '2026-11-06' };
     // C-P18 (2026-11-06; Onay 244 TR düzeltmesinden sonra 2026-11-07, X77 «Bantlar seçimden önce» satırından sonra 2026-11-09, Blok 565
-    // `tembelEsit` düzeltmesinden sonra 2026-11-12 son hâlde yeniden: 69 satır, eşleşen n-gram 0): TR onaylı (`DENETIM-TR-ONAY-P18-DERS-565.md`).
+    // `tembelEsit` düzeltmesinden sonra 2026-11-12 son hâlde yeniden: 69 satır, eşleşen n-gram 0): TR onaylı (`DENETIM-TR-ONAY-272.md`).
     const P18_OLCUM = { skor: 0, bayrakli: 0, adIsabeti: 0, olcumTarihi: '2026-11-12' };
     for (const d of DERSLER) {
       if (d.id === 'P14') {
@@ -246,8 +246,8 @@ describe('İ2 · kalıp ve tür', () => {
     expect(kipler).toEqual({ P06: 'p06', P14: 'p14' });
   });
 
-  it('Blok 565 TR onayı: P18 ders metni (başlık · vaat · 26 ⓘ · 7 cümle · soru · 3 seçenek · neden) onaylı baytta (tek mühür) → durumTr onaylı', () => {
-    // `DENETIM-TR-ONAY-P18-DERS-565.md` (başka göz, KARAR 81 c): 40 satır, 39 ONAY · 1 DÜZELT (`sonuc.tembelEsit` «kazanç değil» →
+  it('onay 272: P18 ders metni (başlık · vaat · 26 ⓘ · 7 cümle · soru · 3 seçenek · neden) onaylı baytta (tek mühür) → durumTr onaylı', () => {
+    // `DENETIM-TR-ONAY-272.md` (başka göz, KARAR 81 c): 40 satır, 39 ONAY · 1 DÜZELT (`sonuc.tembelEsit` «kazanç değil» →
     // «turu kazanmadın»; EN aynı) → uygulandı. Mühür = sha256[:12] of JSON [[yer, metin], …] (Onay 225 biçimi; sonuç anahtarları sıralı).
     // `durum` `denetimli` KALIR: yayına geçiş ayrı karar (S-P18-3).
     const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
