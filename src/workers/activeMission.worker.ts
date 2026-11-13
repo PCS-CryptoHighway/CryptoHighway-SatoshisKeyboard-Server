@@ -17,6 +17,7 @@ import {
   publishProjected as publishProjectedOrtak,
   type ProjectedParca,
 } from '../features/leverage/activeMission/equity.projected';
+import { ucustakiIs } from '../core/process/surec-kapanisi';
 
 type Deps = {
   prisma: any;
@@ -109,8 +110,7 @@ export class ActiveMissionWorker {
 
     this.startPolling();
 
-    process.once('SIGINT', () => this.stop());
-    process.once('SIGTERM', () => this.stop());
+    // X207: sinyali tek ortak kapanış (`run-worker` › `surecKapanisiKur`) dinler; stop()'u o çağırır.
   }
 
   public async stop() {
@@ -199,7 +199,7 @@ export class ActiveMissionWorker {
   // --- Grid Feed polling ---
   private startPolling() {
     this.logger.info(`[ActiveMissionWorker] polling started (${POLL_INTERVAL_MS}ms interval)`);
-    this.pollTimer = setInterval(() => this.pollPrices(), POLL_INTERVAL_MS);
+    this.pollTimer = setInterval(() => void ucustakiIs(this.pollPrices()), POLL_INTERVAL_MS);
     this.pollTimer.unref?.();
   }
 

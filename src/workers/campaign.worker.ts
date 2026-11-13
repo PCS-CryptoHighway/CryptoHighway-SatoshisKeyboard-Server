@@ -1,3 +1,5 @@
+import { ucustakiIs } from '../core/process/surec-kapanisi';
+
 type Deps = {
   prisma: any;
   logger: any;
@@ -24,11 +26,10 @@ export class CampaignWorker {
     this.started = true;
     this.logger.info('[CampaignWorker] starting...');
 
-    this.pollInterval = setInterval(() => this.runScheduledCampaigns(), 60000);
-    this.runScheduledCampaigns();
+    this.pollInterval = setInterval(() => void ucustakiIs(this.runScheduledCampaigns()), 60000);
+    void ucustakiIs(this.runScheduledCampaigns());
 
-    process.once('SIGINT', () => this.stop());
-    process.once('SIGTERM', () => this.stop());
+    // X207: sinyali tek ortak kapanış (`run-worker` › `surecKapanisiKur`) dinler; stop()'u o çağırır.
   }
 
   public stop() {

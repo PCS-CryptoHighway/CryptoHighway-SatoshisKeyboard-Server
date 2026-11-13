@@ -27,6 +27,7 @@ import { acikPozisyonlariKapat, canliFiyat } from '../features/sk-arena/mac.serv
 import { eslestirBirTur } from '../features/sk-arena/queue';
 import { isleneceklRoyaleler, royaleTik } from '../features/sk-arena/royale';
 import { terminalFiyatKaynagi, type TerminalFiyatKaynagi } from '../features/sk-terminal/terminal.fiyat';
+import { ucustakiIs } from '../core/process/surec-kapanisi';
 
 export const SK_ARENA_TIK_MS = 1_000;
 export const SK_ARENA_ESLESME_MS = 2_000;
@@ -119,7 +120,7 @@ export function startSkArenaWorker(kaynak: TerminalFiyatKaynagi = terminalFiyatK
   const zamanlayici = setInterval(() => {
     if (mesgul) return;
     mesgul = true;
-    tikle(kaynak, arenaSimdi(), bellek)
+    ucustakiIs(tikle(kaynak, arenaSimdi(), bellek))
       .then(() => {
         ustUsteHata = 0;
       })

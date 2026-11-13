@@ -1,6 +1,7 @@
 import redisClient from "../core/config/redis";
 import logger from "../core/config/logger";
 import { createLFAWatchLease } from "./lfa-watch-lease";
+import { ucustakiIs } from '../core/process/surec-kapanisi';
 
 const FIRE_TICK_MS = 100; // 0.1 saniyede bir
 const FIRE_EXPIRY_MS = 100_000; // 100s ömür
@@ -30,7 +31,8 @@ const fireWatch = createLFAWatchLease("lfa-fire");
 export const startLFAFireWorker = () => {
     logger.info("🔥 LFA Fire Worker Started (100ms, active-only)");
 
-    setInterval(async () => {
+    // X207: tur `ucustakiIs` ile kayıtlı — kapanış yarıda kesmez; dönen durdurucu yeni turu keser.
+    const zamanlayici = setInterval(() => ucustakiIs((async () => {
         try {
             const activeUsers = await redisClient.sMembers(FIRE_ACTIVE_SET);
             if (!activeUsers || activeUsers.length === 0) return;
@@ -43,7 +45,8 @@ export const startLFAFireWorker = () => {
         } catch (err) {
             // Silent — worker crash etmemeli
         }
-    }, FIRE_TICK_MS);
+    })()), FIRE_TICK_MS);
+    return () => clearInterval(zamanlayici);
 };
 
 /**

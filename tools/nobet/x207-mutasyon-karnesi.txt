@@ -1,0 +1,19 @@
+X207 · worker süreci tek ortak kapanış mutasyon karnesi · 2026-11-13 20:31 · taban 4c2d9572
+hedef: tests/workers/x207-surec-kapanisi.test.ts + tests/workers/lfa-redis-kaynak-nobeti.test.ts (test-izole)
+s01-hep-sifir	ÖLDÜ
+s02-son-tarih-yok	ÖLDÜ
+s03-ucustaki-beklenmez	ÖLDÜ
+s04-kaynak-once	ÖLDÜ
+s05-ikinci-sinyal-yutulur	ÖLDÜ
+s06-sinyal-baglanmaz	ÖLDÜ
+s07-kayit-yok	ÖLDÜ
+s08-tek-gecis	ÖLDÜ
+s09-hata-kapanisi-durdurur	ÖLDÜ
+s10-cikis-cagrilmaz	ÖLDÜ
+w01-train-izlenmez	ÖLDÜ
+w02-kosucu-kurmaz	ÖLDÜ
+w03-sinif-kendi-sinyali	ÖLDÜ
+w04-isci-kaydi-eksik	ÖLDÜ
+w05-lfa-fire-soz-yutulur	ÖLDÜ
+w06-sinif-durdurucu-eksik	ÖLDÜ
+öldü 16 / 16

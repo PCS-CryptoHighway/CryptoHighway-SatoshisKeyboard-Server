@@ -979,7 +979,7 @@ describe('K · kalıp kaydı (dizinden) + worker', () => {
   it('run-worker Train worker\'ını başlatır; WS olayı `train:tur`', () => {
     const kaynak = fs.readFileSync(path.join(KOK, 'src/workers/run-worker.ts'), 'utf8');
     expect(kaynak).toMatch(/^import \{ startSkTrainWorker \} from '\.\/sk-train\.worker';/m);
-    expect(kaynak).toMatch(/^ {2}startSkTrainWorker\(\);/m);
+    expect(kaynak).toMatch(/^ {2}(?:isci\('\w+', )?startSkTrainWorker\(\)\)?;/m); // X207: durdurucusu ortak kapanışa kayıtlı
     expect(TRAIN_WS_OLAYI).toBe('train:tur');
   });
 });

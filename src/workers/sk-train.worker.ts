@@ -38,6 +38,7 @@ import { redisCanliFiyat } from '../features/sk-train/canli.fiyat';
 import { TrainSunucuIsleri, trainSinyalBildirici, type SunucuIsiSonucu } from '../features/sk-train/sunucu.isleri';
 import { turServisi } from '../features/sk-train/tur.service';
 import { TAZE_MS } from '../features/sk-onboarding/strike.fiyat';
+import { ucustakiIs } from '../core/process/surec-kapanisi';
 
 export const SK_TRAIN_TIK_MS = 1_000;
 
@@ -83,7 +84,7 @@ export function startSkTrainWorker(hat: MumHatti = varsayilanHat(), periyotMs = 
   const zamanlayici = setInterval(() => {
     if (mesgul) return;
     mesgul = true;
-    tikle(hat, new Date(), isler)
+    ucustakiIs(tikle(hat, new Date(), isler))
       .then(() => {
         ustUsteHata = 0;
       })

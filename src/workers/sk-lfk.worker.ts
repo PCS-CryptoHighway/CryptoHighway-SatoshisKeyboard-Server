@@ -15,6 +15,7 @@ import logger from '../core/config/logger';
 import { varsayilanKopru, type OdakTerminalKoprusu } from '../features/sk-lfk/lfk.odak-koprusu';
 import { laserleriSurele, odaklariIsle } from '../features/sk-lfk/lfk.service';
 import { terminalFiyatKaynagi } from '../features/sk-terminal/terminal.fiyat';
+import { ucustakiIs } from '../core/process/surec-kapanisi';
 
 export const SK_LFK_TIK_MS = 1_000;
 
@@ -33,7 +34,7 @@ export function startSkLfkWorker(kopru: OdakTerminalKoprusu = varsayilanKopru(te
   const zamanlayici = setInterval(() => {
     if (mesgul) return;
     mesgul = true;
-    tikle(kopru)
+    ucustakiIs(tikle(kopru))
       .then(() => {
         ustUsteHata = 0;
       })

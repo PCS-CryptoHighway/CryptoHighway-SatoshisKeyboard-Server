@@ -15,19 +15,20 @@
 import logger from '../core/config/logger';
 import { etkinlikFiyatKaynagi } from '../features/sk-etkinlik/etkinlik.fiyat';
 import { piyasalariIsle } from '../features/sk-etkinlik/etkinlik.service';
+import { ucustakiIs } from '../core/process/surec-kapanisi';
 
 export const SK_ETKINLIK_ARALIK_MS = 10_000;
 
 let calisiyor = false;
 let zamanlayici: NodeJS.Timeout | null = null;
 
-export function startSkEtkinlikWorker(): void {
-  if (zamanlayici) return;
+export function startSkEtkinlikWorker(): () => void {
+  if (zamanlayici) return () => undefined;
   const kaynak = etkinlikFiyatKaynagi();
   zamanlayici = setInterval(() => {
     if (calisiyor) return; // önceki tur sürüyorsa üst üste binmez
     calisiyor = true;
-    piyasalariIsle(kaynak, new Date())
+    ucustakiIs(piyasalariIsle(kaynak, new Date()))
       .then((r) => {
         if (r.kilitlenen + r.cozulen + r.iptal > 0) logger.info('[SkEtkinlik] işlendi', r);
       })
@@ -37,4 +38,8 @@ export function startSkEtkinlikWorker(): void {
       });
   }, SK_ETKINLIK_ARALIK_MS);
   logger.info('[SkEtkinlik] döngü ayakta (10 sn; kilit + çözüm)');
+  return () => {
+    if (zamanlayici) clearInterval(zamanlayici);
+    zamanlayici = null;
+  };
 }

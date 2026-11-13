@@ -1,3 +1,5 @@
+import { ucustakiIs } from '../core/process/surec-kapanisi';
+
 type Deps = {
   logger: any;
   processPushBatch: () => Promise<number>;
@@ -24,8 +26,7 @@ export class PushWorker {
     this.logger.info('[PushWorker] starting...');
     this.runPollLoop();
 
-    process.once('SIGINT', () => this.stop());
-    process.once('SIGTERM', () => this.stop());
+    // X207: sinyali tek ortak kapanış (`run-worker` › `surecKapanisiKur`) dinler; stop()'u o çağırır.
   }
 
   public stop() {
@@ -50,7 +51,7 @@ export class PushWorker {
     let processedCount = 0;
     try {
       this.isProcessing = true;
-      processedCount = await this.processPushBatch();
+      processedCount = await ucustakiIs(this.processPushBatch());
     } catch (error) {
       this.logger.error('[PushWorker] Unhandled error in poll loop', { error });
       processedCount = 0;

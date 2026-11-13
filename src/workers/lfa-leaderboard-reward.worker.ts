@@ -14,6 +14,7 @@ import type { LeaderboardPeriodType } from "@prisma/client";
 import { NotificationTopic } from "@prisma/client";
 import { sendNotificationEvent } from "../features/notification/notification.queue";
 import { periyotEtiketi } from "../features/leaderboard/reward/periyot-etiketi";
+import { ucustakiIs } from '../core/process/surec-kapanisi';
 
 /**
  * Bu worker'ın dağıtım defterindeki kimliği. `LeaderboardRewardDistribution`
@@ -485,22 +486,25 @@ export const __processLeaderboardRewardsForTest = processLeaderboardRewards;
  */
 export const startLFALeaderboardRewardWorker = () => {
     logger.info("⚡ LFA Leaderboard Reward Worker Started");
+    // X207: kapanışta cron'lar durur; koşan ödül turu `ucustakiIs` ile beklenir.
+    const gorevler: { stop: () => unknown }[] = [];
 
     // Daily: Every day at 00:00 UTC
-    cron.schedule('0 0 * * *', async () => {
+    gorevler.push(cron.schedule('0 0 * * *', async () => {
         logger.info('[LFA Reward] Daily reset triggered');
-        await processLeaderboardRewards('lfa:leaderboard:daily', 'Daily', 'DAILY');
-    }, { timezone: 'UTC' });
+        await ucustakiIs(processLeaderboardRewards('lfa:leaderboard:daily', 'Daily', 'DAILY'));
+    }, { timezone: 'UTC' }));
 
     // Weekly: Every Monday at 00:00 UTC
-    cron.schedule('0 0 * * 1', async () => {
+    gorevler.push(cron.schedule('0 0 * * 1', async () => {
         logger.info('[LFA Reward] Weekly reset triggered');
-        await processLeaderboardRewards('lfa:leaderboard:weekly', 'Weekly', 'WEEKLY');
-    }, { timezone: 'UTC' });
+        await ucustakiIs(processLeaderboardRewards('lfa:leaderboard:weekly', 'Weekly', 'WEEKLY'));
+    }, { timezone: 'UTC' }));
 
     // Monthly: 1st of each month at 00:00 UTC
-    cron.schedule('0 0 1 * *', async () => {
+    gorevler.push(cron.schedule('0 0 1 * *', async () => {
         logger.info('[LFA Reward] Monthly reset triggered');
-        await processLeaderboardRewards('lfa:leaderboard:monthly', 'Monthly', 'MONTHLY');
-    }, { timezone: 'UTC' });
+        await ucustakiIs(processLeaderboardRewards('lfa:leaderboard:monthly', 'Monthly', 'MONTHLY'));
+    }, { timezone: 'UTC' }));
+    return () => gorevler.forEach((g) => g.stop());
 };

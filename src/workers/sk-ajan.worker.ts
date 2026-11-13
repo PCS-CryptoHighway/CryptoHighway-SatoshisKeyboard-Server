@@ -12,6 +12,7 @@
 import logger from '../core/config/logger';
 import { subscriber } from '../core/config/redis';
 import { AjanIzleyici, SK_YAYIN_KANALI } from '../features/sk-ajan/ajan.izleyici';
+import { ucustakiIs } from '../core/process/surec-kapanisi';
 
 export const SK_AJAN_FIYAT_MS = 1_000;
 export const SK_AJAN_BOARD_MS = 10_000;
@@ -24,7 +25,7 @@ function ritim(ad: string, periyotMs: number, is: () => Promise<Record<string, u
     if (mesgul) return;
     mesgul = true;
     const bas = Date.now();
-    is()
+    ucustakiIs(is())
       .then((sonuc) => {
         ustUsteHata = 0;
         const sayilar = Object.values(sonuc).filter((v) => typeof v === 'number') as number[];

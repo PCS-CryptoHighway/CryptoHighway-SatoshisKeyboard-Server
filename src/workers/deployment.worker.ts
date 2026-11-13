@@ -21,6 +21,7 @@ import { terminalFiyatKaynagi, type TerminalFiyatKaynagi } from '../features/sk-
 import { klasikPazari } from '../features/sk-terminal/terminal.klasik.pazar';
 import { klasikSk1Doldur } from '../features/sk-terminal/terminal.klasik';
 import { ikiDilde, sayiDizesiMetni } from '../features/sk-cekirdek/sayi.rules';
+import { ucustakiIs } from '../core/process/surec-kapanisi';
 
 type Deps = {
   prisma: any;
@@ -76,8 +77,7 @@ export class DeploymentWorker {
 
     this.startPolling();
 
-    process.once('SIGINT', () => this.stop());
-    process.once('SIGTERM', () => this.stop());
+    // X207: sinyali tek ortak kapanış (`run-worker` › `surecKapanisiKur`) dinler; stop()'u o çağırır.
   }
 
   public async stop() {
@@ -184,7 +184,7 @@ export class DeploymentWorker {
 
   private startPolling() {
     this.logger.info(`[DeploymentWorker] polling started (${POLL_INTERVAL_MS}ms interval)`);
-    this.pollTimer = setInterval(() => this.pollPrices(), POLL_INTERVAL_MS);
+    this.pollTimer = setInterval(() => void ucustakiIs(this.pollPrices()), POLL_INTERVAL_MS);
     this.pollTimer.unref?.();
   }
 

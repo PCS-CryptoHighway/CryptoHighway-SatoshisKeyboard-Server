@@ -1,6 +1,7 @@
 import redisClient from "../core/config/redis";
 import logger from "../core/config/logger";
 import { createLFAWatchLease } from "./lfa-watch-lease";
+import { ucustakiIs } from '../core/process/surec-kapanisi';
 
 /**
  * TARAMA TOPLU YAPILIR — kullanıcı başına gidiş-dönüş DEĞİL.
@@ -94,7 +95,8 @@ export const startLFADecayWorker = () => {
     logger.info("⚡ LFA Decay Engine Started (1.9s ruthless cadence)");
 
     // Sweeper loops every 500ms to guarantee 1.9s sharp cuts
-    setInterval(async () => {
+    // X207: tur `ucustakiIs` ile kayıtlı — kapanış yarıda kesmez; dönen durdurucu yeni turu keser.
+    const zamanlayici = setInterval(() => ucustakiIs((async () => {
         try {
             const onlineUsers = await redisClient.sMembers('ws:online_users');
             if (!onlineUsers || onlineUsers.length === 0) return;
@@ -129,7 +131,8 @@ export const startLFADecayWorker = () => {
         } catch (err) {
             logger.error(`LFA Decay Worker critical slip:`, err);
         }
-    }, 500);
+    })()), 500);
+    return () => clearInterval(zamanlayici);
 };
 
 /**

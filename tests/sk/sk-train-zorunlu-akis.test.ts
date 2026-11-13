@@ -340,7 +340,7 @@ describe('Redis yazımı (6380)', () => {
     const f = PHASE_FLAG_SEED.find((b) => b.key === SK_LIQ_BAYRAGI);
     expect(f?.description.toLocaleLowerCase('tr')).toMatch(/kapalı doğar/);
     const kaynak = readFileSync(join(__dirname, '../../src/workers/run-worker.ts'), 'utf8');
-    expect(kaynak).toMatch(/^ {2}startSkZorunluAkisWorker\(\);/m);
+    expect(kaynak).toMatch(/^ {2}(?:isci\('\w+', )?startSkZorunluAkisWorker\(\)\)?;/m); // X207: durdurucusu ortak kapanışa kayıtlı
   });
 });
 

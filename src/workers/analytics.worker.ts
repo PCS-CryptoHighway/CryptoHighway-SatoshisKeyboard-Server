@@ -90,4 +90,9 @@ export class AnalyticsWorker {
   async start(): Promise<void> {
     logger.info('[AnalyticsWorker] started');
   }
+
+  /** X207: ortak kapanış — yeni iş almaz, etkin işi bitirir (BullMQ `close()`). */
+  async stop(): Promise<void> {
+    await this.worker.close();
+  }
 }

@@ -18,6 +18,7 @@
 import logger from '../core/config/logger';
 import { redisArcadeKaynagi, type ArcadeFiyatKaynagi } from '../features/sk-arcade/arcade.fiyat';
 import { turleriIsle } from '../features/sk-arcade/arcade.service';
+import { ucustakiIs } from '../core/process/surec-kapanisi';
 
 export const SK_ARCADE_TIK_MS = 1_000;
 
@@ -35,7 +36,7 @@ export function startSkArcadeWorker(kaynak: ArcadeFiyatKaynagi = redisArcadeKayn
   const zamanlayici = setInterval(() => {
     if (mesgul) return; // önceki tik bitmediyse üst üste binme
     mesgul = true;
-    tikle(kaynak)
+    ucustakiIs(tikle(kaynak))
       .then(() => {
         ustUsteHata = 0;
       })
