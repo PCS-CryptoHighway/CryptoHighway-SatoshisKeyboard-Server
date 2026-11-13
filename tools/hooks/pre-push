@@ -220,6 +220,10 @@ NOBETLER=(
   tests/user/koken-acik-yazilir.test.ts
   tests/schema/okunmayan-alan-guard.test.ts
   tests/sk/schema-add-only.test.ts
+  # 2026-11-14 (orkestra 196adbbb «A olur»): train i18n sayımı + Onay mühürleri, yalnız dosya okur. 11-13'te sayım
+  # kayması (X200 · P18 55≠54) push'tan geçmişti; sayımı tutan `sk-train-k`/`sk-train-etiket` Prisma'ya uzandığı için
+  # buraya giremez (ölçüldü: yalıtımda 140 sn + asılı süreç).
+  tests/sk/train-i18n-sayim-nobeti.test.ts
   tests/ops/kurulum-tabani.test.ts
 )
 # Asılı nöbet push'u sonsuza bekletmesin (09-29: elle kanca 26 dk takıldı).

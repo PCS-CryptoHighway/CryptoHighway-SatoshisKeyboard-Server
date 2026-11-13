@@ -1,0 +1,11 @@
+Train i18n sayım nöbeti mutasyon karnesi · 2026-11-14 02:16 · taban 08caa31a
+hedef: tests/sk/train-i18n-sayim-nobeti.test.ts (test-izole); çapalar İÇERİK dosyalarında (train.json · index.json)
+m01-yalniz-TR-anahtar	ÖLDÜ
+m02-yalniz-EN-anahtar	ÖLDÜ
+m03-anahtar-silinir-TR	ÖLDÜ
+m04-onaysiz-defter-dolu	ÖLDÜ
+m05-bekleyen-defter-dolu	ÖLDÜ
+m06-grup-sayimi-kayar	ÖLDÜ
+m07-onay243-bayti	ÖLDÜ
+m08-onay280-bayti	ÖLDÜ
+öldü 8 / 8
