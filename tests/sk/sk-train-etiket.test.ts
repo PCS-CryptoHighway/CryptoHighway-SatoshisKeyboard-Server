@@ -863,7 +863,8 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
     // S-P18-2: `p18.sure.*` (süre tavanı zil satırları) ayrı TR Onay bekler; mühür Onay 243'ün 54 satırı.
     // X63: `p18.olay.*` · `p18.void.offline` · `p18.okumaKisa` ayrı TR Onay (255) bekler; Onay 243 kümesine girmez.
-    const p18 = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p18.') && !k.startsWith('p18.sure.') && !k.startsWith('p18.olay.') && k !== 'p18.void.offline' && k !== 'p18.okumaKisa').sort();
+    // X200 (KARAR 155): `p18.siradaki` Onay 280 — kendi mührü (aşağıdaki test); Onay 243 mührü 54 satır kalır.
+    const p18 = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p18.') && !k.startsWith('p18.sure.') && !k.startsWith('p18.olay.') && k !== 'p18.void.offline' && k !== 'p18.okumaKisa' && k !== 'p18.siradaki').sort();
     expect(p18(TR)).toEqual(p18(EN));
     expect(p18(TR)).toHaveLength(54);
     const muhur = (j: Record<string, string>) => sha(JSON.stringify(p18(j).map((k) => [k, j[k]])));
@@ -871,6 +872,18 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     expect([TR['p18.red.pencereKullanildi'], TR['p18.red.kartAcik']]).toEqual(['Bu pencerenin kartı zaten var.', 'Bir kart zaten açık.']);
     const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
     expect(p18(TR).filter((k) => manifest.i18n.onaysiz.tr.includes(`train:${k}`))).toEqual([]);
+  });
+
+  it('onay 280: P18 (X200 · KARAR 155) `p18.siradaki` 1 satır TR + EN onaylı baytta (kendi mührü); defter boş; P18 toplamı 55', () => {
+    // Orkestra bf459be8 2026-11-13 (DERSLER KARAR 155; `KARAR-NOTU-X200-P18-SEMBOL-2026-11-13.md`): iki bayt onaylı doğdu (Onay 278 emsali).
+    const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
+    const muhur = (j: Record<string, string>) => sha(JSON.stringify([['p18.siradaki', j['p18.siradaki']]]));
+    expect([TR['p18.siradaki'], EN['p18.siradaki']]).toEqual(['SIRADAKİ', 'NEXT']);
+    expect([muhur(TR), muhur(EN)]).toEqual(['128247e7e55f', '9d246d2f6ba8']);
+    const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
+    expect(manifest.i18n.onaysiz.tr.includes('train:p18.siradaki')).toBe(false);
+    const p18Hepsi = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p18.') && !k.startsWith('p18.sure.') && !k.startsWith('p18.olay.') && k !== 'p18.void.offline' && k !== 'p18.okumaKisa');
+    expect([p18Hepsi(TR).length, p18Hepsi(EN).length]).toEqual([55, 55]); // Onay 243 (54) + Onay 280 (1)
   });
 
   it('onay 235: P16 (S-P16-1) 56 satır TR + EN onaylı baytta (tek mühür, pilot baytı); defter boş', () => {

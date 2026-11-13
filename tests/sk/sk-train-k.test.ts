@@ -254,9 +254,14 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
     const [EN, TR] = [oku('en'), oku('tr')];
     // S-P18-2: `p18.sure.*` (süre tavanı zil satırları) ayrı TR Onay bekler; Onay 243 kümesi 54 satır olarak kalır.
     // X63: `p18.olay.*` · `p18.void.offline` · `p18.okumaKisa` ayrı TR Onay (255) bekler; Onay 243 kümesine girmez.
-    const p18 = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p18.') && !k.startsWith('p18.sure.') && !k.startsWith('p18.olay.') && k !== 'p18.void.offline' && k !== 'p18.okumaKisa').sort();
+    // X200 (KARAR 155): `p18.siradaki` Onay 280 ile onaylı doğdu → kendi kaydı (aşağıda); Onay 243 kümesine girmez.
+    const p18 = (j: Record<string, string>) => Object.keys(j).filter((k) => k.startsWith('p18.') && !k.startsWith('p18.sure.') && !k.startsWith('p18.olay.') && k !== 'p18.void.offline' && k !== 'p18.okumaKisa' && k !== 'p18.siradaki').sort();
     expect(p18(EN)).toEqual(p18(TR));
     expect(p18(EN)).toHaveLength(54);
+    // X200-sayım: S-P18-1 kümesi + Onay 280 = 55 P18 anahtarı (süre/olay/void/okumaKisa ayrı onaylarda).
+    const p18Hepsi = (j: Record<string, string>) => [...p18(j), 'p18.siradaki'].filter((k) => k in j).sort();
+    expect([p18Hepsi(EN).length, p18Hepsi(TR).length]).toEqual([55, 55]);
+    expect([EN['p18.siradaki'], TR['p18.siradaki']]).toEqual(['NEXT', 'SIRADAKİ']); // Onay 280 baytı
     const yt = (v: string) => (v.match(/\{\{p\d\}\}/g) ?? []).sort();
     for (const k of p18(EN)) expect([k, yt(TR[k]!)]).toEqual([k, yt(EN[k]!)]);
     const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '../../src/content/sk/index.json'), 'utf8'));

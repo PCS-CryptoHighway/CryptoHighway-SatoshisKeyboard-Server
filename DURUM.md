@@ -1,4 +1,9 @@
 # DURUM — Server
+## 2026-11-13 · X200-sayım — sk TABAN KIRMIZISI: P18 i18n 55 anahtar / Onay 280 · dal `sk-x200-sayim` ← sk e57f502d · worktree `../Server-x209` · orkestra 206fb836 · **push yok, iniş orkestranın**
+- **Kırmızı:** X200 (98d4b2ef) `train:p18.siradaki`'yi (NEXT / SIRADAKİ, Onay 280 · KARAR 155) ekledi; `sk-train-k` R «S-P18-1 · 54 P18 anahtarı» ve `sk-train-etiket` E «onay 243: 54 satır» süzgeci onu Onay 243 kümesine sayıyordu → 55 ≠ 54 (S3b · X207 · X209 geniş koşularında taban kırmızısı).
+- **Onarım (defter yeniden yazılmaz, ek satır; S-P18-2 · X63 · P16_1N emsali):** iki süzgeç `p18.siradaki`'yi Onay 243 kümesinin dışında tutar → Onay 243 mührü 54 satır, baytı aynen (`e4ac35ac34f9` / `b82e76072f36`). Yeni kayıt `sk-train-etiket` «onay 280»: `p18.siradaki` TR «SIRADAKİ» · EN «NEXT», kendi mührü (`128247e7e55f` / `9d246d2f6ba8`), onaysız defterde yok, P18 toplamı 55 (243'ün 54'ü + 280'in 1'i). `sk-train-k`: toplam 55 + Onay 280 baytı.
+- **Kanıt:** iki süit 343/343.
+
 ## 2026-11-13 · X209 — P16 ara karnesi sefer açıkken `kazandi` null · dal `sk-x209` ← sk 4c2d9572 · worktree `../Server-x209` · orkestra 206fb836 · **push yok, iniş orkestranın**
 - **Kusur:** `itki` `karne` sefer `ACIK` iken de `itkiKarnesi`'nin `kazandi`ını taşıyordu → tembel seçim oluşunca dolu → istemciler kare 5'te tur bitmeden «TUR KAZANILDI: HAYIR».
 - **Önce ölçüldü (KARAR 149, değer değişimi):** iOS (sk fcee86f8) · web (main 5529406) · RN (sk-r16) çözücülerinin üçü de `kazandi: null`'ı kaldırıyor; sürerken «—» + `p16.karne.bos` çiziyor (dosya:satır tablosu proje kökünde `X209-P16-KAZANDI-SOZLESME.md`). → Server onarımı.
