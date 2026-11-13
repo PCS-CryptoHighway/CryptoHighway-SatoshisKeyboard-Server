@@ -2,7 +2,8 @@
 ## 2026-11-13 · X200-sayım — sk TABAN KIRMIZISI: P18 i18n 55 anahtar / Onay 280 · dal `sk-x200-sayim` ← sk e57f502d · worktree `../Server-x209` · orkestra 206fb836 · **push yok, iniş orkestranın**
 - **Kırmızı:** X200 (98d4b2ef) `train:p18.siradaki`'yi (NEXT / SIRADAKİ, Onay 280 · KARAR 155) ekledi; `sk-train-k` R «S-P18-1 · 54 P18 anahtarı» ve `sk-train-etiket` E «onay 243: 54 satır» süzgeci onu Onay 243 kümesine sayıyordu → 55 ≠ 54 (S3b · X207 · X209 geniş koşularında taban kırmızısı).
 - **Onarım (defter yeniden yazılmaz, ek satır; S-P18-2 · X63 · P16_1N emsali):** iki süzgeç `p18.siradaki`'yi Onay 243 kümesinin dışında tutar → Onay 243 mührü 54 satır, baytı aynen (`e4ac35ac34f9` / `b82e76072f36`). Yeni kayıt `sk-train-etiket` «onay 280»: `p18.siradaki` TR «SIRADAKİ» · EN «NEXT», kendi mührü (`128247e7e55f` / `9d246d2f6ba8`), onaysız defterde yok, P18 toplamı 55 (243'ün 54'ü + 280'in 1'i). `sk-train-k`: toplam 55 + Onay 280 baytı.
-- **Kanıt:** iki süit 343/343.
+- **Kanıt:** iki süit 343/343 · kilitli geniş `tests/sk` + `tests/sockets` (Redis 6393, 22:15–22:21): **243/243 süit, 4666 geçti + 1 atlandı, 0 kırmızı** · pre-push GEÇTİ (27 KAPI, 862/862).
+- **Pre-push kapısı önerisi:** `sk-train-etiket` (yalnız dosya okur, ~7 sn) DB'siz nöbet listesine girsin — i18n sayımı/mühür kayması push'ta yakalanır; `sk-train-k` (~20 sn, kalıp kaydını yükler) bütçeyi (30 sn) zorlar, girmesin — yerine P18/P16 sayım iddiaları `sk-train-etiket`'te zaten var.
 
 ## 2026-11-13 · X209 — P16 ara karnesi sefer açıkken `kazandi` null · dal `sk-x209` ← sk 4c2d9572 · worktree `../Server-x209` · orkestra 206fb836 · **push yok, iniş orkestranın**
 - **Kusur:** `itki` `karne` sefer `ACIK` iken de `itkiKarnesi`'nin `kazandi`ını taşıyordu → tembel seçim oluşunca dolu → istemciler kare 5'te tur bitmeden «TUR KAZANILDI: HAYIR».
