@@ -3,6 +3,7 @@
 
 - **Ne:** iOS + RN SK çekmecesinin LOOK · SETTINGS bölümüne TERMS'ten sonra LICENSES satırı geldi (iOS `sk-x151-lisans` · RN `sk-x151-lisans`, açık kaynak lisansları sayfası). Satır etiketi `sk.cekmece.<slug>` ile yerelleşir ve her `sk.*` metni burada doğar (EL-KITABI «i18n yönü») → `src/content/sk/i18n/{en,tr}/cekmece.json` `licenses`: EN «LICENSES» · TR «LİSANSLAR» (komşular GİZLİLİK · ŞARTLAR rolü). TR onaysız: `index.json › i18n.onaysiz.tr` = `cekmece:licenses` (yazan onaylamaz; Onay 278 `ONAY-278-ONERI.md` satır 5).
 - **Kanıt:** `node tools/sk-icerik/i18n-tohum.mjs` → manifest EN 1952 anahtar · 28 grup · TR onaysız 1 · `python3 tools/nobet/sk_i18n_parite_guard.py` 🟢 1952/1952. iOS `ayna.py --i18n` (SK_SUNUCU_WORKTREE=Server-x151-lisans) eklenen 1/1, fark 0; RN `dil-cikar.mjs` iOS'tan 235 anahtar.
+- **Onay 278 (DENETIM-TR-ONAY-278.md, başka göz):** satır 5 `cekmece:licenses` **ONAY** (EN `9a5d43105b15` · TR `40b6738f5de0`) → `i18n.onaysiz.tr` boş, manifest TR onaysız 0, parite 🟢.
 - **Ölçülemedi:** Server jest (tests/sk + içerik) — `.env.test` bu ağaçta yok ve `.env*` okuması izin kuralıyla kapalı (test DB kilidi globalSetup'ta durdu). İniş öncesi Server pre-push orkestrada.
 
 ## 2026-11-13 · 565 · X132 — P18 önizlemede `piyasaPayi` (pilot kare 4 PAY) + Onay 272 adı · dal `sk-x132` ← sk e9c40d31 · worktree `../Server-565` · orkestra ba8dd763 · **push yok, iniş orkestranın**
