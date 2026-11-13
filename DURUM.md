@@ -3,7 +3,7 @@
 - **Kusur:** akış `karne` › `tur` sefer `ACIK` iken de `akisTurKarnesi`'nin `kazandi`ını taşıyordu → tembel oluşunca dolu → «ROUND WON: NO» tur bitmeden (X209'un P18 eşi).
 - **Önce ölçüldü (KARAR 149):** iOS (sk bc9dd41d) `SKP18Karnesi.swift:80` `if let`, web (main 8336561e) `FlowParts.tsx:124` ve RN (sk 1103376f) `P18Parcalar.tsx:180` `!= null` → üçü de null'da satırı çizmez (tablo proje kökünde `X220-P18-KAZANDI-SOZLESME.md`).
 - **Onarım:** `kalip.kayit.ts` akış `karne`: ACIK dalında `kazandi: null`; biten sefer ve `ders` karnesi aynen.
-- **Kanıt:** tsc 0 · `sk-x220-p18-ara-karne` 2/2 + P18 süitleri (db · kalıp · akış) 36/36 · mutasyon **2/2** (`tools/nobet/x220-mutasyon-karnesi.txt`). SURESI_DOLDU dalı değişmedi, testte sınanmadı (süre sabitleri ister).
+- **Kanıt:** tsc 0 · `sk-x220-p18-ara-karne` 2/2 + P18 süitleri (db · kalıp · akış) 36/36 · mutasyon **2/2** (`tools/nobet/x220-mutasyon-karnesi.txt`) · kilitli geniş `tests/sk` + `tests/sockets` (Redis 6399, 22:21–22:29): 242/244 süit, 4665 geçti + 1 atlandı, 2 kırmızı TABANDAN (P18 i18n 55≠54 — `sk-x200-sayim` onarır; bu dal onu içermez) · pre-push GEÇTİ (27 KAPI, 862/862). SURESI_DOLDU dalı değişmedi, testte sınanmadı (süre sabitleri ister).
 
 ## 2026-11-13 · X200-sayım — sk TABAN KIRMIZISI: P18 i18n 55 anahtar / Onay 280 · dal `sk-x200-sayim` ← sk e57f502d · worktree `../Server-x209` · orkestra 206fb836 · **push yok, iniş orkestranın**
 - **Kırmızı:** X200 (98d4b2ef) `train:p18.siradaki`'yi (NEXT / SIRADAKİ, Onay 280 · KARAR 155) ekledi; `sk-train-k` R «S-P18-1 · 54 P18 anahtarı» ve `sk-train-etiket` E «onay 243: 54 satır» süzgeci onu Onay 243 kümesine sayıyordu → 55 ≠ 54 (S3b · X207 · X209 geniş koşularında taban kırmızısı).
