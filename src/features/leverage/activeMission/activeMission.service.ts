@@ -838,12 +838,15 @@ export async function getActiveMissionsWithPnl(
   // yok" kuralının aynısı. CH_13 satırı aşağıdaki bugünkü yoldan.
   const now = Date.now();
   const sk1Acik = positions.filter(p => p.status === ActiveMissionStatus.OPEN && p.rulesVersion === 'SK_1');
-  const sk1Pnl = new Map<string, Decimal>();
+  // X165 · KARAR 153 K1: satır fiyatın ANINI da taşır (`pnlAsOf`, tikin anı,
+  // ISO; add-only). Gözcünün canlı `pcs:update`'iyle aynı formül + aynı ölçüt.
+  // CH_13 satırı: `getQuotedPrice` (proxy) anı taşımaz → alan YOK (uydurma an yok).
+  const sk1Pnl = new Map<string, { net: Decimal; asOf: string }>();
   await Promise.all(
     sk1Acik.map(async p => {
       try {
         const f = await kaynak.olc(p.symbol as MarketId, now);
-        if (f) sk1Pnl.set(p.id, new Decimal(sk1NetP1x(p, f.price, now)));
+        if (f) sk1Pnl.set(p.id, { net: new Decimal(sk1NetP1x(p, f.price, now)), asOf: new Date(f.at).toISOString() });
       } catch (error) {
         logger.error('getActiveMissionsWithPnl.sk1_failed', { positionId: p.id, error: String(error) });
       }
@@ -862,8 +865,8 @@ export async function getActiveMissionsWithPnl(
   return positions.map(p => {
     if (p.status !== ActiveMissionStatus.OPEN) return p;
     if (p.rulesVersion === 'SK_1') {
-      const net = sk1Pnl.get(p.id);
-      return net ? ({ ...p, craftedP1x: net } as ActiveMission) : p;
+      const canli = sk1Pnl.get(p.id);
+      return canli ? ({ ...p, craftedP1x: canli.net, pnlAsOf: canli.asOf } as ActiveMission) : p;
     }
 
     const currentPrice = priceMap.get(p.symbol);

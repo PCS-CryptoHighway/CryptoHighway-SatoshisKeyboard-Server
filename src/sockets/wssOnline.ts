@@ -58,6 +58,7 @@ async function kanalListesiCoz(payload: unknown, userId: string): Promise<string
 }
 
 
+import { wsBagliSorgusunuKur } from './wsBaglilar';
 const POSITION_CHANGE_CHANNEL = 'activeMissions:change';
 const PCS_UPDATE_CHANNEL = 'pcs:update';
 const EQUITY_UPDATE_CHANNEL = 'equity:update';
@@ -76,6 +77,8 @@ interface ClientInfo {
   userId: string;
 }
 const clients = new Map<string, ClientInfo>();
+// X165: SK_1 gözcüsü equity yayınını yalnız bağlı kullanıcıya yapar (`wsBaglilar`).
+wsBagliSorgusunuKur(uid => clients.get(uid)?.ws.readyState === WebSocket.OPEN);
 const dirtyDebounceTimers = new Map<string, NodeJS.Timeout>();
 
 const REDIS_ONLINE_SET = 'ws:online_users';
@@ -888,10 +891,14 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
         // loglanmıyor' diye YANLIŞ okundu. Her fiyat tikinde bir satır bilgi değil yüktür;
         // seviye DEBUG (prod LOG_LEVEL=info → basılmaz). Nöbet: tests/sockets/ws-log-gurultusu.test.ts
         logger.debug(`WS Redis pcs:update received, clients=${clients.size}`);
+        // X165 · KARAR 153: SK_1 gözcüsü add-only `asOf` (tik anı, ISO) ve
+        // `rulesVersion` ekler; payload istemciye OLDUĞU GİBİ gider (alan düşmez).
         const evt = JSON.parse(message) as PubSubEvent<{
           positionId: string;
           userId: string;
           pcs: string;
+          asOf?: string;
+          rulesVersion?: string;
         }>;
         if (!evt?.payload?.userId) return;
 
@@ -919,7 +926,8 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
           return;
         }
 
-        logger.info(`WS sending pnlUpdate to ${evt.payload.userId}`);
+        // X165: SK_1 yayını pozisyon başına ≤ 1/sn — tik başına info satırı gürültüdür (ws-log-gurultusu emsali).
+        logger.debug(`WS sending pnlUpdate to ${evt.payload.userId}`);
         sendToClient(evt.payload.userId, { type: 'pnlUpdate', payload: evt.payload });
       } catch (e) {
         logger.error(`Redis pcs:update parse error: ${String(e)}`);
@@ -946,7 +954,7 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
         if (ws.readyState !== WebSocket.OPEN) return;
         if (!ws.subscriptions?.has('pcs')) return; // aynı topic altında gönderiyoruz
 
-        logger.info(`WS sending equityUpdate to ${evt.payload.userId}`);
+        logger.debug(`WS sending equityUpdate to ${evt.payload.userId}`);
         sendToClient(evt.payload.userId, { type: 'equityUpdate', payload: evt.payload });
       } catch (e) {
         logger.error(`Redis equity:update parse error: ${String(e)}`);

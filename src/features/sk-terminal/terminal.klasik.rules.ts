@@ -126,5 +126,13 @@ export function sk1LikidasyonFiyati(r: TerminalSatiri, now: number): number {
 
 /** SK_1 satırının o fiyattaki net PnL'i (P1X; Classic listesinin `pnlUsd`'si). */
 export function sk1NetP1x(r: TerminalSatiri, price: number, now: number): number {
-  return Math.round(markPosition(satirdanPozisyon(r), price, now).pnlNet * 100 * 100) / 100
+  return sk1NetP1xPozisyon(satirdanPozisyon(r), price, now)
+}
+
+/**
+ * Aynı net PnL, satırdan kurulmuş pozisyondan (X165 · KARAR 153): gözcünün canlı
+ * `pcs:update` yayını ve liste yanıtı TEK formülden — iki yerde ayrı yazılmaz.
+ */
+export function sk1NetP1xPozisyon(pos: Position, price: number, now: number): number {
+  return Math.round(markPosition(pos, price, now).pnlNet * 100 * 100) / 100
 }

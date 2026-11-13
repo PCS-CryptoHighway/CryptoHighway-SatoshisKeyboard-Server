@@ -13,6 +13,10 @@ import {
 } from '../features/leverage/activeMission/liquidation.safety';
 import { decideTpSl } from '../features/leverage/activeMission/tp-sl.decision';
 import { HttpError } from '../core/types/error';
+import {
+  publishProjected as publishProjectedOrtak,
+  type ProjectedParca,
+} from '../features/leverage/activeMission/equity.projected';
 
 type Deps = {
   prisma: any;
@@ -475,62 +479,24 @@ export class ActiveMissionWorker {
   // Tek doğru dönüşüm: `hydratePubSubMission` (sanitize-side.ts).
 
   private async publishProjected(userId: string) {
-    // collect all open positions for this user
-    const userPositions: ActiveMission[] = [];
+    // Gövde X165'te ortak modüle taşındı (`equity.projected`; SK_1 gözcüsü de
+    // aynı fonksiyonu çağırır). Burada yalnız CH_13 parçaları toplanır —
+    // payload ve davranış eskisiyle birebir (asOf/rulesVersion verilmez).
+    const parcalar: ProjectedParca[] = [];
     for (const list of this.openMissions.values()) {
-      for (const p of list) {
-        if (p.userId === userId) userPositions.push(p);
+      for (const pos of list) {
+        if (pos.userId !== userId) continue;
+        const price = this.lastPriceBySymbol.get(pos.symbol.toUpperCase());
+        if (!price) continue;
+        parcalar.push({
+          pnlP1x: this.payable(pos, this.calculatePnL(pos, price)),
+          marginP1x: new Decimal(pos.baseEnergy),
+        });
       }
     }
-
-    // fetch memoryCore
-    const memoryCore = await this.prisma.memoryCore.findUnique({
-      where: { userId },
-      include: { poolBalances: true },
+    await publishProjectedOrtak({ prisma: this.prisma, publisher: this.pub }, userId, parcalar, {
+      source: 'position-worker',
+      sonYayin: this.lastProjectedByUser,
     });
-    if (!memoryCore) return;
-
-    let unrealized = new Decimal(0);
-    let totalMargin = new Decimal(0);
-    for (const pos of userPositions) {
-      const price = this.lastPriceBySymbol.get(pos.symbol.toUpperCase());
-      if (!price) continue;
-      const pnl = this.payable(pos, this.calculatePnL(pos, price));
-      unrealized = unrealized.plus(pnl);
-      totalMargin = totalMargin.plus(new Decimal(pos.baseEnergy));
-    }
-
-    const balanceP1x = memoryCore.poolBalances.reduce(
-      (sum: Decimal, pb: { p1xBalance: Decimal }) => sum.plus(pb.p1xBalance),
-      new Decimal(0),
-    );
-    const reservedP1x = memoryCore.poolBalances.reduce(
-      (sum: Decimal, pb: { p1xReserved: Decimal }) => sum.plus(pb.p1xReserved),
-      new Decimal(0),
-    );
-    const projected = balanceP1x.plus(totalMargin).plus(unrealized);
-
-    const next = projected.toFixed(2);
-    const prev = this.lastProjectedByUser.get(userId);
-    if (prev === next) return;
-    this.lastProjectedByUser.set(userId, next);
-
-    const payload = {
-      userId,
-      balanceP1x: balanceP1x.toFixed(2),
-      reservedP1x: reservedP1x.toFixed(2),
-      baseEnergy: totalMargin.toFixed(2),
-      pendingCraftP1x: unrealized.toFixed(2),
-      projectedP1x: next,
-    };
-
-    const evt: PubSubEvent<typeof payload> = {
-      version: 'v1',
-      type: 'EQUITY_UPDATE',
-      payload,
-      meta: { ts: new Date().toISOString(), source: 'position-worker' },
-    };
-
-    await this.pub.publish(this.EQUITY_UPDATE_CHANNEL, JSON.stringify(evt));
   }
 }

@@ -34,6 +34,15 @@
  *    İzlenen terminal pozisyonu olmasa da koşar (manip pozisyonu gözcüde izlenmez).
  *    Aynı tur taht kaybını da kapatır: kaybedilen Satoshi's Keyboard'la açılmış
  *    manipülasyon pozisyonu `legend-lost` (terminalle aynı kural).
+ *  · X165 · KARAR 153 (2026-11-13) CANLI PnL: aynı canlı tik her izlenen SK_1
+ *    pozisyonun net PnL'ini (`sk1NetP1xPozisyon`, liste ile tek formül) hesaplar;
+ *    son yayından ≥ 1 sn (`PNL_YAYIN_ARALIGI_MS`) geçmişse VE değer (2 hane)
+ *    değiştiyse `pcs:update` `{positionId,userId,pcs,asOf,rulesVersion:'SK_1'}`.
+ *    `asOf` = tikin `meta.ts`'i (fiyatın anı, `now` DEĞİL). Kullanıcı başına
+ *    ≤ 1/2 sn (`EQUITY_YAYIN_ARALIGI_MS`) `equity:update` — yalnız WS'de bağlı
+ *    kullanıcı için (DB okuması), gövde worker'la ortak (`equity.projected`).
+ *    OFFLINE tikte hiçbir yayın yok (yaşı bilinmeyen sayı yayınlanmaz, K1).
+ *    Worker SK_1'i atlamaya devam eder (455 S1 çapası).
  *  · Efsane #8 (2026-10-02) TAHT KAYBI: aynı nabız kaybedilen Satoshi's
  *    Keyboard'daki açık pozisyonu `legend-lost` ile kapatır (`terminal.efsane`;
  *    fiyat kayıp anının tiki).
@@ -51,12 +60,26 @@ import { denemesiBitenleriKapat } from './terminal.deneme';
 import { efsaneKaybindaKapat } from './terminal.efsane';
 import { TAZE_MS } from './terminal.fiyat';
 import { pozisyonuKapat } from './terminal.service';
+import { sk1NetP1xPozisyon } from './terminal.klasik.rules';
+import { pozisyonP1x } from './p1x';
+import { publishProjected, type ProjectedParca } from '../leverage/activeMission/equity.projected';
+import { wsKullaniciBagliMi } from '../../sockets/wsBaglilar';
+import { Decimal } from '@prisma/client/runtime/library';
 
 export const SK_TERMINAL_HEARTBEAT_KEY = 'health:heartbeat:skTerminal';
 const HEARTBEAT_TTL_SEC = 10;
 const NABIZ_MS = 2_000;
 /** Çapa yazma sınırı: pozisyon başına saniyede en fazla bir (not §4.4). */
 export const CIPA_YAZMA_ARALIGI_MS = 1_000;
+/** Canlı PnL yayını: pozisyon başına saniyede en fazla bir (KARAR 153 K1; emsal çapa). */
+export const PNL_YAYIN_ARALIGI_MS = 1_000;
+/** uPnL / projected yayını: kullanıcı başına 2 sn'de en fazla bir (KARAR 153 K2; emsal nabız). */
+export const EQUITY_YAYIN_ARALIGI_MS = NABIZ_MS;
+export const PCS_UPDATE_CHANNEL = 'pcs:update';
+export const GOZCU_YAYIN_KAYNAGI = 'terminal-gozcu';
+
+/** `pcs:update` SK_1 payload'ı (CH_13 alanları + add-only `asOf`/`rulesVersion`). */
+export type Sk1PnlPayload = { positionId: string; userId: string; pcs: string; asOf: string; rulesVersion: 'SK_1' };
 
 export type BeslemeDurumu = 'live' | 'offline';
 
@@ -66,12 +89,19 @@ type Izlenen = {
   sonCipaYazimi: number;
   /** Bellekteki çapa DB'nin önünde mi (yazılmayı bekliyor). */
   cipaBekliyor: boolean;
+  /** Son `pcs:update` yayınının anı (ms) ve değeri (2 hane). */
+  sonPnlYayini: number;
+  sonPcs: string | null;
+  /** Son canlı tikte hesaplanan net PnL (P1X) — equity toplamı için. */
+  sonNet: number | null;
 };
 
 type Kapatici = typeof pozisyonuKapat;
 type DenemeKapatici = (now: Date, secim: { ids: string[] }) => Promise<number>;
 type ManipDenemeKapatici = (now: Date) => Promise<number>;
 type Pencere = { startedAt: number; windowMs: number };
+type BagliMi = (userId: string) => boolean;
+type ProjectedYayinci = typeof publishProjected;
 
 export class TerminalGozcusu {
   private izlenen = new Map<string, Izlenen>();
@@ -83,6 +113,9 @@ export class TerminalGozcusu {
   private pencere: Pencere = { startedAt: 0, windowMs: 0 };
   private denemeTaraniyor = false;
   private manipTaraniyor = false;
+  /** Kullanıcı başına son `equity:update` denemesinin anı ve son yayınlanan projected. */
+  private sonEquityDenemesi = new Map<string, number>();
+  private sonProjected = new Map<string, string>();
 
   constructor(
     private readonly kapat: Kapatici = pozisyonuKapat,
@@ -93,6 +126,9 @@ export class TerminalGozcusu {
     // kaybedilen Satoshi's Keyboard'la açılmış olan (`legend-lost`) — terminalle aynı kural.
     private readonly manipDenemeKapat: ManipDenemeKapatici = async (now) =>
       (await denemesiBitenManipleriKapat(now)) + (await efsaneKaybindaManipleriKapat(now)),
+    // X165: equity yalnız WS'de bağlı kullanıcıya (DB okuması boşa gitmesin).
+    private readonly bagliMi: BagliMi = wsKullaniciBagliMi,
+    private readonly projectedYayinla: ProjectedYayinci = publishProjected,
   ) {}
 
   /** Watcher `start()`'ında: pencereyi paylaşır, nabzı başlatır. */
@@ -167,6 +203,8 @@ export class TerminalGozcusu {
     this.pencere = { startedAt: 0, windowMs: 0 };
     this.denemeTaraniyor = false;
     this.manipTaraniyor = false;
+    this.sonEquityDenemesi.clear();
+    this.sonProjected.clear();
   }
 
   get izlenenSayisi(): number {
@@ -202,6 +240,9 @@ export class TerminalGozcusu {
       userId: r.userId,
       sonCipaYazimi: onceki?.sonCipaYazimi ?? 0,
       cipaBekliyor: onceki?.cipaBekliyor ?? false,
+      sonPnlYayini: onceki?.sonPnlYayini ?? 0,
+      sonPcs: onceki?.sonPcs ?? null,
+      sonNet: onceki?.sonNet ?? null,
     });
   }
 
@@ -243,6 +284,8 @@ export class TerminalGozcusu {
 
     const pencereAcik = this.pencere.windowMs > 0 && now - this.pencere.startedAt < this.pencere.windowMs;
     const isler: Promise<unknown>[] = [];
+    const asOf = new Date(metaTs as number).toISOString();
+    const fiyatliKullanicilar = new Set<string>();
 
     for (const [id, iz] of this.izlenen) {
       if (this.kapaniyor.has(id)) continue;
@@ -262,6 +305,9 @@ export class TerminalGozcusu {
         }
       }
 
+      this.pnlYayinla(id, iz, price, now, asOf, isler);
+      fiyatliKullanicilar.add(iz.userId);
+
       const sebep = checkTriggers(iz.pos, price, now);
       if (!sebep) continue;
       if (pencereAcik) {
@@ -274,7 +320,53 @@ export class TerminalGozcusu {
       this.kapaniyor.add(id);
       isler.push(this.tetikle(id, iz, price, now, sebep));
     }
+    for (const uid of fiyatliKullanicilar) this.equityYayinla(uid, now, asOf, isler);
     await Promise.all(isler);
+  }
+
+  /** KARAR 153 K1: ≥ 1 sn ve değer değiştiyse `pcs:update` (asOf = tik anı). */
+  private pnlYayinla(id: string, iz: Izlenen, price: number, now: number, asOf: string, isler: Promise<unknown>[]): void {
+    let net: number;
+    try {
+      net = sk1NetP1xPozisyon(iz.pos, price, now);
+    } catch (e) {
+      logger.error('sk-terminal:pnl.unreadable', { positionId: id, err: String(e) });
+      return;
+    }
+    if (!Number.isFinite(net)) return;
+    iz.sonNet = net;
+    const pcs = net.toFixed(2);
+    if (pcs === iz.sonPcs || now - iz.sonPnlYayini < PNL_YAYIN_ARALIGI_MS) return;
+    iz.sonPcs = pcs;
+    iz.sonPnlYayini = now;
+    const payload: Sk1PnlPayload = { positionId: id, userId: iz.userId, pcs, asOf, rulesVersion: 'SK_1' };
+    const evt = { version: 'v1', type: 'PNL_UPDATE', payload, meta: { ts: new Date(now).toISOString(), source: GOZCU_YAYIN_KAYNAGI } };
+    isler.push(
+      publisher
+        .publish(PCS_UPDATE_CHANNEL, JSON.stringify(evt))
+        .catch((e: unknown) => logger.error('sk-terminal:pnl.publish_failed', { positionId: id, err: String(e) })),
+    );
+  }
+
+  /** KARAR 153 K2: kullanıcı başına ≤ 1/2 sn, yalnız WS'de bağlıysa; gövde worker'la ortak. */
+  private equityYayinla(uid: string, now: number, asOf: string, isler: Promise<unknown>[]): void {
+    if (now - (this.sonEquityDenemesi.get(uid) ?? 0) < EQUITY_YAYIN_ARALIGI_MS) return;
+    if (!this.bagliMi(uid)) return;
+    const parcalar: ProjectedParca[] = [];
+    for (const [id, iz] of this.izlenen) {
+      if (iz.userId !== uid || iz.sonNet == null || this.kapaniyor.has(id)) continue;
+      parcalar.push({ pnlP1x: new Decimal(iz.sonNet), marginP1x: new Decimal(pozisyonP1x(iz.pos.margin)) });
+    }
+    if (parcalar.length === 0) return;
+    this.sonEquityDenemesi.set(uid, now);
+    isler.push(
+      this.projectedYayinla({ prisma, publisher }, uid, parcalar, {
+        source: GOZCU_YAYIN_KAYNAGI,
+        sonYayin: this.sonProjected,
+        asOf,
+        rulesVersion: 'SK_1',
+      }).catch((e: unknown) => logger.error('sk-terminal:equity.publish_failed', { userId: uid, err: String(e) })),
+    );
   }
 
   /** Koşullu: yalnız çapa gerçekten ilerliyorsa yazar (geç kalan yazma geri almaz). */

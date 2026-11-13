@@ -1,0 +1,27 @@
+X165-S mutasyon karnesi · 2026-11-13 14:54 · dal sk-x165 · hedef tests/sk/sk-x165-canli-pnl.test.ts + tests/sk/sk-x165-ws.test.ts
+g01-kisit-yok	ÖLDÜ
+g02-degisim-yok	ÖLDÜ
+g03-asof-now	ÖLDÜ
+g04-offline-yayin	ÖLDÜ
+g05-rulesversion-yok	ÖLDÜ
+g06-formul-odunc-yok	ÖLDÜ
+g07-kisit-ilk-yazim-yok	ÖLDÜ
+e01-equity-kisit-yok	ÖLDÜ
+e02-bagli-sorgusu-yok	ÖLDÜ
+e03-equity-asof-yok	ÖLDÜ
+e04-teminat-birim	ÖLDÜ
+e05-baska-kullanici	ÖLDÜ
+p01-tekrar-yayin	ÖLDÜ
+p02-teminat-yok	ÖLDÜ
+p03-asof-dusur	ÖLDÜ
+p04-rezerv-bakiye	ÖLDÜ
+w01-boot-sk1	ÖLDÜ
+w02-olay-sk1	ÖLDÜ
+w03-worker-asof	ÖLDÜ
+w04-worker-teminat	ÖLDÜ
+l01-pnlasof-now	ÖLDÜ
+l02-pnlasof-yok	ÖLDÜ
+s01-alan-dusur	ÖLDÜ
+s02-bagli-hep-yok	ÖLDÜ
+s03-equity-dusur	ÖLDÜ
+öldü 25 / 25
