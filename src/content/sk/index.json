@@ -26,12 +26,12 @@
    "en",
    "tr"
   ],
-  "anahtar": 1951,
+  "anahtar": 1952,
   "grup": {
    "bar": 9,
    "deneme": 22,
    "birim": 3,
-   "cekmece": 99,
+   "cekmece": 100,
    "pending": 1,
    "rail": 2,
    "sekme": 7,
@@ -61,7 +61,9 @@
    "tr": []
   },
   "onaysiz": {
-   "tr": []
+   "tr": [
+    "cekmece:licenses"
+   ]
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",
