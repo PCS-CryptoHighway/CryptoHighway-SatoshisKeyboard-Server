@@ -44,9 +44,11 @@
  *    OFFLINE tikte hiçbir yayın yok (yaşı bilinmeyen sayı yayınlanmaz, K1).
  *  · X165-S3 · KARAR 153 Ek 2 (i) KALP ATIŞI: `asOf` değerin DOĞRU olduğu son
  *    tik anıdır, son DEĞİŞTİĞİ an değil. Tik canlıyken değer değişmese de
- *    pozisyon başına en geç `KALP_MS` (4 sn) sonra aynı `pcs` YENİ `asOf` ile
- *    yeniden yayınlanır; `equity:update` de öyle (değişmese de ≥ 1/4 sn,
- *    değişince ≤ 1/2 sn). Tik bayatsa kalp de yok — yaş istemcide büyür
+ *    pozisyon başına en geç `KALP_MS` (2 sn, S3c; S3'te 4 sn) sonra aynı `pcs`
+ *    YENİ `asOf` ile yeniden yayınlanır; `equity:update` de aynı alt sıklıkla
+ *    (değişmese de ≥ 1/2 sn, değişince ≤ 1/2 sn). Kalp yalnız tik gelince
+ *    sınanır: en büyük yaş ≈ `KALP_MS` + tik boşluğu (canlıda en uzun 2,51 sn →
+ *    ≈ 4,5 sn < 5 sn). Tik bayatsa kalp de yok — yaş istemcide büyür
  *    (KARAR 97). İstemci eşiği (5 sn, K3) değişmez.
  *    Worker SK_1'i atlamaya devam eder (455 S1 çapası).
  *  · Efsane #8 (2026-10-02) TAHT KAYBI: aynı nabız kaybedilen Satoshi's
@@ -83,11 +85,22 @@ export const PNL_YAYIN_ARALIGI_MS = 1_000;
 /** uPnL / projected yayını: kullanıcı başına 2 sn'de en fazla bir (KARAR 153 K2; emsal nabız). */
 export const EQUITY_YAYIN_ARALIGI_MS = NABIZ_MS;
 /**
+ * Canlı akışta tolere edilen tik boşluğu (X165-S3c). `market:price_update` 0,5 sn
+ * ızgarasında ama boşluklu: `binance.service` › `flushPricesToRedis` o dilimde işlem
+ * gelmediyse kare yayınlamaz. Canlı ölçüm (92 sn, 143 kare): medyan 0,50 · p95 1,50 ·
+ * p99 2,00 · en uzun 2,51 sn. Kalp yalnız tik gelince sınanır, bu yüzden istemcinin
+ * gördüğü en büyük yaş ≈ `KALP_MS` + tik boşluğu; bu pay boşluğu eşiğin altında tutar.
+ */
+export const TIK_BOSLUGU_PAYI_MS = 3_000;
+/**
  * Kalp atışı (KARAR 153 Ek 2 (i)): canlı tikte değişmeyen değer en geç bu kadar
  * sonra yeni `asOf` ile yeniden yayınlanır. İstemcinin yaş eşiğinden (K3: `now −
- * asOf > 5 sn` = `TAZE_MS`) türetilir: bir sn pay, eşik aşılmadan yeni kare gelir.
+ * asOf > 5 sn` = `TAZE_MS`) türetilir: `TAZE_MS − TIK_BOSLUGU_PAYI_MS` = 2 sn →
+ * 3 sn'ye kadar tik boşluğunda eşik aşılmaz (ölçülen en uzun 2,51 sn → yaş ≈ 4,5 sn).
+ * S3/S3b'de 4 sn idi: 4 + 2,5 = 6,5 sn → canlıda 6,52 sn ölçüldü (X165-S3c).
+ * PnL alt aralığı (≤ 1/sn, K1) ve equity tavanı (≤ 1/2 sn, K2) aynen.
  */
-export const KALP_MS = TAZE_MS - 1_000;
+export const KALP_MS = TAZE_MS - TIK_BOSLUGU_PAYI_MS;
 export const PCS_UPDATE_CHANNEL = 'pcs:update';
 export const GOZCU_YAYIN_KAYNAGI = 'terminal-gozcu';
 
@@ -373,6 +386,9 @@ export class TerminalGozcusu {
    * S3b (Ek 2 (i)): kalp vakti (son yayından ≥ `KALP_MS`) geldiyse 2 sn deneme kapısı BEKLENMEZ —
    * kalp yalnız kapı noktalarında sınanınca gerçek aralık 4,5–6 sn'ye kayıyordu (canlı 5,51 sn).
    * Kalp denemesi kalp başına BİR kez: o deneme yayınlayamazsa (ör. memoryCore yok) kapıya dönülür.
+   * S3c: `KALP_MS` (2 sn) = kapı aralığı → her deneme son yayından ≥ 2 sn sonra olduğundan bu
+   * atlama şu an hiç tetiklenmez (S3b mutantları g01/g03 eşdeğer). `KALP_MS` kapıdan büyüğe
+   * dönerse sınırı yeniden korur — o yüzden kaldırılmadı.
    */
   private equityYayinla(uid: string, now: number, asOf: string, isler: Promise<unknown>[]): void {
     const sonDeneme = this.sonEquityDenemesi.get(uid) ?? 0;

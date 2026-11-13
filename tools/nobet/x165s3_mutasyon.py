@@ -14,8 +14,8 @@ MUTANTLAR = [
     # ── pcs:update kalbi ──
     ('k01-kalp-yok', GZ, '    if (pcs === iz.sonPcs && gecen < KALP_MS) return;\n', '    if (pcs === iz.sonPcs) return;\n'),
     ('k02-kalp-her-sn', GZ, '    if (pcs === iz.sonPcs && gecen < KALP_MS) return;\n', ''),
-    ('k03-kalp-esik-ustu', GZ, 'export const KALP_MS = TAZE_MS - 1_000;', 'export const KALP_MS = TAZE_MS + 1_000;'),
-    ('k04-kalp-sik', GZ, 'export const KALP_MS = TAZE_MS - 1_000;', 'export const KALP_MS = TAZE_MS - 3_000;'),
+    ('k03-kalp-esik-ustu', GZ, 'export const KALP_MS = TAZE_MS - TIK_BOSLUGU_PAYI_MS;', 'export const KALP_MS = TAZE_MS + 1_000;'),  # S3c: çapa yeni satır
+    ('k04-kalp-sik', GZ, 'export const KALP_MS = TAZE_MS - TIK_BOSLUGU_PAYI_MS;', 'export const KALP_MS = TAZE_MS - 4_000;'),  # S3c: 2 sn → 1 sn
     ('k05-alt-aralik-yok', GZ, '    if (gecen < PNL_YAYIN_ARALIGI_MS) return;\n', ''),
     ('k06-kalp-degisimde-sifirlanmaz', GZ, '    iz.sonPnlYayini = now;\n', '    if (pcs !== iz.sonPcs) iz.sonPnlYayini = now;\n'),
     # ── equity kalbi ──

@@ -8,20 +8,20 @@
  * ile yeniden yayınlanır. Tik bayatsa kalp yok (KARAR 97).
  *
  * ═══ NE ÖLÇER ════════════════════════════════════════════════════════════
- *  K0 — `KALP_MS < TAZE_MS` (istemci eşiği); 4 sn; ≥ PnL alt aralığı.
- *  K1 — değişmeyen değer + canlı tik (1/sn, 13 sn) → 0·4·8·12 sn'de yayın;
+ *  K0 — `KALP_MS < TAZE_MS` (istemci eşiği); 2 sn (S3c; S3'te 4 sn); ≥ PnL alt aralığı.
+ *  K1 — değişmeyen değer + canlı tik (1/sn, 13 sn) → 0·2·4·…·12 sn'de yayın;
  *       `pcs` aynı, `asOf` her yayında ilerler; ardışık yaş ≤ KALP_MS.
  *  K2 — bayat tik (6 sn eski / meta yok) → kalp yok; nabız da yayınlamaz.
- *  K3 — sel sınırı: 5 tik/sn değişmeyen değer 12 sn → ≤ 1/4 sn; değişende
- *       ≤ 1/sn bozulmaz; değişim kalbi sıfırlar (değişimden 4 sn sonra).
+ *  K3 — sel sınırı: 5 tik/sn değişmeyen değer 12 sn → ≤ 1/KALP_MS; değişende
+ *       ≤ 1/sn bozulmaz; değişim kalbi sıfırlar (değişimden KALP_MS sonra).
  *  K4 — equity (gerçek `publishProjected`): değişmeyen projected canlı tikte
- *       ≥ 1/4 sn yeni `asOf` ile; değişende ≤ 1/2 sn; bayat tikte 0.
+ *       ≥ 1/KALP_MS yeni `asOf` ile; değişende ≤ 1/2 sn; bayat tikte 0.
  *  K5 — worker çağrısı (`kalp` yok) aynen: aynı projected hiç tekrar yok.
  *  K6 — S2 tek toplam bozulmaz: karışık kullanıcıda SK_1 kalp kareleri yeni
  *       birleşik kare doğurmaz (kısmi 0, asOf yok); yalnız-SK_1 kullanıcıya
  *       kalp kareleri yeni `asOf` ile geçer.
  *  Y1 — yük: 100 izlenen pozisyon, 60 sn, 1 tik/sn → saniyede yayın sayısı
- *       (değişmeyen ≈ 25/sn, değişen ≤ 100/sn) + tik başına süre (yazılır).
+ *       (değişmeyen ≈ 100/KALP_MS = 50/sn, değişen ≤ 100/sn) + tik başına süre (yazılır).
  */
 jest.mock('bullmq', () => ({
   Queue: class {
@@ -104,12 +104,12 @@ beforeEach(() => yayin.mockClear());
 describe('X165-S3 · gözcü kalp atışı (pcs:update)', () => {
   it('K0 KALP_MS istemci eşiğinin (TAZE_MS) altında, PnL alt aralığının üstünde', () => {
     expect(KALP_MS).toBeLessThan(TAZE_MS);
-    expect(KALP_MS).toBe(4_000);
+    expect(KALP_MS).toBe(2_000); // S3c: 4 sn + 2,5 sn tik boşluğu canlıda 6,52 sn verdi
     expect(TAZE_MS).toBe(5_000);
     expect(KALP_MS).toBeGreaterThanOrEqual(PNL_YAYIN_ARALIGI_MS);
   });
 
-  it('K1 değişmeyen değer + canlı tik → en geç 4 sn\'de aynı pcs, ilerleyen asOf', async () => {
+  it('K1 değişmeyen değer + canlı tik → en geç KALP_MS\'de aynı pcs, ilerleyen asOf', async () => {
     const { g } = gozcu();
     g.ekle(satir('pos-k1'));
     const bas = T0 + 1_000;
@@ -118,13 +118,13 @@ describe('X165-S3 · gözcü kalp atışı (pcs:update)', () => {
       await g.tik({ BTC: 100.2 }, now - 150, now);
     }
     const e = pnlYayinlari();
-    expect(anlar(e).map((t) => t - bas)).toEqual([0, 4_000, 8_000, 12_000]);
+    expect(anlar(e).map((t) => t - bas)).toEqual([0, 2_000, 4_000, 6_000, 8_000, 10_000, 12_000]);
     expect(new Set(e.map((x) => x.payload.pcs)).size).toBe(1);
     const asOflar = e.map((x) => Date.parse(x.payload.asOf));
     for (let k = 1; k < asOflar.length; k++) expect(asOflar[k]).toBeGreaterThan(asOflar[k - 1]);
     for (const d of araliklar(asOflar)) expect(d).toBeLessThanOrEqual(KALP_MS);
     // asOf = tikin anı (now değil), kalpte de.
-    expect(e[1].payload.asOf).toBe(new Date(bas + 4_000 - 150).toISOString());
+    expect(e[1].payload.asOf).toBe(new Date(bas + 2_000 - 150).toISOString());
   });
 
   it('K2 bayat tik → kalp yok (yaş istemcide büyür)', async () => {
@@ -143,7 +143,7 @@ describe('X165-S3 · gözcü kalp atışı (pcs:update)', () => {
     expect(pnlYayinlari()).toHaveLength(0);
     expect(kanal(EQUITY_UPDATE_CHANNEL)).toHaveLength(0);
     expect(proj).not.toHaveBeenCalled();
-    // Akış dönünce ilk canlı tikte (son yayından > 4 sn) kalp hemen gelir.
+    // Akış dönünce ilk canlı tikte (son yayından > KALP_MS) kalp hemen gelir.
     await g.tik({ BTC: 100.2 }, bas + 16_000, bas + 16_000);
     expect(pnlYayinlari()).toHaveLength(1);
   });
@@ -172,20 +172,21 @@ describe('X165-S3 · gözcü kalp atışı (pcs:update)', () => {
     expect(oynak.length).toBe(12);
     for (const d of araliklar(oynak)) expect(d).toBeGreaterThanOrEqual(PNL_YAYIN_ARALIGI_MS);
 
-    // Değişim kalbi sıfırlar: 0'da yayın, 2 sn'de değişim → yayın, sonra sabit → 6 sn'de kalp (4'te değil).
+    // Değişim kalbi sıfırlar: 0'da yayın, 1,4 sn'de değişim → yayın, sonra sabit → 3,4 · 5,4 sn'de kalp
+    // (sıfırlanmasa 2 · 4 sn'de olurdu).
     yayin.mockClear();
     const { g: g3 } = gozcu();
     g3.ekle(satir('pos-sifir'));
-    for (let i = 0; i <= 7; i++) {
-      const now = bas + i * 1_000;
-      await g3.tik({ BTC: i < 2 ? 100.2 : 100.9 }, now, now);
+    for (let i = 0; i <= 30; i++) {
+      const now = bas + i * 200;
+      await g3.tik({ BTC: i < 7 ? 100.2 : 100.9 }, now, now);
     }
-    expect(anlar(pnlYayinlari()).map((t) => t - bas)).toEqual([0, 2_000, 6_000]);
+    expect(anlar(pnlYayinlari()).map((t) => t - bas)).toEqual([0, 1_400, 3_400, 5_400]);
   });
 });
 
 describe('X165-S3 · equity kalp atışı (gerçek publishProjected)', () => {
-  it('K4 değişmeyen projected ≥ 1/4 sn yeni asOf ile; değişen ≤ 1/2 sn; bayatta 0', async () => {
+  it('K4 değişmeyen projected ≥ 1/KALP_MS yeni asOf ile; değişen ≤ 1/2 sn; bayatta 0', async () => {
     const { g } = gozcu();
     g.ekle(satir('pos-e1'));
     const bas = T0 + 1_000;
@@ -194,7 +195,7 @@ describe('X165-S3 · equity kalp atışı (gerçek publishProjected)', () => {
       await g.tik({ BTC: 100.2 }, now - 100, now);
     }
     const e = kanal(EQUITY_UPDATE_CHANNEL);
-    expect(e.map((x) => Date.parse(x.payload.asOf) - bas)).toEqual([-100, 3_900, 7_900, 11_900]);
+    expect(e.map((x) => Date.parse(x.payload.asOf) - bas)).toEqual([-100, 1_900, 3_900, 5_900, 7_900, 9_900, 11_900]);
     for (const d of araliklar(e.map((x) => Date.parse(x.payload.asOf)))) expect(d).toBeLessThanOrEqual(KALP_MS);
     expect(new Set(e.map((x) => x.payload.projectedP1x)).size).toBe(1);
     expect(e.every((x) => x.payload.rulesVersion === 'SK_1')).toBe(true);

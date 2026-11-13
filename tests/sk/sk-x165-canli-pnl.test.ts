@@ -140,7 +140,7 @@ describe('X165 · gözcü canlı PnL yayını', () => {
     const bas = T0 + 1_000;
     await g.tik({ BTC: 100.2 }, bas, bas);
     await g.tik({ BTC: 100.2 }, bas + 1_100, bas + 1_100);
-    await g.tik({ BTC: 100.2 }, bas + 2_200, bas + 2_200);
+    await g.tik({ BTC: 100.2 }, bas + 1_900, bas + 1_900); // < KALP_MS (2 sn, S3c): kalp yok
     expect(pnlYayinlari()).toHaveLength(1);
     await g.tik({ BTC: 100.9 }, bas + 3_300, bas + 3_300);
     expect(pnlYayinlari()).toHaveLength(2);

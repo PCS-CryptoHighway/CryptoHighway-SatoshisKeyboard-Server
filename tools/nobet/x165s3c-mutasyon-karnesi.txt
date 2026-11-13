@@ -1,0 +1,16 @@
+X165-S3c · kalp fiyat karesi boşluğuna dayanıklı mutasyon karnesi · 2026-11-13 22:38–22:43 · taban e57f502d
+hedef: sk-x165-s3c-tik-boslugu + sk-x165-s3-kalp + sk-x165-s3b-kalp-izgara + sk-x165-canli-pnl (test-izole)
+c01-kalp-4sn	ÖLDÜ	(kabul çapası: KALP_MS 4000'e dönerse kırmızı)
+c02-pay-2sn	ÖLDÜ
+c03-pay-4sn	ÖLDÜ
+c04-pcs-kalp-4sn	ÖLDÜ
+c05-equity-kalp-4sn	ÖLDÜ
+c06-bayat-tikte-kalp	ÖLDÜ
+c07-asOf-uydurulur	ÖLDÜ
+öldü 7 / 7
+S3 gerilemesi (x165s3_mutasyon.py; k03/k04 çapası yeni KALP satırına taşındı, k04 artık 2 → 1 sn): 12/12 öldü
+S3b gerilemesi (x165s3b_mutasyon.py): 3/5 öldü — g01-kalp-kapiyi-bekler ve g03-kalp-gec SAĞ KALDI: EŞDEĞER.
+  İkisi de equityYayinla'daki «kalp vakti geldiyse 2 sn kapısını atla» dalını hedefler. KALP_MS (2 sn) =
+  EQUITY_YAYIN_ARALIGI_MS olduğundan her deneme son yayından ≥ 2 sn sonradır → dal hiç tetiklenmez, mutant
+  davranışı değiştiremez. Dal kaldırılmadı (KALP_MS kapıdan büyüğe dönerse yeniden gerekir); yorum kodda.
+Önce (KALP_MS 4000, kod geçici geri alındı, sonra bayt aynı geri yüklendi): S3c 22 test kırmızı (K, B1 15/32, B2 5/5, B3).

@@ -10,7 +10,8 @@
  *  Benzetim: tik ≈ 0,5 sn (−80…+150 ms kayma), `meta.ts` 20–120 ms geride, 120 sn,
  *  5 tohum; fiyat sabit (değer değişmez → yalnız kalp yayını). İstemcinin gördüğü
  *  yaş = yeni kare geldiği an − önceki karenin `asOf`'u.
- *  G1 — equity: en büyük yaş < TAZE_MS (5 sn) ve ≤ KALP_MS + bir tik (4,65 sn).
+ *  G1 — equity: en büyük yaş < TAZE_MS (5 sn) ve ≤ KALP_MS + bir tik + `meta.ts` gecikmesi
+ *       (S3c: KALP_MS 2 sn → 2,77 sn; S3'te 4 sn → 4,77 sn).
  *  G2 — pcs: aynı sınır (S3'te canlıda geçti; sınır sabitlenir).
  *  G3 — değişen değerde equity tavanı bozulmaz: ardışık yayın ≥ 2 sn.
  *  G4 — memoryCore yoksa ya da oturum ortasında kaybolursa DB okuması tik başına koşmaz: ≤ 1/2 sn
@@ -58,7 +59,9 @@ const BTC = MARKETS.find((m) => m.id === 'BTC')!;
 const TIK_MS = 500;
 const KAYMA_ALT = -80;
 const KAYMA_UST = 150;
-const SINIR = KALP_MS + TIK_MS + KAYMA_UST; // 4,65 sn
+const META_GECIKME_UST = 120;
+/** En büyük yaş = KALP_MS + en uzun tik aralığı + `meta.ts` gecikmesi (S3c: 2,77 sn). */
+const SINIR = KALP_MS + TIK_MS + KAYMA_UST + META_GECIKME_UST;
 
 /** Belirlenimli sözde rastgele (mulberry32). */
 function rastgele(tohum: number) {
@@ -101,7 +104,7 @@ async function benzet(tohum: number, o: { degisen?: boolean; memoryCoreYok?: boo
   let i = 0;
   const son = now + 120_000;
   while (now < son) {
-    const gecikme = 20 + Math.floor(r() * 100);
+    const gecikme = 20 + Math.floor(r() * (META_GECIKME_UST - 20));
     await g.tik({ BTC: o.degisen ? 100 + i * 0.05 : 100.2 }, now - gecikme, now);
     now += TIK_MS + KAYMA_ALT + Math.floor(r() * (KAYMA_UST - KAYMA_ALT));
     i += 1;

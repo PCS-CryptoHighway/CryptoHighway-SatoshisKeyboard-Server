@@ -13,6 +13,9 @@
  *  · Aynı projected (2 hane) art arda yayınlanmaz (`sonYayin` haritası çağıranın).
  *    İstisna kalp atışı (X165-S3 · KARAR 153 Ek 2 (i)): `kalp` verilirse aynı
  *    değer son yayından ≥ `kalp.ms` sonra yeniden yayınlanır (yeni `asOf`).
+ *    Gözcü `kalp.ms` = `KALP_MS` = 2 sn verir (X165-S3c; S3'te 4 sn): kalp
+ *    yalnız tik gelince sınandığından istemci yaşı ≈ 2 sn + tik boşluğu (canlıda
+ *    en uzun 2,51 sn) < 5 sn. Değişen değerde gözcünün ≤ 1/2 sn tavanı aynen.
  *    Worker `kalp` vermez — davranışı ve payload'ı birebir aynı kalır.
  *  · Worker'ın payload'ı birebir aynı kalır: `asOf`/`rulesVersion` yalnız
  *    verildiğinde eklenir (add-only, KARAR 149).
