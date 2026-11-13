@@ -3,7 +3,7 @@
 - **Kusur:** `itki` `karne` sefer `ACIK` iken de `itkiKarnesi`'nin `kazandi`ını taşıyordu → tembel seçim oluşunca dolu → istemciler kare 5'te tur bitmeden «TUR KAZANILDI: HAYIR».
 - **Önce ölçüldü (KARAR 149, değer değişimi):** iOS (sk fcee86f8) · web (main 5529406) · RN (sk-r16) çözücülerinin üçü de `kazandi: null`'ı kaldırıyor; sürerken «—» + `p16.karne.bos` çiziyor (dosya:satır tablosu proje kökünde `X209-P16-KAZANDI-SOZLESME.md`). → Server onarımı.
 - **Onarım:** `kalip.kayit.ts` itki `karne`: `kazandi: g.durum === 'ACIK' ? null : k.kazandi`; öteki alanlar ve biten sefer aynen.
-- **Kanıt:** tsc 0 · `sk-train-kalip-p16` 22/22 (yeni X209 testi: açık → null, BITTI/IFLAS/SURESI_DOLDU → dolu, şema geçer) · mutasyon **3/3** (`tools/nobet/x209-mutasyon-karnesi.txt`).
+- **Kanıt:** tsc 0 · `sk-train-kalip-p16` 22/22 (yeni X209 testi: açık → null, BITTI/IFLAS/SURESI_DOLDU → dolu, şema geçer) · mutasyon **3/3** (`tools/nobet/x209-mutasyon-karnesi.txt`) · kilitli geniş `tests/sk` + `tests/sockets` (Redis 6399, 21:27–21:35): 240/242 süit, 4650 geçti + 1 atlandı, 2 kırmızı TABANDAN (aşağıda) · pre-push GEÇTİ (27 KAPI, 862/862).
 - **Taban kırmızısı (benim değil):** `tests/sk/sk-train-k.test.ts` «S-P18-1 · i18n: 54 P18 anahtarı» origin/sk 4c2d9572'de 55 buluyor (bu dal i18n'e dokunmadı).
 - **Aynı rol (ölçüldü, değiştirilmedi):** P18 akış tur karnesi de sefer açıkken `kazandi` taşıyor; web `FlowParts.tsx:124` `!= null` ise satırı çiziyor → ayrı iş adayı.
 
