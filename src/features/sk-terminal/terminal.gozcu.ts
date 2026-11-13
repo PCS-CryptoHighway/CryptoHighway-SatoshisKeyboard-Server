@@ -42,6 +42,12 @@
  *    ≤ 1/2 sn (`EQUITY_YAYIN_ARALIGI_MS`) `equity:update` — yalnız WS'de bağlı
  *    kullanıcı için (DB okuması), gövde worker'la ortak (`equity.projected`).
  *    OFFLINE tikte hiçbir yayın yok (yaşı bilinmeyen sayı yayınlanmaz, K1).
+ *  · X165-S3 · KARAR 153 Ek 2 (i) KALP ATIŞI: `asOf` değerin DOĞRU olduğu son
+ *    tik anıdır, son DEĞİŞTİĞİ an değil. Tik canlıyken değer değişmese de
+ *    pozisyon başına en geç `KALP_MS` (4 sn) sonra aynı `pcs` YENİ `asOf` ile
+ *    yeniden yayınlanır; `equity:update` de öyle (değişmese de ≥ 1/4 sn,
+ *    değişince ≤ 1/2 sn). Tik bayatsa kalp de yok — yaş istemcide büyür
+ *    (KARAR 97). İstemci eşiği (5 sn, K3) değişmez.
  *    Worker SK_1'i atlamaya devam eder (455 S1 çapası).
  *  · Efsane #8 (2026-10-02) TAHT KAYBI: aynı nabız kaybedilen Satoshi's
  *    Keyboard'daki açık pozisyonu `legend-lost` ile kapatır (`terminal.efsane`;
@@ -75,6 +81,12 @@ export const CIPA_YAZMA_ARALIGI_MS = 1_000;
 export const PNL_YAYIN_ARALIGI_MS = 1_000;
 /** uPnL / projected yayını: kullanıcı başına 2 sn'de en fazla bir (KARAR 153 K2; emsal nabız). */
 export const EQUITY_YAYIN_ARALIGI_MS = NABIZ_MS;
+/**
+ * Kalp atışı (KARAR 153 Ek 2 (i)): canlı tikte değişmeyen değer en geç bu kadar
+ * sonra yeni `asOf` ile yeniden yayınlanır. İstemcinin yaş eşiğinden (K3: `now −
+ * asOf > 5 sn` = `TAZE_MS`) türetilir: bir sn pay, eşik aşılmadan yeni kare gelir.
+ */
+export const KALP_MS = TAZE_MS - 1_000;
 export const PCS_UPDATE_CHANNEL = 'pcs:update';
 export const GOZCU_YAYIN_KAYNAGI = 'terminal-gozcu';
 
@@ -116,6 +128,8 @@ export class TerminalGozcusu {
   /** Kullanıcı başına son `equity:update` denemesinin anı ve son yayınlanan projected. */
   private sonEquityDenemesi = new Map<string, number>();
   private sonProjected = new Map<string, string>();
+  /** Kalp atışı: kullanıcı başına son `equity:update` yayınının anı. */
+  private sonProjectedAni = new Map<string, number>();
 
   constructor(
     private readonly kapat: Kapatici = pozisyonuKapat,
@@ -205,6 +219,7 @@ export class TerminalGozcusu {
     this.manipTaraniyor = false;
     this.sonEquityDenemesi.clear();
     this.sonProjected.clear();
+    this.sonProjectedAni.clear();
   }
 
   get izlenenSayisi(): number {
@@ -324,7 +339,7 @@ export class TerminalGozcusu {
     await Promise.all(isler);
   }
 
-  /** KARAR 153 K1: ≥ 1 sn ve değer değiştiyse `pcs:update` (asOf = tik anı). */
+  /** KARAR 153 K1 + Ek 2: ≥ 1 sn ve (değer değiştiyse ya da `KALP_MS` geçtiyse) `pcs:update` (asOf = tik anı). */
   private pnlYayinla(id: string, iz: Izlenen, price: number, now: number, asOf: string, isler: Promise<unknown>[]): void {
     let net: number;
     try {
@@ -336,7 +351,10 @@ export class TerminalGozcusu {
     if (!Number.isFinite(net)) return;
     iz.sonNet = net;
     const pcs = net.toFixed(2);
-    if (pcs === iz.sonPcs || now - iz.sonPnlYayini < PNL_YAYIN_ARALIGI_MS) return;
+    const gecen = now - iz.sonPnlYayini;
+    if (gecen < PNL_YAYIN_ARALIGI_MS) return;
+    // Değişmeyen değer yalnız kalp atışında (yeni `asOf` ile) yeniden yayınlanır.
+    if (pcs === iz.sonPcs && gecen < KALP_MS) return;
     iz.sonPcs = pcs;
     iz.sonPnlYayini = now;
     const payload: Sk1PnlPayload = { positionId: id, userId: iz.userId, pcs, asOf, rulesVersion: 'SK_1' };
@@ -365,6 +383,7 @@ export class TerminalGozcusu {
         sonYayin: this.sonProjected,
         asOf,
         rulesVersion: 'SK_1',
+        kalp: { sonAn: this.sonProjectedAni, ms: KALP_MS, simdi: now },
       }).catch((e: unknown) => logger.error('sk-terminal:equity.publish_failed', { userId: uid, err: String(e) })),
     );
   }

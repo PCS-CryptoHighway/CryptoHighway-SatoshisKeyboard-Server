@@ -11,6 +11,9 @@
  *  · `projectedP1x = bakiye + Σ teminat + Σ PnL` — parçaları çağıran verir
  *    (worker CH_13 ödenecek tutarı, gözcü SK_1 net'i). İstemci toplamaz.
  *  · Aynı projected (2 hane) art arda yayınlanmaz (`sonYayin` haritası çağıranın).
+ *    İstisna kalp atışı (X165-S3 · KARAR 153 Ek 2 (i)): `kalp` verilirse aynı
+ *    değer son yayından ≥ `kalp.ms` sonra yeniden yayınlanır (yeni `asOf`).
+ *    Worker `kalp` vermez — davranışı ve payload'ı birebir aynı kalır.
  *  · Worker'ın payload'ı birebir aynı kalır: `asOf`/`rulesVersion` yalnız
  *    verildiğinde eklenir (add-only, KARAR 149).
  */
@@ -50,6 +53,8 @@ export type ProjectedSecenek = {
   sonYayin: Map<string, string>;
   asOf?: string;
   rulesVersion?: string;
+  /** Kalp atışı: son yayın anları (çağıranın), aralık ve şimdiki an (ms). */
+  kalp?: { sonAn: Map<string, number>; ms: number; simdi: number };
 };
 
 /** Yayınlanan payload'ı döner; memoryCore yoksa ya da projected değişmediyse null. */
@@ -77,8 +82,13 @@ export async function publishProjected(
   const projected = balanceP1x.plus(totalMargin).plus(unrealized);
 
   const next = projected.toFixed(2);
-  if (secenek.sonYayin.get(userId) === next) return null;
+  const kalp = secenek.kalp;
+  if (secenek.sonYayin.get(userId) === next) {
+    const sonAn = kalp?.sonAn.get(userId);
+    if (!kalp || sonAn === undefined || kalp.simdi - sonAn < kalp.ms) return null;
+  }
   secenek.sonYayin.set(userId, next);
+  kalp?.sonAn.set(userId, kalp.simdi);
 
   const payload: EquityPayload = {
     userId,

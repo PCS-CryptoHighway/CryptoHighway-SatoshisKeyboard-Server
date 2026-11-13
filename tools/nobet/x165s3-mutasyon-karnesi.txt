@@ -1,0 +1,15 @@
+X165-S3 · gözcü kalp atışı mutasyon karnesi · 2026-11-13 19:06 · taban 2a18713d
+hedef: tests/sk/sk-x165-s3-kalp.test.ts + tests/sk/sk-x165-canli-pnl.test.ts (test-izole)
+k01-kalp-yok	ÖLDÜ
+k02-kalp-her-sn	ÖLDÜ
+k03-kalp-esik-ustu	ÖLDÜ
+k04-kalp-sik	ÖLDÜ
+k05-alt-aralik-yok	ÖLDÜ
+k06-kalp-degisimde-sifirlanmaz	ÖLDÜ
+e01-gozcu-kalp-vermez	ÖLDÜ
+e02-kalp-dalinda-don	ÖLDÜ
+e03-kalp-araliksiz	ÖLDÜ
+e04-kalp-ani-yazilmaz	ÖLDÜ
+e05-worker-da-kalp	ÖLDÜ
+e06-equity-alt-aralik-yok	ÖLDÜ
+öldü 12 / 12
