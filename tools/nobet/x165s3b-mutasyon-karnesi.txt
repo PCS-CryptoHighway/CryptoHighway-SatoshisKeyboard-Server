@@ -1,0 +1,9 @@
+X165-S3b · equity kalbi gerçek tik ızgarası mutasyon karnesi · 2026-11-13 20:25 · taban 4c2d9572
+hedef: sk-x165-s3b-kalp-izgara + sk-x165-s3-kalp + sk-x165-canli-pnl (test-izole)
+g01-kalp-kapiyi-bekler	ÖLDÜ
+g02-sel-bekcisi-yok	ÖLDÜ
+g03-kalp-gec	ÖLDÜ
+g04-kapi-hic-yok	ÖLDÜ
+g05-kalp-erken	ÖLDÜ
+öldü 5 / 5
+S3 gerilemesi (x165s3_mutasyon.py): 12/12 öldü (e06 çapası S3b kapı satırına taşındı, yeniden koşuldu)

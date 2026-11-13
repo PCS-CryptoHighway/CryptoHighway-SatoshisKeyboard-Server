@@ -366,9 +366,17 @@ export class TerminalGozcusu {
     );
   }
 
-  /** KARAR 153 K2: kullanıcı başına ≤ 1/2 sn, yalnız WS'de bağlıysa; gövde worker'la ortak. */
+  /**
+   * KARAR 153 K2: kullanıcı başına ≤ 1/2 sn, yalnız WS'de bağlıysa; gövde worker'la ortak.
+   * S3b (Ek 2 (i)): kalp vakti (son yayından ≥ `KALP_MS`) geldiyse 2 sn deneme kapısı BEKLENMEZ —
+   * kalp yalnız kapı noktalarında sınanınca gerçek aralık 4,5–6 sn'ye kayıyordu (canlı 5,51 sn).
+   * Kalp denemesi kalp başına BİR kez: o deneme yayınlayamazsa (ör. memoryCore yok) kapıya dönülür.
+   */
   private equityYayinla(uid: string, now: number, asOf: string, isler: Promise<unknown>[]): void {
-    if (now - (this.sonEquityDenemesi.get(uid) ?? 0) < EQUITY_YAYIN_ARALIGI_MS) return;
+    const sonDeneme = this.sonEquityDenemesi.get(uid) ?? 0;
+    const sonYayin = this.sonProjectedAni.get(uid);
+    const kalpDenemesi = sonYayin !== undefined && now - sonYayin >= KALP_MS && sonDeneme < sonYayin + KALP_MS;
+    if (!kalpDenemesi && now - sonDeneme < EQUITY_YAYIN_ARALIGI_MS) return;
     if (!this.bagliMi(uid)) return;
     const parcalar: ProjectedParca[] = [];
     for (const [id, iz] of this.izlenen) {

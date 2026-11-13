@@ -24,7 +24,7 @@ MUTANTLAR = [
     ('e03-kalp-araliksiz', EP, '    if (!kalp || sonAn === undefined || kalp.simdi - sonAn < kalp.ms) return null;', '    if (!kalp || sonAn === undefined) return null;'),
     ('e04-kalp-ani-yazilmaz', EP, '  kalp?.sonAn.set(userId, kalp.simdi);\n', ''),
     ('e05-worker-da-kalp', EP, '    if (!kalp || sonAn === undefined || kalp.simdi - sonAn < kalp.ms) return null;', '    if (kalp && sonAn !== undefined && kalp.simdi - sonAn < kalp.ms) return null;'),
-    ('e06-equity-alt-aralik-yok', GZ, '    if (now - (this.sonEquityDenemesi.get(uid) ?? 0) < EQUITY_YAYIN_ARALIGI_MS) return;\n', ''),
+    ('e06-equity-alt-aralik-yok', GZ, '    if (!kalpDenemesi && now - sonDeneme < EQUITY_YAYIN_ARALIGI_MS) return;\n', ''),  # S3b: çapa yeni kapı satırı
 ]
 
 

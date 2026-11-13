@@ -1,4 +1,11 @@
 # DURUM — Server
+## 2026-11-13 · X165-S3b — equity kalbi gerçek tik ızgarasında < 5 sn · dal `sk-x165-s3b` ← sk 4c2d9572 · worktree `../Server-x165-s3b` · orkestra 206fb836 · **push yok, iniş orkestranın**
+- **Kusur (canlı, 3000 = S3):** `equity:update` en uzun 5,51 sn (iki aralık > 5 sn) → üst bar ~0,5 sn soluyordu; `pcs:update` 4,51 sn ✅.
+- **Kök (benzetimle doğrulandı):** equity denemesi 2 sn kapısında; kalp (≥ `KALP_MS`) yalnız kapı noktalarında sınanıyordu → kapı noktası 4 sn'nin hemen altındaysa kalp bir kapı daha bekliyordu. S3 K4 sentetik 1 sn adımla göremedi.
+- **Onarım:** `terminal.gozcu` `equityYayinla`: kalp vakti geldiyse 2 sn kapısı beklenmez; kalp denemesi kalp başına bir kez (yayınlayamazsa kapıya döner, DB okuması tik başına koşmaz). Değişen değerde ≤ 1/2 sn, S2 tek toplam, worker karesi aynen.
+- **Kanıt:** kırmızı-önce `sk-x165-s3b-kalp-izgara` (tik 0,5 sn −80…+150 ms, 120 sn × 5 tohum): önce equity en büyük yaş 4,80–5,19 sn, 5/5 kırmızı → sonra 4,55–4,65 sn; pcs 4,55–4,65 sn (sınır sabitlendi) · 5 X165 süiti + yeni test 61/61 → G4 güçlendirmesiyle 62 · mutasyon S3b **5/5** + S3 gerilemesi **12/12** (`tools/nobet/x165s3b-mutasyon-karnesi.txt`) · tsc 0.
+- **Belgeler:** `X165-S-SOZLESME` §2 kalp paragrafı ölçülen sınırla (en büyük yaş ≈ 4,5 sn, her zaman < 5 sn) · `X165-KARAR-NOTU` §5'e S3b paragrafı; S3'ün «≥ 1/4 sn» iddiası düzeltildi.
+
 ## 2026-11-13 · X165-S3 · KARAR 153 Ek 2 (i) — gözcü kalp atışı · dal `sk-x165-s3` ← `sk-x165-s2b` 2a18713d · worktree `../Server-x165-s3` · orkestra bf459be8 · **push yok, iniş orkestranın**
 - **Kusur (canlı kare, 3000 = 9b0c717a):** akış canlıyken PnL 2 hanede değişmeyince yayın yoktu → istemcide `now − asOf` > 5 sn, CANLI satır «son görülen» (ölçülen 10,6 sn aralık).
 - **Ne:** `asOf` değerin doğru olduğu son tik anıdır. Gözcü tik canlıyken değişmeyen `pcs`'i pozisyon başına en geç `KALP_MS` = `TAZE_MS − 1 sn` = 4 sn'de yeni `asOf` ile yeniden yayar; değişen ≤ 1/sn (değişim kalbi sıfırlar). `equity:update`: ortak `publishProjected`'e isteğe bağlı `kalp` seçeneği; gözcü verir (değişmese ≥ 1/4 sn, değişince ≤ 1/2 sn), worker vermez → worker karesi bayt bayt aynı. Bayat tikte kalp yok (KARAR 97). İstemci (iOS/RN) değişmedi; S2 kapısı: yalnız-SK_1 kullanıcıya kalp kareleri geçer, karışık kullanıcının `asOf`'suz birleşik karesi değişmeyen toplamda tekrar yollanmaz.
