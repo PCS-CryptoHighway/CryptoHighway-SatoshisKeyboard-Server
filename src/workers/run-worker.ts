@@ -22,7 +22,7 @@ import { AnalyticsWorker } from './analytics.worker';
 import { MarketDeploymentWorker } from './market.deployment.worker';
 import { startLFADecayWorker } from './lfa-decay.worker';
 import { startLFAFireWorker } from './lfa-fire.worker';
-import { startLFALeaderboardRewardWorker } from './lfa-leaderboard-reward.worker';
+import { startLFALeaderboardRewardWorker, stopLFALeaderboardRewardWorker } from './lfa-leaderboard-reward.worker';
 import { startBotPlayerWorker } from './bot-player.worker';
 import { startSkArcadeWorker } from './sk-arcade.worker'; // M3 · S4-A
 import { startSkLfkWorker } from './sk-lfk.worker'; // M4 · S5-a
@@ -120,7 +120,9 @@ surecKapanisiKur({
   // Start LFA Background Engine
   isci('lfaDecay', startLFADecayWorker());
   isci('lfaFire', startLFAFireWorker());
-  isci('lfaLeaderboardReward', startLFALeaderboardRewardWorker());
+  // Çağrı satırı çıplak kalır: içerik defterlerinin kanal kanıtı (set-merdiveni · envanter-haritası · düzen-defteri).
+  startLFALeaderboardRewardWorker();
+  isci('lfaLeaderboardReward', stopLFALeaderboardRewardWorker);
   // Bot oyuncular — BOTS_ENABLED kapalıyken boş döner (kapalı doğar).
   isci('botPlayer', startBotPlayerWorker());
   isci('skArcade', startSkArcadeWorker()); // M3 · S4-A: 22 arcade havuzunun kilit/kapanışı, 1 sn (süreç içi setTimeout kalktı)

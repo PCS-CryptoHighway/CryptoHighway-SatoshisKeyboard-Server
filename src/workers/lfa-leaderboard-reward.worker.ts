@@ -484,10 +484,20 @@ export const __processLeaderboardRewardsForTest = processLeaderboardRewards;
  * Starts the LFA Leaderboard Reward cron jobs.
  * Must be called from run-worker.ts during bootstrap.
  */
+/** X207: kurulan cron görevleri (modül düzeyi) — ortak kapanış `stopLFALeaderboardRewardWorker` ile durdurur. */
+const gorevler: { stop: () => unknown }[] = [];
+
+/**
+ * X207: cron'ları durdurur (yeni ödül turu başlamaz); koşan tur `ucustakiIs` ile beklenir. `run-worker`'daki
+ * çağrı satırı çıplak kalır (`startLFALeaderboardRewardWorker();` — set-merdiveni / envanter-haritası /
+ * düzen-defteri kanal kanıtı), durdurucu ayrı kayıtlıdır.
+ */
+export const stopLFALeaderboardRewardWorker = (): void => {
+    gorevler.splice(0).forEach((g) => g.stop());
+};
+
 export const startLFALeaderboardRewardWorker = () => {
     logger.info("⚡ LFA Leaderboard Reward Worker Started");
-    // X207: kapanışta cron'lar durur; koşan ödül turu `ucustakiIs` ile beklenir.
-    const gorevler: { stop: () => unknown }[] = [];
 
     // Daily: Every day at 00:00 UTC
     gorevler.push(cron.schedule('0 0 * * *', async () => {
@@ -506,5 +516,4 @@ export const startLFALeaderboardRewardWorker = () => {
         logger.info('[LFA Reward] Monthly reset triggered');
         await ucustakiIs(processLeaderboardRewards('lfa:leaderboard:monthly', 'Monthly', 'MONTHLY'));
     }, { timezone: 'UTC' }));
-    return () => gorevler.forEach((g) => g.stop());
 };

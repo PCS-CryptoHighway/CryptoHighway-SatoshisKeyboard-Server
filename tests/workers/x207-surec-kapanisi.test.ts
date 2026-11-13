@@ -154,7 +154,10 @@ describe('X207 · run-worker: her işçinin durdurucusu kayıtlı', () => {
   it('K8 başlatılan her işçi `isci(…)` ile kayda geçer; çıplak başlatma yok', () => {
     const kosucu = readFileSync(path.join(__dirname, '../../src/workers/run-worker.ts'), 'utf8');
     const govde = kosucu.slice(kosucu.indexOf('(async () => {'));
-    expect(govde).not.toMatch(/^ {2}start\w+Worker\(\);/m);
+    // Tek istisna: LFA ödül işçisinin çağrısı içerik defterleri için çıplak; durdurucusu hemen altında kayıtlı.
+    const ciplak = [...govde.matchAll(/^ {2}(start\w+Worker)\(\);/gm)].map((m) => m[1]);
+    expect(ciplak).toEqual(['startLFALeaderboardRewardWorker']);
+    expect(govde).toMatch(/^ {2}startLFALeaderboardRewardWorker\(\);\n {2}isci\('lfaLeaderboardReward', stopLFALeaderboardRewardWorker\);/m);
     const baslatilan = [...govde.matchAll(/^ {2}await (\w+)\.start\(\);/gm)].map((m) => m[1]);
     expect(baslatilan).toHaveLength(9);
     for (const w of baslatilan) expect(govde).toMatch(new RegExp(`isci\\('\\w+', \\(\\) => ${w}\\.(stop|close)\\(\\)\\)`));
