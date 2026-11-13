@@ -1,4 +1,10 @@
 # DURUM — Server
+## 2026-11-13 · X220 — P18 akış ara karnesi sefer açıkken tur `kazandi` null · dal `sk-x220` ← sk e57f502d · worktree `../Server-x220` · orkestra 196adbbb · **push yok, iniş orkestranın**
+- **Kusur:** akış `karne` › `tur` sefer `ACIK` iken de `akisTurKarnesi`'nin `kazandi`ını taşıyordu → tembel oluşunca dolu → «ROUND WON: NO» tur bitmeden (X209'un P18 eşi).
+- **Önce ölçüldü (KARAR 149):** iOS (sk bc9dd41d) `SKP18Karnesi.swift:80` `if let`, web (main 8336561e) `FlowParts.tsx:124` ve RN (sk 1103376f) `P18Parcalar.tsx:180` `!= null` → üçü de null'da satırı çizmez (tablo proje kökünde `X220-P18-KAZANDI-SOZLESME.md`).
+- **Onarım:** `kalip.kayit.ts` akış `karne`: ACIK dalında `kazandi: null`; biten sefer ve `ders` karnesi aynen.
+- **Kanıt:** tsc 0 · `sk-x220-p18-ara-karne` 2/2 + P18 süitleri (db · kalıp · akış) 36/36 · mutasyon **2/2** (`tools/nobet/x220-mutasyon-karnesi.txt`). SURESI_DOLDU dalı değişmedi, testte sınanmadı (süre sabitleri ister).
+
 ## 2026-11-13 · X200-sayım — sk TABAN KIRMIZISI: P18 i18n 55 anahtar / Onay 280 · dal `sk-x200-sayim` ← sk e57f502d · worktree `../Server-x209` · orkestra 206fb836 · **push yok, iniş orkestranın**
 - **Kırmızı:** X200 (98d4b2ef) `train:p18.siradaki`'yi (NEXT / SIRADAKİ, Onay 280 · KARAR 155) ekledi; `sk-train-k` R «S-P18-1 · 54 P18 anahtarı» ve `sk-train-etiket` E «onay 243: 54 satır» süzgeci onu Onay 243 kümesine sayıyordu → 55 ≠ 54 (S3b · X207 · X209 geniş koşularında taban kırmızısı).
 - **Onarım (defter yeniden yazılmaz, ek satır; S-P18-2 · X63 · P16_1N emsali):** iki süzgeç `p18.siradaki`'yi Onay 243 kümesinin dışında tutar → Onay 243 mührü 54 satır, baytı aynen (`e4ac35ac34f9` / `b82e76072f36`). Yeni kayıt `sk-train-etiket` «onay 280»: `p18.siradaki` TR «SIRADAKİ» · EN «NEXT», kendi mührü (`128247e7e55f` / `9d246d2f6ba8`), onaysız defterde yok, P18 toplamı 55 (243'ün 54'ü + 280'in 1'i). `sk-train-k`: toplam 55 + Onay 280 baytı.

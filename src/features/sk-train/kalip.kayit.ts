@@ -2286,7 +2286,9 @@ export function akisEkiKur(o: AkisOkuyuculari): KalipEki {
         : null);
       const tk = akisTurKarnesi(c, g.turlar.flatMap(kartlar));
       const tur = g.durum === 'ACIK'
-        ? { ...tk, cumle: p18TurBitmedi(c.tur), puan: null }
+        // X220 (X209 kalıbı · KARAR 149 değer değişimi, üç istemci ölçüldü): sefer AÇIKKEN `kazandi` null — tembel oluşsa da tur
+        // bitmedi; iOS/web/RN «ROUND WON» satırını yalnız `kazandi` doluyken çizer.
+        ? { ...tk, kazandi: null, cumle: p18TurBitmedi(c.tur), puan: null }
         : g.durum === 'SURESI_DOLDU'
           // İ1 (P10 emsali): süre tavanıyla kapanan tur rozet + süre satırı taşır (anahtar Onay 250'de); tur cümlesi yok.
           ? { ...tk, cumle: null, puan: null, rozet: 'SURESI_DOLDU' as const, sureSatiri: { anahtar: 'train:p18.sure.kapandi', degerler: { p1: sayi(tk.sayilan), p2: sayi(GUN_SAY(sureSabitleri(s, 'akis').IDLE_CLOSE_MS)) } } }

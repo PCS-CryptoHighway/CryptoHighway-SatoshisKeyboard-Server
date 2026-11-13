@@ -1,0 +1,5 @@
+X220 · P18 ara karne kazandi mutasyon karnesi · 2026-11-13 22:13 · taban e57f502d
+hedef: tests/sk/sk-x220-p18-ara-karne.test.ts (test-izole)
+a01-acikta-dolu	ÖLDÜ
+a02-bitende-null	ÖLDÜ
+öldü 2 / 2
