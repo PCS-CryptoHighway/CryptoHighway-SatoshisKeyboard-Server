@@ -55,18 +55,21 @@ export function sayiMetni(n: number, dil: SayiDili, hane: Hane = {}, isaretli = 
   return isaret + grupla(tam, binlik) + (kesir ? ondalik + kesir : '')
 }
 
-/** Prototip `priceDigits` (iOS `SKSanalDolar.fiyatBasamagi`): ≥ 1000 → 2 · ≥ 1 → 3 · ≥ 0,01 → 5 · altı 8. */
+/**
+ * Prototip `priceDigits` (iOS `SKSanalDolar.fiyatBasamagi`): ≥ 1 → 2 · ≥ 0,01 → 5 · altı 8.
+ * KARAR 154 (a): 1–1000 bandı 3 → 2 hane (`$80.770` binlik gibi okunuyordu; SOL adımı 0,01).
+ */
 export function fiyatBasamagi(fiyat: number): number {
   const p = Math.abs(fiyat)
   if (p >= 1000) return 2
-  if (p >= 1) return 3
+  if (p >= 1) return 2
   if (p >= 0.01) return 5
   return 8
 }
 
 /**
  * Piyasa fiyatının SAYISI (`$` yok — cümle `$`ı kendi koyar): EN `81,108.11`
- * · `101.190` · TR `81.108,11` · `101,190`. Hane `fiyatBasamagi`.
+ * · `101.19` · TR `81.108,11` · `101,19`. Hane `fiyatBasamagi`.
  */
 export function fiyatSayisi(fiyat: number, dil: SayiDili): string {
   const b = fiyatBasamagi(fiyat)

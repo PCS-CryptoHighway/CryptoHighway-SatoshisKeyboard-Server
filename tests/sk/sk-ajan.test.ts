@@ -672,8 +672,8 @@ describe('J8 · akış, zil, okundu, imleç, dürtme, tercih', () => {
     expect(anahtarlar(f.body.messages[0])).toEqual(['createdAt', 'data', 'id', 'kind', 'notice', 'noticeKind', 'pushed', 'readAt', 'text']);
     const tur = Object.fromEntries(f.body.messages.map((m: { kind: string; text: { en: string; tr: string } }) => [m.kind, m.text]));
     expect(tur.WATCH_MOVE.en).toBe('SOL moved -9.38% in five minutes. Say "brief sol" for a reading.');
-    expect(tur.CONDITION_HIT.en).toBe('SOL is below $150.000, now $145.000. I filled a SHORT on SOL. Press the key if you still want it.');
-    expect(tur.CONDITION_HIT.tr).toBe('SOL $150,000 altında, şimdi $145,000. SOL için SHORT formunu doldurdum. Hâlâ istiyorsan tuşa sen bas.');
+    expect(tur.CONDITION_HIT.en).toBe('SOL is below $150.00, now $145.00. I filled a SHORT on SOL. Press the key if you still want it.');
+    expect(tur.CONDITION_HIT.tr).toBe('SOL $150,00 altında, şimdi $145,00. SOL için SHORT formunu doldurdum. Hâlâ istiyorsan tuşa sen bas.');
     expect(tur.LIQUIDATION_CLOSE.en).toMatch(/^Your BTC long is close to liquidation: \$9\d,\d{3}\.\d{2} against \$9\d,\d{3}\.\d{2}\. Say "close" and I arm the key\.$/);
 
     const z = await request(app).get('/sk/agent/notices').set('Authorization', tok(A));
@@ -764,7 +764,7 @@ describe('J9 · saf kurallar ve şablonlar', () => {
     expect(AGENT_SAYS.watchMove('BTC', 0.4).en).toBe('BTC moved +0.40% in five minutes. Say "brief btc" for a reading.');
     expect(AGENT_SAYS.rankDropped('trade PnL average', 100, 101).en).toBe('We slipped out of the top 100 on trade PnL average: #100 to #101. One good trade climbs back.');
     expect(AGENT_SAYS.liquidationClose('BTC', 'long', 91_000, 90_500).en).toBe('Your BTC long is close to liquidation: $91,000.00 against $90,500.00. Say "close" and I arm the key.');
-    expect(AGENT_SAYS.conditionHit({ market: 'SOL', op: 'above', price: 100, then: null }, 101).en).toBe('SOL is above $100.000, now $101.000.');
+    expect(AGENT_SAYS.conditionHit({ market: 'SOL', op: 'above', price: 100, then: null }, 101).en).toBe('SOL is above $100.00, now $101.00.');
     expect(bildirimMetni('LIQUIDATION_CLOSE', { positionId: 'p', market: 'BTC', side: 'short', price: 91_000, liq: 92_000 })).toEqual({
       title: { en: 'Liquidation is close · BTC SHORT', tr: 'Likidasyon yakın · BTC SHORT' },
       body: { en: 'Price $91,000.00, liquidation at $92,000.00.', tr: 'Fiyat $91.000,00, likidasyon $92.000,00.' },

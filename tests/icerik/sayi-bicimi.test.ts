@@ -240,8 +240,8 @@ describe('S3 · tarama (20.000 girdi × 2 dil + ikili-yarım kenarları)', () =>
 describe('S4 · kurulan metin dilin kuralıyla', () => {
   it('ajan: fiyat ve yüzde TR cümlede TR', () => {
     const k = mesajMetni('CONDITION_HIT', { conditionId: 'c', market: 'SOL', op: 'below', price: 150, now: 145, then: null });
-    expect(k.en).toContain('$150.000, now $145.000');
-    expect(k.tr).toContain('$150,000 altında, şimdi $145,000');
+    expect(k.en).toContain('$150.00, now $145.00');
+    expect(k.tr).toContain('$150,00 altında, şimdi $145,00');
     const lq = mesajMetni('LIQUIDATION_CLOSE', { positionId: 'p', market: 'BTC', side: 'long', price: 81108.11, liq: 80000 });
     expect(lq.en).toContain('liquidation: $81,108.11 against $80,000.00.');
     expect(lq.tr).toContain('likidasyona yakın: $81.108,11, likidasyon $80.000,00.');

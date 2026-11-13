@@ -88,7 +88,7 @@ MUTASYONLAR = [
      "return dil === 'tr' ? `${isaret}%${govde}` : `${isaret}${govde}%`", "return `${isaret}${govde}%`"),
     ("M24", "KIRMIZI", "i · sıfıra yuvarlanan negatif '-' taşıyor", SAYI,
      "const isaret = sifir ? '' : n < 0 ? '-' : isaretli ? '+' : ''", "const isaret = n < 0 ? '-' : isaretli && !sifir ? '+' : ''"),
-    ("M25", "KIRMIZI", "i · fiyat hanesi bozuk", SAYI, "if (p >= 1) return 3", "if (p >= 1) return 2"),
+    ("M25", "KIRMIZI", "i · fiyat hanesi bozuk (KARAR 154 a: 1–1000 bandı 3 haneye döndü)", SAYI, "if (p >= 1) return 2", "if (p >= 1) return 3"),
     ("M26", "KIRMIZI", "i · dize biçimleyici ondalığı çevirmiyor", SAYI,
      "grupla(tam.replace(/^0+(?=\\d)/, ''), binlik) + (kesir ? ondalik + kesir : '')",
      "grupla(tam.replace(/^0+(?=\\d)/, ''), binlik) + (kesir ? '.' + kesir : '')"),
