@@ -926,6 +926,7 @@
  "p18.cevrimdisi": "No live trades, so no reading calls. The watch resumes when data returns; missed trades fill from the exchange record.",
  "p18.kesik": "BREAK",
  "p18.doluyor": "FILLING",
+ "p18.siradaki": "NEXT",
  "p18.pencereSuruyor": "WINDOW RUNNING",
  "p18.birikimliFark": "CUM. DELTA",
  "p18.olcuNotu": "Measured on the forming window; the call opens when it closes.",

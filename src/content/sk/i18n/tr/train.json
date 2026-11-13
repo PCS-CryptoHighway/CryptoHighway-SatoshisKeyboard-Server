@@ -926,6 +926,7 @@
  "p18.cevrimdisi": "Canlı işlem yok; okuma çağrısı açılmaz. Veri gelince nöbet sürer; kaçan işlemler borsa kaydından dolar.",
  "p18.kesik": "KESİK",
  "p18.doluyor": "DOLUYOR",
+ "p18.siradaki": "SIRADAKİ",
  "p18.pencereSuruyor": "PENCERE SÜRÜYOR",
  "p18.birikimliFark": "BİRİKİMLİ FARK",
  "p18.olcuNotu": "Oluşan pencerede ölçülür; çağrı pencere kapanınca açılır.",
