@@ -66,7 +66,7 @@ jest.mock('../../src/core/config/db', () => ({
 }));
 
 import type { WebSocketServer } from 'ws';
-import { EquityBirlestirici, type EquityKaresi, type EquityTuru } from '../../src/sockets/equityBirlestir';
+import { EquityBirlestirici, TUR_TAZELEME_MS, type EquityKaresi, type EquityTuru } from '../../src/sockets/equityBirlestir';
 import { initializeRedisSubscriptionsForWs, initWebSocketServer } from '../../src/sockets/wssOnline';
 
 const nefes = () => new Promise((c) => setImmediate(c));
@@ -307,6 +307,118 @@ describe('saf birleştirici', () => {
     expect(b.kullaniciSayisi).toBe(0);
     await b.pozisyonDegisti('u');
     expect(sorgu).toHaveBeenCalledTimes(1);
+  });
+});
+
+// ── X165-S2b: tür seti kendini onarır (kaybolan değişim olayı) ─────────────
+describe('S2b tür seti kendini onarır', () => {
+  function saatli(turler: () => EquityTuru[], hataVer: () => boolean = () => false) {
+    let t = 1_000_000;
+    const giden: EquityKaresi[] = [];
+    const hatalar: unknown[] = [];
+    const sorgu = jest.fn(async () => {
+      if (hataVer()) throw new Error('db yok');
+      return new Set(turler());
+    });
+    const b = new EquityBirlestirici(sorgu, (_u, p) => giden.push(p), (_u, e) => hatalar.push(e), () => t);
+    return { b, giden, sorgu, hatalar, ilerle: (ms: number) => { t += ms; } };
+  }
+
+  it('R1 olay kaybı: CH_13 kapandı + SK_1 açıldı, olay yok → ilk SK_1 karesinde set tazelenir, O kare gider', async () => {
+    let db: EquityTuru[] = ['CH_13'];
+    const { b, giden, sorgu, ilerle } = saatli(() => db);
+    await b.kare(chKare('u', '2000.00', '500.00', '10.00'));
+    expect(giden).toHaveLength(1);
+    db = ['SK_1']; // iki olay da kayboldu
+    ilerle(TUR_TAZELEME_MS);
+    const sk = skKare('u', '2510.00', '1000.00', '3.00');
+    await b.kare(sk);
+    expect(sorgu).toHaveBeenCalledTimes(2);
+    expect(son(giden)).toEqual(sk); // bir sonraki kare beklenmedi
+  });
+
+  it('R2 sel sınırı: 5 sn içinde ikinci sorgu yok; 5 sn dolunca var', async () => {
+    let db: EquityTuru[] = ['CH_13'];
+    const { b, giden, sorgu, ilerle } = saatli(() => db);
+    await b.kare(chKare('u', '2000.00', '500.00', '10.00'));
+    db = ['CH_13', 'SK_1'];
+    ilerle(TUR_TAZELEME_MS - 1);
+    for (let i = 0; i < 5; i++) await b.kare(skKare('u', '2000.00', '1000.00', `${i}.00`));
+    expect(sorgu).toHaveBeenCalledTimes(1);
+    expect(giden).toHaveLength(1); // set dışı kare yollanmadı (kısmi olabilirdi)
+    ilerle(1);
+    await b.kare(skKare('u', '2000.00', '1000.00', '9.00'));
+    expect(sorgu).toHaveBeenCalledTimes(2);
+    kuralaUyar(son(giden), '1500.00', '19.00');
+  });
+
+  it('R3 karma kullanıcıda kaybolan kapanış: 5 sn sonra set tazelenir, bayat SK parçası toplama girmez', async () => {
+    let db: EquityTuru[] = ['CH_13', 'SK_1'];
+    const { b, giden, ilerle } = saatli(() => db);
+    await b.kare(chKare('u', '1500.00', '500.00', '0.00'));
+    await b.kare(skKare('u', '1500.00', '1000.00', '0.00'));
+    expect(son(giden).projectedP1x).toBe('3000.00');
+    db = ['CH_13']; // SK kapandı, CLOSED olayı kayboldu; ödeme bakiyede
+    ilerle(TUR_TAZELEME_MS);
+    const ch = chKare('u', '2500.00', '500.00', '1.00');
+    await b.kare(ch);
+    expect(son(giden)).toEqual(ch);
+    expect(son(giden).projectedP1x).toBe('3001.00'); // çift sayım (4001) yok
+  });
+
+  it('R4 karma kullanıcı: saniyede bir karede sorgu en çok 5 sn\'de bir', async () => {
+    const { b, sorgu, ilerle } = saatli(() => ['CH_13', 'SK_1']);
+    for (let i = 0; i < 12; i++) {
+      await b.kare(i % 2 ? skKare('u', '2000.00', '1000.00', `${i}.00`) : chKare('u', '2000.00', '500.00', `${i}.00`));
+      ilerle(1_000);
+    }
+    expect(sorgu).toHaveBeenCalledTimes(3); // 0. sn (ilk) · 5. sn · 10. sn
+  });
+
+  it('R4b yalnız-CH_13 kullanıcı: kendi türünden karede ek sorgu yok', async () => {
+    const { b, sorgu, ilerle } = saatli(() => ['CH_13']);
+    for (let i = 0; i < 12; i++) {
+      await b.kare(chKare('u', '2000.00', '500.00', `${i}.00`));
+      ilerle(1_000);
+    }
+    expect(sorgu).toHaveBeenCalledTimes(1);
+  });
+
+  it('R5 ilk sorgu hatası: kare düşer, sonraki karede (beklemeden) yeniden denenir; kalıcı susma yok', async () => {
+    let bozuk = true;
+    const { b, giden, sorgu, hatalar } = saatli(() => ['CH_13'], () => bozuk);
+    await b.kare(chKare('u', '2000.00', '500.00', '10.00'));
+    expect(giden).toEqual([]);
+    expect(hatalar).toHaveLength(1);
+    await b.kare(chKare('u', '2000.00', '500.00', '11.00'));
+    expect(sorgu).toHaveBeenCalledTimes(2);
+    expect(giden).toEqual([]);
+    bozuk = false;
+    const k = chKare('u', '2000.00', '500.00', '12.00');
+    await b.kare(k);
+    expect(giden).toEqual([k]);
+  });
+
+  it('R6 yenileme hatası: eski set korunur, 5 sn sonra yeniden denenir', async () => {
+    let db: EquityTuru[] = ['CH_13'];
+    let bozuk = false;
+    const { b, giden, sorgu, hatalar, ilerle } = saatli(() => db, () => bozuk);
+    await b.kare(chKare('u', '2000.00', '500.00', '10.00'));
+    db = ['SK_1'];
+    bozuk = true;
+    ilerle(TUR_TAZELEME_MS);
+    const sk = skKare('u', '2510.00', '1000.00', '3.00');
+    await b.kare(sk);
+    expect(hatalar).toHaveLength(1);
+    expect(giden).toHaveLength(1); // eski set {CH_13}: SK karesi kısmi olabilir → yollanmaz
+    const ch = chKare('u', '2000.00', '500.00', '11.00');
+    await b.kare(ch); // eski setle CH karesi geçer (susma yok)
+    expect(son(giden)).toEqual(ch);
+    bozuk = false;
+    ilerle(TUR_TAZELEME_MS);
+    await b.kare(sk);
+    expect(sorgu).toHaveBeenCalledTimes(3);
+    expect(son(giden)).toEqual(sk);
   });
 });
 

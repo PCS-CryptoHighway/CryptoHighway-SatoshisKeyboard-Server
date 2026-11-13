@@ -1,4 +1,4 @@
-X165-S2 mutasyon karnesi · 2026-11-13 15:57 · dal sk-x165-s2 · hedef tests/sk/sk-x165-s2-tek-toplam.test.ts + tests/sk/sk-x165-ws.test.ts
+X165-S2 + S2b mutasyon karnesi · 2026-11-13 17:02 · dal sk-x165-s2b · hedef tests/sk/sk-x165-s2-tek-toplam.test.ts + tests/sk/sk-x165-ws.test.ts
 b01-kismi-yolla	ÖLDÜ
 b02-teminat-tek	ÖLDÜ
 b03-pnl-tek	ÖLDÜ
@@ -13,9 +13,16 @@ t02-tek-tur-hic	ÖLDÜ
 t03-parca-dusmez	ÖLDÜ
 t04-kirli-tekrar-yok	ÖLDÜ
 t05-tur-sk-ayrimi	ÖLDÜ
-t06-sorgu-hep	ÖLDÜ
+t06-sorgu-hep	ÖLDÜ (ilk biçimi derlenmedi; daraltmayı koruyan biçimle yeniden koşuldu)
+r01-onarim-yok	ÖLDÜ
+r02-karma-onarim-yok	ÖLDÜ
+r03-set-disi-onarim-yok	ÖLDÜ
+r04-sel-siniri-yok	ÖLDÜ
+r05-sorgu-ani-yazilmaz	ÖLDÜ
+r06-hatada-sessiz-gecis	ÖLDÜ
+r07-aralik-uzun	ÖLDÜ
 w01-degisim-dinlenmez	ÖLDÜ
 w02-kopunca-unutmaz	ÖLDÜ
 w03-gecis-aynen	ÖLDÜ
 w04-tur-sorgusu-hepsi	ÖLDÜ
-öldü 19 / 19
+öldü 26 / 26

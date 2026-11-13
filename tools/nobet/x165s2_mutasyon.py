@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""X165-S2 · KARAR 153 K2 + Ek — equityUpdate kapıda tek toplam mutasyonu. X80 deseni: her mutant tek çapayı
+"""X165-S2 (+ S2b tür seti onarımı) · KARAR 153 K2 + Ek — equityUpdate kapıda tek toplam mutasyonu. X80 deseni: her mutant tek çapayı
 değiştirir, hedef testler izole DB'de koşar; ÖLDÜ yalnız «Tests: n failed» ile (derlenmeyen mutant KOŞU HATASI).
 Hedef: tests/sk/sk-x165-s2-tek-toplam.test.ts + tests/sk/sk-x165-ws.test.ts (saf; tam süit değil → kilit alınmaz).
 Kullanım: python3 tools/nobet/x165s2_mutasyon.py <Server kökü> [ön ek ...]"""
@@ -27,7 +27,15 @@ MUTANTLAR = [
     ('t03-parca-dusmez', EB, '            if (!turler.has(t)) delete d.parca[t];\n', ''),
     ('t04-kirli-tekrar-yok', EB, '      } while (d.kirli);', '      } while (false);'),
     ('t05-tur-sk-ayrimi', EB, "k.rulesVersion === 'SK_1' ? 'SK_1' : 'CH_13'", "'CH_13'"),
-    ('t06-sorgu-hep', EB, '    if (d.turler === null) await this.tazele(uid);\n', '    await this.tazele(uid);\n'),
+    ('t06-sorgu-hep', EB, '    if (d.turler === null) {\n      await this.tazele(uid);', '    if (d.turler === null || this.simdi() >= 0) {\n      await this.tazele(uid);'),
+    # ── X165-S2b: tür seti kendini onarır ──
+    ('r01-onarim-yok', EB, "      (!d.turler.has(tur) || d.turler.size === 2) &&", "      false &&"),
+    ('r02-karma-onarim-yok', EB, "(!d.turler.has(tur) || d.turler.size === 2) &&", "(!d.turler.has(tur)) &&"),
+    ('r03-set-disi-onarim-yok', EB, "(!d.turler.has(tur) || d.turler.size === 2) &&", "(d.turler.size === 2) &&"),
+    ('r04-sel-siniri-yok', EB, "this.simdi() - d.sonSorgu >= TUR_TAZELEME_MS", "this.simdi() - d.sonSorgu >= 0"),
+    ('r05-sorgu-ani-yazilmaz', EB, "        d.sonSorgu = this.simdi();\n", ""),
+    ('r06-hatada-sessiz-gecis', EB, "          this.hata(uid, e);\n", "          this.hata(uid, e);\n          d.turler = d.turler ?? new Set();\n"),
+    ('r07-aralik-uzun', EB, "export const TUR_TAZELEME_MS = 5_000;", "export const TUR_TAZELEME_MS = 60_000;"),
     # ── wssOnline bağlantıları ──
     ('w01-degisim-dinlenmez', WS, '        void equityBirlestirici.pozisyonDegisti(evt.payload.userId);\n', ''),
     ('w02-kopunca-unutmaz', WS, '        clients.delete(userId);\n        equityBirlestirici.unut(userId);\n', '        clients.delete(userId);\n'),

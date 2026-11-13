@@ -20,6 +20,12 @@
  *    worker değişmeyen projected'i yeniden yayınlamaz). Düşüşte kare
  *    YOLLANMAZ — bakiye ödemeyi henüz içermeyebilir; kalan yayıncının bir
  *    sonraki karesi taze bakiyeyle gelir.
+ *  · Tür seti kendini onarır (X165-S2b): değişim olayı kaybolabilir (Redis
+ *    pub/sub en çok bir kez). Set ≥ `TUR_TAZELEME_MS` eskiyse ve gelen karenin
+ *    türü sette yoksa ya da kullanıcı karmaysa (kaybolan kapanış bayat parça
+ *    bırakmasın) set yeniden okunur ve O kare yeni setle değerlendirilir —
+ *    kullanıcı başına en çok 5 sn'de bir sorgu. Set hiç okunamadıysa (DB hatası)
+ *    kare düşer ve sonraki karede yeniden denenir (kalıcı susma yok).
  *  · Durum yalnız bu kapıya bağlı kullanıcılar için tutulur; bağlantı kopunca
  *    ya da `pcs` aboneliği bitince silinir. Çok örnekli kapıda her kapı kendi
  *    soketleri için birleştirir.
@@ -50,7 +56,12 @@ type Durum = {
   parca: Partial<Record<EquityTuru, Parca>>;
   son: EquityKaresi | null;
   sonBirlesik: string | null;
+  /** Son tür sorgusunun başladığı an (kare kaynaklı yenileme sınırı). */
+  sonSorgu: number;
 };
+
+/** Kare kaynaklı tür seti yenilemesi için kullanıcı başına en kısa aralık. */
+export const TUR_TAZELEME_MS = 5_000;
 
 export const kareTuru = (k: { rulesVersion?: string }): EquityTuru =>
   k.rulesVersion === 'SK_1' ? 'SK_1' : 'CH_13';
@@ -62,6 +73,7 @@ export class EquityBirlestirici {
     private readonly turSorgusu: TurSorgusu,
     private readonly gonder: KareGonderici,
     private readonly hata: (uid: string, e: unknown) => void = () => undefined,
+    private readonly simdi: () => number = Date.now,
   ) {}
 
   get kullaniciSayisi(): number {
@@ -79,7 +91,15 @@ export class EquityBirlestirici {
       ...(k.asOf ? { asOf: k.asOf } : {}),
     };
     d.son = k;
-    if (d.turler === null) await this.tazele(uid);
+    if (d.turler === null) {
+      await this.tazele(uid);
+    } else if (
+      (!d.turler.has(tur) || d.turler.size === 2) &&
+      this.simdi() - d.sonSorgu >= TUR_TAZELEME_MS
+    ) {
+      // Kaybolan değişim olayı: set dışı tür ya da karma kullanıcı → yeniden oku.
+      await this.tazele(uid);
+    }
     // Sorgu beklenirken bağlantı kopmuş olabilir.
     if (this.durum.get(uid) !== d || d.turler === null) return;
     this.degerlendir(uid, d, k);
@@ -99,7 +119,7 @@ export class EquityBirlestirici {
   private al(uid: string): Durum {
     let d = this.durum.get(uid);
     if (!d) {
-      d = { turler: null, sorgu: null, kirli: false, parca: {}, son: null, sonBirlesik: null };
+      d = { turler: null, sorgu: null, kirli: false, parca: {}, son: null, sonBirlesik: null, sonSorgu: 0 };
       this.durum.set(uid, d);
     }
     return d;
@@ -115,6 +135,7 @@ export class EquityBirlestirici {
     d.sorgu = (async () => {
       do {
         d.kirli = false;
+        d.sonSorgu = this.simdi();
         try {
           const turler = await this.turSorgusu(uid);
           d.turler = turler;
