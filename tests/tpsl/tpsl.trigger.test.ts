@@ -306,6 +306,10 @@ describe('watcher — İKİNCİ yol da TP/SL uygular (biri sessizleşirse stop y
     jest.resetModules();
     const closeActiveMission = jest.fn().mockResolvedValue(undefined);
     jest.doMock(SERVICE_PATH, () => ({ closeActiveMission }));
+    // X182: watcher → terminal.gozcu zinciri gerçek BullMQ kuyruğunu (new Queue →
+    // Redis bağlantısı) açıyordu ve test kapatmıyordu → jest çıkmıyordu. Worker
+    // harness'ındaki gibi sahtelenir.
+    jest.doMock(NOTIF_PATH, () => ({ sendNotificationEvent: jest.fn().mockResolvedValue(undefined) }));
     jest.doMock('../../src/core/config/db', () => ({
       __esModule: true,
       default: { activeMission: { findMany: jest.fn().mockResolvedValue([]) } },
