@@ -1,0 +1,6 @@
+X209 · P16 ara karne kazandi mutasyon karnesi · 2026-11-13 20:36 · taban 4c2d9572
+hedef: tests/sk/sk-train-kalip-p16.test.ts (test-izole)
+k01-acikta-dolu	ÖLDÜ
+k02-hep-null	ÖLDÜ
+k03-yanlis-durum	ÖLDÜ
+öldü 3 / 3

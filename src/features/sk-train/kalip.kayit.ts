@@ -1837,7 +1837,9 @@ export function itkiEkiKur(o: P16Okuyuculari): KalipEki {
               piyasa: sira.map((y) => sayilan.filter((r) => r.yol === y).length).join('/'),
             })
           : null;
-      return ItkiKarnesiSemasi.parse({ ...k, cumle, puan: null });
+      // X209 (KARAR 149 değer değişimi, üç istemci ölçüldü): sefer AÇIKKEN `kazandi` null — tembel seçim oluşsa da tur bitmedi;
+      // istemciler kare 5'i yalnız `kazandi` doluyken (biten sefer) çizer, sürerken «—» + `p16.karne.bos`.
+      return ItkiKarnesiSemasi.parse({ ...k, kazandi: g.durum === 'ACIK' ? null : k.kazandi, cumle, puan: null });
     },
   };
 }

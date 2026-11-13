@@ -217,6 +217,20 @@ describe('E · kayıt eki', () => {
     expect(hata(() => k.istemciKarari!({ yol: 'DINLENME', fazla: 1 }))).toMatchObject({ http: 400 })
   })
 
+  it('X209 · ara karne: sefer AÇIKKEN tembel oluşsa da kazandi null (kare 5 «—»); biten seferde dolu', () => {
+    const ek = itkiEkiKur(okuyucu(() => null))
+    const r = (secim: string, yol: string) => ({ durum: 'KAPANDI' as const, sonuc: { yol, secim, sayilir: true, isabet: secim === yol } })
+    const turlar = [r('DOGRUDAN', 'BASARISIZ'), r('BASARISIZ', 'BASARISIZ'), r('GERI_TEST', 'BASARISIZ')]
+    expect(itkiKarnesi(turlar).kazandi).toBe(false) // tembel oluştu (BASARISIZ · 3) → saf karne doldurur
+    const acik = ek.karne!(S, { durum: 'ACIK', turlar, dersTurlari: turlar } as never)!
+    expect(acik.kazandi).toBeNull()
+    expect(acik).toMatchObject({ puanlanan: 3, isabet: 1, tembel: { yol: 'BASARISIZ', isabet: 3 } }) // öteki alanlar aynen (sayaçlar)
+    expect(ItkiKarnesiSemasi.safeParse(acik).success).toBe(true)
+    for (const durum of ['BITTI', 'IFLAS', 'SURESI_DOLDU'] as const) {
+      expect(ek.karne!(S, { durum, turlar, dersTurlari: turlar } as never)!.kazandi).toBe(false)
+    }
+  })
+
   const simdi = T0 + 122 * IV + 30_000 // 121. mum kapanmış (DOGRUDAN), 122. oluşuyor
   const b = (turlar: unknown[] = []) => ({ dersId: 'P16', sabitler: S, sorgu: {}, simdiMs: simdi, tazeMs: 60_000, canli: async (s: string) => ({ sembol: s, fiyat: 103.6, zamanMs: simdi - 1_000 }), turlar })
 
