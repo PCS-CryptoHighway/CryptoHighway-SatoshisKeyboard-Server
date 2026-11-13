@@ -17,6 +17,7 @@ import {
 import { decideTpSl } from './tp-sl.decision';
 import { HttpError } from '../../../core/types/error';
 import { terminalGozcusu } from '../../sk-terminal/terminal.gozcu';
+import { ucustakiIs } from '../../../core/process/surec-kapanisi';
 
 const POS_CHANGE_CHANNEL = 'activeMissions:change';
 const PRICE_UPDATE_CHANNEL = 'market:price_update';
@@ -50,6 +51,20 @@ class LiquidationWatcher {
   private observedIds = new Set<string>();
   private observeSummaryTimer: NodeJS.Timeout | null = null;
 
+  /**
+   * X219 · API ortak kapanışı: yeni olay alınmaz (iki kanaldan çıkılır), gözcü nabzı durur. Koşan fiyat turu ve SK_1 olayı
+   * `ucustakiIs` ile kayıtlı; kapanış onları bekler.
+   */
+  async stop(): Promise<void> {
+    if (!this.started) return;
+    this.started = false;
+    terminalGozcusu.durdur();
+    if (this.observeSummaryTimer) clearTimeout(this.observeSummaryTimer);
+    this.observeSummaryTimer = null;
+    await subscriber.unsubscribe(PRICE_UPDATE_CHANNEL);
+    await subscriber.unsubscribe(POS_CHANGE_CHANNEL);
+  }
+
   async start() {
     if (this.started) return;
     this.started = true;
@@ -68,8 +83,9 @@ class LiquidationWatcher {
     await subscriber.subscribe(POS_CHANGE_CHANNEL, raw =>
       this.onMissionChange(raw),
     );
+    // X219: fiyat turu kayıtlı (likidasyon / SK_1 kapanışı) — API kapanışı onu yarıda kesmez.
     await subscriber.subscribe(PRICE_UPDATE_CHANNEL, raw =>
-      this.onPriceUpdate(raw),
+      void ucustakiIs(this.onPriceUpdate(raw)),
     );
 
     logger.info(
@@ -184,8 +200,8 @@ class LiquidationWatcher {
     ) as unknown as ActiveMission;
     // SK_1 → gözcü (satırı DB'den yeniden okur; payload'a güvenmez).
     if ((pos as { rulesVersion?: string }).rulesVersion === 'SK_1') {
-      void terminalGozcusu
-        .olay(evt.type, pos.id)
+      void ucustakiIs(terminalGozcusu
+        .olay(evt.type, pos.id))
         .catch(err => logger.error('[LiquidationWatcher] sk-terminal olay failed', { positionId: pos.id, err: String(err) }));
       return;
     }
@@ -360,3 +376,4 @@ class LiquidationWatcher {
 
 export const liquidationWatcher = new LiquidationWatcher();
 export const startLiquidationWatcher = () => liquidationWatcher.start();
+export const stopLiquidationWatcher = () => liquidationWatcher.stop();

@@ -58,6 +58,7 @@ import { NotificationTopic } from '@prisma/client';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { publisher } from '../../core/config/redis';
+import { ucustakiIs } from '../../core/process/surec-kapanisi';
 import { sendNotificationEvent } from '../notification/notification.queue';
 import { checkTriggers, nextTrailAnchor, type Position } from '../sk-piyasa/perps.rules';
 import { klavyeRefi, satirdanPozisyon, type TerminalKapanisSebebi, type TerminalSatiri } from './terminal.adapter';
@@ -153,8 +154,9 @@ export class TerminalGozcusu {
     this.nabizZamanlayici = setInterval(() => {
       const t = Date.now();
       this.nabiz(t);
-      void this.denemeTara(t);
-      void this.manipDenemeTara(t);
+      // X219: tur kayıtlı — API kapanışı koşan kapanışı yarıda kesmez.
+      void ucustakiIs(this.denemeTara(t));
+      void ucustakiIs(this.manipDenemeTara(t));
     }, NABIZ_MS);
     this.nabizZamanlayici.unref?.();
   }

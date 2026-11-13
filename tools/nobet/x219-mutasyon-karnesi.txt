@@ -1,0 +1,10 @@
+X219 · API ortak kapanışı mutasyon karnesi · 2026-11-13 22:26 · taban e57f502d
+hedef: tests/workers/x219-api-kapanisi.test.ts (test-izole; gerçek yerel http + ws, port 0)
+h01-bosa-duseni-kapatmaz	ÖLDÜ
+h02-yeni-baglanti-alir	ÖLDÜ
+w01-1001-yollamaz	ÖLDÜ
+w02-kesmez	ÖLDÜ
+s01-sunucu-kurmaz	ÖLDÜ
+s02-prisma-kapanmaz	ÖLDÜ
+öldü 6 / 6
+(ilk koşuda h03 «ilk boştakileri kapatmaz» SAĞ KALDI: Node ≥ 19 server.close boştakileri kendisi kapatır → eşdeğer; fazladan çağrı kaldırıldı)

@@ -29,6 +29,7 @@ import { davetleriIlerlet } from '../features/sk-buyume/davet.service';
 import { hediyeleriIadeEt } from '../features/sk-buyume/hediye.service';
 import { rollupKostur } from '../features/sk-seffaflik/seffaflik.service'; // M3-S4-D
 import { kesimTik, kesimTikHatasiniLogla } from '../features/sk-kesim/kesim.service'; // M3-A
+import { ucustakiIs } from '../core/process/surec-kapanisi';
 // LFA cycle reset is now handled by lfa-leaderboard-reward.worker.ts cron jobs
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -98,7 +99,8 @@ function olcumlu(ad: string, gorev: () => unknown | Promise<unknown>): () => Pro
   return async () => {
     const bas = Date.now();
     try {
-      await gorev();
+      // X219: cron turu kayıtlı — API kapanışı koşan turu yarıda kesmez.
+      await ucustakiIs(Promise.resolve().then(gorev));
     } finally {
       const durationMs = Date.now() - bas;
       const kayit = cronOlcumleri.get(ad)!;

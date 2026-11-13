@@ -9,10 +9,14 @@ import logger from './core/config/logger';
 import { portOku } from './core/config/port';
 import { WebSocketServer } from 'ws';
 import http from 'http';
-import { initRedis } from './core/config/redis';
+import cron from 'node-cron';
+import prisma from './core/config/db';
+import { initRedis, publisher, subscriber } from './core/config/redis';
+import { surecKapanisiKur, type Durdurucu } from './core/process/surec-kapanisi';
+import { apiKapanisIscileri } from './core/process/api-kapanisi';
 import { initializeRedisSubscriptionsForWs, initWebSocketServer } from './sockets/wssOnline';
 import { initializeJobs } from './jobs/scheduler';
-import { startBinancePriceStream } from './features/market/binance.service';
+import { startBinancePriceStream, stopBinancePriceStream } from './features/market/binance.service';
 import { backfillTradePairsForOwnedItems } from './features/marketplace/pair/trade.pair.service';
 // LiquidationWatcher is dynamically imported during boot to avoid pulling its
 // transitive dependency graph (activeMission.service → leaderboard/notification/
@@ -52,6 +56,32 @@ async function bootstrap() {
   const server = http.createServer(app);
 
   const wss = new WebSocketServer({ server });
+
+  // X219: API'nin TEK ortak kapanışı (X207 `surec-kapanisi`). SIGTERM/SIGINT → yeni istek/bağlantı/olay alınmaz,
+  // uçuştaki HTTP isteği ve kayıtlı turlar (`ucustakiIs`: fiyat turu, SK_1 olayı, gözcü nabız işleri, cron turu) biter
+  // ya da süre dolar → Redis + Prisma kapanır → `process.exit(0)` (süre dolduysa 1). Node varsayılanı süreci 0,13 sn'de
+  // öldürüp bunları yarıda kesiyordu.
+  const kapanisIscileri: Durdurucu[] = [
+    ...apiKapanisIscileri(server, wss),
+    { ad: 'cron', dur: () => cron.getTasks().forEach((t) => void t.stop()) },
+    { ad: 'binance', dur: () => stopBinancePriceStream() },
+    {
+      ad: 'liquidationWatcher',
+      dur: () => import('./features/leverage/activeMission/liquidation.watcher').then((m) => m.stopLiquidationWatcher()),
+    },
+  ];
+  const acikIse = async (c: { isOpen: boolean; quit: () => Promise<unknown> }): Promise<void> => {
+    if (c.isOpen) await c.quit();
+  };
+  surecKapanisiKur({
+    isciler: kapanisIscileri,
+    kaynaklar: [
+      { ad: 'redis.subscriber', dur: () => acikIse(subscriber) },
+      { ad: 'redis.publisher', dur: () => acikIse(publisher) },
+      { ad: 'prisma', dur: () => prisma.$disconnect() },
+    ],
+    logger,
+  });
 
   initWebSocketServer(wss);
 
@@ -105,11 +135,12 @@ async function bootstrap() {
     // YEREL SUNUCU BONJOUR YAYINI (2026-09-28, sk-bonjour) — TestFlight bu
     // Mac'i adıyla değil `_skgame._tcp` servis türüyle bulur. `SK_BONJOUR_ENABLED`
     // kapalı doğar; NODE_ENV=production ve macOS dışı her ortamda no-op.
-    bonjourYayiniBaslat({
+    const bonjour = bonjourYayiniBaslat({
       port: PORT,
       host: HOST,
       log: { info: (m) => logger.info(m), warn: (m) => logger.warn(m) },
     });
+    if (bonjour) kapanisIscileri.push({ ad: 'bonjour', dur: () => bonjour.durdur() });
     if (!redisReady) {
       logger.warn('🚨 Redis not connected! Real-time updates via WebSocket WILL NOT WORK!');
     }

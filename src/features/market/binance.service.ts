@@ -55,6 +55,8 @@ let sonMesajMs = 0;
 let sonYazimMs: number | null = null;
 let sessizAlarmda = false;
 let bekci: NodeJS.Timeout | null = null;
+/** X219: ortak kapanış akışı durdurduysa `close` yeniden bağlanmaz. */
+let durduruldu = false;
 
 /** Açık soket `esikMs`ten uzun süredir tek mesaj getirmedi mi? */
 export function wsSessizMi(simdi: number, sonMesaj: number, esikMs: number = TAZE_MS): boolean {
@@ -159,7 +161,7 @@ export function tradeMesajiIsle(data: WebSocket.RawData | string) {
 }
 
 export function startBinancePriceStream() {
-  if (ws) return;
+  if (ws || durduruldu) return;
 
   if (akisBaslangicMs === null) akisBaslangicMs = Date.now();
   if (!bekci) {
@@ -187,13 +189,29 @@ export function startBinancePriceStream() {
   ws.on('close', () => {
     logger.warn('Binance WebSocket closed. Reconnecting in 5s...');
     cleanup();
-    setTimeout(startBinancePriceStream, 5000);
+    if (!durduruldu) setTimeout(startBinancePriceStream, 5000);
   });
 
   ws.on('error', (err) => {
     logger.error('Binance WebSocket error', { error: String(err) });
     ws?.close();
   });
+}
+
+/** X219 · API ortak kapanışı: akış kapanır, yeniden bağlanmaz; bekçi ve flush durur (son flush koşar). */
+export async function stopBinancePriceStream(): Promise<void> {
+  durduruldu = true;
+  if (bekci) clearInterval(bekci);
+  bekci = null;
+  const acik = ws;
+  if (flushInterval) clearInterval(flushInterval);
+  flushInterval = null;
+  if (acik) {
+    acik.removeAllListeners('close');
+    acik.close();
+    ws = null;
+  }
+  await flushPricesToRedis();
 }
 
 function cleanup() {
