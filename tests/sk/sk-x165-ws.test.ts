@@ -45,6 +45,11 @@ jest.mock('../../src/features/leverage/activeMission/activeMission.service', () 
   closeActiveMission: jest.fn().mockResolvedValue(null),
 }));
 jest.mock('../../src/workers/notification-event.worker', () => ({ NOTIFICATION_CHANNEL: 'notifications:new' }));
+// X165-S2: kapı açık türleri DB'den okur; bu kullanıcının yalnız SK_1'i açık.
+jest.mock('../../src/core/config/db', () => ({
+  __esModule: true,
+  default: { activeMission: { findMany: jest.fn().mockResolvedValue([{ rulesVersion: 'SK_1' }]) } },
+}));
 
 import type { WebSocketServer } from 'ws';
 import { initializeRedisSubscriptionsForWs, initWebSocketServer } from '../../src/sockets/wssOnline';
@@ -112,12 +117,13 @@ it('W3 izlenmeyen pozisyon gitmez', () => {
   expect(A.tur('pnlUpdate')).toEqual([]);
 });
 
-it('W4 equityUpdate asOf + rulesVersion aynen', () => {
+it('W4 equityUpdate asOf + rulesVersion aynen (yalnız-SK_1 kullanıcı)', async () => {
   const p = {
     userId: UID, balanceP1x: '2500.00', reservedP1x: '0.00', baseEnergy: '1000.00',
     pendingCraftP1x: '12.34', projectedP1x: '3512.34', asOf: '2025-06-02T12:00:00.500Z', rulesVersion: 'SK_1',
   };
   bas('equity:update', zarf('EQUITY_UPDATE', p));
+  await nefes();
   expect(A.tur('equityUpdate')).toEqual([{ type: 'equityUpdate', payload: p }]);
 });
 

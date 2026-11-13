@@ -1,4 +1,6 @@
 import { WebSocketServer, WebSocket } from 'ws';
+import prisma from '../core/config/db';
+import { EquityBirlestirici, type EquityKaresi, type EquityTuru } from './equityBirlestir';
 import logger from '../core/config/logger';
 import { parse } from 'url';
 import admin from '../core/config/firebase';
@@ -79,6 +81,24 @@ interface ClientInfo {
 const clients = new Map<string, ClientInfo>();
 // X165: SK_1 gözcüsü equity yayınını yalnız bağlı kullanıcıya yapar (`wsBaglilar`).
 wsBagliSorgusunuKur(uid => clients.get(uid)?.ws.readyState === WebSocket.OPEN);
+// X165-S2 (KARAR 153 K2 + Ek): equityUpdate kapıda tek toplam. Açık türler
+// `[userId, rulesVersion, status]` indeksinden okunur.
+export const equityTurSorgusu = async (userId: string): Promise<Set<EquityTuru>> => {
+  const satirlar = await prisma.activeMission.findMany({
+    where: { userId, status: 'OPEN' },
+    select: { rulesVersion: true },
+    distinct: ['rulesVersion'],
+  });
+  return new Set(satirlar.map(r => (r.rulesVersion === 'SK_1' ? 'SK_1' : 'CH_13')));
+};
+const equityBirlestirici = new EquityBirlestirici(
+  equityTurSorgusu,
+  (uid, payload) => {
+    logger.debug(`WS sending equityUpdate to ${uid}`);
+    sendToClient(uid, { type: 'equityUpdate', payload });
+  },
+  (uid, e) => logger.error(`WS equity tür sorgusu hatası ${uid}: ${String(e)}`),
+);
 const dirtyDebounceTimers = new Map<string, NodeJS.Timeout>();
 
 const REDIS_ONLINE_SET = 'ws:online_users';
@@ -468,6 +488,7 @@ export function initWebSocketServer(wss: WebSocketServer) {
       const kendiSoketiydi = !!current && current.ws === ws;
       if (kendiSoketiydi) {
         clients.delete(userId);
+        equityBirlestirici.unut(userId);
         // ⚠ Chat jeton kovası da bırakılır: sonsuz büyüyen bir Map sızıntıdır
         // ve bu deponun kayıtlı sınıfı (presence yayınının O(N²) kaydı aynı
         // dosyada). Kova kullanıcı başına tutuluyor; bağlantı gidince gider.
@@ -651,6 +672,7 @@ async function handleClientMessage(ws: AuthedSocket, userId: string, messageStri
         }
         if (!ws.subscriptions!.has('pcs')) {
           ws.watchPositions = new Set();
+          equityBirlestirici.unut(userId);
           try {
             await publisher.del(`${REDIS_WATCH_PREFIX}${userId}`);
           } catch {}
@@ -791,6 +813,8 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
 
         const ci = clients.get(evt.payload.userId);
         if (!ci) return;
+        // X165-S2: açık türler değişti → equity parçası düşer/eklenir (kare yollanmaz).
+        void equityBirlestirici.pozisyonDegisti(evt.payload.userId);
 
         const { ws } = ci;
         if (ws.readyState !== WebSocket.OPEN) return;
@@ -937,14 +961,7 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
 
     await subscriber.subscribe(EQUITY_UPDATE_CHANNEL, message => {
       try {
-        const evt = JSON.parse(message) as PubSubEvent<{
-          userId: string;
-          balanceP1x: string;
-          reservedP1x: string;
-          baseEnergy: string;
-          pendingCraftP1x: string;
-          projectedP1x: string;
-        }>;
+        const evt = JSON.parse(message) as PubSubEvent<EquityKaresi>;
         if (!evt?.payload?.userId) return;
 
         const clientInfo = clients.get(evt.payload.userId);
@@ -954,8 +971,9 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
         if (ws.readyState !== WebSocket.OPEN) return;
         if (!ws.subscriptions?.has('pcs')) return; // aynı topic altında gönderiyoruz
 
-        logger.debug(`WS sending equityUpdate to ${evt.payload.userId}`);
-        sendToClient(evt.payload.userId, { type: 'equityUpdate', payload: evt.payload });
+        // X165-S2: istemciye giden her kare kullanıcının TEK toplamıdır
+        // (CH_13 + SK_1); tek türde kare aynen geçer (`equityBirlestir.ts`).
+        void equityBirlestirici.kare(evt.payload);
       } catch (e) {
         logger.error(`Redis equity:update parse error: ${String(e)}`);
       }
