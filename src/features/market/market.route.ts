@@ -20,11 +20,15 @@ const router = Router();
  *       (`market:ticks:JUP:1s`) coin başına tazelik eşiğiyle okunur (Kasa ile
  *       aynı okuyucu). Yalnız fiyatı olan sembol döner; hiçbiri yoksa `data` boş
  *       nesnedir, fiyat uydurulmaz. Canlı akış WebSocket `market:price_update`.
+ *       X226 (add-only): `olcum` — ilan edilen her coin Binance tik kümesinden coin
+ *       başına eşikle; `price` tik fiyatı, `asOf` tikin anı (ms), `tazeMs` coinin
+ *       tazelik eşiği. Tik yoksa ya da eşikten eskiyse coin `olcum`da yoktur
+ *       (OFFLINE); `data` aynen kalır.
  *     tags: [Market]
  *     security: []
  *     responses:
  *       200:
- *         description: Sembol → USD fiyatı
+ *         description: Sembol → USD fiyatı (+ coin başına ölçüm)
  *         content:
  *           application/json:
  *             schema:
@@ -34,6 +38,15 @@ const router = Router();
  *                   type: object
  *                   additionalProperties: { type: number }
  *                   example: { BTC: 64000.5, ETH: 3100.2, SOL: 145.7, JUP: 0.52 }
+ *                 olcum:
+ *                   type: object
+ *                   additionalProperties:
+ *                     type: object
+ *                     properties:
+ *                       price: { type: number }
+ *                       asOf: { type: integer, description: Tikin anı (ms) }
+ *                       tazeMs: { type: integer, description: Coinin tazelik eşiği (ms) }
+ *                   example: { BTC: { price: 64001.2, asOf: 1793836800500, tazeMs: 5000 } }
  */
 router.get('/prices', getPricesHandler);
 

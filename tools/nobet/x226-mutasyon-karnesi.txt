@@ -1,0 +1,9 @@
+X226 · /market/prices olcum mutasyon karnesi · 2026-11-14 03:30–03:31 · taban ffe706ab
+hedef: x226-fiyat-olcumu + jup-fiyat-ucu (test-izole)
+f01-asOf-simdi	ÖLDÜ
+f02-tazeMs-sabit	ÖLDÜ
+f03-yalniz-tik-kaynakli	ÖLDÜ
+f04-tek-okuma-yok	ÖLDÜ
+f05-olcum-yanitta-yok	ÖLDÜ
+f06-data-tikten	ÖLDÜ
+öldü 6 / 6

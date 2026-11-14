@@ -1,12 +1,16 @@
 import { Request, Response, NextFunction } from 'express';
-import { getPrices, getChart, getTickers, getCoinInfo } from './market.service';
+import { getPrices, getChart, getTickers, getCoinInfo, getOlculmusFiyatlar, istekBasinaTekOkuma } from './market.service';
+import { coinFiyatKaynagi } from '../marketplace/coin-fiyati';
 import { firstQuery } from '../../core/http/query';
 
-/** GET /market/prices — tüm coinlerin anlık fiyatları */
+/** GET /market/prices — tüm coinlerin anlık fiyatları; X226: + add-only `olcum` (coin başına tik fiyatı + anı + eşik). */
 export const getPricesHandler = async (_req: Request, res: Response, next: NextFunction) => {
   try {
-    const prices = await getPrices();
-    res.json({ data: prices });
+    const simdi = Date.now();
+    const kaynak = istekBasinaTekOkuma(coinFiyatKaynagi());
+    const prices = await getPrices(kaynak, simdi);
+    const olcum = await getOlculmusFiyatlar(kaynak, simdi);
+    res.json({ data: prices, olcum });
   } catch (error) {
     next(error);
   }

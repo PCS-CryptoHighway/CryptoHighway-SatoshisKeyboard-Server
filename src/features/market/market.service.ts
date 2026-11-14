@@ -2,7 +2,7 @@ import axios from 'axios';
 import redisClient from '../../core/config/redis';
 import logger from '../../core/config/logger';
 import { ILAN_EDILEN_COINLER, type IlanEdilenCoin } from './coin-kapsami';
-import { coinFiyatKaynagi, type CoinFiyatKaynagi } from '../marketplace/coin-fiyati';
+import { coinFiyatKaynagi, coinTazeMs, type CoinFiyatKaynagi } from '../marketplace/coin-fiyati';
 import { TICK_RETENTION } from './binance.service';
 
 const COINGECKO_BASE = 'https://api.coingecko.com/api/v3';
@@ -73,6 +73,43 @@ export async function getPrices(
   }
 
   return prices;
+}
+
+/** X226 · coin başına ölçülmüş fiyat: tik fiyatı + tikin anı (ms) + coinin tazelik eşiği (ms, `COIN_TAZE_MS`). */
+export type FiyatOlcumu = { price: number; asOf: number; tazeMs: number };
+
+/**
+ * X226 · X163-S1 (`X163-OLCUM-PLAN-2026-11-13.md` §5 S1) — `/market/prices` yanıtına add-only `olcum`.
+ * İlan edilen HER coin Binance tik kümesinden, Kasa ile aynı okuyucu ve coin başına eşikle (`coinFiyatKaynagi`) okunur:
+ * `asOf` = tikin anı (uydurma an yok). Tik yoksa ya da eşikten eskiyse coin `olcum`da YOKTUR (OFFLINE);
+ * `proxy:price:*` / CoinGecko yedek olarak okunmaz. `data` bu fonksiyondan etkilenmez (web saniyede bir okuyor).
+ */
+export async function getOlculmusFiyatlar(
+  tikKaynagi: CoinFiyatKaynagi = coinFiyatKaynagi(),
+  simdi: number = Date.now(),
+): Promise<Partial<Record<IlanEdilenCoin, FiyatOlcumu>>> {
+  const olcum: Partial<Record<IlanEdilenCoin, FiyatOlcumu>> = {};
+  for (const symbol of ILAN_EDILEN_COINLER) {
+    const olculen = await tikKaynagi.olc(symbol, simdi);
+    if (olculen) olcum[symbol] = { price: olculen.price, asOf: olculen.at, tazeMs: coinTazeMs(symbol) };
+  }
+  return olcum;
+}
+
+/** İstek başına tek okuma: `data`daki tik kaynaklı coin (JUP) ile `olcum` aynı tikten gelir, Redis'e ikinci kez gidilmez. */
+export function istekBasinaTekOkuma(k: CoinFiyatKaynagi): CoinFiyatKaynagi {
+  const okunan = new Map<string, ReturnType<CoinFiyatKaynagi['olc']>>();
+  return {
+    olc(sembol, t) {
+      const anahtar = `${sembol}|${t}`;
+      let p = okunan.get(anahtar);
+      if (!p) {
+        p = k.olc(sembol, t);
+        okunan.set(anahtar, p);
+      }
+      return p;
+    },
+  };
 }
 
 /**
