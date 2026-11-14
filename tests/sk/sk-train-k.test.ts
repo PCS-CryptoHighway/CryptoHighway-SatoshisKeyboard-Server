@@ -220,9 +220,12 @@ describe('R · kalıp kaydı = kalip/ dizini', () => {
       { ...gd, fazla: 1 },
     ]) expect(AkisGorunurDurumSemasi.safeParse(x).success).toBe(false);
     const hukum = { W: 1793835900000, sym: 'SOLUSDT', okuma: 'A', dX: -0.31, pX: 0.1 };
-    const iz = [{ sembol: 'BTCUSDT', atr: 210.5, mumlar: [{ dakikaMs: 1793836800000, o: 84000, h: 84010, l: 83990, c: 84005 }], serit: seri, olusan: { dakikaMs: 1793836860000, birikimli: 12.5 }, hukumler: [hukum, { W: 1793835000000, sym: 'BTCUSDT', kesik: true }] }];
+    const iz = [{ sembol: 'BTCUSDT', atr: 210.5, mumlar: [{ dakikaMs: 1793836800000, o: 84000, h: 84010, l: 83990, c: 84005 }], serit: seri, olusan: { dakikaMs: 1793836860000, birikimli: 12.5 }, hukumler: [hukum, { W: 1793835000000, sym: 'BTCUSDT', kesik: true }], pencere: { W: 1793836800000, dX: 0.15, pX: 0.16, alinan: 25.61, satilan: 19.07, hacim: 44.68 } }];
     expect(P18IzlemeSemasi.safeParse(iz).success).toBe(true);
-    expect(P18IzlemeSemasi.safeParse([{ ...iz[0], atr: null, olusan: null, hukumler: [] }]).success).toBe(true);
+    expect(P18IzlemeSemasi.safeParse([{ ...iz[0], atr: null, olusan: null, hukumler: [], pencere: null }]).success).toBe(true);
+    // X223 (add-only): `pencere` zorunlu anahtar (null olabilir), ATR yoksa pX null; hüküm taşımaz
+    expect(P18IzlemeSemasi.safeParse([{ ...iz[0], pencere: { ...iz[0]!.pencere, pX: null } }]).success).toBe(true);
+    for (const x of [[{ ...iz[0], pencere: undefined }], [{ ...iz[0], pencere: { ...iz[0]!.pencere, okuma: 'H' } }], [{ ...iz[0], pencere: { ...iz[0]!.pencere, dX: -1.5 } }], [{ ...iz[0], pencere: { ...iz[0]!.pencere, hacim: undefined } }], [{ ...iz[0], pencere: { ...iz[0]!.pencere, hacim: -1 } }]]) expect(P18IzlemeSemasi.safeParse(x).success).toBe(false);
     for (const x of [[{ ...iz[0], hukumler: [{ ...hukum, kesik: true }] }], [{ ...iz[0], fazla: 1 }]]) expect(P18IzlemeSemasi.safeParse(x).success).toBe(false);
     expect([SeferDtoSemasi.shape.p18Izleme.safeParse(null).success, SeferDtoSemasi.shape.p18Izleme.safeParse(iz).success]).toEqual([true, true]);
     // X132: `piyasaPayi` zorunlu (null olabilir); oran 0–1, okuma başına null olabilir, fazla anahtar yok

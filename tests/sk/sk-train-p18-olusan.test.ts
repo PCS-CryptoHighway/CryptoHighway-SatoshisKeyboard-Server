@@ -8,7 +8,8 @@
  *   O2 nokta (saf): pencere başından kapanmış dakikalar + oluşanın kısmi farkı, şeritle aynı tanım · pencere başında yalnız oluşan ·
  *      pencerenin bir dakikası eksikse (delik / 5 sn kapısı) null · oluşan yoksa null
  *   O3 kilit: kart ölçüsü (`bekleyenleriDene`) oluşan okuyucuyu HİÇ çağırmaz, sonuç okuyucu varken ve yokken birebir aynı
- *   O4 kilit: nöbet (`bekleme`) şerit · mumlar · hükümler okuyucu varken ve yokken birebir aynı; yalnız `olusan` dolar
+ *   O4 kilit: nöbet (`bekleme`) şerit · mumlar · hükümler okuyucu varken ve yokken birebir aynı; yalnız `olusan` (ve X223'ten beri
+ *      `pencere`) dolar
  *   O5 bütçe: varsayılan oluşan kaynağı P18 spot kapısından `p18-olusan` adıyla ayırır; kapı kapalıysa ağa gidilmez
  */
 import axios from 'axios'
@@ -131,7 +132,8 @@ describe('Y1-a · oluşan dakika', () => {
     const once = (await akisEkiKur({ canli, fark: kapali }).bekleme!(b)).p18Izleme!
     akisPiyasaMemoSifirla()
     const sonra = (await akisEkiKur({ canli, fark: kapali, olusan: ol }).bekleme!(b)).p18Izleme!
-    expect(sonra.map(({ olusan: _o, ...x }) => x)).toEqual(once.map(({ olusan: _o, ...x }) => x))
+    // X223: oluşan okuyucusu `pencere`yi de doldurur (aynı oluşan mumdan; `sk-x223-p18-pencere` W4) — kilit şerit · mumlar · hükümler için aynen.
+    expect(sonra.map(({ olusan: _o, pencere: _p, ...x }) => x)).toEqual(once.map(({ olusan: _o, pencere: _p, ...x }) => x))
     expect(once.every((x) => x.olusan === null)).toBe(true)
     const bu = sonra.find((x) => x.sembol === v.sym)!
     expect(bu.olusan).toEqual({ dakikaMs: olusanDk, birikimli: birikim(k.slice(0, 10)) })

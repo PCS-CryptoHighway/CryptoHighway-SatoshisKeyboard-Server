@@ -61,7 +61,51 @@ export function akisOlusanNoktasi(
   return Number.isFinite(toplam) ? { dakikaMs: olusan.acilisMs, birikimli: toplam } : null
 }
 
-export type AkisPiyasaSatiri = { W: number; sym: string; okuma: AkisOkumaKodu; dX: number; pX: number } | { W: number; sym: string; kesik: true }
+/** X223 · oluşan pencerenin canlı ölçüsü (pilot `liveWin`): taban birim hacimler + `dX` · `pX` (ATR yoksa `pX` null). */
+export type AkisOlusanPenceresi = { W: number; dX: number; pX: number | null; alinan: number; satilan: number; hacim: number }
+
+/**
+ * X223 · nöbetin oluşan pencere ölçüsü (saf; pilot `liveWin` P18-T095 :764). Pencere [W, şimdi]: W'den oluşan dakikaya kadar
+ * kapanmış dakikalar + oluşan dakikanın kısmi mumu (oluşan DAHİL). `alinan` = Σ takerAlis · `satilan` = Σ (hacim − takerAlis) ·
+ * `hacim` = alınan + satılan (KARAR 158; pilot `akisOlc.v`) · `dX` = (alınan − satılan) ÷ hacim, hacim 0 ise 0 · `pX` = (oluşanın kapanışı − pencerenin ilk açılışı) ÷ `atr`.
+ * Oluşan mum yoksa, pencerenin oluşandan önceki bir dakikası kapanmışlar arasında yoksa (delik / kapanış sonrası 5 sn) ya da
+ * veri tutarsızsa (negatif hacim, sonlu olmayan) null — eksik toplamla değer yazılmaz («—»). `akisOlusanNoktasi` ile aynı kapı.
+ */
+export function akisOlusanPenceresi(
+  c: Pick<AkisSabitleri, 'winMs' | 'iv1Ms'>,
+  kapanmis: readonly FarkMumu[],
+  olusan: FarkMumu | null,
+  atr: number | null,
+): AkisOlusanPenceresi | null {
+  if (!olusan) return null
+  const W = olusan.acilisMs - (olusan.acilisMs % c.winMs)
+  const bul = new Map(kapanmis.map((m) => [m.acilisMs, m]))
+  const dakikalar: FarkMumu[] = []
+  for (let t = W; t < olusan.acilisMs; t += c.iv1Ms) {
+    const m = bul.get(t)
+    if (!m) return null
+    dakikalar.push(m)
+  }
+  dakikalar.push(olusan)
+  let alinan = 0
+  let satilan = 0
+  for (const m of dakikalar) {
+    const a = Number(m.takerAlis)
+    const s = Number(m.hacim) - a
+    if (!(a >= 0) || !(s >= 0)) return null
+    alinan += a
+    satilan += s
+  }
+  const ilkO = Number(dakikalar[0]!.o)
+  const sonC = Number(olusan.c)
+  const v = alinan + satilan
+  const dX = v > 0 ? (alinan - satilan) / v : 0
+  const pX = atr != null && atr > 0 ? (sonC - ilkO) / atr : null
+  if (![alinan, satilan, dX, ilkO, sonC].every(Number.isFinite) || (pX !== null && !Number.isFinite(pX))) return null
+  return { W, dX, pX, alinan, satilan, hacim: v }
+}
+
+export type AkisPiyasaSatiri ={ W: number; sym: string; okuma: AkisOkumaKodu; dX: number; pX: number } | { W: number; sym: string; kesik: true }
 export interface AkisPiyasaOkumasi {
   /** Son hazır (kapanmış + 5 sn) 15m pencerenin açılışı. */
   hazirW: number

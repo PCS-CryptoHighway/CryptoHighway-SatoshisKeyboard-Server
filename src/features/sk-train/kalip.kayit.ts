@@ -244,7 +244,7 @@ import {
   type AkisSabitleri,
   type AkisTurDurumu,
 } from './kalip/akis';
-import { akisOlusanNoktasi, akisPiyasa, varsayilanAkisOkuyuculari, type AkisOkuyuculari, type AkisPiyasaSatiri } from './p18.okuma';
+import { akisOlusanNoktasi, akisOlusanPenceresi, akisPiyasa, varsayilanAkisOkuyuculari, type AkisOkuyuculari, type AkisPiyasaSatiri } from './p18.okuma';
 import { sureSabitleri, yarimTurSuresi } from './kalip/sure.tavani';
 import { olusanOlcu, p16Piyasa, varsayilanP16Okuyuculari, type P16Okuyuculari } from './p16.okuma';
 import { FarkOkumasiSuruyor, MUM_GECIKME_MS, aralikMs, sonHazirMumMs } from './mum.service';
@@ -2268,6 +2268,8 @@ export function akisEkiKur(o: AkisOkuyuculari): KalipEki {
           serit,
           olusan: akisOlusanNoktasi(c, m1 ?? [], ol),
           hukumler: p ? p.satirlar.filter(acikSatir(c, b.simdiMs, etkin)).slice(-5) : [],
+          // X223: oluşan pencerenin ölçüsü (pilot `liveWin`); aynı okumalardan, ek ağ isteği yok.
+          pencere: akisOlusanPenceresi(c, m1 ?? [], ol, p?.atr ?? null),
         });
       }
       return { p18Izleme: satirlar.length ? P18IzlemeSemasi.parse(satirlar) : null };

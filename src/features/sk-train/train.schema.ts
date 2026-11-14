@@ -526,9 +526,27 @@ export const AkisHukmuSemasi = z
 export const AkisKesikSemasi = z.object({ W: akisMs, sym: z.string(), kesik: z.literal(true) }).strict();
 
 /**
+ * X223 · oluşan pencerenin canlı ölçüsü (pilot `liveWin`; kare 2 bekleme kartı ve çip deltası): pencere [W, şimdi], oluşan dakika
+ * DAHİL. `alinan` / `satilan` / `hacim` (= alınan + satılan, KARAR 158) taban birim; `dX` = (alınan − satılan) ÷ (alınan + satılan), hacim 0 ise 0; `pX` = (son kapanış −
+ * ilk açılış) ÷ `atr` — ATR okunamazsa null. Sayılar sunucuda (KARAR 146). Hüküm (okuma) DEĞİL: pencere kapanmadan okuma yok.
+ */
+export const AkisOlusanPenceresiSemasi = z
+  .object({
+    W: akisMs,
+    dX: z.number().finite().min(-1).max(1),
+    pX: z.number().finite().nullable(),
+    alinan: z.number().finite().nonnegative(),
+    satilan: z.number().finite().nonnegative(),
+    /** KARAR 158: pencere hacmi = alınan + satılan (taban birim; istemcide WINDOW VOL. / PENCERE HACMİ). */
+    hacim: z.number().finite().nonnegative(),
+  })
+  .strict();
+
+/**
  * S-P18-1 · `SeferDto.p18Izleme` — fark nöbeti (pilot kare 2), sembol başına son 60 dk: 1m mumlar (fiyat çizgisi) · pencere
  * şeritleri (her pencere başında 0) · oluşan dakikanın kısmi noktası · ATR (aralık birimi; okunamazsa null) · son pencerelerin
  * hükmü (gizlilik kuralıyla; açılabilir W yoksa listede yok). Taze veri yoksa satır null değil, alan null (OFFLINE).
+ * X223 (add-only, KARAR 149): `pencere` — oluşan pencerenin ölçüsü; oluşan mum yok / delik / kayıp → null («—»).
  */
 export const P18IzlemeSatiriSemasi = z
   .object({
@@ -538,6 +556,7 @@ export const P18IzlemeSatiriSemasi = z
     serit: z.array(AkisSeritNoktasiSemasi).max(61),
     olusan: AkisSeritNoktasiSemasi.nullable(),
     hukumler: z.array(z.union([AkisHukmuSemasi, AkisKesikSemasi])).max(5),
+    pencere: AkisOlusanPenceresiSemasi.nullable(),
   })
   .strict();
 export const P18IzlemeSemasi = z.array(P18IzlemeSatiriSemasi);

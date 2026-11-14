@@ -1,0 +1,20 @@
+X223 · P18 nöbeti oluşan pencere ölçüsü mutasyon karnesi · 2026-11-14 03:23–03:30 (+ p11 · s04 03:4x, KARAR 158 hacim) · taban ffe706ab
+hedef: sk-x223-p18-pencere + sk-train-p18-olusan + sk-train-k (test-izole)
+p01-olusan-dahil-degil	ÖLDÜ
+p02-delik-atlanir	ÖLDÜ
+p03-olusan-yokken-sifir	ÖLDÜ
+p04-hacim-sifir-nan	ÖLDÜ
+p05-dX-ters	ÖLDÜ
+p06-pX-olusan-acilisi	ÖLDÜ
+p07-pX-atrsiz-sifir	ÖLDÜ
+p08-negatif-kapisi-yok	ÖLDÜ
+p09-satilan-hacim	ÖLDÜ
+p10-W-kayar	ÖLDÜ
+p11-hacim-alinan	ÖLDÜ
+s04-hacim-istege-bagli	ÖLDÜ
+k01-nobet-hep-null	ÖLDÜ
+k02-nobet-atrsiz	ÖLDÜ
+s01-sema-strict-degil	ÖLDÜ
+s02-pencere-istege-bagli	ÖLDÜ
+s03-dX-sinirsiz	ÖLDÜ
+öldü 17 / 17
