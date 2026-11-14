@@ -89,7 +89,7 @@ async function main() {
           name: master.name,
           itemCode: master.itemCode,
           description: master.desc,
-          imageUrl: `https://placehold.co/200x200?text=${encodeURIComponent(master.name)}`,
+          imageUrl: '',
           consumable: master.consumable,
           status: 'ACTIVE',
         },

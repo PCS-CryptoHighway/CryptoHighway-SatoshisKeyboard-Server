@@ -62,7 +62,7 @@ async function main() {
       name: 'Attack Master',
       itemCode: 'ATACK_MASTER',
       description: 'The Controller. Every strike carries +1 combo per item level.',
-      imageUrl: 'https://cdn-icons-png.flaticon.com/512/6941/6941697.png',
+      imageUrl: '',
       status: 'ACTIVE',
       consumable: false,
       metadata: { type: 'Controller', stat: 'comboDamageBonus' },

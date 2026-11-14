@@ -1,0 +1,10 @@
+X204 · seed uzak görsel adresi mutasyon karnesi · 2026-11-14 · taban c5d9cf2f
+hedef: tests/seed/x204-uzak-gorsel (test-izole)
+s01-flaticon-geri	ÖLDÜ
+s02-placehold-geri-json	ÖLDÜ
+s03-betik-placehold	ÖLDÜ
+s04-desen-placehold-yok	ÖLDÜ
+s05-hep-yanlis	ÖLDÜ
+s06-plan-suzmez	ÖLDÜ
+s07-gercek-adres-de	ÖLDÜ
+öldü 7 / 7

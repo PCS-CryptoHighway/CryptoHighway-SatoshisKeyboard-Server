@@ -37,7 +37,7 @@ async function main() {
       gameCode: 'LFA',
       description: 'The fast-paced clicking challenge!',
       status: 'ACTIVE',
-      icon: 'https://cdn-icons-png.flaticon.com/512/595/595305.png', // Placeholder
+      icon: '', // X204: üçüncü taraf / yer tutucu adres yazılmaz (coin-esyalari.seed.ts:16 kuralı)
     },
   });
 
@@ -47,7 +47,7 @@ async function main() {
       itemCode: 'GOLD',
       name: 'Gold',
       description: 'The standard currency for refinement and trades.',
-      imageUrl: 'https://cdn-icons-png.flaticon.com/512/248/248927.png',
+      imageUrl: '',
       status: 'ACTIVE',
       consumable: true, // GOLD harcanır — `migrate-items.ts` ile aynı (ölçüm 416 D-2; Blok 410c)
     },
@@ -55,7 +55,7 @@ async function main() {
       itemCode: 'REFINEMENT_BOOST_SCROLL',
       name: 'Boost Scroll',
       description: 'Increases the success chance of your next refinement attempt. Use up to 5 per try.',
-      imageUrl: 'https://cdn-icons-png.flaticon.com/512/3306/3306631.png',
+      imageUrl: '',
       status: 'ACTIVE',
       consumable: true,
       metadata: { boostChance: 5.0 }, // Each scroll adds 5% chance
@@ -64,7 +64,7 @@ async function main() {
       itemCode: 'REFINEMENT_COPY_SCROLL',
       name: 'Copy Scroll',
       description: 'A special scroll that acts as a duplicate of the item you are refining. Required for Paragon levels.',
-      imageUrl: 'https://cdn-icons-png.flaticon.com/512/3306/3306640.png',
+      imageUrl: '',
       status: 'ACTIVE',
       consumable: true,
     },
@@ -84,7 +84,7 @@ async function main() {
       itemCode: 'ULTIMATE_MASTER',
       name: 'Ultimate Master',
       description: 'The supreme artifact for LFA. Gold bonus on every Ultimate.',
-      imageUrl: 'https://cdn-icons-png.flaticon.com/512/10433/10433048.png',
+      imageUrl: '',
       status: 'ACTIVE',
       consumable: false,
     },
@@ -92,7 +92,7 @@ async function main() {
       itemCode: 'APS_MASTER',
       name: 'APS Master',
       description: "Each APS adds +100% to a strike's combo. The APS ceiling equals item level.",
-      imageUrl: 'https://cdn-icons-png.flaticon.com/512/10433/10433055.png',
+      imageUrl: '',
       status: 'ACTIVE',
       consumable: false,
     },
@@ -100,7 +100,7 @@ async function main() {
       itemCode: 'OMEGATSU_MASTER',
       name: 'Omegatsu Master',
       description: 'Inside Omegatsu the chain multiplies by item level, minimum 1x.',
-      imageUrl: 'https://cdn-icons-png.flaticon.com/512/10433/10433060.png',
+      imageUrl: '',
       status: 'ACTIVE',
       consumable: false,
     },
@@ -115,7 +115,7 @@ async function main() {
       itemCode: 'ATACK_MASTER',
       name: 'Attack Master',
       description: 'Every strike carries +1 combo per item level.',
-      imageUrl: 'https://cdn-icons-png.flaticon.com/512/6941/6941697.png',
+      imageUrl: '',
       status: 'ACTIVE',
       consumable: false,
       metadata: { type: 'Controller', stat: 'comboDamageBonus' },

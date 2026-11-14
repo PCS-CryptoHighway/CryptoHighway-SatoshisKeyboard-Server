@@ -4,7 +4,7 @@
     "name": "MineRift",
     "description": "Break the stone. Keep the rhythm.",
     "status": "ACTIVE",
-    "icon": "https://placehold.co/64x64?text=MineRift",
+    "icon": "",
     "gameCode": "MINERIFT",
     "slug": "minerift"
   },
@@ -13,7 +13,7 @@
     "name": "FightArena",
     "description": "Stand in the arena. Trade blows.",
     "status": "ACTIVE",
-    "icon": "https://placehold.co/64x64?text=FightArena",
+    "icon": "",
     "gameCode": "FIGHTARENA",
     "slug": "fightarena"
   },
@@ -22,7 +22,7 @@
     "name": "MergeFall",
     "description": "Pieces fall. You forge them into one.",
     "status": "ACTIVE",
-    "icon": "https://placehold.co/64x64?text=MergeFall",
+    "icon": "",
     "gameCode": "MERGEFALL",
     "slug": "mergefall"
   },
@@ -31,7 +31,7 @@
     "name": "Market",
     "description": "Live Data · Virtual Money · Real Discipline",
     "status": "ACTIVE",
-    "icon": "https://placehold.co/64x64?text=Market",
+    "icon": "",
     "gameCode": "MARKET",
     "slug": "crypto"
   },
@@ -40,7 +40,7 @@
     "name": "Laser Focus Again",
     "description": "Laser Focus Again - Tap to combo, upgrade lasers, claim rewards!",
     "status": "ACTIVE",
-    "icon": "https://placehold.co/64x64?text=LFA",
+    "icon": "",
     "gameCode": "LFA",
     "slug": "lfa"
   }

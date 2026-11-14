@@ -38,7 +38,7 @@ async function main() {
             name: scroll.name,
             itemCode: scroll.itemCode,
             description: scroll.desc,
-            imageUrl: 'https://placehold.co/200x200?text=Scroll',
+            imageUrl: '',
             consumable: true,
             status: 'ACTIVE',
           },

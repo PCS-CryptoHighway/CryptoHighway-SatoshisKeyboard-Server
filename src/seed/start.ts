@@ -394,34 +394,36 @@ export async function seedMasterItems() {
   // pack + daily-return scroll'suz kalıyordu. Kanonik seed artık grant
   // kataloğunun İSTEDİĞİ her kodu üretir; `tests/seed/grant-catalog.test.ts`
   // bu sözleşmeyi config'lerden TÜRETEREK kilitler (elle liste yok).
+  // X204 (2026-11-14): `imageUrl` BOŞ — üçüncü taraf CDN (flaticon) adresi yazılmaz (lisans kaydı yok; `coin-esyalari.seed.ts:16`
+  // «uydurma CDN adresi yazılmaz»). İstemci itemCode'dan kendi yerel ikonunu çizer (iOS `ItemIcon`, RN X204).
   const masterItems = [
     {
       itemCode: 'APS_MASTER',
       name: 'APS Master',
       // Tek tırnak + kaçış (Blok 318): RN `klasik_katalog.py` seedMasterItems'i yalnız '…' dizeyle ayrıştırır.
       description: 'Each APS adds +100% to a strike\'s combo. The APS ceiling equals item level.',
-      imageUrl: 'https://cdn-icons-png.flaticon.com/512/10433/10433055.png',
+      imageUrl: '',
       consumable: false,
     },
     {
       itemCode: 'OMEGATSU_MASTER',
       name: 'Omegatsu Master',
       description: 'Inside Omegatsu the chain multiplies by item level, minimum 1x.',
-      imageUrl: 'https://cdn-icons-png.flaticon.com/512/10433/10433060.png',
+      imageUrl: '',
       consumable: false,
     },
     {
       itemCode: 'FIRE_MASTER',
       name: 'Fire Master',
       description: 'Every 10 APS adds a fire stack. Each fire stack adds +1 combo every 0.1s. 100s lifetime.',
-      imageUrl: 'https://cdn-icons-png.flaticon.com/512/785/785116.png',
+      imageUrl: '',
       consumable: false,
     },
     {
       itemCode: 'ULTIMATE_MASTER',
       name: 'Ultimate Master',
       description: 'The supreme artifact for LFA. Gold bonus on every Ultimate.',
-      imageUrl: 'https://cdn-icons-png.flaticon.com/512/10433/10433048.png',
+      imageUrl: '',
       consumable: false,
     },
     {
@@ -429,7 +431,7 @@ export async function seedMasterItems() {
       name: 'Boost Scroll',
       description:
         'Increases the success chance of your next refinement attempt. Use up to 5 per try.',
-      imageUrl: 'https://cdn-icons-png.flaticon.com/512/3306/3306631.png',
+      imageUrl: '',
       consumable: true,
     },
     {
@@ -437,7 +439,7 @@ export async function seedMasterItems() {
       name: 'Copy Scroll',
       description:
         'A special scroll that acts as a duplicate of the item you are refining. Required for Paragon levels.',
-      imageUrl: 'https://cdn-icons-png.flaticon.com/512/3306/3306640.png',
+      imageUrl: '',
       consumable: true,
     },
   ];
@@ -1444,7 +1446,7 @@ export async function startSeed() {
  *   · seedUsers / seedUserRoles / seedUserNotificationPreferences — 12 test
  *     hesabı (`user1@…`, `getuser@…`); oyuncu değiller.
  *   · seedUserItems / seedStoreItems / seedUserItemReservations — o hesapların
- *     envanteri ve pazar ilanları (placehold.co görselli satıcılar).
+ *     envanteri ve pazar ilanları (X204'ten beri görselleri boş; önce placehold.co idi).
  *   · seedMemoryCores — o hesapların P1X bakiyeleri.
  *   · (seedSignals 10-08'de iki tohumdan da kalktı — uydurma sinyal; bkz.
  *     `seedTradePairs` üstündeki not.)

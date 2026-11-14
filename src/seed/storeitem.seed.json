@@ -8,7 +8,7 @@
     "itemId": "item-1",
     "name": "item-1",
     "description": "item-1",
-    "imageUrl": "https://placehold.co/200x200?text=Item+1",
+    "imageUrl": "",
     "createdAt": "2025-01-01T00:00:00.000Z"
   },
   {
@@ -20,7 +20,7 @@
     "itemId": "item-11",
     "name": "item-11",
     "description": "item-11",
-    "imageUrl": "https://placehold.co/200x200?text=Item+11",
+    "imageUrl": "",
     "createdAt": "2025-06-02T00:00:00.000Z"
   },
   {
@@ -32,7 +32,7 @@
     "itemId": "item-12",
     "name": "item-12",
     "description": "item-12",
-    "imageUrl": "https://placehold.co/200x200?text=Item+12",
+    "imageUrl": "",
     "createdAt": "2025-05-03T00:00:00.000Z"
   },
   {
@@ -44,7 +44,7 @@
     "itemId": "item-2",
     "name": "item-2",
     "description": "item-2",
-    "imageUrl": "https://placehold.co/200x200?text=Item+2",
+    "imageUrl": "",
     "createdAt": "2025-01-05T00:00:00.000Z"
   },
   {
@@ -56,7 +56,7 @@
     "itemId": "item-7",
     "name": "item-7",
     "description": "item-7",
-    "imageUrl": "https://placehold.co/200x200?text=Item+7",
+    "imageUrl": "",
     "createdAt": "2025-09-15T00:00:00.000Z"
   },
   {
@@ -68,7 +68,7 @@
     "itemId": "item-2",
     "name": "item-2",
     "description": "item-2",
-    "imageUrl": "https://placehold.co/200x200?text=Item+2",
+    "imageUrl": "",
     "createdAt": "2025-05-16T00:00:00.000Z"
   },
   {
@@ -80,7 +80,7 @@
     "itemId": "item-4",
     "name": "item-4",
     "description": "item-4",
-    "imageUrl": "https://placehold.co/200x200?text=Item+4",
+    "imageUrl": "",
     "createdAt": "2025-05-15T00:00:00.000Z"
   },
   {
@@ -92,7 +92,7 @@
     "itemId": "item-12",
     "name": "item-12",
     "description": "item-12",
-    "imageUrl": "https://placehold.co/200x200?text=Item+12",
+    "imageUrl": "",
     "createdAt": "2025-08-15T00:00:00.000Z"
   },
   {
@@ -104,7 +104,7 @@
     "itemId": "item-6",
     "name": "item-6",
     "description": "item-6",
-    "imageUrl": "https://placehold.co/200x200?text=Item+6",
+    "imageUrl": "",
     "createdAt": "2025-06-15T00:00:00.000Z"
   },
   {
@@ -116,7 +116,7 @@
     "itemId": "item-11",
     "name": "item-11",
     "description": "item-11",
-    "imageUrl": "https://placehold.co/200x200?text=Item+11",
+    "imageUrl": "",
     "createdAt": "2025-02-22T00:00:00.000Z"
   },
   {
@@ -128,7 +128,7 @@
     "itemId": "item-13",
     "name": "item-13",
     "description": "item-13",
-    "imageUrl": "https://placehold.co/200x200?text=Item+13",
+    "imageUrl": "",
     "createdAt": "2025-02-20T00:00:00.000Z"
   },
   {
@@ -140,7 +140,7 @@
     "itemId": "item-4",
     "name": "item-4",
     "description": "item-4",
-    "imageUrl": "https://placehold.co/200x200?text=Item+4",
+    "imageUrl": "",
     "createdAt": "2025-02-19T00:00:00.000Z"
   },
   {
@@ -152,7 +152,7 @@
     "itemId": "item-6",
     "name": "item-6",
     "description": "item-6",
-    "imageUrl": "https://placehold.co/200x200?text=Item+6",
+    "imageUrl": "",
     "createdAt": "2025-03-18T00:00:00.000Z"
   },
   {
@@ -164,7 +164,7 @@
     "itemId": "item-5",
     "name": "item-5",
     "description": "item-5",
-    "imageUrl": "https://placehold.co/200x200?text=Item+5",
+    "imageUrl": "",
     "createdAt": "2025-03-17T00:00:00.000Z"
   },
   {
@@ -176,7 +176,7 @@
     "itemId": "item-10",
     "name": "item-10",
     "description": "item-10",
-    "imageUrl": "https://placehold.co/200x200?text=Item+10",
+    "imageUrl": "",
     "createdAt": "2025-03-16T00:00:00.000Z"
   },
   {
@@ -188,7 +188,7 @@
     "itemId": "item-3",
     "name": "item-3",
     "description": "item-3",
-    "imageUrl": "https://placehold.co/200x200?text=Item+3",
+    "imageUrl": "",
     "createdAt": "2025-03-15T00:00:00.000Z"
   },
   {
@@ -200,7 +200,7 @@
     "itemId": "item-15",
     "name": "item-15",
     "description": "item-15",
-    "imageUrl": "https://placehold.co/200x200?text=Item+15",
+    "imageUrl": "",
     "createdAt": "2025-03-14T00:00:00.000Z"
   },
   {
@@ -212,7 +212,7 @@
     "itemId": "item-1",
     "name": "item-1",
     "description": "item-1",
-    "imageUrl": "https://placehold.co/200x200?text=Item+1",
+    "imageUrl": "",
     "createdAt": "2025-05-13T00:00:00.000Z"
   },
   {
@@ -224,7 +224,7 @@
     "itemId": "item-2",
     "name": "item-2",
     "description": "item-2",
-    "imageUrl": "https://placehold.co/200x200?text=Item+2",
+    "imageUrl": "",
     "createdAt": "2025-05-12T00:00:00.000Z"
   },
   {
@@ -236,7 +236,7 @@
     "itemId": "item-3",
     "name": "item-3",
     "description": "item-3",
-    "imageUrl": "https://placehold.co/200x200?text=Item+3",
+    "imageUrl": "",
     "createdAt": "2025-05-11T00:00:00.000Z"
   },
   {
@@ -248,7 +248,7 @@
     "itemId": "item-4",
     "name": "item-4",
     "description": "item-4",
-    "imageUrl": "https://placehold.co/200x200?text=Item+4",
+    "imageUrl": "",
     "createdAt": "2025-05-10T00:00:00.000Z"
   },
   {
@@ -260,7 +260,7 @@
     "itemId": "item-5",
     "name": "item-5",
     "description": "item-5",
-    "imageUrl": "https://placehold.co/200x200?text=Item+5",
+    "imageUrl": "",
     "createdAt": "2025-05-06T00:00:00.000Z"
   },
   {
@@ -272,7 +272,7 @@
     "itemId": "item-6",
     "name": "item-6",
     "description": "item-6",
-    "imageUrl": "https://placehold.co/200x200?text=Item+6",
+    "imageUrl": "",
     "createdAt": "2025-05-06T00:00:00.000Z"
   },
   {
@@ -284,7 +284,7 @@
     "itemId": "item-7",
     "name": "item-7",
     "description": "item-7",
-    "imageUrl": "https://placehold.co/200x200?text=Item+7",
+    "imageUrl": "",
     "createdAt": "2025-05-06T00:00:00.000Z"
   },
   {
@@ -296,7 +296,7 @@
     "itemId": "item-8",
     "name": "item-8",
     "description": "item-8",
-    "imageUrl": "https://placehold.co/200x200?text=Item+8",
+    "imageUrl": "",
     "createdAt": "2025-05-06T00:00:00.000Z"
   },
   {
@@ -308,7 +308,7 @@
     "itemId": "item-9",
     "name": "item-9",
     "description": "item-9",
-    "imageUrl": "https://placehold.co/200x200?text=Item+9",
+    "imageUrl": "",
     "createdAt": "2025-05-06T00:00:00.000Z"
   }
 ]

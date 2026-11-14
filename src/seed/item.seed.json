@@ -4,7 +4,7 @@
     "gameId": "game-1",
     "categoryId": "item-category-1",
     "name": "Chaos Blade",
-    "imageUrl": "https://placehold.co/200x200?text=Item+1",
+    "imageUrl": "",
     "itemCode": "ITM_001",
     "description": "A blade that thrives on disorder.",
     "status": "ACTIVE"
@@ -14,7 +14,7 @@
     "gameId": "game-1",
     "categoryId": "item-category-1",
     "name": "Simian Blade",
-    "imageUrl": "https://placehold.co/200x200?text=Item+2",
+    "imageUrl": "",
     "itemCode": "ITM_002",
     "description": "A saber carried by the jungle's first traders.",
     "status": "ACTIVE"
@@ -24,7 +24,7 @@
     "gameId": "game-1",
     "categoryId": "item-category-1",
     "name": "Skewer Knife",
-    "imageUrl": "https://placehold.co/200x200?text=Item+3",
+    "imageUrl": "",
     "itemCode": "ITM_003",
     "description": "Street-forged. Simple. Effective.",
     "status": "ACTIVE"
@@ -34,7 +34,7 @@
     "gameId": "game-1",
     "categoryId": "item-category-2",
     "name": "Demolition Ram",
-    "imageUrl": "https://placehold.co/200x200?text=Item+4",
+    "imageUrl": "",
     "itemCode": "ITM_004",
     "description": "Crushes everything in its path.",
     "status": "ACTIVE"
@@ -44,7 +44,7 @@
     "gameId": "game-1",
     "categoryId": "item-category-2",
     "name": "Coin Lifter",
-    "imageUrl": "https://placehold.co/200x200?text=Item+5",
+    "imageUrl": "",
     "itemCode": "ITM_005",
     "description": "Lifts coin straight from the field.",
     "status": "ACTIVE"
@@ -54,7 +54,7 @@
     "gameId": "game-1",
     "categoryId": "item-category-2",
     "name": "Bug Sweeper",
-    "imageUrl": "https://placehold.co/200x200?text=Item+6",
+    "imageUrl": "",
     "itemCode": "ITM_006",
     "description": "Sweeps the field clean of pests.",
     "status": "ACTIVE"
@@ -64,7 +64,7 @@
     "gameId": "game-1",
     "categoryId": "item-category-3",
     "name": "Fetcher",
-    "imageUrl": "https://placehold.co/200x200?text=Item+6",
+    "imageUrl": "",
     "itemCode": "ITM_007",
     "description": "Brings items back from the field.",
     "status": "ACTIVE"
@@ -74,7 +74,7 @@
     "gameId": "game-1",
     "categoryId": "item-category-3",
     "name": "Enforcer Gauntlet",
-    "imageUrl": "https://placehold.co/200x200?text=Item+6",
+    "imageUrl": "",
     "itemCode": "ITM_008",
     "description": "Force, delivered by the arm.",
     "status": "ACTIVE"
@@ -84,7 +84,7 @@
     "gameId": "game-1",
     "categoryId": "item-category-3",
     "name": "Eraser",
-    "imageUrl": "https://placehold.co/200x200?text=Item+6",
+    "imageUrl": "",
     "itemCode": "ITM_009",
     "description": "Removes items from the board.",
     "status": "ACTIVE"
@@ -94,7 +94,7 @@
     "gameId": "game-1",
     "categoryId": "item-category-3",
     "name": "Spiker",
-    "imageUrl": "https://placehold.co/200x200?text=Item+6",
+    "imageUrl": "",
     "itemCode": "ITM_010",
     "description": "Drives the stake in. No refunds.",
     "status": "ACTIVE"
@@ -104,7 +104,7 @@
     "gameId": "game-1",
     "categoryId": "item-category-3",
     "name": "Spear of Dawn",
-    "imageUrl": "https://placehold.co/200x200?text=Item+6",
+    "imageUrl": "",
     "itemCode": "ITM_011",
     "description": "A spear that carries the first light.",
     "status": "ACTIVE"
@@ -114,7 +114,7 @@
     "gameId": "game-1",
     "categoryId": "item-category-3",
     "name": "Refine Master",
-    "imageUrl": "https://placehold.co/200x200?text=Item+6",
+    "imageUrl": "",
     "itemCode": "REFINE_MASTER",
     "description": "Unlocks the refinement level gate. Without it the target level cannot be reforged. Exempt from the gate itself.",
     "status": "ACTIVE"
@@ -124,7 +124,7 @@
     "gameId": "game-1",
     "categoryId": "item-category-3",
     "name": "Signal Jammer",
-    "imageUrl": "https://placehold.co/200x200?text=Item+6",
+    "imageUrl": "",
     "itemCode": "ITM_013",
     "description": "Scrambles the opposing signal.",
     "status": "ACTIVE"
@@ -134,7 +134,7 @@
     "gameId": "game-1",
     "categoryId": "item-category-3",
     "name": "Attack Master",
-    "imageUrl": "https://placehold.co/200x200?text=Item+6",
+    "imageUrl": "",
     "itemCode": "ATACK_MASTER",
     "description": "Every strike carries +1 combo per item level.",
     "status": "ACTIVE"
@@ -144,7 +144,7 @@
     "gameId": "game-1",
     "categoryId": "item-category-3",
     "name": "Circuit Bender",
-    "imageUrl": "https://placehold.co/200x200?text=Item+6",
+    "imageUrl": "",
     "itemCode": "ITM_015",
     "description": "Bends circuits to its will.",
     "status": "ACTIVE"
@@ -152,7 +152,7 @@
   {
     "id": "item-gold",
     "name": "Gold",
-    "imageUrl": "https://placehold.co/200x200?text=GOLD",
+    "imageUrl": "",
     "itemCode": "GOLD",
     "description": "In-game currency",
     "status": "ACTIVE",
@@ -162,7 +162,7 @@
     "id": "lfa-item-1",
     "gameId": "game-5",
     "name": "Momentum Lens",
-    "imageUrl": "https://placehold.co/200x200?text=Momentum",
+    "imageUrl": "",
     "itemCode": "MOMENTUM_LENS",
     "description": "Sees the wave before it names itself.",
     "status": "ACTIVE",
@@ -182,7 +182,7 @@
     "id": "lfa-item-2",
     "gameId": "game-5",
     "name": "Prism Refractor",
-    "imageUrl": "https://placehold.co/200x200?text=Prism",
+    "imageUrl": "",
     "itemCode": "PRISM_REFRACTOR",
     "description": "Omegatsu phase base rises from 10x by +1x per item level.",
     "status": "ACTIVE",
@@ -205,7 +205,7 @@
     "id": "lfa-item-3",
     "gameId": "game-5",
     "name": "Critical Overdrive",
-    "imageUrl": "https://placehold.co/200x200?text=Critical",
+    "imageUrl": "",
     "itemCode": "CRITICAL_OVERDRIVE",
     "description": "Past the red line lives a quieter mind.",
     "status": "ACTIVE",
@@ -225,7 +225,7 @@
     "id": "item-keyboard",
     "gameId": "game-4",
     "name": "Keyboard",
-    "imageUrl": "https://placehold.co/200x200?text=Keyboard",
+    "imageUrl": "",
     "itemCode": "KEYBOARD",
     "description": "Equip in slot 3 to unlock trading. Each enhancement level adds 1x leverage: Standard +0 = 1x, Paragon +0 = 11x, Ancient +0 = 1,011x, Primal Ancient = 11,011x (the ceiling).",
     "status": "ACTIVE",
