@@ -7,11 +7,11 @@
    "baslik": "Fiyat grafiği",
    "nedir": "Seçili piyasa için bir dakikalık mumlar.",
    "nasil": [
-    "Geçmiş, oyun sunucusunun Binance'teki canlı işlemlerden tuttuğu kendi kaydından gelir; sonra her yeni işlem canlı mumu günceller.",
+    "Oyun sunucusu geçmişi Binance'ten okur ve uygulamaya yollar; sonra her taze fiyat canlı mumu günceller.",
     "Girişin düz çizgi; likidasyon ve kâr al kesik; zarar durdur ve izleyen stop noktalıdır.",
     "Yükselen mumlar soğuk mavi, düşenler köz. Hiçbir yerde yeşil yok."
    ],
-   "prototip": "Binance'in canlı işlem akışı, oyun sunucusunun kaydettiği hâliyle; çizim TradingView'ın açık kaynaklı Lightweight Charts'ıyla. Akış durunca fiyat ÇEVRİMDIŞI görünür ve hiçbir mum uydurulmaz.",
+   "prototip": "Binance'in bir dakikalık geçmişi ve canlı işlem akışı, ikisi de oyun sunucusunun okuduğu hâliyle; çizim TradingView'ın açık kaynaklı Lightweight Charts'ıyla. Akış durunca fiyat ÇEVRİMDIŞI görünür ve hiçbir mum uydurulmaz.",
    "dengeler": [
     "Binance fiyatları zincirde doğrulanamaz."
    ]

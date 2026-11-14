@@ -501,7 +501,7 @@ export const DUZELTMELER = {
   // öder (boards.play ile aynı). Kurulmamış olan "Design, not in the game yet:" işaretli (E-S kuralı). Yeni marka
   // adı eklenmedi (KARAR 22). TR eşi info-tr/terminal.icerik.tr.json elle, aynı anlam. Nöbet: terminal-bilgi-dogrulugu.
   'terminal.chart': {
-    kod: 'IOS SKFiyatGrafigi.swift (GET /market/chart interval 1m → market.service getChart: Redis `market:ticks:<SYM>:1m`, Binance trade akışından sunucunun kaydı; canlı tik son mumu günceller; LightweightChartsIOS) · terminal.fiyat.ts TAZE_MS 5 s (OFFLINE, uydurma nokta yok)',
+    kod: 'IOS SKFiyatGrafigi.swift + RN (KARAR 159: GET /market/klines → Binance 1 dk mumlar, sunucu okur ve yollar; RN yedek yolu /market/chart noktalarından cihazda mum; canlı taze fiyat 500 ms, son mumu günceller; LightweightChartsIOS) · Onay 282 · terminal.fiyat.ts TAZE_MS 5 s (OFFLINE, uydurma nokta yok)',
     alanlar: {
       nasil: {
         once: [
@@ -510,14 +510,14 @@ export const DUZELTMELER = {
           'Up candles are cool blue, down candles are ember. No green anywhere.',
         ],
         sonra: [
-          'History comes from the game server’s own record of Binance’s live trades; each new trade then updates the live candle.',
+          'The game server reads the history from Binance and sends it to the app; each fresh price then updates the live candle.', // Onay 282 (KARAR 159): 1 dk mum Binance'ten, sunucu okur ve yollar
           'Your entry is a solid line; liquidation and take-profit are dashed; stop-loss and trailing stop are dotted.',
           'Up candles are cool blue, down candles are ember. No green anywhere.',
         ],
       },
       prototip: {
         once: 'Binance public klines and aggTrade stream, drawn with TradingView’s open-source Lightweight Charts. OFFLINE if Binance is unreachable; no history is invented.',
-        sonra: 'Binance’s live trade stream as the game server records it, drawn with TradingView’s open-source Lightweight Charts. When the stream stops, the price shows OFFLINE and no candle is invented.',
+        sonra: 'Binance’s one-minute history and live trade stream, both as the game server reads them, drawn with TradingView’s open-source Lightweight Charts. When the stream stops, the price shows OFFLINE and no candle is invented.', // Onay 282 (komşu)
       },
     },
   },

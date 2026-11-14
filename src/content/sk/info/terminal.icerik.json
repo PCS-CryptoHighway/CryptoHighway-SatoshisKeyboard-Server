@@ -7,11 +7,11 @@
    "zincir": "off-chain",
    "nedir": "One-minute candles for the selected market.",
    "nasil": [
-    "History comes from the game server's own record of Binance's live trades; each new trade then updates the live candle.",
+    "The game server reads the history from Binance and sends it to the app; each fresh price then updates the live candle.",
     "Your entry is a solid line; liquidation and take-profit are dashed; stop-loss and trailing stop are dotted.",
     "Up candles are cool blue, down candles are ember. No green anywhere."
    ],
-   "prototip": "Binance's live trade stream as the game server records it, drawn with TradingView's open-source Lightweight Charts. When the stream stops, the price shows OFFLINE and no candle is invented.",
+   "prototip": "Binance's one-minute history and live trade stream, both as the game server reads them, drawn with TradingView's open-source Lightweight Charts. When the stream stops, the price shows OFFLINE and no candle is invented.",
    "urun": "Binance for every market it lists; KEYS, H2O and long-tail tokens are planned from a swap router and have no chart until then.",
    "urunKarari": true,
    "kararRef": "Design doc · Free version, live price",

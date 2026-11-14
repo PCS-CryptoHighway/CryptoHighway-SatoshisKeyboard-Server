@@ -124,6 +124,13 @@ describe('terminal ⓘ koda uyar', () => {
     expect(TR['terminal.markets'].prototip).not.toMatch(/OYUN İÇİ|oyun içi fiyat kullanıl/);
     expect(EN['terminal.chart'].nasil[0]).not.toMatch(/kline/i);
     expect(TR['terminal.chart'].nasil[0]).not.toMatch(/kline/i);
+    // Onay 282 (KARAR 159): geçmiş Binance'in 1 dk mumu, sunucu okur ve uygulamaya yollar; canlı mumu taze fiyat günceller.
+    expect(EN['terminal.chart'].nasil[0]).toBe('The game server reads the history from Binance and sends it to the app; each fresh price then updates the live candle.');
+    expect(TR['terminal.chart'].nasil[0]).toBe("Oyun sunucusu geçmişi Binance'ten okur ve uygulamaya yollar; sonra her taze fiyat canlı mumu günceller.");
+    expect(EN['terminal.chart'].prototip).toContain("Binance's one-minute history and live trade stream, both as the game server reads them");
+    expect(TR['terminal.chart'].prototip).toContain("Binance'in bir dakikalık geçmişi ve canlı işlem akışı, ikisi de oyun sunucusunun okuduğu hâliyle");
+    expect(EN['terminal.chart'].nasil[0]).not.toMatch(/each new trade|own record/);
+    expect(TR['terminal.chart'].nasil[0]).not.toMatch(/her yeni işlem|kendi kaydı/);
   });
 
   it('B7 imza: Ed25519 (IMZA_SURUMU); HMAC, seans sırrı, tarayıcı yok', () => {
