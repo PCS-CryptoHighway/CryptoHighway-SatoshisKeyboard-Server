@@ -43,7 +43,7 @@ import { imzaAnahtari, imzaAnahtariniKur, kaydiDogrula } from '../../src/feature
 import { SK_TERMINAL_BAYRAGI } from '../../src/features/sk-terminal/terminal.route';
 import { terminalFiyatKaynagi } from '../../src/features/sk-terminal/terminal.fiyat';
 import { akis, islemler, kulvar, pozisyonuKapat, tahta } from '../../src/features/sk-terminal/terminal.service';
-import { FUN_KALDIRACI, funBataryasi, imzaliKayit, tetikSorunu } from '../../src/features/sk-terminal/terminal.rules';
+import { FUN_KALDIRACI, cikisKaymasiTahminiUsd, funBataryasi, imzaliKayit, tetikSorunu } from '../../src/features/sk-terminal/terminal.rules';
 import { craftOlculeri } from '../../src/features/sk-kesim/kesim.rules'; // sk-craft-kulvar
 import { createMockAnonToken } from '../../src/test-support/firebase-auth.mock';
 import { hamJsonlar, kirpilir } from '../utils/kesin-json';
@@ -79,6 +79,8 @@ const IOS = {
 
 /** Sunucu fazlası (iOS okumaz, bilerek eklendi): kotasyonda tikin kendisi. */
 const KOTASYON_EK = ['markPrice', 'priceAt', 'keyboard'];
+/** X288 · KARAR 161 (a) — çıkış kayması tahmini; iOS X286 isteğe bağlı çözer (alan sunucuda her kotasyonda dolu, add-only). */
+const KOTASYON_X288_EK = ['exitSlippageUsd'];
 /** S2-b' (2026-10-01) ekleri — iOS kısılmaz, alan sunucuya eklenir (sözleşme add-only). */
 const POZISYON_EK = ['keyboard'];
 const KAPANIS_EK = ['source', 'costsGifted'];
@@ -267,9 +269,14 @@ describe('T3 · quote', () => {
     await tikYaz('SOL', 150);
     const r = await request(app).post('/sk/terminal/quote').set('Authorization', tok(A)).send({ marketId: 'SOL', side: 'short', margin: 12.345, mode: 'fun' });
     expect(r.status).toBe(200);
-    expect(anahtarlar(r.body)).toEqual(kume([...IOS.kotasyon, ...KOTASYON_EK]));
+    // X288 (KARAR 161 a): anahtar kümesine `exitSlippageUsd` eklendi (önceki küme bu alanı taşımıyordu).
+    expect(anahtarlar(r.body)).toEqual(kume([...IOS.kotasyon, ...KOTASYON_EK, ...KOTASYON_X288_EK]));
     expect(anahtarlar(r.body.battery)).toEqual(kume(IOS.batarya));
     expect(r.body.leverage).toBe(1);
+    // Kapanışın kuralı, şimdiki mark ve kotasyonun büyüklüğü: SOL 2 bp, SHORT ⇒ size × bp ÷ (1 − bp).
+    expect(r.body.exitSlippageUsd).toBeCloseTo(cikisKaymasiTahminiUsd(MARKET_BY_ID.SOL, 'short', 12.35, 1, 150), 12);
+    expect(r.body.exitSlippageUsd).toBeCloseTo(12.35 * 2e-4 / 0.9998, 12);
+    expect(r.body.exitSlippageUsd).toBeGreaterThan(0);
     expect(r.body.battery).toEqual({ gold: 1, h2o: 0, networkFeeH2o: 0 });
     const q = quote(MARKET_BY_ID.SOL, 'short', 12.35, 1, 150); // teminat cent'e iner
     for (const k of Object.keys(q) as (keyof typeof q)[]) expect(r.body[k]).toBeCloseTo(q[k], 10);

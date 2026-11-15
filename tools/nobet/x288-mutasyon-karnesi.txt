@@ -1,0 +1,18 @@
+m01-alani-sifirla ÖLDÜ 12s | C1 · $50 LONG BTC (B93); C2 · SHORT; C3 · büyük teminat; C4 · coin başına bp; C5 · ızgara: sonlu, artı, kapanışın kuralı; T3 · quote
+m02-giris-kaymasiyla-ayni SAĞ KALDI 11s | 
+m03-isaret-cevir ÖLDÜ 12s | C2 · SHORT; C3 · büyük teminat; C5 · ızgara: sonlu, artı, kapanışın kuralı; T3 · quote
+m04-bp-degistir ÖLDÜ 11s | C1 · $50 LONG BTC (B93); C2 · SHORT; C3 · büyük teminat; C4 · coin başına bp; C5 · ızgara: sonlu, artı, kapanışın kuralı; T3 · quote
+m05-alani-sil ÖLDÜ 12s | T3 · quote
+m06-cikis-giris-fiyatindan ÖLDÜ 12s | C1 · $50 LONG BTC (B93); C2 · SHORT; C3 · büyük teminat; C4 · coin başına bp; C5 · ızgara: sonlu, artı, kapanışın kuralı; T3 · quote
+m07-teminat-cent-oncesi ÖLDÜ 12s | T3 · quote
+---
+m01-alani-sifirla	ÖLDÜ
+m02-giris-kaymasiyla-ayni	SAĞ KALDI
+m03-isaret-cevir	ÖLDÜ
+m04-bp-degistir	ÖLDÜ
+m05-alani-sil	ÖLDÜ
+m06-cikis-giris-fiyatindan	ÖLDÜ
+m07-teminat-cent-oncesi	ÖLDÜ
+öldü 6 / 7
+
+m02 EŞDEĞER (beklenen): kotasyon anında (aynı mark) kapanışın çıkış kayması = qty × mark × bp = giriş kayması (iki yanda aynı çarpım); fark yalnız kayan nokta ulp. Ayırt eden mutant m06 (çıkış giriş fiyatından) ÖLDÜ.

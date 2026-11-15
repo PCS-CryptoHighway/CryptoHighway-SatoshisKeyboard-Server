@@ -19,9 +19,9 @@
  *
  * ⚠ SAF KURAL DOSYASI: `prisma`/`express` yok, saat yok.
  */
-import type { MarketId } from '../sk-cekirdek/sk.config'
+import type { Market, MarketId } from '../sk-cekirdek/sk.config'
 import { displayName, leverageOf, type Mode, type Tier } from '../sk-klavye/keyboard.rules'
-import { markPosition, type ClosedTrade, type CloseReason, type CostBreakdown, type Position, type Side } from '../sk-piyasa/perps.rules'
+import { markPosition, openPosition, type ClosedTrade, type CloseReason, type CostBreakdown, type Position, type Side } from '../sk-piyasa/perps.rules'
 
 export const TERMINAL_PAZARLARI: readonly MarketId[] = ['BTC', 'ETH', 'SOL', 'JUP']
 export const TERMINAL_TARAFLARI = ['long', 'short'] as const
@@ -100,6 +100,20 @@ export function klavyeOzeti(kb: TerminalKlavyesi | null): KlavyeOzeti {
  */
 export function modKlavyeSorunu(mode: TerminalModu, kb: Pick<TerminalKlavyesi, 'trialEndsAt'> | null): 'TRIAL_IN_RANKED' | null {
   return mode === 'ranked' && kb != null && kb.trialEndsAt != null ? 'TRIAL_IN_RANKED' : null
+}
+
+/**
+ * KARAR 161 (a) — kotasyonun çıkış kayması tahmini (`exitSlippageUsd`): bu
+ * kotasyonla açılan pozisyon ŞİMDİKİ mark'ta kapansaydı kapanışın yazacağı
+ * çıkış kayması. Kural kapanışın kendisidir, kopya formül yok: pozisyon
+ * `openPosition`la kurulur (aynı bp, aynı giriş), çıkış fiyatı `markPosition`dan;
+ * tutar `closePosition`daki çıkış payı `qty × |fiyat − çıkış fiyatı|`
+ * (`perps.rules.ts` closePosition). Kapanışta fiyat etkisi yoktur (yalnız
+ * açılışta). Tahmindir: gerçek çıkış kayması kapanış anındaki mark'la doğar.
+ */
+export function cikisKaymasiTahminiUsd(market: Market, side: Side, margin: number, leverage: number, markPrice: number): number {
+  const pos = openPosition({ id: '', market, side, margin, leverage, markPrice, now: 0, keyboardId: VARSAYILAN_KLAVYE })
+  return pos.qty * Math.abs(markPrice - markPosition(pos, markPrice, 0).exitPrice)
 }
 
 // ── S2-b' · Fun tahtası gerçeği (prototip `BoardPanel.tsx:36-51, 120-198`) ────

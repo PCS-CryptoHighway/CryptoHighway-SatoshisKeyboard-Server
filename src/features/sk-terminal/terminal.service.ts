@@ -77,6 +77,7 @@ import {
   GIZLILIK_YOK,
   VARSAYILAN_KLAVYE,
   ayBasi,
+  cikisKaymasiTahminiUsd,
   funBataryasi,
   gunBasi,
   imzaliKayit,
@@ -391,9 +392,12 @@ export async function kotasyon(uid: string, b: KotasyonGovdesi, kaynak: Terminal
   const f = await kaynak.olc(market.id, now.getTime());
   if (!f) throw fiyatYok(market.id);
   const leverage = klavyeKaldiraci(kb);
-  const q = quote(market, b.side, centTeminat(b.margin), leverage, f.price);
+  const margin = centTeminat(b.margin);
+  const q = quote(market, b.side, margin, leverage, f.price);
+  // KARAR 161 (a): çıkış kayması da açmadan önce söylenir (yalnız ekleme; `quote` ve para yolu aynen).
+  const exitSlippageUsd = cikisKaymasiTahminiUsd(market, b.side, margin, leverage, f.price);
   const battery: Batarya = funBataryasi(leverage);
-  return { ...q, leverage, battery, markPrice: f.price, priceAt: new Date(f.at).toISOString(), keyboard: klavyeOzeti(kb) };
+  return { ...q, exitSlippageUsd, leverage, battery, markPrice: f.price, priceAt: new Date(f.at).toISOString(), keyboard: klavyeOzeti(kb) };
 }
 
 /**

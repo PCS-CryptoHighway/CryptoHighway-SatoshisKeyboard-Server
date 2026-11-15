@@ -83,7 +83,7 @@ router.get('/markets', pazarlarHandler);
  *               margin: { type: number, description: sanal $ (cent'e iner) }
  *               mode: { type: string, enum: [fun, ranked] }
  *     responses:
- *       200: { description: "Quote (size, qty, entryPrice, openFee, impactFee, slippageUsd, closeFee, borrowPerHour, collateral, liqPrice, openCosts) + leverage + battery{gold,h2o,networkFeeH2o} + markPrice + priceAt + keyboard{id|null, name, tier, plus, leverage, serial, legend, trialEndsAt} (S2-b': kuşanılmış klavye; id null = varsayılan yuva Standard +0)" }
+ *       200: { description: "Quote (size, qty, entryPrice, openFee, impactFee, slippageUsd, closeFee, borrowPerHour, collateral, liqPrice, openCosts) + exitSlippageUsd (KARAR 161 a: çıkış kayması tahmini, şimdiki mark'ta kapanışın kuralıyla; her kotasyonda dolu) + leverage + battery{gold,h2o,networkFeeH2o} + markPrice + priceAt + keyboard{id|null, name, tier, plus, leverage, serial, legend, trialEndsAt} (S2-b': kuşanılmış klavye; id null = varsayılan yuva Standard +0)" }
  *       409: { description: "PRICE_OFFLINE · RANKED_NOT_OPEN · TRIAL_IN_RANKED · ACCOUNT_REQUIRED" }
  */
 router.post('/quote', validator(kotasyonSchema), kotasyonHandler);
