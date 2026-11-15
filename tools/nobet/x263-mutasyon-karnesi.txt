@@ -1,0 +1,20 @@
+X263 · kapanış ödemesi aşağı + karne brütü fiyatlardan · mutasyon karnesi · 2026-11-15 · taban d77a69a4
+hedef: sk-x263-kapanis-yuvarlama + sk-terminal-gozcu + sk-terminal (test-izole, --runInBand)
+m01-asagi-yerine-en-yakin	ÖLDÜ
+m02-kayan-nokta-payi-yok	ÖLDÜ
+m03-pay-yarim-cent	ÖLDÜ
+m04-negatif-korumasi-yok	ÖLDÜ
+m05-cagri-yeri-eski-fonksiyon	ÖLDÜ
+m06-brut-eski-formul	ÖLDÜ
+m07-brut-isaret-ters	ÖLDÜ
+m08-brut-dolumdan	ÖLDÜ
+öldü 8 / 8
+kırmızı yapan testler:
+m01-asagi-yerine-en-yakin → Y1 — kapanisOdemesiAsagiP1x: cent'e aşağı, kayan nokta payı; Y2 — kapanış zinciri: ödeme aşağı, brüt fiyatlardan; Y4 — gerçek DB: servis aşağı öder
+m02-kayan-nokta-payi-yok → Y1 — kapanisOdemesiAsagiP1x: cent'e aşağı, kayan nokta payı
+m03-pay-yarim-cent → Y1 — kapanisOdemesiAsagiP1x: cent'e aşağı, kayan nokta payı; Y2 — kapanış zinciri: ödeme aşağı, brüt fiyatlardan; Y4 — gerçek DB: servis aşağı öder
+m04-negatif-korumasi-yok → Y1 — kapanisOdemesiAsagiP1x: cent'e aşağı, kayan nokta payı
+m05-cagri-yeri-eski-fonksiyon → G1 — SL ve TP gerçek kapanış; Y4 — gerçek DB: servis aşağı öder
+m06-brut-eski-formul → Y2 — kapanış zinciri: ödeme aşağı, brüt fiyatlardan; Y3 — likidasyon: ödeme 0, brüt yine fiyatlardan
+m07-brut-isaret-ters → T7 · manuel kapanış + imza; Y2 — kapanış zinciri: ödeme aşağı, brüt fiyatlardan; Y3 — likidasyon: ödeme 0, brüt yine fiyatlardan; Y4 — gerçek DB: servis aşağı öder
+m08-brut-dolumdan → T7 · manuel kapanış + imza; Y2 — kapanış zinciri: ödeme aşağı, brüt fiyatlardan; Y3 — likidasyon: ödeme 0, brüt yine fiyatlardan
