@@ -8,7 +8,7 @@
  "grafik.cizimYok": "CHART OFFLINE · live price above",
  "sonGorulenKisa": "last seen · {{p1}} s",
  "baglaniyor": "Connecting to live prices · up to 8 s",
- "kapali": "The terminal is not open on this server yet.",
+ "kapali": "The terminal is not open on this server.",
  "hata.fiyat": "Feed offline · nothing opened",
  "hata.acik": "This keyboard already holds an open position.",
  "hata.bakiye": "Not enough virtual dollars.",
