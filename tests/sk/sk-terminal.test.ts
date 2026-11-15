@@ -491,7 +491,11 @@ describe('T7 · manuel kapanış + imza', () => {
     expect(anahtarlar(r.body.costs)).toEqual(kume(IOS.maliyet));
     expect(r.body).toMatchObject({ id, marketId: 'JUP', side: 'long', mode: 'fun', reason: 'manual', marginUsd: 25, signatureVersion: 'v2-ed25519', atr15m: null });
     expect(r.body.pnlNetUsd).toBeCloseTo(r.body.payoutUsd - 25, 10);
-    expect(r.body.gross).toBeCloseTo(r.body.pnlNetUsd + r.body.costs.total, 10);
+    // X263 (KARAR 160 b): brüt artık yuvarlanmış netten (net + maliyet) TÜREMİYOR, fiyatlardan
+    // (mark → mark) kurulur; yuvarlamayı net taşır (ödeme cent'e aşağı) ⇒ fark [0, 1 cent).
+    const brutFarki = r.body.gross - r.body.costs.total - r.body.pnlNetUsd;
+    expect(brutFarki).toBeGreaterThanOrEqual(-1e-6);
+    expect(brutFarki).toBeLessThan(0.01);
     expect(r.body.costs.close).toBeGreaterThan(0);
     expect(r.body.costs.borrow).toBeGreaterThanOrEqual(0);
     expect(Math.round(r.body.payoutUsd * 100)).toBe(r.body.payoutUsd * 100); // tamsayı cent

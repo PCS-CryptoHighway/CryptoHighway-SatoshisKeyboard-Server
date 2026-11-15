@@ -125,6 +125,7 @@ import { createOrder } from '../../src/features/leverage/deployment/deployment.s
 import { remapSideForClient } from '../../src/features/leverage/sanitize-side';
 import { MARKET_BY_ID } from '../../src/features/sk-cekirdek/sk.config';
 import { closePosition, markPosition, openPosition } from '../../src/features/sk-piyasa/perps.rules';
+import { kapanisOdemesiAsagiP1x } from '../../src/features/sk-terminal/p1x';
 import { satirdanPozisyon } from '../../src/features/sk-terminal/terminal.adapter';
 import { terminalFiyatKaynagi } from '../../src/features/sk-terminal/terminal.fiyat';
 import { terminalGozcusu } from '../../src/features/sk-terminal/terminal.gozcu';
@@ -520,7 +521,8 @@ describe('K7 — üç yol: Classic kaynaklı SK_1', () => {
     const now = Date.now();
     tikler.set('BTC', { price: 103, at: now });
     mockedQuoted.mockResolvedValue({ price: new Decimal(103), source: 'PROXY' });
-    const beklenen = Math.round(closePosition(satirdanPozisyon(sk), 103, now, 'manual').payout * 100);
+    // X263 (KARAR 160 a): ödeme cent'e AŞAĞI (eskiden Math.round); ±1 yalnız saat farkı.
+    const beklenen = kapanisOdemesiAsagiP1x(closePosition(satirdanPozisyon(sk), 103, now, 'manual').payout);
 
     const kapanan = await closeAllActiveMissions(u, undefined, 'MARKETPLACE');
     expect(kapanan.map((k) => k.id).sort()).toEqual([sk.id, ch.id].sort());

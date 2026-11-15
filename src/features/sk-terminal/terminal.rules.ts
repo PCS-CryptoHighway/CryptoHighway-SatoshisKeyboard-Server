@@ -312,10 +312,23 @@ export function imzaliKayit(d: DefterKapanisi): ClosedTrade {
   }
 }
 
-/** KARAR 10 karnesi: brüt → maliyet → net; hareket ve başa baş. */
+/**
+ * KARAR 10 karnesi: brüt → maliyet → net; hareket ve başa baş.
+ *
+ * Brüt FİYATLARDAN kurulur (KARAR 160 b): yön × adet × (closeMark − markAtOpen),
+ * adet = size ÷ entryPrice (`satirdanPozisyon`un `qty`si). Kayma ayrı maliyet
+ * satırındadır (mark → mark; `movePct` ile aynı eksen). Yuvarlanmış netten
+ * türetilmez: alt-cent işlemde işaret yanlış çıkardı ($1 LONG gerçek −0,0019,
+ * eski formül +0,0022).
+ * Tutarlılık: brüt − maliyetler = ödemeden ÖNCEKİ değer − teminat. Yuvarlamayı
+ * NET taşır (ödeme cent'e aşağı, KARAR 160 a) ⇒ 0 ≤ (brüt − maliyetler) − net
+ * < 1 cent. İstisna: likidasyonda ödeme 0 (kalan equity el konur) ve equity
+ * < 0'da ödeme 0'a kırpılır; fark o zaman yuvarlama değil, o kuraldır.
+ */
 export function karne(t: ClosedTrade, markAtOpen: number, closeMark: number) {
+  const yon = t.side === 'long' ? 1 : -1
   return {
-    gross: t.pnlNet + t.costs.total,
+    gross: yon * (t.size / t.entryPrice) * (closeMark - markAtOpen),
     movePct: ((closeMark - markAtOpen) / markAtOpen) * 100,
     breakEvenMovePct: (t.costs.total / t.size) * 100,
   }

@@ -49,7 +49,7 @@ import {
   type CostBreakdown,
   type Position,
 } from '../sk-piyasa/perps.rules';
-import { istemciDolari, pozisyonP1x, sayi, usdToP1x } from './p1x';
+import { istemciDolari, kapanisOdemesiAsagiP1x, pozisyonP1x, sayi, usdToP1x } from './p1x';
 import {
   dbdenYon,
   klavyeRefi,
@@ -702,7 +702,8 @@ function kapanisTransaction(
     if (!r || r.status !== 'OPEN' || r.rulesVersion !== 'SK_1') return null;
     const pos = satirdanPozisyon(r);
     const t = closePosition(pos, price, now.getTime(), reason as CloseReason);
-    const odemeP1x = usdToP1x(t.payout);
+    // KARAR 160 (a): ödeme cent'e AŞAĞI (alt-cent ücret ve zarar oyuncunun lehine kaybolmaz).
+    const odemeP1x = kapanisOdemesiAsagiP1x(t.payout);
     const w = await tx.activeMission.updateMany({
       where: { id, status: 'OPEN' },
       data: {

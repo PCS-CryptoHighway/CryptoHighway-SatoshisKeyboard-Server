@@ -106,6 +106,7 @@ import { getQuotedPrice } from '../../src/features/leverage/data-provider/grid-f
 import { remapSideForClient } from '../../src/features/leverage/sanitize-side';
 import { createMemoryCore } from '../../src/features/memoryCore/memoryCore.service';
 import { closePosition } from '../../src/features/sk-piyasa/perps.rules';
+import { kapanisOdemesiAsagiP1x } from '../../src/features/sk-terminal/p1x';
 import { satirdanPozisyon } from '../../src/features/sk-terminal/terminal.adapter';
 import { terminalFiyatKaynagi } from '../../src/features/sk-terminal/terminal.fiyat';
 import { terminalGozcusu } from '../../src/features/sk-terminal/terminal.gozcu';
@@ -168,8 +169,9 @@ async function bekleVeOku(id: string, ms = 300) {
   return satir(id);
 }
 
+/** X263 (KARAR 160 a): ödeme cent'e AŞAĞI; eskiden `Math.round` (en yakın). ±1 tolerans yalnız saat farkı (borç). */
 async function beklenenOdeme(r: ActiveMission, price: number, now: number) {
-  return Math.round(closePosition(satirdanPozisyon(r), price, now, 'manual').payout * 100);
+  return kapanisOdemesiAsagiP1x(closePosition(satirdanPozisyon(r), price, now, 'manual').payout);
 }
 
 beforeAll(async () => {

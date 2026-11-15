@@ -60,6 +60,7 @@ import { sendNotificationEvent } from '../../src/features/notification/notificat
 import { addUserItemByCode } from '../../src/features/user/item/user.item.service';
 import type { MarketId } from '../../src/features/sk-cekirdek/sk.config';
 import { closePosition } from '../../src/features/sk-piyasa/perps.rules';
+import { kapanisOdemesiAsagiP1x } from '../../src/features/sk-terminal/p1x';
 import { satirdanPozisyon } from '../../src/features/sk-terminal/terminal.adapter';
 import { TAZE_MS, type TerminalFiyatKaynagi } from '../../src/features/sk-terminal/terminal.fiyat';
 import { SK_TERMINAL_HEARTBEAT_KEY, TerminalGozcusu } from '../../src/features/sk-terminal/terminal.gozcu';
@@ -116,10 +117,14 @@ const olaylar = (type: string, id: string) =>
     .map((c) => JSON.parse(c[1] as string))
     .filter((e) => e.type === type && e.payload.id === id);
 
-/** Kuralın beklenen ödemesi (cent) — satırdan kurulan pozisyonla. */
+/**
+ * Kuralın beklenen ödemesi (cent) — satırdan kurulan pozisyonla. X263 (KARAR 160 a):
+ * eskiden `Math.round` (en yakın cent) idi; ödeme artık cent'e AŞAĞI
+ * (`kapanisOdemesiAsagiP1x`) — G1'in tam eşitliği bu kuralı çiviler.
+ */
 async function beklenenOdeme(id: string, price: number, now: number, reason: 'stop-loss' | 'take-profit' | 'trailing-stop' | 'liquidation') {
   const r = await satir(id);
-  return Math.round(closePosition(satirdanPozisyon(r), price, now, reason).payout * 100);
+  return kapanisOdemesiAsagiP1x(closePosition(satirdanPozisyon(r), price, now, reason).payout);
 }
 
 function sonNabiz() {
