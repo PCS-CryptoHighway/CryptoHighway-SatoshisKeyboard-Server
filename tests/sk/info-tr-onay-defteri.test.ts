@@ -227,6 +227,19 @@ describe('ⓘ TR onay defteri (Blok 241 eki)', () => {
     expect(k.get('lfa:lfa.reflex.baslik')).toBe('LASER koşusu');
   });
 
+  test('N11 onay 286 (2): `terminal.position.nasil[3]` iki cümle aldı (öğe eklenmedi) — onaylı bayt, listede yok', () => {
+    // `DENETIM-TR-ONAY-286.md` «Kesin baytlar» (2) TR 9af71ccfcd1e son öbeği «short'ta eksidir» ek_391 Y3'e takıldı (KARAR 121);
+    // orkestra hükmü (b194c933, 2026-11-15): yalnız son öbek eksiz kalıpla «short için eksidir.» → 0c779c1fad32 (eski mühür 26a3e6df45c1).
+    // Yazan aracın `--yaz`ı alanı listeye koydu; onaylı bayt (Onay 286 + orkestra hükmü) olduğu için satır listeden çıkarıldı.
+    const d = defter();
+    const k = katalog();
+    const y = 'terminal:terminal.position.nasil[3]';
+    expect(d.onaysiz.tr).not.toContain(y);
+    expect(d.muhur.tr[y]).toBe('0c779c1fad32');
+    expect(muhur(k.get(y)!)).toBe('0c779c1fad32');
+    expect(k.has('terminal:terminal.position.nasil[4]')).toBe(false);
+  });
+
   test('N5 araç --denetle yeşil', () => {
     expect(() => execFileSync('node', ['tools/sk-icerik/info-tr-onay.mjs', '--denetle'], { cwd: KOK, stdio: 'pipe' })).not.toThrow();
   });

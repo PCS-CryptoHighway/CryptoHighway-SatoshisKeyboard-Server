@@ -677,8 +677,22 @@ export const DUZELTMELER = {
   },
 
   'terminal.position': {
-    kod: 'terminal.service.ts pozisyonAc (ActiveMission SK_1; klavyeYuvasiKosulu(VARSAYILAN_KLAVYE) açıksa 409 POSITION_OPEN) · pozisyonlar (GET /positions)',
+    kod: 'terminal.service.ts pozisyonAc (ActiveMission SK_1; klavyeYuvasiKosulu(VARSAYILAN_KLAVYE) açıksa 409 POSITION_OPEN) · pozisyonlar (GET /positions) · terminal.rules.ts karne (movePct = mark açılış → kapanış · breakEvenMovePct = costs.total ÷ size) + iOS SKKarneEkseni (short\'ta eksi, KARAR 160 d) — Onay 286 (2), KARAR 161 e',
     alanlar: {
+      nasil: {
+        once: [
+          'One position per keyboard in the first release; the waterblock raises the cap later.',
+          'Net PnL includes every cost paid so far and the cost of closing right now.',
+          'PnL % is net PnL ÷ margin.',
+          'The borrow fee counter runs while the position is open.',
+        ],
+        sonra: [
+          'One position per keyboard in the first release; the waterblock raises the cap later.',
+          'Net PnL includes every cost paid so far and the cost of closing right now.',
+          'PnL % is net PnL ÷ margin.',
+          'The borrow fee counter runs while the position is open. Price move is the mark price change from open to close; slippage is in the Costs line. Break-even move is Costs ÷ size: the price move that covers them; minus for a short.',
+        ],
+      },
       prototip: {
         once: 'Stored in this browser.',
         sonra: 'Kept on the game server. The terminal doesn’t use your keyboards yet, so it has one slot: one position open at a time.',
