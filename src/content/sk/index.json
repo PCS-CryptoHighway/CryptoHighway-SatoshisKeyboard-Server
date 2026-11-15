@@ -26,7 +26,7 @@
    "en",
    "tr"
   ],
-  "anahtar": 1953,
+  "anahtar": 1954,
   "grup": {
    "bar": 9,
    "deneme": 22,
@@ -45,7 +45,7 @@
    "arcade": 49,
    "events": 24,
    "rozet": 6,
-   "terminal": 131,
+   "terminal": 132,
    "klavye": 1,
    "zaman": 1,
    "ajan": 131,
@@ -3141,6 +3141,14 @@
     "tr": [
      "%1$@",
      "%2$@"
+    ]
+   },
+   "terminal:k.toplamDipnot": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
     ]
    }
   }

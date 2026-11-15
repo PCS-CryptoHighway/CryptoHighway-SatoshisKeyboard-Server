@@ -1,4 +1,7 @@
 # DURUM — Server
+## 2026-11-15 · X288c — Onay 286 Server sözleri · dal `sk-x288c-soz` ← sk ae9579d1 · worktree `../Server-x288` · orkestra b194c933 · **push yok; iOS X286 / X287 bu ağaçtan çeker (`SK_SUNUCU_WORKTREE=Server-x288`)**
+- **(A1) kotasyon dipnotu:** `i18n/{en,tr}/terminal.json` `k.toplamDipnot` (iOS `sk.terminal.k.toplamDipnot`, tek yer tutucu `{{p1}}` → iOS `%@`; komşu `k.*` kotasyon satırları kalıbı). EN `85d279d7da2f` 119/119 · TR `9b6a3bedf31e` 117/132 = `DENETIM-TR-ONAY-286.md` «Yer tutucu biçimleri» birebir. Manifest (`i18n-tohum.mjs`): anahtar 1953 → 1954 · `terminal` 131 → 132 · `yerTutucu` +1. Onay 286 baytı onayladığı için `onaysiz.tr` boş kalır. Hedefli i18n süitleri 69/69 · 1688/1688.
+
 ## 2026-11-15 · X278 (Onay 285 b) — kart bitiş satırı kısalır, tek satıra punto küçültmeden sığar (TF 2017 S16) · dal `sk-x278-soz` ← sk ab97eaed · worktree `../Server-x260` · orkestra b194c933 · **push yok, iOS `sk-x280-train` aynasıyla ikili iniş**
 - **Değişen bayt (Onay 285 «Kesin baytlar», birebir):** `train.json:31` `kart.bitis.pozisyon` EN «ENDS WHEN YOU CLOSE AFTER A LEVERAGE CHANGE» (`82fb48d70b8a` · 43/43) · TR «KALDIRAÇ DEĞİŞTİRİP KAPATINCA BİTER» (`385ce12680c8` · 35/42). Anahtar eklenmedi; `SAYI` 967 · `ON_EK_TABLOSU.kart` 36 değişmedi.
 - **Onay kaydı:** `tests/sk/sk-train-etiket.test.ts` Onay 207'nin `kart.bitis.pozisyon` satırı → `ONAY_285` / `ONAY_285_EN` (+ karakter sayısı 43 / 35, onaysız defterde değil). Web / RN aynalarına dokunulmadı (X285).

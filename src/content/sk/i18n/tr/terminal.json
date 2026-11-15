@@ -43,6 +43,7 @@
  "k.liq": "Likidasyon",
  "k.networkFee": "Ağ ücreti",
  "k.battery": "Batarya",
+ "k.toplamDipnot": "Zincir üstü kaldıraçlı borsada bu pozisyonu açıp kapatmak yaklaşık {{p1}} tutardı, artı ödünç. Oyun içi parametreler.",
  "akis.baslik": "PERPS · CANLI AKIŞ",
  "akis.likidasyon": "10 dk'da likide olan · long {{p1}} · short {{p2}}",
  "akis.bos": "İlk büyük pozisyon bekleniyor…",

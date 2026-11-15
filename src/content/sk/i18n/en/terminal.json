@@ -43,6 +43,7 @@
  "k.liq": "Liquidation",
  "k.networkFee": "Network fee",
  "k.battery": "Battery",
+ "k.toplamDipnot": "On an on-chain perps exchange this position would cost about {{p1}} to open and close, plus borrow. In-game parameters.",
  "akis.baslik": "PERPS · LIVE FLOW",
  "akis.likidasyon": "Liquidated in 10 min · longs {{p1}} · shorts {{p2}}",
  "akis.bos": "Waiting for the first big position…",
