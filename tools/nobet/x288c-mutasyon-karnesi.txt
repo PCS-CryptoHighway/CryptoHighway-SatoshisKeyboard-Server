@@ -1,0 +1,12 @@
+m01-tr-teminat-sil ÖLDÜ 7s | SK i18n evi (kaynak Server) ↔ iOS aynası; SK i18n nöbeti · üreteç Server'da doğan grubu ezmez; X288c · Onay 286 sözleri
+m02-sayim-terminal-eski ÖLDÜ 7s | SK i18n evi (kaynak Server) ↔ iOS aynası; SK i18n nöbeti · üreteç Server'da doğan grubu ezmez; X288c · Onay 286 sözleri
+m03-yer-tutucu-bicimi ÖLDÜ 7s | SK i18n evi (kaynak Server) ↔ iOS aynası; SK i18n nöbeti · üreteç Server'da doğan grubu ezmez; X288c · Onay 286 sözleri
+m04-rozet-bayt ÖLDÜ 7s | X288c · Onay 286 sözleri
+m05-teminat-nokta ÖLDÜ 7s | X288c · Onay 286 sözleri
+---
+m01-tr-teminat-sil	ÖLDÜ
+m02-sayim-terminal-eski	ÖLDÜ
+m03-yer-tutucu-bicimi	ÖLDÜ
+m04-rozet-bayt	ÖLDÜ
+m05-teminat-nokta	ÖLDÜ
+öldü 5 / 5

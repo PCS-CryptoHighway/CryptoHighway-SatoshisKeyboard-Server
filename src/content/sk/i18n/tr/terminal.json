@@ -21,6 +21,7 @@
  "hata.kaynak": "Henüz canlı kaynak yok.",
  "hata.yok": "O pozisyon artık yok.",
  "hata.ag": "Sunucuya ulaşılamadı.",
+ "hata.teminat": "Önce teminat gir",
  "markets": "PİYASALAR",
  "yeniPozisyon": "YENİ POZİSYON · {{p1}} · {{p2}}",
  "taraf": "TARAF",
