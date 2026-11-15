@@ -2,6 +2,7 @@
  "canli": "LIVE",
  "canli.a11y": "Live prices",
  "cevrimdisi": "OFFLINE",
+ "cevrimdisiSayisi": "{{p1}} OFFLINE",
  "baglaniyor": "CONNECTING",
  "sanal": "VIRTUAL $",
  "oyunIci": "IN-GAME"

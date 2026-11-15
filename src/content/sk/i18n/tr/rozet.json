@@ -2,6 +2,7 @@
  "canli": "CANLI",
  "canli.a11y": "Canlı fiyatlar",
  "cevrimdisi": "ÇEVRİMDIŞI",
+ "cevrimdisiSayisi": "{{p1}} ÇEVRİMDIŞI",
  "baglaniyor": "BAĞLANIYOR",
  "sanal": "SANAL $",
  "oyunIci": "OYUN İÇİ"
