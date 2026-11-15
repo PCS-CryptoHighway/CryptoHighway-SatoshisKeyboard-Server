@@ -5,7 +5,9 @@
  *  M1 — SK şemsiyesi KAPALI → 404; kaynağa gidilmez.
  *  M2 — Geçerli sorgu → 200; kaynak `fapi/v1/markPriceKlines` (sunucu içi P08 hattıyla aynı uç)
  *       `BTCUSDT` + 1h + 60 (varsayılanlar) ile; gövde kaynağın sayıları, hacim 0, cevap şemasından geçer.
- *  M3 — Redis TTL = aralık / 2; anahtar spot uçtan ayrı; ikinci çağrı önbellekten.
+ *  M3 — Redis TTL = min(aralık / 2, 30 sn) (X268); anahtar spot uçtan ayrı; ikinci çağrı önbellekten.
+ *  M3b — X268 tavanı: 1m kuralın kendisi (30) · uzun aralık 30'a iner · spot kural aynen ·
+ *        süre dolunca yeniden gidiş bütçe sayacına ağırlığı kadar yazar.
  *  M4 — Zod: perp kapsamı dışı (spot kapsamındaki ETH dahil), aralık, limit, dizi → 400; kaynağa gidilmez.
  *  M5 — Ağırlık kademesi (Binance tablosu; ölçüm 2026-11-01 23:42Z ile uyumlu).
  *  M6 — Bütçe: IP sayacı + istek ağırlığı tavanı geçerse kaynağa gidilmez → 503 + Retry-After.
@@ -67,12 +69,13 @@ jest.mock('../../src/features/sk/sk.service', () => ({
 
 import axios from 'axios';
 import app from '../../src/app';
-import { klinesOnbellekAnahtari } from '../../src/features/market/klines.service';
+import { klinesOnbellekAnahtari, klinesTtlSaniye } from '../../src/features/market/klines.service';
 import { markKlinesCevapSemasi, markKlinesSorguSemasi } from '../../src/features/market/mark-klines.schema';
 import {
   FAPI_AGIRLIK_TAVANI,
   FAPI_BEKLE_ANAHTARI,
   MARK_KLINES_KAYNAK_URL,
+  MARK_KLINES_TTL_TAVANI_SN,
   fapiAgirlikAnahtari,
   getMarkKlines,
   markKlinesAgirligi,
@@ -143,17 +146,45 @@ describe('GET /market/mark-klines', () => {
     expect(res.body.data.candles.map((m: { volume: number }) => m.volume)).toEqual([0]);
   });
 
-  it('M3 · TTL = aralık/2, anahtar spot uçtan ayrı, ikinci çağrı önbellekten', async () => {
+  it('M3 · TTL = min(aralık/2, 30 sn), anahtar spot uçtan ayrı, ikinci çağrı önbellekten', async () => {
     const ilk = await mark('?symbol=BTC&interval=1h&limit=60');
     const ikinci = await mark('?symbol=BTC&interval=1h&limit=60');
     expect([ilk.status, ikinci.status]).toEqual([200, 200]);
     expect(axiosGet).toHaveBeenCalledTimes(1);
     expect(ikinci.body).toEqual(ilk.body);
     const yazim = redisMock.setEx.mock.calls.find(([k]) => k === 'market:mark-klines:BTC:1h:60');
-    expect(yazim?.[1]).toBe(1800);
+    // X268: mark mumu en çok 30 sn eski; ekrandaki soluk etiket KARAR 97 Ek 1 (önce 1800 = aralık/2).
+    expect(yazim?.[1]).toBe(30);
     expect(markKlinesOnbellekAnahtari(q())).not.toBe(klinesOnbellekAnahtari({ symbol: 'BTC', interval: '1h', limit: 60 }));
     await mark('?symbol=BTC&interval=15m&limit=96');
-    expect(redisMock.setEx.mock.calls.find(([k]) => k === 'market:mark-klines:BTC:15m:96')?.[1]).toBe(450);
+    // X268: 15m da 30 sn'ye iner (önce 450 = aralık/2).
+    expect(redisMock.setEx.mock.calls.find(([k]) => k === 'market:mark-klines:BTC:15m:96')?.[1]).toBe(30);
+  });
+
+  it.each([
+    ['1m', 30, 30], // kısa aralık: kuralın kendisi (aralık/2 = 30) — değişmez
+    ['3m', 90, 30],
+    ['1h', 1800, 30],
+    ['1d', 43_200, 30],
+  ] as const)('M3b · %s: spot kural %d sn aynen, mark %d sn', async (aralik, spot, mark_) => {
+    expect(MARK_KLINES_TTL_TAVANI_SN).toBe(30);
+    expect(klinesTtlSaniye(aralik)).toBe(spot); // spot ucun ortak kuralı dokunulmadı
+    expect((await getMarkKlines(q({ interval: aralik }), AN)).cevap).not.toBeNull();
+    expect(redisMock.setEx.mock.calls.find(([k]) => k === `market:mark-klines:BTC:${aralik}:60`)?.[1]).toBe(mark_);
+  });
+
+  it('M3b · süre dolunca yeniden gidiş: sayaç ağırlık kadar artar, tavan aynen', async () => {
+    const anahtar = 'market:mark-klines:BTC:1h:60';
+    axiosGet.mockResolvedValue(tamam()); // başlıksız: sayaç yalnız kendi ağırlığıyla yürür (M7 kuralı)
+    expect((await getMarkKlines(q(), AN)).cevap).not.toBeNull();
+    expect((await getMarkKlines(q(), AN + 1_000)).cevap).not.toBeNull(); // önbellekten
+    expect(axiosGet).toHaveBeenCalledTimes(1);
+    expect(Number(depo.get(fapiAgirlikAnahtari(AN)))).toBe(markKlinesAgirligi(60));
+    depo.delete(anahtar); // 30 sn doldu (Redis süresi)
+    expect((await getMarkKlines(q(), AN + 31_000)).cevap).not.toBeNull();
+    expect(axiosGet).toHaveBeenCalledTimes(2);
+    expect(Number(depo.get(fapiAgirlikAnahtari(AN)))).toBe(2 * markKlinesAgirligi(60));
+    expect(FAPI_AGIRLIK_TAVANI).toBe(1200);
   });
 
   it.each([

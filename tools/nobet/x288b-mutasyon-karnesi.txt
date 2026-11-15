@@ -1,0 +1,12 @@
+m01-sabit-1800 ÖLDÜ 21s | GET /market/mark-klines
+m02-min-yerine-max ÖLDÜ 23s | GET /market/mark-klines
+m03-tavan-spot-kurala-da ÖLDÜ 11s | GET /market/klines; GET /market/mark-klines
+m04-tavan-yok ÖLDÜ 12s | GET /market/mark-klines
+m05-sabit-60 ÖLDÜ 11s | GET /market/mark-klines
+---
+m01-sabit-1800	ÖLDÜ
+m02-min-yerine-max	ÖLDÜ
+m03-tavan-spot-kurala-da	ÖLDÜ
+m04-tavan-yok	ÖLDÜ
+m05-sabit-60	ÖLDÜ
+öldü 5 / 5
