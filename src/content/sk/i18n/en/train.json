@@ -28,7 +28,7 @@
  "kart.adim.1d_one": "{{p1}} DAY · 1 STEP A DAY",
  "kart.adim.1d_other": "{{p1}} DAYS · 1 STEP A DAY",
  "kart.birTur": "ONE ROUND ~{{p1}} MIN",
- "kart.bitis.pozisyon": "ENDS WHEN YOU CLOSE A POSITION AFTER A LEVERAGE CHANGE",
+ "kart.bitis.pozisyon": "ENDS WHEN YOU CLOSE AFTER A LEVERAGE CHANGE",
  "kart.guncelle": "UPDATE THE APP TO PLAY THIS LESSON",
  "kart.tur.KARAR": "DECISION",
  "kart.tur.ALGI": "PERCEPTION",
