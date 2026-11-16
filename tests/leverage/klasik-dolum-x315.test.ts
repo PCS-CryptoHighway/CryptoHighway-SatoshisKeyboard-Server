@@ -11,6 +11,11 @@
  *  D4 kâr al (gözcü): `trade_tp_hit` `{{price}}` = dolum = `kapanisDto.exitPrice`; `{{level}}` seviye.
  *  D5 zarar durdur (gözcü): `trade_sl_hit` aynı kural (short).
  *  D6 «hepsini kapat» (toplu): `trade_position_closed` `{{price}}` = dolum.
+ *
+ * X327 — kapanmış satırın likidasyon fiyatı her istekte yükseliyordu (`sanitizeMission` →
+ * `sk1BantLikidasyonu` `Date.now()`; ödünç bugüne dek işliyordu; dev DB `d9d44e00`: 195,80 → 198,62 → 198,71).
+ *  L1 kapanmış SK_1: iki farklı `now`da AYNI değer = kapanış anındaki değer; açık satır zamanla değişir.
+ *  L2 uç (GET liste): kapanmış satırın `liquidationPrice`'ı 30 gün sonra aynı; açık satırınki yaklaşır.
  */
 process.env.LIQUIDATION_OBSERVE_ONLY_MS = '0';
 
@@ -90,6 +95,7 @@ import {
   addOrder,
   closeActiveMission,
   closeAllActiveMissions,
+  sk1BantLikidasyonu,
 } from '../../src/features/leverage/activeMission/activeMission.service';
 import { closePositionHandler, getPositionsHandler } from '../../src/features/leverage/activeMission/activeMission.controller';
 import { parseUpdateTpSlBody } from '../../src/features/leverage/activeMission/activeMission.schema';
@@ -99,6 +105,7 @@ import { getQuotedPrice } from '../../src/features/leverage/data-provider/grid-f
 import { createOrder } from '../../src/features/leverage/deployment/deployment.service';
 import { sendNotificationEvent } from '../../src/features/notification/notification.queue';
 import { ikiDilde, sayiDizesiMetni } from '../../src/features/sk-cekirdek/sayi.rules';
+import { sk1LikidasyonFiyati } from '../../src/features/sk-terminal/terminal.klasik.rules';
 import { terminalGozcusu } from '../../src/features/sk-terminal/terminal.gozcu';
 import { kapanisDto } from '../../src/features/sk-terminal/terminal.service';
 import { addUserItemByCode } from '../../src/features/user/item/user.item.service';
@@ -312,5 +319,58 @@ describe('KARAR 162 · Classic kapanış = dolum (tek sayı)', () => {
     const b = bildirim(u, 'trade_position_closed');
     expect(b).toHaveLength(1);
     expect(b[0].data.price).toEqual(bildirimFiyati(kapanisDto(s).exitPrice));
+  });
+});
+
+describe('X327 · kapanmış satırın likidasyon fiyatı kapanış anında donar', () => {
+  const GUN = 86_400_000;
+
+  it('L1 · kapanmış SK_1: iki farklı now → aynı değer (= kapanış anı); açık satır zamanla değişir', async () => {
+    const u = await oyuncu(4, 30_000); // iki açılış Barbell %10 risk tavanına sığsın
+    const acik = await klasikAc(u);
+    const kapanacak = await klasikAc(u);
+    tikVer(101);
+    await closeActiveMission({ positionId: kapanacak.id, userId: u, closeReason: 'MANUAL' });
+    const k = await satir(kapanacak.id);
+    const kapanisAni = k.closedAt!.getTime();
+    const beklenen = sk1LikidasyonFiyati(k, kapanisAni);
+    const simdi = Date.now();
+    expect(sk1BantLikidasyonu(k, simdi)).toBe(beklenen);
+    expect(sk1BantLikidasyonu(k, simdi + 30 * GUN)).toBe(beklenen);
+    expect(sk1BantLikidasyonu(k)).toBe(beklenen);
+    // eski davranış (now'a kadar ödünç) kapanmış satırda farklı sayı verirdi — testin ayırt ettiğinin kanıtı
+    expect(sk1LikidasyonFiyati(k, simdi + 30 * GUN)).not.toBe(beklenen);
+    const a = await satir(acik.id);
+    expect(sk1BantLikidasyonu(a, simdi + 30 * GUN)).not.toBe(sk1BantLikidasyonu(a, simdi));
+    expect(sk1BantLikidasyonu(a, simdi + 30 * GUN)).toBe(sk1LikidasyonFiyati(a, simdi + 30 * GUN));
+  });
+
+  it('L2 · uç (GET liste): kapanmış satır 30 gün sonra aynı liquidationPrice; açık satırınki LONG\'da yükselir', async () => {
+    const u = await oyuncu(4, 30_000); // iki açılış Barbell %10 risk tavanına sığsın
+    const acik = await klasikAc(u);
+    const kapanacak = await klasikAc(u);
+    tikVer(101);
+    await closeActiveMission({ positionId: kapanacak.id, userId: u, closeReason: 'MANUAL' });
+    const listele = async (query: Record<string, string>) => {
+      const { out, res } = resYakala();
+      await getPositionsHandler({ user: { uid: u }, query: { limit: '50', ...query } } as never, res, jest.fn());
+      return out.body!.data as Array<Record<string, unknown>>;
+    };
+    const oku = async () => {
+      const l = [...(await listele({ query: 'status==CLOSED' })), ...(await listele({}))];
+      return { kapali: Number(l.find((x) => x.id === kapanacak.id)!.liquidationPrice), acik: Number(l.find((x) => x.id === acik.id)!.liquidationPrice) };
+    };
+    const simdi = Date.now();
+    const once = await oku();
+    const saat = jest.spyOn(Date, 'now').mockReturnValue(simdi + 30 * GUN);
+    try {
+      tikVer(101); // açık satırın pnl'i için taze tik (mock'lu saatle)
+      const sonra = await oku();
+      expect(sonra.kapali).toBe(once.kapali);
+      expect(once.kapali).toBeCloseTo(sk1LikidasyonFiyati(await satir(kapanacak.id), (await satir(kapanacak.id)).closedAt!.getTime()), 4);
+      expect(sonra.acik).toBeGreaterThan(once.acik); // ödünç işledikçe LONG likidasyonu yaklaşır (yükselir)
+    } finally {
+      saat.mockRestore();
+    }
   });
 });

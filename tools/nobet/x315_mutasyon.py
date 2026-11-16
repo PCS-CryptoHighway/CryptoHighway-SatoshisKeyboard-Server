@@ -18,6 +18,10 @@ MUTASYONLAR = [
     ('DTO sayi tipinde', CTRL, '  if (dolum !== null) result.exitPrice = String(dolum);', '  if (dolum !== null) result.exitPrice = dolum;'),
     ('eski satirda alan var', CTRL, '  else delete result.exitPrice;', '  else result.exitPrice = String(result.closePrice);'),
     ('WS ham satiri ek alansiz', SVC, '  return dolum === null ? kapanmis : { ...kapanmis, exitPrice: String(dolum) };', '  return dolum === null || true ? kapanmis : { ...kapanmis, exitPrice: String(dolum) };'),
+    # X327 (kapanmış satırın likidasyon anı)
+    ('X327 kapanis ani yerine now (eski)', SVC, '    return sk1LikidasyonFiyati(p, likidasyonAni(p, now));', '    return sk1LikidasyonFiyati(p, now);'),
+    ('X327 acik satir da donar', SVC, "  if (p.status !== ActiveMissionStatus.CLOSED || p.closedAt == null) return now;", "  if (p.status !== ActiveMissionStatus.CLOSED || p.closedAt == null) return 0;"),
+    ('X327 kapanis ani yanlis (acilis)', SVC, '  const kapanis = new Date(p.closedAt as Date | string).getTime();', '  const kapanis = new Date((p as unknown as { openedAt: Date }).openedAt).getTime();'),
 ]
 TEST = 'tests/leverage/klasik-dolum-x315.test.ts'
 

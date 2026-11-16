@@ -818,15 +818,27 @@ export const getPositions = async (req: ListItemRequest, userId: string) => {
 /**
  * SK_1 satırının TP/SL bandı ve likidasyonu SK formülünden (S1-h30). CH_13
  * satırı için `undefined` döner (bugünkü `E × (1 ∓ 1/L)` aynen).
+ *
+ * X327: ödünç `now`a kadar işler → AÇIK satırda likidasyon zamanla yaklaşır
+ * (doğru). KAPANMIŞ satırda ödünç kapanışta durdu: hesap kapanış anıyla
+ * (`closedAt`) yapılır, kart her istekte yükselmez. `closedAt` yoksa (eski
+ * satır) bugünkü davranış (`now`).
  */
 export function sk1BantLikidasyonu(p: ActiveMission, now: number = Date.now()): number | undefined {
   if (p.rulesVersion !== 'SK_1') return undefined;
   try {
-    return sk1LikidasyonFiyati(p, now);
+    return sk1LikidasyonFiyati(p, likidasyonAni(p, now));
   } catch (error) {
     logger.error('sk1.band.unreadable', { positionId: p.id, error: String(error) });
     return undefined;
   }
+}
+
+/** X327: kapanmış satırın likidasyon anı = kapanış anı; açık (ya da `closedAt`'sız eski) satırda `now`. */
+export function likidasyonAni(p: Pick<ActiveMission, 'status' | 'closedAt'>, now: number): number {
+  if (p.status !== ActiveMissionStatus.CLOSED || p.closedAt == null) return now;
+  const kapanis = new Date(p.closedAt as Date | string).getTime();
+  return Number.isFinite(kapanis) ? kapanis : now;
 }
 
 export async function getActiveMissionsWithPnl(
