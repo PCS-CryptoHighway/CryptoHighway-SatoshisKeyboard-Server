@@ -6,6 +6,8 @@
  * (katalog biçimi: yer tutucu `{{p1}}`; iOS `%@` biçiminin sha'sı da tabloda).
  *   (1) Costs — toplamın TR sözü «Maliyetler / maliyet», tek kalem «ücret» kalır; EN değişmez.
  *       ⓘ `terminal.position.nasil[3]` aynı inişte (mühür `info-tr-onay-defteri` N11).
+ *   (2) Borrow — maliyet kalemi «Borçlanma / borçlanma» («ödünç» TR'de lend / on loan rolünde dolu);
+ *       Onay 286 dipnotu `k.toplamDipnot` aynı kelimeyi alır (`x288c-soz` S1 izler).
  */
 import { createHash } from 'crypto';
 import fs from 'fs';
@@ -54,5 +56,24 @@ describe('Onay 287 · Server içerik baytları', () => {
     expect(tr).toHaveLength(4);
     expect(olcu(tr[3])).toEqual(['0f5c5e8edf96', 240, 270]);
     expect(olcu(en[3])).toEqual(['42969959bcc5', 227, 228]);
+  });
+
+  test('(2a) k.borrow — EN Borrow 2edfb168b38b · TR Borçlanma 0f4b4f6b5ce7 9/10 (eski Ödünç 73a22b2fc87c)', () => {
+    expect(olcu(EN_T['k.borrow'])).toEqual(['2edfb168b38b', 6, 6]);
+    expect(olcu(TR_T['k.borrow'])).toEqual(['0f4b4f6b5ce7', 9, 10]);
+  });
+
+  test('(2b) poz.odunc — EN borrow so far 3886a2b95973 · TR borçlanma 9529a8a17edd 9/10 (eski ödünç 50235fdbd346)', () => {
+    expect(olcu(EN_T['poz.odunc'])).toEqual(['3886a2b95973', 13, 13]);
+    expect(olcu(TR_T['poz.odunc'])).toEqual(['9529a8a17edd', 9, 10]);
+  });
+
+  test('(2c) k.toplamDipnot — TR 0e15d9373ec8 121/134 (iOS biçimi bf8501c45da6 117/130); EN değişmez', () => {
+    expect(olcu(TR_T['k.toplamDipnot'])).toEqual(['0e15d9373ec8', 121, 134]);
+    expect(olcu(ios(TR_T['k.toplamDipnot']))).toEqual(['bf8501c45da6', 117, 130]);
+  });
+
+  test('(2) — maliyet kalemi «ödünç» terminal TR kataloğunda 0', () => {
+    expect(Object.entries(TR_T as Record<string, string>).filter(([, v]) => /ödünç/i.test(v))).toEqual([]);
   });
 });

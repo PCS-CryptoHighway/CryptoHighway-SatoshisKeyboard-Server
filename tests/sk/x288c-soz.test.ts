@@ -24,9 +24,9 @@ const TR_R = oku('src/content/sk/i18n/tr/rozet.json');
 const I18N = oku('src/content/sk/index.json').i18n;
 
 describe('X288c · Onay 286 sözleri', () => {
-  test('S1 (A1) k.toplamDipnot — EN 85d279d7da2f 119/119 · TR 9b6a3bedf31e 117/132', () => {
+  test('S1 (A1) k.toplamDipnot — EN 85d279d7da2f 119/119 · TR 0e15d9373ec8 121/134 (Onay 287 2c: «artı ödünç» → «artı borçlanma»; Onay 286 baytı 9b6a3bedf31e)', () => {
     expect(olcu(EN_T['k.toplamDipnot'])).toEqual(['85d279d7da2f', 119, 119]);
-    expect(olcu(TR_T['k.toplamDipnot'])).toEqual(['9b6a3bedf31e', 117, 132]);
+    expect(olcu(TR_T['k.toplamDipnot'])).toEqual(['0e15d9373ec8', 121, 134]);
   });
 
   test('S2 (A2) cevrimdisiSayisi — EN a20a75ba29af 14/14 · TR b4f9eca205cf 17/20', () => {
