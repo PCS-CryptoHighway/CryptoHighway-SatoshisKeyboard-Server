@@ -1,0 +1,10 @@
+X309 · zil dili (KARAR 166) mutasyon karnesi · dal sk-x309-zil-dili · 2026-11-16 04:55
+koşu: python3 tools/nobet/x309_zil_dili_mutasyon.py <Server kökü> (her mutant: tsc + scripts/test-izole.sh hedef test)
+z01 seçici dili yok sayar (delivery.text-by-lang.ts) · z02 cihazsız varsayılan tr-TR'ye döner (notification.service.ts) · z03 Train alanı yazmaz (sk-train/bildirim.ts) · z04 zod alanı düşürür (delivery.schema.ts) · z05 (ek) kampanya cihazsız satırı Europe/Istanbul (campaign.service.ts)
+---
+z01-secici-dili-yok-sayar	ÖLDÜ
+z02-cihazsiz-varsayilan-tr	ÖLDÜ
+z03-train-alani-yazmaz	ÖLDÜ
+z04-zod-alani-dusurur	ÖLDÜ
+z05-kampanya-cihazsiz-istanbul	ÖLDÜ
+öldü 5 / 5
