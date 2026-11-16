@@ -39,6 +39,12 @@ const ITEM_TR: Record<string, string> = {
   APS_MASTER: 'Her APS vuruşun kombosuna +%100 ekler. APS tavanı eşya seviyesine eşittir.',
   OMEGATSU_MASTER: 'Omegatsu içinde zincir eşya seviyesi kadar katlanır, en az 1x.',
   FIRE_MASTER: "Her 10 APS bir fire yığını ekler. Her fire yığını 0,1 sn'de bir +1 kombo ekler. Ömür 100 sn.",
+  // Onay 288 G15 (KARAR 120 a): iki motorlu scroll cümlesi; EN kaynak `master-items.seed.ts` + `start.ts`.
+  // Bayt iOS onaylı tablosundan aynen (`DENETIM-TR-ONAY-288.md` «Kesin baytlar»); yeni söz yok.
+  REFINEMENT_BOOST_SCROLL:
+    "Boost Scroll: teçhizatta her biri +%5 başarı şansı (en çok +%25); klavyede ve Quantum Reforge Master'ında tek Boost Scroll şansı %100 yapar.",
+  REFINEMENT_COPY_SCROLL:
+    "Copy Scroll feda eşyasının yerine geçer: klavyede ve Quantum Reforge Master'ında her adımda; teçhizatta yalnız Standard'da +9'a kadar — Paragon geçişi ve üstü gerçek feda ister.",
   KEYBOARD:
     'İşlem yapmak için 3. yuvaya kuşan. Her geliştirme seviyesi kaldıraca 1x ekler: Standard +0 = 1x, Paragon +0 = 11x, Ancient +0 = 1.011x, Primal Ancient = 11.011x (tavan).',
   // SK (2.0) eşyaları — EN kaynak `sk-items.seed.ts` (2026-10-06; ad çevrilmez,

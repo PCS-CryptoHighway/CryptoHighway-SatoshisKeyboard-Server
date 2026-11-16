@@ -430,7 +430,7 @@ export async function seedMasterItems() {
       itemCode: 'REFINEMENT_BOOST_SCROLL',
       name: 'Boost Scroll',
       description:
-        'Increases the success chance of your next refinement attempt. Use up to 5 per try.',
+        'Boost Scrolls: +5% success chance each on equipment (max +25%); on keyboards and Quantum Reforge Masters one Boost Scroll makes it 100%.',
       imageUrl: '',
       consumable: true,
     },
@@ -438,7 +438,7 @@ export async function seedMasterItems() {
       itemCode: 'REFINEMENT_COPY_SCROLL',
       name: 'Copy Scroll',
       description:
-        'A special scroll that acts as a duplicate of the item you are refining. Required for Paragon levels.',
+        'Copy Scrolls replace the sacrifice item: on keyboards and Quantum Reforge Masters at every step; on equipment only on Standard, up to +9 — the Paragon step and above need a real sacrifice.',
       imageUrl: '',
       consumable: true,
     },
