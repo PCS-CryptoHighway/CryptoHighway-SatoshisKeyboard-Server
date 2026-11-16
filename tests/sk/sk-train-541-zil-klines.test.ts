@@ -351,6 +351,10 @@ describe('E · zil dili = en son görülen cihazın dili; cihaz yoksa EN; push 0
     expect(held).not.toBe(cumleMetni(olay, DERS_CUMLELERI.en, 'en'));
     expect(r[1]!.body).toBe(held);
     expect(r.every((x) => x.title === 'Train · P04' && x.locale === 'tr-TR' && x.timezone === 'Europe/Istanbul')).toBe(true);
+    // X309 · KARAR 166 K1: satır iki dili de taşır; TR = saklı metin, EN = aynı olayın EN cümlesi.
+    expect(r.map((x) => (x.textByLang as Herhangi)?.tr)).toEqual(r.map((x) => ({ title: x.title, body: x.body })));
+    expect((r[1]!.textByLang as Herhangi).en.body).toBe(cumleMetni(olay, DERS_CUMLELERI.en, 'en'));
+    expect((r[0]!.textByLang as Herhangi).en.body).toBe('S1 touched at $83,484. Scoring over the next 6 candles.');
     expect(r.every((x) => x.deviceTokenId === null && (x.dataJson as Herhangi)[PUSH_ISARETI] === undefined)).toBe(true);
     expect(await prisma.userNotificationPreference.count({ where: { userId: UID } })).toBe(0); // aksiyon yok → tercih kapısına gidilmedi
   }, 60_000);
@@ -362,6 +366,9 @@ describe('E · zil dili = en son görülen cihazın dili; cihaz yoksa EN; push 0
       ['S1 touched at $83,484. Scoring over the next 6 candles.', 'en-US', 'Etc/UTC', null],
       ['S1 held: price moved 1 ATR away.', 'en-US', 'Etc/UTC', null],
     ]);
+    // X309 · KARAR 166 K1: cihazsız satır da iki dilli; EN = saklı metin, TR okuyan TR ise seçilir.
+    expect(r.map((x) => (x.textByLang as Herhangi)?.en)).toEqual(r.map((x) => ({ title: x.title, body: x.body })));
+    expect((r[0]!.textByLang as Herhangi).tr.body).toBe('S1 $83.484 seviyesinde değdi. Sonraki 6 mumda puanlanıyor.');
   }, 60_000);
 
   it('tur zili (KAPANDI + VOID): TR cihaz → TR, cihaz yok → EN; push 0', async () => {
@@ -379,6 +386,9 @@ describe('E · zil dili = en son görülen cihazın dili; cihaz yoksa EN; push 0
       [en.baslik, en.govde, 'en-US', null],
     ]);
     expect(tr.baslik).toBe('Train · tur kapandı');
+    // X309 · KARAR 166 K1: iki satır da iki dili taşır (cihaz olsun olmasın).
+    const ikiDil = (m: ReturnType<typeof zilMetni>) => ({ en: { title: m.en.baslik, body: m.en.govde }, tr: { title: m.tr.baslik, body: m.tr.govde } });
+    expect(r.map((x) => x.textByLang)).toEqual([ikiDil(zilMetni(tur, 'P04', 'KAPANDI')), ikiDil(zilMetni(tur, 'P04', 'VOID'))]);
   });
 
   it('aksiyon olayı tercih kapalıyken: push yok, gövde yine cihazın dilinde (TR)', async () => {
@@ -388,6 +398,7 @@ describe('E · zil dili = en son görülen cihazın dili; cihaz yoksa EN; push 0
     expect(await bildir(b, new Date())).toEqual({ zil: true, push: false, neden: 'tercih' });
     const [x] = await ziller();
     expect([x!.title, x!.body, x!.deviceTokenId]).toEqual(['Sinyal', 'TR', null]);
+    expect(x!.textByLang).toEqual({ en: { title: 'Signal', body: 'EN' }, tr: { title: 'Sinyal', body: 'TR' } });
   });
 
   it('d1 K1 · en-GB cihaz: aksiyonsuz satır EN gövde, satır locale/timezone cihazın kendisi (yedek en-US değil); push 0', async () => {
