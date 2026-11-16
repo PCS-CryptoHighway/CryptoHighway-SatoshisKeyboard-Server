@@ -23,7 +23,7 @@ export const getNotificationsDeliveryListHandler = async (
 ) => {
   try {
     const query = listItemRequestSchema.parse({ query: req.query });
-    const result = await getNotificationsDeliveryList(query);
+    const result = await getNotificationsDeliveryList(query, req.locale); // admin görünümü ham kalır
     res.status(200).json(result);
   } catch (error) {
     next(error);

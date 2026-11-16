@@ -19,6 +19,7 @@ import { hasRole } from '../../../core/services/permission.service';
 import { getSecureContext } from '../../../core/config/context';
 import { DeliveryStatus, NotificationDelivery, Prisma } from '@prisma/client';
 import { NotificationList, NotificationListUser } from './delivery.types';
+import { zilMetniSec, type ZilDili } from './delivery.text-by-lang';
 
 export const createNotificationDelivery = async (data: unknown) => {
   try {
@@ -50,7 +51,12 @@ export const createManyDeliveries = async (data: unknown) => {
   }
 };
 
-export const getNotificationsDeliveryList = async (req: ListItemRequest) => {
+/**
+ * `dil` = okuyanın o istekteki dili (`req.locale`, `resolveLocale.ts`). X309 · KARAR 166 K2:
+ * oyuncu görünümü `title / body`'yi `textByLang[dil]` → `textByLang.en` → saklı metinden seçer;
+ * yanıt biçimi aynı (yeni alan yok). Admin görünümü ham kalır.
+ */
+export const getNotificationsDeliveryList = async (req: ListItemRequest, dil: ZilDili) => {
   try {
     const { query, cursor, limit, sort } = req.query;
 
@@ -79,6 +85,7 @@ export const getNotificationsDeliveryList = async (req: ListItemRequest) => {
           id: true,
           title: true,
           body: true,
+          textByLang: true,
           deepLink: true,
           imageUrl: true,
           sentAt: true,
@@ -90,8 +97,7 @@ export const getNotificationsDeliveryList = async (req: ListItemRequest) => {
       ? (row: NotificationDelivery) => row
       : (row: Partial<NotificationDelivery>): NotificationListUser => ({
           id: row.id!,
-          title: row.title!,
-          body: row.body!,
+          ...zilMetniSec({ title: row.title!, body: row.body!, textByLang: row.textByLang }, dil),
           deepLink: row.deepLink,
           imageUrl: row.imageUrl,
           sentAt: row.sentAt,

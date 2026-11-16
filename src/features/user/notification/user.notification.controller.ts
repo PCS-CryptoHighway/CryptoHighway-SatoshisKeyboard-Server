@@ -18,7 +18,8 @@ export const getUserNotificationsHandler = async (
 ) => {
   try {
     const query = listItemRequestSchema.parse({ query: req.query });
-    const result = await getNotificationsDeliveryList(query);
+    // X309 · KARAR 166 K2: zil okuyanın o istekteki dilinde (Accept-Language → req.locale).
+    const result = await getNotificationsDeliveryList(query, req.locale);
     res.status(200).json(result);
   } catch (error) {
     next(error);
