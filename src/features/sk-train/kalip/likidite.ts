@@ -616,28 +616,50 @@ export async function likiditeTurAc(
 }
 
 /**
+ * Bir grubun adayları, pilot sırasıyla ve SIRAYLA (`sec()` :311-321): defteri
+ * dolu ilk adayda durur. Bağlantı yoksa (OFFLINE) grup o adayda 409 ile biter.
+ */
+async function grupAdaylari(
+  grup: readonly string[],
+  s: Pick<LikiditeSabitleri, 'secimLimit' | 'secimMinAlis'>,
+  dep: Pick<LikiditeBagimliliklari, 'derinlik'>,
+): Promise<SecimKaniti[]> {
+  const out: SecimKaniti[] = []
+  for (const sembol of grup) {
+    const r = await dep.derinlik(sembol, s.secimLimit, {})
+    if (r.durum === 'OFFLINE') throw new TrainHatasi('MARKET_OFFLINE', 'Order book unavailable', { sembol, sebep: r.sebep })
+    const k: SecimKaniti =
+      r.durum === 'VAR'
+        ? { sembol, sonuc: 'VAR', alis: r.defter.bids.length, satis: r.defter.asks.length, alindiMs: r.defter.alindiMs }
+        : { sembol, sonuc: 'SEMBOL_YOK', alis: 0, satis: 0, alindiMs: null }
+    out.push(k)
+    if (adayDoluMu(k, s.secimMinAlis)) break
+  }
+  return out
+}
+
+/**
  * Açılış kararını SUNUCU kurar (TS-K: bellek ikizi ve DB yolu aynı fonksiyon):
  * pariteleri seç (depth-SECIM_LIMIT, pilot sırası) + gösterim sırası.
  * Bağlantı yoksa ya da hiçbir grupta dolu defter yoksa 409 MARKET_OFFLINE.
+ *
+ * X297 (2026-11-16, ölçüldü: gerçek Binance, sıcak soket 1145–1286 ms, soğuk
+ * 3216–3409 ms; 4 istek × ≈ 285 ms ARKA ARKAYA): GRUPLAR birbirinden bağımsız
+ * → AYNI ANDA sorulur; grup İÇİ sıra (dolu ilk adayda dur) aynen → sorulan
+ * aday kümesi, istek sayısı ve ağırlık (depth-100 = 5) DEĞİŞMEZ; seçim kanıtı
+ * yine grup sırasında. Hata aynen: grup sırasındaki İLK hata (sıralı yolun
+ * fırlatacağı hata) fırlatılır, önceki gruplar bitince hemen; sonraki grupların
+ * hatası yutulur (işlenmemiş ret yok). Zaman aşımı `derinlik`in kendisinde.
  */
 export async function likiditeAcisKarari(
   sabitler: DersSabitleri,
   dep: Pick<LikiditeBagimliliklari, 'derinlik' | 'rastgele'>,
 ): Promise<LikiditeAcilisKarari> {
   const s = likiditeSabitleri(sabitler)
+  const gruplar = s.grup.map((grup) => grupAdaylari(grup, s, dep))
+  for (const g of gruplar) g.catch(() => undefined) // sırası gelmeden reddeden grup «unhandled rejection» olmasın; ret aşağıda sırayla okunur
   const secim: SecimKaniti[] = []
-  for (const grup of s.grup) {
-    for (const sembol of grup) {
-      const r = await dep.derinlik(sembol, s.secimLimit, {})
-      if (r.durum === 'OFFLINE') throw new TrainHatasi('MARKET_OFFLINE', 'Order book unavailable', { sembol, sebep: r.sebep })
-      const k: SecimKaniti =
-        r.durum === 'VAR'
-          ? { sembol, sonuc: 'VAR', alis: r.defter.bids.length, satis: r.defter.asks.length, alindiMs: r.defter.alindiMs }
-          : { sembol, sonuc: 'SEMBOL_YOK', alis: 0, satis: 0, alindiMs: null }
-      secim.push(k)
-      if (adayDoluMu(k, s.secimMinAlis)) break
-    }
-  }
+  for (const g of gruplar) secim.push(...(await g))
   const semboller = pariteSec(s.grup, secim, s.secimMinAlis)
   if (!semboller.length) throw new TrainHatasi('MARKET_OFFLINE', 'No pair has a filled book', { secim })
   return { secim, sira: karistir(semboller, dep.rastgele) }

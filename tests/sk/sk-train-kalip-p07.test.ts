@@ -52,6 +52,7 @@ import {
   likiditeKilitle,
   likiditeSabitleri,
   likiditeSeferAyari,
+  likiditeAcisKarari,
   likiditeTurAc,
   pariteSec,
 } from '../../src/features/sk-train/kalip/likidite'
@@ -268,7 +269,11 @@ describe('K · kurallar ve sınırlar', () => {
       return sentetik(s, limit, saat.ms, KALIN, SATIS)
     }
     const { tur } = await acikTur(saat, derinlik)
-    expect(sorulan).toEqual(['BTCUSDT:100', 'ATOMUSDT:100', 'ALGOUSDT:100', 'XTZUSDT:100', 'QUICKUSDT:100', 'GTCUSDT:100'])
+    // X297: gruplar artık AYNI ANDA sorulur → küresel sıra değil, GRUP İÇİ pilot sırası + aynı aday kümesi çivilenir
+    // (eski beklenti tek düz dizi: BTC, ATOM, ALGO, XTZ, QUICK, GTC — sıralı yolun zaman sırası). Seçim kanıtı yine grup sırasında.
+    expect([...sorulan].sort()).toEqual(['ALGOUSDT:100', 'ATOMUSDT:100', 'BTCUSDT:100', 'GTCUSDT:100', 'QUICKUSDT:100', 'XTZUSDT:100'])
+    expect(sorulan.filter((x) => ['ATOMUSDT', 'ALGOUSDT', 'XTZUSDT'].includes(x.split(':')[0]))).toEqual(['ATOMUSDT:100', 'ALGOUSDT:100', 'XTZUSDT:100'])
+    expect(sorulan.filter((x) => ['QUICKUSDT', 'GTCUSDT', 'DGBUSDT', 'BNTUSDT'].includes(x.split(':')[0]))).toEqual(['QUICKUSDT:100', 'GTCUSDT:100'])
     expect(tur.sembol).toBe((tur.durumVerisi as { sira: string[] }).sira.join(',')) // S-P07 (a): gösterim sırası
     expect([...(tur.durumVerisi as { sira: string[] }).sira].sort()).toEqual(['BTCUSDT', 'GTCUSDT', 'XTZUSDT'])
   })
@@ -423,6 +428,112 @@ describe('K · kurallar ve sınırlar', () => {
   test('K13 · TrainHatasi kodları istemciye tek satırdır (hata ekranı yok)', () => {
     const h = new TrainHatasi('MARKET_OFFLINE', 'x')
     expect([h.kod, h.http]).toEqual(['MARKET_OFFLINE', 409])
+  })
+})
+
+// ═══ X297 — açılış seçimi: gruplar AYNI ANDA, grup içi SIRAYLA ══════════════
+
+/** Elle çözülen sahte derinlik: her çağrı bekler; `coz(sembol, sonuc)` o çağrıyı bitirir. Uçuştaki çağrı sayısını tutar. */
+function elleDerinlik() {
+  const bekleyen = new Map<string, (r: DerinlikSonucu | Error) => void>()
+  const sorulan: string[] = []
+  let ucusta = 0
+  let enCokUcusta = 0
+  const derinlik: LikiditeBagimliliklari['derinlik'] = (sembol) =>
+    new Promise<DerinlikSonucu>((coz, red) => {
+      sorulan.push(sembol)
+      ucusta += 1
+      enCokUcusta = Math.max(enCokUcusta, ucusta)
+      bekleyen.set(sembol, (r) => {
+        ucusta -= 1
+        bekleyen.delete(sembol)
+        if (r instanceof Error) red(r)
+        else coz(r)
+      })
+    })
+  const bosalt = () => new Promise((r) => setImmediate(r))
+  return {
+    derinlik,
+    sorulan,
+    bekleyen: () => [...bekleyen.keys()].sort(),
+    enCokUcusta: () => enCokUcusta,
+    coz: async (sembol: string, r: DerinlikSonucu | Error) => {
+      const f = bekleyen.get(sembol)
+      if (!f) throw new Error(`bekleyen çağrı yok: ${sembol}`)
+      f(r)
+      await bosalt()
+    },
+    bosalt,
+  }
+}
+const DOLU = (s: string): DerinlikSonucu => sentetik(s, 100, 1_000_000, KALIN, SATIS)
+const INCE = (s: string): DerinlikSonucu => sentetik(s, 100, 1_000_000, [], SATIS) // QUICKUSDT'nin gerçek hâli: 0 alış
+
+describe('X297 · P07 açılışı paralel (gruplar aynı anda; istek kümesi, ağırlık ve hata aynen)', () => {
+  test('P1 · üç grubun ilk adayı AYNI ANDA uçuşta; grup içi sıradaki aday ancak öncekinin cevabından sonra; kanıt grup sırasında', async () => {
+    const e = elleDerinlik()
+    const p = likiditeAcisKarari(SABITLER, { derinlik: e.derinlik, rastgele: () => 0.5 })
+    await e.bosalt()
+    expect(e.bekleyen()).toEqual(['ATOMUSDT', 'BTCUSDT', 'QUICKUSDT']) // sıralı yolda burada yalnız BTCUSDT olurdu
+    // Sığ grup önce cevap verir (ince defter) → GTCUSDT ancak şimdi sorulur; derin ve orta hâlâ uçuşta.
+    await e.coz('QUICKUSDT', INCE('QUICKUSDT'))
+    expect(e.bekleyen()).toEqual(['ATOMUSDT', 'BTCUSDT', 'GTCUSDT'])
+    await e.coz('GTCUSDT', DOLU('GTCUSDT'))
+    await e.coz('ATOMUSDT', DOLU('ATOMUSDT'))
+    await e.coz('BTCUSDT', DOLU('BTCUSDT'))
+    const k = await p
+    expect(e.enCokUcusta()).toBe(3) // grup sayısı (3); tavan grup başına 1
+    expect(e.sorulan.length).toBe(4) // sıralı yolla aynı istek sayısı → aynı ağırlık (4 × depth-100 = 20)
+    expect(k.secim.map((x) => x.sembol)).toEqual(['BTCUSDT', 'ATOMUSDT', 'QUICKUSDT', 'GTCUSDT']) // cevap zamanı değil, pilot sırası
+    expect([...k.sira].sort()).toEqual(['ATOMUSDT', 'BTCUSDT', 'GTCUSDT'])
+    expect(e.bekleyen()).toEqual([])
+  })
+
+  test('P2 · hata yolu: iki grupta OFFLINE → grup sırasındaki İLKİ fırlatılır (sıralı yolun hatası), sonraki cevap önce gelse de; ret sızmaz', async () => {
+    const sizan: unknown[] = []
+    const dinle = (x: unknown) => sizan.push(x)
+    process.on('unhandledRejection', dinle)
+    try {
+      const e = elleDerinlik()
+      const p = likiditeAcisKarari(SABITLER, { derinlik: e.derinlik, rastgele: () => 0.5 })
+      const sonuc = p.then(() => null, (h: TrainHatasi) => h)
+      await e.bosalt()
+      await e.coz('QUICKUSDT', { durum: 'OFFLINE', sebep: 'BAG' }) // zamanca İLK hata, ama sığ grup (3.)
+      await e.coz('ATOMUSDT', { durum: 'OFFLINE', sebep: 'HIZ_SINIRI' }) // orta grup (2.)
+      expect(e.bekleyen()).toEqual(['BTCUSDT']) // OFFLINE grubu durdurur: ALGO/XTZ ve GTC sorulmaz
+      await e.coz('BTCUSDT', DOLU('BTCUSDT'))
+      const h = (await sonuc) as TrainHatasi
+      expect(h).toBeInstanceOf(TrainHatasi)
+      expect([h.kod, h.http, h.message]).toEqual(['MARKET_OFFLINE', 409, 'Order book unavailable'])
+      expect(h.ayrinti).toEqual({ sembol: 'ATOMUSDT', sebep: 'HIZ_SINIRI' }) // QUICKUSDT · BAG değil
+      await new Promise((r) => setTimeout(r, 20))
+      expect(sizan).toEqual([])
+    } finally {
+      process.off('unhandledRejection', dinle)
+    }
+  })
+
+  test('P3 · derin grup OFFLINE iken sonraki gruplar beklenmez: hata, önceki gruplar bitince HEMEN; beklenmedik istisna da aynı sırayla', async () => {
+    const e = elleDerinlik()
+    const p = likiditeAcisKarari(SABITLER, { derinlik: e.derinlik, rastgele: () => 0.5 })
+    const sonuc = p.then(() => null, (h: unknown) => h)
+    await e.bosalt()
+    await e.coz('BTCUSDT', { durum: 'OFFLINE', sebep: 'BAG' })
+    const h = (await sonuc) as TrainHatasi
+    expect([h.kod, h.ayrinti]).toEqual(['MARKET_OFFLINE', { sembol: 'BTCUSDT', sebep: 'BAG' }])
+    expect(e.bekleyen()).toEqual(['ATOMUSDT', 'QUICKUSDT']) // cevap onları beklemedi
+    await e.coz('ATOMUSDT', new Error('soket koptu')) // sonradan gelen ret yutulur
+    await e.coz('QUICKUSDT', DOLU('QUICKUSDT'))
+
+    const e2 = elleDerinlik()
+    const p2 = likiditeAcisKarari(SABITLER, { derinlik: e2.derinlik, rastgele: () => 0.5 }).then(() => null, (x: unknown) => x)
+    await e2.bosalt()
+    await e2.coz('ATOMUSDT', new Error('beklenmedik'))
+    await e2.coz('QUICKUSDT', INCE('QUICKUSDT'))
+    await e2.coz('BTCUSDT', DOLU('BTCUSDT'))
+    expect(((await p2) as Error).message).toBe('beklenmedik') // sıralı yolda da BTC'den sonra bu istisna fırlardı
+    expect(e2.bekleyen()).toEqual(['GTCUSDT'])
+    await e2.coz('GTCUSDT', DOLU('GTCUSDT'))
   })
 })
 
