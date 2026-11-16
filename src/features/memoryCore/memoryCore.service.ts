@@ -1143,16 +1143,45 @@ export const setStrategyMode = async (
         where: { userId, status: 'OPEN' },
       });
 
+      let closedCount = 0;
       if (allOpenPositions.length > 0) {
         // Close manual positions (missionLocked: false)
-        await closeAllActiveMissions(userId);
+        closedCount += (await closeAllActiveMissions(userId)).length;
         // Close signal positions (missionLocked: true) — pass MISSION source to bypass lock filter
-        await closeAllActiveMissions(userId, undefined, 'MISSION' as any);
-        logger.info('memoryCore.setStrategyMode.closedAllPositions', {
-          userId,
-          closed: allOpenPositions.length,
-        });
+        closedCount += (await closeAllActiveMissions(userId, undefined, 'MISSION' as any)).length;
       }
+
+      // X294 (DENETIM-TR-ONAY-286 NOT-1): kapatma bir satırı ATLAYABİLİR — fiyat
+      // okunamazsa SK_1 (`sk1SatirlariniKapat` PRICE_OFFLINE) ve CH_13
+      // (`processBulkClose` fiyatsız satır) AÇIK kalır. Eskiden mod sonuca
+      // bakmadan yazılıyordu: satır açıkken cevap «Barbell kapalı» derdi.
+      // Gerçek, kapatmadan SONRA DB'den okunur (sebebi ne olursa olsun):
+      // açık satır kalırsa mod YAZILMAZ (BARBELL kalır; MISSION_FOLLOW'da
+      // elle kapatma kapalıdır, satır tuzağa düşerdi), cevap hangilerinin
+      // açık kaldığını söyler. Alanlar EKLEMELİ (eski istemci tanımaz, yok sayar).
+      const stillOpen = await prisma.activeMission.findMany({
+        where: { userId, status: 'OPEN' },
+        select: { id: true, symbol: true },
+        orderBy: { id: 'asc' },
+      });
+      logger.info('memoryCore.setStrategyMode.closedPositions', {
+        userId,
+        open: allOpenPositions.length,
+        closed: closedCount,
+        stillOpen: stillOpen.length,
+      });
+      if (stillOpen.length > 0) {
+        logger.warn('memoryCore.setStrategyMode.heldOpen', { userId, stillOpen });
+        // Kısmi kapanış iade yazmış olabilir → satır kapatmadan sonra yeniden okunur (mod değişmeden).
+        const guncel = await prisma.memoryCore.findUniqueOrThrow({ where: { userId } });
+        return { ...guncel, closedCount, stillOpen };
+      }
+      const updated = await prisma.memoryCore.update({
+        where: { userId },
+        data: { strategyMode: mode },
+      });
+      logger.info('memoryCore.setStrategyMode.success', { userId, mode });
+      return { ...updated, closedCount, stillOpen };
     }
 
     const updated = await prisma.memoryCore.update({
