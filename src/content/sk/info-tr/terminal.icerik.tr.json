@@ -144,7 +144,7 @@
     "İlk sürümde klavye başına bir pozisyon; su bloğu tavanı sonra yükseltir.",
     "Net PnL şimdiye dek ödenen her maliyeti ve şimdi kapatmanın maliyetini içerir.",
     "PnL %, net PnL ÷ teminattır.",
-    "Borçlanma ücreti sayacı pozisyon açıkken işler. Fiyat hareketi, açılıştan kapanışa mark fiyatının değişimidir; kayma Ücretler satırındadır. Başa baş hareketi, Ücretler ÷ büyüklüktür: onları karşılayan fiyat hareketi; short için eksidir."
+    "Borçlanma ücreti sayacı pozisyon açıkken işler. Fiyat hareketi, açılıştan kapanışa mark fiyatının değişimidir; kayma Maliyetler satırındadır. Başa baş hareketi, Maliyetler ÷ büyüklüktür: onları karşılayan fiyat hareketi; short için eksidir."
    ],
    "prototip": "Oyun sunucusunda tutulur. Terminal klavyelerini henüz kullanmıyor, bu yüzden tek yuvası var: aynı anda tek pozisyon açık olabilir."
   },
