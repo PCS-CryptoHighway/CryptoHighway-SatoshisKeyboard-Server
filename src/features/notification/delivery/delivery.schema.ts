@@ -2,9 +2,15 @@ import { DeliveryStatus, NotificationTopic } from '@prisma/client';
 import z from 'zod';
 import { jsonSchema } from '../../../utils/zod';
 
+/** X309 · KARAR 166 K1: zil metni iki dilde. Yoksa alan hiç yazılmaz (çıplak `null` değil). */
+const zilMetniSemasi = z.object({ title: z.string().min(1), body: z.string().min(1) });
+export const textByLangSemasi = z.object({ en: zilMetniSemasi, tr: zilMetniSemasi });
+
 export const createNotificationDeliveryCommandSchema = z.object({
   title: z.string().min(1),
   body: z.string().min(1),
+  // ⚠ Şemada olmayan alanı zod sessizce siler → satır tek dilli doğar (X309 S6).
+  textByLang: textByLangSemasi.optional(),
 
   deviceTokenId: z.string().nullish(),
   userId: z.string().nullish(),
