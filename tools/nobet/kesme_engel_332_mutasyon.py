@@ -41,7 +41,7 @@ MUTASYONLAR = [
     ("M2 MASTER_LEVEL TR kıvrık", ENGEL,
      "Önce Master'ı reforge et", "Önce Master" + K + "ı reforge et", r"E1 "),
     ("M3 keysKaynakSatiri kapalı EN kıvrık", ENGEL,
-     "\"Craft ranking doesn't pay KEYS yet", "\"Craft ranking doesn" + K + "t pay KEYS yet", r"E1 "),
+     "\"Ranked ranking doesn't pay KEYS yet", "\"Ranked ranking doesn" + K + "t pay KEYS yet", r"E1 "),
     ("M4 paket reddi kıvrık", PAKET,
      "en: `KEYS can't open packs yet.", "en: `KEYS can" + K + "t open packs yet.", r"E1 "),
     ("M5 borç dosyası defteri aşar", GROWTH,

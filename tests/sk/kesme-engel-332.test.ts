@@ -124,8 +124,9 @@ describe('Blok 332 · KARAR 91 — forge engel cümlelerinde kesme tek karakter'
     expect(engelMetni({ kod: 'MASTER_LEVEL', seviye: 7 } as never).tr).toBe(
       "Master'ın seviyesi 7. Önce Master'ı reforge et: hiçbir eşya onun seviyesini geçemez; önce Master'a vur, sonra eşyaya.",
     );
-    expect(keysKaynakSatiri(true).en).toBe("KEYS are earned only from Craft ranking at the daily cutoff; they can't be bought.");
-    expect(keysKaynakSatiri(false).en).toBe("Craft ranking doesn't pay KEYS yet; KEYS can't be bought.");
+    // Onay 290 (3b): mod adı Craft → Ranked (plan § 0.3 «Canlı dil»); cümlenin geri kalanı aynı.
+    expect(keysKaynakSatiri(true).en).toBe("KEYS are earned only from Ranked ranking at the daily cutoff; they can't be bought.");
+    expect(keysKaynakSatiri(false).en).toBe("Ranked ranking doesn't pay KEYS yet; KEYS can't be bought.");
 
     // paket reddi birleşik cümlesi (kaynak satırı engel.rules'tan gelir)
     const paket = fs.readFileSync(path.join(KOK, 'src/features/sk-paket/paket.service.ts'), 'utf8');

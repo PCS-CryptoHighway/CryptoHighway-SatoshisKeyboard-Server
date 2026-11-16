@@ -142,12 +142,12 @@ export function keysMetni(keyUnits: number, dil: SayiDili): string {
 export function keysKaynakSatiri(keysEarnable: boolean): { en: string; tr: string } {
   return keysEarnable
     ? {
-        en: "KEYS are earned only from Craft ranking at the daily cutoff; they can't be bought.",
-        tr: 'KEYS yalnız Craft sıralamasından, günlük kesimde kazanılır; satın alınamaz.',
+        en: "KEYS are earned only from Ranked ranking at the daily cutoff; they can't be bought.",
+        tr: 'KEYS yalnız Ranked sıralamasından, günlük kesimde kazanılır; satın alınamaz.',
       }
     : {
-        en: "Craft ranking doesn't pay KEYS yet; KEYS can't be bought.",
-        tr: 'Craft sıralaması henüz KEYS ödemiyor; KEYS satın alınamaz.',
+        en: "Ranked ranking doesn't pay KEYS yet; KEYS can't be bought.",
+        tr: 'Ranked sıralaması henüz KEYS ödemiyor; KEYS satın alınamaz.',
       }
 }
 
