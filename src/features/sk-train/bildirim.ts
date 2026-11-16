@@ -28,6 +28,8 @@
  *    çoğaltırdı.
  *  · Satır oyuncunun dilinde (541-b): dil her satırda en son görülen
  *    cihazın `locale`ından — push almayan zil satırı da; cihaz yoksa EN.
+ *    X309 · KARAR 166: satır iki dili de taşır (`textByLang`); zil listesi
+ *    okuyanın o istekteki dilini seçer. `title · body · locale` push metnidir.
  *  · Push'u oyuncunun tercihi keser (`checkUserNotificationPreference`:
  *    ana anahtar + konu); zil kaydı yine yazılır (olay defteri, kesinti değil).
  *  · Oyuncu harekete geçince bekleyen push iptal (14c): `bekleyenPushuIptalEt`
@@ -175,6 +177,8 @@ export async function bildir(b: TrainBildirimi, an: Date = new Date(), bag: Part
           timezone: dilCihazi?.timezone ?? 'Etc/UTC',
           title: m.baslik,
           body: m.govde,
+          // X309 · KARAR 166 K1: metin iki dilli gelir → zil satırı ikisini de saklar.
+          textByLang: { en: { title: b.metin.en.baslik, body: b.metin.en.govde }, tr: { title: b.metin.tr.baslik, body: b.metin.tr.govde } },
           dataJson: { ...(b.veri ?? {}), trainOlay: b.olay, ...(push ? { [PUSH_ISARETI]: '1' } : {}) },
           deepLink: b.deepLink ?? null,
           status: DeliveryStatus.QUEUED,
