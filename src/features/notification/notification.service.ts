@@ -5,6 +5,12 @@ import { getNotificationTemplateByKey, getRenderedTemplateMap } from './template
 import logger from '../../core/config/logger';
 import { createManyDeliveries } from './delivery/delivery.service';
 import { renderString, veriyiDuzlestir, type SablonVerisi } from './render-string';
+import {
+  CIHAZSIZ_SAAT_DILIMI,
+  CIHAZSIZ_YEREL,
+  ZIL_YERELI,
+  zilMetinleriKur,
+} from './delivery/delivery.text-by-lang';
 
 export type SendNotificationPayload = {
   userId: string;
@@ -33,9 +39,23 @@ export const sendNotification = async (payload: SendNotificationPayload) => {
     }
     let deliveriesToCreate: any[] = [];
 
+    // X309 · KARAR 166 K1: zil satırı iki dili de taşır → şablonun EN + TR hâli her
+    // zaman çözülür (cihazların dilleri push metni içindir, K3). Override tek dilli
+    // bir metindir: o satırda alan yazılmaz, liste saklı `title / body`'yi döner.
+    const zilYerelleri = Object.values(ZIL_YERELI);
+    const overrideVar = payload.titleOverride != null || payload.bodyOverride != null;
+    const ikiDil = (contentMap: Awaited<ReturnType<typeof getRenderedTemplateMap>>) =>
+      overrideVar
+        ? undefined
+        : zilMetinleriKur(yerel => {
+            const c = contentMap.get(yerel);
+            return c && { title: renderString(c.title, data, yerel), body: renderString(c.body, data, yerel) };
+          });
+
     if (devices.length > 0) {
-      const uniqueLocales = [...new Set(devices.map(d => d.locale))];
+      const uniqueLocales = [...new Set([...devices.map(d => d.locale), ...zilYerelleri])];
       const contentMap = await getRenderedTemplateMap(template.id, uniqueLocales);
+      const textByLang = ikiDil(contentMap);
 
       deliveriesToCreate = devices.map(device => {
         const content = contentMap.get(device.locale)!;
@@ -51,6 +71,7 @@ export const sendNotification = async (payload: SendNotificationPayload) => {
           // F25.13: değişkenler CİHAZIN diline göre çözülür (`{{period}}` yerel haritası).
           title: renderString(titleRaw, data, device.locale),
           body: renderString(bodyRaw, data, device.locale),
+          textByLang,
           dataJson: { ...(content.dataJson as object), ...veriyiDuzlestir(data, device.locale) },
           deepLink: payload.deepLinkOverride ?? content.deepLink,
           imageUrl: payload.imageUrlOverride ?? content.imageUrl,
@@ -59,8 +80,11 @@ export const sendNotification = async (payload: SendNotificationPayload) => {
         };
       });
     } else {
-      const defaultLocale = 'tr-TR';
-      const contentMap = await getRenderedTemplateMap(template.id, [defaultLocale]);
+      // X309 · KARAR 166 K3: cihaz yoksa saklı metin EN + Etc/UTC (bugüne dek sabit
+      // tr-TR + Europe/Istanbul'du; dört yazılı emsal bilinmeyen dili EN'e düşürür).
+      // Okuyan oyuncu kendi dilini `textByLang`'den alır (K2).
+      const defaultLocale = CIHAZSIZ_YEREL;
+      const contentMap = await getRenderedTemplateMap(template.id, zilYerelleri);
       const content = contentMap.get(defaultLocale);
 
       if (content) {
@@ -72,9 +96,10 @@ export const sendNotification = async (payload: SendNotificationPayload) => {
           deviceTokenId: null,
           topic,
           locale: defaultLocale,
-          timezone: 'Europe/Istanbul',
+          timezone: CIHAZSIZ_SAAT_DILIMI,
           title: renderString(titleRaw, data, defaultLocale),
           body: renderString(bodyRaw, data, defaultLocale),
+          textByLang: ikiDil(contentMap),
           dataJson: { ...(content.dataJson as object), ...veriyiDuzlestir(data, defaultLocale) },
           deepLink: payload.deepLinkOverride ?? content.deepLink,
           imageUrl: payload.imageUrlOverride ?? content.imageUrl,
