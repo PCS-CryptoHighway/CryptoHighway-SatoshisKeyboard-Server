@@ -68,7 +68,7 @@
    "baslik": "Manipülasyon modunda pozisyon",
    "nedir": "Lansman token üzerinde long pozisyon: teminatın eğriden token alır, kapatana dek çantandan ayrı tutulur.",
    "nasil": [
-    "Maliyet: 1x kaldıraç başına 1 gold, yukarı yuvarlanır; H2O yok. Kaldıraç kuşandığın klavyeden gelir, terminaldeki kuralın aynısı; kuşanılı klavye yoksa 1,0x (Standard), yani 1 gold. Deneme klavyeleri de sayılır: biriyle açılan pozisyon deneme bitince kapanır, o an eğriye satar. Satoshi's Keyboard'da da kural aynı: sonraki koruyucu onu alınca, onunla açılan pozisyon kapanır, eğriye satar.",
+    "Bedel: 1x kaldıraç başına 1 gold, yukarı yuvarlanır; H2O yok. Kaldıraç kuşandığın klavyeden gelir, terminaldeki kuralın aynısı; kuşanılı klavye yoksa 1,0x (Standard), yani 1 gold. Deneme klavyeleri de sayılır: biriyle açılan pozisyon deneme bitince kapanır, o an eğriye satar. Satoshi's Keyboard'da da kural aynı: sonraki koruyucu onu alınca, onunla açılan pozisyon kapanır, eğriye satar.",
     "Teminat ortak sanal dolar bakiyesinden gelir: $100, $500, $1.000 ya da $5.000; büyüklük = teminat × kaldıraç. Bakiyenden yalnız teminat düşer; büyüklüğün kalanı ödünç verilir ve kapanışta satıştan geri ödenir.",
     "Açış eğriden alır, kapanış eğriye satar; bu yüzden büyük pozisyon fiyatı iki kez oynatır ve eğri ücretini iki yönde öder.",
     "Eğri fiyatı teminatın %90'ının kaybedildiği noktayı geçince likidasyon: zorunlu satış, fiyatı oraya iten işlemle aynı transaction'da eğriye vurur.",
