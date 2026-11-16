@@ -50,7 +50,7 @@ import { isMovementCloseReason, tickTme } from '../../tme/tme.service';
 import { yuksekSuIsaretiYaz } from '../../user/user-record.service';
 import type { MarketId } from '../../sk-cekirdek/sk.config';
 import { terminalFiyatKaynagi } from '../../sk-terminal/terminal.fiyat';
-import { pozisyonuKapat, sk1SatirlariniKapat } from '../../sk-terminal/terminal.service';
+import { klasikCikisDolumu, pozisyonuKapat, sk1SatirlariniKapat } from '../../sk-terminal/terminal.service';
 import { klasikSatirMi } from '../../sk-terminal/terminal.klasik.kapanis';
 import { sk1LikidasyonFiyati, sk1NetP1x } from '../../sk-terminal/terminal.klasik.rules';
 import type { TerminalFiyatKaynagi } from '../../sk-terminal/terminal.fiyat';
@@ -398,7 +398,10 @@ async function sk1TekliKapanis(positionId: string, userId: string, closeReason: 
   if (!kapanmis) {
     throw new HttpError(409, 'Position state changed; cannot close', undefined, 'POSITION_STATE_CHANGED');
   }
-  return kapanmis;
+  // KARAR 162 (b): WS `manualCloseSuccess` ham satırı taşır → aynı EKLEME alanı (HTTP yolu
+  // `sanitizeMission`'da aynı fonksiyonla kurar). Kurulamazsa alan yok (istemci `closePrice`).
+  const dolum = klasikCikisDolumu(kapanmis);
+  return dolum === null ? kapanmis : { ...kapanmis, exitPrice: String(dolum) };
 }
 
 export const closeActiveMission = async (data: unknown) => {

@@ -46,6 +46,11 @@ export const klasikSatirMi = (r: Pick<Satir, 'rulesVersion' | 'source' | 'skMode
 /** Bildirim fiyatı: 2 hane (eski şekil), dilin ayracıyla, iki dilli harita (KARAR 52 i). */
 const fiyat = (n: number) => ikiDilde(dil => sayiDizesiMetni(n.toFixed(2), dil));
 
+/**
+ * `price` = DOLUM (KARAR 162 a + e: çağıran `pozisyonuKapat` SK kapanış cevabının
+ * `exitPrice`'ını geçer; bildirimin «filled at / dolum / closed at {{price}}» sözü
+ * kelimesi kelimesine doğru olur). Şablon metni değişmez, yalnız değeri.
+ */
 export function klasikKapanisYanEtkileri(r: Satir, sebep: TerminalKapanisSebebi, price: number, toplu: boolean): void {
   if (!klasikSatirMi(r)) return;
   if (r.mode === 'MARKET' && new Prisma.Decimal(r.baseEnergy).gt(0)) {

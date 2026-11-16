@@ -16,6 +16,7 @@ import { validate } from '../../../utils/validate';
 import { DeploymentSource } from '@prisma/client';
 import { harvestOpenProfits, previewHarvestOpenProfits } from './activeMission.service';
 import { withSideFields } from '../sanitize-side';
+import { klasikCikisDolumu } from '../../sk-terminal/terminal.service';
 
 // Strip internal fields from ActiveMission responses.
 //
@@ -76,6 +77,13 @@ const sanitizeMission = <T extends Record<string, unknown>>(mission: T) => {
     result.tpSlBand = null;
     result.liquidationPrice = null;
   }
+
+  // KARAR 162 (b): Classic «kapanış» = DOLUM. EKLEME alanı `exitPrice` (SK kapanış
+  // cevabındaki adla aynı, aynı sayı), yalnız kapanmış SK_1 satırında; öbür satırda
+  // alan YOK (istemci `closePrice`'a düşer). `closePrice` (mark tiki) aynen iner.
+  const dolum = klasikCikisDolumu(mission);
+  if (dolum !== null) result.exitPrice = String(dolum);
+  else delete result.exitPrice;
 
   // Strip internal fields
   for (const field of INTERNAL_FIELDS) {

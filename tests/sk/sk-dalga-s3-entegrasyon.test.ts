@@ -356,8 +356,11 @@ describe('E8–E11 · (f) Classic SK_1 kapanışı 1.3 yan etkilerini korur', ()
     const b = bildirimler(CL2, 'trade_tp_hit');
     expect(b).toHaveLength(1);
     // KARAR 52 (i): fiyat yuvası iki dilli harita, her dil kendi ayracıyla.
-    const f = { 'en-US': '105,000.00', 'tr-TR': '105.000,00' };
-    expect(b[0]![0].data).toMatchObject({ symbol: 'BTC', price: f, level: f });
+    // KARAR 162 (a)+(e): `{{price}}` artık DOLUM (mark 105.000 × (1 − 1 bp) = 104.989,50; SK kapanış
+    // cevabının `exitPrice`'ı); eskiden mark (105.000,00) basıyordu. `{{level}}` seviye, değişmedi.
+    const seviye = { 'en-US': '105,000.00', 'tr-TR': '105.000,00' };
+    const dolum = { 'en-US': '104,989.50', 'tr-TR': '104.989,50' };
+    expect(b[0]![0].data).toMatchObject({ symbol: 'BTC', price: dolum, level: seviye });
     expect(lbKayitlari(id)).toHaveLength(1);
     expect(seriCagrilari(CL2)).toHaveLength(0);
     expect(tikler(CL2)).toHaveLength(0);

@@ -64,7 +64,7 @@ import {
 import { kaydiImzalaVarsa } from './terminal.imza';
 import { rankedAcikMi } from './terminal.kapi'; // sk-craft-kulvar: Ranked kapısı tek yüklem
 import { craftOlculeri } from '../sk-kesim/kesim.rules'; // sk-craft-kulvar: Craft ölçüsü tek kural
-import { klasikKapanisYanEtkileri } from './terminal.klasik.kapanis'; // Server-3: Classic SK_1 kapanışının 1.3 yan etkileri
+import { klasikKapanisYanEtkileri, klasikSatirMi } from './terminal.klasik.kapanis'; // Server-3: Classic SK_1 kapanışının 1.3 yan etkileri
 import { macBaglami, macKilidi, macNakdi, type MacBaglami } from '../sk-arena/mac.baglam'; // M4 · S5-c
 import { duelloKaldiraci, royaleKaldiraci } from '../sk-arena/mac.klavye'; // Server-3: düello kaldıracı anlık görüntüden · royale koltuğundan (LFK/Arena/Royale uçları)
 import { odakKaldiraci } from '../sk-lfk/lfk.klavye'; // Server-3: FOCUS kaldıracı seanstan
@@ -689,9 +689,36 @@ export async function pozisyonuKapat(
   const kapanmis = await kapanisTransaction(id, price, now, reason, closeKey);
   if (kapanmis) {
     terminalOlayiYayinla('CLOSED', kapanmis);
-    klasikKapanisYanEtkileri(kapanmis, reason, price, toplu);
+    // KARAR 162 (a)+(e): kapanış / kâr al / zarar durdur bildiriminin `{{price}}`'ı DOLUM
+    // (SK kapanış cevabının `exitPrice`'ı); şablon metni değişmez. Kurulamazsa mark (log'lu).
+    klasikKapanisYanEtkileri(kapanmis, reason, klasikSatirMi(kapanmis) ? (klasikCikisDolumu(kapanmis) ?? price) : price, toplu);
   }
   return kapanmis;
+}
+
+/**
+ * KARAR 162 (b): Classic yüzeylerin «kapanış» sayısı = DOLUM. Kapanmış SK_1
+ * satırında `satirdanKapanis().d.exitPrice` — SK kapanış cevabının (`kapanisDto`)
+ * `exitPrice`'ı ile AYNI sayı (aynı fonksiyon). SK_1 olmayan (1.3, kaymasız)
+ * ya da kapanmamış satırda null: alan yazılmaz, istemci `closePrice`'a düşer.
+ * `closePrice` kolonu ve anlamı (mark tiki) DEĞİŞMEZ: gözcü, likidasyon,
+ * Reckoning ve 1.3 okuyucuları onu aynen okur.
+ */
+export function klasikCikisDolumu(r: {
+  id?: unknown;
+  rulesVersion?: unknown;
+  status?: unknown;
+  closePrice?: unknown;
+  closedAt?: unknown;
+}): number | null {
+  if (r.rulesVersion !== 'SK_1' || r.status !== 'CLOSED' || r.closePrice == null || r.closedAt == null) return null;
+  try {
+    const dolum = satirdanKapanis(r as unknown as KapanmisSatir).d.exitPrice;
+    return Number.isFinite(dolum) ? dolum : null;
+  } catch (err) {
+    logger.error('sk-terminal:klasik.exit_fill_failed', { positionId: r.id, err: String(err) });
+    return null;
+  }
 }
 
 function kapanisTransaction(
