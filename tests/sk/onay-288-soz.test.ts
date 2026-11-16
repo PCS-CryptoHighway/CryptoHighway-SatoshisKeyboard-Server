@@ -5,6 +5,8 @@
  * Server evindeki baytları sha256[:12] + karakter / UTF-8 bayt sayısıyla çiviler.
  *   G12 çekmece `caravan` — ad rolü (KURAL K-1): TR = EN `CARAVAN`; «KARAVAN» hiçbir
  *       Server söz tablosunda kalmaz (KURAL K-3). Cümledeki «kervan» bayt 0 (K-2).
+ *   G17 çekmece `locker` — TR `KAZANIM DOLABI` (sayfa başlığı `locker.title` ile aynı söz);
+ *       EN `LOCKER` değişmez. `orders` kanonik ad, iki dilde `ORDERS` (bayt 0).
  */
 import { createHash } from 'crypto';
 import fs from 'fs';
@@ -39,5 +41,15 @@ describe('Onay 288 · Server içerik baytları', () => {
     }
     expect(isabet).toEqual([]);
     expect(sayi).toBeGreaterThan(1000);
+  });
+
+  test('G17 cekmece locker — EN LOCKER 891107bc8dd9 6/6 · TR KAZANIM DOLABI 147df0413a8b 14/14', () => {
+    expect(olcu(EN_C.locker)).toEqual(['891107bc8dd9', 6, 6]);
+    expect(olcu(TR_C.locker)).toEqual(['147df0413a8b', 14, 14]);
+  });
+
+  test('G17 cekmece orders — kanonik ad, iki dilde ORDERS d0d6efb188ea 6/6', () => {
+    expect(olcu(EN_C.orders)).toEqual(['d0d6efb188ea', 6, 6]);
+    expect(olcu(TR_C.orders)).toEqual(['d0d6efb188ea', 6, 6]);
   });
 });
