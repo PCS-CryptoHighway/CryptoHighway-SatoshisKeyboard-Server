@@ -10,6 +10,7 @@
  *       Onay 286 dipnotu `k.toplamDipnot` aynı kelimeyi alır (`x288c-soz` S1 izler).
  *   (2d) Kaynak balonları — `kaynak-izi/kayit.json` dokuz `tr` alanı «borrow» → «borçlanma» (EN değişmez);
  *       mühür `tools/nobet/kaynak-izi-tr-onay.json` onay 287 (`kaynak-izi-tr-onay` M2 izler).
+ *   (7a) `sk.paket.magaza` — «Store» rol sözü, TR «Mağaza paketleri» (mühürlü ⓘ `packs` «mağaza paketleri» ile aynı).
  */
 import { createHash } from 'crypto';
 import fs from 'fs';
@@ -115,5 +116,10 @@ describe('Onay 287 · Server içerik baytları', () => {
     }
     expect(isabet).toEqual([]);
     expect(sayi).toBeGreaterThan(400);
+  });
+
+  test('(7a) paket magaza — EN Store bundles d3379c104c4f 13/13 · TR Mağaza paketleri fe0b13e11916 16/17', () => {
+    expect(olcu(oku('src/content/sk/i18n/en/paket.json').magaza)).toEqual(['d3379c104c4f', 13, 13]);
+    expect(olcu(oku('src/content/sk/i18n/tr/paket.json').magaza)).toEqual(['fe0b13e11916', 16, 17]);
   });
 });
