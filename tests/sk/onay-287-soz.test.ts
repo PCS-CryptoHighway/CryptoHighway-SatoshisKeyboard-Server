@@ -11,6 +11,8 @@
  *   (2d) Kaynak balonları — `kaynak-izi/kayit.json` dokuz `tr` alanı «borrow» → «borçlanma» (EN değişmez);
  *       mühür `tools/nobet/kaynak-izi-tr-onay.json` onay 287 (`kaynak-izi-tr-onay` M2 izler).
  *   (7a) `sk.paket.magaza` — «Store» rol sözü, TR «Mağaza paketleri» (mühürlü ⓘ `packs` «mağaza paketleri» ile aynı).
+ *   (9) `sk.cekmece.sicil` — EN satır açtığı sayfanın adını taşır `PROOF SHELF` (eski `SICIL`, TR'nin ASCII katlaması);
+ *       TR `SİCİL` değişmez.
  */
 import { createHash } from 'crypto';
 import fs from 'fs';
@@ -121,5 +123,10 @@ describe('Onay 287 · Server içerik baytları', () => {
   test('(7a) paket magaza — EN Store bundles d3379c104c4f 13/13 · TR Mağaza paketleri fe0b13e11916 16/17', () => {
     expect(olcu(oku('src/content/sk/i18n/en/paket.json').magaza)).toEqual(['d3379c104c4f', 13, 13]);
     expect(olcu(oku('src/content/sk/i18n/tr/paket.json').magaza)).toEqual(['fe0b13e11916', 16, 17]);
+  });
+
+  test('(9) cekmece sicil — EN PROOF SHELF 20659575d951 11/11 (eski SICIL 437cbbe05d70) · TR SİCİL 7b3e9b46f322 5/7', () => {
+    expect(olcu(oku('src/content/sk/i18n/en/cekmece.json').sicil)).toEqual(['20659575d951', 11, 11]);
+    expect(olcu(oku('src/content/sk/i18n/tr/cekmece.json').sicil)).toEqual(['7b3e9b46f322', 5, 7]);
   });
 });
