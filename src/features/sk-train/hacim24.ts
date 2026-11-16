@@ -15,6 +15,13 @@
  * ═══ ÖNBELLEK ════════════════════════════════════════════════════════════
  * Anahtar `market:ticker24:<SYM>`, ömür = ders sabiti `HACIM_YENILEME_MS` (çağıran verir; P07 60 000).
  * Sembol başına ortak → Binance yükü oyuncu sayısından bağımsız. Hata önbelleğe yazılmaz.
+ *
+ * ═══ ORTAK OKUYUCU (K163 c, 2026-11-16) ══════════════════════════════════
+ * Aynı istek, aynı önbellek anahtarı market `/market/tickers` açılışını da besler (`market/acilis24.ts`):
+ * `ticker24Al` gövdeden `openPrice` + `openTime`ı da ayrıştırır (`acilis` · `acilisMs`; gövdede yoksa / bozuksa
+ * alan YOK, uydurma yok) ve önbelleğe tam kaydı yazar. Train `hacim24Al` bu kaydın eski dört alanını döndürür:
+ * Train davranışı, ağırlığı ve sözleşmesi aynen. Ağırlık değişmez (aynı istek, 2; 2026-11-16 yeniden ölçüldü:
+ * BTCUSDT 0 → 2, PAXGUSDT 2 → 4).
  */
 import axios from 'axios'
 
@@ -48,6 +55,19 @@ export interface Hacim24 {
   degisimYuzde: number
   alindiMs: number
 }
+
+/** K163: önbellekteki tam kayıt — Train özeti + kayan 24 saat penceresinin açılışı (Binance `openPrice` · `openTime`). */
+export interface Ticker24 extends Hacim24 {
+  /** Binance `openPrice` (USDT); gövdede yoksa / sonlu pozitif değilse alan YOK. */
+  acilis?: number
+  /** Binance `openTime` (ms, pencerenin başı); `acilis` ile birlikte var ya da yok. */
+  acilisMs?: number
+}
+
+export type Ticker24Sonucu =
+  | { durum: 'VAR'; ozet: Ticker24 }
+  | { durum: 'SEMBOL_YOK'; http: number }
+  | { durum: 'OFFLINE'; sebep: 'BAG' | 'HIZ_SINIRI' | 'BOZUK' }
 
 export type Hacim24Sonucu =
   | { durum: 'VAR'; hacim: Hacim24 }
@@ -93,8 +113,29 @@ export function hamHacimCevir(govde: unknown, sembol: string): { hacimUsd: numbe
   return { hacimUsd, degisimYuzde }
 }
 
-/** Gerçek 24 saat özeti; önbellek ömrü `omurMs` (ders sabiti). `saat` yalnız test için. */
+/**
+ * K163: Train özeti + açılış. Açılış yalnız `openPrice` sonlu pozitif VE `openTime` pozitif tam sayıysa eklenir;
+ * yoksa Train özeti tek başına döner (Train'in VAR / BOZUK ayrımı `hamHacimCevir`de kalır, açılış onu değiştirmez).
+ */
+export function hamTicker24Cevir(govde: unknown, sembol: string): { hacimUsd: number; degisimYuzde: number; acilis?: number; acilisMs?: number } | null {
+  const temel = hamHacimCevir(govde, sembol)
+  if (!temel) return null
+  const g = govde as { openPrice?: unknown; openTime?: unknown }
+  const acilis = typeof g.openPrice === 'string' ? +g.openPrice : NaN
+  const acilisMs = typeof g.openTime === 'number' ? g.openTime : NaN
+  return Number.isFinite(acilis) && acilis > 0 && Number.isSafeInteger(acilisMs) && acilisMs > 0 ? { ...temel, acilis, acilisMs } : temel
+}
+
+/** Gerçek 24 saat özeti (Train); önbellek ömrü `omurMs` (ders sabiti). `saat` yalnız test için. Kayıt ortak okuyucudan, eski dört alan. */
 export async function hacim24Al(sembol: string, omurMs: number, secenek: { saat?: () => number } = {}): Promise<Hacim24Sonucu> {
+  const r = await ticker24Al(sembol, omurMs, secenek)
+  if (r.durum !== 'VAR') return r
+  const { sembol: s, hacimUsd, degisimYuzde, alindiMs } = r.ozet
+  return { durum: 'VAR', hacim: { sembol: s, hacimUsd, degisimYuzde, alindiMs } }
+}
+
+/** K163 ortak okuyucu: Train (`hacim24Al`) + market (`/market/tickers` açılışı) aynı istek, aynı önbellek, aynı hız kapısı. */
+export async function ticker24Al(sembol: string, omurMs: number, secenek: { saat?: () => number } = {}): Promise<Ticker24Sonucu> {
   if (!SEMBOL_DESENI.test(sembol)) throw new RangeError(`train: geçersiz sembol: ${sembol}`)
   if (!(omurMs > 0)) throw new RangeError('train: hacim önbellek ömrü pozitif olmalı')
   const saat = secenek.saat ?? Date.now
@@ -102,12 +143,12 @@ export async function hacim24Al(sembol: string, omurMs: number, secenek: { saat?
 
   try {
     const tutulan = await redisClient.get(anahtar)
-    if (tutulan) return { durum: 'VAR', hacim: JSON.parse(tutulan) as Hacim24 }
+    if (tutulan) return { durum: 'VAR', ozet: JSON.parse(tutulan) as Ticker24 }
   } catch (err) {
     logger.warn('sk-train.hacim24.cache.read_failed', { err: String(err) })
   }
 
-  let son: Hacim24Sonucu = { durum: 'OFFLINE', sebep: 'BAG' }
+  let son: Ticker24Sonucu = { durum: 'OFFLINE', sebep: 'BAG' }
   for (const url of HACIM24_KAYNAKLARI) {
     const once = saat()
     if (h.bekleBitisMs > once || (h.dakika === Math.floor(once / DAKIKA_MS) && h.kullanilan + HACIM24_AGIRLIGI > HACIM24_TAVAN_DK)) {
@@ -160,19 +201,19 @@ export async function hacim24Al(sembol: string, omurMs: number, secenek: { saat?
       son = { durum: 'OFFLINE', sebep: 'BAG' }
       continue
     }
-    const ham = hamHacimCevir(cevap.data, sembol)
+    const ham = hamTicker24Cevir(cevap.data, sembol)
     if (!ham) {
       logger.warn('sk-train.hacim24.malformed', { sembol, url })
       son = { durum: 'OFFLINE', sebep: 'BOZUK' }
       continue
     }
-    const hacim: Hacim24 = { sembol, ...ham, alindiMs }
+    const ozet: Ticker24 = { sembol, ...ham, alindiMs }
     try {
-      await redisClient.set(anahtar, JSON.stringify(hacim), { PX: omurMs })
+      await redisClient.set(anahtar, JSON.stringify(ozet), { PX: omurMs })
     } catch (err) {
       logger.warn('sk-train.hacim24.cache.write_failed', { err: String(err) })
     }
-    return { durum: 'VAR', hacim }
+    return { durum: 'VAR', ozet }
   }
   return son
 }

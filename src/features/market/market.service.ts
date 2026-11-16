@@ -4,6 +4,7 @@ import logger from '../../core/config/logger';
 import { ILAN_EDILEN_COINLER, type IlanEdilenCoin } from './coin-kapsami';
 import { coinFiyatKaynagi, coinTazeMs, type CoinFiyatKaynagi } from '../marketplace/coin-fiyati';
 import { TICK_RETENTION } from './binance.service';
+import { acilis24Ekle, type Acilis24Secenek } from './acilis24';
 
 const COINGECKO_BASE = 'https://api.coingecko.com/api/v3';
 const CACHE_TTL = 30; // 30 saniye cache
@@ -206,9 +207,15 @@ function intervalToDays(interval: string): number {
 }
 
 /**
- * 24h ticker stats — CoinGecko markets proxy
+ * 24h ticker stats — CoinGecko markets proxy + K163 (c) EKLEME `open24h` / `open24hAt` (Binance `ticker/24hr`
+ * açılışı, `acilis24.ts`). `market:tickers` önbelleği CoinGecko kaydını aynen tutar; açılış her okumada ortak
+ * Binance önbelleğinden eklenir (yokluk kuralı orada). CoinGecko boşsa `[]` (bugünkü gibi).
  */
-export async function getTickers(): Promise<any[]> {
+export async function getTickers(secenek: Acilis24Secenek = {}): Promise<any[]> {
+  return acilis24Ekle(await coinGeckoTickers(), secenek);
+}
+
+async function coinGeckoTickers(): Promise<any[]> {
   const cacheKey = 'market:tickers';
   const cached = await redisClient.get(cacheKey);
   if (cached) return JSON.parse(cached);

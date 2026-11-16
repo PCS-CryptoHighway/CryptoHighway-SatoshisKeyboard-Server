@@ -21,6 +21,15 @@ const SYMBOL_MAP: Record<string, { coin: string; symbol: string }> = {
   PAXGUSDT: { coin: 'pax-gold', symbol: 'PAXG' },
 };
 
+/**
+ * K163 (d): coin → Binance spot paritesi, canlı akışın KENDİ haritasından (ikinci liste yok). Akışta olmayan coin →
+ * undefined: o coinin fiyatı da referansı da Binance'ten gelmez, `/market/tickers` açılış alanı taşımaz.
+ */
+export function binanceSpotParitesi(symbol: string): string | undefined {
+  for (const [parite, v] of Object.entries(SYMBOL_MAP)) if (v.symbol === symbol) return parite;
+  return undefined;
+}
+
 let ws: WebSocket | null = null;
 const priceBuffer = new Map<string, number>();
 let flushInterval: NodeJS.Timeout | null = null;

@@ -92,7 +92,7 @@ router.get('/chart', getChartHandler);
  * @openapi
  * /market/tickers:
  *   get:
- *     summary: 24 saatlik istatistikler (CoinGecko, önbellekli)
+ *     summary: 24 saatlik istatistikler (CoinGecko, önbellekli; açılış Binance)
  *     description: Kaynaktan okunamazsa boş dizi döner; sayı uydurulmaz.
  *     tags: [Market]
  *     security: []
@@ -121,6 +121,12 @@ router.get('/chart', getChartHandler);
  *                       priceChangePercentage7d: { type: number, nullable: true }
  *                       totalVolume: { type: number }
  *                       marketCap: { type: number }
+ *                       open24h:
+ *                         type: number
+ *                         description: "K163 ekleme — Binance spot ticker/24hr openPrice (kayan 24 saat penceresinin açılışı). Coin Binance canlı akışında yoksa ya da Binance okunamadıysa alan YOK."
+ *                       open24hAt:
+ *                         type: integer
+ *                         description: "K163 ekleme — Binance openTime (ms, epoch); open24h ile birlikte var ya da yok."
  */
 router.get('/tickers', getTickersHandler);
 
