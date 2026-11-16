@@ -1077,6 +1077,7 @@ CREATE TABLE "NotificationDelivery" (
     "timezone" TEXT,
     "title" TEXT NOT NULL,
     "body" TEXT NOT NULL,
+    "textByLang" JSONB,
     "dataJson" JSONB,
     "deepLink" TEXT,
     "imageUrl" TEXT,

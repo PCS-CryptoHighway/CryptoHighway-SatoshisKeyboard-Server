@@ -1830,6 +1830,10 @@ model NotificationDelivery {
 
   title    String
   body     String
+  /// X309 · KARAR 166 K1: zil metni iki dilde `{ en: {title, body}, tr: {title, body} }`.
+  /// Oyuncu listesi okuyanın diline göre seçer (K2); boşsa saklı `title / body`.
+  /// Push metni değildir: push `title / body`'yi (cihazın dili) gönderir (K3).
+  textByLang Json?
   dataJson Json?
   deepLink String?
   imageUrl String?
