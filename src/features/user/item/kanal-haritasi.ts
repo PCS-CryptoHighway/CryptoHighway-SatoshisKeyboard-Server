@@ -378,7 +378,7 @@ export const KANAL_DEFTERI: Readonly<Record<KanalId, KanalTanimi>> = {
       satir: 'CARAVAN · OFFICIAL sells it for a fixed Gold price. Gold changes hands; no proof is minted.',
     },
     tr: {
-      ad: 'Terminal Kervanı',
+      ad: 'Terminal Caravan',
       satir: 'CARAVAN · OFFICIAL onu sabit Gold fiyatına satar. Gold el değiştirir; kanıt basılmaz.',
     },
   },
