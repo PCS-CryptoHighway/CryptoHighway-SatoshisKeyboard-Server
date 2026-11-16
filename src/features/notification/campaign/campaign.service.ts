@@ -28,6 +28,12 @@ import { getEligibleUserIdsForCampaign } from '../preference/preference.service'
 import { getActiveDevicesForUsers } from '../device/device.service';
 import { getRenderedTemplateMap } from '../template/template.service';
 import { createManyDeliveries } from '../delivery/delivery.service';
+import {
+  CIHAZSIZ_SAAT_DILIMI,
+  CIHAZSIZ_YEREL,
+  ZIL_YERELI,
+  zilMetinleriKur,
+} from '../delivery/delivery.text-by-lang';
 
 export const createNotificationCampaign = async (data: unknown) => {
   try {
@@ -117,9 +123,16 @@ export const executeNotificationCampaign = async (id: string) => {
       existing.push(d);
       userDeviceMap.set(d.userId, existing);
     });
-    const uniqueLocales = [...new Set(allDevices.map(d => d.locale))];
-    if (uniqueLocales.length === 0) uniqueLocales.push('tr-TR');
+    // X309 · KARAR 166 K1: EN + TR her zaman çözülür (zil satırı iki dili taşır);
+    // cihaz dilleri push metni içindir. Bugüne dek hiç cihaz yokken harita yalnız
+    // tr-TR taşıyordu → cihazsız oyuncunun dili başka oyuncuların cihazına bağlıydı.
+    const uniqueLocales = [...new Set([...allDevices.map(d => d.locale), ...Object.values(ZIL_YERELI)])];
     const contentMap = await getRenderedTemplateMap(campaign.templateId, uniqueLocales);
+    // Override tek dilli bir metindir → o kampanyanın satırlarında alan yazılmaz.
+    const textByLang =
+      campaign.titleOverride != null || campaign.bodyOverride != null
+        ? undefined
+        : zilMetinleriKur(yerel => contentMap.get(yerel));
     const deliveriesToCreate: any[] = [];
     for (const userId of eligibleUserIds) {
       const userDevices = userDeviceMap.get(userId);
@@ -141,6 +154,7 @@ export const executeNotificationCampaign = async (id: string) => {
               timezone: device.timezone,
               title: title,
               body: body,
+              textByLang,
               dataJson: campaign.data ?? content?.dataJson,
               deepLink: campaign.deepLink ?? content?.deepLink,
               imageUrl: campaign.imageUrl ?? content?.imageUrl,
@@ -155,11 +169,10 @@ export const executeNotificationCampaign = async (id: string) => {
         // 'İngilizce master' iken çelişki); tr-TR içerik yoksa teslimat SESSİZCE
         // atlanırdı. Fallback: en-US master → yoksa eldeki İLK içerik; atlanan
         // teslimat artık loglanır.
+        // X309 · KARAR 166 K3: en-US artık her zaman çözülür → cihazsız satır EN + Etc/UTC.
         const fallback =
-          contentMap.get('en-US') ?? contentMap.get('tr-TR') ?? [...contentMap.values()][0];
-        const fallbackLocale = fallback
-          ? ([...contentMap.entries()].find(([, v]) => v === fallback)?.[0] ?? 'en-US')
-          : 'en-US';
+          contentMap.get(CIHAZSIZ_YEREL) ?? contentMap.get('tr-TR') ?? [...contentMap.values()][0];
+        const fallbackLocale = CIHAZSIZ_YEREL;
         const title = campaign.titleOverride ?? fallback?.title;
         const body = campaign.bodyOverride ?? fallback?.body;
 
@@ -178,9 +191,10 @@ export const executeNotificationCampaign = async (id: string) => {
             deviceTokenId: null,
             topic: NotificationTopic.MARKETING,
             locale: fallbackLocale,
-            timezone: 'Europe/Istanbul',
+            timezone: CIHAZSIZ_SAAT_DILIMI,
             title: title,
             body: body,
+            textByLang,
             dataJson: campaign.data ?? fallback?.dataJson,
             deepLink: campaign.deepLink ?? fallback?.deepLink,
             imageUrl: campaign.imageUrl ?? fallback?.imageUrl,
