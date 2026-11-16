@@ -8,6 +8,8 @@
  *       ⓘ `terminal.position.nasil[3]` aynı inişte (mühür `info-tr-onay-defteri` N11).
  *   (2) Borrow — maliyet kalemi «Borçlanma / borçlanma» («ödünç» TR'de lend / on loan rolünde dolu);
  *       Onay 286 dipnotu `k.toplamDipnot` aynı kelimeyi alır (`x288c-soz` S1 izler).
+ *   (2d) Kaynak balonları — `kaynak-izi/kayit.json` dokuz `tr` alanı «borrow» → «borçlanma» (EN değişmez);
+ *       mühür `tools/nobet/kaynak-izi-tr-onay.json` onay 287 (`kaynak-izi-tr-onay` M2 izler).
  */
 import { createHash } from 'crypto';
 import fs from 'fs';
@@ -18,6 +20,10 @@ const oku = (y: string) => JSON.parse(fs.readFileSync(path.join(KOK, y), 'utf8')
 const sha = (s: string) => createHash('sha256').update(s, 'utf8').digest('hex').slice(0, 12);
 const olcu = (s: string) => [sha(s), [...s].length, Buffer.byteLength(s, 'utf8')];
 const ios = (s: string) => s.replace(/\{\{p1\}\}/g, '%@');
+
+type Balon = Record<string, { en: string; tr: string } | null>;
+const KAYIT = oku('src/content/sk/kaynak-izi/kayit.json').kayitlar as Array<{ kod: string; balon: Balon }>;
+const balon = (kod: string, alan: string) => KAYIT.find((k) => k.kod === kod)!.balon[alan]!;
 
 const EN_T = oku('src/content/sk/i18n/en/terminal.json');
 const TR_T = oku('src/content/sk/i18n/tr/terminal.json');
@@ -75,5 +81,39 @@ describe('Onay 287 · Server içerik baytları', () => {
 
   test('(2) — maliyet kalemi «ödünç» terminal TR kataloğunda 0', () => {
     expect(Object.entries(TR_T as Record<string, string>).filter(([, v]) => /ödünç/i.test(v))).toEqual([]);
+  });
+
+  const BALON: Array<[string, string, string, number, number]> = [
+    ['FKZ0F78W', 'kisa', 'b2b50ce98daf', 123, 131],
+    ['FNJD63KB', 'kisa', 'f9a5c49deed4', 120, 128],
+    ['FNZ6PKMD', 'kisa', 'b8a441a328ec', 100, 106],
+    ['LK259C7F', 'oyunda', '05bcaaa81b0c', 30, 32],
+    ['LK259C7F', 'gercekte', 'e17cc76e39b4', 42, 46],
+    ['LKAPXC38', 'kisa', '405d8d89149a', 135, 152],
+    ['UC280WX8', 'kisa', '5da9a30841e4', 108, 119],
+    ['UC280WX8', 'oyunda', '1c84810612c2', 29, 30],
+    ['UCFVRK48', 'kisa', '579a65513de1', 121, 131],
+  ];
+  test('(2d) dokuz balon alanı — TR baytı tablodaki gibi, mühür onay 287', () => {
+    const defter = oku('tools/nobet/kaynak-izi-tr-onay.json');
+    expect(defter.onaylar['287'].belge).toBe('DENETIM-TR-ONAY-287.md');
+    for (const [kod, alan, h, kr, b] of BALON) {
+      expect([kod, alan, ...olcu(balon(kod, alan).tr)]).toEqual([kod, alan, h, kr, b]);
+      expect(defter.muhur[`${kod}.balon.${alan}`]).toEqual({ sha: h, onay: 287 });
+    }
+  });
+
+  test('(2d) — balon TR alanlarında «borrow» 0 (vakum: balon TR alanı > 400)', () => {
+    let sayi = 0;
+    const isabet: string[] = [];
+    for (const k of KAYIT) {
+      for (const [alan, d] of Object.entries(k.balon ?? {})) {
+        if (!d) continue;
+        sayi++;
+        if (/borrow/i.test(d.tr)) isabet.push(`${k.kod}.${alan}`);
+      }
+    }
+    expect(isabet).toEqual([]);
+    expect(sayi).toBeGreaterThan(400);
   });
 });

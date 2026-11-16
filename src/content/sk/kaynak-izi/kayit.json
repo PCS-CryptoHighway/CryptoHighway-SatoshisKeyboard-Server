@@ -6521,7 +6521,7 @@
    "balon": {
     "kisa": {
      "en": "Fee, price impact and borrow settings sit in Jupiter Perps' on-chain accounts; swap slippage uses Jupiter's live estimate.",
-     "tr": "Ücret, fiyat etkisi ve borrow ayarları Jupiter Perps'in zincir üstü hesaplarında; swap kayması Jupiter'in canlı tahmini."
+     "tr": "Ücret, fiyat etkisi ve borçlanma ayarları Jupiter Perps'in zincir üstü hesaplarında; swap kayması Jupiter'in canlı tahmini."
     },
     "kaynak": {
      "en": "Jupiter Perps docs · fees and custody",
@@ -6667,7 +6667,7 @@
    "balon": {
     "kisa": {
      "en": "Hourly borrow rates: BTC 0.0012%, ETH 0.0014%, SOL 0.0018%, JUP 0.003%; in-game values, real rates keep changing.",
-     "tr": "Saatlik borrow oranı: BTC %0,0012, ETH %0,0014, SOL %0,0018, JUP %0,003; oyun içi değer, gerçek oran sürekli değişir."
+     "tr": "Saatlik borçlanma oranı: BTC %0,0012, ETH %0,0014, SOL %0,0018, JUP %0,003; oyun içi değer, gerçek oran sürekli değişir."
     },
     "kaynak": {
      "en": "Not verified · Jupiter Perps docs",
@@ -6734,7 +6734,7 @@
    "balon": {
     "kisa": {
      "en": "Jupiter Perps has no funding on its main markets; it charges an hourly borrow fee that rises with pool usage.",
-     "tr": "Jupiter Perps ana piyasalarında fonlama yok; havuz kullanımıyla artan saatlik borrow ücreti alır."
+     "tr": "Jupiter Perps ana piyasalarında fonlama yok; havuz kullanımıyla artan saatlik borçlanma ücreti alır."
     },
     "kaynak": {
      "en": "Jupiter Perps docs · fees",
@@ -7275,11 +7275,11 @@
     },
     "oyunda": {
      "en": "In game: fees and borrow left out",
-     "tr": "Oyunda: ücret ve borrow yok"
+     "tr": "Oyunda: ücret ve borçlanma yok"
     },
     "gercekte": {
      "en": "Jupiter: closing fee and borrow included",
-     "tr": "Jupiter: kapanış ücreti ve borrow dahil"
+     "tr": "Jupiter: kapanış ücreti ve borçlanma dahil"
     }
    }
   },
@@ -7501,7 +7501,7 @@
    "balon": {
     "kisa": {
      "en": "Liquidation hits when margin minus closing fee and borrow falls to size ÷ 500; borrow slowly pulls the line closer, as on Jupiter.",
-     "tr": "Teminattan kapanış ücreti ve borrow düşülünce büyüklük ÷ 500'e inerse likide olur; borrow çizgiyi yaklaştırır, Jupiter'deki gibi."
+     "tr": "Teminattan kapanış ücreti ve borçlanma düşülünce büyüklük ÷ 500'e inerse likide olur; borçlanma çizgiyi yaklaştırır, Jupiter'deki gibi."
     },
     "kaynak": {
      "en": "Jupiter Perps docs · liquidation",
@@ -9283,7 +9283,7 @@
    "balon": {
     "kisa": {
      "en": "JUP perps charge 0.06% to open and to close, plus price impact and hourly borrow, in Jupiter Perps style.",
-     "tr": "JUP perps açılış ve kapanışta %0,06, üstüne fiyat etkisi ve saatlik borrow alır; Jupiter Perps biçiminde."
+     "tr": "JUP perps açılış ve kapanışta %0,06, üstüne fiyat etkisi ve saatlik borçlanma alır; Jupiter Perps biçiminde."
     },
     "kaynak": {
      "en": "Jupiter docs · Beta markets",
@@ -9291,7 +9291,7 @@
     },
     "oyunda": {
      "en": "In game JUP: 0.06% + borrow",
-     "tr": "Oyunda JUP: %0,06 + borrow"
+     "tr": "Oyunda JUP: %0,06 + borçlanma"
     },
     "gercekte": {
      "en": "Jupiter JUP: taker 0.035%, maker 0.005%, funding",
@@ -9870,7 +9870,7 @@
    "balon": {
     "kisa": {
      "en": "Positions are priced like Jupiter Perps: open and close fees, price impact, hourly borrow and swap-style slippage.",
-     "tr": "Pozisyonlar Jupiter Perps gibi fiyatlanır: açılış ve kapanış ücreti, fiyat etkisi, saatlik borrow ve swap tarzı kayma."
+     "tr": "Pozisyonlar Jupiter Perps gibi fiyatlanır: açılış ve kapanış ücreti, fiyat etkisi, saatlik borçlanma ve swap tarzı kayma."
     },
     "kaynak": {
      "en": "Jupiter Perps docs · fees",

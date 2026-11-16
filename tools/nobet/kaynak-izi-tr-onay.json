@@ -15,6 +15,11 @@
    "belge": "DENETIM-TR-ONAY-246.md",
    "tarih": "2026-11-07",
    "kapsam": "BKMFT8FD.balon.kisa (KARAR 57 e yatırılan + KARAR 59 m ELO) · EP2273S4.balon.kisa (N-1 «ELO,»)"
+  },
+  "287": {
+   "belge": "DENETIM-TR-ONAY-287.md",
+   "tarih": "2026-11-16",
+   "kapsam": "(2d) dokuz balon alanı «borrow» → «borçlanma» (FKZ0F78W · FNJD63KB · FNZ6PKMD · LKAPXC38 · UCFVRK48 kisa · LK259C7F oyunda + gercekte · UC280WX8 kisa + oyunda); EN değişmez"
   }
  },
  "muhur": {
@@ -1003,8 +1008,8 @@
    "onay": 244
   },
   "FKZ0F78W.balon.kisa": {
-   "sha": "3980ae53ae39",
-   "onay": 244
+   "sha": "b2b50ce98daf",
+   "onay": 287
   },
   "FKZ639TW.balon.kaynak": {
    "sha": "6e8711c971df",
@@ -1027,8 +1032,8 @@
    "onay": 244
   },
   "FNJD63KB.balon.kisa": {
-   "sha": "8fbd6b109b7e",
-   "onay": 244
+   "sha": "f9a5c49deed4",
+   "onay": 287
   },
   "FNV27F6M.balon.kaynak": {
    "sha": "e86f71e21542",
@@ -1043,8 +1048,8 @@
    "onay": 244
   },
   "FNZ6PKMD.balon.kisa": {
-   "sha": "8322c07d60ca",
-   "onay": 244
+   "sha": "b8a441a328ec",
+   "onay": 287
   },
   "KL7M7AC2.balon.kaynak": {
    "sha": "d461d6b2c4d0",
@@ -1111,8 +1116,8 @@
    "onay": 244
   },
   "LK259C7F.balon.gercekte": {
-   "sha": "f27da6f87a4b",
-   "onay": 244
+   "sha": "e17cc76e39b4",
+   "onay": 287
   },
   "LK259C7F.balon.kaynak": {
    "sha": "163b2d58c8ab",
@@ -1123,8 +1128,8 @@
    "onay": 244
   },
   "LK259C7F.balon.oyunda": {
-   "sha": "8ab6a381333b",
-   "onay": 244
+   "sha": "05bcaaa81b0c",
+   "onay": 287
   },
   "LK2ZH79B.balon.kaynak": {
    "sha": "d461d6b2c4d0",
@@ -1147,8 +1152,8 @@
    "onay": 244
   },
   "LKAPXC38.balon.kisa": {
-   "sha": "1030e00cf122",
-   "onay": 244
+   "sha": "405d8d89149a",
+   "onay": 287
   },
   "LKJJH18R.balon.kaynak": {
    "sha": "d461d6b2c4d0",
@@ -1447,12 +1452,12 @@
    "onay": 244
   },
   "UC280WX8.balon.kisa": {
-   "sha": "b2bc2f394336",
-   "onay": 244
+   "sha": "5da9a30841e4",
+   "onay": 287
   },
   "UC280WX8.balon.oyunda": {
-   "sha": "f8505f80ac6d",
-   "onay": 244
+   "sha": "1c84810612c2",
+   "onay": 287
   },
   "UC4CREN8.balon.kaynak": {
    "sha": "6b64277fcb59",
@@ -1535,8 +1540,8 @@
    "onay": 244
   },
   "UCFVRK48.balon.kisa": {
-   "sha": "fd580e58d515",
-   "onay": 244
+   "sha": "579a65513de1",
+   "onay": 287
   },
   "UCFVRK48.balon.oyunda": {
    "sha": "9fe1d9b1c9b3",
