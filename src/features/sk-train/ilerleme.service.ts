@@ -23,7 +23,10 @@
  * ═══ KİLİT (D3 · D4 · KARAR 15 · KARAR 31) ═══════════════════════════════════
  * LESSONS'taki dersler SERBEST. Kilit yalnız PATHS merdiveninde ve MASTERCLASS'ta:
  * ilk yol (en küçük `sira`) açık; sonraki yol, bir önceki yolun `kapanis`
- * seferi BITTI|IFLAS olunca açılır (KARAR 31 lafzı; zincir şartı yok). Ustalık
+ * seferi BITTI|IFLAS olunca açılır (KARAR 31 lafzı; zincir şartı yok) YA DA
+ * yolun KENDİ `kapanis` seferi BITTI|IFLAS olunca (KARAR 164 a: ödül T5, rozet ve
+ * ustalık zaten bu ölçütü kullanır; kilit kendi ölçütüyle hizalanır). Merdiven
+ * sırası öneri olarak durur; açılış yalnız gerçek bir kapanış seferiyle (164 b). Ustalık
  * `ustalik.onKosul` yolunun kapanış seferinden sonra. Koşul tek satır, gerekçeli.
  * Kilit yalnız `SkTrainIlerleme.bitenSefer`den TÜRETİLİR; satın alınmaz, atlanmaz,
  * açtırma ucu YOK.
@@ -197,9 +200,20 @@ const yayindaMi = (icerik: TrainIcerigi, id: string) => icerik.dersler.get(id)?.
 /** Bir yolun kapanış seferi bitti mi (BITTI | IFLAS; VOID sayılmaz). */
 const kapandiMi = (iz: OyuncuIzi, kapanis: string) => (iz.biten.get(kapanis) ?? 0) > 0;
 
-/** Kilitliyse açılma koşulu (tek satır), açıksa null. `onceki` = merdivende bir önceki yol. */
-function kilitKosulu(icerik: TrainIcerigi, iz: OyuncuIzi, dil: Dil, onceki: TrainIcerigi['manifest']['yollar'][number] | undefined): string | null {
+/**
+ * Kilitliyse açılma koşulu (tek satır), açıksa null. `onceki` = merdivende bir önceki yol.
+ * `kendi` (K164 a): yolun kendisi — kapanış seferi bittiyse yol açıktır. Ustalık `kendi` vermez (ölçütü değişmez).
+ * Kilitli kalan yolda cümle aynen: önceki yolun kapanışını adlandırır.
+ */
+function kilitKosulu(
+  icerik: TrainIcerigi,
+  iz: OyuncuIzi,
+  dil: Dil,
+  onceki: TrainIcerigi['manifest']['yollar'][number] | undefined,
+  kendi?: TrainIcerigi['manifest']['yollar'][number],
+): string | null {
   if (!onceki || kapandiMi(iz, onceki.kapanis)) return null;
+  if (kendi && kapandiMi(iz, kendi.kapanis)) return null;
   const ad = onceki.ad[dil];
   const kapanis = icerik.dersler.get(onceki.kapanis);
   if (!kapanis || kapanis.durum !== 'yayinda') return KOSUL_METNI[dil].yayindaDegil(ad);
@@ -239,7 +253,7 @@ export function yolMerdiveni(
   return sirali.flatMap((y, i) => {
     const dersler = y.dersler.filter((id) => yayindaMi(icerik, id));
     if (dersler.length === 0) return [];
-    const kosul = kilitKosulu(icerik, iz, dil, sirali[i - 1]);
+    const kosul = kilitKosulu(icerik, iz, dil, sirali[i - 1], y);
     return [{
       id: y.id,
       ad: y.ad[dil],

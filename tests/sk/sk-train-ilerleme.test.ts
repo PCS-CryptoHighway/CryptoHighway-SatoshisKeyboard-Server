@@ -111,6 +111,17 @@ const ilerleme = (uid: string) => prisma.userMissionProgress.findUnique({ where:
 //  yol-c (3): PC1 TASLAK → listelenmez  yol-d (4): PD1 · kapanış PD1
 //  ustalık: onKosul yol-b · PM1
 function fikstur(): TrainIcerigi {
+  return fiksturKur(
+    [['PA1', 'yol-a'], ['PA2', 'yol-a'], ['PB1', 'yol-b'], ['PC1', 'yol-c', false], ['PD1', 'yol-d'], ['PM1', null]],
+    // Sıra dosyada karışık: merdiven `sira`ya göre kurulur.
+    [['yol-b', 2, ['PB1'], 'PB1', 'B'], ['yol-a', 1, ['PA1', 'PA2'], 'PA2', 'A'], ['yol-c', 3, ['PC1'], 'PC1', 'C'], ['yol-d', 4, ['PD1'], 'PD1', 'D']],
+    { onKosul: 'yol-b', dersler: ['PM1'] },
+  );
+}
+
+type FiksturDers = [id: string, yol: string | null, yayinda?: boolean];
+type FiksturYol = [id: string, sira: number, dersler: string[], kapanis: string, harf: string];
+function fiksturKur(dersler: FiksturDers[], yollar: FiksturYol[], ustalik: { onKosul: string; dersler: string[] }): TrainIcerigi {
   const k = fs.mkdtempSync(path.join(os.tmpdir(), 'ts5-ilerleme-'));
   fs.mkdirSync(path.join(k, 'dersler'));
   const ders = (id: string, yol: string | null, yayinda = true) => ({
@@ -123,13 +134,12 @@ function fikstur(): TrainIcerigi {
     pilotKaynagi: null,
   });
   const yaz = (d: ReturnType<typeof ders>) => fs.writeFileSync(path.join(k, `dersler/${d.id.toLowerCase()}.json`), JSON.stringify(d));
-  [ders('PA1', 'yol-a'), ders('PA2', 'yol-a'), ders('PB1', 'yol-b'), ders('PC1', 'yol-c', false), ders('PD1', 'yol-d'), ders('PM1', null)].forEach(yaz);
+  dersler.map(([id, y, yayinda]) => ders(id, y, yayinda)).forEach(yaz);
   const yol = (id: string, sira: number, dersler: string[], kapanis: string, harf: string) => ({ id, ad: { en: `Path ${harf}`, tr: `Yol ${harf}` }, sira, dersler, kapanis, rozetId: null });
   fs.writeFileSync(path.join(k, 'index.json'), JSON.stringify({
     surum: 1,
-    // Sıra dosyada karışık: merdiven `sira`ya göre kurulur.
-    yollar: [yol('yol-b', 2, ['PB1'], 'PB1', 'B'), yol('yol-a', 1, ['PA1', 'PA2'], 'PA2', 'A'), yol('yol-c', 3, ['PC1'], 'PC1', 'C'), yol('yol-d', 4, ['PD1'], 'PD1', 'D')],
-    ustalik: { onKosul: 'yol-b', dersler: ['PM1'] },
+    yollar: yollar.map((y) => yol(...y)),
+    ustalik,
   }));
   try {
     return trainIcerigiOku(k);
@@ -313,6 +323,90 @@ describe('K · kilit merdiveni (D3 · D4 · KARAR 15/31) + D10', () => {
     // Açık sefer: ders "devam".
     await sefer(u, 'PA1', 'ACIK');
     expect((await trainYollar(u, 'en', IC)).yollar[0]!.dersler[0]).toEqual({ id: 'PA1', oyuncuDurumu: 'devam' });
+  });
+});
+
+// ─── K164 (a) + (b) + (d) · DERSLER KARAR 164 (2026-11-16): yol, önceki yolun kapanış seferi bittiyse YA DA kendi
+// kapanış seferi bittiyse (BITTI | IFLAS; VOID sayılmaz) açıktır. Ödül / rozet / ustalık ölçütü değişmez; dersler
+// serbest; `YolDto` alanları aynı; kilitli kalan yolun koşul cümlesi aynen. Fikstür F2:
+//  yol-a (1): PA1, PA2 · kapanış PA2   yol-b (2): PB1, PB2 · kapanış PB2   yol-c (3): PC1 · kapanış PC1
+//  ustalık: onKosul yol-b · PM1
+describe('K164 · yol kendi kapanış seferiyle de açılır', () => {
+  let F2: TrainIcerigi;
+  beforeAll(() => {
+    F2 = fiksturKur(
+      [['PA1', 'yol-a'], ['PA2', 'yol-a'], ['PB1', 'yol-b'], ['PB2', 'yol-b'], ['PC1', 'yol-c'], ['PM1', null]],
+      [['yol-a', 1, ['PA1', 'PA2'], 'PA2', 'A'], ['yol-b', 2, ['PB1', 'PB2'], 'PB2', 'B'], ['yol-c', 3, ['PC1'], 'PC1', 'C']],
+      { onKosul: 'yol-b', dersler: ['PM1'] },
+    );
+  });
+  const YOL_ALANLARI = ['ad', 'biten', 'dersler', 'id', 'kapanis', 'kilitli', 'kosul', 'rozet', 'sira', 'yayindaki'];
+  const yolu = async (u: string, id: string, dil: 'en' | 'tr' = 'en', ic: TrainIcerigi = F2) => {
+    const r = await trainYollar(u, dil, ic);
+    expect(YollarDtoSemasi.parse(r)).toEqual(r);
+    const y = r.yollar.find((x) => x.id === id)!;
+    expect(Object.keys(y).sort()).toEqual(YOL_ALANLARI); // sözleşme alanları aynı (d)
+    return y;
+  };
+  const B_KOSUL_EN = 'Finish “PA2 lesson” in Path A to open — a loss counts too';
+  const B_KOSUL_TR = 'Yol A yolunda “PA2 dersi” seferini bitir — zararla bitmek de sayılır';
+  const USTALIK_KOSUL = 'Finish “PB2 lesson” in Path B to open — a loss counts too';
+
+  it('(1) kendi kapanışı bitmiş + önceki bitmemiş → açık (BITTI ve IFLAS; VOID açmaz); zincir: sonraki yol da açılır (KARAR 31)', async () => {
+    const u = await kullanici('k164a');
+    await seferSonu((await sefer(u, 'PB2', 'VOID')).id, {}, F2);
+    expect(await yolu(u, 'yol-b')).toMatchObject({ kilitli: true, kosul: B_KOSUL_EN, biten: 0 });
+    await seferSonu((await sefer(u, 'PB2', 'BITTI')).id, {}, F2);
+    expect(await yolu(u, 'yol-b')).toMatchObject({ kilitli: false, kosul: null, biten: 1, yayindaki: 2, dersler: [{ id: 'PB1', oyuncuDurumu: 'acik' }, { id: 'PB2', oyuncuDurumu: 'bitti' }] });
+    expect(await yolu(u, 'yol-c')).toMatchObject({ kilitli: false, kosul: null });
+    expect(await yolu(u, 'yol-a')).toMatchObject({ kilitli: false, biten: 0 }); // ilk yol her zaman açık; PA2 hâlâ önerilen sıra
+
+    const v = await kullanici('k164a2');
+    await seferSonu((await sefer(v, 'PC1', 'IFLAS')).id, {}, F2); // kâr şartı yok
+    expect(await yolu(v, 'yol-c')).toMatchObject({ kilitli: false, kosul: null, biten: 1 });
+    expect(await yolu(v, 'yol-b')).toMatchObject({ kilitli: true, kosul: B_KOSUL_EN, biten: 0 });
+
+    // Fikstür IC: yol-d'nin öncesi (yol-c) yayında değil — kendi kapanışı (PD1) bitince açılır.
+    const w = await kullanici('k164a3');
+    expect(await yolu(w, 'yol-d', 'en', IC)).toMatchObject({ kilitli: true, kosul: "Opens after Path C closes — its closing campaign isn't live yet" });
+    await seferSonu((await sefer(w, 'PD1', 'BITTI')).id, {}, IC);
+    expect(await yolu(w, 'yol-d', 'en', IC)).toMatchObject({ kilitli: false, kosul: null, biten: 1 });
+  });
+
+  it('(2) ikisi de bitmemiş, yolun başka dersi bitmiş → kilitli, `biten` gerçek sayı, koşul cümlesi aynen (EN/TR)', async () => {
+    const u = await kullanici('k164b');
+    await seferSonu((await sefer(u, 'PB1', 'BITTI')).id, {}, F2);
+    expect(await yolu(u, 'yol-b')).toMatchObject({ kilitli: true, kosul: B_KOSUL_EN, biten: 1, yayindaki: 2, dersler: [{ id: 'PB1', oyuncuDurumu: 'bitti' }, { id: 'PB2', oyuncuDurumu: 'acik' }] });
+    expect((await yolu(u, 'yol-b', 'tr')).kosul).toBe(B_KOSUL_TR);
+    // Dersler serbest: kilitli yolun kapanış dersi oynanabilir.
+    await expect(dersKilidi(u, 'PB2', 'en', F2)).resolves.toEqual({ kilitli: false, kosul: null });
+  });
+
+  it('(3) önceki yolun kapanışı bitmiş → açık (bugünkü kural aynen)', async () => {
+    const u = await kullanici('k164c');
+    await seferSonu((await sefer(u, 'PA2', 'BITTI')).id, {}, F2);
+    expect(await yolu(u, 'yol-b')).toMatchObject({ kilitli: false, kosul: null, biten: 0 });
+    expect(await yolu(u, 'yol-c')).toMatchObject({ kilitli: true, kosul: 'Finish “PB2 lesson” in Path B to open — a loss counts too' });
+  });
+
+  it('(4) ustalık ve ödül regresyonu: ustalık yalnız onKosul yolunun KAPANIŞIYLA (yolun açık olması değil); sefer sonu aynı', async () => {
+    const u = await kullanici('k164d');
+    const ust = async () => (await trainYollar(u, 'en', F2)).ustalik;
+    // PC1 (yol-c kendi kapanışı) → yol-c açık, ustalık KAPALI.
+    expect(await seferSonu((await sefer(u, 'PC1', 'BITTI')).id, {}, F2)).toEqual({ sayildi: true, bitenSefer: 1 });
+    expect(await yolu(u, 'yol-c')).toMatchObject({ kilitli: false });
+    expect(await ust()).toEqual({ acik: false, kosul: USTALIK_KOSUL, yayindakiDers: 1 });
+    // PA2 → yol-b önceki kapanışla AÇIK, ustalık yine KAPALI (onKosul yol-b'nin kapanışı PB2 bitmedi).
+    await seferSonu((await sefer(u, 'PA2', 'BITTI')).id, {}, F2);
+    expect(await yolu(u, 'yol-b')).toMatchObject({ kilitli: false });
+    expect(await ust()).toEqual({ acik: false, kosul: USTALIK_KOSUL, yayindakiDers: 1 });
+    await expect(dersKilidi(u, 'PM1', 'en', F2)).resolves.toEqual({ kilitli: true, kosul: USTALIK_KOSUL });
+    // PB2 → ustalık açık (bugünkü ölçüt).
+    await seferSonu((await sefer(u, 'PB2', 'IFLAS')).id, {}, F2);
+    expect(await ust()).toEqual({ acik: true, kosul: null, yayindakiDers: 1 });
+    await expect(dersKilidi(u, 'PM1', 'en', F2)).resolves.toEqual({ kilitli: false, kosul: null });
+    // Rozet alanı tablodan (bu tabloda yol rozeti yok → null); kilitten bağımsız.
+    for (const id of ['yol-a', 'yol-b', 'yol-c']) expect((await yolu(u, id)).rozet).toBeNull();
   });
 });
 
