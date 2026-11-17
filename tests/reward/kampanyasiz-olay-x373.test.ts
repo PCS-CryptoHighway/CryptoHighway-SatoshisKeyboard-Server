@@ -24,6 +24,8 @@
  *       dönerken araya USER_CREATED girip satırı açarsa iş «pencere kapandı»
  *       DEĞİL, yarış sayılır: fırlatır (yeniden dener), uyarı kaydı yok.
  *  S1 — bitiş günü dahil (`endDate == bugün`): son gün ödülü YAZILIR.
+ *  Y4 — 1 günlük kampanya + TOCTOU: taze satırın `endDate`i BUGÜN; «kapandı»
+ *       sayımı `lt` (bugün hariç) olmalı, `lte` olsaydı ödül kaybolurdu.
  */
 import prisma from '../../src/core/config/db';
 import logger from '../../src/core/config/logger';
@@ -46,6 +48,7 @@ const YARIS = 'x373_race_user_000000000001';
 const YARIS_ILKN = 'x373_race_firstn_user_00001';
 const YARIS_TOCTOU = 'x373_race_toctou_user_00001';
 const SON_GUN = 'x373_last_day_user_00000001';
+const TEK_GUN = 'x373_one_day_campaign_user1';
 
 const GUN = 24 * 60 * 60 * 1000;
 const bugun = () => {
@@ -282,5 +285,37 @@ describe('denetim tur 15 · pencere sınırı ve TOCTOU', () => {
     const gun7 = await prisma.userRewardProgress.findFirstOrThrow({ where: { userId: SON_GUN, dayIndex: 7 } });
     expect(gun7.claimedAt).not.toBeNull();
     expect(yoklukKayitlari(uyari, SON_GUN)).toHaveLength(0);
+  });
+});
+
+describe('denetim tur 15 delta · 1 günlük kampanya', () => {
+  it('Y4 — 1 günlük kampanyada TOCTOU: taze satır (başlangıç = bitiş = bugün) «kapandı» sayılmaz, iş FIRLATIR', async () => {
+    // findActiveNewUserRewardCampaign en yeni aktif NEW_USER_DAILY'yi seçer → bu kampanya.
+    const tekGun = await prisma.rewardCampaign.create({
+      data: { name: 'TEST · X373 One Day', type: 'NEW_USER_DAILY', isActive: true, durationDays: 1 },
+    });
+    await prisma.rewardDailyTask.create({
+      data: { campaignId: tekGun.id, dayIndex: 1, taskType: 'LOGIN_ONCE', rewardUsd: 5 },
+    });
+    await kullanici(TEK_GUN, false);
+    const ilkArama = jest.spyOn(prisma.userRewardCampaign, 'findFirst');
+    ilkArama.mockImplementationOnce((async () => {
+      await handleRewardEvent({ type: 'USER_CREATED', userId: TEK_GUN });
+      return null;
+    }) as never);
+    try {
+      const e = await hata(handleRewardEvent({ type: 'USER_LOGIN', userId: TEK_GUN }));
+
+      const satir = await prisma.userRewardCampaign.findFirstOrThrow({
+        where: { userId: TEK_GUN, campaignId: tekGun.id },
+      });
+      expect(satir.startDate.getTime()).toBe(bugun().getTime());
+      expect(satir.endDate.getTime()).toBe(bugun().getTime());
+      expect((e as { details?: { error?: Error } } | null)?.details?.error?.message).toMatch(/not found yet/);
+      expect(yoklukKayitlari(uyari, TEK_GUN)).toHaveLength(0);
+    } finally {
+      ilkArama.mockRestore();
+      await prisma.rewardCampaign.update({ where: { id: tekGun.id }, data: { isActive: false } });
+    }
   });
 });

@@ -9,10 +9,11 @@ m07-kayit-uyari-degil-debug	ÖLDÜ
 m08-pencere-kurali-her-satira-bakar	ÖLDÜ
 m09-yaris-hatasi-yeniden-denenmez	ÖLDÜ
 mA-pencere-sayimi-pencereye-bakmaz (TOCTOU)	ÖLDÜ
+mA2-pencere-sayimi-bugunu-de-sayar (1 gunluk kampanya)	ÖLDÜ
 mB-herhangi-aktif-kampanya-yeter	ÖLDÜ
 mC-bitis-gunu-haric	ÖLDÜ
 m17-her-deneme-error (eski kayit)	ÖLDÜ
 m18-son-deneme-bir-eksik	ÖLDÜ
 m19-unrecoverable-son-sayilmaz	ÖLDÜ
 m20-son-deneme-warn	ÖLDÜ
-öldü 16 / 16
+öldü 17 / 17
