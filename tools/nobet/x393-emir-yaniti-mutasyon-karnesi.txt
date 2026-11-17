@@ -1,0 +1,24 @@
+X393 emir yanıtı mutasyon karnesi · taban d1df03a2 · 2026-11-17
+Hedef: tests/leverage/x393-emir-yaniti + tests/leverage/klasik-sk1-acilis (bash scripts/test-izole.sh, --runInBand)
+Çapalar önce derlendi: --derle 9/9 DERLENDİ (tsc --noEmit)
+
+m01-teminat-buyukluktan ÖLDÜ 10s | E1 — LIMIT emri: oluşturma ve liste iOS Order alanlarını taşır; E2 — MARKET emri; E3 — iptal edilmiş emir; E5 — pozisyon yanıtı aynı yardımcıdan, değerler aynı
+m02-buyukluk-teminattan ÖLDÜ 11s | E1 — LIMIT emri: oluşturma ve liste iOS Order alanlarını taşır; E2 — MARKET emri; E3 — iptal edilmiş emir; E5 — pozisyon yanıtı aynı yardımcıdan, değerler aynı
+m03-kaldirac-yok ÖLDÜ 24s | E1 — LIMIT emri: oluşturma ve liste iOS Order alanlarını taşır; E2 — MARKET emri; E3 — iptal edilmiş emir; E5 — pozisyon yanıtı aynı yardımcıdan, değerler aynı; K10 — 1.3 cevabı geriye uyumlu
+m04-price-yine-silinir ÖLDÜ 12s | E1 — LIMIT emri: oluşturma ve liste iOS Order alanlarını taşır; E2 — MARKET emri; E3 — iptal edilmiş emir; K10 — 1.3 cevabı geriye uyumlu
+m05-emirde-esleme-yok ÖLDÜ 10s | E1 — LIMIT emri: oluşturma ve liste iOS Order alanlarını taşır; E2 — MARKET emri; E3 — iptal edilmiş emir; K10 — 1.3 cevabı geriye uyumlu
+m06-iptal-yanitina-uydurma-sifir ÖLDÜ 19s | E3 — iptal edilmiş emir
+m07-cancelledAt-hep-null ÖLDÜ 25s | E3 — iptal edilmiş emir
+m08-liste-sahip-filtresi-yok ÖLDÜ 15s | E3 — iptal edilmiş emir; E4 — yetki: başka oyuncunun emri görünmez, iptal edilemez
+m09-pozisyonda-esleme-yok ÖLDÜ 11s | E5 — pozisyon yanıtı aynı yardımcıdan, değerler aynı
+---
+m01-teminat-buyukluktan: ÖLDÜ
+m02-buyukluk-teminattan: ÖLDÜ
+m03-kaldirac-yok: ÖLDÜ
+m04-price-yine-silinir: ÖLDÜ
+m05-emirde-esleme-yok: ÖLDÜ
+m06-iptal-yanitina-uydurma-sifir: ÖLDÜ
+m07-cancelledAt-hep-null: ÖLDÜ
+m08-liste-sahip-filtresi-yok: ÖLDÜ
+m09-pozisyonda-esleme-yok: ÖLDÜ
+ÖLDÜ 9/9
