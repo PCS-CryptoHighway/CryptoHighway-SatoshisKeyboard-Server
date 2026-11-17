@@ -140,7 +140,7 @@ MUTASYONLAR = [
     ("M31 TR OMEGATSU en az 2x", TR_TOHUM, "kadar katlanır, en az 1x.", "kadar katlanır, en az 2x.", SEED_T, r"S6 —"),
     ("M32 TR FIRE noktalı ondalık", TR_TOHUM, "0,1 sn'de bir +1 kombo", "0.1 sn'de bir +1 kombo", SEED_T, r"S6 —"),
     ("M33 capFull.hxp score geri", GUN, "devam ediyor: skor, Sanal", "devam ediyor: score, Sanal", DUSUS_T, r"D2 —"),
-    ("M34 onaylı sefer baytı", SEFER, "Sefere yollayacak parça yok. Yol yalnız", "Sefere yollayacak parça yok! Yol yalnız", ONAY_T, r"O1 — #11"),
+    ("M34 onaylı sefer baytı", SEFER, "Gönderecek teçhizat yok. Yol yalnız", "Gönderecek teçhizat yok! Yol yalnız", ONAY_T, r"O1 — #11"),  # Onay 293 (çapa f546f1fc'de de bayattı: «parça»)
     ("M35 onaylı HAFTA trSaat", GUN, "trSaat: \"Pazartesi 00:00 UTC'de döner.\"", "trSaat: \"Pazartesi günü 00:00 UTC'de döner.\"",
      ONAY_T, r"O1 — #9"),
     ("M36 onaylı ATACK TR", TR_TOHUM, "başına +1 kombo taşır.'", "başına +1 kombo taşır!'", ONAY_T, r"O1 — #4"),
