@@ -2166,12 +2166,12 @@ export const DUZELTMELER = {
         once: [
           'Spent on Ranked batteries, scroll and cosmetic packs, and minting items as NFTs.',
           'Spent H2O isn’t burned: it returns to the treasury and is sold again or paid out as Fun rewards. Network fees and NFT mint costs go to the company.',
-          'Earned from Fun module leaderboards, purchases, the starter pack and the launch Rewards Hub campaign.',
+          'Earned from Fun module leaderboards, purchases, the starter pack and the launch rewards in the Rewards Hub.',
         ],
         sonra: [
           'Spent today on scroll and cosmetic packs. Design, not in the game yet: Ranked batteries and minting items as NFTs.',
           'Design, not in the game yet: spent H2O returning to the treasury to be sold again or paid out as Fun rewards, with network fees and NFT mint costs going to the company.',
-          'Earned today from the starter pack (40 H2O), the daily cutoff’s Fun and Arcade boards, rewarded ads (2 H2O, up to 3 a day) and App Store purchases of three bundles. Design, not in the game yet: the other Fun module boards and the launch Rewards Hub campaign.',
+          'Earned today from the starter pack (40 H2O), the daily cutoff’s Fun and Arcade boards, rewarded ads (2 H2O, up to 3 a day) and App Store purchases of three bundles. Design, not in the game yet: the other Fun module boards and the launch rewards in the Rewards Hub.',
         ],
       },
       prototip: {

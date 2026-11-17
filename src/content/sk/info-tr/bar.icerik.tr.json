@@ -32,7 +32,7 @@
    "nasil": [
     "Bugün Scroll ve kozmetik paketlerine harcanır. Tasarım, henüz oyunda değil: Ranked bataryaları ve eşyaların zincirde basımı.",
     "Tasarım, henüz oyunda değil: harcanan H2O'nun hazineye dönüp yeniden satılması ya da Fun ödülü olarak ödenmesi; ağ ücretleri ve zincirde basım maliyetinin şirkete gitmesi.",
-    "Bugün başlangıç paketinden (40 H2O), günlük kesimin Fun ve Arcade tablolarından, ödüllü reklamdan (2 H2O, günde en çok 3) ve App Store satın almalarından (üç paket) kazanılır. Tasarım, henüz oyunda değil: öteki Fun modülü tabloları ve lansmanın Rewards Hub kampanyası."
+    "Bugün başlangıç paketinden (40 H2O), günlük kesimin Fun ve Arcade tablolarından, ödüllü reklamdan (2 H2O, günde en çok 3) ve App Store satın almalarından (üç paket) kazanılır. Tasarım, henüz oyunda değil: öteki Fun modülü tabloları ve lansmanın Rewards Hub'daki ödülleri."
    ],
    "prototip": "Oyun sunucusunda yüzde birlerle tutulan, iki ondalıkla gösterilen oyun içi bir bakiye, örneğin 1,25 H2O: başlangıç paketi 40 H2O ekler; günlük kesim, ödüllü reklam ve App Store satın almaları ekler; Scroll ve kozmetik paketleri harcar, H2O ile açılan paket H2O ile geri satılır. Hesabında kalır: öteki oyunculara ya da Item Terminal'de satılamaz. Solana token sürümü henüz oyunda değil.",
    "dengeler": [

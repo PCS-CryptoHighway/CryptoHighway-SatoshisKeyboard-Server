@@ -40,7 +40,7 @@
    "nasil": [
     "Spent today on scroll and cosmetic packs. Design, not in the game yet: Ranked batteries and minting items as NFTs.",
     "Design, not in the game yet: spent H2O returning to the treasury to be sold again or paid out as Fun rewards, with network fees and NFT mint costs going to the company.",
-    "Earned today from the starter pack (40 H2O), the daily cutoff's Fun and Arcade boards, rewarded ads (2 H2O, up to 3 a day) and App Store purchases of three bundles. Design, not in the game yet: the other Fun module boards and the launch Rewards Hub campaign."
+    "Earned today from the starter pack (40 H2O), the daily cutoff's Fun and Arcade boards, rewarded ads (2 H2O, up to 3 a day) and App Store purchases of three bundles. Design, not in the game yet: the other Fun module boards and the launch rewards in the Rewards Hub."
    ],
    "prototip": "An in-game balance on the game server, kept in hundredths and shown with two decimals, like 1.25 H2O: the starter pack adds 40 H2O; the daily cutoff, rewarded ads and App Store purchases add more; scroll and cosmetic packs spend it, and a pack opened with H2O sells back in H2O. It stays in your account: it can't be sold to other players or on the Item Terminal. The Solana token isn't in the game yet.",
    "urun": "On-chain SPL token with mint and freeze authority removed. The treasury program can be updated now and is locked once revenue arrives.",
