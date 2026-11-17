@@ -22,6 +22,7 @@
  "hata.yok": "O pozisyon artık yok.",
  "hata.ag": "Sunucuya ulaşılamadı.",
  "hata.teminat": "Önce teminat gir",
+ "hata.sayi": "Düz bir sayı gir — binlik ayırıcı yok, sembol yok.",
  "markets": "PİYASALAR",
  "yeniPozisyon": "YENİ POZİSYON · {{p1}} · {{p2}}",
  "taraf": "TARAF",

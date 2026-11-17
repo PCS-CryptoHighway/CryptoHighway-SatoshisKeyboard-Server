@@ -22,6 +22,7 @@
  "hata.yok": "That position is gone.",
  "hata.ag": "Could not reach the server.",
  "hata.teminat": "Enter a margin first",
+ "hata.sayi": "Enter a plain number — no commas, no symbols.",
  "markets": "MARKETS",
  "yeniPozisyon": "NEW POSITION · {{p1}} · {{p2}}",
  "taraf": "SIDE",

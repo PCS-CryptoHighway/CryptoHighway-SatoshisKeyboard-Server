@@ -39,11 +39,11 @@ describe('X288c · Onay 286 sözleri', () => {
     expect(TR_T['hata.teminat']).toBe('Önce teminat gir');
   });
 
-  test('S4 sayım ve yer tutucu ilanı', () => {
-    expect(I18N.grup.terminal).toBe(133);
+  test('S4 sayım ve yer tutucu ilanı (X404 · Onay 296 `hata.sayi`: terminal 133 → 134)', () => {
+    expect(I18N.grup.terminal).toBe(134);
     expect(I18N.grup.rozet).toBe(7);
-    expect(Object.keys(EN_T)).toHaveLength(133);
-    expect(Object.keys(TR_T)).toHaveLength(133);
+    expect(Object.keys(EN_T)).toHaveLength(134);
+    expect(Object.keys(TR_T)).toHaveLength(134);
     expect(Object.keys(EN_R)).toHaveLength(7);
     expect(I18N.anahtar).toBe(Object.values(I18N.grup as Record<string, number>).reduce((a, b) => a + b, 0));
     for (const k of ['terminal:k.toplamDipnot', 'rozet:cevrimdisiSayisi']) expect(I18N.yerTutucu[k]).toEqual({ en: ['%@'], tr: ['%@'] });
