@@ -360,7 +360,7 @@ const processRewardTask = async (
   if (!userCampaign) {
     // X373 (2026-11-17): yeniden deneme YALNIZ gerçek yarışta. Kampanya satırı
     // hiçbir yeniden denemeyle doğmayacaksa iş hatasız kapanır, iz bırakır.
-    const neden = await kampanyaninYoklukNedeni(userId);
+    const neden = await kampanyaninYoklukNedeni(userId, today);
     if (neden) {
       logger.warn('reward.process.no_campaign_for_user', {
         userId,
@@ -543,11 +543,20 @@ export type KampanyaYoklukNedeni =
 
 export const kampanyaninYoklukNedeni = async (
   userId: string,
+  today: Date,
 ): Promise<KampanyaYoklukNedeni | null> => {
   // Satır açma yolu bu kullanıcı için zaten koştu (satır kişi başına bir kez
-  // açılır); bugün geçerli değilse pencere bitmiş ya da kapanmıştır.
+  // açılır) VE penceresi GERÇEKTEN bitti (`endDate < bugün` UTC; bitiş günü
+  // dahildir). 🔴 TOCTOU (denetim tur 15, 2a): bugün geçerli satır araması ile
+  // bu sayım iki ayrı sorgu; arada `createUserRewardCampaignForUser` commit
+  // olursa taze satır «kapandı» sayılıp 1. gün ödülü kaybolurdu. Taze satırın
+  // `endDate`i ≥ bugün → sayılmaz → yarış dalı → yeniden dener, bulur, öder.
   const gunlukSatiri = await prisma.userRewardCampaign.count({
-    where: { userId, campaign: { type: RewardCampaignType.NEW_USER_DAILY } },
+    where: {
+      userId,
+      campaign: { type: RewardCampaignType.NEW_USER_DAILY },
+      endDate: { lt: today },
+    },
   });
   if (gunlukSatiri > 0) return 'CAMPAIGN_WINDOW_CLOSED';
 

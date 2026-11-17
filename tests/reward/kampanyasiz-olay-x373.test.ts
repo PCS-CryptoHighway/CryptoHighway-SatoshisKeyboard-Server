@@ -20,6 +20,10 @@
  *       uyarı kaydı yok.
  *  Y2 — yarış çözülünce (USER_CREATED koştu) aynı olay ödülü YAZAR: ilerleme
  *       talep edilmiş, `DAILY_REWARD_CLAIM` hareketi, claim bildirimi.
+ *  Y3 — TOCTOU (denetim tur 15, 2a): bugün geçerli satır araması `null`
+ *       dönerken araya USER_CREATED girip satırı açarsa iş «pencere kapandı»
+ *       DEĞİL, yarış sayılır: fırlatır (yeniden dener), uyarı kaydı yok.
+ *  S1 — bitiş günü dahil (`endDate == bugün`): son gün ödülü YAZILIR.
  */
 import prisma from '../../src/core/config/db';
 import logger from '../../src/core/config/logger';
@@ -40,6 +44,8 @@ const MISAFIR = 'x373_guest_user_00000000001';
 const YOK = 'x373_missing_user_0000000001';
 const YARIS = 'x373_race_user_000000000001';
 const YARIS_ILKN = 'x373_race_firstn_user_00001';
+const YARIS_TOCTOU = 'x373_race_toctou_user_00001';
+const SON_GUN = 'x373_last_day_user_00000001';
 
 const GUN = 24 * 60 * 60 * 1000;
 const bugun = () => {
@@ -164,7 +170,11 @@ describe('kampanya satırı hiçbir yeniden denemeyle doğmayacak → iş hatas�
     expect(await prisma.userRewardCampaign.count({ where: { userId: YOK } })).toBe(0);
   });
 
-  it('K4 — aktif NEW_USER_DAILY kampanya yok: hatasız, NO_ACTIVE_CAMPAIGN kaydı', async () => {
+  it('K4 — aktif NEW_USER_DAILY kampanya yok (aktif FIRST_N olsa da): hatasız, NO_ACTIVE_CAMPAIGN kaydı', async () => {
+    // Satırı açan yol yalnız NEW_USER_DAILY'ye bakar; aktif bir FIRST_N onu doğurmaz.
+    await prisma.rewardCampaign.create({
+      data: { name: 'TEST · X373 First N (K4)', type: 'FIRST_N_USERS', isActive: true, maxParticipants: 10_000 },
+    });
     await prisma.rewardCampaign.update({ where: { id: gunluk }, data: { isActive: false } });
     try {
       await expect(handleRewardEvent({ type: 'ORDER_CREATED', userId: YARIS })).resolves.toBeUndefined();
@@ -224,5 +234,50 @@ describe('gerçek yarış → yeniden deneme sürer; çözülünce ödül yazıl
       expect.objectContaining({ userId: YARIS, templateKey: 'daily_reward_claim' }),
     );
     expect(yoklukKayitlari(uyari, YARIS)).toHaveLength(0);
+  });
+});
+
+describe('denetim tur 15 · pencere sınırı ve TOCTOU', () => {
+  it('Y3 — ilk arama null dönerken araya USER_CREATED girer: iş FIRLATIR (yeniden dener), «pencere kapandı» kaydı yok', async () => {
+    await kullanici(YARIS_TOCTOU, false);
+    const ilkArama = jest.spyOn(prisma.userRewardCampaign, 'findFirst');
+    ilkArama.mockImplementationOnce((async () => {
+      // processRewardTask'ın aramasıyla sayım arasında satır açma işlemi commit olur.
+      await handleRewardEvent({ type: 'USER_CREATED', userId: YARIS_TOCTOU });
+      return null;
+    }) as never);
+    try {
+      const e = await hata(handleRewardEvent({ type: 'USER_LOGIN', userId: YARIS_TOCTOU }));
+
+      expect(await prisma.userRewardCampaign.count({ where: { userId: YARIS_TOCTOU, campaignId: gunluk } })).toBe(1);
+      expect((e as { details?: { error?: Error } } | null)?.details?.error?.message).toMatch(/not found yet/);
+      expect(yoklukKayitlari(uyari, YARIS_TOCTOU)).toHaveLength(0);
+    } finally {
+      ilkArama.mockRestore();
+    }
+  });
+
+  it('S1 — bitiş günü bugün (`endDate == bugün`): son gün ödülü yazılır, yokluk kaydı yok', async () => {
+    await kullanici(SON_GUN, false);
+    await createMemoryCore(SON_GUN);
+    const bas = new Date(bugun().getTime() - 6 * GUN);
+    const uc = await prisma.userRewardCampaign.create({
+      data: { userId: SON_GUN, campaignId: gunluk, status: 'ACTIVE', startDate: bas, endDate: bugun() },
+    });
+    await prisma.userRewardProgress.createMany({
+      data: Array.from({ length: 7 }, (_, i) => ({
+        userId: SON_GUN,
+        campaignId: gunluk,
+        userCampaignId: uc.id,
+        dayIndex: i + 1,
+        date: new Date(bas.getTime() + i * GUN),
+      })),
+    });
+
+    await expect(handleRewardEvent({ type: 'USER_LOGIN', userId: SON_GUN })).resolves.toBeUndefined();
+
+    const gun7 = await prisma.userRewardProgress.findFirstOrThrow({ where: { userId: SON_GUN, dayIndex: 7 } });
+    expect(gun7.claimedAt).not.toBeNull();
+    expect(yoklukKayitlari(uyari, SON_GUN)).toHaveLength(0);
   });
 });
