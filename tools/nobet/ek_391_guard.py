@@ -174,7 +174,7 @@ gold Gold GOLD KEYS KEY H2O
 Satoshi SATOSHI Binance Jupiter Solana Bitcoin Hyperliquid TradingView Charts CryptoHighway CRYPTOHIGHWAY
 CryptoTerminal CryptoMarket iOS ProMotion Web Ethereum Commander BTC ETH SOL USDC JUP PAXG Taleb Dalio Buffett Play
 Bitget OKX Apple Google Firebase Kora AAPLB NVDAB SPCX Predict Studio Lock Reown MCP
-Perps Mobile GitHub CoinGecko CoinDesk Tensor Swap Phantom Core Android Defiant
+Perps Mobile GitHub CoinGecko CoinDesk Tensor Swap Phantom Core Android Defiant Hub
 LFA LFK NFT AI API UTC PnL PNL SL TP HXP RP EN TR T1 T9 M0 APS USDT XP ATR JSON
 """)
 # CINS — İngilizce cins isim: ek almaz, dalga 2'ye dek `ek391_taban.txt`de donar (121 b · 123 a/b; Restore · master 123 d).
