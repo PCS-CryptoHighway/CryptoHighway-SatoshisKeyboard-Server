@@ -1,11 +1,14 @@
-import { Prisma, RewardTaskType, UserRewardStatus, NotificationTopic, MemoryCoreTransactionType } from '@prisma/client';
+import { Prisma, RewardCampaignType, RewardTaskType, UserRewardStatus, NotificationTopic, MemoryCoreTransactionType } from '@prisma/client';
 import { UnrecoverableError } from 'bullmq';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { prismaProblems } from '../../utils/problems';
 import { HttpError } from '../../core/types/error';
 import { RewardEventPayload } from './reward.types';
-import { createUserRewardCampaignForUser } from './campaign/reward.campaign.service';
+import {
+  createUserRewardCampaignForUser,
+  findActiveNewUserRewardCampaign,
+} from './campaign/reward.campaign.service';
 import { depositFunds } from '../memoryCore/memoryCore.service';
 import { REWARD_TASK_STRATEGIES } from './reward.strategy.map';
 import { RewardTaskParams } from './reward.strategy.types';
@@ -355,6 +358,18 @@ const processRewardTask = async (
   });
 
   if (!userCampaign) {
+    // X373 (2026-11-17): yeniden deneme YALNIZ gerçek yarışta. Kampanya satırı
+    // hiçbir yeniden denemeyle doğmayacaksa iş hatasız kapanır, iz bırakır.
+    const neden = await kampanyaninYoklukNedeni(userId);
+    if (neden) {
+      logger.warn('reward.process.no_campaign_for_user', {
+        userId,
+        taskType: requiredTaskType,
+        reason: neden,
+        not: 'ödül yazılmadı — yeniden deneme bu satırı doğurmaz',
+      });
+      return;
+    }
     logger.debug('reward.process.skip_no_active_campaign', { userId });
     throw new Error('User campaign not found yet, retrying...');
   }
@@ -501,6 +516,48 @@ const processRewardTask = async (
       amountUsd: rewardAmount.toString(),
     },
   });
+};
+
+/**
+ * X373 (2026-11-17) — bugün geçerli kampanya satırı yokken: YARIŞ mı, YOKLUK mu?
+ *
+ * Görülen (yerel canlı worker, 11-16/17): 7 günlük penceresi 11-07'de bitmiş
+ * test hesabının her emri `User campaign not found yet, retrying...` ile beş
+ * kez 500 sınıfı hata verip düşüyordu; başarılı tek ödül işi yoktu. Resmi
+ * CH'de de aynı (`7dd13280`): üretimde penceresi biten HER kullanıcı.
+ *
+ * Yeniden denemenin tek gerekçesi: `USER_CREATED` işi kampanya satırını
+ * worker'da (concurrency 10) AYRI bir işte açar; aynı kullanıcının ilk olayı
+ * ondan önce koşabilir. Satırı açan tek fonksiyon
+ * `createUserRewardCampaignForUser`, iki çağıranı var: `handleUserCreated`
+ * (misafir değilse) ve `handleGuestLinked` (bağlanma anında, istek içinde
+ * beklenerek). Buna göre satır yeniden denemeyle ANCAK şu hâlde doğabilir:
+ * kullanıcı var · misafir değil · aktif NEW_USER_DAILY kampanya var · kişinin
+ * hiç NEW_USER_DAILY satırı yok. Öteki her hâlin nedeni döner (null = yarış).
+ */
+export type KampanyaYoklukNedeni =
+  | 'CAMPAIGN_WINDOW_CLOSED'
+  | 'USER_NOT_FOUND'
+  | 'GUEST'
+  | 'NO_ACTIVE_CAMPAIGN';
+
+export const kampanyaninYoklukNedeni = async (
+  userId: string,
+): Promise<KampanyaYoklukNedeni | null> => {
+  // Satır açma yolu bu kullanıcı için zaten koştu (satır kişi başına bir kez
+  // açılır); bugün geçerli değilse pencere bitmiş ya da kapanmıştır.
+  const gunlukSatiri = await prisma.userRewardCampaign.count({
+    where: { userId, campaign: { type: RewardCampaignType.NEW_USER_DAILY } },
+  });
+  if (gunlukSatiri > 0) return 'CAMPAIGN_WINDOW_CLOSED';
+
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { isGuest: true } });
+  if (!user) return 'USER_NOT_FOUND';
+  if (user.isGuest === true) return 'GUEST';
+
+  if (!(await findActiveNewUserRewardCampaign())) return 'NO_ACTIVE_CAMPAIGN';
+
+  return null;
 };
 
 const startOfUtcDay = (d: Date) => {

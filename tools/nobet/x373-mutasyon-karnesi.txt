@@ -1,0 +1,15 @@
+rc=0
+m09-yaris-hatasi-yeniden-denenmez ÖLDÜ
+---
+m01-yokluk-dali-yok (eski davranis: hep yeniden dene)	ÖLDÜ
+m02-pencere-bitti-kurali-yok	ÖLDÜ
+m03-misafir-kurali-yok	ÖLDÜ
+m04-kullanici-yok-kurali-yok	ÖLDÜ
+m05-aktif-kampanya-yok-kurali-yok	ÖLDÜ
+m06-yaris-de-yutulur	ÖLDÜ
+m07-kayit-uyari-degil-debug	ÖLDÜ
+m08-pencere-kurali-her-satira-bakar	ÖLDÜ
+m09-yaris-hatasi-yeniden-denenmez	ÖLDÜ
+öldü 9 / 9
+
+[exited with code 0]
