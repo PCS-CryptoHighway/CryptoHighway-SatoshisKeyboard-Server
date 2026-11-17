@@ -49,8 +49,8 @@ MUTASYONLAR = [
      "throw new HttpError(422, SEFER_METINLERI.tuketilirRetEn, undefined, 'SEFER_TUKETILIR');",
      "throw new HttpError(422, 'The road takes only what you won', undefined, 'SEFER_TUKETILIR');", {"410"}),
     ("M5", "TR ret baytı değişir (onay 96 çapası)", ICERIK,
-     "tuketilirRetTr: 'Harcanan eşya sefere girmez. Yol yalnız teçhizat alır.',",
-     "tuketilirRetTr: 'Harcanan eşya sefere girmez.',", {"410"}),
+     "tuketilirRetTr: 'Harcanan eşya gönderilmez. Yol yalnız teçhizat alır.',",
+     "tuketilirRetTr: 'Harcanan eşya gönderilmez.',", {"410"}),
     ("C1", "KONTROL: kapı yorumu değişir (davranış-nötr)", SERVIS,
      "// 🔴 YOL YALNIZ TEÇHİZAT ALIR (KARAR 125).", "// 🔴 YOL YALNIZ TEÇHİZAT ALIR (KARAR 125; kontrol).", set()),
 ]

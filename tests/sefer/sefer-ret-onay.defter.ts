@@ -9,7 +9,7 @@
 export const SEFER_RET_ONAYLI: Readonly<Record<string, { muhur: string; onay: number }>> = {
   // KARAR 131 (c) baytı «Spent items …»; onay 102 (`DENETIM-TR-ONAY-102-SEFER-EN-2026-10-23.md`) ONAY.
   tuketilirRetEn: { muhur: 'a9a3aebf7075', onay: 102 },
-  tuketilirRetTr: { muhur: '0acbec56fbb5', onay: 96 },
+  tuketilirRetTr: { muhur: '4cdcb2126c77', onay: 293 },
   techizatDegilRetEn: { muhur: 'ccd4baab015b', onay: 96 },
   techizatDegilRetTr: { muhur: '6a32465ed1a5', onay: 96 },
 };

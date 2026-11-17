@@ -120,7 +120,7 @@ describe('Blok 410 · Sefer kapısı tüketilen eşyayı reddeder (KARAR 125)', 
 
   it('T5 ret metni tek kaynak: mesaj = tuketilirRetEn; EN/TR baytları (onay 96)', async () => {
     expect(SEFER_METINLERI.tuketilirRetEn).toBe('Spent items do not go out. The road takes only gear.');
-    expect(SEFER_METINLERI.tuketilirRetTr).toBe('Harcanan eşya sefere girmez. Yol yalnız teçhizat alır.');
+    expect(SEFER_METINLERI.tuketilirRetTr).toBe('Harcanan eşya gönderilmez. Yol yalnız teçhizat alır.');
     const u = await oyuncu('m');
     const gold = await basicKalem('GOLD');
     const row = await prisma.userItem.create({

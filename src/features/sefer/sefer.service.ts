@@ -289,7 +289,7 @@ export async function seferTopla(
   simdi = new Date(),
 ): Promise<SeferToplamaSonucu> {
   const sefer = await prisma.sefer.findFirst({ where: { id: seferId, userId } });
-  if (!sefer) throw new HttpError(404, 'Sefer not found', undefined, 'SEFER_YOK');
+  if (!sefer) throw new HttpError(404, 'Outbound not found', undefined, 'SEFER_YOK');
 
   if (sefer.claimedAt) {
     return { seferId, toplandi: false, tekrar: true, odenenP1x: 0 };

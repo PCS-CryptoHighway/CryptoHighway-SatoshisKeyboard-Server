@@ -7,7 +7,7 @@
  * TR «teçhizat». Server kaynak; iOS 395 `soz_395` bu satırı `BEKLER_SERVER` diye tutar, Server inince siler.
  * Bayt orkestranındır (notun A4 önerisi); yazan onaylamaz (KARAR 81 c) → onay 90 okur.
  *
- *   T1 `satinAlinmisRetTr` = «Satın alınmış teçhizat sefere girmez. Yalnız kazandığın gider.»; EN aynen
+ *   T1 `satinAlinmisRetTr` = «Satın alınmış teçhizat gönderilmez. Yalnız kazandığın gider.»; EN aynen
  *   T2 rol taraması: EN eşi gear/equipment/loadout olan TR dize (TS `<ad>Tr|TR` ↔ `<ad>En|EN` · i18n en/tr ·
  *      ⓘ info ↔ info-tr) «parça»/«kurulum» taşımaz. Rol dışı «parça» (piece · part · slice · relic) EN'iyle
  *      ayrışır, sayılmaz (D9: ayrı şey ayrı söz).
@@ -77,7 +77,7 @@ function rolIsabetleri(): string[] {
 
 describe('Blok 400 · KARAR 120 D-3 A4 — Sefer teçhizat rolü', () => {
   it('T1 satinAlinmisRetTr «teçhizat»; EN aynen', () => {
-    expect(SEFER_METINLERI.satinAlinmisRetTr).toBe('Satın alınmış teçhizat sefere girmez. Yalnız kazandığın gider.');
+    expect(SEFER_METINLERI.satinAlinmisRetTr).toBe('Satın alınmış teçhizat gönderilmez. Yalnız kazandığın gider.');
     expect(SEFER_METINLERI.satinAlinmisRetEn).toBe('Bought gear does not go out. Only what you won.');
   });
 

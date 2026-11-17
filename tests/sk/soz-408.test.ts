@@ -7,7 +7,7 @@
  * drop havuzu relic'i dışlar (`lfa.drop.ts` `RELIK_DISLAMA`). Eski EN «a relic dropped in LFA» gerçeğe
  * aykırıydı. Boş hâl iki dilde aynı nesneyi tek sözle anar. Bayt orkestranındır → onay 95 okur.
  *
- *   T1 `bosDurumTr` / `bosDurumEn` = not §3 baytları (sha256[:12] bd509ec9ddc8 / 050ffc249bb3; Blok 417 onay 98 «günlük» düştü)
+ *   T1 `bosDurumTr` / `bosDurumEn` = not §3 baytları (sha256[:12] 4b73738272b8 / 050ffc249bb3; Blok 417 onay 98 «günlük» düştü)
  *   T2 Sefer oyuncu metninde TR «parça» 0, EN «relic» 0 (yorumlar sayılmaz)
  *   T3 400'ün T2 yolu artık boş hâli de görüyor: EN eşi «gear» → rol taramasına girer
  */
@@ -27,11 +27,11 @@ function* dizeler(o: unknown, yol = ''): Generator<[string, string]> {
 
 describe('Blok 408 · KARAR 124 — Sefer nesnesi teçhizat', () => {
   it('T1 bosDurumTr / bosDurumEn not §3 baytları', () => {
-    const tr = "Sefere yollayacak teçhizat yok. Yol yalnız kazandığını alır: LFA'da düşen ya da tablonun ödediği teçhizat.";
+    const tr = "Gönderecek teçhizat yok. Yol yalnız kazandığını alır: LFA'da düşen ya da tablonun ödediği teçhizat.";
     const en = 'Nothing to send out yet. The road takes only what you won — gear dropped in LFA, or gear the board paid you.';
     expect(SEFER_METINLERI.bosDurumTr).toBe(tr);
     expect(SEFER_METINLERI.bosDurumEn).toBe(en);
-    expect(sha12(SEFER_METINLERI.bosDurumTr)).toBe('bd509ec9ddc8');
+    expect(sha12(SEFER_METINLERI.bosDurumTr)).toBe('4b73738272b8');
     expect(sha12(SEFER_METINLERI.bosDurumEn)).toBe('050ffc249bb3');
   });
 

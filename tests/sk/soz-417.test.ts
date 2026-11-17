@@ -6,7 +6,7 @@
  * (10-22 kuralı: defter 0, yeni okuma yok). Boş hâl genel «tablo» der; slot 2 kendi tanımıyla
  * «günlük tablo» der ve KALIR (§D-1, `sefer.hesap.ts` `enIyiSiralama` günlük).
  *
- *   T1 `bosDurumTr` / `bosDurumEn` = onay 98 baytları (sha256[:12] bd509ec9ddc8 / 050ffc249bb3), NFC, ’ 0, NBSP 0
+ *   T1 `bosDurumTr` / `bosDurumEn` = onay 98 baytları (sha256[:12] 4b73738272b8 / 050ffc249bb3), NFC, ’ 0, NBSP 0
  *   T2 boş hâlde TR «günlük» 0 · EN «daily» 0
  *   T3 slot 2 `acilisTr` / `acilisEn` «günlük» / «daily» korunur (D-1)
  */
@@ -18,7 +18,7 @@ const sha12 = (s: string) => createHash('sha256').update(s, 'utf8').digest('hex'
 describe('Blok 417 · onay 98 — Sefer boş hâli «günlük» taşımaz', () => {
   it('T1 onay 98 baytları', () => {
     for (const [v, sha] of [
-      [SEFER_METINLERI.bosDurumTr, 'bd509ec9ddc8'],
+      [SEFER_METINLERI.bosDurumTr, '4b73738272b8'],
       [SEFER_METINLERI.bosDurumEn, '050ffc249bb3'],
     ] as const) {
       expect(sha12(v)).toBe(sha);

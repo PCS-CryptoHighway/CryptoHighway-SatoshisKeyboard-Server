@@ -49,7 +49,7 @@ const ONAYLI: Array<[string, () => unknown, unknown]> = [
   // KARAR 124 (Blok 408): iki «parça» → teçhizat; yeni bayt onay 95 okur.
   // Blok 417: onay 98 §L «günlük» düştü (bd509ec9ddc8).
   ['#11 sefer bosDurumTr', () => anahtar('src/features/sefer/sefer.icerik.ts', 'bosDurumTr'),
-    "Sefere yollayacak teçhizat yok. Yol yalnız kazandığını alır: LFA'da düşen ya da tablonun ödediği teçhizat."],
+    "Gönderecek teçhizat yok. Yol yalnız kazandığını alır: LFA'da düşen ya da tablonun ödediği teçhizat."],
 ];
 
 /** Onay bekleyen 318 satırı. Onay 42 sonrası BOŞ; yeni satır eklenirse buraya girer ve okunur. */

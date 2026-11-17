@@ -111,7 +111,7 @@ export interface IcerikParcasi {
 export const SEFER_KIMLIK = {
   kod: 'SEFER',
   en: 'THE OUTBOUND',
-  tr: 'SEFER',
+  tr: 'GİDİŞ',
   /** Mekaniğin tamamı tek cümlede. Damga — EN kalır. */
   mantra: 'It only pays while it is gone.',
   /** Seçim ekranının yasası. Bedel ısırmıyorsa karar yoktur. */
@@ -336,11 +336,11 @@ export const SEFER_SLOTLARI: readonly SeferSlotu[] = [
  */
 export const SEFER_METINLERI = {
   baslikEn: 'THE OUTBOUND',
-  baslikTr: 'SEFER',
+  baslikTr: 'GİDİŞ',
 
   /** Seçim yüzeyi. */
   gonderEn: 'SEND IT OUT',
-  gonderTr: 'SEFERE YOLLA',
+  gonderTr: 'GÖNDER',
 
   /** Kurulumdan çekilirken gösterilen bedel başlığı — altında gerçek rakamlar. */
   bedelBaslikEn: 'WHAT YOU GIVE UP',
@@ -348,11 +348,11 @@ export const SEFER_METINLERI = {
 
   /** Satın alınmış teçhizat seçilemez — ve sebebi GİZLENMEZ, yazılır (KARAR 120 b; Blok 400). */
   satinAlinmisRetEn: 'Bought gear does not go out. Only what you won.',
-  satinAlinmisRetTr: 'Satın alınmış teçhizat sefere girmez. Yalnız kazandığın gider.',
+  satinAlinmisRetTr: 'Satın alınmış teçhizat gönderilmez. Yalnız kazandığın gider.',
 
   /** Tüketilen eşya (GOLD · scroll) yola çıkmaz — feragati yok, bedeli sıfır olurdu (KARAR 125; Blok 410). */
   tuketilirRetEn: 'Spent items do not go out. The road takes only gear.', // KARAR 131 (c): bedel «spent»; «Consumables» 0
-  tuketilirRetTr: 'Harcanan eşya sefere girmez. Yol yalnız teçhizat alır.', // onay 96 DÜZELT: bu rolün TR sözü «harcanır» (KARAR 57)
+  tuketilirRetTr: 'Harcanan eşya gönderilmez. Yol yalnız teçhizat alır.', // onay 96 DÜZELT: bu rolün TR sözü «harcanır» (KARAR 57) · Onay 293: «sefere girmez» → «gönderilmez» (KARAR 44 b)
 
   /** Teçhizat olmayan eşya (SK kozmetiği · oyunsuz kod) yola çıkmaz (KARAR 124 + 125; Blok 410c). */
   techizatDegilRetEn: 'The road takes only gear.',
@@ -363,11 +363,11 @@ export const SEFER_METINLERI = {
   bosDurumEn:
     'Nothing to send out yet. The road takes only what you won — gear dropped in LFA, or gear the board paid you.',
   bosDurumTr:
-    "Sefere yollayacak teçhizat yok. Yol yalnız kazandığını alır: LFA'da düşen ya da tablonun ödediği teçhizat.",
+    "Gönderecek teçhizat yok. Yol yalnız kazandığını alır: LFA'da düşen ya da tablonun ödediği teçhizat.",
 
   /** Dönüş olayı. */
   donusBaslikEn: 'RETURNED',
-  donusBaslikTr: 'SEFERDEN DÖNDÜ',
+  donusBaslikTr: 'DÖNDÜ',
   donusAltEn: '{saat} hours without it. This is what the absence paid.',
   donusAltTr: '{saat} saat onsuz. Yokluğun ödediği bu.',
   /** Çoğul `one` biçimi (Blok 166; `SEFER_COGUL`): {saat} === 1. TR'de sayıdan sonra ad tekil → TR aynı. */
