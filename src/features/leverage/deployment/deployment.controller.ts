@@ -10,6 +10,7 @@ import {
   sideSemanticsFromHeader,
   withSideFields,
 } from '../sanitize-side';
+import { withClientMoneyFields } from '../wire-money';
 
 const INTERNAL_FIELDS = [
   'powerMultiplier',
@@ -17,7 +18,11 @@ const INTERNAL_FIELDS = [
   'failureThreshold',
   'closePrice',
   'filledPrice',
-  'price',
+  // `price` (LIMIT seviyesi) BU LİSTEDEN ÇIKARILDI (X393, 2026-11-17).
+  // a30a24c6 onu pozisyonun iç alan listesini kopyalarken eklemişti; gerekçe,
+  // test ya da karar yok. Bu uçların HEPSİ kullanıcı-kapsamlıdır (`userId`
+  // filtresi servis sorgusunda), yani alan yalnız emrin SAHİBİNE iner.
+  // iOS `OrdersCard` limit satırı ve RN `useOrderCard` onu okur.
   // Sunucu-içi dolum kapısı; istemcinin işi değil. Yanıtta görünmesi eski
   // istemciye YENİ bir alan göstermek olurdu — kabul kriteri (1) gereği
   // sınırda kesilir. (Redis payload'ında KALIR: worker'ın ihtiyacı var.)
@@ -29,6 +34,12 @@ const sanitizeDeployment = <T extends Record<string, unknown>>(order: T) => {
   // yanına additive `direction` eklenir. Sözlük TEK yerde: `sanitize-side.ts`.
   // Inline kopya YASAK — 10 ayrı kopya bu hatayı 3,5 ay yaşattı.
   const result = withSideFields(order);
+  // X393 — istemci adları (YALNIZ EKLEME; ham sütunlar ve anahtar adları
+  // aynen kalır). Pozisyonla AYNI yardımcı: `wire-money.ts`. Bu alanlar
+  // olmadan iOS `Order` çözülemiyor, Emirler sekmesi boş düşüyordu.
+  withClientMoneyFields(result);
+  // iOS `Order.cancelledAt` (çift l); sütun `canceledAt` (tek l) aynen kalır.
+  if ('canceledAt' in result) result.cancelledAt = result.canceledAt ?? null;
   for (const field of INTERNAL_FIELDS) {
     delete result[field];
   }

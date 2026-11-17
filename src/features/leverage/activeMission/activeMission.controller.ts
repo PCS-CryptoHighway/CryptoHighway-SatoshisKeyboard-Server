@@ -16,6 +16,7 @@ import { validate } from '../../../utils/validate';
 import { DeploymentSource } from '@prisma/client';
 import { harvestOpenProfits, previewHarvestOpenProfits } from './activeMission.service';
 import { withSideFields } from '../sanitize-side';
+import { withClientMoneyFields } from '../wire-money';
 import { klasikCikisDolumu } from '../../sk-terminal/terminal.service';
 
 // Strip internal fields from ActiveMission responses.
@@ -44,10 +45,9 @@ const sanitizeMission = <T extends Record<string, unknown>>(mission: T) => {
   const result = withSideFields(mission);
   // Map backend fields to iOS-expected field names
   result.entryPrice = String(result.deploymentIndex ?? '0');
-  result.marginUsd = String(result.baseEnergy ?? '0');
-  result.sizeUsd = String(result.energyP1x ?? result.baseEnergy ?? '0');
+  // marginUsd · sizeUsd · leverage — emir yanıtıyla ORTAK eşleme (X393).
+  withClientMoneyFields(result);
   result.pnlUsd = String(result.craftedP1x ?? '0');
-  result.leverage = result.powerMultiplier;
   result.signalLocked = result.missionLocked;
 
   /* TP/SL — saklanan seviyeler + GEÇERLİ BANT.
