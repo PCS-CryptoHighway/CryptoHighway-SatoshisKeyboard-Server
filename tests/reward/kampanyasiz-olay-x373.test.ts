@@ -26,6 +26,12 @@ import logger from '../../src/core/config/logger';
 import { createMemoryCore } from '../../src/features/memoryCore/memoryCore.service';
 import { sendNotificationEvent } from '../../src/features/notification/notification.queue';
 import { handleRewardEvent } from '../../src/features/reward/reward.service';
+import {
+  YENIDEN_DENEME_UFKU_MS,
+  rewardQueue,
+  sendRewardEvent,
+  userCreatedJobId,
+} from '../../src/features/reward/reward.queue';
 import { resetDatabase } from '../utils/resetDatabase';
 
 jest.mock('../../src/features/notification/notification.queue', () => ({
@@ -40,6 +46,10 @@ const MISAFIR = 'x373_guest_user_00000000001';
 const YOK = 'x373_missing_user_0000000001';
 const YARIS = 'x373_race_user_000000000001';
 const YARIS_ILKN = 'x373_race_firstn_user_00001';
+const ESKI = 'x373_pre_campaign_user_00001';
+const ESKI_KUYRUKTA = 'x373_pre_campaign_queued_001';
+const ESKI_YENI_BAGLI = 'x373_pre_campaign_linked_001';
+const YENI_KAYIT = 'x373_send_event_user_000001';
 
 const GUN = 24 * 60 * 60 * 1000;
 const bugun = () => {
@@ -49,9 +59,10 @@ const bugun = () => {
 
 let gunluk = '';
 
-async function kullanici(id: string, isGuest: boolean) {
+async function kullanici(id: string, isGuest: boolean, zaman: { createdAt?: Date; linkedAt?: Date } = {}) {
   await prisma.user.create({
     data: {
+      ...zaman,
       id,
       username: id.slice(0, 20),
       email: null,
@@ -224,5 +235,68 @@ describe('gerçek yarış → yeniden deneme sürer; çözülünce ödül yazıl
       expect.objectContaining({ userId: YARIS, templateKey: 'daily_reward_claim' }),
     );
     expect(yoklukKayitlari(uyari, YARIS)).toHaveLength(0);
+  });
+});
+
+/**
+ * X373 ek — kampanyadan ÖNCE doğmuş, misafir olmayan kullanıcı (dev DB'de 12):
+ * satır yok, aktif kampanya var. Satırı açan yol (`USER_CREATED` işi) çoktan
+ * koştu ⇒ yeniden deneme satır doğurmaz. Yarış yalnız iş hâlâ kuyruktaysa ya
+ * da kişi yeniden deneme ufku içinde doğduysa/bağlandıysa.
+ */
+describe('kampanyadan önce doğmuş kullanıcı · USER_CREATED yolu bitti mi?', () => {
+  const eski = () => new Date(Date.now() - 2 * YENIDEN_DENEME_UFKU_MS);
+
+  it('U0 — ufuk kuyruk ayarından: 5 deneme · üstel 1 sn → 1+2+4+8 bekleme + 16 pay = 31 000 ms', () => {
+    expect(YENIDEN_DENEME_UFKU_MS).toBe(31_000);
+  });
+
+  it('L1 — ufuktan eski + USER_CREATED işi kuyrukta yok: hatasız, SIGNUP_PATH_DONE kaydı, satır açılmaz', async () => {
+    await kullanici(ESKI, false, { createdAt: eski() });
+
+    await expect(handleRewardEvent({ type: 'ORDER_CREATED', userId: ESKI })).resolves.toBeUndefined();
+
+    expect(yoklukKayitlari(uyari, ESKI)[0]?.[1]).toEqual(expect.objectContaining({ reason: 'SIGNUP_PATH_DONE' }));
+    expect(await prisma.userRewardCampaign.count({ where: { userId: ESKI } })).toBe(0);
+    expect(sendNotificationEvent).not.toHaveBeenCalled();
+  });
+
+  it('L2 — ufuktan eski AMA USER_CREATED işi hâlâ kuyrukta (worker gecikmesi): yarış, iş FIRLATIR', async () => {
+    await kullanici(ESKI_KUYRUKTA, false, { createdAt: eski() });
+    const is = await rewardQueue.add(
+      'reward-event',
+      { type: 'USER_CREATED', userId: ESKI_KUYRUKTA },
+      { jobId: userCreatedJobId(ESKI_KUYRUKTA) },
+    );
+    try {
+      const e = await hata(handleRewardEvent({ type: 'ORDER_CREATED', userId: ESKI_KUYRUKTA }));
+      expect((e as { details?: { error?: Error } } | null)?.details?.error?.message).toMatch(/not found yet/);
+      expect(yoklukKayitlari(uyari, ESKI_KUYRUKTA)).toHaveLength(0);
+    } finally {
+      await is.remove();
+    }
+  });
+
+  it('L3 — eski doğum ama ufuk içinde bağlanmış misafir (`linkedAt` taze): yarış, iş FIRLATIR', async () => {
+    await kullanici(ESKI_YENI_BAGLI, false, { createdAt: eski(), linkedAt: new Date() });
+
+    const e = await hata(handleRewardEvent({ type: 'USER_LOGIN', userId: ESKI_YENI_BAGLI }));
+
+    expect((e as { details?: { error?: Error } } | null)?.details?.error?.message).toMatch(/not found yet/);
+    expect(yoklukKayitlari(uyari, ESKI_YENI_BAGLI)).toHaveLength(0);
+  });
+
+  it('L4 — sendRewardEvent USER_CREATED işini sabit kimlikle koyar; öteki olaylar kimliksiz', async () => {
+    const is = await sendRewardEvent({ type: 'USER_CREATED', userId: YENI_KAYIT });
+    const oteki = await sendRewardEvent({ type: 'ORDER_CREATED', userId: YENI_KAYIT });
+    try {
+      expect(is.id).toBe(userCreatedJobId(YENI_KAYIT));
+      expect(await rewardQueue.getJob(userCreatedJobId(YENI_KAYIT))).toBeTruthy();
+      expect(oteki.id).not.toBe(userCreatedJobId(YENI_KAYIT));
+      expect(userCreatedJobId('a:b')).not.toContain(':');
+    } finally {
+      await is.remove();
+      await oteki.remove();
+    }
   });
 });

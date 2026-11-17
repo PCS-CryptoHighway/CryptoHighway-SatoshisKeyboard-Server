@@ -5,6 +5,7 @@ import logger from '../../core/config/logger';
 import { prismaProblems } from '../../utils/problems';
 import { HttpError } from '../../core/types/error';
 import { RewardEventPayload } from './reward.types';
+import { YENIDEN_DENEME_UFKU_MS, userCreatedIsiSuruyorMu } from './reward.queue';
 import {
   createUserRewardCampaignForUser,
   findActiveNewUserRewardCampaign,
@@ -533,13 +534,22 @@ const processRewardTask = async (
  * (misafir değilse) ve `handleGuestLinked` (bağlanma anında, istek içinde
  * beklenerek). Buna göre satır yeniden denemeyle ANCAK şu hâlde doğabilir:
  * kullanıcı var · misafir değil · aktif NEW_USER_DAILY kampanya var · kişinin
- * hiç NEW_USER_DAILY satırı yok. Öteki her hâlin nedeni döner (null = yarış).
+ * hiç NEW_USER_DAILY satırı yok · VE satırı açacak yol henüz bitmemiş olabilir.
+ * Öteki her hâlin nedeni döner (null = yarış).
+ *
+ * «Yol bitmemiş olabilir» (X373 ek, 11-17): `USER_CREATED` işi (sabit kimlikli,
+ * `userCreatedJobId`) kuyrukta bekliyor/koşuyor/yeniden denemede — ya da kişi
+ * yeniden deneme ufku (`YENIDEN_DENEME_UFKU_MS`, kuyruk ayarından) içinde
+ * doğdu/bağlandı (`linkedAt ?? createdAt`; kimliksiz eski işler ve bağlanma
+ * isteğindeki `updateMany` → `handleGuestLinked` arası). İkisi de değilse yol
+ * koşmuş ve satır açmamıştır (kişi kampanyadan önce doğdu): `SIGNUP_PATH_DONE`.
  */
 export type KampanyaYoklukNedeni =
   | 'CAMPAIGN_WINDOW_CLOSED'
   | 'USER_NOT_FOUND'
   | 'GUEST'
-  | 'NO_ACTIVE_CAMPAIGN';
+  | 'NO_ACTIVE_CAMPAIGN'
+  | 'SIGNUP_PATH_DONE';
 
 export const kampanyaninYoklukNedeni = async (
   userId: string,
@@ -551,13 +561,20 @@ export const kampanyaninYoklukNedeni = async (
   });
   if (gunlukSatiri > 0) return 'CAMPAIGN_WINDOW_CLOSED';
 
-  const user = await prisma.user.findUnique({ where: { id: userId }, select: { isGuest: true } });
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { isGuest: true, createdAt: true, linkedAt: true },
+  });
   if (!user) return 'USER_NOT_FOUND';
   if (user.isGuest === true) return 'GUEST';
 
   if (!(await findActiveNewUserRewardCampaign())) return 'NO_ACTIVE_CAMPAIGN';
 
-  return null;
+  const dogum = (user.linkedAt ?? user.createdAt).getTime();
+  if (Date.now() - dogum <= YENIDEN_DENEME_UFKU_MS) return null;
+  if (await userCreatedIsiSuruyorMu(userId)) return null;
+
+  return 'SIGNUP_PATH_DONE';
 };
 
 const startOfUtcDay = (d: Date) => {
