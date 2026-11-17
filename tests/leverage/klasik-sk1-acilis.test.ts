@@ -27,7 +27,7 @@
  *      SK mutasyonu yok) — yeni açılış aynı oyuncuda SK_1.
  *  K9  terminalin "klavye başına tek açık" kuralı Classic SK_1 satırını saymaz.
  *  K10 1.3 cevabı geriye uyumlu: SK_1 ve CH_13 emir cevabı aynı anahtar kümesi;
- *      tek yeni anahtar `trailPct`.
+ *      h30'un tek yeni anahtarı `trailPct` (X393 sonrası + istemci adları, yalnız ekleme).
  *  K11 Classic listesi: SK_1 satırında `pnlUsd` NET (SK formülü, canlı tik),
  *      `liquidationPrice` SK formülü; Classic TP/SL bandı SK likidasyonunu
  *      geçen stopu reddeder (CH_13 bandı kabul ederdi).
@@ -613,7 +613,7 @@ describe('K9 — terminalin "klavye başına tek açık" kuralı Classic satır�
 });
 
 describe('K10 — 1.3 cevabı geriye uyumlu', () => {
-  it('SK_1 ve CH_13 emir cevabı aynı anahtarlar; yeni anahtar yalnız trailPct', async () => {
+  it('SK_1 ve CH_13 emir cevabı aynı anahtarlar; h30 yeni anahtarı yalnız trailPct (+ X393 eklemeleri)', async () => {
     const govde = (symbol: string) => ({ symbol, side: 'REINFORCE', type: 'MARKET', mode: 'MARKET', baseEnergy: '1000' });
     const u1 = await oyuncu(4);
     tikVer(100);
@@ -633,7 +633,9 @@ describe('K10 — 1.3 cevabı geriye uyumlu', () => {
     const ic = ['powerMultiplier', 'deploymentIndex', 'failureThreshold', 'closePrice', 'filledPrice', 'price', 'sideSemantics'];
     const h30Oncesi = sutunlar.filter((n) => !ic.includes(n) && n !== 'trailPct').concat('direction').sort();
     expect(h30Oncesi.every((k) => ka.includes(k))).toBe(true);
-    expect(ka.filter((k) => !h30Oncesi.includes(k))).toEqual(['trailPct']);
+    // h30: `trailPct`. X393 (yalnız ekleme): istemci adları `marginUsd` · `sizeUsd` ·
+    // `leverage` · `cancelledAt` + sahibine LIMIT `price` (tests/leverage/x393-emir-yaniti).
+    expect(ka.filter((k) => !h30Oncesi.includes(k))).toEqual(['cancelledAt', 'leverage', 'marginUsd', 'price', 'sizeUsd', 'trailPct']);
     expect((a.out.body!.data as Record<string, unknown>).status).toBe('FILLED');
   });
 });

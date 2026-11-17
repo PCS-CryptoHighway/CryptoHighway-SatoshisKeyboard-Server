@@ -37,7 +37,8 @@ const sanitizeDeployment = <T extends Record<string, unknown>>(order: T) => {
   // X393 — istemci adları (YALNIZ EKLEME; ham sütunlar ve anahtar adları
   // aynen kalır). Pozisyonla AYNI yardımcı: `wire-money.ts`. Bu alanlar
   // olmadan iOS `Order` çözülemiyor, Emirler sekmesi boş düşüyordu.
-  withClientMoneyFields(result);
+  // Yalnız emir SATIRINDA: iptal yanıtı `{id, status}`'tur, ona uydurma "0" yazılmaz.
+  if ('baseEnergy' in result) withClientMoneyFields(result);
   // iOS `Order.cancelledAt` (çift l); sütun `canceledAt` (tek l) aynen kalır.
   if ('canceledAt' in result) result.cancelledAt = result.canceledAt ?? null;
   for (const field of INTERNAL_FIELDS) {
