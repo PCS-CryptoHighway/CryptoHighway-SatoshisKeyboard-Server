@@ -53,6 +53,8 @@ const bugun = () => {
   return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
 };
 
+const dun = () => new Date(bugun().getTime() - GUN);
+
 let gunluk = '';
 
 async function kullanici(id: string, isGuest: boolean) {
@@ -204,7 +206,8 @@ describe('gerçek yarış → yeniden deneme sürer; çözülünce ödül yazıl
     });
     await kullanici(YARIS_ILKN, false);
     await prisma.userRewardCampaign.create({
-      data: { userId: YARIS_ILKN, campaignId: ilkN.id, status: 'COMPLETED', startDate: new Date(), endDate: new Date() },
+      // FIRST_N satırı verildiği an başlar ve biter; dün verilmiş → `endDate < bugün`.
+      data: { userId: YARIS_ILKN, campaignId: ilkN.id, status: 'COMPLETED', startDate: dun(), endDate: dun() },
     });
 
     const e = await hata(handleRewardEvent({ type: 'ORDER_CREATED', userId: YARIS_ILKN }));

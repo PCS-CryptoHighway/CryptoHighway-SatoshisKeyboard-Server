@@ -1,5 +1,3 @@
-rc=0
-m09-yaris-hatasi-yeniden-denenmez ÖLDÜ
 ---
 m01-yokluk-dali-yok (eski davranis: hep yeniden dene)	ÖLDÜ
 m02-pencere-bitti-kurali-yok	ÖLDÜ
@@ -10,6 +8,11 @@ m06-yaris-de-yutulur	ÖLDÜ
 m07-kayit-uyari-degil-debug	ÖLDÜ
 m08-pencere-kurali-her-satira-bakar	ÖLDÜ
 m09-yaris-hatasi-yeniden-denenmez	ÖLDÜ
-öldü 9 / 9
-
-[exited with code 0]
+mA-pencere-sayimi-pencereye-bakmaz (TOCTOU)	ÖLDÜ
+mB-herhangi-aktif-kampanya-yeter	ÖLDÜ
+mC-bitis-gunu-haric	ÖLDÜ
+m17-her-deneme-error (eski kayit)	ÖLDÜ
+m18-son-deneme-bir-eksik	ÖLDÜ
+m19-unrecoverable-son-sayilmaz	ÖLDÜ
+m20-son-deneme-warn	ÖLDÜ
+öldü 16 / 16
