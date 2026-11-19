@@ -39,7 +39,7 @@
    "nasil": [
     "LIVE: each trade on Binance's free public stream updates the price within milliseconds.",
     "The game server holds the Binance connection and sends each fresh price to the app; nothing on your device talks to Binance.",
-    "CONNECTING waits up to 8 seconds for the first price. OFFLINE: the last price is more than 5 seconds old. Nothing is invented; the server reconnects every 5 seconds.",
+    "CONNECTING waits up to 8 seconds for the first price. OFFLINE: the last price is more than 5 seconds old. Nothing is invented; the server reconnects after 5 seconds, and each failed try doubles the wait, up to 60 seconds.",
     "While OFFLINE your position is frozen: no trigger fires, and opening or closing is refused. When LIVE returns, triggers check that moment's price; the gap isn't replayed."
    ],
    "prototip": "Binance's live trade stream for BTC, ETH, SOL and JUP, read by the game server every 500 ms. A price older than 5 seconds is never used; there is no in-game stand-in price.",
