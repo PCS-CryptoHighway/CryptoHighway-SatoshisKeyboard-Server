@@ -1,0 +1,14 @@
+# X325 mutasyon karnesi — 2026-11-19 11:28:25
+ÖLDÜ        M1 user.service yeniden tr-TR yazar
+ÖLDÜ        M2 getUserNotificationPreference varsayılanına locale ekler
+ÖLDÜ        M3 checkUserNotificationPreference varsayılanına locale ekler
+ÖLDÜ        M4 GET dolgusu kalkar (null döner)
+ÖLDÜ        M5 GET dolgusu req.locale yerine sabit en-US
+ÖLDÜ        M6 GET dolgusu DB'ye yazar
+ÖLDÜ        M7 etkin cihaz süzgecinin iki koşulu birden düşer
+ÖLDÜ        M7b yalnız enabled:true düşer
+ÖLDÜ        M7c yalnız revokedAt:null düşer
+ÖLDÜ        M8 bildir cihaz kapısı kalkar
+ÖLDÜ        M9 tohum yeniden tr-TR yazar (kaynak nöbeti)
+karne: 11/11 mutasyon öldü
+geri alınmış hâl: YEŞİL
