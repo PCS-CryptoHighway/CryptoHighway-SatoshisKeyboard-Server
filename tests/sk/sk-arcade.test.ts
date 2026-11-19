@@ -90,6 +90,9 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import { createMockAnonToken } from '../../src/test-support/firebase-auth.mock';
 import { resetDatabase } from '../utils/resetDatabase';
+import { SK_KESIM_BAYRAGI } from '../../src/features/sk-kesim/kesim.route';
+import { board as kesimBoard } from '../../src/features/sk-kesim/kesim.service';
+import { laneReward } from '../../src/features/sk-ilerleme/rewards.rules';
 
 jest.mock('../../src/features/sk-onboarding/strike.fiyat', () => {
   const gercek = jest.requireActual('../../src/features/sk-onboarding/strike.fiyat');
@@ -115,7 +118,7 @@ const SOZLESME = {
   sonuclar: ['poolId', 'results', 'streak'],
   sonucSatiri: ['roundId', 'lockAt', 'closeAt', 'lockPrice', 'closePrice', 'result', 'pools', 'entries'],
   board: ['window', 'windowStart', 'rows', 'me', 'players'],
-  boardSatiri: ['rank', 'userId', 'handle', 'profit', 'rounds', 'you'],
+  boardSatiri: ['rank', 'userId', 'handle', 'profit', 'rounds', 'you', 'reward'], // #272: + reward
 } as const;
 
 const ARCADE_BAYRAGI = 'SK_ARCADE_ENABLED';
@@ -785,8 +788,41 @@ describe('kilit · uzlaşma · VOID (servis, saat enjekte)', () => {
     const bC = await board(C, k, now);
     expect(bC.me).toBeNull();
     expect(bC.rows.every((x) => !x.you)).toBe(true);
+    // #272 · (a) kesim bayrağı KAPALI → her satırda reward null (uydurma yok), anahtar var.
+    await bayrak(SK_KESIM_BAYRAGI, false);
+    const kapali = await board(A, k, now);
+    expect(kapali.rows.map((x) => x.reward)).toEqual([null, null]);
+    expect(kapali.me?.reward).toBeNull();
+    // #272 · (b) bayrak AÇIK + arcade kulvarı kurulu → arcade havuzu (400 H2O / 250 Gold), play'inki değil.
+    await bayrak(SK_KESIM_BAYRAGI, true);
+    try {
+      const iki = (n: number) => Math.round(n * 100) / 100;
+      const acikB = await board(A, k, now);
+      expect(acikB.rows.map((x) => x.reward)).toEqual([
+        { key: 0, h2o: iki(laneReward(1, 400)), gold: iki(laneReward(1, 250)) },
+        { key: 0, h2o: iki(laneReward(2, 400)), gold: iki(laneReward(2, 250)) },
+      ]);
+      expect(acikB.me?.reward).toEqual(acikB.rows[acikB.me!.rank - 1].reward);
+      // #272 · (c) aynı veriyle `/sk/boards?lane=arcade` satırı: rank + userId + reward birebir.
+      const kesim = await kesimBoard(A, 'arcade', 'today', now);
+      expect(acikB.rows.map((x) => [x.rank, x.userId, x.reward])).toEqual(kesim.rows.map((x) => [x.rank, x.userId, x.reward]));
+    } finally {
+      await bayrak(SK_KESIM_BAYRAGI, false);
+    }
     // Başka gün: boş, dürüst
     expect(await board(A, k, new Date('2026-09-27T12:00:00.000Z'))).toMatchObject({ rows: [], me: null, players: 0 });
+  });
+
+  it('#272 · eşitlik bozma kesimle TEK kural: arcade tahtası `siralamaYap` kullanır (localeCompare yok)', () => {
+    const metin = readFileSync(join(__dirname, '../../src/features/sk-arcade/arcade.service.ts'), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/^\s*\/\/.*$/gm, '');
+    const bas = metin.indexOf('export async function board(');
+    expect(bas).toBeGreaterThan(-1);
+    const govde = metin.slice(bas, metin.indexOf('\n}\n', bas));
+    expect(govde).toMatch(/siralamaYap\(/);
+    expect(govde).not.toMatch(/localeCompare/);
+    expect(govde).toMatch(/kulvarOnizleme\('arcade', t\.rank\)/);
   });
 
   it('A10 · kalabalık YOK: tohum havuzu, sunum zorlaması, derinlik ve süreç içi zamanlayıcı servise girmez', () => {
