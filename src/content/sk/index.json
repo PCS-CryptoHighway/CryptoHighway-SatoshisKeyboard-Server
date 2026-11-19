@@ -26,7 +26,7 @@
    "en",
    "tr"
   ],
-  "anahtar": 1957,
+  "anahtar": 1960,
   "grup": {
    "bar": 9,
    "deneme": 22,
@@ -45,7 +45,7 @@
    "arcade": 49,
    "events": 24,
    "rozet": 7,
-   "terminal": 134,
+   "terminal": 135,
    "klavye": 1,
    "zaman": 1,
    "ajan": 131,
@@ -55,7 +55,7 @@
    "caravan": 7,
    "ors": 88,
    "paket": 63,
-   "train": 967
+   "train": 969
   },
   "bekleyen": {
    "tr": []

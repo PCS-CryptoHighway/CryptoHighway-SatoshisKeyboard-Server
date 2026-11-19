@@ -94,6 +94,7 @@
  "poz.kapat": "KAPAT",
  "poz.likYakin": "Likidasyon yakın · {{p1}} kaldı",
  "poz.cevrimdisi": "Akış çevrimdışı · fiyat dönene dek pozisyon donuk",
+ "poz.sonIslem": "Son işlem · KAPAT taze fiyatı bekliyor",
  "poz.classic": "Classic pozisyonu · Classic görünümünde yönetilir",
  "karne.brut": "Brüt",
  "karne.ucret": "Maliyetler",

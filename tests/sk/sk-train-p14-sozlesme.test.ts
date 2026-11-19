@@ -270,11 +270,15 @@ describe('S-P14-1 · 17 `train:p14.*` sözü', () => {
     for (const [k, [en, tr]] of Object.entries(P14_2D_EK)) expect([k, EN[k], TR[k]]).toEqual([k, en, tr])
   })
   it('anahtar kümesi: S-P14-1 17 + S-P14-2b 8 + S-P14-2d 45 + `p14.karne.nakitBitis` + ek 3 (+ S-P14-2c 6 kart sözü); Onay 224 · 228 · 229 · 233 · 236 sonrası P14 sözü onaysız değil — manifest + soz-374 aynı', () => {
-    const tum = [...Object.keys(ONAYLI), 'p14.iskelet', ...Object.keys(P14_2B), ...Object.keys(P14_2D), ...Object.keys(P14_2D_EK), 'p14.karne.nakitBitis'].sort()
+    const tum = [...Object.keys(ONAYLI), 'p14.iskelet', ...Object.keys(P14_2B), ...Object.keys(P14_2D), ...Object.keys(P14_2D_EK), 'p14.karne.nakitBitis', 'p14.kur.sonIslem'].sort()
     expect(Object.keys(EN).filter((k) => k.startsWith('p14.')).sort()).toEqual(tum)
     expect(Object.keys(TR).filter((k) => k.startsWith('p14.')).sort()).toEqual(tum)
     expect(MANIFEST.i18n.onaysiz.tr.filter((k: string) => k.startsWith('train:p14.'))).toEqual([]) // Onay 233 + 236 sonrası P14 sözü onaysız değil
     expect(SOZ_374_I18N_ONAYSIZ).toEqual(MANIFEST.i18n.onaysiz.tr)
+  })
+  it('#136 · KARAR 169: `p14.kur.sonIslem` (sessiz sembol, bağlantı var) bağımsız TR okur ONAY baytı; `p14.kur.cevrimdisi` gerçek kopmada aynen', () => {
+    expect([EN['p14.kur.sonIslem'], TR['p14.kur.sonIslem']]).toEqual(['LAST TRADE: waiting for a fresh price, START is locked.', 'SON İŞLEM: taze fiyat bekleniyor, BAŞLAT kilitli.'])
+    expect([EN['p14.kur.cevrimdisi'], TR['p14.kur.cevrimdisi']]).toEqual(['OFFLINE: no live price, START is locked.', 'ÇEVRİMDIŞI: canlı fiyat yok, BAŞLAT kilitli.'])
   })
   it('onay 228 mührü (DENETIM-TR-ONAY-228.md, başka göz): 8 sözün TR + EN sha256[:12]; `p14.olay.adim.duz` TR DEĞİŞTİR → «düz plan … hızlı plan» (bağlamsız zilde «hızlı almadı» «çabuk almadı» okunurdu)', () => {
     const sha = (x: string) => createHash('sha256').update(x, 'utf8').digest('hex').slice(0, 12)

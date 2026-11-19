@@ -28,13 +28,13 @@ const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').
 const muhur = (j: Record<string, string>, anahtarlar: string[]) => sha(JSON.stringify(anahtarlar.map((k) => [k, j[k]])));
 
 /** Train anahtar sayısı (2026-11-14, sk 08caa31a). */
-const SAYI = 967;
+const SAYI = 969;
 
 /** Ön ek (ilk nokta öncesi) başına anahtar sayısı. */
 const ON_EK_TABLOSU: Record<string, number> = {
   bolum: 6, durum: 13, etiket: 19, eylem: 2, hata: 11, ikiplan: 35, kart: 36, kok: 2, likidite: 1,
-  p01: 21, p02: 22, p03: 45, p04: 36, p05: 49, p07: 38, p08: 31, p09: 86, p10: 64, p11: 40, p12: 56, p14: 74, p15: 54,
-  p16: 62, p17: 64, p18: 62, push: 2, tasfiye: 7, yayma: 23, yol: 5, zamanaYayma: 1,
+  p01: 21, p02: 22, p03: 45, p04: 36, p05: 49, p07: 38, p08: 31, p09: 86, p10: 64, p11: 40, p12: 56, p14: 75, p15: 54,
+  p16: 62, p17: 64, p18: 62, push: 2, tasfiye: 7, yayma: 24, yol: 5, zamanaYayma: 1,
 };
 
 // Kümeler `sk-train-etiket` ile birebir (E · onay 243 / 280 / 235).
