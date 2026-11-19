@@ -33,6 +33,8 @@
  *    OKUR: dosya HEAD'e girdiği gün `iOSHead: false` yalan olur ve kırmızı yanar.
  */
 
+import fs from 'fs';
+import path from 'path';
 import {
   ISKELET,
   KAZANIM_TOKENLARI,
@@ -47,8 +49,28 @@ export { KAZANIM_TOKENLARI, ODEME_TOKENLARI, TOKEN_KAYNAKLARI };
  * iOS deposunun kökü — nöbet çapaları buradan okunur. Yoksa nöbet KIRMIZI
  * yanar; "dosya yok → geç" bir vakum başarısı olurdu.
  */
-export const IOS_KOK: string =
-  process.env.CRYPTOHIGHWAY_IOS_KOK ?? (process.env.CHW_IOS_KOK ?? '/Users/ustareader/Documents/CryptoHighwayIOS');
+export const IOS_KOK: string = iosKokunuBul();
+
+/**
+ * #404 · Kök sırası pre-push kancasıyla AYNI (`tools/hooks/pre-push`, `NOBET_IOS`):
+ * `CHW_IOS_KOK` → `CRYPTOHIGHWAY_IOS_KOK` → `CHW_IOS_DIR` → proje kökündeki kardeş
+ * `IOS/` klasörü. Eski son çare (başka kullanıcının ev dizinindeki bayat kopya) 11-20'de
+ * üç sahte ayna kırmızısı verdi (#388); kaldırıldı. Hiçbiri yoksa açık hata.
+ */
+export function iosKokunuBul(
+  ortam: Record<string, string | undefined> = process.env,
+  depoKoku: string = path.resolve(__dirname, '../../..'),
+  varMi: (yol: string) => boolean = (yol) => fs.existsSync(yol),
+): string {
+  const degisken = ortam.CHW_IOS_KOK || ortam.CRYPTOHIGHWAY_IOS_KOK || ortam.CHW_IOS_DIR;
+  if (degisken) return degisken;
+  const kardes = path.join(path.dirname(depoKoku), 'IOS');
+  if (varMi(kardes)) return kardes;
+  throw new Error(
+    `IOS_KOKU_YOK: CHW_IOS_KOK / CRYPTOHIGHWAY_IOS_KOK / CHW_IOS_DIR verilmedi ve kardeş klasör yok (${kardes}). ` +
+      'Ayna nöbeti güncel iOS deposunu okur: CHW_IOS_KOK=<iOS sk ağacı> ver.',
+  );
+}
 
 /** Bu dosyanın tüm parçaları tek kanaldan gelir; `string` tutulur ki nöbet ÇALIŞMA ZAMANINDA sınasın. */
 const KANAL_YUZEY: string = 'LFA_DROP';
