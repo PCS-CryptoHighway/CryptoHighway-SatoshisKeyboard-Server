@@ -36,8 +36,12 @@ SK İÇERİK NÖBETİ — katalog taze, dil canlı, ürün satırı dokunulmamı
      "only BTC, ETH, SOL, JUP and PAXG" cümlesine uymayan dört ürün satırı
      `tools/sk-icerik/kapsam.mjs`ten geçer (yalnız kapsam dışı piyasa düşer;
      `once` tutmazsa bayat → İ1). Başka hiçbir yol `urun`a dokunmaz.
-  İ4 TR BEKLİYOR — `strings/tr.pending.json` var ve durumu `pending`.
-     "Çeviri yok" ile "çeviri boş" aynı şekle sahip olamaz.
+  İ4 TR DURUMU (#288, 2026-11-19) — TEK KAYNAK `info/index.json` › `tr`:
+     `durum` ∈ {pending, kismi, onayli} ve onaylı/bekleyen listeleriyle
+     tutarlı (`cikar.mjs` `trAnahtari` kuralı: bekleyen boş + onaylı dolu →
+     onayli · onaylı boş → pending · öteki → kismi). Eski
+     `strings/tr.pending.json` iskeleti GERİ GELMEZ (TR yazılıp onaylandıktan
+     sonra da «TR yok» diyen ikinci kopya bayatlıyordu).
 
 ⚠ ÖLÇÜLEMEDİ ≠ TEMİZ: node yoksa ya da prototip kaynağı bulunamazsa nöbet
   **2** döner.
@@ -144,17 +148,28 @@ def main() -> int:
     if sayfa < EN_AZ_SAYFA:
         return olculemedi(f"katalogda yalnız {sayfa} sayfa var (en az {EN_AZ_SAYFA})")
 
-    # ── İ4 TR BEKLİYOR ────────────────────────────────────────────────────
-    tr = STRINGS / "tr.pending.json"
-    if not tr.is_file():
-        ihlaller.append("İ4 TR: `strings/tr.pending.json` yok — 'çeviri yok' yazılı değil")
+    # ── İ4 TR DURUMU (tek kaynak: info/index.json › tr) ─────────────────────
+    tr_durum = "?"
+    tr_ozet = (json.loads((KATALOG / "index.json").read_text(encoding="utf-8")).get("tr")
+               if (KATALOG / "index.json").is_file() else None)
+    if not isinstance(tr_ozet, dict):
+        ihlaller.append("İ4 TR: `info/index.json` › `tr` yok")
     else:
-        t = json.loads(tr.read_text(encoding="utf-8"))
-        if t.get("durum") != "pending":
-            ihlaller.append(f"İ4 TR: durum `{t.get('durum')}` — beklenen `pending`")
+        tr_durum = str(tr_ozet.get("durum"))
+        onayli = tr_ozet.get("onayli") or []
+        bekleyen = tr_ozet.get("bekleyen") or []
+        if tr_durum not in ("pending", "kismi", "onayli"):
+            ihlaller.append(f"İ4 TR: durum `{tr_durum}` — beklenen pending|kismi|onayli")
+        else:
+            beklenen = "onayli" if (not bekleyen and onayli) else "pending" if not onayli else "kismi"
+            if tr_durum != beklenen:
+                ihlaller.append(f"İ4 TR: durum `{tr_durum}` listelerle çelişiyor — "
+                                f"onaylı {len(onayli)} / bekleyen {len(bekleyen)} → `{beklenen}`")
+    if (STRINGS / "tr.pending.json").exists():
+        ihlaller.append("İ4 TR: `strings/tr.pending.json` geri geldi — TR durumu yalnız `info/index.json` › `tr`")
 
     print(f"ⓘ SK İÇERİK: {sayfa} sayfa · {dize} süpürülen dize · "
-          f"{urun_isaretli} ürün satırı işaretli · {el_sayfa} el yazısı sayfa · TR pending")
+          f"{urun_isaretli} ürün satırı işaretli · {el_sayfa} el yazısı sayfa · TR {tr_durum}")
 
     if ihlaller:
         print(f"🔴 İÇERİK İHLALİ: {len(ihlaller)}")

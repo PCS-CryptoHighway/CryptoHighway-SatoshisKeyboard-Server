@@ -37,9 +37,10 @@
  * kuralıyla değiştirir (MAGAZA-2.0 §14.10 R3 · DERSLER KARAR 22). Süpürme ve
  * doğruluk düzeltmesi `urun`a hâlâ dokunmaz.
  *
- * ⚠ TR ŞİMDİLİK YOK: `strings/tr.pending.json` boş bir iskelet olarak doğar
- *   ve ne olduğunu kendi içinde yazar. "Çeviri yok" ile "çeviri boş" aynı
- *   şekle sahip olmasın.
+ * TR DURUMU TEK KAYNAKTAN (#288, 2026-11-19): `info/index.json` › `tr`
+ *   (`trAnahtari()`: `pending|kismi|onayli` + onaylı/bekleyen gruplar). Eski
+ *   `strings/tr.pending.json` iskeleti (09-19) artık ÜRETİLMEZ — TR yazılıp
+ *   onaylandıktan sonra da «TR yok» diyen ikinci bir kopya bayatlıyordu.
  *
  * ═══ EL YAZISI GRUPLAR (2026-09-28) ══════════════════════════════════════
  * Prototipte karşılığı olmayan ⓘ sayfaları (`ch.*`, M1-E §9 D3) aynı klasörde
@@ -455,7 +456,6 @@ async function main() {
   }
 
   mkdirSync(join(CIKTI, 'info'), { recursive: true });
-  mkdirSync(join(CIKTI, 'strings'), { recursive: true });
   for (const [grup, kayitlar] of Object.entries(katalog)) {
     writeFileSync(
       join(CIKTI, 'info', `${grup}.icerik.json`),
@@ -464,18 +464,7 @@ async function main() {
   }
   writeFileSync(join(CIKTI, 'info', 'index.json'), JSON.stringify(ozet, null, 1) + '\n');
 
-  // TR: boş değil, BEKLEYEN. Ne olduğu dosyanın içinde yazıyor.
-  writeFileSync(
-    join(CIKTI, 'strings', 'tr.pending.json'),
-    JSON.stringify({
-      dil: 'tr',
-      durum: 'pending',
-      not: 'TR metni henüz yazılmadı. Bu dosya BOŞ bir çeviri değil, YAZILMAMIŞ bir çeviridir; ' +
-        'sunucu TR isteyince EN döner ve bunu söyler. Çeviri turu plan arşivi G (W2) altında.',
-      sayfa: anahtarlar.length,
-      ceviri: {},
-    }, null, 1) + '\n',
-  );
+  // #288: TR durumu yalnız `index.json` › `tr` (yukarıda `ozet.tr`); ayrı dosya yazılmaz.
 
   console.log(JSON.stringify(ozet, null, 1));
 }
