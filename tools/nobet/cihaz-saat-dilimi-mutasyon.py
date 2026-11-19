@@ -51,9 +51,11 @@ MUTASYONLAR: list[tuple[str, str, str, str]] = [
     ("M11 servis komut şeması normalleştirmez (DB'ye ham yazar)", DEVICE,
      "    userId: z.string().min(1, 'User ID is required'),\n    token: z.string().min(1, 'Token is required'),\n    platform: z.nativeEnum(PushPlatform),\n    locale: localeSchema,\n    timezone: timezoneSchema,",
      "    userId: z.string().min(1, 'User ID is required'),\n    token: z.string().min(1, 'Token is required'),\n    platform: z.nativeEnum(PushPlatform),\n    locale: z.string(),\n    timezone: z.string(),"),
+    # #379: X325 (#211) Command şemasında alanlar `.optional()` (sunucu dil/saat dilimi uydurmaz);
+    # mutant yine normalleştirmeyi kaldırır, `.optional()` korunur.
     ("M12 tercih şeması normalleştirmez", PREF,
-     "    userId: z.string().min(1, 'User ID is required'),\n    pushEnabled: z.boolean(),\n    locale: localeSchema,\n    timezone: timezoneSchema,",
-     "    userId: z.string().min(1, 'User ID is required'),\n    pushEnabled: z.boolean(),\n    locale: z.string(),\n    timezone: z.string(),"),
+     "    locale: localeSchema.optional(),\n    timezone: timezoneSchema.optional(),",
+     "    locale: z.string().optional(),\n    timezone: z.string().optional(),"),
 ]
 
 
