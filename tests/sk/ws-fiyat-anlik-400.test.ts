@@ -24,6 +24,7 @@ const isleyiciler = new Map<string, (m: string) => void>();
 const tikler = new Map<string, string>();
 let zRangeDusur = false;
 let okumadaCanliBas: (() => void) | null = null;
+let okumaGecikmeMs = 0;
 jest.mock('../../src/core/config/redis', () => {
   const yok = jest.fn().mockResolvedValue(0);
   return {
@@ -33,6 +34,7 @@ jest.mock('../../src/core/config/redis', () => {
       hSet: jest.fn().mockResolvedValue(0),
       zRange: jest.fn(async (anahtar: string) => {
         if (zRangeDusur) throw new Error('redis yok');
+        if (okumaGecikmeMs) await new Promise(c => setTimeout(c, okumaGecikmeMs));
         if (okumadaCanliBas) { const f = okumadaCanliBas; okumadaCanliBas = null; f(); }
         const t = tikler.get(anahtar);
         return t ? [t] : [];
@@ -107,6 +109,7 @@ beforeEach(() => {
   tikler.clear();
   zRangeDusur = false;
   okumadaCanliBas = null;
+  okumaGecikmeMs = 0;
   tikler.set('market:ticks:BTC:1s', `${SIMDI - 400}:97123.5`);
   tikler.set('market:ticks:ETH:1s', `${SIMDI - 120_000}:3201.25`); // bayat: 2 dk önce
 });
@@ -187,4 +190,26 @@ it('A6b okuma sürerken gelen canlı kare anlık görüntüden ÖNCE bu sokete d
   // kayıt anlık görüntüden sonra: okuma anındaki canlı kare bu sokete gitmedi, ilk kare anlık görüntü
   expect(f).toHaveLength(1);
   expect(f[0].payload.asOf).toBeDefined();
+});
+
+it('A9 aynı uid yarışı (denetim RET 66d9d015): snapshot okuması sürerken ikinci bağlantı gelir → ilki sessionReplaced alır ve kapanır, ikincisi kayıtlı', async () => {
+  okumaGecikmeMs = 30; // iki bağlantı da okumada beklesin
+  const uid = 'ws400-yaris';
+  verifyIdToken.mockResolvedValueOnce({ uid, exp: Math.floor(Date.now() / 1000) + 3600 });
+  verifyIdToken.mockResolvedValueOnce({ uid, exp: Math.floor(Date.now() / 1000) + 3600 });
+  const A = new SahteSoket();
+  const B = new SahteSoket();
+  const istek = { url: `/?token=mock-${uid}`, headers: { 'user-agent': 'CryptoHighway/2001' } };
+  await Promise.all([baglan(A, istek), baglan(B, istek)]);
+  expect(A.gonderilen.map(g => g.kare?.type)).toContain('sessionReplaced');
+  expect(A.readyState).toBe(3);
+  expect(B.readyState).toBe(1);
+  expect(B.gonderilen.map(g => g.kare?.type)).not.toContain('sessionReplaced');
+  // canlı kare yalnız kayıtlı (ikinci) sokete gider
+  okumaGecikmeMs = 0;
+  A.gonderilen = [];
+  B.gonderilen = [];
+  isleyiciler.get('market:price_update')!(JSON.stringify({ version: 'v1', type: 'MARKET_PRICE_UPDATE', payload: { prices: { BTC: 2 } } }));
+  expect(B.fiyat()).toHaveLength(1);
+  expect(A.fiyat()).toHaveLength(0);
 });
