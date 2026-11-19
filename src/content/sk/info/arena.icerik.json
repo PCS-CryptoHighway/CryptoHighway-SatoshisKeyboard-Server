@@ -5,15 +5,15 @@
   "arena.page": {
    "baslik": "PvP Arena",
    "zincir": "both",
-   "nedir": "Head-to-head trading in two formats: a one-on-one duel and a 20-player battle royale. A Fun module.",
+   "nedir": "Head-to-head trading in two formats: a one-on-one duel and a 20-player Battle Royale. A Fun module.",
    "nasil": [
     "Everyone in a match plays the same market with the same virtual balance: $1,000, taken from your shared balance when the match starts; what's left goes back at the end.",
     "Like every Fun module, a match takes the leverage of the keyboard you have equipped, trial keyboards included while they last. Until the game server switches keyboards on for you, every match trades at 1x.",
     "One battery powers a match: 1 gold per 1x of leverage, no H2O, so 1 gold at 1x.",
     "You set each position's margin from your match balance, one position at a time, with Fun's costs: fees, price impact, slippage and borrow.",
-    "Rewards today: gold for every match and cosmetics for the royale podium. Design, not in the game yet: the daily board's H2O and gold."
+    "Rewards today: gold for every match and cosmetics for the Royale podium. Design, not in the game yet: the daily board's H2O and gold."
    ],
-   "prototip": "On the game server: duels and battle royales between real players only, on the live price. Only real players fill a queue or a seat.",
+   "prototip": "On the game server: duels and Battle Royale matches between real players only, on the live price. Only real players fill a queue or a seat.",
    "urun": "Game server matches real players and settles every match on the live price.",
    "urunKarari": true,
    "kararRef": "Design doc · Modes and modules (PvP Arena)",
@@ -57,7 +57,7 @@
    "kararRef": "Design doc · Modes and modules (PvP Arena)"
   },
   "arena.royale": {
-   "baslik": "Battle royale",
+   "baslik": "Battle Royale",
    "zincir": "off-chain",
    "nedir": "Up to 20 players start in the same market; the last one standing wins.",
    "nasil": [
@@ -92,7 +92,7 @@
   "arena.rewards": {
    "baslik": "Arena rewards",
    "zincir": "both",
-   "nedir": "Gold for every match and cosmetics for the royale podium. Design, not in the game yet: H2O and gold from the daily board.",
+   "nedir": "Gold for every match and cosmetics for the Royale podium. Design, not in the game yet: H2O and gold from the daily board.",
    "nasil": [
     "Duel gold: 10 for a win, 5 for a draw, none for a loss or a forfeit. Royale gold: 50 for 1st, 30 for 2nd, 20 for 3rd, 5 for 4th to 10th, 1 for the rest (in-game).",
     "The winner gets an epic cosmetic, 2nd and 3rd a rare one, added to the inventory when the royale ends.",
