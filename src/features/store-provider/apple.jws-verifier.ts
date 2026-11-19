@@ -26,9 +26,10 @@
  *   dener. Sandbox yükü sandbox kalır: `environment` alanı imzalıdır ve
  *   adaptörün `isTest` damgası onu okur (gelir raporları sandbox'ı saymaz).
  *
- * Apple Root CA sertifikaları:
- *   secrets/apple-root-ca/AppleRootCA-G2.cer  (RSA root)
- *   secrets/apple-root-ca/AppleRootCA-G3.cer  (ECC root — StoreKit 2 için kullanılan)
+ * Apple Root CA sertifikaları (AppleRootCA-G2.cer RSA root · AppleRootCA-G3.cer
+ * ECC root — StoreKit 2). Klasör `appleRootCaKlasoru()` (#322) ile çözülür:
+ *   (a) `APPLE_ROOT_CA_DIR` · (b) `<SECRETS_DIR>/apple-root-ca` içinde .cer varsa
+ *   · (c) repodaki `assets/apple-root-ca` (herkese açık sertifika, SHA-256 nöbetli).
  *   Kaynak: https://www.apple.com/certificateauthority/
  */
 import fs from 'fs';
@@ -43,11 +44,11 @@ import {
   VerificationStatus,
 } from '@apple/app-store-server-library';
 import logger from '../../core/config/logger';
-import { sirYolu } from '../../core/config/sir-klasoru';
+import { appleRootCaKlasoru } from '../../core/config/apple-root-ca-yolu';
 
 const BUNDLE_ID = 'com.pcs.cryptohighway';
-/** `<SECRETS_DIR>/apple-root-ca` (varsayılan `<repo>/secrets/apple-root-ca`). */
-const ROOT_CA_DIR = sirYolu('apple-root-ca');
+/** #322: APPLE_ROOT_CA_DIR → `<SECRETS_DIR>/apple-root-ca` (.cer varsa) → `assets/apple-root-ca`. */
+const ROOT_CA_DIR = appleRootCaKlasoru();
 const ROOT_CA_FILES = ['AppleRootCA-G3.cer', 'AppleRootCA-G2.cer'] as const;
 
 function loadRootCertificates(): Buffer[] {

@@ -1,0 +1,6 @@
+# #322 Apple Root CA yolu mutasyon karnesi — 2026-11-19 12:22:35
+ÖLDÜ        M1 (c) repo dalı silinir  (tests/store-provider/apple-root-ca-yolu.test.ts)
+ÖLDÜ        M2 (b)/(c) sırası ters  (tests/store-provider/apple-root-ca-yolu.test.ts)
+ÖLDÜ        M4 verifier sirYolu'na döner  (tests/store-provider/apple-root-ca-yolu.test.ts)
+ÖLDÜ        M3 repo G3 .cer bir bayt bozulur  (tests/store-provider/apple-root-ca-yolu.test.ts)
+karne: 4/4 mutasyon öldü · geri alınmış hâl: YEŞİL
