@@ -65,6 +65,7 @@
  *
  * ⚠ KAYNAK SALT OKUNUR: kilitli klasör ve dondurulmuş klon YAZILMAZ.
  */
+import { execFileSync } from 'node:child_process';
 import { register } from 'node:module';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -82,11 +83,31 @@ register('./ts-cozucu.mjs', import.meta.url);
 const SUNUCU_KOK = resolve(BURASI, '../..');
 const CIKTI = join(SUNUCU_KOK, 'src/content/sk');
 
+// #407 · Prototip kökü. Ağaç kardeş klasörsüz bir yerde açılınca (ör. denetçinin
+// scratchpad'deki ayrık ağacı) liste eskiden `~/Desktop/sk-prototype`a düşüyordu:
+// 09-17'de donmuş, kilitli bir kopya — a8fca63 (H2O metni) orada yok → sahte
+// «bayat düzeltme · fark 3». O aday çıktı. Sıra: `SK_PROTOTIP_KOK` → ağacın kardeşi →
+// ANA deponun (git ortak dizini) kardeşi; hiçbiri yoksa ÖLÇÜLEMEDİ (rc 2).
+function anaDepoKoku() {
+  try {
+    const ortak = execFileSync('git', ['-C', SUNUCU_KOK, 'rev-parse', '--path-format=absolute', '--git-common-dir'], {
+      encoding: 'utf8',
+      timeout: 5_000,
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+    return ortak ? dirname(ortak) : null;
+  } catch {
+    return null;
+  }
+}
+const ANA_KOK = anaDepoKoku();
 const ADAYLAR = [
+  process.env.SK_PROTOTIP_KOK,
   resolve(SUNUCU_KOK, '../SatoshisKeyboardApp'),
+  ANA_KOK && resolve(ANA_KOK, '../SatoshisKeyboardApp'),
   resolve(SUNUCU_KOK, '../CryptoHighwayApp'),
-  join(homedir(), 'Desktop/sk-prototype'),
-];
+  ANA_KOK && resolve(ANA_KOK, '../CryptoHighwayApp'),
+].filter(Boolean);
 const KOK = ADAYLAR.find((k) => existsSync(join(k, 'src/content/info/index.ts')));
 if (!KOK) {
   console.error('🔴 ÖLÇÜLEMEDİ: prototip içeriği bulunamadı:\n  ' + ADAYLAR.join('\n  '));
