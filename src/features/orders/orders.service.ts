@@ -98,6 +98,21 @@ function orderPeople(order: OrderKey): string {
 
 const orderCache = new Map<string, { order: OrderKey | null; joined: boolean; at: number }>();
 const ORDER_CACHE_MS = 5 * 60 * 1000; // 5 dk — Order nadiren değişir (item kazanımı)
+// #182: girişi silen süpürme yoktu (anahtar = userId, süreç ömrünce büyür; pm2 max_memory_restart bütün WS'leri koparır). Dakikalık süpürme (unref) + 50.000 tavanı (en eski giriş atılır).
+export const ORDER_CACHE_TAVANI = 50_000;
+/** `Date.now() - at >= ORDER_CACHE_MS` olan girişleri siler. */
+export function __orderOnbellekSupur(now: number = Date.now()): void {
+  for (const [k, v] of orderCache) if (now - v.at >= ORDER_CACHE_MS) orderCache.delete(k);
+}
+export const __orderOnbellekBoyutu = () => orderCache.size;
+export function __orderOnbellekYaz(userId: string, kayit: { order: OrderKey | null; joined: boolean; at: number }): void {
+  if (!orderCache.has(userId) && orderCache.size >= ORDER_CACHE_TAVANI) {
+    const enEski = orderCache.keys().next().value;
+    if (enEski !== undefined) orderCache.delete(enEski);
+  }
+  orderCache.set(userId, kayit);
+}
+setInterval(() => __orderOnbellekSupur(), 60_000).unref?.();
 
 /** Test yardımcısı — cache temizle. */
 export function __resetOrderCache(): void {
@@ -143,7 +158,7 @@ async function resolveUserOrderState(userId: string): Promise<{ order: OrderKey 
     : null;
   const joined = membership != null;
 
-  orderCache.set(userId, { order, joined, at: Date.now() });
+  __orderOnbellekYaz(userId, { order, joined, at: Date.now() });
   return { order, joined };
 }
 

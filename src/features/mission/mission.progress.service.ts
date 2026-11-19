@@ -515,6 +515,21 @@ export const recordActivity = async (
  * cache dolar (zarar yok).
  */
 const dailyStreakFiredCache = new Map<string, string>();
+// #182: girişi silen süpürme yoktu (anahtar = userId, süreç ömrünce büyür; pm2 max_memory_restart bütün WS'leri koparır). Dakikalık süpürme (unref) + 50.000 tavanı (en eski giriş atılır).
+export const STREAK_ONBELLEK_TAVANI = 50_000;
+/** Bugünün UTC anahtarı olmayan girişleri siler (gün değişince hepsi bayat). */
+export function __streakOnbellekSupur(bugun: string = utcDateKeyToday()): void {
+  for (const [k, v] of dailyStreakFiredCache) if (v !== bugun) dailyStreakFiredCache.delete(k);
+}
+export const __streakOnbellekBoyutu = () => dailyStreakFiredCache.size;
+export function __streakOnbellekYaz(userId: string, gun: string): void {
+  if (!dailyStreakFiredCache.has(userId) && dailyStreakFiredCache.size >= STREAK_ONBELLEK_TAVANI) {
+    const enEski = dailyStreakFiredCache.keys().next().value;
+    if (enEski !== undefined) dailyStreakFiredCache.delete(enEski);
+  }
+  dailyStreakFiredCache.set(userId, gun);
+}
+setInterval(() => __streakOnbellekSupur(), 60_000).unref?.();
 
 function utcDateKeyToday(): string {
   const now = new Date();
@@ -556,7 +571,7 @@ export const ensureDailySync = async (userId: string): Promise<void> => {
 
   try {
     await syncPaidTier(userId);
-    dailyStreakFiredCache.set(userId, today);
+    __streakOnbellekYaz(userId, today);
   } catch (err) {
     // Non-fatal: hata olsa bile request akışı bozulmaz. Bir sonraki request
     // retry yapar (cache set edilmedi).

@@ -106,6 +106,37 @@ export function binanceYenidenBaglanmaMs(n: number): number {
   return Math.min(YENIDEN_ILK_MS * 2 ** Math.max(0, n), YENIDEN_TAVAN_MS);
 }
 
+/** #182: ±%30 jitter — aynı anda kopan süreçler aynı saniyede yeniden vurmasın. */
+export const YENIDEN_JITTER = 0.3;
+/** #182: el sıkışmada HTTP yanıtı (Binance 418 = IP yasağı, 429 = hız sınırı). */
+export type BinanceSonHata = { status: number; retryAfterMs: number | null } | null;
+
+/**
+ * #182 · gerçek bekleme (saf; `rastgele` ∈ [0, 1)). Tavan 60 sn KALIR (X418
+ * tasarımı, alfa kararı 11-19): taban `binanceYenidenBaglanmaMs`, üstüne
+ * ±%30 jitter, sonuç [1 sn, 60 sn]. 418/429'da ısrar yasağı uzatır →
+ * max(`Retry-After`, 60 sn).
+ */
+export function yenidenBaglanmaGecikmesi(deneme: number, sonHata: BinanceSonHata, rastgele: number): number {
+  if (sonHata && (sonHata.status === 418 || sonHata.status === 429)) {
+    return Math.max(sonHata.retryAfterMs ?? 0, YENIDEN_TAVAN_MS);
+  }
+  const taban = binanceYenidenBaglanmaMs(deneme);
+  const carpan = 1 - YENIDEN_JITTER + 2 * YENIDEN_JITTER * Math.min(Math.max(rastgele, 0), 1);
+  return Math.min(YENIDEN_TAVAN_MS, Math.max(1_000, Math.round(taban * carpan)));
+}
+
+/** `Retry-After` başlığı (saniye ya da HTTP tarihi) → ms; okunamazsa null. */
+export function retryAfterMs(ham: string | string[] | undefined, simdi: number = Date.now()): number | null {
+  const v = Array.isArray(ham) ? ham[0] : ham;
+  if (v === undefined || v.trim() === '') return null;
+  const sn = Number(v);
+  if (Number.isFinite(sn) && sn >= 0) return Math.round(sn * 1000);
+  const t = Date.parse(v);
+  return Number.isFinite(t) ? Math.max(0, t - simdi) : null;
+}
+let sonHata: BinanceSonHata = null;
+
 /** Açık soket `esikMs`ten uzun süredir tek mesaj getirmedi mi? */
 export function wsSessizMi(simdi: number, sonMesaj: number, esikMs: number = TAZE_MS): boolean {
   return simdi - sonMesaj > esikMs;
@@ -267,6 +298,17 @@ export function startBinancePriceStream() {
 
   soket.on('close', () => soketiBirak(soket, 'closed'));
 
+  // #182: el sıkışmada HTTP hata yanıtı (418/429 …) — ws bu dinleyici varken `error`
+  // yaymaz; durum + `Retry-After` kaydedilir, soket tek yoldan bırakılır.
+  soket.on('unexpected-response', (_req, res) => {
+    if (ws !== soket) return;
+    const status = res.statusCode ?? 0;
+    sonHata = { status, retryAfterMs: retryAfterMs(res.headers['retry-after']) };
+    logger.error('Binance WebSocket handshake rejected', { status, retryAfterMs: sonHata.retryAfterMs });
+    res.resume();
+    soketiBirak(soket, `HTTP ${status}`);
+  });
+
   soket.on('error', (err) => {
     logger.error('Binance WebSocket error', { error: String(err) });
     soketiBirak(soket, 'error');
@@ -298,7 +340,8 @@ function soketiBirak(soket: BekciSoketi, sebep: string) {
 /** Tek zamanlayıcı: planlıyken ya da akış durdurulmuşken yeni plan yok. */
 function yenidenBaglanmayiPlanla(sebep: string) {
   if (durduruldu || yenidenZamanlayici) return;
-  const gecikme = binanceYenidenBaglanmaMs(yenidenDeneme);
+  const gecikme = yenidenBaglanmaGecikmesi(yenidenDeneme, sonHata, Math.random());
+  sonHata = null;
   yenidenDeneme++;
   logger.warn(`Binance WebSocket ${sebep}. Reconnecting in ${gecikme / 1000}s...`);
   yenidenZamanlayici = setTimeout(() => {

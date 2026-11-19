@@ -96,44 +96,64 @@ export const startLFADecayWorker = () => {
 
     // Sweeper loops every 500ms to guarantee 1.9s sharp cuts
     // X207: tur `ucustakiIs` ile kayıtlı — kapanış yarıda kesmez; dönen durdurucu yeni turu keser.
-    const zamanlayici = setInterval(() => ucustakiIs((async () => {
-        try {
-            const onlineUsers = await redisClient.sMembers('ws:online_users');
-            if (!onlineUsers || onlineUsers.length === 0) return;
-
-            const nowMs = Date.now();
-
-            for (let start = 0; start < onlineUsers.length; start += SWEEP_BATCH) {
-                const chunk = onlineUsers.slice(start, start + SWEEP_BATCH);
-                const keys = chunk.map(userId => `lfa:state:${userId}`);
-
-                // 1) Combo decay taraması — tek çağrı, N anahtar.
-                const raw = await redisClient.eval(DECAY_SWEEP_LUA, {
-                    keys,
-                    arguments: [nowMs.toString()],
-                });
-
-                // `eval` dış dünyadan gelir; `as` ile SUSTURULMAZ, DARALTILIR.
-                const flags: unknown[] = Array.isArray(raw) ? raw : [];
-
-                for (let i = 0; i < chunk.length; i++) {
-                    if (Number(flags[i]) === 1) {
-                        await processDecayFallback(chunk[i], nowMs);
-                    }
-                }
-
-                // 2) Ateş yükü ömür taraması — decay'lerden SONRA (sıra korundu).
-                await redisClient.eval(FIRE_EXPIRY_SWEEP_LUA, {
-                    keys,
-                    arguments: [nowMs.toString()],
-                });
-            }
-        } catch (err) {
-            logger.error(`LFA Decay Worker critical slip:`, err);
-        }
-    })()), 500);
+    const zamanlayici = setInterval(() => ucustakiIs(lfaDecayTuru()), 500);
     return () => clearInterval(zamanlayici);
 };
+
+/**
+ * #182: tur BİNMEZ. Kullanıcı başına sıralı Redis `eval` yük altında 500 ms'yi
+ * aşarsa `setInterval` yeni turu öncekinin üstüne başlatıyordu (sk-arcade /
+ * sk-train `mesgul` emsali). Önceki tur sürerken gelen tur hemen döner ve
+ * atlanan tur sayılır; bayrak `finally` ile bırakılır. Sabitler (1900 ms decay,
+ * 100 s ömür) ve sıra (önce decay, sonra ömür) DONUK.
+ */
+let decayMesgul = false;
+let decayAtlanan = 0;
+export const lfaDecayAtlananTur = () => decayAtlanan;
+export async function lfaDecayTuru(): Promise<void> {
+    if (decayMesgul) {
+        decayAtlanan++;
+        logger.debug('lfa.decay.tur_atlandi', { atlanan: decayAtlanan });
+        return;
+    }
+    decayMesgul = true;
+    try {
+        const onlineUsers = await redisClient.sMembers('ws:online_users');
+        if (!onlineUsers || onlineUsers.length === 0) return;
+
+        const nowMs = Date.now();
+
+        for (let start = 0; start < onlineUsers.length; start += SWEEP_BATCH) {
+            const chunk = onlineUsers.slice(start, start + SWEEP_BATCH);
+            const keys = chunk.map(userId => `lfa:state:${userId}`);
+
+            // 1) Combo decay taraması — tek çağrı, N anahtar.
+            const raw = await redisClient.eval(DECAY_SWEEP_LUA, {
+                keys,
+                arguments: [nowMs.toString()],
+            });
+
+            // `eval` dış dünyadan gelir; `as` ile SUSTURULMAZ, DARALTILIR.
+            const flags: unknown[] = Array.isArray(raw) ? raw : [];
+
+            for (let i = 0; i < chunk.length; i++) {
+                if (Number(flags[i]) === 1) {
+                    await processDecayFallback(chunk[i], nowMs);
+                }
+            }
+
+            // 2) Ateş yükü ömür taraması — decay'lerden SONRA (sıra korundu).
+            await redisClient.eval(FIRE_EXPIRY_SWEEP_LUA, {
+                keys,
+                arguments: [nowMs.toString()],
+            });
+        }
+    } catch (err) {
+        logger.error(`LFA Decay Worker critical slip:`, err);
+    } finally {
+        decayMesgul = false;
+    }
+}
 
 /**
  * Processes combo decay using a duplicated Redis client for WATCH/MULTI isolation.

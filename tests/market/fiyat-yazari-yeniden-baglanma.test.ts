@@ -247,3 +247,45 @@ describe('B · Bekçi — sessiz soketi atar, tek satır alarm', () => {
     expect(hata).not.toHaveBeenCalled();
   });
 });
+
+// ═══ #182 · Binance yeniden bağlanma gecikmesi (saf; tavan 60 sn — alfa kararı 11-19) ═══
+import { YENIDEN_JITTER, retryAfterMs, yenidenBaglanmaGecikmesi } from '../../src/features/market/binance.service';
+
+describe('#182 yenidenBaglanmaGecikmesi (saf)', () => {
+  it('jitter yokken (rastgele 0.5) dizi 5 · 10 · 20 · 40 · 60 · 60 sn (X418 tabanı)', () => {
+    expect([0, 1, 2, 3, 4, 5, 9].map((n) => yenidenBaglanmaGecikmesi(n, null, 0.5))).toEqual([5_000, 10_000, 20_000, 40_000, 60_000, 60_000, 60_000]);
+  });
+
+  it('±%30 jitter aralığı; sonuç asla 60 sn tavanını aşmaz', () => {
+    expect(YENIDEN_JITTER).toBe(0.3);
+    expect(yenidenBaglanmaGecikmesi(0, null, 0)).toBe(3_500);
+    expect(yenidenBaglanmaGecikmesi(0, null, 0.999999)).toBe(6_500);
+    expect(yenidenBaglanmaGecikmesi(2, null, 0)).toBe(14_000);
+    expect(yenidenBaglanmaGecikmesi(2, null, 0.999999)).toBe(26_000);
+    for (let n = 0; n < 12; n++) {
+      for (const r of [0, 0.25, 0.5, 0.75, 0.999999]) {
+        const g = yenidenBaglanmaGecikmesi(n, null, r);
+        expect(g).toBeLessThanOrEqual(60_000);
+        expect(g).toBeGreaterThanOrEqual(1_000);
+      }
+    }
+    expect(yenidenBaglanmaGecikmesi(5, null, 0)).toBe(42_000); // tavanda aşağı jitter
+  });
+
+  it('418/429 → max(Retry-After, 60 sn); öteki HTTP durumu normal geri çekilme', () => {
+    expect(yenidenBaglanmaGecikmesi(0, { status: 429, retryAfterMs: null }, 0.5)).toBe(60_000);
+    expect(yenidenBaglanmaGecikmesi(0, { status: 418, retryAfterMs: 120_000 }, 0.5)).toBe(120_000);
+    expect(yenidenBaglanmaGecikmesi(0, { status: 429, retryAfterMs: 5_000 }, 0.5)).toBe(60_000);
+    expect(yenidenBaglanmaGecikmesi(0, { status: 503, retryAfterMs: 120_000 }, 0.5)).toBe(5_000);
+  });
+
+  it('Retry-After: saniye, HTTP tarihi, boş/bozuk', () => {
+    expect(retryAfterMs('120')).toBe(120_000);
+    expect(retryAfterMs(['30'])).toBe(30_000);
+    const simdi = Date.parse('2026-11-19T12:00:00Z');
+    expect(retryAfterMs('Thu, 19 Nov 2026 12:02:00 GMT', simdi)).toBe(120_000);
+    expect(retryAfterMs(undefined)).toBeNull();
+    expect(retryAfterMs('')).toBeNull();
+    expect(retryAfterMs('yarin')).toBeNull();
+  });
+});
