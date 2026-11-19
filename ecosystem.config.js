@@ -46,6 +46,7 @@ module.exports = {
 
       env: {
         NODE_ENV: 'production',
+        SK_SUREC: 'api', // #201: db havuzu süreç başına (`src/core/config/db-havuz.ts`)
         // V8 heap limit'i container limit'inin altında — Node OOM crash'i
         // PM2 OOM kill'inden ÖNCE tetiklensin (PM2 daha temiz toplar).
         NODE_OPTIONS: '--max-old-space-size=320',
@@ -74,6 +75,7 @@ module.exports = {
 
       env: {
         NODE_ENV: 'production',
+        SK_SUREC: 'worker', // #201: db havuzu süreç başına
         NODE_OPTIONS: '--max-old-space-size=220',
       },
     },

@@ -1,4 +1,17 @@
 # DURUM — Server
+## 2026-11-19 · #201 (K04) — Prisma havuz boyutu kodda yoktu (seçeneksiz `new PrismaClient()`) · dal `sk-k04-havuz` ← origin/sk 7c8f8298 · worktree `../Server-k04-havuz` · **push yok, iniş orkestranın** · sk-orkestra#201
+- **Onarım:** yeni `src/core/config/db-havuz.ts` `havuzUrl(url, surec, env)` → URL'de `connection_limit`/`pool_timeout` varsa dokunmaz (kaynak `url`); yoksa env `DB_CONNECTION_LIMIT_API`/`_WORKER`/`DB_POOL_TIMEOUT_S` (kaynak `env`), o da yoksa yazılı varsayılan; `DB_PGBOUNCER=1` → `pgbouncer=true`. `db.ts` bununla kurar, açılışta `db.havuz` özeti (yalnız sayılar). `ecosystem.config.js` iki app'e `SK_SUREC`. `.env.example` adlar + PgBouncer/migrate notu. `schema.prisma` ve `tme.service.ts` dokunulmadı. Yeni `scripts/db-havuz-olcum.ts` (yalnız `_test`; `pg_stat_activity` tepe + `P2024` sayısı).
+- **Değer tablosu:**
+
+| Süreç | `connection_limit` | `pool_timeout` | Kaynak (URL'de değer yoksa) |
+|---|---|---|---|
+| api (`cryptohighway`) | 10 | 10 sn | `HAVUZ_VARSAYILAN` ya da `DB_CONNECTION_LIMIT_API` |
+| worker (`cryptohighway-worker`) | 5 | 10 sn | `HAVUZ_VARSAYILAN` ya da `DB_CONNECTION_LIMIT_WORKER` |
+
+- **Kanıt:** `check:types` 0 · `check:types:tests` 0 · `typecheck:scripts` 0 · eslint yeni 3 dosya 0 · `tests/core/db-havuz.test.ts` **8/8** (DB'siz) · mutasyon: «URL'de varsa dokunma» dalı kapatılınca (a)+(a2) ✕, geri alınınca 8/8.
+- **Ölçüm: iniş zincirinde (Server-inis-tmp)** — `DB_CONNECTION_LIMIT_API=5 DB_POOL_TIMEOUT_S=2 npx dotenv -e .env.test -- npx tsx scripts/db-havuz-olcum.ts --es 20 --uyku 3`; çıktı buraya. İşçi koşamadı (`.env.test` izin reddi).
+- **Açık istisna (canlı adım, Reader/orkestra):** üretim `DATABASE_URL`/PM2 env'ine açık limit · PgBouncer + migrate için doğrudan URL · üretim `max_connections` ≥ api + worker toplamı. ⚠ URL'de değer YOKSA iniş canlı havuzu Prisma varsayılanından (2×CPU+1) 10/5'e çevirir.
+
 ## 2026-11-19 · X326 — `data`sız şablon + `data`sız kampanya bütün partiyi 400'e düşürüyordu · dal `sk-x326-kampanya-data` ← origin/sk d6b0b8a9 (issue db5b9b7c; arada yalnız X418, bu dosyalara dokunmuyor) · worktree `../Server-x326-kampanya-data` · **push yok, iniş orkestranın** · sk-orkestra#213
 - **Onarım:** `campaign.service.ts:158` ve `:198` `?? undefined` → değer yoksa `dataJson` alanı hiç yazılmaz (zod `optional` geçer, sütun SQL NULL). `delivery.schema.ts`, `template.service.ts` ve X309 G fikstürü dokunulmadı.
 - **Kanıt:** `tsc -p tsconfig.json` 0 · `tsc -p tsconfig.tests.json` 0 · yeni `tests/notification/kampanya-datasiz-x326.test.ts` (a1 a2 b c d e). Dev DB (`cryptohighway_sk`, 5433, yalnız SELECT): `NotificationCampaign` toplam **0**, şablonsuz 0, data'sız kampanya 0 satır. Prod: **ölçülemedi** (okuma yöntemi yok; kalem orkestraya açık).
