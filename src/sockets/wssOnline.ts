@@ -61,6 +61,8 @@ async function kanalListesiCoz(payload: unknown, userId: string): Promise<string
 
 
 import { wsBagliSorgusunuKur } from './wsBaglilar';
+import { butceliFiyatAnlikKaresi } from './fiyatAnlik';
+import { eskiIstemciUa } from '../features/marketplace/eski-istemci';
 const POSITION_CHANGE_CHANNEL = 'activeMissions:change';
 const PCS_UPDATE_CHANNEL = 'pcs:update';
 const EQUITY_UPDATE_CHANNEL = 'equity:update';
@@ -456,6 +458,18 @@ export function initWebSocketServer(wss: WebSocketServer) {
       } catch {}
       try { existing.ws.close(4000, 'Replaced by new connection'); } catch {}
     }
+    // #400 · açılış anlık görüntüsü: canlı fanout'a KAYITTAN ÖNCE gönderilir —
+    // kayıttan sonraki her canlı kare bu görüntüden yenidir, eski fiyat yeniyi
+    // ezmez. Okuma `ANLIK_BUTCE_MS`i aşarsa kare yok, bağlantı beklemez.
+    // 1.x istemcisine gitmez (asOf okumaz; bayatı CANLI sayardı).
+    const ua = req.headers?.['user-agent'];
+    if (!eskiIstemciUa(Array.isArray(ua) ? ua[0] : ua)) {
+      const anlik = await butceliFiyatAnlikKaresi();
+      if (anlik && ws.readyState === WebSocket.OPEN) {
+        try { ws.send(JSON.stringify(anlik)); } catch {}
+      }
+    }
+
     logger.info(`WS connected: ${userId}`);
     clients.set(userId, { ws, userId });
 
