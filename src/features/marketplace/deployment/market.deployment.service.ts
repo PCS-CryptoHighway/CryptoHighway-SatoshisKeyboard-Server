@@ -731,6 +731,8 @@ export async function getMarketQuote(
    * (ör. store.item.service proxy'si) birebir eski sonucu alır.
    */
   priceCap?: Prisma.Decimal | string | null,
+  /** E09 — 1.x istemcisi: coin ağı ona yoktur (404), bkz. `eski-istemci.ts`. */
+  eskiIstemci = false,
 ): Promise<MarketQuoteResult> {
   try {
     logger.debug('marketOrder.quote.start', { techNetworkId, side, quantity, priceCap });
@@ -743,6 +745,10 @@ export async function getMarketQuote(
     const quote = await prisma.$transaction(async tx => {
       const tradePair = await tx.techNetwork.findUnique({ where: { id: techNetworkId } });
       if (!tradePair || tradePair.status !== TechNetworkStatus.ACTIVE) {
+        throw new HttpError(404, 'Trade pair not found or inactive');
+      }
+      // E09 — 1.x istemcisi coin ağını tanımaz: listede görmediği ağ için bildiği yanıt.
+      if (eskiIstemci && coinAgi(tradePair)) {
         throw new HttpError(404, 'Trade pair not found or inactive');
       }
 
@@ -792,7 +798,11 @@ export async function getMarketQuote(
 /**
  * Market Snapshot (UI polling için)
  */
-export async function getMarketSnapshot(techNetworkId: string): Promise<MarketSnapshotView> {
+export async function getMarketSnapshot(
+  techNetworkId: string,
+  /** E09 — 1.x istemcisi: coin ağı ona yoktur (404), bkz. `eski-istemci.ts`. */
+  eskiIstemci = false,
+): Promise<MarketSnapshotView> {
   try {
     logger.debug('marketOrder.snapshot.start', { techNetworkId });
 
@@ -802,6 +812,10 @@ export async function getMarketSnapshot(techNetworkId: string): Promise<MarketSn
     });
 
     if (!tradePair) {
+      throw new HttpError(404, 'Trade pair not found');
+    }
+    // E09 — coin ağının defteri METİN adet taşır; 1.x istemcisi `Int` çözer ve düşer.
+    if (eskiIstemci && coinAgi(tradePair)) {
       throw new HttpError(404, 'Trade pair not found');
     }
 
