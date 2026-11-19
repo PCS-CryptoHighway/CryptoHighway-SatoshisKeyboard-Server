@@ -46,7 +46,7 @@ const ONAYLI_TR: Record<string, string> = {
   'deneme:bitis.orsagit': "Quantum Reforge'a git",
   'deneme:bitis.devam': 'Oynamaya devam et',
   'deneme:bitis.kendin': 'Kendi klavyelerin olduğu gibi kalır.',
-  'deneme:kusan.kapali': 'Oyun sunucusu terminali şu an kapalı tutuyor.',
+  'deneme:kusan.kapali': 'Terminal şu an kapalı.', // #399 · DENETIM-TR-ONAY-231 satır 7
   'deneme:gorunum.standard': 'Solmuş plastik, ışık yok.',
   'deneme:gorunum.paragon': 'Metal bir kenar ve tuşların arasında soluk bir amber ışıltı.',
   'deneme:gorunum.ancient': 'Yıpranmış koyu metal, sabit bir ışık.',

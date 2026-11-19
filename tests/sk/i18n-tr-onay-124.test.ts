@@ -77,7 +77,7 @@ export const ONAY_124: ReadonlyArray<readonly [string, string]> = [
   ["boards:katil.lfa", "Burada görünmek için bir LFK koşusu ya da odak seansı bitir."],
   ["boards:katil.mergeFall", "Burada görünmek için bir Merge Fall oyunu bitir."],
   ["boards:katil.arena", "Burada görünmek için bir düello ya da battle royale bitir."],
-  ["boards:kurulmamis", "BU KULVAR BU SUNUCUDA ÇALIŞMIYOR"],
+  ["boards:kurulmamis", "BU KULVAR ŞU AN ÇALIŞMIYOR"], // #399 · DENETIM-TR-ONAY-231 satır 4
   ["boards:tahtaYok", "SUNUCU BU KULVAR İÇİN TABLO TUTMUYOR"],
   ["boards:okunamadi", "SUNUCUNUN CEVABI OKUNAMADI"],
   ["kesimKayit:kayitlarAcik", "· KAZANAN KAYITLARI HER KESİMDEN SONRA AÇILIR"],

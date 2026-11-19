@@ -8,7 +8,7 @@
  "grafik.cizimYok": "GRAFİK ÇEVRİMDIŞI · canlı fiyat üstte",
  "sonGorulenKisa": "son görülen · {{p1}} sn",
  "baglaniyor": "Canlı fiyata bağlanıyor · en çok 8 sn",
- "kapali": "Terminal bu sunucuda açık değil.",
+ "kapali": "Terminal şu an kapalı.",
  "hata.fiyat": "Besleme çevrimdışı · hiçbir şey açılmadı",
  "hata.acik": "Bu klavyede zaten açık bir pozisyon var.",
  "hata.bakiye": "Yeterli sanal dolar yok.",

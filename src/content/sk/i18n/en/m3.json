@@ -1,9 +1,9 @@
 {
  "durum.offline": "OFFLINE · NOT CONNECTED",
  "durum.bos": "EMPTY · NO ENTRIES YET",
- "durum.kapali": "NOT OPEN ON THIS SERVER",
+ "durum.kapali": "CLOSED RIGHT NOW",
  "durum.soruluyor": "CONNECTING…",
- "durum.acik": "CONNECTED · OPEN ON THIS SERVER",
+ "durum.acik": "CONNECTED · OPEN",
  "durum.istekReddi": "REQUEST NOT ACCEPTED",
  "durum.sinirli": "TOO MANY REQUESTS · WAIT A MINUTE",
  "piyasa.acik": "ON",
