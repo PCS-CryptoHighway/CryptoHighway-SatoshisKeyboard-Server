@@ -643,6 +643,48 @@ export const purchase = async (data: unknown) => {
       return { ...existingPurchase, delivered: false };
     }
 
+    // ═══ 🔴 SİLİNMİŞ HESABIN İŞLEMİ YENİ HESAPTA YENİDEN VERİLMEZ (i179) ═════
+    //
+    // Hesap silinince `Purchase` satırı cascade ile gider ve `PurchaseArchive`e
+    // taşınır (`user.service` `deleteUser`). Yukarıdaki tekrar kontrolü yalnız
+    // `purchase` tablosuna bakıyordu ve arşivi OKUYAN yoktu ⇒ `appAccountToken`
+    // taşımayan işlemde (eski build · elle yeniden gönderilen makbuz; yukarıda
+    // yalnız `ownerUnbound` uyarısı) zincir: satın al → hesabı sil → yeni hesap
+    // → aynı işlemi gönder → ürün YENİDEN verilir.
+    //
+    // KURAL: `(provider, transactionId)` arşivdeyse bu işlem bir kez teslim
+    // edilmiştir; kimin hesabı olursa olsun ikinci kez verilmez. Kod, istemcinin
+    // ZATEN tanıdığı 409 (`TRANSACTION_ALREADY_CLAIMED`). Jeton var/yok fark
+    // etmez — kapı her taze işlemde koşar.
+    //
+    // ⚠ SIRA BİR YARIŞ KURALIDIR: silme, arşiv yazımı ile satır silmeyi TEK
+    //   işlemde yapar. `purchase` ÖNCE okunduğu için silme o okumadan sonra
+    //   bitse bile bu okuma arşivi görür; sıra ters olsaydı arada pencere kalırdı.
+    // ⚠ Log kişi kimliği TAŞIMAZ: arşiv kişisizdir, isteği yapanın kimliği de
+    //   silinmiş bir hesabın iziyle yan yana yazılmaz.
+    const arsivdekiIslem = await prisma.purchaseArchive.findFirst({
+      where: {
+        provider: command.provider,
+        transactionId: validationResult.transactionId,
+      },
+      select: { id: true },
+    });
+    if (arsivdekiIslem) {
+      logger.error('purchase.integrity.archivedClaim', {
+        provider: command.provider,
+        transactionId: validationResult.transactionId,
+      });
+      throw new HttpError(
+        409,
+        'This transaction has already been processed under a different account',
+        {
+          provider: command.provider,
+          transactionId: validationResult.transactionId,
+        },
+        'TRANSACTION_ALREADY_CLAIMED',
+      );
+    }
+
     // ═══ 🔴 TEK SEFERLİK PAKET TEKRAR İNDİRİLİNCE İKİNCİ KEZ VERİLMEZ ════════
     //     (2026-09-18 · 21.300 · Reader, TestFlight 393)
     //
