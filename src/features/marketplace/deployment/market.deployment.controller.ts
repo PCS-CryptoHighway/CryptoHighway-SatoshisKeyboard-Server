@@ -12,6 +12,7 @@ import {
 import { HttpError } from '../../../core/types/error';
 import { listItemRequestSchema } from '../../../core/types/schema';
 import { MarketDeploymentSide } from '@prisma/client';
+import { eskiIstemciMi } from '../eski-istemci';
 
 export const createMarketOrderHandler = async (
   req: AuthRequest,
@@ -113,6 +114,7 @@ export const getMarketQuoteHandler = async (
       side as MarketDeploymentSide,
       Number(quantity),
       priceCap ? String(priceCap) : null,
+      eskiIstemciMi(req),
     );
     res.status(200).json({ data: result });
   } catch (error) {
@@ -127,7 +129,7 @@ export const getMarketSnapshotHandler = async (
 ) => {
   try {
     const { id } = req.params;
-    const result = await getMarketSnapshot(id);
+    const result = await getMarketSnapshot(id, eskiIstemciMi(req));
     res.status(200).json({ data: result });
   } catch (error) {
     next(error);

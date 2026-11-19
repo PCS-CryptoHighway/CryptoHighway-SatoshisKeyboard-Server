@@ -12,7 +12,8 @@
  *  U   ayıraç tablosu (DB'siz): 1.x build'leri eski; 2.0 build'leri, Android, web, UA'sız yeni.
  *  S   süzgeç sorguya girer (DB'siz, Prisma casusu): eski istemcide coin koşulu eklenir,
  *      yeni istemcide sorgu AYNEN eski sorgudur; coin ağında defter/tahmin 404.
- *  A   gerçek DB: 1.x UA'sıyla çift listesi coin çifti İÇERMEZ; coin ağında defter ve tahmin 404.
+ *  A   gerçek DB: 1.x UA'sıyla çift listesi coin çifti İÇERMEZ; coin ağında defter ve tahmin HTTP 404
+ *      (gerçek yönlendirici, supertest); build 2001 defteri 200 alır.
  *  B   gerçek DB: 2.0 UA'sı ve UA'sız istek coin çiftini AYNEN görür (alan alan eşit); coin
  *      defteri/tahmini METİN adetle iner (SK davranışı değişmedi).
  *  C   genel ağda defter / tahmin / LIMIT emir / MARKET emir adetleri tamsayı.
@@ -113,8 +114,11 @@ import { mkdirSync, readdirSync, unlinkSync, writeFileSync } from 'fs';
 import { join } from 'path';
 
 import { Decimal } from '@prisma/client/runtime/library';
+import express from 'express';
+import request from 'supertest';
 
 import prisma from '../../src/core/config/db';
+import errorMiddleware from '../../src/core/middlewares/error';
 import { getRewardPreviewHandler } from '../../src/features/leaderboard/reward/leaderboard.reward.controller';
 import { closeActiveMission } from '../../src/features/leverage/activeMission/activeMission.service';
 import { getPositionsHandler } from '../../src/features/leverage/activeMission/activeMission.controller';
@@ -125,6 +129,7 @@ import {
   createMarketOrderHandler,
   marketBuyHandler,
 } from '../../src/features/marketplace/deployment/market.deployment.controller';
+import marketDeploymentRouter from '../../src/features/marketplace/deployment/market.deployment.route';
 import { getMarketQuote, getMarketSnapshot } from '../../src/features/marketplace/deployment/market.deployment.service';
 import { SK_ILK_BUILD, eskiIstemciMi, eskiIstemciUa } from '../../src/features/marketplace/eski-istemci';
 import {
@@ -143,6 +148,25 @@ const UA_13 = 'CryptoHighway/397 CFNetwork/1568.200.51 Darwin/24.1.0';
 /** 1.3 kaynağının proje dosyasındaki build (ch-repos project.pbxproj: 64). */
 const UA_13_KAYNAK = 'CryptoHighway/64 CFNetwork/1568.200.51 Darwin/24.1.0';
 const UA_SK = 'CryptoHighway/2016 CFNetwork/3826.500.111 Darwin/25.0.0';
+/** 2.0 hattının ilk build'i — eşiğin tam üstü. */
+const UA_SK_ILK = 'CryptoHighway/2001 CFNetwork/3826.500.111 Darwin/25.0.0';
+
+/**
+ * HTTP yolu: gerçek yönlendirici (`/marketplace/snapshot/:id`, `/marketplace/market/quote`) +
+ * gerçek doğrulayıcı + gerçek hata katmanı. Kimlik katmanı yerine yalnız `req.user` konur.
+ */
+const uygulama = express();
+uygulama.use(express.json());
+uygulama.use((req, _res, next) => {
+  (req as unknown as { user: { uid: string } }).user = { uid: 'e09-http' };
+  next();
+});
+uygulama.use('/marketplace', marketDeploymentRouter);
+uygulama.use(errorMiddleware);
+
+const defterIste = (agId: string, ua: string) => request(uygulama).get(`/marketplace/snapshot/${agId}`).set('User-Agent', ua);
+const tahminIste = (agId: string, ua: string, adet: string) =>
+  request(uygulama).get('/marketplace/market/quote').query({ techNetworkId: agId, side: 'BUY', quantity: adet }).set('User-Agent', ua);
 
 const ORNEK_DIZINI = join(__dirname, '../../tools/e09/ornekler');
 const ornekYaz = (ad: string, govde: unknown) => {
@@ -301,6 +325,39 @@ describe("E09·S — süzgeç sorguya girer (DB'siz, Prisma casusu)", () => {
       expect(eski).toMatchObject({ coinSymbol: null, availableForSale: 0, availableForBuy: 0 });
     });
 
+    it('HTTP: 1.x UA coin ağında defter 404; build 2001 ve 2016 → 200, METİN adet', async () => {
+      jest.spyOn(prisma.techNetwork, 'findUnique').mockResolvedValue(coinAgiSatiri as never);
+      for (const ua of [UA_13, UA_13_KAYNAK]) {
+        const r = await defterIste('ag-coin', ua);
+        expect(r.status).toBe(404);
+      }
+      expect(groupBy).not.toHaveBeenCalled();
+      for (const ua of [UA_SK_ILK, UA_SK, 'okhttp/4.12.0']) {
+        const r = await defterIste('ag-coin', ua);
+        expect(r.status).toBe(200);
+        expect(r.body.data).toMatchObject({ coinSymbol: 'SOL', availableForSale: '0', availableForBuy: '0' });
+      }
+    });
+
+    it('HTTP: 1.x UA genel ağda defter 200, 2.0 ile aynı gövde', async () => {
+      jest.spyOn(prisma.techNetwork, 'findUnique').mockResolvedValue(genelAgSatiri as never);
+      const eski = await defterIste('ag-genel', UA_13);
+      const yeni = await defterIste('ag-genel', UA_SK_ILK);
+      expect(eski.status).toBe(200);
+      expect(eski.body).toEqual(yeni.body);
+      expect(eski.body.data).toMatchObject({ coinSymbol: null, availableForSale: 0, availableForBuy: 0 });
+    });
+
+    it('HTTP: 1.x UA coin ağında tahmin 404; build 2001 → 404 DEĞİL (bugünkü yanıtı aynen)', async () => {
+      const tx = { techNetwork: { findUnique: jest.fn().mockResolvedValue(coinAgiSatiri) } };
+      jest.spyOn(prisma, '$transaction').mockImplementation(((fn: (t: unknown) => unknown) => fn(tx)) as never);
+      expect((await tahminIste('ag-coin', UA_13, '1')).status).toBe(404);
+      // 2.0: bu uç adedi sayıya çevirir, coin ağı sayıyı 400 COIN_AMOUNT_INVALID ile reddeder — E09 öncesiyle aynı.
+      const yeni = await tahminIste('ag-coin', UA_SK_ILK, '1');
+      expect(yeni.status).toBe(400);
+      expect(JSON.stringify(yeni.body)).toContain('COIN_AMOUNT_INVALID');
+    });
+
     it('1.x: coin ağında tahmin 404 (2.0 aynı çağrıda 404 almaz)', async () => {
       const tx = { techNetwork: { findUnique: jest.fn().mockResolvedValue(coinAgiSatiri) } };
       jest.spyOn(prisma, '$transaction').mockImplementation(((fn: (t: unknown) => unknown) => fn(tx)) as never);
@@ -425,11 +482,26 @@ describe('E09·DB — gerçek test veritabanı', () => {
       expect(esyalar.filter((e) => e.coinSymbol != null)).toEqual([]);
     });
 
-    it('coin ağında defter ve tahmin 404; genel ağda aynen', async () => {
-      await expect(getMarketSnapshot(solPair.id, true)).rejects.toMatchObject({ statusCode: 404 });
-      await expect(getMarketQuote(solPair.id, 'BUY', 1, null, true)).rejects.toMatchObject({ statusCode: 404 });
-      expect(await getMarketSnapshot(genelPair.id, true)).toEqual(await getMarketSnapshot(genelPair.id));
-      expect(await getMarketQuote(genelPair.id, 'BUY', 2, null, true)).toEqual(await getMarketQuote(genelPair.id, 'BUY', 2, null));
+    it('HTTP: coin ağında defter ve tahmin 404 (UA 397 ve 64); build 2001 defteri 200 alır', async () => {
+      for (const ua of [UA_13, UA_13_KAYNAK]) {
+        expect((await defterIste(solPair.id, ua)).status).toBe(404);
+        expect((await tahminIste(solPair.id, ua, '1')).status).toBe(404);
+      }
+      const sk = await defterIste(solPair.id, UA_SK_ILK);
+      expect(sk.status).toBe(200);
+      expect(sk.body.data).toMatchObject({ coinSymbol: 'SOL', availableForSale: '0.5' });
+      expect((await tahminIste(solPair.id, UA_SK_ILK, '1')).status).not.toBe(404);
+    });
+
+    it('HTTP: genel ağda defter ve tahmin 1.x ile 2.0 için aynı gövde', async () => {
+      const d13 = await defterIste(genelPair.id, UA_13);
+      const dSk = await defterIste(genelPair.id, UA_SK_ILK);
+      expect([d13.status, dSk.status]).toEqual([200, 200]);
+      expect(d13.body).toEqual(dSk.body);
+      const t13 = await tahminIste(genelPair.id, UA_13, '2');
+      const tSk = await tahminIste(genelPair.id, UA_SK_ILK, '2');
+      expect([t13.status, tSk.status]).toEqual([200, 200]);
+      expect(t13.body).toEqual(tSk.body);
     });
   });
 
@@ -460,7 +532,9 @@ describe('E09·DB — gerçek test veritabanı', () => {
 
   describe('C — genel ağda adetler tamsayı', () => {
     it('defter', async () => {
-      const govde = { data: JSON.parse(JSON.stringify(await getMarketSnapshot(genelPair.id, true))) as Satir };
+      const yanit = await defterIste(genelPair.id, UA_13);
+      expect(yanit.status).toBe(200);
+      const govde = yanit.body as { data: Satir };
       const s = govde.data;
       expect(s).toMatchObject({ techNetworkId: genelPair.id, availableForSale: 5, availableForBuy: 2, coinSymbol: null });
       expect(tamsayi(s.availableForSale) && tamsayi(s.availableForBuy)).toBe(true);
@@ -474,7 +548,9 @@ describe('E09·DB — gerçek test veritabanı', () => {
     });
 
     it('tahmin', async () => {
-      const govde = { data: JSON.parse(JSON.stringify(await getMarketQuote(genelPair.id, 'BUY', 2, null, true))) as Satir };
+      const yanit = await tahminIste(genelPair.id, UA_13, '2');
+      expect(yanit.status).toBe(200);
+      const govde = yanit.body as { data: Satir };
       const q = govde.data;
       expect(q).toMatchObject({ techNetworkId: genelPair.id, side: 'BUY', quantity: 2, availableQuantity: 2 });
       expect(tamsayi(q.quantity) && tamsayi(q.availableQuantity)).toBe(true);
