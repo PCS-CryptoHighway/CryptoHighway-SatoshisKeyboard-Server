@@ -32,6 +32,8 @@ const POLL_INTERVAL_MS = Number(process.env.GRID_POLL_INTERVAL_MS || 5000);
 export const ACTIVE_MISSION_WORKER_HEARTBEAT_KEY =
   'health:heartbeat:activeMissionWorker';
 const HEARTBEAT_TTL_SEC = 10;
+/** X323: liveness heartbeat cadence — independent of price polling. */
+const HEARTBEAT_INTERVAL_MS = 5000;
 
 export class ActiveMissionWorker {
   private prisma;
@@ -40,6 +42,9 @@ export class ActiveMissionWorker {
   private sub;
   private started = false;
   private pollTimer: ReturnType<typeof setInterval> | null = null;
+  /** X323: canlılık nabzı fiyat taramasından AYRI — GRID_STREAM_ENABLED=false
+   * iken de süreç canlıysa `/health` onu `alive` görür. */
+  private heartbeatTimer: ReturnType<typeof setInterval> | null = null;
   private unsubMissionChange: (() => Promise<void>) | null = null;
 
   private openMissions = new Map<string, ActiveMission[]>();
@@ -103,6 +108,11 @@ export class ActiveMissionWorker {
 
     await this.subscribeMissionChanges();
     await this.loadOpenMissions();
+
+    // X323: nabız, GRID erken dönüşünden ÖNCE kurulur — canlılık ile fiyat
+    // taraması tek anahtara bağlıydı; sağlam süreç «missing» raporlanıyordu.
+    this.startHeartbeat();
+
     if (!GRID_STREAM_ENABLED) {
       this.logger.warn('[ActiveMissionWorker] Grid stream disabled (GRID_STREAM_ENABLED=false)');
       return;
@@ -126,6 +136,11 @@ export class ActiveMissionWorker {
     if (this.pollTimer) {
       clearInterval(this.pollTimer);
       this.pollTimer = null;
+    }
+
+    if (this.heartbeatTimer) {
+      clearInterval(this.heartbeatTimer);
+      this.heartbeatTimer = null;
     }
 
     if (this.liqObserveSummaryTimer) {
@@ -196,6 +211,34 @@ export class ActiveMissionWorker {
     return Array.from(this.openMissions.keys());
   }
 
+  // --- Liveness heartbeat (X323) ---
+  private startHeartbeat() {
+    this.writeHeartbeat();
+    this.heartbeatTimer = setInterval(() => this.writeHeartbeat(), HEARTBEAT_INTERVAL_MS);
+    this.heartbeatTimer.unref?.();
+  }
+
+  /** Liveness heartbeat (TTL 10s). `/health` reads this key to detect a dead
+   * worker process. Sole writer; a publisher without `setEx` (test setups)
+   * must not throw synchronously. */
+  private writeHeartbeat() {
+    if (!this.started) return;
+    try {
+      const p = this.pub?.setEx?.(
+        ACTIVE_MISSION_WORKER_HEARTBEAT_KEY,
+        HEARTBEAT_TTL_SEC,
+        Date.now().toString(),
+      );
+      p?.catch?.((err: unknown) =>
+        this.logger.error('[ActiveMissionWorker] heartbeat failed', {
+          err: String(err),
+        }),
+      );
+    } catch (err) {
+      this.logger.error('[ActiveMissionWorker] heartbeat failed', { err: String(err) });
+    }
+  }
+
   // --- Grid Feed polling ---
   private startPolling() {
     this.logger.info(`[ActiveMissionWorker] polling started (${POLL_INTERVAL_MS}ms interval)`);
@@ -206,19 +249,7 @@ export class ActiveMissionWorker {
   private async pollPrices() {
     if (!this.started) return;
 
-    // Liveness heartbeat — refreshed every poll cycle (TTL 10s). `/health`
-    // reads this key to detect a dead worker process.
-    this.pub
-      .setEx(
-        ACTIVE_MISSION_WORKER_HEARTBEAT_KEY,
-        HEARTBEAT_TTL_SEC,
-        Date.now().toString(),
-      )
-      .catch((err: unknown) =>
-        this.logger.error('[ActiveMissionWorker] heartbeat failed', {
-          err: String(err),
-        }),
-      );
+    // X323: liveness heartbeat lives in `writeHeartbeat` (own timer).
 
     const symbols = Array.from(this.openMissions.keys());
     if (!symbols.length) {

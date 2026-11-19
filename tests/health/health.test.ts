@@ -101,6 +101,32 @@ describe('/health endpoint', () => {
     expect(res.body.status).toBe('degraded');
   });
 
+  // X323: fiyat taraması kapalı (GRID_STREAM_ENABLED=false) GÖRÜNÜR, ama
+  // canlı worker `alive` kalır ve üst `status`u boyamaz.
+  describe('X323 activeMissionGridStream', () => {
+    const onceki = process.env.GRID_STREAM_ENABLED;
+    afterEach(() => {
+      if (onceki === undefined) delete process.env.GRID_STREAM_ENABLED;
+      else process.env.GRID_STREAM_ENABLED = onceki;
+    });
+
+    it("GRID_STREAM_ENABLED=false iken worker alive, gridStream 'off', status ok/200", async () => {
+      process.env.GRID_STREAM_ENABLED = 'false';
+      const res = await request(app).get('/health');
+      expect(res.status).toBe(200);
+      expect(res.body.status).toBe('ok');
+      expect(res.body.workers.activeMission).toBe('alive');
+      expect(res.body.workers.activeMissionGridStream).toBe('off');
+    });
+
+    it("GRID_STREAM_ENABLED yokken gridStream 'on'", async () => {
+      delete process.env.GRID_STREAM_ENABLED;
+      const res = await request(app).get('/health');
+      expect(res.status).toBe(200);
+      expect(res.body.workers.activeMissionGridStream).toBe('on');
+    });
+  });
+
   it('core bağımlılık düşerse error/503', async () => {
     mocked.checkRedis.mockResolvedValue({ ok: false, status: "error", error: new Error("redis down") });
 

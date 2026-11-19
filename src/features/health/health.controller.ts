@@ -273,6 +273,11 @@ export async function health(_req: Request, res: Response) {
   // "bakamadım" ile "bozuk" aynı şekle sahip olamaz. HTTP kuralı değişmedi
   // (`allOk` değilse 503): asılı DB deploy kapısını geçemez.
   const coreHata = [db, firebase, redis].some((r) => !r.ok && !zamanAsimiMi(r));
+  // X323: fiyat taraması (GRID_STREAM_ENABLED) worker canlılığından AYRI
+  // raporlanır. `season: 'planned'`/`apple: sandbox` emsali — GÖRÜNÜR kalır,
+  // üst `status`u boyamaz. Worker ile API aynı `core/config/env` (.env) okur.
+  const activeMissionGridStream: 'on' | 'off' =
+    process.env.GRID_STREAM_ENABLED !== 'false' ? 'on' : 'off';
   const status = allOk
     ? (storefrontViolations > 0 || !storefrontRan || !mailOk || !seasonOk || !appleOk || !metricsOk || !kesimTohumOk || zamanAsimlari.length > 0 ? 'degraded' : 'ok')
     : coreOk || !coreHata ? 'degraded' : 'error';
@@ -284,6 +289,7 @@ export async function health(_req: Request, res: Response) {
     redis: redis.status,
     workers: {
       activeMission: activeMissionWorker.status,
+      activeMissionGridStream, // X323: raporlanır, üst `status`u boyamaz
       liquidationWatcher: liquidationWatcher.status,
       skArena: skArenaWorker.status, // M4 · S5-c: raporlanır, üst `status`u boyamaz
     },
