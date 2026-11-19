@@ -110,8 +110,9 @@ describe('🔴 PAZARLAMA — varsayılan olarak AÇIK DOĞMAZ (KVKK/İYS açık 
     expect(kayit.allowedTopics).not.toContain(NotificationTopic.MARKETING);
     expect(kayit.allowedTopics).toContain(NotificationTopic.TRADE);
     // 🔴 Eskiden 'tr-TR'/'Europe/Istanbul' yazılıyordu — ölçülmemiş bir yerel
-    // ayar, bildirim SAATİNİ yanlış hesaplatır. Nötr varsayılan dürüsttür.
-    expect(kayit.locale).not.toBe('tr-TR');
-    expect(kayit.timezone).not.toBe('Europe/Istanbul');
+    // ayar, bildirim SAATİNİ yanlış hesaplatır. X325: «nötr varsayılan» da bir
+    // uydurmaydı; bilinmiyorsa YAZILMAZ.
+    expect(kayit.locale).toBeNull();
+    expect(kayit.timezone).toBeNull();
   }, 60000);
 });

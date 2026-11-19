@@ -1170,8 +1170,7 @@ async function seedUserNotificationPreferences() {
       create: {
         userId,
         pushEnabled: true,
-        locale: 'tr-TR',
-        timezone: 'Europe/Istanbul',
+        // X325: tohum da tercih dilini/saat dilimini uydurmaz (NULL).
       },
     });
   }

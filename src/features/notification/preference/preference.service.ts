@@ -63,8 +63,7 @@ export const getUserNotificationPreference = async (userId: string) => {
       return await createOrUpdateUserNotificationPreference({
         userId: userId,
         pushEnabled: true,
-        locale: 'tr-TR',
-        timezone: 'Europe/Istanbul',
+        // X325: `locale`/`timezone` yazılmaz — bilinmiyorsa NULL doğar.
         allowedTopics: DEFAULT_ALLOWED_TOPICS,
       });
     return result;
@@ -85,17 +84,15 @@ export const checkUserNotificationPreference = async (
 
     if (!result) {
       // Kayıt yoksa varsayılanı YAZ ve varsayılan kararı uygula.
-      // ⚠ `locale`/`timezone` ARTIK 'tr-TR'/'Europe/Istanbul' DEĞİL: bu uygulama
-      // GLOBAL hedefliyor ve buradan doğan satır kullanıcının gerçek dilini
-      // bilmiyor. Prod'da 41 satırın 39'u 'tr-TR', 41'i 'Europe/Istanbul' —
-      // hiçbiri ÖLÇÜLMÜŞ değildi, hepsi bu satırdan geliyordu. Uydurulmuş bir
-      // yerel ayar, bildirim SAATİNİ yanlış hesaplatır (Z-13'ün tam konusu).
-      // Nötr varsayılan dürüsttür: bilinmiyorsa bilinmiyor gibi davranılır.
+      // ⚠ `locale`/`timezone` YAZILMAZ (X325): buradan doğan satır kullanıcının
+      // gerçek dilini bilmiyor. Prod'da 41 satırın 39'u tr-TR, 41'i
+      // Europe/Istanbul — hiçbiri ÖLÇÜLMÜŞ değildi. Önceki «nötr varsayılan»
+      // (en-US / Etc/UTC) de bir uydurmaydı. Bilinmiyorsa yazılmaz: sütun
+      // NULL kalır; GET yanıtı biçimi controller'daki yanıt dolgusuyla korunur
+      // (DB'ye yazılmaz), dil/saat kaynağı cihaz satırıdır.
       await createOrUpdateUserNotificationPreference({
         userId: userId,
         pushEnabled: true,
-        locale: 'en-US',
-        timezone: 'Etc/UTC',
         allowedTopics: DEFAULT_ALLOWED_TOPICS,
       });
       return DEFAULT_ALLOWED_TOPICS.includes(preference);

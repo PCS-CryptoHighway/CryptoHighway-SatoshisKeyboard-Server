@@ -58,8 +58,8 @@ export async function createUser(data: CreateUserCommand) {
     createOrUpdateUserNotificationPreference({
       userId: result.data.id,
       pushEnabled: true,
-      locale: 'tr-TR',
-      timezone: 'Europe/Istanbul',
+      // X325: `locale`/`timezone` yazılmaz — hesap doğarken dil bilinmiyor;
+      // istemci POST'u ya da cihaz kaydı gerçek değeri getirir.
       // 🔴 ELLE LİSTE KALDIRILDI (2026-08-22) — içinde `MARKETING` vardı ve
       // `preference.service`in 2026-08-21'de verdiği KVKK/İYS kararını sessizce
       // geçersiz kılıyordu: o karar yalnız "kayıtlı tercih YOKKEN" dalını
