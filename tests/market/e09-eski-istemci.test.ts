@@ -20,8 +20,9 @@
  *  D   pozisyon listesi: CH_13 satırında `exitPrice` anahtarı YOK, kapanmış SK_1'de var.
  *  E   ödül önizlemesi: ödülsüz yanıtın şekli resmi sunucununkiyle aynı dört anahtar.
  *
- * A–E'nin 1.x UA'sıyla aldığı yanıtlar `tools/e09/ornekler/`e yazılır; `bash tools/e09/coz.sh`
- * onları 1.3'ün kendi modelleriyle çözer (hata = 0 olmalı).
+ * A–E'nin 1.x UA'sıyla aldığı yanıtlar İDDİALARDAN ÖNCE `tools/e09/ornekler/`e yazılır (test düşse
+ * de ölçüm dosyası durur); `bash tools/e09/coz.sh` onları 1.3'ün kendi modelleriyle çözer ve
+ * çift listelerindeki coin çiftlerini sayar (hata = 0 ve coin çifti = 0 olmalı).
  *
  * U ve S veritabanı istemez:  jest tests/market/e09-eski-istemci.test.ts -t "DB'siz"
  */
@@ -168,7 +169,8 @@ const defterIste = (agId: string, ua: string) => request(uygulama).get(`/marketp
 const tahminIste = (agId: string, ua: string, adet: string) =>
   request(uygulama).get('/marketplace/market/quote').query({ techNetworkId: agId, side: 'BUY', quantity: adet }).set('User-Agent', ua);
 
-const ORNEK_DIZINI = join(__dirname, '../../tools/e09/ornekler');
+/** `E09_ORNEK_DIZINI` verilirse örnekler oraya yazılır (mutasyon ölçümü çalışma ağacını kirletmesin). */
+const ORNEK_DIZINI = process.env.E09_ORNEK_DIZINI || join(__dirname, '../../tools/e09/ornekler');
 const ornekYaz = (ad: string, govde: unknown) => {
   mkdirSync(ORNEK_DIZINI, { recursive: true });
   writeFileSync(join(ORNEK_DIZINI, ad), JSON.stringify(govde, null, 2));
@@ -291,6 +293,24 @@ describe("E09·S — süzgeç sorguya girer (DB'siz, Prisma casusu)", () => {
     findMany.mockClear();
     await cagir(listTradeableItemsHandler as unknown as Isleyici, istek(UA_SK));
     expect(kosul()).toEqual({ status: 'ACTIVE' });
+  });
+
+  it('zincir: işleyici → sorgu koşulu → 1.3 çift listesi örneği (E09_ORNEK_DIZINI verilirse yazılır)', async () => {
+    // Veritabanı yerine koşulu UYGULAYAN bir yanıtlayıcı: coin koşulu sorguda yoksa coin çifti de döner.
+    const ag = (id: string, coin: string | null) => ({
+      id, baseItemId: `esya-${id}`, quoteAsset: 'P1X', quoteItemId: null, status: 'ACTIVE', minQuantity: 1,
+      minQuantityE8: coin ? 100_000n : null, lastPrice: null, volume24h: new Decimal(0), priceChange24h: new Decimal(0),
+      high24h: null, low24h: null, quoteItem: null,
+      baseItem: { id: `esya-${id}`, name: coin ?? 'Demir', imageUrl: '', itemCode: coin ? `COIN_${coin}` : 'DEMIR', coinSymbol: coin },
+    });
+    findMany.mockImplementation((async (arg: { where: Satir }) =>
+      [ag('ag-genel', null), ag('ag-sol', 'SOL')].filter((a) => !('minQuantityE8' in arg.where) || a.minQuantityE8 === null)) as never);
+
+    const eski = await cagir(listTradePairsHandler as unknown as Isleyici, istek(UA_13));
+    if (process.env.E09_ORNEK_DIZINI) ornekYaz('pairs-ch13-dbsiz.json', eski); // iddiadan ÖNCE
+    const yeni = await cagir(listTradePairsHandler as unknown as Isleyici, istek(UA_SK_ILK));
+    expect((yeni.data as Satir[]).map((p) => p.id)).toEqual(['ag-genel', 'ag-sol']);
+    expect((eski.data as Satir[]).map((p) => p.id)).toEqual(['ag-genel']);
   });
 
   describe('coin ağında defter ve tahmin', () => {
@@ -423,6 +443,7 @@ describe('E09·DB — gerçek test veritabanı', () => {
   const tikVer = (price: number, sym = 'BTC') => tikler.set(sym, { price, at: Date.now() });
 
   beforeAll(async () => {
+    mkdirSync(ORNEK_DIZINI, { recursive: true });
     for (const ad of readdirSync(ORNEK_DIZINI).filter((x) => x.endsWith('.json'))) unlinkSync(join(ORNEK_DIZINI, ad));
     await resetDatabase();
     const game = await prisma.game.create({
@@ -482,6 +503,7 @@ describe('E09·DB — gerçek test veritabanı', () => {
   describe('A — 1.x istemcisi coin ağını görmez', () => {
     it.each([UA_13, UA_13_KAYNAK])('çift listesi coin çifti içermez, genel çift durur (%s)', async (ua) => {
       const govde = await cagir(listTradePairsHandler as unknown as Isleyici, istek(ua));
+      if (ua === UA_13) ornekYaz('pairs-ch13.json', govde); // iddialardan ÖNCE: test düşse de ölçüm dosyası durur
       const liste = govde.data as Satir[];
       expect(liste.map((p) => p.id)).toContain(genelPair.id); // vakum değil
       expect(liste.filter((p) => p.coinSymbol != null || p.minQuantityCoin != null)).toEqual([]);
@@ -493,15 +515,15 @@ describe('E09·DB — gerçek test veritabanı', () => {
         }
         expect(tamsayi(p.minQuantity)).toBe(true);
       }
-      if (ua === UA_13) ornekYaz('pairs-ch13.json', govde);
     });
 
     it('eşya çiftleri ve takas edilebilir eşyalar da coin içermez', async () => {
       const coinIcin = await cagir(listPairsForItemHandler as unknown as Isleyici, istek(UA_13, { params: { itemId: solItem.id } }));
-      expect(coinIcin.data).toEqual([]);
       const genelIcin = await cagir(listPairsForItemHandler as unknown as Isleyici, istek(UA_13, { params: { itemId: genelItem.id } }));
-      expect((genelIcin.data as Satir[]).map((p) => p.id)).toEqual([genelPair.id]);
+      ornekYaz('pairs-ch13-esya-coin.json', coinIcin); // süzgeç varken boş liste; kalkarsa coin çifti taşır
       ornekYaz('pairs-ch13-esya.json', genelIcin);
+      expect(coinIcin.data).toEqual([]);
+      expect((genelIcin.data as Satir[]).map((p) => p.id)).toEqual([genelPair.id]);
 
       const esyalar = (await cagir(listTradeableItemsHandler as unknown as Isleyici, istek(UA_13))).data as Satir[];
       expect(esyalar.map((e) => e.id)).toContain(genelItem.id);
@@ -509,10 +531,14 @@ describe('E09·DB — gerçek test veritabanı', () => {
     });
 
     it('HTTP: coin ağında defter ve tahmin 404 (UA 397 ve 64); build 2001 defteri 200 alır', async () => {
-      for (const ua of [UA_13, UA_13_KAYNAK]) {
-        expect((await defterIste(solPair.id, ua)).status).toBe(404);
-        expect((await tahminIste(solPair.id, ua, '1')).status).toBe(404);
-      }
+      // 1.3 coin ağında 200 alırsa o gövdeyi ÇÖZMEYE çalışır: gövde ölçüme girer (coz.sh orada düşer).
+      const defter13 = await defterIste(solPair.id, UA_13);
+      if (defter13.status === 200) ornekYaz('snapshot-coin-ch13.json', defter13.body);
+      const tahmin13 = await tahminIste(solPair.id, UA_13, '1');
+      if (tahmin13.status === 200) ornekYaz('quote-coin-ch13.json', tahmin13.body);
+      expect([defter13.status, tahmin13.status]).toEqual([404, 404]);
+      expect((await defterIste(solPair.id, UA_13_KAYNAK)).status).toBe(404);
+      expect((await tahminIste(solPair.id, UA_13_KAYNAK, '1')).status).toBe(404);
       const sk = await defterIste(solPair.id, UA_SK_ILK);
       expect(sk.status).toBe(200);
       expect(sk.body.data).toMatchObject({ coinSymbol: 'SOL', availableForSale: '0.5' });
@@ -559,6 +585,7 @@ describe('E09·DB — gerçek test veritabanı', () => {
   describe('C — genel ağda adetler tamsayı', () => {
     it('defter', async () => {
       const yanit = await defterIste(genelPair.id, UA_13);
+      ornekYaz('snapshot-genel.json', yanit.body);
       expect(yanit.status).toBe(200);
       const govde = yanit.body as { data: Satir };
       const s = govde.data;
@@ -570,11 +597,11 @@ describe('E09·DB — gerçek test veritabanı', () => {
         expect(typeof sv.price).toBe('string');
         expect(tamsayi(sv.quantity) && tamsayi(sv.orderCount)).toBe(true);
       }
-      ornekYaz('snapshot-genel.json', govde);
     });
 
     it('tahmin', async () => {
       const yanit = await tahminIste(genelPair.id, UA_13, '2');
+      ornekYaz('quote-genel.json', yanit.body);
       expect(yanit.status).toBe(200);
       const govde = yanit.body as { data: Satir };
       const q = govde.data;
@@ -583,7 +610,6 @@ describe('E09·DB — gerçek test veritabanı', () => {
       expect((q.fills as Satir[]).length).toBeGreaterThan(0);
       for (const f of q.fills as Satir[]) expect(tamsayi(f.quantity)).toBe(true);
       for (const k of ['estimatedPrice', 'estimatedTotal']) expect(typeof q[k]).toBe('string');
-      ornekYaz('quote-genel.json', govde);
     });
 
     it('LIMIT emir (1.3 `createOrder` gövdesi) ve MARKET alım (1.3 `buyAnItem` gövdesi)', async () => {
@@ -602,13 +628,13 @@ describe('E09·DB — gerçek test veritabanı', () => {
         istek(UA_13, { user: { uid: u }, body: { techNetworkId: genelPair.id, quantity: 1 } }),
         201,
       );
+      ornekYaz('emir-limit-genel.json', limit);
+      ornekYaz('emir-market-genel.json', market);
       for (const d of [limit.data as Satir, market.data as Satir]) {
         for (const k of ['quantity', 'filledQuantity', 'remainingQty']) expect(tamsayi(d[k])).toBe(true);
         for (const k of ['id', 'userId', 'techNetworkId', 'side', 'type', 'status', 'createdAt']) expect(typeof d[k]).toBe('string');
       }
       expect(typeof (limit.data as Satir).price).toBe('string'); // 1.3 `MarketPlaceOrderData.price: String`
-      ornekYaz('emir-limit-genel.json', limit);
-      ornekYaz('emir-market-genel.json', market);
     });
   });
 
@@ -641,6 +667,8 @@ describe('E09·DB — gerçek test veritabanı', () => {
         cagir(getPositionsHandler as unknown as Isleyici, istek(UA_13, { user: { uid: u }, query: { limit: '50', ...query } }));
       const kapali = await listele({ query: 'status==CLOSED' });
       const acik = await listele({});
+      ornekYaz('pozisyon-kapali.json', kapali);
+      ornekYaz('pozisyon-acik.json', acik);
       const bul = (govde: Satir, id: string) => (govde.data as Satir[]).find((x) => x.id === id)!;
 
       expect(typeof bul(kapali, sk1.id).exitPrice).toBe('string');
@@ -657,8 +685,6 @@ describe('E09·DB — gerçek test veritabanı', () => {
         expect(typeof p.actioned).toBe('boolean');
       }
       expect(tamsayi(kapali.count) && tamsayi(acik.count)).toBe(true);
-      ornekYaz('pozisyon-kapali.json', kapali);
-      ornekYaz('pozisyon-acik.json', acik);
     });
   });
 

@@ -6,8 +6,12 @@
 //  Service/BackendService/PositionsService.swift:11-16. Çözücü ayarı 1.3 `APIClient.decoder`
 //  ile aynı sonuç verir: modellerde `Date` alanı yok, anahtar stratejisi varsayılan.
 //
-//  Kullanım:  coz <klasör>            her dosya ÇÖZÜLMELİ   (çıkış = hata sayısı)
+//  Kullanım:  coz <klasör>            her dosya ÇÖZÜLMELİ ve `pairs*` listelerinde coin çifti OLMAMALI
 //             coz --kirik <klasör>    her dosya DÜŞMELİ     (çözülen dosya = hata; çözücü boş değil kanıtı)
+//
+//  Coin çifti sayımı niye ayrı: 1.3 `PairData` coin çiftini ÇÖZER (`minQuantity` tamsayı gelir),
+//  yani çözme hatası süzgecin yokluğunu göstermez. Kırık bir adım sonradır: oyuncu çifte dokunur,
+//  defter METİN adetle gelir ve düşer. Listedeki her coin çifti o düşüşün kapısıdır ⇒ sayılır.
 //
 //  Dosya adı → model:  pairs* · snapshot* · quote* · emir-limit* · emir-market* · pozisyon*
 //                      · envanter* ([UserItem]) · kusanilan* (EquippedItemsResponse)
@@ -46,6 +50,21 @@ struct UserItemsResponse: Decodable {
     let data: [UserItem]
 }
 
+/// 1.3 KAYNAĞI DEĞİL — ölçüm sondası: çift listesindeki coin çiftlerini sayar.
+struct CoinSondasi: Decodable {
+    struct Cift: Decodable {
+        let id: String
+        let coinSymbol: String?
+        let minQuantityCoin: String?
+    }
+    let data: [Cift]
+}
+
+func coinCiftleri(_ veri: Data) -> [String] {
+    guard let s = try? JSONDecoder().decode(CoinSondasi.self, from: veri) else { return [] }
+    return s.data.filter { $0.coinSymbol != nil || $0.minQuantityCoin != nil }.map { $0.coinSymbol ?? $0.id }
+}
+
 func coz(_ ad: String, _ veri: Data) throws {
     let d = JSONDecoder()
     if ad.hasPrefix("pairs") { _ = try d.decode(GetPairsResponse.self, from: veri) }
@@ -71,6 +90,8 @@ let adlar = ((try? FileManager.default.contentsOfDirectory(atPath: klasor)) ?? [
     .filter { $0.hasSuffix(".json") }
     .sorted()
 var hata = 0
+var coinCifti = 0
+var ciftListesi = 0
 for ad in adlar {
     do {
         let veri = try Data(contentsOf: URL(fileURLWithPath: klasor).appendingPathComponent(ad))
@@ -80,6 +101,12 @@ for ad in adlar {
             print("HATA  \(ad): çözüldü ama düşmesi bekleniyordu")
         } else {
             print("ÇÖZÜLDÜ  \(ad)")
+            if ad.hasPrefix("pairs") {
+                ciftListesi += 1
+                let coinler = coinCiftleri(veri)
+                coinCifti += coinler.count
+                if !coinler.isEmpty { print("COIN ÇİFTİ  \(ad): \(coinler.joined(separator: " "))") }
+            }
         }
     } catch let e as DecodingError {
         if kirikBekle {
@@ -93,5 +120,14 @@ for ad in adlar {
         print("HATA  \(ad): \(error.localizedDescription)")
     }
 }
-print("\(kirikBekle ? "kirik" : "ornekler"): dosya = \(adlar.count) · hata = \(hata)")
-exit(hata == 0 ? 0 : 1)
+if kirikBekle {
+    print("kirik (coin ağı şekilleri, 1.3 çözememeli): dosya = \(adlar.count) · düşen = \(adlar.count - hata) · hata = \(hata)")
+    exit(hata == 0 ? 0 : 1)
+}
+print("ornekler (1.3'e giden yanıtlar): dosya = \(adlar.count) · hata = \(hata)")
+print("1.3 çift listesinde coin çifti: liste = \(ciftListesi) · coin çifti = \(coinCifti)")
+if ciftListesi == 0 {
+    print("ÖLÇÜLMEDİ: `pairs*` örneği yok — süzgeç ölçülemez")
+    exit(2)
+}
+exit(hata == 0 && coinCifti == 0 ? 0 : 1)
