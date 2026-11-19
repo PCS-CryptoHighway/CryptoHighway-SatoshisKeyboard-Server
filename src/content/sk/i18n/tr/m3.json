@@ -1,9 +1,9 @@
 {
  "durum.offline": "ÇEVRİMDIŞI · BAĞLI DEĞİL",
  "durum.bos": "BOŞ · HENÜZ KAYIT YOK",
- "durum.kapali": "BU SUNUCUDA AÇIK DEĞİL",
+ "durum.kapali": "ŞU AN KAPALI",
  "durum.soruluyor": "BAĞLANIYOR…",
- "durum.acik": "BAĞLI · BU SUNUCUDA AÇIK",
+ "durum.acik": "BAĞLI · AÇIK",
  "durum.istekReddi": "İSTEK KABUL EDİLMEDİ",
  "durum.sinirli": "ÇOK FAZLA İSTEK · BİR DAKİKA BEKLE",
  "piyasa.acik": "AÇIK",
