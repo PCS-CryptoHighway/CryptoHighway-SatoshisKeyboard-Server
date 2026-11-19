@@ -7,6 +7,9 @@ reports/
 # Build output
 build/
 dist/
+# web deploy (#291): web-activate.sh dist.new / dist.old / dist.failed üretir
+# (CryptoHighwayApp scripts/lib/web-activate.sh) — kökle sınırlı, src/features/sk-web etkilenmez
+/web/
 
 # AI/IDE settings
 .claude/
