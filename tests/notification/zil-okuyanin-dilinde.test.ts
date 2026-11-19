@@ -150,7 +150,7 @@ describe('E · GET /users/:id/notifications okuyanın dilinde; biçim aynı', ()
 
   beforeAll(async () => {
     // Alanı boş eski satır (inişten önce yazılmış; geri doldurma yok).
-    await prisma.notificationDelivery.create({ data: { userId: UID, title: 'Eski TR başlık', body: 'Eski TR gövde', locale: 'tr-TR', timezone: 'Europe/Istanbul', createdAt: new Date('2026-11-01T00:00:00Z') } });
+    await prisma.notificationDelivery.create({ data: { userId: UID, title: 'Eski TR başlık', body: 'Eski TR gövde', locale: 'tr-TR', timezone: 'Europe/Istanbul', createdAt: new Date('2026-10-01T00:00:00Z') /* #385: inişten önceki sabit an; S6 BLOK_GUNU öncesi */ } });
     // Push işçisinin cihazsız yolu (`push.service.ts` › markInAppDeliveriesAsSent) ile aynı.
     await prisma.notificationDelivery.updateMany({ where: { userId: UID }, data: { status: 'SENT', sentAt: new Date(), providerMsgId: 'IN_APP_ONLY' } });
   }, 30_000);
