@@ -144,6 +144,11 @@ export async function listUserTrades(req: ListItemRequest, userId: string) {
   }
 }
 
+/** #177: OHLC penceresi en çok bu kadar aralık (istemci `limit`i). */
+export const OHLC_EN_COK_ARALIK = 500;
+/** #177: tek OHLC isteğinin belleğe çektiği en çok işlem (en yeniler korunur). */
+export const OHLC_EN_COK_ISLEM = 20000;
+
 /**
  * OHLC data for charts (TradingView format)
  */
@@ -166,21 +171,29 @@ export async function getOHLCData(
     };
 
     const ms = intervalMs[interval] ?? intervalMs['1h'];
-    const since = new Date(Date.now() - ms * limit);
+    // #177: pencere sınırlı — `limit` 500 aralıkla sıkıştırılır (NaN → 100).
+    const aralik = Math.min(Math.max(1, Math.floor(limit) || 100), OHLC_EN_COK_ARALIK);
+    const since = new Date(Date.now() - ms * aralik);
 
-    const trades = await prisma.marketExchange.findMany({
-      where: {
-        techNetworkId,
-        executedAt: { gte: since },
-      },
-      orderBy: { executedAt: 'asc' },
-      select: {
-        price: true,
-        quantity: true,
-        quantityE8: true,
-        executedAt: true,
-      },
-    });
+    // #177: `take` tavanı. Kesilme EN YENİ işlemleri atmasın diye `desc` + `take`,
+    // ardından bellekte `reverse()` → eski artan sırayla gruplanır. Tavanın
+    // altında mum çıktısı bayt bayt aynıdır.
+    const trades = (
+      await prisma.marketExchange.findMany({
+        where: {
+          techNetworkId,
+          executedAt: { gte: since },
+        },
+        orderBy: { executedAt: 'desc' },
+        take: OHLC_EN_COK_ISLEM,
+        select: {
+          price: true,
+          quantity: true,
+          quantityE8: true,
+          executedAt: true,
+        },
+      })
+    ).reverse();
 
     // KARAR 25 (G5) — coin ağında mum hacmi E8 ile toplanır (bigint, `number`
     // yok) ve METİN döner; genel ağda sayı, bayt bayt eski. Bir ağın bütün

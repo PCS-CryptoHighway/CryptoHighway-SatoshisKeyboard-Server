@@ -51,7 +51,8 @@ export const getStreakLeaderboard = async (
     const topEntries = await prisma.userMissionProgress.findMany({
       where: { currentStreak: { gt: 0 }, ...excludeFilter },
       orderBy: [{ currentStreak: 'desc' }, { longestStreak: 'desc' }, { userId: 'asc' }],
-      take: limit,
+      // #177: savunma — servis başka yerden çağrılsa da [1, 100].
+      take: Math.min(Math.max(1, Math.floor(limit) || 50), 100),
       select: {
         userId: true,
         currentStreak: true,
@@ -87,7 +88,8 @@ export const getExecutionLeaderboard = async (
     const topEntries = await prisma.userMissionProgress.findMany({
       where: { totalExecutions: { gt: 0 } },
       orderBy: [{ totalExecutions: 'desc' }, { updatedAt: 'asc' }],
-      take: limit,
+      // #177: savunma — servis başka yerden çağrılsa da [1, 100].
+      take: Math.min(Math.max(1, Math.floor(limit) || 50), 100),
       select: {
         userId: true,
         totalExecutions: true,

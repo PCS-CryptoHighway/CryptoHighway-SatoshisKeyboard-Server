@@ -45,6 +45,8 @@
  * normalize o iki yolu çakıştırırdı.
  */
 
+import { HttpError } from '../types/error';
+
 /**
  * Bir query değerinden TEK string üretir.
  *
@@ -62,4 +64,25 @@ export function firstQuery(value: unknown): string | undefined {
     return typeof first === 'string' ? first : undefined;
   }
   return typeof value === 'string' ? value : undefined;
+}
+
+/**
+ * #177 — `limit` query'sini güvenli sayıya çevirir (merge-fall kalıbı,
+ * `merge-fall.service.ts:350`).
+ *
+ * - Ham değer `firstQuery` ile daraltılır (dizi → ilk eleman).
+ * - Yok ya da `''` → `varsayilan`.
+ * - Sonlu sayıya çevrilemiyorsa (`abc`, `NaN`, `Infinity`) → `HttpError(400)`.
+ *   Eskiden NaN Prisma'ya `take`/Invalid Date olarak gidiyor, 500 doğuyordu.
+ * - Öteki değerler `Math.floor` edilip `[1, tavan]` aralığına sıkıştırılır.
+ *   `?limit=1000000` bütün tabloyu belleğe çekemez.
+ */
+export function limitOku(ham: unknown, varsayilan: number, tavan: number): number {
+  const metin = firstQuery(ham);
+  if (metin === undefined || metin.trim() === '') return varsayilan;
+  const sayi = Number(metin);
+  if (!Number.isFinite(sayi)) {
+    throw new HttpError(400, 'limit must be a finite number');
+  }
+  return Math.min(tavan, Math.max(1, Math.floor(sayi)));
 }
