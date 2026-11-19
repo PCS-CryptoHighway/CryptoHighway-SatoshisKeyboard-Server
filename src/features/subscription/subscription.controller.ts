@@ -1,4 +1,4 @@
-import crypto from 'crypto';
+import { sabitZamanliEsit } from '../../core/http/sabit-zamanli-esit';
 import logger from '../../core/config/logger';
 import { AuthRequest } from '../../core/types/request';
 import { NextFunction, Response } from 'express';
@@ -67,20 +67,7 @@ export const handleAppleWebhookHandler = async (
 /**
  * Google webhook handler
  */
-/**
- * Sabit-zamanlı dize karşılaştırması. `!==` erken çıkar ve karakter karakter
- * sızdırır; paylaşılan sırlarda doğru ilkel budur.
- *
- * ⚠ `timingSafeEqual` farklı uzunlukta FIRLATIR — bu yüzden uzunluk önce
- * karşılaştırılır. Uzunluk farkının kendisi de bir sızıntıdır ama sırrı
- * karakter karakter türetmeye yetmez.
- */
-const sabitZamanliEsit = (a: string, b: string): boolean => {
-  const ab = Buffer.from(a, 'utf8');
-  const bb = Buffer.from(b, 'utf8');
-  if (ab.length !== bb.length) return false;
-  return crypto.timingSafeEqual(ab, bb);
-};
+// `sabitZamanliEsit` → `core/http/sabit-zamanli-esit.ts` (#173: iade webhook'u da kullanır).
 
 export const handleGoogleWebhookHandler = async (
   req: AuthRequest,

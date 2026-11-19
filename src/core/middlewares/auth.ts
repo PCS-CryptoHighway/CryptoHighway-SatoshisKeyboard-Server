@@ -3,6 +3,7 @@ import admin from '../config/firebase';
 import { AuthRequest } from '../types/request';
 import { HttpError } from '../types/error';
 import logger from '../config/logger';
+import { guvenliUrl } from '../http/guvenli-url';
 import prisma from '../config/db';
 import { SecurityContext, setSecureContext } from '../config/context';
 import { ensureDailySync } from '../../features/mission/mission.progress.service';
@@ -45,11 +46,11 @@ async function getSecurityContext(userId: string) {
  * Zero Tolerance: Suspended kullanıcılar için 403 döner.
  */
 export async function authenticator(req: AuthRequest, _res: Response, next: NextFunction) {
-  logger.debug('auth.incoming.request', { path: req.originalUrl, ip: req.ip });
+  logger.debug('auth.incoming.request', { path: guvenliUrl(req), ip: req.ip });
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return next(new HttpError(401, 'Unauthorized', { path: req.originalUrl }));
+    return next(new HttpError(401, 'Unauthorized', { path: guvenliUrl(req) }));
   }
 
   const token = authHeader.split(' ')[1];
@@ -66,7 +67,7 @@ export async function authenticator(req: AuthRequest, _res: Response, next: Next
     if (user?.isSuspended) {
       logger.warn('auth.suspended_user_blocked', {
         userId: decodedToken.uid,
-        path: req.originalUrl,
+        path: guvenliUrl(req),
       });
       return next(
         new HttpError(
@@ -94,6 +95,6 @@ export async function authenticator(req: AuthRequest, _res: Response, next: Next
     const ctx = await getSecurityContext(decodedToken.uid);
     setSecureContext(ctx, async () => next());
   } catch (error) {
-    return next(new HttpError(401, 'Unauthorized access', { error, path: req.originalUrl }));
+    return next(new HttpError(401, 'Unauthorized access', { error, path: guvenliUrl(req) }));
   }
 }
