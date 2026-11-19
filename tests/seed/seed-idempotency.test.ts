@@ -20,6 +20,7 @@
 import prisma from '../../src/core/config/db';
 import { resetDatabase } from '../utils/resetDatabase';
 import { seed } from './seed.start';
+import { seedGames } from '../../src/seed/start';
 
 jest.setTimeout(180000);
 
@@ -112,5 +113,28 @@ describe('seed idempotency — doğal anahtar ekseni', () => {
     expect(
       await prisma.permission.count({ where: { resourceName: p.resourceName, action: p.action } }),
     ).toBe(1);
+  });
+
+  // #321 · KARAR 52 / plan § 0.3 «Canlı dil»: slug ile eşleşen eski satırın açıklaması da düzelir.
+  it('🔴 SLUG DALI AÇIKLAMAYI DÜZELTİR — «Simulated market» kalıntısı kalmaz', async () => {
+    await prisma.game.create({
+      data: {
+        id: 'x321-eski-crypto',
+        name: 'Eski Market',
+        slug: 'crypto',
+        description: 'Simulated market. Real discipline.',
+        status: 'ACTIVE',
+        icon: '',
+        gameCode: 'X321_ESKI_MARKET',
+      },
+    });
+    await seedGames();
+    const satir = await prisma.game.findUniqueOrThrow({
+      where: { id: 'x321-eski-crypto' },
+      select: { name: true, description: true, gameCode: true },
+    });
+    expect(satir.description).toBe('Live Data · Virtual Money · Real Discipline');
+    expect(satir.name).toBe('Market');
+    expect(satir.gameCode).toBe('X321_ESKI_MARKET'); // gameCode bu dalda yazılmaz
   });
 });
