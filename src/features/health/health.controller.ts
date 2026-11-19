@@ -14,6 +14,7 @@ import { checkAppleReadiness } from './health.servise';
 import { fiyatYazariDurumu } from '../market/binance.service';
 // Hafif modül (db + logger): `jobs/scheduler`ı ve kesim servisini ÇEKMEZ.
 import { kesimTohumDurumu } from '../sk-kesim/kesim.tohum';
+import { SAGLIK_DENETIM_SURE_MS, sinirliDenetim, zamanAsimiMi } from './sinirli-kontrol';
 
 // ═══════════════════════════════════════════════════════════════════════════
 // METRİK KATMANI (2026-08-22)
@@ -139,18 +140,31 @@ async function cronMetrigiOku(esikMs: number): Promise<CronMetrik> {
   }
 }
 
+/** X418: denetim süresi istek anında okunur (sınanabilsin); geçersizse 3 sn. */
+function denetimSuresiMs(): number {
+  const ham = Number(process.env.HEALTH_CHECK_TIMEOUT_MS);
+  return Number.isFinite(ham) && ham > 0 ? ham : SAGLIK_DENETIM_SURE_MS;
+}
+
 export async function health(_req: Request, res: Response) {
+  // X418 (`sinirli-kontrol.ts`): her denetim SÜRELİ — biri asılı kalırsa uç
+  // asılı kalmaz, o denetim `timeout` olur ve gövdede `timeouts` ADIYLA durur.
+  const sure = denetimSuresiMs();
   const [db, firebase, redis, activeMissionWorker, liquidationWatcher, mail, season, skArenaWorker] =
     await Promise.all([
-      checkDb(),
-      checkFirebaseAdmin(),
-      checkRedis(),
-      checkActiveMissionWorker(),
-      checkLiquidationWatcher(),
-      checkMailTransport(),
-      checkSeasonChain(),
-      checkSkArenaWorker(), // M4 · S5-c
+      sinirliDenetim(checkDb(), sure),
+      sinirliDenetim(checkFirebaseAdmin(), sure),
+      sinirliDenetim(checkRedis(), sure),
+      sinirliDenetim(checkActiveMissionWorker(), sure),
+      sinirliDenetim(checkLiquidationWatcher(), sure),
+      sinirliDenetim(checkMailTransport(), sure),
+      sinirliDenetim(checkSeasonChain(), sure),
+      sinirliDenetim(checkSkArenaWorker(), sure), // M4 · S5-c
     ]);
+  const denetimler = { db, firebase, redis, activeMissionWorker, liquidationWatcher, mail, season, skArenaWorker };
+  const zamanAsimlari = Object.entries(denetimler)
+    .filter(([, v]) => zamanAsimiMi(v))
+    .map(([ad]) => ad);
 
   // Apple hazırlığı SENKRON (yalnız dosya/env okur) — Promise.all'a girmez.
   const apple = checkAppleReadiness();
@@ -159,7 +173,16 @@ export async function health(_req: Request, res: Response) {
   // `initWebSocketServer()` ikisi de bu süreçte koşar (`src/server.ts`), yani
   // okunan defterler bu uca cevap veren sürecin KENDİ defterleridir.
   const yavasEsigi = yavasCronEsigiMs();
-  const [wsMetrik, cronMetrik] = await Promise.all([wsMetrigiOku(), cronMetrigiOku(yavasEsigi)]);
+  const [wsHam, cronHam] = await Promise.all([
+    sinirliDenetim(wsMetrigiOku(), sure),
+    sinirliDenetim(cronMetrigiOku(yavasEsigi), sure),
+  ]);
+  const wsMetrik: WsMetrik = zamanAsimiMi(wsHam)
+    ? { status: 'unknown', wsConnections: null, why: `okuma ${sure} ms içinde dönmedi` }
+    : wsHam;
+  const cronMetrik: CronMetrik = zamanAsimiMi(cronHam)
+    ? { status: 'unknown', slowestCronMs: null, trackedJobs: 0, why: `okuma ${sure} ms içinde dönmedi` }
+    : cronHam;
 
   // Core dependencies must all be ok. Worker liveness is reported but at
   // least ONE liquidation path (worker OR watcher) must be alive — otherwise
@@ -198,7 +221,7 @@ export async function health(_req: Request, res: Response) {
   //
   // `unknown` de `degraded` sayılır: bilinmeyeni temiz saymak bu depoda en
   // pahalı hata (`storefront` aynı dersle üç hâle ayrılmıştı).
-  const mailOk = mail.status === 'ok';
+  const mailOk = !zamanAsimiMi(mail) && mail.status === 'ok';
   // Sezon zinciri de `mail` ile AYNI sözleşmeye tabi: HTTP 200 kalır (API
   // sağlıklı, oyun oynanır) ama `status` DÜŞER — çünkü zincir koptuğunda
   // Highway Pass, kataloğun TEK tekrarlanan gelir hattı, kararır ve bu
@@ -206,7 +229,7 @@ export async function health(_req: Request, res: Response) {
   // `planned` de SAĞLIKLI sayılır: sistemde bir kusur yok, eksik olan bir
   // SEED ve devre daha ufuk kadar var. Bulgu `season` bloğunda GÖRÜNÜR
   // kalır — üst `status`u kırmızıya boyamaz. (2026-08-20)
-  const seasonOk = season.status === 'ok' || season.status === 'planned';
+  const seasonOk = !zamanAsimiMi(season) && (season.status === 'ok' || season.status === 'planned');
   const audit = getStorefrontAudit();
   const storefrontViolations = audit?.violations.length ?? 0;
   const storefrontRan = audit !== null;
@@ -246,9 +269,13 @@ export async function health(_req: Request, res: Response) {
   // `cron` gibi DÜŞÜRMEZ, gövdede ADIYLA görünür.
   const kesimTohum = kesimTohumDurumu();
   const kesimTohumOk = kesimTohum.status !== 'seed_missing';
+  // X418: çekirdek denetimin YALNIZ zaman aşımı `error` değil `degraded`dır —
+  // "bakamadım" ile "bozuk" aynı şekle sahip olamaz. HTTP kuralı değişmedi
+  // (`allOk` değilse 503): asılı DB deploy kapısını geçemez.
+  const coreHata = [db, firebase, redis].some((r) => !r.ok && !zamanAsimiMi(r));
   const status = allOk
-    ? (storefrontViolations > 0 || !storefrontRan || !mailOk || !seasonOk || !appleOk || !metricsOk || !kesimTohumOk ? 'degraded' : 'ok')
-    : coreOk ? 'degraded' : 'error';
+    ? (storefrontViolations > 0 || !storefrontRan || !mailOk || !seasonOk || !appleOk || !metricsOk || !kesimTohumOk || zamanAsimlari.length > 0 ? 'degraded' : 'ok')
+    : coreOk || !coreHata ? 'degraded' : 'error';
 
   res.status(allOk ? 200 : 503).json({
     status,
@@ -269,14 +296,18 @@ export async function health(_req: Request, res: Response) {
         : { status: 'clean', ranAt: audit!.ranAt.toISOString() },
     // `code` ayrı basılır: EAUTH (kimlik geçersiz) ile ECONNECTION (ağ)
     // apayrı müdahale ister; "error" demek nöbeti yarım bırakırdı.
-    mail: mail.status === 'ok'
+    mail: zamanAsimiMi(mail)
+      ? { status: 'timeout', timeoutMs: mail.timeoutMs }
+      : mail.status === 'ok'
       ? { status: 'ok', ranAt: mail.ranAt }
       : mail.status === 'unknown'
         ? { status: 'unknown', why: 'denetim henüz koşmadı — bir sonraki çağrıda taze olur' }
         : { status: 'error', code: mail.code, ranAt: mail.ranAt },
     // `first` ayrı basılır: "issues: 3" müdahale ettirmez, NE olduğunu
     // söylemek ettirir (mail probundaki `code` ile aynı gerekçe).
-    season: season.status === 'ok'
+    season: zamanAsimiMi(season)
+      ? { status: 'timeout', timeoutMs: season.timeoutMs }
+      : season.status === 'ok'
       ? { status: 'ok', ranAt: season.ranAt }
       : season.status === 'unknown'
         ? { status: 'unknown', why: 'denetim henüz koşmadı — bir sonraki çağrıda taze olur' }
@@ -329,6 +360,8 @@ export async function health(_req: Request, res: Response) {
         source: 'scripts/metrics-rollup.ts',
       },
     },
+    // X418: süresinde dönmeyen denetimler ADIYLA (yalnız varsa; add-only).
+    ...(zamanAsimlari.length > 0 ? { timeouts: { checks: zamanAsimlari, timeoutMs: sure } } : {}),
     timestamp: new Date().toISOString(),
   });
 }

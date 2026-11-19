@@ -47,14 +47,29 @@ export async function checkDb() {
   }
 }
 
-export async function checkFirebaseAdmin() {
-  try {
-    await admin.auth().listUsers(1);
-    return { ok: true, status: 'ok' };
-  } catch (error) {
-    logger.error(error as Error);
-    return { ok: false, status: 'error', error };
+/**
+ * X418: uçuşta TEK prob. `/health` artık denetimi süreyle keser
+ * (`sinirli-kontrol.ts`) ama alttaki `listUsers` sürer (firebase-admin 25 sn ×
+ * 4 yeniden deneme); her çağrı yenisini açsaydı asılı istekler birikirdi.
+ * Süren prob varken gelen çağrı aynı sözü bekler.
+ */
+let firebaseUcusta: Promise<{ ok: boolean; status: string; error?: unknown }> | null = null;
+
+export function checkFirebaseAdmin() {
+  if (!firebaseUcusta) {
+    firebaseUcusta = (async () => {
+      try {
+        await admin.auth().listUsers(1);
+        return { ok: true, status: 'ok' };
+      } catch (error) {
+        logger.error(error as Error);
+        return { ok: false, status: 'error', error };
+      }
+    })().finally(() => {
+      firebaseUcusta = null;
+    });
   }
+  return firebaseUcusta;
 }
 
 /**

@@ -4,6 +4,8 @@ import redisClient from '../../core/config/redis';
 import { TAZE_MS } from '../sk-onboarding/strike.fiyat';
 
 const BINANCE_WS_URL = 'wss://stream.binance.com:9443/ws/btcusdt@trade/ethusdt@trade/solusdt@trade/jupusdt@trade/paxgusdt@trade';
+/** Yalnız test (X418): sahte yerel WS sunucusu. Canlıda hep `BINANCE_WS_URL`. */
+let akisUrl = BINANCE_WS_URL;
 
 export const TICK_RETENTION = {
   '1s': 10 * 60,       // 10 dakika
@@ -67,6 +69,38 @@ let bekci: NodeJS.Timeout | null = null;
 /** X219: ortak kapanış akışı durdurduysa `close` yeniden bağlanmaz. */
 let durduruldu = false;
 
+// ═══ YENİDEN BAĞLANMA TEK YOLDAN (X418 · 2026-11-18 olayı) ════════════════
+//
+// 🔴 OLAY: 11-18 13:42:07 bekçi «SILENT … terminating to reconnect» yazdı ve
+// `terminate()` etti; alarm satırı `ws=CLOSING` dedi. Sonra ~20 saat NE
+// «closed. Reconnecting» NE «Starting» satırı: `close` olayı HİÇ gelmedi.
+// `ws@8` `close`u yalnız soketin `close`u VE alıcının (`Receiver`,
+// permessage-deflate açık — Binance müzakere ediyor, ölçüldü) `finish`i
+// birlikte gelince yayar; ikisinden biri askıda kalınca soket CLOSING'de
+// donar. Eski kodda yeniden bağlanmanın TEK tetiği o `close` dinleyicisiydi,
+// bekçi yalnız OPEN sokete bakıyordu ve `startBinancePriceStream` `ws`
+// null olmadıkça dönüyordu — üç kapı birden kapalı, akış sonsuza dek ölü.
+//
+// ONARIM: soketi bırakmak (`soketiBirak`) ve yeniden bağlanmayı planlamak
+// (`yenidenBaglanmayiPlanla`) TEK yoldur; `close`, `error` ve bekçi aynı
+// yoldan geçer ve hiçbiri `close` olayını BEKLEMEZ. Eski soketin dinleyicileri
+// sökülür: geç gelen `close`/`error` yeni bağlantıya dokunamaz (ikinci
+// bağlantı yok). Zamanlayıcı tek: planlıyken ikinci plan yapılmaz.
+// Geri çekilme 5 sn'den başlar (eski sabit), her denemede ikiye katlanır,
+// 60 sn'de durur; `open` sayacı sıfırlar.
+const YENIDEN_ILK_MS = 5_000;
+const YENIDEN_TAVAN_MS = 60_000;
+const EL_SIKISMA_MS = 10_000;
+/** Açık olmayan (CONNECTING/CLOSING/CLOSED) soket bundan uzun takılırsa bırakılır. */
+export const ASKIDA_SOKET_MS = EL_SIKISMA_MS + TAZE_MS;
+let yenidenZamanlayici: NodeJS.Timeout | null = null;
+let yenidenDeneme = 0;
+
+/** `n`. yeniden bağlanma denemesinin gecikmesi: 5 · 10 · 20 · 40 · 60 · 60 … sn. */
+export function binanceYenidenBaglanmaMs(n: number): number {
+  return Math.min(YENIDEN_ILK_MS * 2 ** Math.max(0, n), YENIDEN_TAVAN_MS);
+}
+
 /** Açık soket `esikMs`ten uzun süredir tek mesaj getirmedi mi? */
 export function wsSessizMi(simdi: number, sonMesaj: number, esikMs: number = TAZE_MS): boolean {
   return simdi - sonMesaj > esikMs;
@@ -123,7 +157,17 @@ export function bekciTuru(simdi: number = Date.now(), soket: BekciSoketi | null 
     logger.error(
       `🚨 Binance WebSocket SILENT for ${simdi - sonMesajMs}ms (> ${TAZE_MS}ms OFFLINE threshold) — terminating to reconnect`,
     );
-    soket.terminate();
+    soketiBirak(soket, 'silent');
+  } else if (
+    soket &&
+    soket.readyState !== WebSocket.OPEN &&
+    wsSessizMi(simdi, sonMesajMs, ASKIDA_SOKET_MS)
+  ) {
+    // X418: CONNECTING'de, CLOSING'de ya da CLOSED'da takılı soket (`close`
+    // gelmedi) — beklemeden bırak, yeniden bağlan.
+    const hal = ['CONNECTING', 'OPEN', 'CLOSING', 'CLOSED'][soket.readyState];
+    logger.error(`🚨 Binance WebSocket stuck in ${hal} for ${simdi - sonMesajMs}ms — dropping to reconnect`);
+    soketiBirak(soket, `stuck in ${hal}`);
   }
   const h = fiyatYazariDurumu(simdi);
   if (h.status === 'stale' && !sessizAlarmda) {
@@ -150,6 +194,18 @@ export function __fiyatYazariSaatleriniKurTest(d: {
   sonYazimMs = d.sonYazim;
   sonMesajMs = d.sonMesaj;
   sessizAlarmda = false;
+}
+
+/** Yalnız test (X418): akışı sıfırdan kurar — yerel sahte sunucu URL'si, sayaçlar, bayrak. */
+export function __binanceAkisiniKurTest(url: string = BINANCE_WS_URL) {
+  akisUrl = url;
+  durduruldu = false;
+  yenidenDeneme = 0;
+}
+
+/** Yalnız test (X418): o anki soket ve planlı yeniden bağlanma var mı. */
+export function __binanceAkisDurumuTest(): { soket: WebSocket | null; planli: boolean; deneme: number } {
+  return { soket: ws, planli: yenidenZamanlayici !== null, deneme: yenidenDeneme };
 }
 
 /**
@@ -180,31 +236,70 @@ export function startBinancePriceStream() {
 
   logger.info('Starting Binance WebSocket stream for real-time prices...');
   // `handshakeTimeout`: uykudan dönüşte TCP el sıkışması da askıda kalabilir;
-  // süre dolunca `error` → `close` → yeniden bağlanma dalı koşar.
-  ws = new WebSocket(BINANCE_WS_URL, { handshakeTimeout: 10_000 });
+  // süre dolunca `error` → `soketiBirak` → yeniden bağlanma. El sıkışma da
+  // askıda kalırsa bekçi `ASKIDA_SOKET_MS`te bırakır (sayaç bağlantı anından).
+  const soket = new WebSocket(akisUrl, { handshakeTimeout: EL_SIKISMA_MS });
+  ws = soket;
+  sonMesajMs = Date.now();
 
-  ws.on('open', () => {
+  // Her dinleyici KENDİ soketine bağlıdır; bırakılmış soketin geç olayı yeni
+  // bağlantıya dokunmaz (`soketiBirak` dinleyicileri söker, ayrıca `ws !== soket`).
+  soket.on('open', () => {
+    if (ws !== soket) return;
     logger.info('✅ Binance WebSocket connected.');
     sonMesajMs = Date.now();
+    yenidenDeneme = 0;
     // Flush buffer to Redis every 500ms for high-frequency updates without overloading Redis
+    if (flushInterval) clearInterval(flushInterval);
     flushInterval = setInterval(() => void flushPricesToRedis(), 500);
   });
 
-  ws.on('message', (data: WebSocket.RawData) => {
+  soket.on('message', (data: WebSocket.RawData) => {
+    if (ws !== soket) return;
     sonMesajMs = Date.now();
     tradeMesajiIsle(data);
   });
 
-  ws.on('close', () => {
-    logger.warn('Binance WebSocket closed. Reconnecting in 5s...');
-    cleanup();
-    if (!durduruldu) setTimeout(startBinancePriceStream, 5000);
-  });
+  soket.on('close', () => soketiBirak(soket, 'closed'));
 
-  ws.on('error', (err) => {
+  soket.on('error', (err) => {
     logger.error('Binance WebSocket error', { error: String(err) });
-    ws?.close();
+    soketiBirak(soket, 'error');
   });
+}
+
+/**
+ * X418 · soketi bırakmanın TEK yolu. Canlı soketse: dinleyicileri söker (yerine
+ * yutucu `error` — `terminate` el sıkışmada `error` yayar), atar, `ws`i boşaltır
+ * ve yeniden bağlanmayı planlar — `close` olayını BEKLEMEZ. Bırakılmış/yabancı
+ * soket (testte sahte soket) yalnız atılır.
+ */
+function soketiBirak(soket: BekciSoketi, sebep: string) {
+  const canli = ws !== null && soket === ws;
+  if (canli) {
+    ws!.removeAllListeners();
+    ws!.on('error', () => undefined);
+  }
+  try {
+    soket.terminate();
+  } catch (err) {
+    logger.error('Binance WebSocket terminate failed', { error: String(err) });
+  }
+  if (!canli) return;
+  cleanup();
+  yenidenBaglanmayiPlanla(sebep);
+}
+
+/** Tek zamanlayıcı: planlıyken ya da akış durdurulmuşken yeni plan yok. */
+function yenidenBaglanmayiPlanla(sebep: string) {
+  if (durduruldu || yenidenZamanlayici) return;
+  const gecikme = binanceYenidenBaglanmaMs(yenidenDeneme);
+  yenidenDeneme++;
+  logger.warn(`Binance WebSocket ${sebep}. Reconnecting in ${gecikme / 1000}s...`);
+  yenidenZamanlayici = setTimeout(() => {
+    yenidenZamanlayici = null;
+    startBinancePriceStream();
+  }, gecikme);
 }
 
 /** X219 · API ortak kapanışı: akış kapanır, yeniden bağlanmaz; bekçi ve flush durur (son flush koşar). */
@@ -212,6 +307,8 @@ export async function stopBinancePriceStream(): Promise<void> {
   durduruldu = true;
   if (bekci) clearInterval(bekci);
   bekci = null;
+  if (yenidenZamanlayici) clearTimeout(yenidenZamanlayici);
+  yenidenZamanlayici = null;
   const acik = ws;
   if (flushInterval) clearInterval(flushInterval);
   flushInterval = null;
