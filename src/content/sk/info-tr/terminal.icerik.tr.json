@@ -31,7 +31,7 @@
    "nasil": [
     "CANLI: Binance'in ücretsiz açık akışındaki her işlem fiyatı milisaniyeler içinde günceller.",
     "Binance bağlantısını oyun sunucusu tutar ve her taze fiyatı uygulamaya yollar; cihazındaki hiçbir şey Binance'e bağlanmaz.",
-    "BAĞLANIYOR ilk fiyat için en çok 8 saniye bekler. ÇEVRİMDIŞI: son fiyat 5 saniyeden eski. Hiçbir şey uydurulmaz; sunucu 5 saniyede bir yeniden bağlanır.",
+    "BAĞLANIYOR ilk fiyat için en çok 8 saniye bekler. ÇEVRİMDIŞI: son fiyat 5 saniyeden eski. Hiçbir şey uydurulmaz; sunucu 5 saniye sonra yeniden bağlanır, her başarısız denemede bekleme iki katına çıkar ve en çok 60 saniye olur.",
     "ÇEVRİMDIŞI iken pozisyonun donar: tetik çalışmaz, açma ve kapatma reddedilir. CANLI dönünce tetikler o anın fiyatına bakar; aradaki boşluk yeniden oynatılmaz."
    ],
    "prototip": "BTC, ETH, SOL ve JUP için Binance'in canlı işlem akışı; oyun sunucusu 500 ms'de bir okur. 5 saniyeden eski fiyat hiç kullanılmaz; oyun içi yedek fiyat yoktur.",

@@ -32,6 +32,7 @@ import { join } from 'path';
 import { DEMO, MARKET_BY_ID, SK_UCRET_BPS } from '../../src/features/sk-cekirdek/sk.config';
 import { kaldiracMetni } from '../../src/features/sk-cekirdek/sayi.rules';
 import { TAZE_MS } from '../../src/features/sk-terminal/terminal.fiyat';
+import { binanceYenidenBaglanmaMs } from '../../src/features/market/binance.service';
 import { IMZA_SURUMU } from '../../src/features/sk-terminal/terminal.imza';
 import { FUN_KALDIRACI, TERMINAL_PAZARLARI, funBataryasi } from '../../src/features/sk-terminal/terminal.rules';
 
@@ -65,12 +66,27 @@ describe('terminal ⓘ koda uyar', () => {
     expect(EN['terminal.feed'].nasil[3]).toMatch(/frozen/);
     expect(TR['terminal.feed'].nasil[3]).toMatch(/donar/);
 
+    // #389 · X418 sonrası yeniden bağlanma sabit aralık değil, artan bekleme: tek zamanlayıcı
+    // `yenidenBaglanmayiPlanla` gecikmeyi `binanceYenidenBaglanmaMs(deneme)`den alır.
     const kaynak = readFileSync(join(__dirname, '../../src/features/market/binance.service.ts'), 'utf8');
-    const m = kaynak.match(/setTimeout\(startBinancePriceStream, (\d+)\)/);
-    expect(m).not.toBeNull();
-    const yeniden = Number(m![1]) / 1000;
-    expect(EN['terminal.feed'].nasil[2]).toContain(`reconnects every ${yeniden} seconds`);
-    expect(TR['terminal.feed'].nasil[2]).toContain(`${yeniden} saniyede bir yeniden bağlanır`);
+    const plan = kaynak.match(/function yenidenBaglanmayiPlanla\([^)]*\)\s*\{([\s\S]*?)\n\}/);
+    expect(plan).not.toBeNull();
+    expect(plan![1]).toMatch(/const gecikme = binanceYenidenBaglanmaMs\(yenidenDeneme\)/);
+    expect(plan![1]).toMatch(/setTimeout\([\s\S]*startBinancePriceStream\(\)[\s\S]*, gecikme\)/);
+    expect(kaynak).not.toMatch(/setTimeout\(startBinancePriceStream, \d+\)/);
+    const dizi = Array.from({ length: 8 }, (_, n) => binanceYenidenBaglanmaMs(n) / 1000);
+    const ilk = dizi[0];
+    const tavan = Math.max(...dizi);
+    // söz «her denemede iki katı, tavanda durur» der: dizi bunu yapmalı
+    for (let n = 1; n < dizi.length; n++) expect(dizi[n]).toBe(Math.min(dizi[n - 1] * 2, tavan));
+    expect(dizi[dizi.length - 1]).toBe(tavan);
+    expect(dizi.filter(x => x === tavan).length).toBeGreaterThan(1);
+    const en2 = EN['terminal.feed'].nasil[2];
+    const tr2 = TR['terminal.feed'].nasil[2];
+    expect(en2).toContain(`the server reconnects after ${ilk} seconds, and each failed try doubles the wait, up to ${tavan} seconds.`);
+    expect(tr2).toContain(`sunucu ${ilk} saniye sonra yeniden bağlanır, her başarısız denemede bekleme iki katına çıkar ve en çok ${tavan} saniye olur.`);
+    expect(en2).not.toMatch(/reconnects every/);
+    expect(tr2).not.toMatch(/saniyede bir yeniden/);
   });
 
   it('B3 costs: ücret SK_UCRET_BPS → 0.1% / %0,1; 0,06 kalmadı', () => {
