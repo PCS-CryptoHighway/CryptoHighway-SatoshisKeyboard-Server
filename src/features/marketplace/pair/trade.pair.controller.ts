@@ -8,6 +8,7 @@ import {
   listTradeableItems,
 } from './trade.pair.service';
 import { HttpError } from '../../../core/types/error';
+import { eskiIstemciMi } from '../eski-istemci';
 
 export const listTradePairsHandler = async (
   req: AuthRequest,
@@ -15,7 +16,7 @@ export const listTradePairsHandler = async (
   next: NextFunction,
 ) => {
   try {
-    const result = await listTradePairs();
+    const result = await listTradePairs(eskiIstemciMi(req));
     res.status(200).json(result);
   } catch (error) {
     next(error);
@@ -59,7 +60,7 @@ export const listPairsForItemHandler = async (
 ) => {
   try {
     const { itemId } = req.params;
-    const result = await listPairsForItem(itemId);
+    const result = await listPairsForItem(itemId, eskiIstemciMi(req));
     res.status(200).json(result);
   } catch (error) {
     next(error);
@@ -72,7 +73,7 @@ export const listTradeableItemsHandler = async (
   next: NextFunction,
 ) => {
   try {
-    const result = await listTradeableItems();
+    const result = await listTradeableItems(eskiIstemciMi(req));
     res.status(200).json(result);
   } catch (error) {
     next(error);

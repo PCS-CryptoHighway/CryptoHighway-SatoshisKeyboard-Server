@@ -8,9 +8,17 @@ import { tabandanCoinMetni } from '../coin-emri';
 import { paraBirimiMi } from '../../sk-cekirdek/para.rules';
 
 /**
+ * E09 — 1.x istemcisine coin ağı gösterilmez: coin ağının adetleri telde METİN,
+ * o istemci aynı alanları `Int` çözer (`eski-istemci.ts`). Öbür istemcide süzgeç
+ * boş nesnedir: sorgu bayt bayt aynı.
+ */
+const coinsizAg = (eskiIstemci: boolean): Prisma.TechNetworkWhereInput =>
+  eskiIstemci ? { minQuantityE8: null, baseItem: { coinSymbol: null } } : {};
+
+/**
  * Aktif trade pair'leri listeler
  */
-export async function listTradePairs(): Promise<{ data: TradePairView[] }> {
+export async function listTradePairs(eskiIstemci = false): Promise<{ data: TradePairView[] }> {
   try {
     logger.debug('tradePair.list.start');
 
@@ -19,7 +27,7 @@ export async function listTradePairs(): Promise<{ data: TradePairView[] }> {
     // to prevent test items and unused items from cluttering the pair list.
 
     const pairs = await prisma.techNetwork.findMany({
-      where: { status: TechNetworkStatus.ACTIVE },
+      where: { status: TechNetworkStatus.ACTIVE, ...coinsizAg(eskiIstemci) },
       include: {
         baseItem: { select: { id: true, name: true, imageUrl: true, itemCode: true, coinSymbol: true } },
         quoteItem: { select: { id: true, name: true, imageUrl: true, itemCode: true } },
@@ -41,7 +49,10 @@ export async function listTradePairs(): Promise<{ data: TradePairView[] }> {
  * Belirli bir item için mevcut trade pair'leri listeler
  * Base olarak seçilen item'ın hangi quote'larla eşleştiğini döner
  */
-export async function listPairsForItem(baseItemId: string): Promise<{ data: TradePairView[] }> {
+export async function listPairsForItem(
+  baseItemId: string,
+  eskiIstemci = false,
+): Promise<{ data: TradePairView[] }> {
   try {
     logger.debug('tradePair.listForItem.start', { baseItemId });
 
@@ -49,6 +60,7 @@ export async function listPairsForItem(baseItemId: string): Promise<{ data: Trad
       where: {
         baseItemId,
         status: TechNetworkStatus.ACTIVE,
+        ...coinsizAg(eskiIstemci),
       },
       include: {
         baseItem: { select: { id: true, name: true, imageUrl: true, itemCode: true, coinSymbol: true } },
@@ -71,14 +83,14 @@ export async function listPairsForItem(baseItemId: string): Promise<{ data: Trad
  * Trade edilebilir benzersiz item'ları listeler
  * Aktif pair'i olan tüm unique base item'ları döner
  */
-export async function listTradeableItems(): Promise<{
+export async function listTradeableItems(eskiIstemci = false): Promise<{
   data: Array<{ id: string; name: string; imageUrl: string | null }>;
 }> {
   try {
     logger.debug('tradePair.listTradeableItems.start');
 
     const pairs = await prisma.techNetwork.findMany({
-      where: { status: TechNetworkStatus.ACTIVE },
+      where: { status: TechNetworkStatus.ACTIVE, ...coinsizAg(eskiIstemci) },
       select: {
         baseItem: { select: { id: true, name: true, imageUrl: true, itemCode: true, coinSymbol: true } },
       },
