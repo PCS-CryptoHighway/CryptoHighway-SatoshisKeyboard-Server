@@ -140,7 +140,7 @@ export async function bildir(b: TrainBildirimi, an: Date = new Date(), bag: Part
     const tercihVar = b.aksiyon ? await d.tercih(b.userId, b.konu) : false;
     // 541-b: dil her satırda en son görülen cihazdan (`notification.service.ts` ile aynı kaynak) —
     // aksiyonsuz/tercihi kapalı satır da oyuncunun dilinde. Okuma hatası satırı düşürmez: dil bilinmez → EN.
-    // Tercih `locale`ı kaynak DEĞİL: kayıt yoksa sunucu kendisi uyduruyor (`preference.service.ts`).
+    // Tercih `locale`ı kaynak DEĞİL: sunucu tercih dilini yazmaz (X325); kaynak cihaz satırıdır.
     const dilCihazi = await d.cihazlar(b.userId).then((c) => c[0] ?? null, (error) => {
       logger.warn('sk.train.bildirim_dil_failed', { olay: b.olay, error: String((error as Error)?.message ?? error) });
       return null;
