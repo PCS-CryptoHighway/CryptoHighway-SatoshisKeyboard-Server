@@ -1,0 +1,7 @@
+# X12 P04 NK mutasyon karnesi — 2026-11-19 12:41:16
+a1-nk-eksi-bir: ÖLDÜ
+a2-nk-arti-bir: ÖLDÜ
+b-pencere-bir-fazla: ÖLDÜ
+c-kayit-istek-bir-fazla: ÖLDÜ
+d-kapanmis-suzgec-gevsek: ÖLDÜ
+karne: 5/5 öldü · geri alınmış hâl: YEŞİL

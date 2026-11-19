@@ -23,6 +23,7 @@ import path from 'path';
 import type { Mum } from '../../src/features/market/klines.service';
 import { TAZE_MS } from '../../src/features/sk-onboarding/strike.fiyat';
 import { wilderAtr } from '../../src/features/sk-train/atr';
+import { trainKalipKaydi } from '../../src/features/sk-train/kalip.kayit';
 import {
   AnlikDegistiHatasi,
   BellekTurMotoru,
@@ -741,5 +742,84 @@ describe('K · KARAR 140 · veri boşluğu: VOID bölge başına (pilot :356/:39
     const t = motor.voidEt(r.tur.id, 'offline', { canliTaze: false }); // mum boşluğu değil → kanca null
     expect([t.durum, t.sonuc]).toEqual(['VOID', { void: 'offline', canliTaze: false }]);
     expect((t.durumVerisi as BolgeTurDurumu).bolgeler[0]!.st).toBe('wait');
+  });
+});
+
+// ═══ X12 · ATR penceresi 119 ↔ 120 (P17 d1 K1 karşılığı; sk-orkestra#340) ═══
+// Pilot canlıda `klines(limit=NK=120)` ile 119 kapanmış + 1 oluşan mum sayar; ürün yalnız
+// kapanmış mum işler (KARAR 34). P17 bu ölçümle 119'a geçti; P04 için aynı ölçüm burada.
+// Gerçek vektör mumlarıyla iki pencere hesaplanır ve `V.nkOlcum` ile BİREBİR karşılaştırılır
+// (değerler elle değil, bu hesabın çıktısıdır). Sonuç: 34/34 durumda turns · ok · neden aynı
+// → NK 120 KALIR (vektör `nkOlcum.karar`).
+describe('X12 · ATR penceresi 119 ↔ 120 (P17 d1 K1 karşılığı)', () => {
+  type Olcum = { atr119: number; atr120: number; turns: number; ok: boolean; neden: string | null };
+  const O = (V as unknown as { nkOlcum: { cizimler: Record<string, Olcum>; yargilar: Record<string, Olcum>; tur: Record<string, Olcum> } }).nkOlcum;
+  const pencere = (L: number, n: number) => M5.filter((m) => m.closeTime < L).slice(-n);
+  const olc = (L: number, fiyat: number, c: Cizim) => {
+    const r = [119, 120].map((n) => {
+      const k = pencere(L, n);
+      const A = wilderAtr(k)!;
+      const sekil = bolgeSekli(S, A, c.a, c.b, c.dokunus);
+      const j = bolgeYargisi(S, A, fiyat, sekil, 0, donusSay(k, A, sekil.y0, sekil.y1));
+      return { A, turns: j.turns, ok: j.ok, neden: j.neden };
+    });
+    return { iki: r, olcum: { atr119: r[0]!.A, atr120: r[1]!.A, turns: r[1]!.turns, ok: r[1]!.ok, neden: r[1]!.neden } };
+  };
+  const durumlar = [
+    ...V.cizimler.map((c) => ({ ad: c.id, kume: O.cizimler, L: c.kilitMs, f: c.kilitFiyat, c: c.cizim })),
+    ...V.yargilar.durumlar.map((d) => ({ ad: d.id, kume: O.yargilar, L: V.yargilar.kilitMs, f: V.yargilar.kilitFiyat, c: d.cizim })),
+    ...V.tur.adimlar.map((a) => ({ ad: String(a.kilitMs), kume: O.tur, L: a.kilitMs, f: a.kilitFiyat, c: a.cizim })),
+  ];
+
+  it('ürün NK 120 (kilitli): 120 kapanmış mum = vektör ATR; pencere tam 119 / 120 mum', () => {
+    expect(S.NK).toBe(120);
+    expect(durumlar.length).toBe(34);
+    for (const d of durumlar) {
+      expect(pencere(d.L, 119)).toHaveLength(119);
+      expect(pencere(d.L, 120)).toHaveLength(120);
+      expect(pencere(d.L, 120)).toEqual(kl120(d.L));
+    }
+  });
+
+  it('iki pencere de hesaplandı ve vektöre (nkOlcum) birebir yazılı', () => {
+    for (const d of durumlar) expect({ ad: d.ad, ...olc(d.L, d.f, d.c).olcum }).toEqual({ ad: d.ad, ...d.kume[d.ad] });
+  });
+
+  it('bu mum setinde 119 = 120 sonucu: turns · ok · neden aynı, yalnız ATR farklı (≤ 0.01)', () => {
+    let atrFarkli = 0;
+    for (const d of durumlar) {
+      const [a, b] = olc(d.L, d.f, d.c).iki;
+      expect({ ad: d.ad, turns: a!.turns, ok: a!.ok, neden: a!.neden }).toEqual({ ad: d.ad, turns: b!.turns, ok: b!.ok, neden: b!.neden });
+      expect(Math.abs(a!.A - b!.A)).toBeLessThan(0.01);
+      if (a!.A !== b!.A) atrFarkli++;
+    }
+    expect(atrFarkli).toBe(34); // VAKUM: pencere gerçekten farklı mum seti
+  });
+
+  it('ürün isteği NK kapanmış 5m mum ister (kayıt yolu `istemciTurAc`) ve karar bağlamı tam NK mum taşır', async () => {
+    const c = V.cizimler[0]!;
+    const istek: number[] = [];
+    const ek = trainKalipKaydi().find((k) => k.id === 'bolge')!;
+    const sonuc = await ek.istemciTurAc!({
+      dersId: 'P04', seferId: 's-x12', sabitler: BOLGE_SABITLERI, karar: { cizim: c.cizim }, simdiMs: c.kilitMs,
+      bakiyeP1x: 1, hedefTur: 2, bitenTur: 0, anahtar: 'x12-bolge',
+      kapanmisMumlar: async (_sembol: string, _aralik: string, n: number) => {
+        istek.push(n);
+        return M5.filter((m) => m.closeTime < c.kilitMs).slice(-n);
+      },
+      turlar: async () => [],
+    } as never);
+    expect(istek).toEqual([S.NK]);
+    expect((sonuc as { karar: { baglam: { mumlar5m: Mum[] } } }).karar.baglam.mumlar5m).toHaveLength(S.NK);
+  });
+
+  it('pilot SMA ATR (atr.sma) aynı 120 kapanmış mumla yeniden üretilir', () => {
+    const sma = (m: Mum[]) => {
+      const tr: number[] = [];
+      for (let i = 1; i < m.length; i++) tr.push(Math.max(m[i]!.high - m[i]!.low, Math.abs(m[i]!.high - m[i - 1]!.close), Math.abs(m[i]!.low - m[i - 1]!.close)));
+      const s = tr.slice(-14);
+      return s.reduce((x, y) => x + y, 0) / s.length;
+    };
+    for (const c of V.cizimler) expect(sma(kl120(c.kilitMs))).toBe(c.atr.sma);
   });
 });

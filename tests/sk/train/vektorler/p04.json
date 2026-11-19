@@ -28,7 +28,256 @@
   "cekildi": "2026-10-01T23:33:39.717Z",
   "not": "Binance geçmiş klines (data-api.binance.vision), uydurma mum yok. Çekilen pencere 1m 2026-09-29T00:00Z → 2026-10-01T06:14Z (3255, ardışık) · 5m 2026-09-28T13:55Z → 2026-10-01T06:10Z (772, ardışık); her 5m kapanışı o 5m'nin son 1m kapanışına eşit (651/651) — sunucu 5m kapanışını 1m'den türetir. Dosyaya yalnız en geç senaryo saatinden önce kapanan mumlar yazıldı (sonrası hiçbir beklenene girmez)."
  },
- "atrNotu": "atr.wilder = atr.ts Wilder ATR(14), son 120 KAPANMIŞ 5m mum (NK); atr.sma = pilotun CK.atr'si aynı mumlarla (pilot canlıda oluşan mumu da katardı: AT5HM347 kullanım 96). beklenen = pilot kuralı + Wilder; pilotSma = pilot kuralı + kendi SMA'sı (kayıt; kural aynı, yalnız ATR tanımı farklı).",
+ "atrNotu": "atr.wilder = atr.ts Wilder ATR(14), son 120 KAPANMIŞ 5m mum (NK); atr.sma = pilotun CK.atr'si aynı mumlarla (pilot canlıda oluşan mumu da katardı: AT5HM347 kullanım 96). beklenen = pilot kuralı + Wilder; pilotSma = pilot kuralı + kendi SMA'sı (kayıt; kural aynı, yalnız ATR tanımı farklı). X12 (2026-11-19): 119 ↔ 120 ölçümü `nkOlcum` alanında; NK 120 kalır, gerekçe orada.",
+ "nkOlcum": {
+  "kural": "P17 d1 K1 karşılığı (X12): her kilit anında son 119 ve son 120 KAPANMIŞ 5m mumla Wilder ATR + shape/judge/countTurns. Değerler testin hesabıdır (tests/sk/sk-train-kalip-p04.test.ts › X12).",
+  "cizimler": {
+   "tuttu-destek": {
+    "atr119": 60.65169862925033,
+    "atr120": 60.64854598270714,
+    "turns": 4,
+    "ok": true,
+    "neden": null
+   },
+   "tuttu-direnc": {
+    "atr119": 60.65169862925033,
+    "atr120": 60.64854598270714,
+    "turns": 0,
+    "ok": true,
+    "neden": null
+   },
+   "kirildi-destek": {
+    "atr119": 60.65169862925033,
+    "atr120": 60.64854598270714,
+    "turns": 1,
+    "ok": true,
+    "neden": null
+   },
+   "kirildi-direnc": {
+    "atr119": 60.65169862925033,
+    "atr120": 60.64854598270714,
+    "turns": 2,
+    "ok": true,
+    "neden": null
+   },
+   "tepkisiz-destek": {
+    "atr119": 96.88573632775139,
+    "atr120": 96.88481799856766,
+    "turns": 0,
+    "ok": true,
+    "neden": null
+   },
+   "tepkisiz-direnc": {
+    "atr119": 83.22808938334973,
+    "atr120": 83.22735051335454,
+    "turns": 2,
+    "ok": true,
+    "neden": null
+   },
+   "sinanmadi-uzak": {
+    "atr119": 87.95444561987094,
+    "atr120": 87.95171375282864,
+    "turns": 0,
+    "ok": true,
+    "neden": null
+   },
+   "sinanmadi-yakin": {
+    "atr119": 122.66509410027791,
+    "atr120": 122.66317571733362,
+    "turns": 0,
+    "ok": true,
+    "neden": null
+   },
+   "sinir-ayni-dakika-degip-tuttu": {
+    "atr119": 60.65169862925033,
+    "atr120": 60.64854598270714,
+    "turns": 3,
+    "ok": true,
+    "neden": null
+   },
+   "sinir-altinci-mumda-kirildi": {
+    "atr119": 83.22808938334973,
+    "atr120": 83.22735051335454,
+    "turns": 4,
+    "ok": true,
+    "neden": null
+   },
+   "sinir-besinci-mumdan-sonra-tuttu": {
+    "atr119": 96.88573632775139,
+    "atr120": 96.88481799856766,
+    "turns": 0,
+    "ok": true,
+    "neden": null
+   },
+   "sinir-5m-son-dakikasinda-degme": {
+    "atr119": 60.65169862925033,
+    "atr120": 60.64854598270714,
+    "turns": 1,
+    "ok": true,
+    "neden": null
+   },
+   "dokunus-sekli": {
+    "atr119": 60.65169862925033,
+    "atr120": 60.64854598270714,
+    "turns": 0,
+    "ok": true,
+    "neden": null
+   },
+   "yarim-dakika-kilit": {
+    "atr119": 80.42152934304117,
+    "atr120": 80.43108299882525,
+    "turns": 0,
+    "ok": true,
+    "neden": null
+   },
+   "sinir-tam-bir-atr-tuttu": {
+    "atr119": 108.89228686561673,
+    "atr120": 108.89337513512874,
+    "turns": 1,
+    "ok": true,
+    "neden": null
+   },
+   "sinir-on-iki-saatten-sonra-degdi": {
+    "atr119": 114.86095369725396,
+    "atr120": 114.86166371248694,
+    "turns": 0,
+    "ok": true,
+    "neden": null
+   },
+   "sinir-yirmi-dort-saatten-sonra-ulasti": {
+    "atr119": 60.65169862925033,
+    "atr120": 60.64854598270714,
+    "turns": 0,
+    "ok": true,
+    "neden": null
+   },
+   "sinir-sure-dolarken-ilk-nokta-degdi": {
+    "atr119": 109.97517737226106,
+    "atr120": 109.973662611932,
+    "turns": 0,
+    "ok": true,
+    "neden": null
+   },
+   "atr-farki": {
+    "atr119": 68.62253241676963,
+    "atr120": 68.62148554856583,
+    "turns": 4,
+    "ok": true,
+    "neden": null
+   }
+  },
+  "yargilar": {
+   "dokunus": {
+    "atr119": 121.51726615712869,
+    "atr120": 121.51528400928864,
+    "turns": 0,
+    "ok": true,
+    "neden": null
+   },
+   "ince-dokunusa-doner": {
+    "atr119": 121.51726615712869,
+    "atr120": 121.51528400928864,
+    "turns": 0,
+    "ok": true,
+    "neden": null
+   },
+   "kalin-yukari-kirpilir": {
+    "atr119": 121.51726615712869,
+    "atr120": 121.51528400928864,
+    "turns": 3,
+    "ok": true,
+    "neden": null
+   },
+   "kalin-asagi-kirpilir": {
+    "atr119": 121.51726615712869,
+    "atr120": 121.51528400928864,
+    "turns": 0,
+    "ok": true,
+    "neden": null
+   },
+   "normal-destek": {
+    "atr119": 121.51726615712869,
+    "atr120": 121.51528400928864,
+    "turns": 0,
+    "ok": true,
+    "neden": null
+   },
+   "normal-direnc-ters-surukleme": {
+    "atr119": 121.51726615712869,
+    "atr120": 121.51528400928864,
+    "turns": 1,
+    "ok": true,
+    "neden": null
+   },
+   "fiyati-kapsiyor": {
+    "atr119": 121.51726615712869,
+    "atr120": 121.51528400928864,
+    "turns": 0,
+    "ok": false,
+    "neden": "FIYATI_KAPSIYOR"
+   },
+   "kenar-fiyatta": {
+    "atr119": 121.51726615712869,
+    "atr120": 121.51528400928864,
+    "turns": 0,
+    "ok": false,
+    "neden": "FIYATI_KAPSIYOR"
+   },
+   "fiyata-cok-yakin": {
+    "atr119": 121.51726615712869,
+    "atr120": 121.51528400928864,
+    "turns": 0,
+    "ok": false,
+    "neden": "FIYATA_YAKIN"
+   },
+   "minimum-ara-siniri": {
+    "atr119": 121.51726615712869,
+    "atr120": 121.51528400928864,
+    "turns": 0,
+    "ok": false,
+    "neden": "FIYATA_YAKIN"
+   },
+   "minimum-ara-ustu": {
+    "atr119": 121.51726615712869,
+    "atr120": 121.51528400928864,
+    "turns": 0,
+    "ok": true,
+    "neden": null
+   }
+  },
+  "tur": {
+   "1790640600001": {
+    "atr119": 60.65169862925033,
+    "atr120": 60.64854598270714,
+    "turns": 4,
+    "ok": true,
+    "neden": null
+   },
+   "1790644200001": {
+    "atr119": 96.88573632775139,
+    "atr120": 96.88481799856766,
+    "turns": 0,
+    "ok": true,
+    "neden": null
+   },
+   "1790647800001": {
+    "atr119": 125.06557358840016,
+    "atr120": 125.06889351457805,
+    "turns": 3,
+    "ok": true,
+    "neden": null
+   },
+   "1790651400001": {
+    "atr119": 115.18660998527571,
+    "atr120": 115.19479051678512,
+    "turns": 0,
+    "ok": true,
+    "neden": null
+   }
+  },
+  "sonuc": "34/34 durumda turns · ok · neden 119 ile 120'de aynı; yalnız ATR değişir (en çok 0.0096) ve TAPH genişliği ATR'ye bağlı 3 dokunuş çiziminde y0/y1 0.0004 kayar; uçtan uca st (held/broken/flat/expired) değişmez (NK=119 ile P04 süiti: 25 kırmızının hepsi yalnız atr/wAtr/dAtr/y0/y1 sayısı).",
+  "karar": "NK 120 KALIR (kabul 3). Ürün yalnız KAPANMIŞ mum işler (KARAR 34; 'oluşan 5m mum ATR'ye girmez'); pilot canlıda klines(limit=NK) ile 119 kapanmış + 1 oluşan mum sayar (icerik/pilotlar/P04-T013-destek-direnc.html:243 NK=120, :372/:382 CK.klines(SYM,IV,NK), _canli.js:17-19 oluşan mumu atmaz, :416 kl.length>NK ise shift). P04 vektörü pilotu 120 kapanmış mumla koşturdu; 119'a geçmek bütün beklenenleri pilotla yeniden üretmeyi ister ve hiçbir sonucu değiştirmez. P17 119 (d1 K1) ile rol tutarlılığı ayrı karar konusudur."
+ },
  "mumBicimi": ["openTime", "open", "high", "low", "close", "closeTime"],
  "mumlar1m": [
    [1790640000000, "83500.01000000", "83505.28000000", "83478.00000000", "83478.00000000", 1790640059999],
