@@ -132,12 +132,12 @@ router.get('/results', arcadeSonuclarHandler);
  * /sk/arcade/board:
  *   get:
  *     summary: Bugünün Arcade kârı, sıralı (UTC günü; yalnız gerçek uzlaşmış girişler)
- *     description: Yalnız hesaplanır, yazılmaz; ödül kesim kulvarı (S3-A) gelene dek yok.
+ *     description: Yalnız hesaplanır, yazılmaz. `reward` (#272) o sıranın kesim ödülüdür — `/sk/boards?lane=arcade` ile aynı kaynak (`kulvarOnizleme`); kesim bayrağı kapalıysa ya da arcade kulvarı açık değilse `null`.
  *     tags: [SK]
  *     parameters:
  *       - { in: query, name: window, required: false, schema: { type: string, enum: [today], default: today } }
  *     responses:
- *       200: { description: "{ window, windowStart, rows:[{ rank, userId, handle, profit, rounds, you }], me, players }" }
+ *       200: { description: "{ window, windowStart, rows:[{ rank, userId, handle, profit, rounds, you, reward: { key, h2o, gold } | null }], me, players }" }
  *       400: { description: window geçersiz }
  *       404: { description: Bayrak kapalı }
  */
