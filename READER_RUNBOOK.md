@@ -11,6 +11,28 @@
 
 ---
 
+## 0ps · 🟡 **AÇIK — ANDROID / GOOGLE PLAY AÇILIŞINDAN ÖNCE: Pub/Sub sırrı URL'den başlığa** (2026-11-19, sk-orkestra#173)
+
+### NE
+Google Pub/Sub push bildirimleri (abonelik: `/subscriptions/google`, iade: `/refund/webhook/google`) sırrı (`GOOGLE_PUBSUB_SECRET`) bugün URL'nin `?token=` kısmıyla taşıyabiliyor. Sunucu artık sırrı **önce** `x-pubsub-token` başlığından okuyor, log satırlarında `token=` değerini `[REDACTED]` yapıyor ve sabit-zamanlı karşılaştırıyor (`src/core/http/guvenli-url.ts`, `src/core/http/sabit-zamanli-esit.ts`). Query desteği **geriye uyum için duruyor**: tek taraflı kesmek canlı bir push hattını sessizce koparırdı.
+
+### NİYE SENDE
+Google Cloud Console'daki Pub/Sub push abonelik yapılandırması ve canlı sır değeri sende. Bugün oyuncu etkisi yok: prod'da sır tanımlı değil (`subscription.controller.ts` G-4 yorumu) ve Android parkta.
+
+### ADIM ADIM
+1. Android açılışından önce Google Cloud Console › Pub/Sub › Subscriptions › (Play RTDN aboneliği) › Edit.
+2. Push endpoint'ten `?token=…` kısmını kaldır. Kimlik doğrulamayı başlıkla (`x-pubsub-token`) ya da **OIDC push authentication** ile yap (Google'ın önerdiği yol; sunucuda OIDC doğrulaması ayrı bir kod kalemidir).
+3. Sır bir gün canlıda URL'de taşındıysa log'a düşmüş olabilir → **sırrı döndür** (yeni değer üret, sunucu ortamına koy, eskisini iptal et).
+4. Geçişten sonra bana söyle: query desteği iki uçtan da kaldırılır (kod kalemi).
+
+### DOĞRULAMA
+Play Console'dan test bildirimi gönder → sunucu log'unda `google.webhook.token_mismatch` / `refund.webhook.token_mismatch` YOK, `secret_unset` YOK; log satırında `token=` değeri görünmüyor.
+
+### BANA NE SÖYLE
+«Pub/Sub başlığa (ya da OIDC'ye) geçti, sır döndürüldü/döndürülmedi.»
+
+---
+
 ## 0 · 🔴 **AÇIK — İNCELEME 9 GÜNDÜR BEKLİYOR, APPLE'A YAZILACAK** (2026-09-07)
 
 ### NE

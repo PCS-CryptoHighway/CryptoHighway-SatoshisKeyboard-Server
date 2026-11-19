@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import logger from '../config/logger';
 import { ErrorCode, HttpError } from '../types/error';
+import { guvenliUrl } from '../http/guvenli-url';
 
 // FIX (audit MEDIUM): hata loglarında ham req.body/query sızıyordu (şifre/token/secret).
 // Bilinen hassas anahtarları maskeleyerek logla.
@@ -55,7 +56,7 @@ export default function errorMiddleware(
     logger.error({
       message: httpError.message,
       method: req.method,
-      url: req.originalUrl,
+      url: guvenliUrl(req), // #173: `url` anahtarı SENSITIVE_KEY_PATTERN'e takılmaz
       statusCode: httpError.statusCode,
       ip: req.ip,
       body: redactSensitive(req.body),
@@ -72,7 +73,7 @@ export default function errorMiddleware(
     logger.warn({
       message: httpError.message,
       method: req.method,
-      url: req.originalUrl,
+      url: guvenliUrl(req), // #173: `url` anahtarı SENSITIVE_KEY_PATTERN'e takılmaz
       statusCode: httpError.statusCode,
       ip: req.ip,
       body: redactSensitive(req.body),

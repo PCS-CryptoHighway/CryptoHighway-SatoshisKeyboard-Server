@@ -2,6 +2,7 @@
 
 import { Request, Response, NextFunction } from 'express';
 import logger from '../config/logger'; // Winston instance
+import { guvenliUrl } from '../http/guvenli-url';
 
 /**
  * Temel HTTP istek/cevap loglama middleware'i.
@@ -14,7 +15,9 @@ export default function loggerMiddleware(req: Request, res: Response, next: Next
 
   res.on('finish', () => {
     const duration = Date.now() - start;
-    const { method, originalUrl: url } = req;
+    const { method } = req;
+    // #173: query sırları (ör. Pub/Sub `?token=`) log satırına düz metin düşmesin.
+    const url = guvenliUrl(req);
 
     const logMessage = `${method} ${url} ${res.statusCode} - ${duration}ms - ip: ${ip}`;
 

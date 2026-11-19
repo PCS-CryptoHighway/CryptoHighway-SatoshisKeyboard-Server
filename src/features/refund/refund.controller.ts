@@ -3,6 +3,7 @@ import * as refundService from './refund.service';
 import { validate } from '../../utils/validate';
 import { processRefundCommandSchema, listRefundsQuerySchema } from './refund.schema';
 import logger from '../../core/config/logger';
+import { sabitZamanliEsit } from '../../core/http/sabit-zamanli-esit';
 
 /**
  * Manuel refund işlemi (Admin only)
@@ -67,10 +68,26 @@ export const handleGoogleWebhook = async (req: Request, res: Response, next: Nex
     // sahte RTDN gövdesiyle iade tetikleyebilirdi. Shared-secret ile gate (Pub/Sub push
     // URL'sine ?token=<GOOGLE_PUBSUB_SECRET> eklenir). FAIL-CLOSED: secret yoksa/eşleşmezse
     // işlenmez (200 ack ile retry önlenir). iOS-only launch'ta Android yoksa zaten no-op.
+    //
+    // #173 — abonelik ucunun G-4 düzeltmesi (`subscription.controller.ts`) buraya da:
+    // (a) iki sebep AYRI ADLA loglanır (yapılandırma eksiği ≠ reddedilen çağıran);
+    // (b) karşılaştırma sabit-zamanlı; (c) sır ÖNCE başlıktan okunur (query sırrı
+    // access-log'a düşer). Query desteği KALDIRILMADI — canlı Pub/Sub push URL'si
+    // koparılmaz; geçiş READER_RUNBOOK › Android açılışı.
     const expectedToken = process.env.GOOGLE_PUBSUB_SECRET;
-    const providedToken = (req.query.token as string) || req.get('x-pubsub-token') || '';
-    if (!expectedToken || providedToken !== expectedToken) {
-      logger.warn('refund.webhook.unauthorized', { hasSecret: !!expectedToken });
+    const providedToken = req.get('x-pubsub-token') || (req.query.token as string) || '';
+    if (!expectedToken) {
+      logger.error('refund.webhook.secret_unset', {
+        not: 'GOOGLE_PUBSUB_SECRET tanımlı değil — TÜM Google iade bildirimleri işlenmeden ACK ediliyor',
+      });
+      return res.status(200).send('OK');
+    }
+    if (!sabitZamanliEsit(providedToken, expectedToken)) {
+      logger.warn('refund.webhook.token_mismatch', {
+        // ⚠ Ne beklenen ne verilen sır loglanır — yalnız ŞEKİL.
+        verilenUzunluk: providedToken.length,
+        kaynak: req.get('x-pubsub-token') ? 'header' : req.query.token ? 'query' : 'yok',
+      });
       return res.status(200).send('OK');
     }
     // Pub/Sub message format
