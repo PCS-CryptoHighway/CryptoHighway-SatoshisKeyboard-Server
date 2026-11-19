@@ -3,7 +3,7 @@ import path from 'path';
 import prisma from '../../core/config/db';
 import admin from '../../core/config/firebase';
 import logger from '../../core/config/logger';
-import { sirYolu } from '../../core/config/sir-klasoru';
+import { appleRootCaKlasoru } from '../../core/config/apple-root-ca-yolu';
 import redisClient from '../../core/config/redis';
 import { ACTIVE_MISSION_WORKER_HEARTBEAT_KEY } from '../../workers/activeMission.worker';
 import { LIQUIDATION_WATCHER_HEARTBEAT_KEY } from '../leverage/activeMission/liquidation.watcher';
@@ -337,8 +337,6 @@ type AppleDurum = {
   ranAt?: string;
 };
 
-/** `<SECRETS_DIR>/apple-root-ca` — çağrı anında (worktree `SECRETS_DIR` ile). */
-const appleRootCaKlasoru = (): string => sirYolu('apple-root-ca');
 const APPLE_ROOT_CA_FILES = ['AppleRootCA-G3.cer', 'AppleRootCA-G2.cer'] as const;
 
 export function checkAppleReadiness(): AppleDurum {
