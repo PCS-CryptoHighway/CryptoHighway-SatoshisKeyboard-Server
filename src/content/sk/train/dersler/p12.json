@@ -3,7 +3,7 @@
  "kavramlar": ["T067", "T203"],
  "tur": "KARAR",
  "kalip": "tp-sl-tur",
- "yol": null,
+ "yol": "disiplin-yolu",
  "durum": "denetimli",
  "durumTr": "pending",
  "icerikSurumu": 1,

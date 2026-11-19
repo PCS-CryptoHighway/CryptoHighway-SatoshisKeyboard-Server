@@ -264,3 +264,16 @@ export function trainSemaJson(): Js {
     $defs: { manifest: zodJsonSemasi(ManifestSemasi), ders: zodJsonSemasi(DersSemasi) },
   };
 }
+
+/**
+ * KARAR 174 · bir yol oyuncuya listelenir mi: kapanış dersi `yayinda` olmalı (yarım yol
+ * görünmez). Oyuncuya giden her `yol` alanı ve `?yol=` süzgeci bu tek kuralı kullanır;
+ * listelenmeyen yolun dersi oyuncu için yolsuzdur (`null`).
+ */
+export function yolListelenirMi(icerik: TrainIcerigi, yolId: string): boolean {
+  const y = icerik.manifest.yollar.find((x) => x.id === yolId);
+  return !!y && icerik.dersler.get(y.kapanis)?.durum === 'yayinda';
+}
+export function oyuncuYolu(icerik: TrainIcerigi, yolId: string | null): string | null {
+  return yolId !== null && yolListelenirMi(icerik, yolId) ? yolId : null;
+}

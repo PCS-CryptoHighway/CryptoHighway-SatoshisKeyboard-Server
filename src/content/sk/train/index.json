@@ -21,8 +21,32 @@
    "id": "spot-yolu",
    "ad": { "en": "Build a position you can leave", "tr": "Çıkabileceğin pozisyonu kur" },
    "sira": 3,
-   "dersler": ["P07", "P06"],
+   "dersler": ["P07", "P06", "P14"],
    "kapanis": "P06",
+   "rozetId": null
+  },
+  {
+   "id": "disiplin-yolu",
+   "ad": { "en": "Count the cost, keep the rule", "tr": "Maliyeti say, kurala uy" },
+   "sira": 4,
+   "dersler": ["P11", "P12"],
+   "kapanis": "P12",
+   "rozetId": null
+  },
+  {
+   "id": "baglam-yolu",
+   "ad": { "en": "Read the ground before the setup", "tr": "Kurulumdan önce zemini oku" },
+   "sira": 5,
+   "dersler": ["P09", "P10", "P17"],
+   "kapanis": "P17",
+   "rozetId": null
+  },
+  {
+   "id": "akis-yolu",
+   "ad": { "en": "See who is forced to act", "tr": "Kim zorda, onu gör" },
+   "sira": 6,
+   "dersler": ["P18", "P16", "P15"],
+   "kapanis": "P15",
    "rozetId": null
   }
  ],

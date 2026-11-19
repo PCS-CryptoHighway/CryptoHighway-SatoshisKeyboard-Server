@@ -3,7 +3,7 @@
  "kavramlar": ["T130"],
  "tur": "KARAR",
  "kalip": "tp-sl-tur",
- "yol": null,
+ "yol": "disiplin-yolu",
  "durum": "denetimli",
  "durumTr": "pending",
  "icerikSurumu": 1,

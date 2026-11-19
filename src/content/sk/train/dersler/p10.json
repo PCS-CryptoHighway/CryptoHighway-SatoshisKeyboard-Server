@@ -3,7 +3,7 @@
  "kavramlar": ["Y014"],
  "tur": "ALGI",
  "kalip": "ikili",
- "yol": null,
+ "yol": "baglam-yolu",
  "durum": "denetimli",
  "durumTr": "pending",
  "icerikSurumu": 1,

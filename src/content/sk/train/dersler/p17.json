@@ -3,7 +3,7 @@
  "kavramlar": ["T110"],
  "tur": "ALGI",
  "kalip": "kabul-ret",
- "yol": null,
+ "yol": "baglam-yolu",
  "durum": "denetimli",
  "durumTr": "pending",
  "icerikSurumu": 1,

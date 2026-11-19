@@ -190,7 +190,10 @@ describe('İ1 · gerçek depo: yükleyici · sayaçlar · durum', () => {
     expect(ic.sayaclar.yollar).toEqual({
       'risk-yolu': { ders: 3, yayindaki: 3 }, // S-P08: P08 yayında
       'giris-yolu': { ders: 3, yayindaki: 3 },
-      'spot-yolu': { ders: 2, yayindaki: 2 },
+      'spot-yolu': { ders: 3, yayindaki: 2 }, // KARAR 174: + P14 (denetimli)
+      'disiplin-yolu': { ders: 2, yayindaki: 0 }, // KARAR 174: P11 · P12 (kapanış P12)
+      'baglam-yolu': { ders: 3, yayindaki: 1 }, // KARAR 174: P09 (yayında) · P10 · P17 (kapanış P17)
+      'akis-yolu': { ders: 3, yayindaki: 0 }, // KARAR 174: P18 · P16 · P15 (kapanış P15)
     });
     expect(ic.sayaclar.ustalik).toEqual({ ders: 0, yayindaki: 0 });
   });
@@ -353,7 +356,8 @@ describe('İ4 · manifest (D3 · D4 · D8)', () => {
     const hepsi = m.yollar.flatMap((y) => y.dersler);
     // P09-PLAN §4 S5 · P10-PLAN §4 S9 · P11-PLAN §4 S10 · P12-PLAN §4 S10 · P14-PLAN §4 S8 · P15-PLAN §4 S9 · P16-PLAN §4 S10 · P17-PLAN §4 S11 · P18-PLAN §4 S12: P09, P10, P11, P12, P14, P15, P16, P17 ve P18 yolsuz (`yol: null`, LESSONS'ta serbest); yol yerleşimi P17 ile ayrı karar (KUYRUK).
     expect(hepsi.sort()).toEqual(DERSLER.filter((d) => d.yol !== null).map((d) => d.id).sort());
-    expect(DERSLER.filter((d) => d.yol === null).map((d) => d.id).sort()).toEqual(['P09', 'P10', 'P11', 'P12', 'P14', 'P15', 'P16', 'P17', 'P18']);
+    // KARAR 174 (2026-11-19): P09–P18 yollara atandı (P13 dosyası yok, #131) → yolsuz ders yok.
+    expect(DERSLER.filter((d) => d.yol === null).map((d) => d.id).sort()).toEqual([]);
     expect(m.yollar.map((y) => y.sira)).toEqual(m.yollar.map((_, i) => i + 1));
     for (const y of m.yollar) {
       expect([y.id, y.dersler.length >= 2 && y.dersler.length <= 3]).toEqual([y.id, true]);
@@ -365,9 +369,11 @@ describe('İ4 · manifest (D3 · D4 · D8)', () => {
     for (const y of m.yollar) expect([y.id, ders(y.kapanis).tur]).not.toEqual([y.id, 'BILGI']);
   });
 
-  it('ustalık bugün 0 ders (D4 → çip kapalı); ön koşulu son yol (KARAR 15: koşul yazılı)', () => {
+  it('ustalık bugün 0 ders (D4 → çip kapalı); ön koşulu var olan bir yol (KARAR 15 · 174)', () => {
     expect(m.ustalik.dersler).toEqual([]);
-    expect(m.ustalik.onKosul).toBe(m.yollar[m.yollar.length - 1].id);
+    // KARAR 174: `onKosul` `spot-yolu` kalır; «son yol» varsayımı «var olan yol» oldu.
+    expect(m.yollar.map((y) => y.id)).toContain(m.ustalik.onKosul);
+    expect(m.ustalik.onKosul).toBe('spot-yolu');
   });
 
   it('rozet yok (KARAR 35: sayı/rozet tabloda, bugün null)', () => {
@@ -534,6 +540,41 @@ describe('İ9 · nöbetler gerçek depoda yeşil', () => {
 
   it('train nöbeti 17 dersi gerçekten denetledi (ders 0 yeşili değil)', () => {
     const r = spawnSync('python3', [path.join(KOK, 'tools/nobet/sk_train_icerik_guard.py')], { encoding: 'utf8' });
-    expect(r.stdout).toContain('ders 17 (taslak 0 · denetimli 8 · yayinda 9) · yol 3');
+    expect(r.stdout).toContain('ders 17 (taslak 0 · denetimli 8 · yayinda 9) · yol 6');
+  });
+});
+
+// ═══ KARAR 174 · P09–P18 yol ataması: atama bugünkü oyuncu merdivenini değiştirmez ═══
+import { oyuncuYolu, yolListelenirMi } from '../../src/features/sk-train/icerik.yukleyici';
+import { ustalikDurumu, yolMerdiveni } from '../../src/features/sk-train/ilerleme.service';
+
+describe('KARAR 174 · yol ataması ve görünürlük', () => {
+  const icK = trainIcerigiOku();
+  const bosIz = { biten: new Map<string, number>(), acik: new Set<string>() };
+
+  it('manifest: dört yeni/var yol KARAR 174 tablosuyla birebir', () => {
+    const y = Object.fromEntries(icK.manifest.yollar.map((x) => [x.id, { sira: x.sira, dersler: x.dersler, kapanis: x.kapanis }]));
+    expect(y['spot-yolu']).toEqual({ sira: 3, dersler: ['P07', 'P06', 'P14'], kapanis: 'P06' });
+    expect(y['disiplin-yolu']).toEqual({ sira: 4, dersler: ['P11', 'P12'], kapanis: 'P12' });
+    expect(y['baglam-yolu']).toEqual({ sira: 5, dersler: ['P09', 'P10', 'P17'], kapanis: 'P17' });
+    expect(y['akis-yolu']).toEqual({ sira: 6, dersler: ['P18', 'P16', 'P15'], kapanis: 'P15' });
+  });
+
+  it('kapanışı yayında olmayan yol listelenmez; listelenmeyen yolun dersi oyuncu için yolsuz', () => {
+    expect(['risk-yolu', 'giris-yolu', 'spot-yolu'].every((id) => yolListelenirMi(icK, id))).toBe(true);
+    expect(['disiplin-yolu', 'baglam-yolu', 'akis-yolu'].some((id) => yolListelenirMi(icK, id))).toBe(false);
+    expect(oyuncuYolu(icK, 'baglam-yolu')).toBeNull(); // P09 kartı bugünkü gibi yolsuz
+    expect(oyuncuYolu(icK, 'spot-yolu')).toBe('spot-yolu');
+    expect(oyuncuYolu(icK, null)).toBeNull();
+  });
+
+  it('oyuncu merdiveni bugün DEĞİŞMEZ: yalnız risk · giriş · spot, dersleri yalnız yayındakiler', () => {
+    const ust = ustalikDurumu(icK, bosIz, 'en');
+    const yollar = yolMerdiveni(icK, bosIz, 'en', ust, new Map());
+    expect(yollar.map((y) => [y.id, y.dersler.map((d) => d.id)])).toEqual([
+      ['risk-yolu', ['P01', 'P08', 'P02']],
+      ['giris-yolu', ['P04', 'P05', 'P03']],
+      ['spot-yolu', ['P07', 'P06']],
+    ]);
   });
 });
