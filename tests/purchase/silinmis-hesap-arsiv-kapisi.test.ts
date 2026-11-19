@@ -82,6 +82,33 @@ const teslimIzi = async (userId: string) => {
   };
 };
 
+/**
+ * 🔴 ARKADA KALAN YAZIM BİTMEDEN İLERLEME (iniş zinciri, 2026-11-19).
+ *
+ * Teslim edilen her PAKET, cevap döndükten SONRA süren bir yazım bırakır:
+ * `purchase.service.ts` `void accrueVipPoints(…)` (ateşle-unut, kendi
+ * `$transaction`ı). Süitin son DB işi böyle bir teslimse o işlem `afterAll`
+ * `$disconnect()`ine yetişemez ve kapanmış motora düşer ⇒ 10/10 test yeşilken
+ * süit "Engine is not yet connected" ile düşer. Aynı yazım A'nın silinmesiyle
+ * de yarışır. Emsal kural: `tests/leverage/leverage.worker-flow.test.ts`
+ * (arka plan işi `$disconnect`ten ÖNCE biter).
+ *
+ * `VipPointsLedger` satırı işlem COMMIT olunca görünür ⇒ satır göründüyse
+ * arkada iş kalmamıştır. İddia DEĞİL, bekleme: VIP bu dosyanın ölçtüğü şey
+ * değil; süre dolarsa (3 sn) o iş zaten bitmiş ya da düşmüştür.
+ */
+const vipYazimiBitsin = async (islem: string) => {
+  const son = Date.now() + 3000;
+  while (Date.now() < son) {
+    const satir = await prisma.vipPointsLedger.findUnique({
+      where: { source_refId: { source: 'PACK', refId: `APPLE:${islem}` } },
+      select: { id: true },
+    });
+    if (satir) return;
+    await new Promise(r => setTimeout(r, 25));
+  }
+};
+
 beforeAll(async () => {
   await resetDatabase();
   await seed();
@@ -134,6 +161,7 @@ describe('i179 · silinmiş hesabın satın alması yeni hesapta yeniden verilme
       esya: [esya.status, esya.body?.data?.delivered],
       paket: [paket.status, paket.body?.data?.delivered],
     }).toEqual({ esya: [200, true], paket: [200, true] });
+    await vipYazimiBitsin(ISLEM_PAKET); // silmeyle yarışmasın
 
     const satirlar = await prisma.purchase.findMany({
       where: { userId: silinecek.localId },
@@ -250,6 +278,7 @@ describe('i179 · silinmiş hesabın satın alması yeni hesapta yeniden verilme
     const once = await teslimIzi(yeniHesap.localId);
 
     const res = await paketAl(yeniHesap, receipt);
+    await vipYazimiBitsin(`mock_${receipt}`); // süitin SON teslimi: `$disconnect`ten önce bitsin
 
     expect({ durum: res.status, delivered: res.body?.data?.delivered }).toEqual({
       durum: 200,
