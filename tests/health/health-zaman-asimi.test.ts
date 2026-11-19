@@ -17,9 +17,9 @@ jest.mock('../../src/features/health/health.servise', () => ({
   checkActiveMissionWorker: jest.fn().mockResolvedValue({ ok: true, status: 'alive' }),
   checkLiquidationWatcher: jest.fn().mockResolvedValue({ ok: true, status: 'alive' }),
   checkSkArenaWorker: jest.fn().mockResolvedValue({ ok: true, status: 'alive' }),
-  checkMailTransport: jest.fn().mockResolvedValue({ ok: true, status: 'ok', ranAt: '2026-11-18T00:00:00.000Z' }),
-  checkSeasonChain: jest.fn().mockResolvedValue({ ok: true, status: 'ok', ranAt: '2026-11-18T00:00:00.000Z' }),
-  checkAppleReadiness: jest.fn().mockReturnValue({ ok: true, status: 'ok', env: 'production', ranAt: '2026-11-18T00:00:00.000Z' }),
+  checkMailTransport: jest.fn().mockResolvedValue({ ok: true, status: 'ok', ranAt: '2026-10-08T00:00:00.000Z' }),
+  checkSeasonChain: jest.fn().mockResolvedValue({ ok: true, status: 'ok', ranAt: '2026-10-08T00:00:00.000Z' }),
+  checkAppleReadiness: jest.fn().mockReturnValue({ ok: true, status: 'ok', env: 'production', ranAt: '2026-10-08T00:00:00.000Z' }),
 }));
 
 import app from '../../src/app';
@@ -34,7 +34,7 @@ beforeEach(() => {
   process.env.HEALTH_CHECK_TIMEOUT_MS = String(SURE);
   __setStorefrontAuditForTest({
     violations: [],
-    ranAt: new Date('2026-11-18T13:00:00Z'),
+    ranAt: new Date('2026-10-08T13:00:00Z'), // #385: sabit geçmiş an (sk-saat-test S6 BLOK_GUNU 2026-10-09 öncesi; değer okunmaz)
     blockedPackKeys: new Set(),
     blockedProductIds: new Set(),
     blockedCaravanItemIds: new Set(),
