@@ -378,6 +378,32 @@ describe('E09·DB — gerçek test veritabanı', () => {
   let genelPair: { id: string };
   let genelItem: { id: string };
 
+  /**
+   * Pazar yeri oyuncusu — BAĞLI hesap (emsal: tests/marketplace/coin-rayi.test.ts `mkUser` + `mkCore`).
+   * Pazar emri misafire kapalıdır (`assertLinkedAccount`, 403 ACCOUNT_LINK_REQUIRED); 1.3 oyuncusu da
+   * emri bağlı hesapla verir.
+   */
+  async function pazarOyuncusu(bakiye = 1_000_000): Promise<string> {
+    const id = `e09p${process.pid}x${String(++seq).padStart(3, '0')}`;
+    await prisma.user.create({
+      data: {
+        id,
+        username: id.toLowerCase(),
+        email: `${id.toLowerCase()}@cryptohighway.com`,
+        name: id,
+        identities: { email: [`${id.toLowerCase()}@cryptohighway.com`] },
+        provider: 'password',
+        platform: 'IOS',
+        isVerified: true,
+        status: 'ACTIVE',
+      },
+    });
+    const core = await prisma.memoryCore.create({ data: { userId: id, p1xBalance: bakiye } });
+    await prisma.memoryCorePoolBalance.create({ data: { memoryCoreId: core.id, pool: 'MAIN', p1xBalance: bakiye, p1xReserved: 0 } });
+    return id;
+  }
+
+  /** Kaldıraç oyuncusu — klavyeli (emsal: tests/leverage/klasik-dolum-x315.test.ts `oyuncu`); yalnız D kullanır. */
   async function oyuncu(bakiye = 1_000_000): Promise<string> {
     const id = `e09_${process.pid}_${String(++seq).padStart(3, '0')}`;
     await prisma.user.create({
@@ -423,7 +449,7 @@ describe('E09·DB — gerçek test veritabanı', () => {
 
     // Defterler: genel ağda 5 adet satış + 2 adet alış; coin ağında 0,5 SOL satış.
     mockCanliTik.SOL = { price: 119.63, at: Date.now() };
-    const satici = await oyuncu();
+    const satici = await pazarOyuncusu();
     await prisma.userItem.create({ data: { userId: satici, itemId: genelItem.id, level: 0, quantity: 10 } });
     await prisma.userItem.create({
       data: { userId: satici, itemId: solItem.id, level: 0, quantity: 0, quantityE8: coinTabaninaCevir('2') },
@@ -432,7 +458,7 @@ describe('E09·DB — gerçek test veritabanı', () => {
       cagir(createMarketOrderHandler as unknown as Isleyici, istek(ua, { user: { uid: satici }, body: govde }), 201);
     await emir({ techNetworkId: genelPair.id, side: 'SELL', type: 'LIMIT', price: '40', quantity: 5 });
     await emir({ techNetworkId: solPair.id, side: 'SELL', type: 'LIMIT', price: '11963', quantity: '0.5' });
-    const alici = await oyuncu();
+    const alici = await pazarOyuncusu();
     await cagir(
       createMarketOrderHandler as unknown as Isleyici,
       istek(undefined, { user: { uid: alici }, body: { techNetworkId: genelPair.id, side: 'BUY', type: 'LIMIT', price: '30', quantity: 2 } }),
@@ -561,7 +587,7 @@ describe('E09·DB — gerçek test veritabanı', () => {
     });
 
     it('LIMIT emir (1.3 `createOrder` gövdesi) ve MARKET alım (1.3 `buyAnItem` gövdesi)', async () => {
-      const u = await oyuncu();
+      const u = await pazarOyuncusu();
       await prisma.userItem.create({ data: { userId: u, itemId: genelItem.id, level: 0, quantity: 3 } });
       const limit = await cagir(
         createMarketOrderHandler as unknown as Isleyici,
