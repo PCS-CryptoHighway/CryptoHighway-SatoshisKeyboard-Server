@@ -52,7 +52,11 @@ describe('G-4 · Google Pub/Sub kapısı', () => {
 
   it('🔴 ASIL İDDİA: karşılaştırma SABİT-ZAMANLI — `!==` ile değil', () => {
     const g = kodu(oku(KONTROLCU));
-    expect(g).toMatch(/timingSafeEqual/);
+    // #173: yardımcı `core/http/sabit-zamanli-esit.ts`e taşındı (iade ucu da kullanır).
+    // (1) kontrolcü onu ÇAĞIRIYOR ve İTHAL ediyor · (2) yardımcı `timingSafeEqual` kullanıyor.
+    expect(g).toMatch(/sabitZamanliEsit\(providedToken,\s*expectedToken\)/);
+    expect(g).toMatch(/from '\.\.\/\.\.\/core\/http\/sabit-zamanli-esit'/);
+    expect(kodu(oku('src/core/http/sabit-zamanli-esit.ts'))).toMatch(/timingSafeEqual/);
     // Ve eski erken-çıkan karşılaştırma geri gelmemiş.
     expect(g).not.toMatch(/providedToken\s*!==\s*expectedToken/);
   });
