@@ -16,6 +16,7 @@ import {
 } from './mission.service';
 import { getStreakLeaderboard, getExecutionLeaderboard } from './mission.leaderboard.service';
 import { HttpError } from '../../core/types/error';
+import { limitOku } from '../../core/http/query';
 import { executeSignalRequestSchema } from './mission.schema';
 import { ackStreakCeremony } from './mission.progress.service';
 import { withSideFields } from '../leverage/sanitize-side';
@@ -197,7 +198,7 @@ export const getStreakLeaderboardHandler = async (
 ) => {
   try {
     if (!req.user) throw new HttpError(401, 'Unauthorized');
-    const limit = req.query.limit ? Number(req.query.limit) : 50;
+    const limit = limitOku(req.query.limit, 50, 100); // #177: sayı + tavan
     const result = await getStreakLeaderboard(req.user.uid, limit);
     res.status(200).json({ data: result });
   } catch (error) {
@@ -212,7 +213,7 @@ export const getExecutionLeaderboardHandler = async (
 ) => {
   try {
     if (!req.user) throw new HttpError(401, 'Unauthorized');
-    const limit = req.query.limit ? Number(req.query.limit) : 50;
+    const limit = limitOku(req.query.limit, 50, 100); // #177: sayı + tavan
     const result = await getExecutionLeaderboard(req.user.uid, limit);
     res.status(200).json({ data: result });
   } catch (error) {

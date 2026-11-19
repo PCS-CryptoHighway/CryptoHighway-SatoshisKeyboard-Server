@@ -111,3 +111,46 @@ describe('streak tahtası', () => {
     expect(res.userRank?.rank).toBe(inList?.rank);
   }, 30000);
 });
+
+// ═══ #177 — sıralama uçlarında limit: sayı denetimi + tavan ════════════════
+import {
+  getExecutionLeaderboardHandler,
+  getStreakLeaderboardHandler,
+} from '../../src/features/mission/mission.controller';
+import { HttpError } from '../../src/core/types/error';
+
+describe('#177 sıralama limit kapısı', () => {
+  const cagir = async (handler: typeof getStreakLeaderboardHandler, limit: string) => {
+    const req = { user: { uid: LIVE }, query: { limit } } as never;
+    const res = { status: jest.fn().mockReturnThis(), json: jest.fn() };
+    const next = jest.fn();
+    await handler(req, res as never, next);
+    return { res, next };
+  };
+
+  for (const [ad, handler] of [
+    ['streak', getStreakLeaderboardHandler],
+    ['executions', getExecutionLeaderboardHandler],
+  ] as const) {
+    it(`/intel/leaderboard/${ad}?limit=abc → 400`, async () => {
+      const { next, res } = await cagir(handler, 'abc');
+      const hata = next.mock.calls[0]?.[0];
+      expect(hata).toBeInstanceOf(HttpError);
+      expect(hata.statusCode).toBe(400);
+      expect(res.status).not.toHaveBeenCalled();
+    }, 30000);
+
+    it(`/intel/leaderboard/${ad}?limit=1000000 → en çok 100 satır (take ≤ 100)`, async () => {
+      const spy = jest.spyOn(prisma.userMissionProgress, 'findMany');
+      try {
+        const { res, next } = await cagir(handler, '1000000');
+        expect(next).not.toHaveBeenCalled();
+        expect(res.status).toHaveBeenCalledWith(200);
+        expect(spy.mock.calls[0][0]?.take).toBe(100);
+        expect(res.json.mock.calls[0][0].data.data.length).toBeLessThanOrEqual(100);
+      } finally {
+        spy.mockRestore();
+      }
+    }, 30000);
+  }
+});

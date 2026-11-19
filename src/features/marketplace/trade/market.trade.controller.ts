@@ -3,7 +3,7 @@ import { AuthRequest } from '../../../core/types/request';
 import { listMarketTrades, listUserTrades, getOHLCData } from './market.trade.service';
 import { HttpError } from '../../../core/types/error';
 import { listItemRequestSchema } from '../../../core/types/schema';
-import { firstQuery } from '../../../core/http/query';
+import { firstQuery, limitOku } from '../../../core/http/query';
 
 export const listMarketTradesHandler = async (
   req: AuthRequest,
@@ -52,7 +52,7 @@ export const getOHLCDataHandler = async (req: AuthRequest, res: Response, next: 
     // `??` yerine `||`: `?interval=` boş dizeyi de varsayılana çevirir
     // (`firstQuery` boş dizeyi YUTMAZ — sözleşmesi `core/http/query.ts`te).
     const interval = firstQuery(req.query.interval) || '1h';
-    const limit = Number(req.query.limit ?? 100);
+    const limit = limitOku(req.query.limit, 100, 500); // #177: sayı + tavan
 
     const result = await getOHLCData(
       id,
