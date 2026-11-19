@@ -5434,3 +5434,9 @@ CREATE INDEX "SkTrainIzleme_durum_idx" ON "SkTrainIzleme"("durum");
 CREATE INDEX "SkTrainIzleme_seferId_idx" ON "SkTrainIzleme"("seferId");
 ALTER TABLE "SkTrainIzleme" ADD CONSTRAINT "SkTrainIzleme_turId_fkey" FOREIGN KEY ("turId") REFERENCES "SkTrainTur"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "SkTrainIzleme" ADD CONSTRAINT "SkTrainIzleme_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- #204 (K07) · FK / sıralama indeksleri (20261120120000_k07_fk_indeksleri aynası)
+CREATE INDEX "Friend_friendId_idx" ON "Friend"("friendId");
+CREATE INDEX "MissionAsset_missionId_idx" ON "MissionAsset"("missionId");
+CREATE INDEX "Prompt_userId_idx" ON "Prompt"("userId");
+CREATE INDEX "Mission_createdAt_idx" ON "Mission"("createdAt");
