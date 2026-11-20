@@ -252,6 +252,7 @@ describe('B · Bekçi — sessiz soketi atar, tek satır alarm', () => {
 import http from 'http';
 import { AddressInfo } from 'net';
 import {
+  RETRY_AFTER_TAVAN_MS,
   YENIDEN_JITTER,
   __binanceAkisDurumuTest,
   __binanceAkisiniKurTest,
@@ -262,6 +263,16 @@ import {
 } from '../../src/features/market/binance.service';
 
 describe('#182 yenidenBaglanmaGecikmesi (saf)', () => {
+  it('N1 · Retry-After 24 sa ile kıskaçlanır; Node zamanlayıcı sınırını (2^31−1 ms) asla aşmaz', () => {
+    expect(RETRY_AFTER_TAVAN_MS).toBe(86_400_000);
+    expect(yenidenBaglanmaGecikmesi(0, { status: 429, retryAfterMs: 2_147_484_000 }, 0.5)).toBe(86_400_000);
+    expect(yenidenBaglanmaGecikmesi(0, { status: 418, retryAfterMs: 99_999_999_999_000 }, 0.5)).toBe(86_400_000);
+    expect(yenidenBaglanmaGecikmesi(0, { status: 429, retryAfterMs: 259_200_000 }, 0.5)).toBe(86_400_000); // 3 gün → 24 sa
+    expect(yenidenBaglanmaGecikmesi(0, { status: 429, retryAfterMs: 120_000 }, 0.5)).toBe(120_000); // sınır altı aynen
+    expect(yenidenBaglanmaGecikmesi(0, { status: 429, retryAfterMs: null }, 0.5)).toBe(60_000);
+    expect(RETRY_AFTER_TAVAN_MS).toBeLessThan(2 ** 31 - 1);
+  });
+
   it('jitter yokken (rastgele 0.5) dizi 5 · 10 · 20 · 40 · 60 · 60 sn (X418 tabanı)', () => {
     expect([0, 1, 2, 3, 4, 5, 9].map((n) => yenidenBaglanmaGecikmesi(n, null, 0.5))).toEqual([5_000, 10_000, 20_000, 40_000, 60_000, 60_000, 60_000]);
   });

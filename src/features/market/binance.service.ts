@@ -117,9 +117,16 @@ export type BinanceSonHata = { status: number; retryAfterMs: number | null } | n
  * ±%30 jitter, sonuç [1 sn, 60 sn]. 418/429'da ısrar yasağı uzatır →
  * max(`Retry-After`, 60 sn).
  */
+/**
+ * #182 N1 (alfa ONAY 11-20): `Retry-After` üst kıskacı. 2^31−1 ms üstü bir gecikme Node'da
+ * `TimeoutOverflowWarning` ile 1 ms'ye düşer → bozuk/çok ileri bir başlık koruma dalını
+ * anında yeniden bağlanma döngüsüne çevirirdi (denetçi ölçtü). En çok 24 saat.
+ */
+export const RETRY_AFTER_TAVAN_MS = 24 * 60 * 60 * 1000;
+
 export function yenidenBaglanmaGecikmesi(deneme: number, sonHata: BinanceSonHata, rastgele: number): number {
   if (sonHata && (sonHata.status === 418 || sonHata.status === 429)) {
-    return Math.max(sonHata.retryAfterMs ?? 0, YENIDEN_TAVAN_MS);
+    return Math.min(RETRY_AFTER_TAVAN_MS, Math.max(sonHata.retryAfterMs ?? 0, YENIDEN_TAVAN_MS));
   }
   const taban = binanceYenidenBaglanmaMs(deneme);
   const carpan = 1 - YENIDEN_JITTER + 2 * YENIDEN_JITTER * Math.min(Math.max(rastgele, 0), 1);
