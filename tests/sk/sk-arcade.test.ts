@@ -249,15 +249,22 @@ beforeAll(async () => {
 }, 60_000);
 
 afterAll(async () => {
-  if (abone?.isOpen) {
-    await abone.unsubscribe(SK_YAYIN_KANALI);
-    await abone.close();
+  // #416: dosya sonraki dosyaya artık bırakmaz (A/B/C + x272 kullanıcıları, oyun, bayraklar) — her yolda
+  // (test kırmızı olsa da) temizlenir; bayrak önbelleği de silinir ki sonraki dosya bayat bayrak okumasın.
+  try {
+    await resetDatabase();
+    if (redisClient.isOpen) await redisClient.del('feature-flags:all');
+  } finally {
+    if (abone?.isOpen) {
+      await abone.unsubscribe(SK_YAYIN_KANALI);
+      await abone.close();
+    }
+    if (redisClient.isOpen) {
+      await redisClient.del(TIK);
+      await redisClient.close();
+    }
+    await prisma.$disconnect();
   }
-  if (redisClient.isOpen) {
-    await redisClient.del(TIK);
-    await redisClient.close();
-  }
-  await prisma.$disconnect();
 });
 
 describe('/sk/arcade (HTTP)', () => {

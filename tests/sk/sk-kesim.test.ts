@@ -214,8 +214,15 @@ afterAll(async () => {
   kaynakSok('tradeAvg');
   imzaAnahtariniKur(undefined);
   bagimliliklariSifirla();
-  if (redisClient.isOpen) await redisClient.close();
-  await prisma.$disconnect();
+  // #416: dosya sonraki dosyaya artık bırakmaz (A/B/C kullanıcıları, GSKK oyunu, bayraklar) — her yolda
+  // (test kırmızı olsa da) temizlenir; bayrak önbelleği de silinir ki sonraki dosya bayat bayrak okumasın.
+  try {
+    await resetDatabase();
+    if (redisClient.isOpen) await redisClient.del('feature-flags:all');
+  } finally {
+    if (redisClient.isOpen) await redisClient.close();
+    await prisma.$disconnect();
+  }
 });
 
 // ── K1 ───────────────────────────────────────────────────────────────────────
