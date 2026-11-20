@@ -94,6 +94,7 @@
  "poz.kapat": "CLOSE",
  "poz.likYakin": "Liquidation is close · {{p1}} away",
  "poz.cevrimdisi": "Feed offline · position frozen until prices return",
+ "poz.sonIslem": "Last trade · CLOSE waits for a fresh price",
  "poz.classic": "Classic position · managed in the Classic view",
  "karne.brut": "Gross",
  "karne.ucret": "Costs",
