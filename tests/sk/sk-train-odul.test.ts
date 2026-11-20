@@ -283,7 +283,12 @@ describe('K · tablo ↔ içerik (KARAR 35 a · EK-1 §2 T4/T5)', () => {
     expect(sabit.satirlar.size).toBe(4);
     expect(fark(sabit, ts3)).toEqual(['T5 eksik: risk-yolu', 'T5 eksik: giris-yolu', 'T5 eksik: spot-yolu', 'T4 eksik: P02', 'T4 eksik: P04']);
     const bos = (olay: string) => ({ olay, gold: null, rozetId: null, sezon: null, kaynakIzi: 'EOH8K4VS' });
-    const tam = tablo(...ts3.yollar.map((y) => bos(TRAIN_ODUL_OLAYLARI.yolKapandi(y))), ...KOSULLU_DERSLER.map((d) => bos(TRAIN_ODUL_OLAYLARI.dersKosulu(d))));
+    // #129: `tam` depodan değil SABİT dört satır + TS-3 satırlarından kurulur — depo artık TS-3'ten
+    // fazla yol taşıyor (KARAR 174, 6 yol); depodan kurulsa fazlası bu 3 yollu vakumda «yetim» sayılırdı.
+    const tam = odulTablosuOku({
+      surum: 1,
+      satirlar: [...sabit.satirlar.values(), ...ts3.yollar.map((y) => bos(TRAIN_ODUL_OLAYLARI.yolKapandi(y))), ...KOSULLU_DERSLER.map((d) => bos(TRAIN_ODUL_OLAYLARI.dersKosulu(d)))],
+    });
     expect(fark(tam, ts3)).toEqual([]);
     // Null satır davranışı satırsızla aynı: hiçbir şey yazılmaz (KARAR 35 b).
     for (const o of tam.satirlar.keys()) expect(odulSatiri(tam, o)).toBeUndefined();
