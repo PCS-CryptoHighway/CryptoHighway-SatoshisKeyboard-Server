@@ -93,6 +93,25 @@ describe('#182 fire turu binmez + hata görünür', () => {
     }
   });
 
+  it('L6 · söndürme yolunun catch\'i de görünür: süresi dolmuş yığında hSet reddi → `lfa.fire.sonme_hatasi` + userId (denetçi-2 RET 11afe586)', async () => {
+    const redis = jest.requireMock('../../src/core/config/redis').default as { hmGet: jest.Mock; hSet: jest.Mock };
+    redis.hmGet.mockResolvedValueOnce(['3', '1']); // 3 yığın, damga 1 ms → çoktan doldu
+    redis.hSet.mockRejectedValueOnce(new Error('hset koptu'));
+    sMembers.mockResolvedValueOnce(['u-sonme']).mockResolvedValue([]);
+    const durdur = startLFAFireWorker();
+    try {
+      await jest.advanceTimersByTimeAsync(100);
+      await jest.advanceTimersByTimeAsync(100);
+      const satirlar = warn.mock.calls.filter((c) => c[0] === 'lfa.fire.sonme_hatasi');
+      expect(satirlar).toHaveLength(1);
+      expect(satirlar[0][1]).toMatchObject({ userId: 'u-sonme', error: 'hset koptu' });
+      expect(redis.hSet).toHaveBeenCalledWith('lfa:state:u-sonme', { fire_stacks: '0', fire_aps_accumulator: '0', fire_last_stack_ts: '0' });
+    } finally {
+      durdur();
+      redis.hSet.mockReset();
+    }
+  });
+
   it('lfaFireUyar: 60 sn sonra yeniden yazar', () => {
     lfaFireUyar('x.olay', 'u1', new Error('a'), 1_000);
     lfaFireUyar('x.olay', 'u1', new Error('b'), 30_000);

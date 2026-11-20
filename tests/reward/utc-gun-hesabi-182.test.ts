@@ -61,3 +61,46 @@ describe('#182 UTC gün hesabı (TZ=Europe/Berlin, DST gecesi)', () => {
     }
   });
 });
+
+// Denetçi-2 RET 11afe586 · U3/U4: kusur çağrı satırlarındaydı, yardımcılar değil; ölçüt «Berlin
+// sürecinde periodStart UTC günü doğru» der → ÜRETİM modülleri Berlin sürecinde yüklenip koşar.
+describe('#182 UTC · çağrı yerleri + üretim kodu Berlin sürecinde (U3 · U4)', () => {
+  const KOK = path.join(__dirname, '../..');
+  const yorumsuz = (f: string) => fs.readFileSync(path.join(KOK, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+
+  it('U3 · ödül dağıtımı hedef günü `odulHedefGunu(now, offsetDays)` ile alır; dosyada yerel `.setDate(` yok', () => {
+    const k = yorumsuz('src/features/leaderboard/reward/leaderboard.reward.service.ts');
+    expect(k).toMatch(/const targetDate = odulHedefGunu\(now, offsetDays\);/);
+    expect(k).toMatch(/resolvePeriodDates\(periodType, targetDate\)\.periodStart/);
+    expect(k).not.toMatch(/\.setDate\(/);
+  });
+
+  it('U4 · scheduler periyot seçimi «dün»ü `dunUtc(today)` ile alır; dosyada yerel `.setDate(` yok', () => {
+    const k = yorumsuz('src/jobs/scheduler.ts');
+    expect(k).toMatch(/const yest = dunUtc\(today\);/);
+    expect(k).toMatch(/yest\.getUTCDay\(\) === 0/);
+    expect(k).not.toMatch(/\.setDate\(/);
+  });
+
+  it('Berlin sürecinde üretim modülleri: DST gecesi periodStart UTC 28 Mart', () => {
+    const r = spawnSync(
+      process.execPath,
+      [
+        '-r',
+        'ts-node/register/transpile-only',
+        '-e',
+        `const { odulHedefGunu } = require('./src/features/leaderboard/reward/leaderboard.reward.service');
+         const { dunUtc } = require('./src/jobs/scheduler');
+         const { resolvePeriodDates } = require('./src/utils/time');
+         const a = new Date('${AN}');
+         const h = odulHedefGunu(a, 1);
+         console.log('SONUC ' + JSON.stringify({ tz: Intl.DateTimeFormat().resolvedOptions().timeZone, periodStart: resolvePeriodDates('DAILY', h).periodStart.toISOString(), dun: dunUtc(a).toISOString(), gun: dunUtc(a).getUTCDay() }));
+         process.exit(0);`,
+      ],
+      { cwd: KOK, env: { ...process.env, TZ: 'Europe/Berlin', FIREBASE_AUTH_MOCK: 'true', NODE_ENV: 'test' }, encoding: 'utf8', timeout: 90_000, killSignal: 'SIGKILL' },
+    );
+    const satir = (r.stdout ?? '').split('\n').find((x) => x.startsWith('SONUC '));
+    expect(satir).toBeDefined();
+    expect(JSON.parse(satir!.slice(6))).toEqual({ tz: 'Europe/Berlin', periodStart: '2026-03-28T00:00:00.000Z', dun: '2026-03-28T23:30:00.000Z', gun: 6 });
+  }, 120_000);
+});

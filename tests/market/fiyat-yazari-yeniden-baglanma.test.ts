@@ -249,7 +249,17 @@ describe('B · Bekçi — sessiz soketi atar, tek satır alarm', () => {
 });
 
 // ═══ #182 · Binance yeniden bağlanma gecikmesi (saf; tavan 60 sn — alfa kararı 11-19) ═══
-import { YENIDEN_JITTER, retryAfterMs, yenidenBaglanmaGecikmesi } from '../../src/features/market/binance.service';
+import http from 'http';
+import { AddressInfo } from 'net';
+import {
+  YENIDEN_JITTER,
+  __binanceAkisDurumuTest,
+  __binanceAkisiniKurTest,
+  retryAfterMs,
+  startBinancePriceStream,
+  stopBinancePriceStream,
+  yenidenBaglanmaGecikmesi,
+} from '../../src/features/market/binance.service';
 
 describe('#182 yenidenBaglanmaGecikmesi (saf)', () => {
   it('jitter yokken (rastgele 0.5) dizi 5 · 10 · 20 · 40 · 60 · 60 sn (X418 tabanı)', () => {
@@ -288,4 +298,57 @@ describe('#182 yenidenBaglanmaGecikmesi (saf)', () => {
     expect(retryAfterMs('')).toBeNull();
     expect(retryAfterMs('yarin')).toBeNull();
   });
+});
+
+// ═══ #182 · 418/429 ÜRETİM BAĞLANTISI (denetçi-2 RET 11afe586 · B7 plan satırı · B8 sonHata · B9 durum kaydı) ═══
+// Yerel HTTP sunucusu el sıkışmayı reddeder; gerçek `ws` + `startBinancePriceStream`. Redis/DB istemez
+// (testi denetçinin ölçüm testinden aynen alındı).
+describe('#182 418/429 üretim yolu (gerçek ws, yerel sunucu)', () => {
+  let sunucu: http.Server;
+  let istek = 0;
+  let durum = 429;
+  let basliklar: Record<string, string> = {};
+  let warn: jest.SpyInstance;
+  const bekle = (kosul: () => boolean, ms: number) =>
+    new Promise<void>((coz, red) => {
+      const bitis = Date.now() + ms;
+      const tur = setInterval(() => {
+        if (kosul()) { clearInterval(tur); coz(); } else if (Date.now() > bitis) { clearInterval(tur); red(new Error('plan yok')); }
+      }, 20);
+    });
+  const planSatiri = () => warn.mock.calls.map((c) => String(c[0])).find((s) => s.includes('Reconnecting in')) ?? '';
+
+  beforeEach(async () => {
+    jest.spyOn(logger, 'info').mockImplementation(() => logger);
+    warn = jest.spyOn(logger, 'warn').mockImplementation(() => logger);
+    jest.spyOn(logger, 'error').mockImplementation(() => logger);
+    istek = 0;
+    sunucu = http.createServer((_q, res) => { istek++; res.writeHead(durum, basliklar); res.end('hayir'); });
+    await new Promise<void>((coz) => sunucu.listen(0, '127.0.0.1', () => coz()));
+    __binanceAkisiniKurTest(`ws://127.0.0.1:${(sunucu.address() as AddressInfo).port}`);
+  });
+  afterEach(async () => {
+    await stopBinancePriceStream();
+    await new Promise<void>((coz) => sunucu.close(() => coz()));
+    __binanceAkisiniKurTest();
+    jest.restoreAllMocks();
+  });
+
+  it('429 + Retry-After: 120 → tek plan, 120 sn; 2 sn içinde ikinci istek yok', async () => {
+    durum = 429; basliklar = { 'Retry-After': '120' };
+    startBinancePriceStream();
+    await bekle(() => __binanceAkisDurumuTest().planli, 5_000);
+    expect(__binanceAkisDurumuTest().soket).toBeNull();
+    expect(planSatiri()).toContain('HTTP 429');
+    expect(planSatiri()).toContain('Reconnecting in 120s');
+    await new Promise((r) => setTimeout(r, 2_000));
+    expect(istek).toBe(1);
+  }, 15_000);
+
+  it('418 başlıksız → 60 sn', async () => {
+    durum = 418; basliklar = {};
+    startBinancePriceStream();
+    await bekle(() => __binanceAkisDurumuTest().planli, 5_000);
+    expect(planSatiri()).toContain('Reconnecting in 60s');
+  }, 15_000);
 });

@@ -1,6 +1,8 @@
 /**
  * #182 · hiç küçülmeyen üç bellek Map'i: süpürme + 50.000 tavanı (DB yok; yalnız bellek).
  */
+import fs from 'fs';
+import path from 'path';
 import {
   STREAK_ONBELLEK_TAVANI,
   __streakOnbellekBoyutu,
@@ -61,5 +63,58 @@ describe('#182 bellek önbellekleri', () => {
     expect(__orderOnbellekBoyutu()).toBe(ORDER_CACHE_TAVANI);
     __resetOrderCache();
     expect(__orderOnbellekBoyutu()).toBe(0);
+  });
+});
+
+// Denetçi-2 RET 11afe586 · M7–M12: yardımcılar korunuyordu, onları ÜRETİMDE çağıran satırlar değil.
+const UC = [
+  { dosya: 'src/features/mission/mission.progress.service.ts', harita: 'dailyStreakFiredCache', yazici: '__streakOnbellekYaz', supur: '__streakOnbellekSupur' },
+  { dosya: 'src/features/lfa/lfa.service.ts', harita: 'equippedEffectsCache', yazici: 'equippedOnbellekYaz', supur: '__equippedOnbellekSupur' },
+  { dosya: 'src/features/orders/orders.service.ts', harita: 'orderCache', yazici: '__orderOnbellekYaz', supur: '__orderOnbellekSupur' },
+] as const;
+const yorumsuz = (f: string) =>
+  fs.readFileSync(path.join(__dirname, '../..', f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+
+describe('#182 bellek önbellekleri · üretim bağlantısı (M7–M12)', () => {
+  it.each(UC)('$harita: tek `.set(` tavanlı yazıcının içinde; üretim yazımı yazıcıdan geçer (M7–M9)', ({ dosya, harita, yazici }) => {
+    const m = yorumsuz(dosya);
+    const setler = [...m.matchAll(new RegExp(`\\b${harita}\\.set\\(`, 'g'))].map((x) => x.index!);
+    expect(setler).toHaveLength(1);
+    const bas = m.indexOf(`function ${yazici}(`);
+    expect(bas).toBeGreaterThan(-1);
+    const bitis = m.indexOf('\n}', bas);
+    expect(setler[0]).toBeGreaterThan(bas);
+    expect(setler[0]).toBeLessThan(bitis);
+    // yazıcı tanımı dışında en az bir üretim çağrısı var
+    const cagrilar = [...m.matchAll(new RegExp(`\\b${yazici}\\(`, 'g'))].filter((x) => x.index! < bas || x.index! > bitis);
+    expect(cagrilar.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it.each(UC)('$harita: dakikalık süpürme zamanlayıcısı modül yüklenince kurulur ve çalışır (M10–M12, sahte saat)', ({ dosya, supur }) => {
+    expect(yorumsuz(dosya)).toMatch(new RegExp(`setInterval\\(\\(\\) => ${supur}\\(\\), 60_000\\)\\.unref`));
+  });
+
+  it('davranış: modül yeniden yüklenip 60 sn ilerleyince bayat girişler zamanlayıcıyla süpürülür (üç Map)', () => {
+    jest.useFakeTimers({ now: new Date('2026-11-20T12:00:00.000Z') });
+    try {
+      jest.isolateModules(() => {
+        const ms = require('../../src/features/mission/mission.progress.service');
+        const lfa = require('../../src/features/lfa/lfa.service');
+        const ord = require('../../src/features/orders/orders.service');
+        ms.__streakOnbellekYaz('dun', '2026-11-19');
+        ms.__streakOnbellekYaz('bugun', '2026-11-20');
+        lfa.__equippedOnbellekYaz('bitti', { effects: {}, expiresAt: Date.now() + 30_000 });
+        lfa.__equippedOnbellekYaz('suruyor', { effects: {}, expiresAt: Date.now() + 10 * 60_000 });
+        ord.__orderOnbellekYaz('eski', { order: null, joined: false, at: Date.now() - 4 * 60_000 - 30_000 });
+        ord.__orderOnbellekYaz('taze', { order: null, joined: false, at: Date.now() });
+        expect([ms.__streakOnbellekBoyutu(), lfa.__equippedOnbellekBoyutu(), ord.__orderOnbellekBoyutu()]).toEqual([2, 2, 2]);
+        jest.advanceTimersByTime(59_000);
+        expect([ms.__streakOnbellekBoyutu(), lfa.__equippedOnbellekBoyutu(), ord.__orderOnbellekBoyutu()]).toEqual([2, 2, 2]);
+        jest.advanceTimersByTime(1_000); // 60. sn: zamanlayıcılar koşar
+        expect([ms.__streakOnbellekBoyutu(), lfa.__equippedOnbellekBoyutu(), ord.__orderOnbellekBoyutu()]).toEqual([1, 1, 1]);
+      });
+    } finally {
+      jest.useRealTimers();
+    }
   });
 });
