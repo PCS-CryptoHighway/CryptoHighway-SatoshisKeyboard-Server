@@ -23,6 +23,8 @@ const oku = (y: string) => JSON.parse(fs.readFileSync(path.join(KOK, y), 'utf8')
 const sha = (s: string) => createHash('sha256').update(s, 'utf8').digest('hex').slice(0, 12);
 const olcu = (s: string) => [sha(s), [...s].length, Buffer.byteLength(s, 'utf8')];
 const ios = (s: string) => s.replace(/\{\{p1\}\}/g, '%@');
+/** #430 · KARAR 172: kotasyon etiketi baş harfi büyük — Onay 287 baytı ilk harf dışında aynı kalır (tr-TR büyütme: ö→Ö, b→B). */
+const ilkKucuk = (s: string) => s.charAt(0).toLocaleLowerCase('tr-TR') + s.slice(1);
 
 type Balon = Record<string, { en: string; tr: string } | null>;
 const KAYIT = oku('src/content/sk/kaynak-izi/kayit.json').kayitlar as Array<{ kod: string; balon: Balon }>;
@@ -38,8 +40,9 @@ describe('Onay 287 · Server içerik baytları', () => {
   });
 
   test('(1b) poz.odenen — EN costs paid ca4209254185 · TR ödenen maliyet a58b7e51f028 14/15', () => {
-    expect(olcu(EN_T['poz.odenen'])).toEqual(['ca4209254185', 10, 10]);
-    expect(olcu(TR_T['poz.odenen'])).toEqual(['a58b7e51f028', 14, 15]);
+    expect(olcu(ilkKucuk(EN_T['poz.odenen']))).toEqual(['ca4209254185', 10, 10]);
+    expect(olcu(ilkKucuk(TR_T['poz.odenen']))).toEqual(['a58b7e51f028', 14, 15]);
+    expect([EN_T['poz.odenen'], TR_T['poz.odenen']]).toEqual(['Costs paid', 'Ödenen maliyet']); // #430 DENETIM-TR-ONAY-430 satır 5
   });
 
   test('(1c) kayit.ayMaliyeti — TR 2e3633b50972 28/29 (iOS biçimi ad93ab8a2454); EN değişmez', () => {
@@ -73,8 +76,9 @@ describe('Onay 287 · Server içerik baytları', () => {
   });
 
   test('(2b) poz.odunc — EN borrow so far 3886a2b95973 · TR borçlanma 9529a8a17edd 9/10 (eski ödünç 50235fdbd346)', () => {
-    expect(olcu(EN_T['poz.odunc'])).toEqual(['3886a2b95973', 13, 13]);
-    expect(olcu(TR_T['poz.odunc'])).toEqual(['9529a8a17edd', 9, 10]);
+    expect(olcu(ilkKucuk(EN_T['poz.odunc']))).toEqual(['3886a2b95973', 13, 13]);
+    expect(olcu(ilkKucuk(TR_T['poz.odunc']))).toEqual(['9529a8a17edd', 9, 10]);
+    expect([EN_T['poz.odunc'], TR_T['poz.odunc']]).toEqual(['Borrow so far', 'Borçlanma']); // #430 DENETIM-TR-ONAY-430 satır 6
   });
 
   test('(2c) k.toplamDipnot — TR 0e15d9373ec8 121/134 (iOS biçimi bf8501c45da6 117/130); EN değişmez', () => {
