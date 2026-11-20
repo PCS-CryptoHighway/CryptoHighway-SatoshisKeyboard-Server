@@ -29,11 +29,12 @@
  * olurdu. Kapı bir DECODE sözleşmesidir, bir yüzey kanıtı değil.
  * ⚠ iOS deposu yoksa (başka makine) test ATLANIR, ama atlama SESSİZ DEĞİLDİR.
  */
+import { iosKokuYolu } from '../../src/core/ios-koku';
 import fs from 'fs';
 import path from 'path';
 
 const SUNUCU = path.join(process.cwd(), 'src/features/tme/tme.service.ts');
-const IOS_MODEL = `${(process.env.CHW_IOS_KOK ?? (process.env.CHW_IOS_KOK ?? '/Users/ustareader/Documents/CryptoHighwayIOS'))}/CryptoHighway/Model/TrueMind.swift`;
+const IOS_MODEL = `${iosKokuYolu()}/CryptoHighway/Model/TrueMind.swift`; // #411
 
 function koduAyikla(src: string): string {
   return src

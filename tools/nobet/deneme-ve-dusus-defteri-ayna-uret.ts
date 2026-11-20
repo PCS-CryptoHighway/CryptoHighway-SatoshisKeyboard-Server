@@ -12,6 +12,7 @@
  */
 import * as fs from 'fs';
 import * as path from 'path';
+import { iosKokunuBul } from '../../src/core/ios-koku';
 
 import {
   KANALLAR,
@@ -39,7 +40,8 @@ import {
   DURUM,
 } from '../../src/content/deneme-ve-dusus-defteri/deneme-ve-dusus-defteri.icerik';
 
-const IOS = (process.env.CHW_IOS_KOK ?? '/Users/ustareader/Documents/CryptoHighwayIOS');
+// #411: ortak sıra; bu araç iOS'a YAZAR → kök yoksa açık hata (yokta klasör doğurmaz).
+const IOS = iosKokunuBul();
 const DIZIN = path.join(IOS, 'ContentPacks/deneme-ve-dusus-defteri');
 fs.mkdirSync(DIZIN, { recursive: true });
 

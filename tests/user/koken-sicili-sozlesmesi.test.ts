@@ -65,13 +65,14 @@
  * `tools/nobet/koken-sicili-mutasyon-karnesi.txt` (sahne kopyasında koşar,
  * canlı ağaca ve kardeş oturumların dosyalarına DOKUNMAZ).
  */
+import { iosKokuYolu } from '../../src/core/ios-koku';
 import fs from 'fs';
 import path from 'path';
 import { kazanilmisMi } from '../../src/features/user/item/kazanim';
 
 // Kökler ORTAMDAN ezilebilir — mutasyon koşumu sahne kopyasını gösterir.
 const SUNUCU_KOK = process.env.KOKEN_SOZLESME_KOK ?? process.cwd();
-const IOS_KOK = process.env.KOKEN_SOZLESME_IOS ?? (process.env.CHW_IOS_KOK ?? '/Users/ustareader/Documents/CryptoHighwayIOS');
+const IOS_KOK = process.env.KOKEN_SOZLESME_IOS ?? iosKokuYolu(); // #411
 
 const HUCRE = 'CryptoHighway/Components/Inventory/KokenKapisi.swift';
 /** iOS Blok 139: sabit ayrıntı `AppLocale.t("koken.band.first10k")` — anahtar bu EN tablodan çözülür. */

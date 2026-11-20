@@ -28,6 +28,7 @@
  *   yorumlar AYIKLANIR ve roller ayrı sayılır.
  */
 
+import { iosKokuYolu } from '../../src/core/ios-koku';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -53,10 +54,10 @@ const KOK = path.resolve(__dirname, '../..');
  * ölçülemez hâle gelirdi.
  */
 const IOS_ADAYLARI = [
+  iosKokuYolu(), // #411: ortak sıra; eski ev dizini kopyası çıktı
   path.resolve(KOK, '../../../../CryptoHighwayIOS'),
   path.resolve(KOK, '../../../../../CryptoHighwayIOS'),
   path.resolve(KOK, '../../CryptoHighwayIOS'),
-  path.join(process.env.HOME ?? '', 'Documents/CryptoHighwayIOS'),
 ];
 const IOS_JSON =
   IOS_ADAYLARI.map(k =>

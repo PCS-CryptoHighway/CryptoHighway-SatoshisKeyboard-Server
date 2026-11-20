@@ -52,6 +52,7 @@
  *   çok-ajanlı kararsızlık bu dosyayı ETKİLEMEZ.
  */
 
+import { iosKokuYolu } from '../../src/core/ios-koku';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -106,7 +107,7 @@ import { izTutarliMi } from '../../src/features/user/item/kanal-haritasi';
 
 const KOK = path.resolve(__dirname, '../..');
 /** iOS deposu — kardeş nöbetlerle aynı çözüm (agirlik-kapisi · kavsak-esik). */
-const IOS_KOK = process.env.CHW_IOS_KOK ?? (process.env.CHW_IOS_KOK ?? '/Users/ustareader/Documents/CryptoHighwayIOS');
+const IOS_KOK = iosKokuYolu(); // #411
 
 const ICERIK_DOSYASI = 'src/content/duzen-defteri/duzen-defteri.icerik.ts';
 

@@ -37,6 +37,7 @@
  * ⚠ SAF SÜİT — Prisma/Redis/kuyruk YOK. Yalnız dosya okuma + bildirim.
  */
 
+import { iosKokuYolu } from '../../src/core/ios-koku';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -136,7 +137,7 @@ function tanimVarMi(kaynak: string, sembol: string): boolean {
  */
 function iosKoku(): string | null {
   const adaylar = [
-    path.join(process.env.HOME ?? '', 'Documents/CryptoHighwayIOS'),
+    iosKokuYolu(), // #411: ortak sıra; eski ev dizini kopyası çıktı
     path.resolve(KOK, '../../../../../CryptoHighwayIOS'),
     path.resolve(KOK, '../../CryptoHighwayIOS'),
   ];
