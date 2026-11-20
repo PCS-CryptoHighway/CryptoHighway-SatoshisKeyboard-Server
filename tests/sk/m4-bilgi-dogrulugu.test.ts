@@ -223,8 +223,8 @@ describe('B4 — kurulmamış parça işaretli ve koda bağlı', () => {
     expect([1, 2, 3, 4].map(royaleCosmetic)).toEqual(['epic', 'rare', 'rare', null]);
     expect(kaynak('src/features/sk-arena/m4.kozmetik.ts')).toMatch(/EARNED_RANK/);
     expect(EN['arena.rewards'].nasil![1]).toBe('The winner gets an epic cosmetic, 2nd and 3rd a rare one, added to the inventory when the royale ends.');
-    expect(EN['arena.rewards'].nedir).toMatch(/^Gold for every match and cosmetics for the royale podium\./);
-    expect(EN['arena.page'].nasil![4]).toMatch(/^Rewards today: gold for every match and cosmetics for the royale podium\./);
+    expect(EN['arena.rewards'].nedir).toMatch(/^Gold for every match and cosmetics for the Royale podium\./); // #421: #332 Royale özel ad (KARAR 121)
+    expect(EN['arena.page'].nasil![4]).toMatch(/^Rewards today: gold for every match and cosmetics for the Royale podium\./);
     for (const k of ['arena.rewards', 'arena.page']) expect(metin(EN[k])).not.toMatch(/no cosmetic is given|Podium cosmetics .* aren't paid/);
   });
   it('düello piyasası: kuyrukta BTC/ETH/SOL seçimi ya da 10 dk rotasyon; rövanş (S5-c′)', () => {
