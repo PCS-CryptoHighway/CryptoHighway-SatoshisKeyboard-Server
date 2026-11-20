@@ -578,3 +578,32 @@ describe('KARAR 174 · yol ataması ve görünürlük', () => {
     ]);
   });
 });
+
+describe('İ6 · #129 KARAR 174 bağlantı satırları: listelenmeyen yol oyuncuya gitmez (denetçi-2 RET fe8f28a2 · H3–H6)', () => {
+  // Dört bağlantı satırı DB testlerinde fikstürsüz (denetçi: P09 hâlini kuran fikstür yok); her biri
+  // ham `yol`a dönerse burada kırmızı. Yorumlar atılır ki yorumdaki eski satır geçmesin.
+  const kaynak = (f: string) =>
+    fs.readFileSync(path.join(__dirname, '../../src/features/sk-train', f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+  const govde = (metin: string, bas: string) => {
+    const i = metin.indexOf(bas);
+    expect(i).toBeGreaterThan(-1);
+    return metin.slice(i, metin.indexOf('\n}\n', i));
+  };
+
+  it('H3 + H4 · bugünün dersi: yedek seçim ve kart `oyuncuYolu` ile (ham `d.yol === null` / ham kart yok)', () => {
+    const g = govde(kaynak('ilerleme.service.ts'), 'async function bugununDersi(');
+    expect(g).toMatch(/d\.durum === 'yayinda' && oyuncuYolu\(icerik, d\.yol\) === null/);
+    expect(g).not.toMatch(/d\.yol === null/);
+    expect(g).toMatch(/dersKarti\(\{ \.\.\.d, yol: oyuncuYolu\(icerik, d\.yol\) \}/);
+    expect(g).not.toMatch(/dersKarti\(d,/);
+  });
+
+  it('H5 + H6 · tur kartı `yol` alanı ve `?yol=` süzgeci `oyuncuYolu` ile', () => {
+    const t = kaynak('tur.service.ts');
+    expect(t).toMatch(/yol: oyuncuYolu\(this\.o\.icerik\(\), ders\.yol\)/);
+    expect(t).not.toMatch(/yol: ders\.yol\b/);
+    expect(t).toMatch(/\.filter\(\(d\) => !yol \|\| oyuncuYolu\(this\.o\.icerik\(\), d\.yol\) === yol\)/);
+    expect(t).not.toMatch(/d\.yol === yol/);
+  });
+
+});
