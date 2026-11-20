@@ -40,7 +40,7 @@ describe('X404 · Onay 296 hata.sayi', () => {
     expect(I18N.grup.terminal).toBe(135); // #136 poz.sonIslem
     expect(Object.keys(EN_T)).toHaveLength(135);
     expect(Object.keys(TR_T)).toHaveLength(135);
-    expect(I18N.anahtar).toBe(1963); // #136 +3 (KARAR 169) · #423 +3 (P03/P15 çağrı kartı)
+    expect(I18N.anahtar).toBe(1967); // #136 +3 (KARAR 169) · #423 +3 (P03/P15 çağrı kartı) · #427 +4 (seçim sonrası ücret)
     expect(I18N.anahtar).toBe(Object.values(I18N.grup as Record<string, number>).reduce((a, b) => a + b, 0));
   });
 });
