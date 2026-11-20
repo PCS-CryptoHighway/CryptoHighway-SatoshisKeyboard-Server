@@ -27,6 +27,11 @@ const SYMBOL_MAP: Record<string, { coin: string; symbol: string }> = {
  * K163 (d): coin → Binance spot paritesi, canlı akışın KENDİ haritasından (ikinci liste yok). Akışta olmayan coin →
  * undefined: o coinin fiyatı da referansı da Binance'ten gelmez, `/market/tickers` açılış alanı taşımaz.
  */
+/** #400 · canlı akışın sembolleri (BTC, ETH, …), aynı haritadan: WS açılış anlık görüntüsü bunları okur. */
+export function binanceSembolleri(): string[] {
+  return Object.values(SYMBOL_MAP).map(v => v.symbol);
+}
+
 export function binanceSpotParitesi(symbol: string): string | undefined {
   for (const [parite, v] of Object.entries(SYMBOL_MAP)) if (v.symbol === symbol) return parite;
   return undefined;

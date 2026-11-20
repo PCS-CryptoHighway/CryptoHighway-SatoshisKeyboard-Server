@@ -61,6 +61,8 @@ async function kanalListesiCoz(payload: unknown, userId: string): Promise<string
 
 
 import { wsBagliSorgusunuKur } from './wsBaglilar';
+import { butceliFiyatAnlikKaresi } from './fiyatAnlik';
+import { eskiIstemciUa } from '../features/marketplace/eski-istemci';
 const POSITION_CHANGE_CHANNEL = 'activeMissions:change';
 const PCS_UPDATE_CHANNEL = 'pcs:update';
 const EQUITY_UPDATE_CHANNEL = 'equity:update';
@@ -445,6 +447,14 @@ export function initWebSocketServer(wss: WebSocketServer) {
       logger.debug(`[WS] online set add: user=${userId} -> yeni=${eklendi}`);
     } catch {}
 
+    // #400 · açılış anlık görüntüsü OKUMASI burada, `clients.get`in ÜSTÜNDE: get →
+    // eskiyi kapat → send(anlik) → set arasında HİÇ await yok. (Denetim RET 66d9d015:
+    // await get ile set arasına girince aynı uid'den iki hızlı bağlantıda ilki
+    // `sessionReplaced` almıyor, açık kalıyordu.) Okuma `ANLIK_BUTCE_MS`i aşarsa kare
+    // yok. 1.x istemcisine gitmez (asOf okumaz; bayatı CANLI sayardı).
+    const ua = req.headers?.['user-agent'];
+    const anlik = eskiIstemciUa(Array.isArray(ua) ? ua[0] : ua) ? null : await butceliFiyatAnlikKaresi();
+
     // Eski bağlantıyı kapat — aynı user'dan yeni bağlantı geldi.
     // iOS tarafında "sessionReplaced" mesajı alındığında reconnect tetiklenmemeli
     // (normal bir tab/session değişimi). close(4000) tek başına geldiğinde
@@ -455,6 +465,10 @@ export function initWebSocketServer(wss: WebSocketServer) {
         existing.ws.send(JSON.stringify({ type: 'sessionReplaced' }));
       } catch {}
       try { existing.ws.close(4000, 'Replaced by new connection'); } catch {}
+    }
+    // Kare canlı fanout KAYDINDAN ÖNCE gider: kayıttan sonraki her canlı kare daha yenidir.
+    if (anlik && ws.readyState === WebSocket.OPEN) {
+      try { ws.send(JSON.stringify(anlik)); } catch {}
     }
     logger.info(`WS connected: ${userId}`);
     clients.set(userId, { ws, userId });
