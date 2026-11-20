@@ -303,8 +303,8 @@ describe('#182 yenidenBaglanmaGecikmesi (saf)', () => {
   it('Retry-After: saniye, HTTP tarihi, boş/bozuk', () => {
     expect(retryAfterMs('120')).toBe(120_000);
     expect(retryAfterMs(['30'])).toBe(30_000);
-    const simdi = Date.parse('2026-11-19T12:00:00Z');
-    expect(retryAfterMs('Thu, 19 Nov 2026 12:02:00 GMT', simdi)).toBe(120_000);
+    const simdi = Date.parse('2026-09-19T12:00:00Z');
+    expect(retryAfterMs('Sat, 19 Sep 2026 12:02:00 GMT', simdi)).toBe(120_000);
     expect(retryAfterMs(undefined)).toBeNull();
     expect(retryAfterMs('')).toBeNull();
     expect(retryAfterMs('yarin')).toBeNull();
