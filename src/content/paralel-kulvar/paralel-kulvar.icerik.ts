@@ -67,6 +67,8 @@
  * dosyasına dokunmak, ölçmediğim bir hattı bozmak olurdu.
  */
 
+import { iosKokuYolu } from '../../core/ios-koku';
+
 // ═══════════════════════════════════════════════════════════════════════════
 // 1. SÖZLÜK — kapalı kelime dağarcıkları
 // ═══════════════════════════════════════════════════════════════════════════
@@ -321,7 +323,7 @@ export const KULVARLAR: readonly Kulvar[] = [
  *   ([[feedback_nobet_sadakati]]).
  */
 export const IOS_KULVAR_AYNASI = {
-  varsayilanKok: (process.env.CHW_IOS_KOK ?? '/Users/ustareader/Documents/CryptoHighwayIOS'),
+  varsayilanKok: iosKokuYolu(), // #411: ortak sıra (src/core/ios-koku.ts)
   ortamAnahtari: 'CHW_IOS_KOK',
   goreliYol: 'CryptoHighway/Components/LeaderBoard/LeaderBoardFilterModel.swift',
   sembol: 'LBModule',
@@ -507,7 +509,7 @@ export const TOPLAM_BASAMAK = YUKSEK_SU_OLCULERI.reduce(
  * Başka makinede kök `CHW_IOS_KOK` ile verilir.
  */
 export const IOS_AYNASI = {
-  varsayilanKok: (process.env.CHW_IOS_KOK ?? '/Users/ustareader/Documents/CryptoHighwayIOS'),
+  varsayilanKok: iosKokuYolu(), // #411: ortak sıra (src/core/ios-koku.ts)
   ortamAnahtari: 'CHW_IOS_KOK',
   goreliYol: 'CryptoHighway/Model/RecordsLedger.swift',
   sembol: 'metrics',

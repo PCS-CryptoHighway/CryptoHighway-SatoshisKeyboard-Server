@@ -22,10 +22,11 @@
  * ⚠ KAPSAM SINIRI: bu nöbet KODUN ŞEKLİNİ ölçer — ekranda gerçekten
  * göründüğünü değil. O, cihaz karesinin işi ([[feedback_nobet_sadakati]]).
  */
+import { iosKokuYolu } from '../../src/core/ios-koku';
 import fs from 'fs';
 import path from 'path';
 
-const IOS = `${(process.env.CHW_IOS_KOK ?? (process.env.CHW_IOS_KOK ?? '/Users/ustareader/Documents/CryptoHighwayIOS'))}/CryptoHighway`;
+const IOS = `${iosKokuYolu()}/CryptoHighway`; // #411
 const HOST = path.join(IOS, 'Components/LFAGame/LFAOmegatsuResultHost.swift');
 const VM = path.join(IOS, 'ViewModel/TrueMindViewModel.swift');
 

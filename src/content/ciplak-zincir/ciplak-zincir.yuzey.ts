@@ -39,6 +39,7 @@
  *    spesiyle PARK'ta durur ve ölçüm gelince bayrak değil BU DOSYA döner.
  */
 
+import { iosKokuYolu } from '../../core/ios-koku';
 import {
   KANALLAR,
   KAZANIM_TOKENLARI,
@@ -73,7 +74,7 @@ export type { KazanimKanali, KusanimGoruntusu };
  * yanar; "dosya yok → geç" bir vakum başarısı olurdu.
  */
 export const IOS_KOK: string =
-  process.env.CRYPTOHIGHWAY_IOS_KOK ?? (process.env.CHW_IOS_KOK ?? '/Users/ustareader/Documents/CryptoHighwayIOS');
+  iosKokuYolu(); // #411: ortak sıra (src/core/ios-koku.ts)
 
 /**
  * Bu dosyanın tüm parçaları TEK kanaldan gelir. `string` olarak tutulur ki

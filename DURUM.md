@@ -1,9 +1,16 @@
 # DURUM — Server
+## 2026-11-20 · #411 — iOS kökü tek yardımcıda: eski ev dizini kopyası koddan çıktı · dal `sk-411` ← origin/sk a5945225 · worktree `../Server-411` · **push yok**
+- **Ne:** yeni `src/core/ios-koku.ts`: `iosKokuYolu()` (atmaz) + `iosKokunuBul()` (yoksa `IOS_KOKU_YOK`); sıra `CHW_IOS_KOK` → `CRYPTOHIGHWAY_IOS_KOK` → `CHW_IOS_DIR` → kardeş `IOS/` (pre-push `NOBET_IOS`). Bağlanan: `envanter-haritasi.yuzey.ts` (#404 kopyası buraya taşındı, ad dışa verilir) · `ciplak-zincir.yuzey.ts` · `paralel-kulvar.icerik.ts` ×2 · 11 test · `tools/nobet/deneme-ve-dusus-defteri-ayna-uret.ts` (iOS'a yazar → `iosKokunuBul`) · iki `.sh` (aynı sıra, yoksa rc 2).
+- **Kanıt:** tsc 3/3 (`tsconfig`, `.tests`, `.scripts`) 0 · bağlanan 15 nöbet DB'siz **507/507** (değişkensiz, kardeş `IOS/`) · yeni `tests/core/ios-koku.test.ts` 3/3 (sıra mutantı ✕ · eski yol geri ✕).
+- **Kalan:** `tools/plan/*.py` 11 dosya (çok köklü tarayıcılar, Python) eski yolu aday listesinde tutuyor — ayrı süpürme.
+
 ## 2026-11-19 · #272 — `/sk/arcade/board` satırına kesim ödülü (`reward`) · dal `sk-arcade-board-odul` ← origin/sk 7c8f8298 · worktree `../Server-arcade-board-odul` · **push yok, iniş orkestranın** · sk-orkestra#272
 - **Onarım:** `ArcadeBoardSatiri.reward: {key,h2o,gold} | null` — `kulvarOnizleme('arcade', rank)` (`/sk/boards?lane=arcade` ile tek kaynak), yalnız `bayrakAcikMi(SK_KESIM_BAYRAGI)` + `acik('arcade')` iken dolu; anahtar hep var. Sıra artık kesimin `siralamaYap`ı (eşitlikte userId kod noktası); eski `localeCompare` büyük/küçük harfte kesimden ayrışabiliyordu → tahta sırası ≠ ödenen sıra. Swagger + :5574 sözleşme satırı + :3003 «ayrı dilim» kapanış atfı.
 - **İçerik (ⓘ):** `arcade.board` EN/TR metninde «ödülsüz» cümlesi YOK (EN `info/arcade.icerik.json:150`, TR `info-tr/arcade.icerik.tr.json:115`: kesim ilk 100'e H2O + gold öder — doğru). «Satır o sıranın ödülünü gösterir» eki TR onay hattı (`info-tr-onay.mjs`, KARAR 81 bağımsız okur) ister → bu dalda yapılmadı, ayrı kalem.
 - **Kanıt:** `check:types` 0 · `check:types:tests` 0 · kırmızı (test) ve yeşil (kod) ayrı commit.
 - **DB testi: iniş zincirinde (Server-inis-tmp):** `bash scripts/test-izole.sh tests/sk/sk-arcade.test.ts tests/sk/sk-kesim.test.ts` — kırmızı commit'te board testi + SOZLESME kırmızı, kod commit'inde yeşil olmalı.
+
+
 
 ## 2026-11-19 · #332 — EN mod adları özel ad (Battle Royale · Daily Streak · Reforge) · dal `sk-332-royale-en` ← origin/sk 40abbe7f · worktree `../Server-332-royale-en` · **push yok, iniş orkestranın** · sk-orkestra#332
 - **Karar gerekçesi (yeni karar yok):** DERSLER KARAR 121 (a) mod/ekran/dünya adları özel ad (Royale, Quantum Reforge, Daily Streak) · 121 (c) «Royale / royale · Reforge / reforge» büyük harfle ayrılır, mod kastediliyorsa büyük harf · 123 (c) Royale özel ad · KARAR 57 EN = TR · KARAR 60 Daily Streak tam özel ad → «Battle Royale» modun özel adı (kabuk 2. kol).

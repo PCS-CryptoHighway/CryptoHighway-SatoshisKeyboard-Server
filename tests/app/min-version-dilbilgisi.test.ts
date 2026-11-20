@@ -26,9 +26,9 @@
  *   da ÖNCE örneklem sayısını iddia eder — 0 vaka bir başarı değil bir körlüktür
  *   ([[feedback_vakum_basari]]).
  */
+import { iosKokuYolu } from '../../src/core/ios-koku';
 import fs from 'fs';
 import path from 'path';
-import os from 'os';
 import { surumAyristirilabilir, SURUM_HATASI } from '../../src/features/app/semver';
 import {
   createAppInfoRequestSchema,
@@ -256,10 +256,7 @@ describe('minVersion dilbilgisi — kol ÖLÜ doğmaz', () => {
 
   it('§5 · iOS kuralı DEĞİŞİRSE bu süit kırılır (ikiz ekran nöbeti)', () => {
     const swift = [
-      path.join(
-        os.homedir(),
-        'Documents/CryptoHighwayIOS/CryptoHighway/ViewModel/AppInfoViewModel.swift',
-      ),
+      path.join(iosKokuYolu(), 'CryptoHighway/ViewModel/AppInfoViewModel.swift'), // #411
     ].find(fs.existsSync);
 
     if (!swift) {

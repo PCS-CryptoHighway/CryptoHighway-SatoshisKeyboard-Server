@@ -21,7 +21,10 @@
 set -u
 
 KOK="$HOME/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"
-IOS="$HOME/Documents/CryptoHighwayIOS"
+# #411: iOS kökü pre-push / src/core/ios-koku.ts ile aynı sıra (eski ev dizini kopyası çıktı).
+_DEPO="$(cd "$(dirname "$0")/../.." && pwd)"
+IOS="${CHW_IOS_KOK:-${CRYPTOHIGHWAY_IOS_KOK:-${CHW_IOS_DIR:-$(dirname "$_DEPO")/IOS}}}"
+[ -d "$IOS" ] || { echo "IOS_KOKU_YOK: $IOS yok — CHW_IOS_KOK=<iOS sk ağacı> ver" >&2; exit 2; }
 SAHNE="$KOK/tools/nobet/yedek/koken-sicili-sahne"
 KARNE="$KOK/tools/nobet/koken-sicili-mutasyon-karnesi.txt"
 NOBET="tests/user/koken-sicili-sozlesmesi.test.ts"
