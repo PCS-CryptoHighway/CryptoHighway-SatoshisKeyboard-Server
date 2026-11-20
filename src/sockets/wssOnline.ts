@@ -2,6 +2,7 @@ import { WebSocketServer, WebSocket } from 'ws';
 import prisma from '../core/config/db';
 import { EquityBirlestirici, type EquityKaresi, type EquityTuru } from './equityBirlestir';
 import logger from '../core/config/logger';
+import { wsNabziKur } from './wsNabiz';
 import { parse } from 'url';
 import admin from '../core/config/firebase';
 import { publisher, PubSubEvent, subscriber } from '../core/config/redis';
@@ -108,6 +109,8 @@ const REDIS_WATCH_PREFIX = 'ws:watch:';
 
 interface AuthedSocket extends WebSocket {
   uid?: string;
+  /** #199 · nabız: son turdan beri pong/mesaj geldi mi (`wsNabiz.ts`). */
+  isAlive?: boolean;
   tokenExp?: number;
   // 🥇 `leaderboard` EKLENDİ (2026-08-31) — ve derleyici bunu ZORUNLU kıldı:
   // union'a yazmadan yayın gönderemedim. Tam da bu kümenin var oluş sebebi
@@ -411,6 +414,10 @@ export function initWebSocketServer(wss: WebSocketServer) {
   // subscriber'ı ile yapılıyor (initializeRedisSubscriptionsForWs).
   // binance.service.ts her flush'ta (~500ms) prices yayınlar; client
   // sıfır gecikme ile alır.
+
+  // #199 (K02): sunucu nabzı — yanıtsız (yarı açık) soket terminate edilir,
+  // aşağıdaki close işleyicisi temizliği aynen yapar.
+  wsNabziKur(wss);
 
   wss.on('connection', async (ws: AuthedSocket, req) => {
     const { query } = parse(req.url!, true);
