@@ -20,12 +20,21 @@
 import prisma from '../../src/core/config/db';
 import { resetDatabase } from '../utils/resetDatabase';
 import { seed } from './seed.start';
+import { seedGames } from '../../src/seed/start';
 
 jest.setTimeout(180000);
 
 describe('seed idempotency — doğal anahtar ekseni', () => {
   beforeEach(async () => {
     await resetDatabase();
+  });
+  // #321 iniş RET (dosyalar arası sızıntı): son test `x321-eski-crypto` (slug 'crypto')
+  // satırını bırakıyordu → sonraki dosyada `game-4` upsert'ü `Unique (slug)` ile düşüyordu
+  // (game4-aciklama-321-onar O1–O6, sıraya bağlı). Dosya, sonraki dosyaya yalnız TEMİZ
+  // tohumlu taban bırakır: sıfırla + seed (öteki testlerin bıraktığı hâlle aynı, artıksız).
+  afterAll(async () => {
+    await resetDatabase();
+    await seed();
   });
 
   it('🔴 VAKUM: temiz DBde seed koşar ve sabit id ile rol doğar', async () => {
@@ -112,5 +121,28 @@ describe('seed idempotency — doğal anahtar ekseni', () => {
     expect(
       await prisma.permission.count({ where: { resourceName: p.resourceName, action: p.action } }),
     ).toBe(1);
+  });
+
+  // #321 · KARAR 52 / plan § 0.3 «Canlı dil»: slug ile eşleşen eski satırın açıklaması da düzelir.
+  it('🔴 SLUG DALI AÇIKLAMAYI DÜZELTİR — «Simulated market» kalıntısı kalmaz', async () => {
+    await prisma.game.create({
+      data: {
+        id: 'x321-eski-crypto',
+        name: 'Eski Market',
+        slug: 'crypto',
+        description: 'Simulated market. Real discipline.',
+        status: 'ACTIVE',
+        icon: '',
+        gameCode: 'X321_ESKI_MARKET',
+      },
+    });
+    await seedGames();
+    const satir = await prisma.game.findUniqueOrThrow({
+      where: { id: 'x321-eski-crypto' },
+      select: { name: true, description: true, gameCode: true },
+    });
+    expect(satir.description).toBe('Live Data · Virtual Money · Real Discipline');
+    expect(satir.name).toBe('Market');
+    expect(satir.gameCode).toBe('X321_ESKI_MARKET'); // gameCode bu dalda yazılmaz
   });
 });

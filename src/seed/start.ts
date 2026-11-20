@@ -276,6 +276,14 @@ export async function seedGames() {
     if (game.slug) {
       const existingBySlug = await prisma.game.findUnique({ where: { slug: game.slug } });
       if (existingBySlug) {
+        // #321 · KARAR 52 / plan § 0.3 «Canlı dil»: id ve gameCode dalları gibi bu dal da
+        // ad/slug/açıklamayı seed'e eşitler — eskiden yalnız eşleyip geçiyordu, slug ile
+        // eşleşen eski satırın «Simulated market…» açıklaması hiç düzelmiyordu.
+        // gameCode bu dalda YAZILMAZ (başka satırla unique çakışma riski).
+        await prisma.game.update({
+          where: { id: existingBySlug.id },
+          data: { name: game.name, slug: game.slug, description: game.description },
+        });
         gameIdMap.set(game.id, existingBySlug.id);
         continue;
       }
