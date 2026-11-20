@@ -5,7 +5,9 @@
  * N1 pong vermeyen istemci ≤ 2 turda terminate · N2 normal istemci açık kalır ·
  * N3 `wss.close()` / durdurucu interval'i temizler (tur durur).
  */
+import fs from 'fs';
 import http from 'http';
+import path from 'path';
 import type { AddressInfo } from 'net';
 import WebSocket, { WebSocketServer } from 'ws';
 import { WS_NABIZ_MS, wsNabziKur } from '../../src/sockets/wsNabiz';
@@ -133,5 +135,27 @@ describe('#199 WS nabzı', () => {
       durdur();
       await kapat(server, wss);
     }
+  });
+});
+
+// Denetçi RET 050fcdf2 şart 2 (M8): nabzı canlı sunucuya bağlayan tek satır testsizdi; sökülse
+// bütün testler yeşil kalırdı. Kaynak nöbeti (emsal x325): yorumlar atılır, satır
+// `initWebSocketServer` gövdesinde ve bağlantı işleyicisinden ÖNCE olmalı.
+describe('#199 nabız canlı WS sunucusuna bağlı (M8)', () => {
+  it('initWebSocketServer `wsNabziKur(wss)` çağırır, `wss.on(\'connection\'` satırından önce', () => {
+    const k = fs
+      .readFileSync(path.join(__dirname, '../../src/sockets/wssOnline.ts'), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\/\/.*$/gm, '');
+    expect(k).toMatch(/import \{ wsNabziKur \} from '\.\/wsNabiz';/);
+    const bas = k.indexOf('export function initWebSocketServer(wss: WebSocketServer) {');
+    expect(bas).toBeGreaterThan(-1);
+    const govde = k.slice(bas, k.indexOf('\n}\n', bas));
+    const nabiz = govde.indexOf('wsNabziKur(wss);');
+    const baglanti = govde.indexOf("wss.on('connection'");
+    expect(nabiz).toBeGreaterThan(-1);
+    expect(baglanti).toBeGreaterThan(-1);
+    expect(nabiz).toBeLessThan(baglanti);
+    expect(govde.split('wsNabziKur(').length - 1).toBe(1); // tek kurulum, çift aralık yok
   });
 });
