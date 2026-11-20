@@ -28,6 +28,14 @@ describe('seed idempotency — doğal anahtar ekseni', () => {
   beforeEach(async () => {
     await resetDatabase();
   });
+  // #321 iniş RET (dosyalar arası sızıntı): son test `x321-eski-crypto` (slug 'crypto')
+  // satırını bırakıyordu → sonraki dosyada `game-4` upsert'ü `Unique (slug)` ile düşüyordu
+  // (game4-aciklama-321-onar O1–O6, sıraya bağlı). Dosya, sonraki dosyaya yalnız TEMİZ
+  // tohumlu taban bırakır: sıfırla + seed (öteki testlerin bıraktığı hâlle aynı, artıksız).
+  afterAll(async () => {
+    await resetDatabase();
+    await seed();
+  });
 
   it('🔴 VAKUM: temiz DBde seed koşar ve sabit id ile rol doğar', async () => {
     await seed();
