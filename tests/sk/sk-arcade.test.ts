@@ -813,6 +813,38 @@ describe('kilit · uzlaşma · VOID (servis, saat enjekte)', () => {
     expect(await board(A, k, new Date('2026-09-27T12:00:00.000Z'))).toMatchObject({ rows: [], me: null, players: 0 });
   });
 
+  it('#272 · (c) DAVRANIŞ: iki EŞİT kârlı oyuncu, uid büyük/küçük harfle ayrışır → arcade tahtası ve kesim aynı sıra + aynı ödül', async () => {
+    // `<` (kod noktası): 'x272-Zed' < 'x272-abc' (Z=90 < a=97). `localeCompare`: 'abc' önce.
+    // Kod `localeCompare`e dönerse ilk iddia ve kesimle eşitlik kırmızı (alfa RET 5913faf0 şartı 1).
+    const now = new Date('2026-09-26T23:00:00.000Z');
+    const k = kaynak(() => null);
+    const Z = 'x272-Zed';
+    const a = 'x272-abc';
+    await hesapAc(Z);
+    await hesapAc(a);
+    const tur = await prisma.skArcadeRound.findFirstOrThrow({ select: { id: true } });
+    const ortak = { roundId: tur.id, side: 'up', stake: 10, entryGold: 1, outcome: 'win', profit: 5, settledAt: new Date('2026-09-26T22:00:00.000Z') };
+    await prisma.skArcadeEntry.create({ data: { ...ortak, userId: Z } });
+    await prisma.skArcadeEntry.create({ data: { ...ortak, userId: a } });
+    await bayrak(SK_KESIM_BAYRAGI, true);
+    try {
+      const b = await board(a, k, now);
+      const z = b.rows.findIndex((x) => x.userId === Z);
+      const ai = b.rows.findIndex((x) => x.userId === a);
+      expect(z).toBeGreaterThan(-1);
+      expect(ai).toBe(z + 1); // eşit kâr: Zed önce (kod noktası), sıra ardışık
+      expect([b.rows[z].profit, b.rows[ai].profit]).toEqual([5, 5]);
+      expect(b.rows[ai].rank).toBe(b.rows[z].rank + 1);
+      expect(b.rows[z].reward).not.toBeNull();
+      const kesim = await kesimBoard(a, 'arcade', 'today', now);
+      expect(b.rows.map((x) => [x.rank, x.userId, x.reward])).toEqual(kesim.rows.map((x) => [x.rank, x.userId, x.reward]));
+      expect(b.me?.reward).toEqual(kesim.me?.reward);
+    } finally {
+      await bayrak(SK_KESIM_BAYRAGI, false);
+      await prisma.skArcadeEntry.deleteMany({ where: { userId: { in: [Z, a] } } });
+    }
+  });
+
   it('#272 · eşitlik bozma kesimle TEK kural: arcade tahtası `siralamaYap` kullanır (localeCompare yok)', () => {
     const metin = readFileSync(join(__dirname, '../../src/features/sk-arcade/arcade.service.ts'), 'utf8')
       .replace(/\/\*[\s\S]*?\*\//g, '')
