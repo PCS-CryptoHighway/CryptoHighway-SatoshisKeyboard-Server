@@ -112,18 +112,18 @@ export const YENIDEN_JITTER = 0.3;
 export type BinanceSonHata = { status: number; retryAfterMs: number | null } | null;
 
 /**
- * #182 · gerçek bekleme (saf; `rastgele` ∈ [0, 1)). Tavan 60 sn KALIR (X418
- * tasarımı, alfa kararı 11-19): taban `binanceYenidenBaglanmaMs`, üstüne
- * ±%30 jitter, sonuç [1 sn, 60 sn]. 418/429'da ısrar yasağı uzatır →
- * max(`Retry-After`, 60 sn).
- */
-/**
  * #182 N1 (alfa ONAY 11-20): `Retry-After` üst kıskacı. 2^31−1 ms üstü bir gecikme Node'da
  * `TimeoutOverflowWarning` ile 1 ms'ye düşer → bozuk/çok ileri bir başlık koruma dalını
  * anında yeniden bağlanma döngüsüne çevirirdi (denetçi ölçtü). En çok 24 saat.
  */
 export const RETRY_AFTER_TAVAN_MS = 24 * 60 * 60 * 1000;
 
+/**
+ * #182 · gerçek bekleme (saf; `rastgele` ∈ [0, 1)). Tavan 60 sn KALIR (X418
+ * tasarımı, alfa kararı 11-19): taban `binanceYenidenBaglanmaMs`, üstüne
+ * ±%30 jitter, sonuç [1 sn, 60 sn]. 418/429'da ısrar yasağı uzatır →
+ * max(`Retry-After`, 60 sn), en çok `RETRY_AFTER_TAVAN_MS` (24 sa).
+ */
 export function yenidenBaglanmaGecikmesi(deneme: number, sonHata: BinanceSonHata, rastgele: number): number {
   if (sonHata && (sonHata.status === 418 || sonHata.status === 429)) {
     return Math.min(RETRY_AFTER_TAVAN_MS, Math.max(sonHata.retryAfterMs ?? 0, YENIDEN_TAVAN_MS));
