@@ -37,10 +37,10 @@ describe('X404 · Onay 296 hata.sayi', () => {
   });
 
   test('S3 sayım — terminal 134 · anahtar 1957 = Σ grup', () => {
-    expect(I18N.grup.terminal).toBe(135); // #136 poz.sonIslem
-    expect(Object.keys(EN_T)).toHaveLength(135);
-    expect(Object.keys(TR_T)).toHaveLength(135);
-    expect(I18N.anahtar).toBe(1963); // #136 +3 (KARAR 169) · #423 +3 (P03/P15 çağrı kartı)
+    expect(I18N.grup.terminal).toBe(136); // #136 poz.sonIslem · #430 poz.entryCumle
+    expect(Object.keys(EN_T)).toHaveLength(136);
+    expect(Object.keys(TR_T)).toHaveLength(136);
+    expect(I18N.anahtar).toBe(1964); // #136 +3 (KARAR 169) · #423 +3 (P03/P15 çağrı kartı) · #430 +1 (poz.entryCumle)
     expect(I18N.anahtar).toBe(Object.values(I18N.grup as Record<string, number>).reduce((a, b) => a + b, 0));
   });
 });
