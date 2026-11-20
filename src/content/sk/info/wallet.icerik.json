@@ -139,7 +139,7 @@
    "zincir": "on-chain",
    "nedir": "Prices are live; the money is virtual.",
    "nasil": [
-    "Market prices come live from the exchange; when a price can't be read, the game shows OFFLINE and invents nothing.",
+    "Market prices come live from the exchange; when a price can't be read, the game shows OFFLINE.",
     "Every position and every balance in the game is virtual.",
     "Virtual dollars are never sold, not even in the Store."
    ],

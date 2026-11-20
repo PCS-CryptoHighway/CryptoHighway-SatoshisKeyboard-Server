@@ -143,7 +143,7 @@
     "Takas: arkadaşlar arasında eşyaya eşya teklif; para yok, anlaşmak için 30 dakika.",
     "Oyunun kendi dükkânı CARAVAN · OFFICIAL, sabit gold fiyatlarıyla. Tasarım, henüz oyunda değil: Silkroad tüccarlarının dükkânları."
    ],
-   "prototip": "İlanlar ve teklifler oyun sunucusunda gerçek oyuncuların emirleridir; sistem satıcısı da uydurma teklif de yok."
+   "prototip": "İlanlar ve teklifler oyun sunucusunda gerçek oyuncuların emirleridir."
   },
   "ch.activity.dailyop": {
    "baslik": "Günlük Operasyon",

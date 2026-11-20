@@ -11,7 +11,7 @@
     "The Bitcoin price is real: the game server reads Binance's live trade stream and pushes it to your screen.",
     "Your progress lives on your account on the game server, not on this device."
    ],
-   "prototip": "When the feed has no fresh price, the strip says OFFLINE and the keys wait; nothing is invented.",
+   "prototip": "When the feed has no fresh price, the strip says OFFLINE and the keys wait.",
    "urun": "In the product, rewards are real SPL tokens (KEYS and H2O) and items can become NFTs.",
    "urunKarari": true,
    "kararRef": "Design doc · First presentation",
@@ -41,7 +41,7 @@
    "nasil": [
     "Source: Binance aggregated trade stream btcusdt@aggTrade.",
     "The game server holds the Binance connection and sends every fresh price to the app over its own websocket; no API key, nothing on your device talks to Binance.",
-    "No BTC price for 15 s, or a dropped connection, switches the screen to OFFLINE; nothing is invented. The First Strike keys wait until a fresh price is back."
+    "No BTC price for 15 s, or a dropped connection, switches the screen to OFFLINE. The First Strike keys wait until a fresh price is back."
    ],
    "prototip": "Binance aggregated trades, read by the game server and sampled every 500 ms for your strike's PnL.",
    "urun": "Binance for every market it lists (BTC, ETH, SOL, JUP, PAXG for gold). KEYS, H2O and long-tail tokens are planned from a swap router and an on-chain price oracle as a public anchor; neither is read by the game server today. When Binance drops, the price shows OFFLINE: there is no fallback source.",

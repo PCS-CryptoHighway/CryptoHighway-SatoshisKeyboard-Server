@@ -563,7 +563,7 @@
   "dosya": "src/content/sk/info-tr/strike.icerik.tr.json",
   "anahtar": "sayfalar.strike.result.prototip",
   "eski": "Oyun sunucusunda, öteki gerçek oyuncuların son 24 saatte sonuçlanan strike'larından hesaplanır. Kimse vurmadıysa bunu söyler; uydurma oyuncu yok.",
-  "yeni": "Oyun sunucusunda, öteki gerçek oyuncuların son 24 saatte sonuçlanan vuruşlarından hesaplanır. Kimse vurmadıysa bunu söyler; uydurma oyuncu yok.",
+  "yeni": "Oyun sunucusunda, öteki gerçek oyuncuların son 24 saatte sonuçlanan vuruşlarından hesaplanır. Kimse vurmadıysa bunu söyler.",
   "kaynak": "d2"
  },
  {

@@ -13,7 +13,7 @@
     "The same virtual dollar balance as Fun and Ranked. A position costs 1 gold per 1x and no H2O.",
     "Virtual token launches on bonding-curve launch rules are part of the mode."
    ],
-   "prototip": "Game server, real players only: the order book holds real limit orders, the tape shows real trades, whale alarms are the biggest real trades. No invented crowd, market maker or whale.",
+   "prototip": "Game server, real players only: the order book holds real limit orders, the tape shows real trades, whale alarms show the biggest real trades.",
    "urun": "Game server, off-chain: the in-game order book, its matching engine and the board. Design, not in the game yet: the board's H2O comes on-chain from the H2O program; the reward rule is added before the program is locked.",
    "urunKarari": true,
    "kararRef": "Design doc · Manipulation mode",
@@ -68,7 +68,7 @@
     "A BUY order reserves price × size in virtual dollars; a SELL order sets the tokens aside from your bag.",
     "Fills happen at the resting order's price, first by price, then by time. Your order never fills against your own.",
     "What isn't filled rests on the book until you cancel it; cancelling returns the reserve or the tokens.",
-    "No depth is invented: if nobody has placed an order, both sides are empty. Eight levels are shown.",
+    "Depth comes only from resting orders: if nobody has placed an order, both sides are empty. Eight levels are shown.",
     "No trading fee on the book (in-game rule): the spread and your own impact are the cost."
    ],
    "prototip": "Game server matching engine on real orders only; every order and fill is recorded with the price before and after (the impact record).",
@@ -105,10 +105,10 @@
    "nasil": [
     "Every real trade that moves the price is recorded with its size and the price before and after.",
     "The alarm lists up to five of the largest, newest first on ties, without names.",
-    "No pump, dump or whale is invented: if nobody traded big, the list is empty.",
+    "Pumps, dumps and whales come only from real trades: if nobody traded big, the list is empty.",
     "Your own big trades appear too — the record is the same for everyone."
    ],
-   "prototip": "Game server: ranked from the real impact records; no threshold is invented.",
+   "prototip": "Game server: ranked from the real impact records.",
    "urun": "Real players' orders on the game server, off-chain.",
    "urunKarari": true,
    "kararRef": "Design doc · Manipulation mode"

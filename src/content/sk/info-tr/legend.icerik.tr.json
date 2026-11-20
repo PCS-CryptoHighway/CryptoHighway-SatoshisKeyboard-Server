@@ -62,7 +62,7 @@
     "Yeni koruyucu bir satır ekler; hiçbir satır silinmez.",
     "Numara koruyucunun kalıcı unvanıdır, “Koruyucu No. 7” gibi."
    ],
-   "prototip": "Yalnız oyun sunucusundaki gerçek devirler, en yenisi önce; sen gelmeden önceye tarih uydurulmaz. İlk devre dek kayıt boştur."
+   "prototip": "Yalnız oyun sunucusundaki gerçek devirler, en yenisi önce. İlk devre dek kayıt boştur."
   },
   "legend.vault": {
    "baslik": "Kasa kuralı",

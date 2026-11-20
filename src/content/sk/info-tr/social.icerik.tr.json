@@ -12,7 +12,7 @@
     "Satoshi's Keyboard'un koruyucusu unvanını sohbette taşır.",
     "Ranked'de sohbet yok."
    ],
-   "prototip": "Fun sohbeti henüz oyunda değil; onu doldurmak için oyuncu uydurulmaz. Bu sayfa tasarımı anlatır."
+   "prototip": "Fun sohbeti henüz oyunda değil. Bu sayfa tasarımı anlatır."
   },
   "social.board": {
    "baslik": "Pozisyonlar, takip ve kopyalama",
@@ -23,7 +23,7 @@
     "Kopyala, emir formunu onun piyasası ve yönüyle doldurur. Kaldıracını klavyen belirler; teminatı sen seçer, tuşa sen basarsın.",
     "Ranked oyuncuları canlı pozisyonlarını gizleyebilir ve kopyalamayı kapatabilir."
    ],
-   "prototip": "Canlı pozisyon tablosu, takip ve kopyalama henüz oyunda değil; oyuncu uydurulmaz. Bu sayfa tasarımı anlatır.",
+   "prototip": "Canlı pozisyon tablosu, takip ve kopyalama henüz oyunda değil. Bu sayfa tasarımı anlatır.",
    "dengeler": [
     "Kopyalamak başkasının girişinin peşinden koşmaktır ve onun kaldıracı nadiren seninkidir."
    ]

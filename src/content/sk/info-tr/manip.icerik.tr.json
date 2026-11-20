@@ -13,7 +13,7 @@
     "Fun ve Ranked'deki sanal dolar bakiyesinin aynısı. Pozisyon 1x başına 1 gold tutar, H2O yok.",
     "Bağlanma eğrisi lansman kurallarıyla sanal token lansmanları modun parçasıdır."
    ],
-   "prototip": "Oyun sunucusu, yalnız gerçek oyuncular: emir defteri gerçek limit emirlerini taşır, şerit gerçek işlemleri gösterir, balina alarmı en büyük gerçek işlemlerdir. Uydurma kalabalık, piyasa yapıcı ya da balina yok.",
+   "prototip": "Oyun sunucusu, yalnız gerçek oyuncular: emir defteri gerçek limit emirlerini taşır, şerit gerçek işlemleri gösterir, balina alarmı en büyük gerçek işlemleri gösterir.",
    "dengeler": [
     "Örgütlü gruplar oyun içi fiyatı yönlendirip kârı birbirine taşıyabilir; token piyasaya sürüp onu alan oyunculara karşı işlem yapmak bunu çok kolaylaştırır ve o kâr modülün H2O tablosuna ulaşabilir.",
     "Yeni oyuncu Primal Ancient Legendary sahipleri arasında ezilebilir.",
@@ -56,7 +56,7 @@
     "AL emri fiyat × büyüklük sanal doları rezerve eder; SAT emri token miktarını çantandan ayırır.",
     "Dolum bekleyen emrin fiyatından olur; önce fiyata, sonra zamana göre. Emrin asla kendi emrine karşı dolmaz.",
     "Dolmayan kısım iptal edene dek defterde bekler; iptal rezervi ya da token miktarını geri verir.",
-    "Derinlik uydurulmaz: kimse emir vermediyse iki taraf da boştur. Sekiz kademe gösterilir.",
+    "Derinlik yalnız defterde bekleyen emirlerden gelir: kimse emir vermediyse iki taraf da boştur. Sekiz kademe gösterilir.",
     "Defterde işlem ücreti yok (oyun içi kural): maliyet makas ve kendi etkindir."
    ],
    "prototip": "Oyun sunucusu eşleştirme motoru, yalnız gerçek emirlerle; her emir ve dolum öncesi ve sonrası fiyatıyla kaydedilir (etki kaydı).",
@@ -85,10 +85,10 @@
    "nasil": [
     "Fiyatı oynatan her gerçek işlem, büyüklüğü ve öncesi/sonrası fiyatıyla kaydedilir.",
     "Alarm en büyük beşe kadarını listeler, eşitlikte en yenisi önce, adsız.",
-    "Pump, dump ya da balina uydurulmaz: kimse büyük işlem yapmadıysa liste boştur.",
+    "Pump, dump ve balina yalnız gerçek işlemlerden gelir: kimse büyük işlem yapmadıysa liste boştur.",
     "Kendi büyük işlemlerin de görünür; kayıt herkes için aynıdır."
    ],
-   "prototip": "Oyun sunucusu: gerçek etki kayıtlarından sıralanır; eşik uydurulmaz."
+   "prototip": "Oyun sunucusu: gerçek etki kayıtlarından sıralanır."
   },
   "manip.records": {
    "baslik": "Kayıtlar kesimden sonra açılır",

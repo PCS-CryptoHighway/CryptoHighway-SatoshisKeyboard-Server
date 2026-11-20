@@ -13,7 +13,7 @@
     "İlk vuruşun kazanırsan +50 gold, kazanmazsan +25 gold öder, düz dahil; sonraki vuruşlar ödemez. Hiçbir şey yanmaz, gerçek para hareket etmez.",
     "Gold'u her cihazda tutmak için hesabını Apple ya da Google ile bağla."
    ],
-   "prototip": "Bitcoin fiyatı Binance'in canlı işlem akışından; taze fiyat yoksa tuşlar bekler. Tablodaki herkes gerçek oyuncu; uydurma oyuncu yok. Gold miktarları oyun içi değerlerdir."
+   "prototip": "Bitcoin fiyatı Binance'in canlı işlem akışından; taze fiyat yoksa tuşlar bekler. Tablodaki herkes gerçek oyuncu. Gold miktarları oyun içi değerlerdir."
   },
   "strike.trial": {
    "baslik": "Deneme Paragon",
@@ -61,7 +61,7 @@
     "Burada sıralanan herkes aynı deneme Paragon +30 ve $1.000 ile vurdu, maliyeti de aynı kuralla ödedi.",
     "Sıra, %0 PnL'in yerinden senin sonucunun yerine yürür."
    ],
-   "prototip": "Oyun sunucusunda, öteki gerçek oyuncuların son 24 saatte sonuçlanan vuruşlarından hesaplanır. Kimse vurmadıysa bunu söyler; uydurma oyuncu yok."
+   "prototip": "Oyun sunucusunda, öteki gerçek oyuncuların son 24 saatte sonuçlanan vuruşlarından hesaplanır. Kimse vurmadıysa bunu söyler."
   },
   "strike.leaderboard": {
    "baslik": "Canlı tablo",

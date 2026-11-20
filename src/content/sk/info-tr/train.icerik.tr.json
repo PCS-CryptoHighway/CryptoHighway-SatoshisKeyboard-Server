@@ -17,7 +17,7 @@
     "O kayıt da okunamazsa tur VOID olur: defterinde kalır, hiçbir şeye sayılmaz.",
     "Train'de tur, sefer ya da patika için gold ve rozet verilmez: miktar kararlaşmadı."
    ],
-   "prototip": "Her turu, ücreti ve sonucu oyun sunucusu yürütür, sen yokken de; telefonun yalnız gösterir. Fiyat Binance'ten canlı gelir, hiçbir mum uydurulmaz.",
+   "prototip": "Her turu, ücreti ve sonucu oyun sunucusu yürütür, sen yokken de; telefonun yalnız gösterir. Fiyat Binance'ten canlı gelir.",
    "dengeler": [
     "Hızı canlı mumlar belirler: bir tur saatler, bir sefer günler sürebilir.",
     "İsabet oranı sözü yok. Sonuç piyasa ne yaparsa odur."
@@ -186,7 +186,7 @@
     "Gerçekte seçeceğin planı işaretle. İkisi de yürür.",
     "Hepsi şimdi: tutarın tamamını canlı fiyattan alır. Parçalı, ilk parçayı şimdi, kalanını takvimle alır; her biri o anın canlı fiyatından.",
     "Her dolum %0,1 ücret öder (sanal $). Ücret nakitten, dolum tutarının üstüne ödenir.",
-    "Sonunda karne ikisini karşılaştırır. Geçmiş tarih oynatılmaz."
+    "Sonunda karne ikisini karşılaştırır."
    ],
    "prototip": "Eğitim · SANAL $ · yatırım tavsiyesi değil.",
    "dengeler": [
@@ -315,7 +315,7 @@
     "Gerçekte seçeceğin planı işaretle. İkisi de aynı canlı fiyatlarla yürür.",
     "Her dolum %0,1 ücret öder (sanal $); nakitten, dolum tutarının üstüne. Alım olmayan adım ücret ödemez.",
     "Adım anında bağlantı yoksa dolum bekler ve o dakikanın borsa kaydından alınır. Kayıt hiç gelmezse adım VOID işaretlenir ve görünür kalır.",
-    "Son adımdan bir aralık sonra bitiş fiyatı okunur ve karne açılır. Geçmiş tarih oynatılmaz."
+    "Son adımdan bir aralık sonra bitiş fiyatı okunur ve karne açılır."
    ],
    "prototip": "Eğitim · SANAL $ · yatırım tavsiyesi değil.",
    "dengeler": [

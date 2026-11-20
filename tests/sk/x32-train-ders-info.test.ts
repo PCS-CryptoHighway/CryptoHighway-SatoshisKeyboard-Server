@@ -75,7 +75,8 @@ describe('X32 · Train ders ⓘ sayfaları P01–P15', () => {
     };
     const muhur = (S: Record<string, Sayfa>) => createHash('sha256').update(JSON.stringify(alanlar(S)), 'utf8').digest('hex').slice(0, 12);
     expect(alanlar(TR)).toHaveLength(81);
-    expect([muhur(TR), muhur(EN)]).toEqual(['9bb10b4c6fab', '44c97d27d9ef']);
+    // #418: p06.nasil[4] + p14.nasil[5] «Geçmiş tarih oynatılmaz / No past-date replays» düştü (KARAR 134 i; bağımsız TR okur ONAY).
+    expect([muhur(TR), muhur(EN)]).toEqual(['d1b10c8e7e4f', 'e97c832e1b6f']);
     expect(TR['train.ders.p13']!.nasil[3]).toBe('GİRİŞTEN SONRA seçildiyse tur stop olmadan açılır. Sonradan koyabilirsin: o anki canlı fiyatın 1 ATR altına. Net kayıp seçilen riskin 3 katına ulaşınca bir taban turu kapatır; taban, stop konsa da tur bitene dek etkindir.');
     expect(EN['train.ders.p10']!.nasil[0]).toContain('second coin ETH, SOL, JUP or PAXG (a token backed by bullion).');
     const defter: string[] = oku('info-tr-onay.json').onaysiz.tr;

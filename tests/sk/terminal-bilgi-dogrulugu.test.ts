@@ -94,9 +94,9 @@ describe('terminal ⓘ koda uyar', () => {
     const saat = RETRY_AFTER_TAVAN_MS / 3_600_000;
     expect(yenidenBaglanmaGecikmesi(0, { status: 429, retryAfterMs: 1 }, 0.5)).toBe(tavan * 1000); // en az tavan
     expect(yenidenBaglanmaGecikmesi(0, { status: 418, retryAfterMs: 9e15 }, 0.5)).toBe(RETRY_AFTER_TAVAN_MS); // en çok 24 sa
-    expect(en2).toContain(`the server reconnects after about ${ilk} seconds, and each failed try roughly doubles the wait, up to ${tavan} seconds.`);
+    expect(en2).toContain(`The server reconnects after about ${ilk} seconds, and each failed try roughly doubles the wait, up to ${tavan} seconds.`);
     expect(en2).toContain(`If Binance temporarily blocks the connection, the server waits at least ${tavan} seconds, longer if Binance asks, up to ${saat} hours.`);
-    expect(tr2).toContain(`sunucu yaklaşık ${ilk} saniye sonra yeniden bağlanır, her başarısız denemede bekleme aşağı yukarı iki katına çıkar ve en çok ${tavan} saniye olur.`);
+    expect(tr2).toContain(`Sunucu yaklaşık ${ilk} saniye sonra yeniden bağlanır, her başarısız denemede bekleme aşağı yukarı iki katına çıkar ve en çok ${tavan} saniye olur.`);
     expect(tr2).toContain(`Binance bağlantıyı geçici olarak engellerse sunucu en az ${tavan} saniye bekler; Binance daha uzun isterse o kadar, en çok ${saat} saat.`);
     expect(en2).not.toMatch(/reconnects every/);
     expect(tr2).not.toMatch(/saniyede bir yeniden/);
