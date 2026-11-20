@@ -53,7 +53,10 @@ describe('arcadeKarToplami', () => {
     const kok = join(__dirname, '../../src/features');
     const tahta = readFileSync(join(kok, 'sk-arcade/arcade.service.ts'), 'utf8');
     const kesim = readFileSync(join(kok, 'sk-kesim/kesim.kaynak.ts'), 'utf8');
-    expect(tahta).toMatch(/profit:\s*arcadeKarToplami\(/);
+    // #428: #272 sonrası tahta da kesimin `siralamaYap`ına `score: arcadeKarToplami(…)` verir ve satırın
+    // `profit`i o skordan gelir (eski `profit: arcadeKarToplami(` biçimi artık yok).
+    expect(tahta).toMatch(/score:\s*arcadeKarToplami\(/);
+    expect(tahta).toMatch(/profit:\s*t\.score\b/);
     expect(kesim).toMatch(/score:\s*arcadeKarToplami\(/);
     expect(tahta).not.toMatch(/_sum:\s*\{\s*profit/);
   });
