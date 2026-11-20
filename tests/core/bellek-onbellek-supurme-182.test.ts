@@ -30,13 +30,13 @@ describe('#182 bellek önbellekleri', () => {
 
   it('dailyStreakFiredCache: bugünün anahtarı olmayan giriş süpürülür; tavan aşılmaz', () => {
     __streakOnbellekSupur('yok-gun'); // temiz başla
-    __streakOnbellekYaz('a', '2026-11-18');
-    __streakOnbellekYaz('b', '2026-11-19');
-    __streakOnbellekSupur('2026-11-19');
+    __streakOnbellekYaz('a', '2026-09-18');
+    __streakOnbellekYaz('b', '2026-09-19');
+    __streakOnbellekSupur('2026-09-19');
     expect(__streakOnbellekBoyutu()).toBe(1);
-    for (let i = 0; i < STREAK_ONBELLEK_TAVANI + 10; i++) __streakOnbellekYaz(`u${i}`, '2026-11-19');
+    for (let i = 0; i < STREAK_ONBELLEK_TAVANI + 10; i++) __streakOnbellekYaz(`u${i}`, '2026-09-19');
     expect(__streakOnbellekBoyutu()).toBe(STREAK_ONBELLEK_TAVANI);
-    __streakOnbellekSupur('2026-11-20');
+    __streakOnbellekSupur('2026-09-20');
     expect(__streakOnbellekBoyutu()).toBe(0);
   });
 
@@ -95,14 +95,14 @@ describe('#182 bellek önbellekleri · üretim bağlantısı (M7–M12)', () => 
   });
 
   it('davranış: modül yeniden yüklenip 60 sn ilerleyince bayat girişler zamanlayıcıyla süpürülür (üç Map)', () => {
-    jest.useFakeTimers({ now: new Date('2026-11-20T12:00:00.000Z') });
+    jest.useFakeTimers({ now: new Date('2026-09-20T12:00:00.000Z') });
     try {
       jest.isolateModules(() => {
         const ms = require('../../src/features/mission/mission.progress.service');
         const lfa = require('../../src/features/lfa/lfa.service');
         const ord = require('../../src/features/orders/orders.service');
-        ms.__streakOnbellekYaz('dun', '2026-11-19');
-        ms.__streakOnbellekYaz('bugun', '2026-11-20');
+        ms.__streakOnbellekYaz('dun', '2026-09-19');
+        ms.__streakOnbellekYaz('bugun', '2026-09-20');
         lfa.__equippedOnbellekYaz('bitti', { effects: {}, expiresAt: Date.now() + 30_000 });
         lfa.__equippedOnbellekYaz('suruyor', { effects: {}, expiresAt: Date.now() + 10 * 60_000 });
         ord.__orderOnbellekYaz('eski', { order: null, joined: false, at: Date.now() - 4 * 60_000 - 30_000 });
