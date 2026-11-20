@@ -1151,7 +1151,7 @@ export const DUZELTMELER = {
     alanlar: {
       baslik: {
         once: 'KEYS in the forge',
-        sonra: 'KEYS in the reforge',
+        sonra: 'KEYS in the Reforge', // #332 · KARAR 121 (a)(c): Reforge mod adı
       },
       nasil: {
         once: [
@@ -1203,7 +1203,7 @@ export const DUZELTMELER = {
     alanlar: {
       baslik: {
         once: 'Verifiable forge dice',
-        sonra: 'Verifiable reforge dice',
+        sonra: 'Verifiable Reforge dice', // #332 · KARAR 121 (a)(c)
       },
       nasil: {
         once: [
@@ -1905,6 +1905,7 @@ export const DUZELTMELER = {
   'streak.gold': {
     kod: 'growth.rules.ts streakGold (sk.config.ts DEMO.streak baseGold 10 · stepGold 2 · capGold 60) · D3 claim (otomatik değil, günde bir) · M2 notu §4.4 POST /sk/streak/claim',
     alanlar: {
+      baslik: { once: 'Daily streak gold', sonra: 'Daily Streak gold' }, // #332 · KARAR 60: Daily Streak tam özel ad
       nedir: {
         once: 'gold paid the first time you open a position each day.',
         sonra: 'gold you claim once a day while your streak runs.',
@@ -2300,8 +2301,10 @@ export const DUZELTMELER = {
   },
 
   'arena.royale': {
+    // #332 · KARAR 121 (a)(c) · 123 (c): Battle Royale mod adı = özel ad (TR «Battle Royale» ile aynı).
     kod: 'royale.ts (koltukAl: LOBBY + slotAt öncesi · 2–20 gerçek koltuk, < 2 → iptal + iade · başlamadan çıkış iade · elenen anında ödenir · 60 s fiyatsız iptal + iade) · arena.rules.ts royaleEveryMs 10 dk · eliminationMs 60 s (royaleLobbyMs uygulanmıyor)',
     alanlar: {
+      baslik: { once: 'Battle royale', sonra: 'Battle Royale' },
       prototip: {
         once: '19 bots on the live price; the presenter can start a royale now and speed eliminations up to every 10 seconds.',
         sonra: 'On the game server with real players only: every seat is a real player. A royale with fewer than 2 players at the start is cancelled and refunded; with no live price for 60 seconds, it is cancelled and everyone still standing gets the $1,000 and the battery back.',
@@ -2598,9 +2601,14 @@ export const DUZELTMELER = {
   'arena.page': {
     kod: 'sk-arena: queue.ts (gerçek oyuncu) · duel.ts · royale.ts · mac.service.ts SK_ARENA_STAKE/PAYOUT (MAIN) · mac.rules.ts MAC_BANKROLU_P1X 100.000 · MAC_BATARYASI_GOLD = funBataryasi(FUN_KALDIRACI) = 1 · terminal.service.ts maç dalı (teminat maç nakdinden, tek açık, FUN_KALDIRACI 1x) · kozmetik basılmıyor · arena kesim kulvarı bağlı değil',
     alanlar: {
+      // #332 · KARAR 121 (c): modun kendisi anılıyor → Battle Royale (özel ad).
+      nedir: {
+        once: 'Head-to-head trading in two formats: a one-on-one duel and a 20-player battle royale. A Fun module.',
+        sonra: 'Head-to-head trading in two formats: a one-on-one duel and a 20-player Battle Royale. A Fun module.',
+      },
       prototip: {
         once: 'Your opponents are bots whose PnL follows the same live price; Binance where the stream answers.',
-        sonra: 'On the game server: duels and battle royales between real players only, on the live price. Only real players fill a queue or a seat.',
+        sonra: 'On the game server: duels and Battle Royale matches between real players only, on the live price. Only real players fill a queue or a seat.', // #332 · KARAR 121 (c)
       },
       nasil: {
         once: [
@@ -2615,7 +2623,7 @@ export const DUZELTMELER = {
           'Like every Fun module, a match takes the leverage of the keyboard you have equipped, trial keyboards included while they last. Until the game server switches keyboards on for you, every match trades at 1x.',
           'One battery powers a match: 1 gold per 1x of leverage, no H2O, so 1 gold at 1x.',
           'You set each position’s margin from your match balance, one position at a time, with Fun’s costs: fees, price impact, slippage and borrow.',
-          'Rewards today: gold for every match and cosmetics for the royale podium. Design, not in the game yet: the daily board’s H2O and gold.',
+          'Rewards today: gold for every match and cosmetics for the Royale podium. Design, not in the game yet: the daily board’s H2O and gold.',
         ],
       },
       dengeler: {
@@ -4339,7 +4347,7 @@ export const DUZELTMELER = {
     alanlar: {
       nedir: {
         once: 'Gold per match, cosmetics for the royale podium, H2O and gold from the daily board.',
-        sonra: 'Gold for every match and cosmetics for the royale podium. Design, not in the game yet: H2O and gold from the daily board.',
+        sonra: 'Gold for every match and cosmetics for the Royale podium. Design, not in the game yet: H2O and gold from the daily board.',
       },
       nasil: {
         once: [

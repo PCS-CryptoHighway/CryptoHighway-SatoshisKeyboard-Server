@@ -59,7 +59,7 @@
    "kararRef": "Design doc · Forge"
   },
   "forge.keys": {
-   "baslik": "KEYS in the reforge",
+   "baslik": "KEYS in the Reforge",
    "zincir": "on-chain",
    "nedir": "From the Paragon transformation on, every step costs KEYS, a fixed ratio more than the step before.",
    "nasil": [
@@ -89,7 +89,7 @@
    "kararRef": "Design doc · Forge"
   },
   "forge.dice": {
-   "baslik": "Verifiable reforge dice",
+   "baslik": "Verifiable Reforge dice",
    "zincir": "off-chain",
    "nedir": "Nobody can choose the result, the company included.",
    "nasil": [
