@@ -1,4 +1,10 @@
 # DURUM — Server
+## 2026-11-20 · #129 H42 — P09–P18 Train yolları (KARAR 174), bugünkü merdiven değişmez · dal `sk-h42-yol` ← a970c12b · worktree `../Server-h42-yol` · **push yok**
+- **İçerik:** `src/content/sk/train/index.json` KARAR 174 tablosu (6 yol: risk · giriş · spot(+P14) · disiplin P11·P12 · bağlam P09·P10·P17 · akış P18·P16·P15) + dokuz ders dosyasında yalnız `"yol"` (fe8f28a2).
+- **Görünürlük (liste dışı 3 src dosyası, alfa kararı bekler):** `icerik.yukleyici.ts` `yolListelenirMi` / `oyuncuYolu` (kapanış dersi yayında değilse yol oyuncuya yok) · `ilerleme.service.ts` merdiven + bugünün dersi yedeği + kartı · `tur.service.ts` tur kartı `yol` + `?yol=` süzgeci. Gerekçe: yoksa yayındaki P09 kartı listelenmeyen `baglam-yolu`nu gösterirdi.
+- **Kanıt:** `tests/sk/sk-train-icerik.test.ts` 57/57 DB'siz (İ6: dört bağlantı satırı nöbeti; H3–H6 mutantı 4/4 kırmızı) · tsc 0/0.
+- **DB testi: iniş zincirinde:** `bash scripts/test-izole.sh tests/sk/sk-train-icerik.test.ts tests/sk/sk-train-ilerleme.test.ts tests/sk/sk-train-tur.test.ts`.
+
 ## 2026-11-20 · #411 — iOS kökü tek yardımcıda: eski ev dizini kopyası koddan çıktı · dal `sk-411` ← origin/sk a5945225 · worktree `../Server-411` · **push yok**
 - **Ne:** yeni `src/core/ios-koku.ts`: `iosKokuYolu()` (atmaz) + `iosKokunuBul()` (yoksa `IOS_KOKU_YOK`); sıra `CHW_IOS_KOK` → `CRYPTOHIGHWAY_IOS_KOK` → `CHW_IOS_DIR` → kardeş `IOS/` (pre-push `NOBET_IOS`). Bağlanan: `envanter-haritasi.yuzey.ts` (#404 kopyası buraya taşındı, ad dışa verilir) · `ciplak-zincir.yuzey.ts` · `paralel-kulvar.icerik.ts` ×2 · 11 test · `tools/nobet/deneme-ve-dusus-defteri-ayna-uret.ts` (iOS'a yazar → `iosKokunuBul`) · iki `.sh` (aynı sıra, yoksa rc 2).
 - **Kanıt:** tsc 3/3 (`tsconfig`, `.tests`, `.scripts`) 0 · bağlanan 15 nöbet DB'siz **507/507** (değişkensiz, kardeş `IOS/`) · yeni `tests/core/ios-koku.test.ts` 3/3 (sıra mutantı ✕ · eski yol geri ✕).

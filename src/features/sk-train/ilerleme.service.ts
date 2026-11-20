@@ -50,7 +50,7 @@ import { recordActivity } from '../mission/mission.progress.service';
 import { utcGunAnahtari } from '../sk-ilerleme/deneme.rules';
 import type { Dil } from '../sk-ilerleme/ilerleme.metin.tr';
 import { etkinSeri } from '../sk-ilerleme/seri.service';
-import { trainIcerigi, type TrainIcerigi } from './icerik.yukleyici';
+import { oyuncuYolu, trainIcerigi, yolListelenirMi, type TrainIcerigi } from './icerik.yukleyici';
 import { bitenDeneyimMi } from './kalip.arayuz';
 import { kartAdimi, kartAkisi, kartAkisKapsami, kartAynaYeri, kartBolgesi, kartItkisi, kartMumSecimi, kartOkumasi, kartTahmini, kartYaymasi, sunucuAcarMi, trainKalipKaydi } from './kalip.kayit';
 import { P02TeklifSemasi, girisGecikmesiMs, kisiselSureOzeti } from './kalip/sinyal-seferi';
@@ -251,6 +251,9 @@ export function yolMerdiveni(
 ): YolDto[] {
   const sirali = [...icerik.manifest.yollar].sort((a, b) => a.sira - b.sira);
   return sirali.flatMap((y, i) => {
+    // KARAR 174: kapanış dersi `yayinda` olmayan yol oyuncuya listelenmez (yarım yol
+    // görünmez; atama App Store 2.0'ı beklemeden iner, KARAR 149 · 151 korunur).
+    if (!yolListelenirMi(icerik, y.id)) return [];
     const dersler = y.dersler.filter((id) => yayindaMi(icerik, id));
     if (dersler.length === 0) return [];
     const kosul = kilitKosulu(icerik, iz, dil, sirali[i - 1], y);
@@ -372,13 +375,15 @@ async function bugununDersi(uid: string, icerik: TrainIcerigi, iz: OyuncuIzi, di
   const aday =
     acik.map((a) => a.dersId).find((id) => yayindaMi(icerik, id)) ??
     yollar.filter((y) => !y.kilitli).flatMap((y) => y.dersler).find((d) => d.oyuncuDurumu === 'acik')?.id ??
-    [...icerik.dersler.values()].find((d) => d.durum === 'yayinda' && d.yol === null && dersDurumu(icerik, iz, ustalik, d.id) === 'acik')?.id;
+    // KARAR 174: yolu oyuncuya listelenmeyen (kapanışı yayında olmayan) yolun yayındaki dersi
+    // de yolsuz ders gibi sayılır — atama bugünkü «bugünün dersi»ni değiştirmez (ör. P09).
+    [...icerik.dersler.values()].find((d) => d.durum === 'yayinda' && oyuncuYolu(icerik, d.yol) === null && dersDurumu(icerik, iz, ustalik, d.id) === 'acik')?.id;
   if (!aday) return null;
   const d = icerik.dersler.get(aday)!;
   const durum = dersDurumu(icerik, iz, ustalik, aday);
   const sure = kalipSuresi(d);
   const akisKapsam = await kartAkisKapsami(trainKalipKaydi().find((k) => k.id === d.kalip), d.sabitler, now.getTime());
-  return dersKarti(d, dil, durum, durum === 'kilitli' ? ustalik.kosul : null, sure !== undefined ? sure : await acikSeferSuresi(uid, aday), akisKapsam);
+  return dersKarti({ ...d, yol: oyuncuYolu(icerik, d.yol) }, dil, durum, durum === 'kilitli' ? ustalik.kosul : null, sure !== undefined ? sure : await acikSeferSuresi(uid, aday), akisKapsam);
 }
 
 /** Açık sinyal penceresi: oyuncunun açık P02 seferi olan derste, penceresi açık ve henüz cevaplanmamış sinyal. */

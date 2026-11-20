@@ -72,7 +72,7 @@ import { TRAIN_VARISI, bekleyenPushuIptalEt, bildir, turOlayiAnahtari, type Trai
 import { redisCanliFiyat, sembolTabani, sonIslemFiyati, type CanliFiyatKaynagi } from './canli.fiyat';
 import { binancePerpKaynagi, markAraligi, perpGirdisi, perpIslemMumKaynagi, type PerpKaynagi } from './perp.kaynak';
 import { P15_KAYNAK_ONEKI, perpSonIslemFiyati } from './p15.perp';
-import { trainIcerigi, type TrainIcerigi } from './icerik.yukleyici';
+import { oyuncuYolu, trainIcerigi, type TrainIcerigi } from './icerik.yukleyici';
 import { ustalikDurumu } from './ilerleme.service';
 import { kartAdimi, kartAkisi, kartAkisKapsami, kartAynaYeri, kartBolgesi, kartItkisi, kartMumSecimi, kartOkumasi, kartTahmini, kartYaymasi, sunucuAcarMi, trainKalipKaydi } from './kalip.kayit';
 import type { CumleSatiri } from './sonuc.cumlesi';
@@ -1014,7 +1014,7 @@ export class TurServisi implements HatServisi {
       vaat: ders.metin[dil].vaat,
       kalip: ders.kalip,
       tur: ders.tur,
-      yol: ders.yol,
+      yol: oyuncuYolu(this.o.icerik(), ders.yol), // KARAR 174: listelenmeyen yol oyuncuya gitmez
       // KARAR 39: null → kart süresi yok · Z1: parçalı kalıpta süre `yayma`da
       sure: tanim.hedefTur === null || yayma !== null || turSuresi !== null || okuma !== null || bolge !== null || tahmin !== null || mumSecimi !== null || adim !== null || akis !== null ? null : { aralik: tanim.aralik, tur: tanim.hedefTur },
       yayma,
@@ -1059,7 +1059,7 @@ export class TurServisi implements HatServisi {
     const ozet = await this.seferOzeti(userId);
     const kilit = this.ustalikKilidi(ozet);
     const oynanabilir = this.sirali()
-      .filter((d) => !yol || d.yol === yol)
+      .filter((d) => !yol || oyuncuYolu(this.o.icerik(), d.yol) === yol) // KARAR 174: listelenmeyen yol süzülemez
       .map((d) => this.oynanabilir(d.id))
       .filter((o): o is OynanabilirDers => !!o);
     // X20: yalnız kancası olan kalıp (P15) okur; kanca kendi 1 sn belleğiyle Redis'e en çok 2 okuma bindirir.
