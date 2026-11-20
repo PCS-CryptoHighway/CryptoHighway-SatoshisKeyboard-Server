@@ -65,10 +65,6 @@ import { consumeUserItemByCode } from '../user/item/user.item.service';
 import { dolardanP1x } from '../sk-cekirdek/para.rules';
 import { streakOf } from '../sk-arena/arcade.rules';
 import { yayinla } from '../sk/sk.yayin';
-import { bayrakAcikMi } from '../sk/sk.service';
-import { SK_KESIM_BAYRAGI } from '../sk-kesim/kesim.route';
-import { acik as kesimKulvariAcik } from '../sk-kesim/kesim.kaynak';
-import { kulvarOnizleme, siralamaYap } from '../sk-kesim/kesim.rules';
 import {
   ARCADE_CAGRI_MS,
   ARCADE_GIRIS_GOLD,
@@ -251,13 +247,6 @@ export interface ArcadeBoardSatiri {
   profit: number;
   rounds: number;
   you: boolean;
-  /**
-   * #272 · o sıranın kesim ödülü — `/sk/boards?lane=arcade` ile AYNI tek kaynak
-   * (`kulvarOnizleme('arcade', rank)`; KARAR 76 b, Blok 87). Yalnız kesim bayrağı
-   * (`SK_CUTOFF_ENABLED`) açık VE arcade kulvarı açıkken dolu; öteki durumda
-   * `null` (uydurma değer yok). Anahtar her zaman vardır (sözleşme kümesi sabit).
-   */
-  reward: { key: number; h2o: number; gold: number } | null;
 }
 export interface ArcadeBoard {
   window: 'today';
@@ -835,17 +824,10 @@ export async function board(uid: string, kaynak: ArcadeFiyatKaynagi, now: Date =
   });
   const karlar = new Map<string, number[]>();
   for (const g of girisler) karlar.set(g.userId, [...(karlar.get(g.userId) ?? []), g.profit ?? 0]);
-  // #272: sıra kesimin `siralamaYap`ı ile (skor azalan, eşitlikte userId kod
-  // noktası artan) — eskiden `localeCompare` idi ve kesimin `<` karşılaştırmasından
-  // ayrışabiliyordu (ör. büyük/küçük harf) → tahtadaki sıra ile ödenen sıra farklı olurdu.
-  const turSayisi = new Map([...karlar].map(([userId, l]) => [userId, l.length]));
-  const sirali = siralamaYap([...karlar].map(([userId, l]) => ({ userId, score: arcadeKarToplami(l) }))).map((t) => ({
-    userId: t.userId,
-    profit: t.score,
-    rounds: turSayisi.get(t.userId) ?? 0,
-    rank: t.rank,
-  }));
-  const odulVar = (await bayrakAcikMi(SK_KESIM_BAYRAGI)) && (await kesimKulvariAcik('arcade')) !== undefined;
+  const sirali = [...karlar]
+    .map(([userId, l]) => ({ userId, profit: arcadeKarToplami(l), rounds: l.length }))
+    .sort((a, b) => b.profit - a.profit || a.userId.localeCompare(b.userId))
+    .map((t, i) => ({ ...t, rank: i + 1 }));
 
   const gorunen = sirali.slice(0, BOARD_SATIR);
   const benim = sirali.find((t) => t.userId === uid) ?? null;
@@ -859,7 +841,6 @@ export async function board(uid: string, kaynak: ArcadeFiyatKaynagi, now: Date =
     profit: t.profit,
     rounds: t.rounds,
     you: t.userId === uid,
-    reward: odulVar ? kulvarOnizleme('arcade', t.rank) : null,
   });
   return {
     window: 'today',
