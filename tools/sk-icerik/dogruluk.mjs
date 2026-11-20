@@ -432,7 +432,7 @@ export const DUZELTMELER = {
 
   // ── M1-D S1-c (2026-09-27): terminal sunucuda KURULDU → metin koda uyar ──
   'terminal.feed': {
-    kod: 'binance.service.ts (trade akışı, 500 ms flush, kopunca 5·10·20·40·60 s artan bekleme, `binanceYenidenBaglanmaMs`) · terminal.fiyat.ts + terminal.gozcu.ts (TAZE_MS 5 s: OFFLINE’da tetik yok, açılış/kapanış 409 PRICE_OFFLINE; geri gelince o anki tik) · not §4.5 (istemci 5 s tek sayı, CONNECTING ≤ 8 s; IN-GAME fiyat YOK)',
+    kod: 'binance.service.ts (trade akışı, 500 ms flush, kopunca 5·10·20·40·60 s artan bekleme ±%30 jitter, `yenidenBaglanmaGecikmesi`; 418/429 → max(Retry-After, 60 s), en çok 24 sa) · terminal.fiyat.ts + terminal.gozcu.ts (TAZE_MS 5 s: OFFLINE’da tetik yok, açılış/kapanış 409 PRICE_OFFLINE; geri gelince o anki tik) · not §4.5 (istemci 5 s tek sayı, CONNECTING ≤ 8 s; IN-GAME fiyat YOK)',
     alanlar: {
       baslik: { once: 'LIVE and IN-GAME prices', sonra: 'LIVE and OFFLINE prices' },
       nasil: {
@@ -445,7 +445,7 @@ export const DUZELTMELER = {
         sonra: [
           'LIVE: each trade on Binance’s free public stream updates the price within milliseconds.',
           'The game server holds the Binance connection and sends each fresh price to the app; nothing on your device talks to Binance.',
-          'CONNECTING waits up to 8 seconds for the first price. OFFLINE: the last price is more than 5 seconds old. Nothing is invented; the server reconnects after 5 seconds, and each failed try doubles the wait, up to 60 seconds.',
+          'CONNECTING waits up to 8 seconds for the first price. OFFLINE: the last price is more than 5 seconds old. Nothing is invented; the server reconnects after about 5 seconds, and each failed try roughly doubles the wait, up to 60 seconds. If Binance temporarily blocks the connection, the server waits at least 60 seconds, longer if Binance asks, up to 24 hours.',
           'While OFFLINE your position is frozen: no trigger fires, and opening or closing is refused. When LIVE returns, triggers check that moment’s price; the gap isn’t replayed.',
         ],
       },

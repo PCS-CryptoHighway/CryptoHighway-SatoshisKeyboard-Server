@@ -32,7 +32,7 @@ import { join } from 'path';
 import { DEMO, MARKET_BY_ID, SK_UCRET_BPS } from '../../src/features/sk-cekirdek/sk.config';
 import { kaldiracMetni } from '../../src/features/sk-cekirdek/sayi.rules';
 import { TAZE_MS } from '../../src/features/sk-terminal/terminal.fiyat';
-import { binanceYenidenBaglanmaMs } from '../../src/features/market/binance.service';
+import { RETRY_AFTER_TAVAN_MS, YENIDEN_JITTER, binanceYenidenBaglanmaMs, yenidenBaglanmaGecikmesi } from '../../src/features/market/binance.service';
 import { IMZA_SURUMU } from '../../src/features/sk-terminal/terminal.imza';
 import { FUN_KALDIRACI, TERMINAL_PAZARLARI, funBataryasi } from '../../src/features/sk-terminal/terminal.rules';
 
@@ -87,8 +87,17 @@ describe('terminal ⓘ koda uyar', () => {
     expect(dizi.filter(x => x === tavan).length).toBeGreaterThan(1);
     const en2 = EN['terminal.feed'].nasil[2];
     const tr2 = TR['terminal.feed'].nasil[2];
-    expect(en2).toContain(`the server reconnects after ${ilk} seconds, and each failed try doubles the wait, up to ${tavan} seconds.`);
-    expect(tr2).toContain(`sunucu ${ilk} saniye sonra yeniden bağlanır, her başarısız denemede bekleme iki katına çıkar ve en çok ${tavan} saniye olur.`);
+    // #415 · #182 jitter (±YENIDEN_JITTER) «yaklaşık / aşağı yukarı» der; 418/429 bekleyişi
+    // max(Retry-After, tavan) en çok RETRY_AFTER_TAVAN_MS. Sayılar koddan; jitter 0 olursa «about» yalan.
+    expect(YENIDEN_JITTER).toBeGreaterThan(0);
+    expect([yenidenBaglanmaGecikmesi(0, null, 0), yenidenBaglanmaGecikmesi(0, null, 0.999999)]).toEqual([ilk * 1000 * (1 - YENIDEN_JITTER), ilk * 1000 * (1 + YENIDEN_JITTER)]);
+    const saat = RETRY_AFTER_TAVAN_MS / 3_600_000;
+    expect(yenidenBaglanmaGecikmesi(0, { status: 429, retryAfterMs: 1 }, 0.5)).toBe(tavan * 1000); // en az tavan
+    expect(yenidenBaglanmaGecikmesi(0, { status: 418, retryAfterMs: 9e15 }, 0.5)).toBe(RETRY_AFTER_TAVAN_MS); // en çok 24 sa
+    expect(en2).toContain(`the server reconnects after about ${ilk} seconds, and each failed try roughly doubles the wait, up to ${tavan} seconds.`);
+    expect(en2).toContain(`If Binance temporarily blocks the connection, the server waits at least ${tavan} seconds, longer if Binance asks, up to ${saat} hours.`);
+    expect(tr2).toContain(`sunucu yaklaşık ${ilk} saniye sonra yeniden bağlanır, her başarısız denemede bekleme aşağı yukarı iki katına çıkar ve en çok ${tavan} saniye olur.`);
+    expect(tr2).toContain(`Binance bağlantıyı geçici olarak engellerse sunucu en az ${tavan} saniye bekler; Binance daha uzun isterse o kadar, en çok ${saat} saat.`);
     expect(en2).not.toMatch(/reconnects every/);
     expect(tr2).not.toMatch(/saniyede bir yeniden/);
   });
