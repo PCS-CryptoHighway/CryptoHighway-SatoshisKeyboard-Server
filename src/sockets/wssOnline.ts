@@ -420,6 +420,13 @@ export function initWebSocketServer(wss: WebSocketServer) {
   wsNabziKur(wss);
 
   wss.on('connection', async (ws: AuthedSocket, req) => {
+    // #413 · `close` işleyicisi aşağıda (await'lerden SONRA) kuruluyor; auth / sAdd / anlık
+    // görüntü beklenirken kapanan soketin `close`u kaçar → `clients`'ta ölü kayıt + online
+    // kümesinde hayalet kalırdı. Erken kapanış İLK await'ten önce yakalanır, kayıttan önce elenir.
+    let erkenKapandi = false;
+    ws.once('close', () => {
+      erkenKapandi = true;
+    });
     const { query } = parse(req.url!, true);
     const token = query.token as string;
     if (!token) {
@@ -466,6 +473,16 @@ export function initWebSocketServer(wss: WebSocketServer) {
     // iOS tarafında "sessionReplaced" mesajı alındığında reconnect tetiklenmemeli
     // (normal bir tab/session değişimi). close(4000) tek başına geldiğinde
     // iOS bunu network hatası sanıp reconnect loop'a giriyordu (C332→C334→C335...).
+    // #413 · son await'ten sonra, get/set'ten önce (arada await yok): soket bu arada kapandıysa
+    // kaydetme. Aynı kullanıcının başka canlı soketi yoksa online kümesi/izleme kayıtları da gider.
+    if (erkenKapandi || ws.readyState !== WebSocket.OPEN) {
+      clearAuthExpiryTimers(ws);
+      const baskaCanli = clients.get(userId);
+      logger.info(`WS closed before registration: ${userId}`);
+      await kapanistaTemizle(userId, !baskaCanli);
+      return;
+    }
+
     const existing = clients.get(userId);
     if (existing && existing.ws !== ws) {
       try {
