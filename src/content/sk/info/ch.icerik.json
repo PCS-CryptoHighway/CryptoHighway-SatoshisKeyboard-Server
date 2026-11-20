@@ -165,7 +165,7 @@
     "Barter: item-for-item offers between friends, with no money and 30 minutes to agree.",
     "The game's own shop is CARAVAN · OFFICIAL, at fixed gold prices. Design, not in the game yet: Silkroad merchants' shops."
    ],
-   "prototip": "Listings and bids are real players' orders on the game server; no system seller and no invented offer.",
+   "prototip": "Listings and bids are real players' orders on the game server.",
    "kararRef": "store.item.service.ts:350-363,505-557 (GET /store/items en ucuz satış + adet; bid = BUY LIMIT; kendi ilanına teklif yok) · market.deployment.route.ts GET/DELETE /marketplace/deployments · barter.service.ts BARTER_OMUR_DK 30 (yalnız arkadaş) · app.ts:116,301-304 (LFA_ONLY_LAUNCH: /offers · /trades kapalı) · caravan-official.katalog.ts · \"Silkroad merchants\" sunucuda YOK"
   },
   "ch.activity.dailyop": {

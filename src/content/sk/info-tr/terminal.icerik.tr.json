@@ -11,7 +11,7 @@
     "Girişin düz çizgi; likidasyon ve kâr al kesik; zarar durdur ve izleyen stop noktalıdır.",
     "Yükselen mumlar soğuk mavi, düşenler köz. Hiçbir yerde yeşil yok."
    ],
-   "prototip": "Binance'in bir dakikalık geçmişi ve canlı işlem akışı, ikisi de oyun sunucusunun okuduğu hâliyle; çizim TradingView'ın açık kaynaklı Lightweight Charts'ıyla. Akış durunca fiyat ÇEVRİMDIŞI görünür ve hiçbir mum uydurulmaz.",
+   "prototip": "Binance'in bir dakikalık geçmişi ve canlı işlem akışı, ikisi de oyun sunucusunun okuduğu hâliyle; çizim TradingView'ın açık kaynaklı Lightweight Charts'ıyla. Akış durunca fiyat ÇEVRİMDIŞI görünür.",
    "dengeler": [
     "Binance fiyatları zincirde doğrulanamaz."
    ]
@@ -31,8 +31,8 @@
    "nasil": [
     "CANLI: Binance'in ücretsiz açık akışındaki her işlem fiyatı milisaniyeler içinde günceller.",
     "Binance bağlantısını oyun sunucusu tutar ve her taze fiyatı uygulamaya yollar; cihazındaki hiçbir şey Binance'e bağlanmaz.",
-    "BAĞLANIYOR ilk fiyat için en çok 8 saniye bekler. ÇEVRİMDIŞI: son fiyat 5 saniyeden eski. Hiçbir şey uydurulmaz; sunucu yaklaşık 5 saniye sonra yeniden bağlanır, her başarısız denemede bekleme aşağı yukarı iki katına çıkar ve en çok 60 saniye olur. Binance bağlantıyı geçici olarak engellerse sunucu en az 60 saniye bekler; Binance daha uzun isterse o kadar, en çok 24 saat.",
-    "ÇEVRİMDIŞI iken pozisyonun donar: tetik çalışmaz, açma ve kapatma reddedilir. CANLI dönünce tetikler o anın fiyatına bakar; aradaki boşluk yeniden oynatılmaz."
+    "BAĞLANIYOR ilk fiyat için en çok 8 saniye bekler. ÇEVRİMDIŞI: son fiyat 5 saniyeden eski. Sunucu yaklaşık 5 saniye sonra yeniden bağlanır, her başarısız denemede bekleme aşağı yukarı iki katına çıkar ve en çok 60 saniye olur. Binance bağlantıyı geçici olarak engellerse sunucu en az 60 saniye bekler; Binance daha uzun isterse o kadar, en çok 24 saat.",
+    "ÇEVRİMDIŞI iken pozisyonun donar: tetik çalışmaz, açma ve kapatma reddedilir. CANLI dönünce tetikler yalnız o anın fiyatına bakar."
    ],
    "prototip": "BTC, ETH, SOL ve JUP için Binance'in canlı işlem akışı; oyun sunucusu 500 ms'de bir okur. 5 saniyeden eski fiyat hiç kullanılmaz; oyun içi yedek fiyat yoktur.",
    "dengeler": [

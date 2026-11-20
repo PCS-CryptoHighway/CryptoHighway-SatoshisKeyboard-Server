@@ -222,7 +222,7 @@ export const DUZELTMELER = {
         once: 'Bitcoin price from Binance. The other players are in-game bots. Gold amounts are in-game values.',
         sonra:
           'Bitcoin price from Binance’s live trade stream; with no fresh price the keys wait. ' +
-          'Everyone on the board is a real player; none are invented. Gold amounts are in-game values.',
+          'Everyone on the board is a real player. Gold amounts are in-game values.',
       },
     },
   },
@@ -307,7 +307,7 @@ export const DUZELTMELER = {
         once: '1,800 in-game strikers (60% of the 3,000 players live): the same Bitcoin move over a random slice of the minute plus noise, computed in a Web Worker.',
         sonra:
           'Computed on the game server from other real players’ settled strikes in the last 24 hours. ' +
-          'If nobody else struck, it says so; no players are invented.',
+          'If nobody else struck, it says so.',
       },
     },
   },
@@ -371,7 +371,7 @@ export const DUZELTMELER = {
       },
       prototip: {
         once: 'Nothing leaves your browser except public price requests to Binance.',
-        sonra: 'When the feed has no fresh price, the strip says OFFLINE and the keys wait; nothing is invented.',
+        sonra: 'When the feed has no fresh price, the strip says OFFLINE and the keys wait.',
       },
       dengeler: {
         once: [
@@ -396,7 +396,7 @@ export const DUZELTMELER = {
         sonra: [
           'Source: Binance aggregated trade stream btcusdt@aggTrade.',
           'The game server holds the Binance connection and sends every fresh price to the app over its own websocket; no API key, nothing on your device talks to Binance.',
-          'No BTC price for 15 s, or a dropped connection, switches the screen to OFFLINE; nothing is invented. The First Strike keys wait until a fresh price is back.',
+          'No BTC price for 15 s, or a dropped connection, switches the screen to OFFLINE. The First Strike keys wait until a fresh price is back.',
         ],
       },
       prototip: {
@@ -445,8 +445,8 @@ export const DUZELTMELER = {
         sonra: [
           'LIVE: each trade on Binance’s free public stream updates the price within milliseconds.',
           'The game server holds the Binance connection and sends each fresh price to the app; nothing on your device talks to Binance.',
-          'CONNECTING waits up to 8 seconds for the first price. OFFLINE: the last price is more than 5 seconds old. Nothing is invented; the server reconnects after about 5 seconds, and each failed try roughly doubles the wait, up to 60 seconds. If Binance temporarily blocks the connection, the server waits at least 60 seconds, longer if Binance asks, up to 24 hours.',
-          'While OFFLINE your position is frozen: no trigger fires, and opening or closing is refused. When LIVE returns, triggers check that moment’s price; the gap isn’t replayed.',
+          'CONNECTING waits up to 8 seconds for the first price. OFFLINE: the last price is more than 5 seconds old. The server reconnects after about 5 seconds, and each failed try roughly doubles the wait, up to 60 seconds. If Binance temporarily blocks the connection, the server waits at least 60 seconds, longer if Binance asks, up to 24 hours.',
+          'While OFFLINE your position is frozen: no trigger fires, and opening or closing is refused. When LIVE returns, triggers check only that moment’s price.',
         ],
       },
       prototip: {
@@ -517,7 +517,7 @@ export const DUZELTMELER = {
       },
       prototip: {
         once: 'Binance public klines and aggTrade stream, drawn with TradingView’s open-source Lightweight Charts. OFFLINE if Binance is unreachable; no history is invented.',
-        sonra: 'Binance’s one-minute history and live trade stream, both as the game server reads them, drawn with TradingView’s open-source Lightweight Charts. When the stream stops, the price shows OFFLINE and no candle is invented.', // Onay 282 (komşu)
+        sonra: 'Binance’s one-minute history and live trade stream, both as the game server reads them, drawn with TradingView’s open-source Lightweight Charts. When the stream stops, the price shows OFFLINE.', // Onay 282 (komşu)
       },
     },
   },
@@ -1716,7 +1716,7 @@ export const DUZELTMELER = {
           'Later rewards arrive in full, apart from the 1 KEYS shield if you hold Satoshi’s Keyboard.',
         ],
         sonra: [
-          'Market prices come live from the exchange; when a price can’t be read, the game shows OFFLINE and invents nothing.',
+          'Market prices come live from the exchange; when a price can’t be read, the game shows OFFLINE.',
           'Every position and every balance in the game is virtual.',
           'Virtual dollars are never sold, not even in the Store.',
         ],
@@ -2593,7 +2593,7 @@ export const DUZELTMELER = {
     alanlar: {
       prototip: {
         once: 'In-game players talk about the live market, the modules and your trades. Your messages stay in this browser.',
-        sonra: 'Fun chat isn’t in the game yet, and no players are invented to fill it. This page describes the design.',
+        sonra: 'Fun chat isn’t in the game yet. This page describes the design.',
       },
     },
   },
@@ -2760,7 +2760,7 @@ export const DUZELTMELER = {
     alanlar: {
       prototip: {
         once: 'In-game players hold a position for up to 12 minutes; its entry is fixed the first time you see it.',
-        sonra: 'The live positions board, following and copying aren’t in the game yet, and no players are invented. This page describes the design.',
+        sonra: 'The live positions board, following and copying aren’t in the game yet. This page describes the design.',
       },
     },
   },
@@ -2842,7 +2842,7 @@ export const DUZELTMELER = {
     alanlar: {
       prototip: {
         once: 'An in-game history before you arrived, fixed to the day you connected a wallet, plus every handoff you take part in.',
-        sonra: 'Only real handoffs on the game server, newest first; no history is invented before you arrived. Until the first handoff the record is empty.',
+        sonra: 'Only real handoffs on the game server, newest first. Until the first handoff the record is empty.',
       },
     },
   },
@@ -2896,7 +2896,7 @@ export const DUZELTMELER = {
       },
       prototip: {
         once: '47 seeded Primal Ancient Legendary owners whose streaks break on fixed in-game days; your seat uses your own Daily Streak.',
-        sonra: 'No invented owners: the real owners with the longest live Daily Streak sit, and a streak whose last action was before yesterday counts as broken. The council is recorded every day at 00:05 UTC, so a seat change shows on the day it happened.',
+        sonra: 'The real owners with the longest live Daily Streak sit, and a streak whose last action was before yesterday counts as broken. The council is recorded every day at 00:05 UTC, so a seat change shows on the day it happened.',
       },
     },
   },
@@ -3595,7 +3595,7 @@ export const DUZELTMELER = {
       },
       prototip: {
         once: 'IN-GAME DATA: positions and wallet addresses are generated; they liquidate against live Binance prices.',
-        sonra: 'Only real players’ positions, from the game server; nothing is invented and no wallet address is shown. When no one holds a big position, the panel says so and shows no numbers.',
+        sonra: 'Only real players’ positions, from the game server; no wallet address is shown. When no one holds a big position, the panel says so and shows no numbers.',
       },
     },
   },
@@ -3625,7 +3625,7 @@ export const DUZELTMELER = {
       },
       prototip: {
         once: 'In-game figures from a seeded model and in-game addresses.',
-        sonra: 'Figures come only from the game server’s ledger; nothing is invented and no address is shown. Today is still filling in; a day is written once it closes at 00:00 UTC.',
+        sonra: 'Figures come only from the game server’s ledger; no address is shown. Today is still filling in; a day is written once it closes at 00:00 UTC.',
       },
     },
   },
@@ -3896,7 +3896,7 @@ export const DUZELTMELER = {
       },
       "prototip": {
             "once": "The crowd, its market makers and its whales are generated in-game from the world seed.",
-            "sonra": "Game server, real players only: the order book holds real limit orders, the tape shows real trades, whale alarms are the biggest real trades. No invented crowd, market maker or whale."
+            "sonra": "Game server, real players only: the order book holds real limit orders, the tape shows real trades, whale alarms show the biggest real trades."
       }
 },
   },
@@ -3985,7 +3985,7 @@ export const DUZELTMELER = {
                   "A BUY order reserves price × size in virtual dollars; a SELL order sets the tokens aside from your bag.",
                   "Fills happen at the resting order’s price, first by price, then by time. Your order never fills against your own.",
                   "What isn’t filled rests on the book until you cancel it; cancelling returns the reserve or the tokens.",
-                  "No depth is invented: if nobody has placed an order, both sides are empty. Eight levels are shown.",
+                  "Depth comes only from resting orders: if nobody has placed an order, both sides are empty. Eight levels are shown.",
                   "No trading fee on the book (in-game rule): the spread and your own impact are the cost."
             ]
       },
@@ -4057,13 +4057,13 @@ export const DUZELTMELER = {
             "sonra": [
                   "Every real trade that moves the price is recorded with its size and the price before and after.",
                   "The alarm lists up to five of the largest, newest first on ties, without names.",
-                  "No pump, dump or whale is invented: if nobody traded big, the list is empty.",
+                  "Pumps, dumps and whales come only from real trades: if nobody traded big, the list is empty.",
                   "Your own big trades appear too — the record is the same for everyone."
             ]
       },
       "prototip": {
             "once": "In-game crowd: at most one big push per instrument every five minutes, decided by the world seed.",
-            "sonra": "Game server: ranked from the real impact records; no threshold is invented."
+            "sonra": "Game server: ranked from the real impact records."
       }
 },
   },
@@ -4243,7 +4243,7 @@ export const DUZELTMELER = {
       },
       "prototip": {
             "once": "Without protection 1 to 3 snipers buy every 5 seconds for the first 15 seconds; with it, each of those 5-second steps has a 30% chance of one.",
-            "sonra": "Game server: the fee schedule is the same; no sniper is invented."
+            "sonra": "Game server: the fee schedule is the same."
       }
 },
   },

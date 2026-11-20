@@ -103,7 +103,7 @@
    "baslik": "Canlı veri, sanal $",
    "nedir": "Fiyatlar canlı; para sanal.",
    "nasil": [
-    "Piyasa fiyatları borsadan canlı gelir; fiyat okunamazsa oyun ÇEVRİMDIŞI gösterir, hiçbir şey uydurmaz.",
+    "Piyasa fiyatları borsadan canlı gelir; fiyat okunamazsa oyun ÇEVRİMDIŞI gösterir.",
     "Oyundaki her pozisyon ve her bakiye sanaldır.",
     "Sanal dolar asla satılmaz, mağazada bile."
    ],

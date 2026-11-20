@@ -11,7 +11,7 @@
     "Your entry is a solid line; liquidation and take-profit are dashed; stop-loss and trailing stop are dotted.",
     "Up candles are cool blue, down candles are ember. No green anywhere."
    ],
-   "prototip": "Binance's one-minute history and live trade stream, both as the game server reads them, drawn with TradingView's open-source Lightweight Charts. When the stream stops, the price shows OFFLINE and no candle is invented.",
+   "prototip": "Binance's one-minute history and live trade stream, both as the game server reads them, drawn with TradingView's open-source Lightweight Charts. When the stream stops, the price shows OFFLINE.",
    "urun": "Binance for every market it lists; KEYS, H2O and long-tail tokens are planned from a swap router and have no chart until then.",
    "urunKarari": true,
    "kararRef": "Design doc · Free version, live price",
@@ -39,8 +39,8 @@
    "nasil": [
     "LIVE: each trade on Binance's free public stream updates the price within milliseconds.",
     "The game server holds the Binance connection and sends each fresh price to the app; nothing on your device talks to Binance.",
-    "CONNECTING waits up to 8 seconds for the first price. OFFLINE: the last price is more than 5 seconds old. Nothing is invented; the server reconnects after about 5 seconds, and each failed try roughly doubles the wait, up to 60 seconds. If Binance temporarily blocks the connection, the server waits at least 60 seconds, longer if Binance asks, up to 24 hours.",
-    "While OFFLINE your position is frozen: no trigger fires, and opening or closing is refused. When LIVE returns, triggers check that moment's price; the gap isn't replayed."
+    "CONNECTING waits up to 8 seconds for the first price. OFFLINE: the last price is more than 5 seconds old. The server reconnects after about 5 seconds, and each failed try roughly doubles the wait, up to 60 seconds. If Binance temporarily blocks the connection, the server waits at least 60 seconds, longer if Binance asks, up to 24 hours.",
+    "While OFFLINE your position is frozen: no trigger fires, and opening or closing is refused. When LIVE returns, triggers check only that moment's price."
    ],
    "prototip": "Binance's live trade stream for BTC, ETH, SOL and JUP, read by the game server every 500 ms. A price older than 5 seconds is never used; there is no in-game stand-in price.",
    "urun": "Binance's free websocket for everything Binance lists; KEYS, H2O and long-tail tokens are planned from a swap router. If no Binance trade arrives for 5 seconds, the price shows OFFLINE and opening or closing waits: there is no fallback source.",

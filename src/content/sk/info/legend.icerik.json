@@ -78,7 +78,7 @@
     "A new keeper adds a line; no line is ever removed.",
     "The number is the keeper's permanent title, like “Keeper No. 7”."
    ],
-   "prototip": "Only real handoffs on the game server, newest first; no history is invented before you arrived. Until the first handoff the record is empty.",
+   "prototip": "Only real handoffs on the game server, newest first. Until the first handoff the record is empty.",
    "urun": "Design, not in the game yet: a permanent on-chain record of the keyboard's history.",
    "urunKarari": true,
    "kararRef": "Design doc · Satoshi's Keyboard and Satoshi's Keys"

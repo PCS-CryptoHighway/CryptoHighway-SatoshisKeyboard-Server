@@ -11,7 +11,7 @@
     "Kapanan her gün oyun sunucusunun anahtarıyla imzalanır; işlem kaydını imzalayan anahtarla aynı. Tasarım, henüz oyunda değil: her rakamın kendi zincir adresini göstermesi.",
     "Zayıf günler görünür kalır: sessiz gün sıfır gösterir; Arcade günü havuzun geri ödenen payını gösterir, kazanan tarafı kimse seçmediyse %100'ün altında."
    ],
-   "prototip": "Rakamlar yalnız oyun sunucusunun defterinden gelir; hiçbir şey uydurulmaz ve adres gösterilmez. Bugün hâlâ doluyor; bir gün 00:00 UTC'de kapanınca yazılır.",
+   "prototip": "Rakamlar yalnız oyun sunucusunun defterinden gelir; adres gösterilmez. Bugün hâlâ doluyor; bir gün 00:00 UTC'de kapanınca yazılır.",
    "dengeler": [
     "Şirketin zayıf günleri herkese görünür."
    ]

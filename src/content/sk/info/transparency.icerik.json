@@ -11,7 +11,7 @@
     "Each closed day is signed with the game server's key, the same key that signs your trade log. Design, not in the game yet: every figure pointing to its on-chain address.",
     "Weak days stay visible: a quiet day shows zero, and an Arcade day shows the share of the pool paid back, below 100% when no one picked the winning side."
    ],
-   "prototip": "Figures come only from the game server's ledger; nothing is invented and no address is shown. Today is still filling in; a day is written once it closes at 00:00 UTC.",
+   "prototip": "Figures come only from the game server's ledger; no address is shown. Today is still filling in; a day is written once it closes at 00:00 UTC.",
    "urun": "Read directly from Solana accounts.",
    "urunKarari": true,
    "kararRef": "Design doc · KEYS distribution and buyback (transparency panel)",

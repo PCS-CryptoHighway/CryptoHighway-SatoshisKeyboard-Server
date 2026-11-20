@@ -17,7 +17,7 @@
     "If that history can't be read either, the round is VOID: it stays in your ledger and counts for nothing.",
     "No gold or badge is paid for a Train round, campaign or path: no amount has been decided."
    ],
-   "prototip": "The game server runs every round, fee and result, even while you are away; your phone only shows them. Prices come live from Binance, and no candle is invented.",
+   "prototip": "The game server runs every round, fee and result, even while you are away; your phone only shows them. Prices come live from Binance.",
    "dengeler": [
     "Live candles set the pace: a round can take hours and a campaign days.",
     "No hit rate is promised. The result is whatever the market does."
@@ -210,7 +210,7 @@
     "Pick the plan you would commit to. Both still go on.",
     "All-now buys everything at the live price. Spread buys slice 1 now, the rest on schedule, each at the live price of that moment.",
     "Every fill pays a 0.1% fee in VIRTUAL $. It is paid from cash, on top of the fill.",
-    "At the end the scorecard compares both. No past-date replays."
+    "At the end the scorecard compares both."
    ],
    "prototip": "Education · VIRTUAL $ · not investment advice.",
    "dengeler": [
@@ -355,7 +355,7 @@
     "Pick the plan you would commit to. Both still go on, at the same live prices.",
     "Every fill pays a 0.1% fee in VIRTUAL $, from cash, on top of the fill. A step with no buy pays no fee.",
     "If the connection is down at a step, the fill waits and is taken from the exchange's own record of that minute. If that record never comes, the step is marked VOID and stays visible.",
-    "One gap after the last step, the end price is read and the scorecard opens. No past-date replays."
+    "One gap after the last step, the end price is read and the scorecard opens."
    ],
    "prototip": "Education · VIRTUAL $ · not investment advice.",
    "dengeler": [
