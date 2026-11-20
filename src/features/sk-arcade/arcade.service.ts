@@ -66,7 +66,7 @@ import { dolardanP1x } from '../sk-cekirdek/para.rules';
 import { streakOf } from '../sk-arena/arcade.rules';
 import { yayinla } from '../sk/sk.yayin';
 import { bayrakAcikMi } from '../sk/sk.service';
-import { SK_KESIM_BAYRAGI } from '../sk-kesim/kesim.route';
+import { SK_KESIM_BAYRAGI } from '../sk-kesim/kesim.bayrak'; // #272: kesim.route DEĞİL (worker grafiği)
 import { acik as kesimKulvariAcik } from '../sk-kesim/kesim.kaynak';
 import { kulvarOnizleme, siralamaYap } from '../sk-kesim/kesim.rules';
 import {

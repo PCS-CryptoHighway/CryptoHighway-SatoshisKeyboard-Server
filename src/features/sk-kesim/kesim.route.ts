@@ -20,7 +20,7 @@ import {
   sonrakiKesimHandler,
 } from './kesim.controller';
 
-export const SK_KESIM_BAYRAGI = 'SK_CUTOFF_ENABLED';
+export { SK_KESIM_BAYRAGI } from './kesim.bayrak'; // #272: tek tanım, controller'sız modülde
 
 const router = Router();
 
