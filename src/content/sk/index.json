@@ -26,7 +26,7 @@
    "en",
    "tr"
   ],
-  "anahtar": 1964,
+  "anahtar": 1968,
   "grup": {
    "bar": 9,
    "deneme": 22,
@@ -55,7 +55,7 @@
    "caravan": 7,
    "ors": 88,
    "paket": 63,
-   "train": 972
+   "train": 976
   },
   "bekleyen": {
    "tr": []
@@ -3191,6 +3191,42 @@
      "%1$@",
      "%2$@",
      "%3$@"
+    ]
+   },
+   "train:etiket.ucretDogrulanirsa": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:etiket.ucretDolumYok": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:etiket.ucretCikisBekliyor": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:etiket.ucretGercek": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
     ]
    }
   }
