@@ -24,6 +24,32 @@ const FIRE_ACTIVE_SET = "lfa:fire_active_users";
 const fireWatch = createLFAWatchLease("lfa-fire");
 
 /**
+ * #182: tur BİNMEZ (sk-arcade / sk-train `mesgul` emsali) — 100 ms'de kullanıcı
+ * başına sıralı Redis çağrısı yük altında tick'i aşarsa yeni tur öncekinin üstüne
+ * biniyordu. Bayrak `finally` ile bırakılır; atlanan tur sayılır. Combo
+ * aritmetiği DONUK.
+ */
+let fireMesgul = false;
+let fireAtlanan = 0;
+export const lfaFireAtlananTur = () => fireAtlanan;
+
+/** #182: eskiden `// Silent` — hata görünmezdi. Sel olmasın: olay başına dakikada en çok 1 satır. */
+const SESSIZ_UYARI_ARALIGI_MS = 60_000;
+const sonUyari = new Map<string, number>();
+export function lfaFireUyar(olay: string, userId: string | null, err: unknown, simdi: number = Date.now()): void {
+    const son = sonUyari.get(olay) ?? -Infinity;
+    if (simdi - son < SESSIZ_UYARI_ARALIGI_MS) return;
+    sonUyari.set(olay, simdi);
+    logger.warn(olay, { userId, error: String((err as Error)?.message ?? err) });
+}
+/** Yalnız test. */
+export function __lfaFireSifirla(): void {
+    fireMesgul = false;
+    fireAtlanan = 0;
+    sonUyari.clear();
+}
+
+/**
  * Fire Worker — Sadece aktif fire stack'i olan kullanıcıları tarar.
  * Her 100ms'de fire_stacks kadar combo ekler.
  * Sunucu yükü: sadece fire_stacks > 0 olan oyuncular işlenir.
@@ -33,6 +59,12 @@ export const startLFAFireWorker = () => {
 
     // X207: tur `ucustakiIs` ile kayıtlı — kapanış yarıda kesmez; dönen durdurucu yeni turu keser.
     const zamanlayici = setInterval(() => ucustakiIs((async () => {
+        if (fireMesgul) {
+            fireAtlanan++;
+            logger.debug('lfa.fire.tur_atlandi', { atlanan: fireAtlanan });
+            return;
+        }
+        fireMesgul = true;
         try {
             const activeUsers = await redisClient.sMembers(FIRE_ACTIVE_SET);
             if (!activeUsers || activeUsers.length === 0) return;
@@ -43,7 +75,10 @@ export const startLFAFireWorker = () => {
                 await processFireTick(userId, nowMs);
             }
         } catch (err) {
-            // Silent — worker crash etmemeli
+            // Worker crash etmemeli — ama sessiz de değil (#182).
+            lfaFireUyar('lfa.fire.tur_hatasi', null, err);
+        } finally {
+            fireMesgul = false;
         }
     })()), FIRE_TICK_MS);
     return () => clearInterval(zamanlayici);
@@ -102,8 +137,9 @@ async function processFireTick(userId: string, nowMs: number) {
                 score: stale[1] ?? "0",
                 fireStacks: 0,
             })).catch(() => {});
-        } catch {
-            // Silent
+        } catch (err) {
+            // #182: eskiden `// Silent`.
+            lfaFireUyar('lfa.fire.sonme_hatasi', userId, err);
         }
         return;
     }

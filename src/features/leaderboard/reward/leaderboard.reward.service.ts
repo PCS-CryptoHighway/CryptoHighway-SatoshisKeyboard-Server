@@ -24,6 +24,18 @@ import { odulTahtasiDogrula, odulTahtasiMi, odulsuzTahtaOlc } from './odul-tahta
  * (görünür kalır) ve burada `warn` yazılır. Boş harita hüküm değildir;
  * operasyon "ad yok" ile "sorgu yok"u ayırt edebilsin.
  */
+
+/**
+ * #182: ödül günü UTC ile hesaplanır. Eski `setDate(getDate() - n)` yerel saatle
+ * çalışıyordu; sunucu TZ'si yaz saatli bir bölgede olsaydı DST gecesinde UTC
+ * gün kayardı (geri kalan kod UTC).
+ */
+export function odulHedefGunu(now: Date, offsetDays: number): Date {
+  const hedef = new Date(now.getTime());
+  hedef.setUTCDate(now.getUTCDate() - offsetDays);
+  return hedef;
+}
+
 export async function itemAdlari(kodlar: Iterable<string>): Promise<Map<string, string>> {
   const istenen = [...new Set(kodlar)].filter(k => typeof k === 'string' && k.length > 0);
   const harita = new Map<string, string>();
@@ -300,8 +312,7 @@ export const distributeLeaderboardRewards = async (
     const now = new Date();
     // Assuming resolvePeriodDates gives us the *current* period for a given date.
     // So we subtract offsetDays from now.
-    const targetDate = new Date();
-    targetDate.setDate(now.getDate() - offsetDays);
+    const targetDate = odulHedefGunu(now, offsetDays);
 
     // This part might need adjustment based on how resolvePeriodDates is implemented
     // But generally periodStart is the anchor.

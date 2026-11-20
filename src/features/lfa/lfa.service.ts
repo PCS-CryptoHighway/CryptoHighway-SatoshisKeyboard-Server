@@ -216,6 +216,23 @@ const equippedEffectsCache = new Map<
     { effects: EquippedItemEffects; expiresAt: number }
 >();
 const EQUIPPED_CACHE_TTL_MS = 30_000;
+// #182: girişi silen süpürme yoktu (anahtar = userId, süreç ömrünce büyür; pm2 max_memory_restart bütün WS'leri koparır). Dakikalık süpürme (unref) + 50.000 tavanı (en eski giriş atılır).
+export const EQUIPPED_CACHE_TAVANI = 50_000;
+/** `expiresAt <= now` olan girişleri siler. */
+export function __equippedOnbellekSupur(now: number = Date.now()): void {
+    for (const [k, v] of equippedEffectsCache) if (v.expiresAt <= now) equippedEffectsCache.delete(k);
+}
+export const __equippedOnbellekBoyutu = () => equippedEffectsCache.size;
+function equippedOnbellekYaz(userId: string, kayit: { effects: EquippedItemEffects; expiresAt: number }): void {
+    if (!equippedEffectsCache.has(userId) && equippedEffectsCache.size >= EQUIPPED_CACHE_TAVANI) {
+        const enEski = equippedEffectsCache.keys().next().value;
+        if (enEski !== undefined) equippedEffectsCache.delete(enEski);
+    }
+    equippedEffectsCache.set(userId, kayit);
+}
+/** Yalnız test: doğrudan giriş yazar (süpürme/tavan sınaması). */
+export const __equippedOnbellekYaz = equippedOnbellekYaz as (userId: string, kayit: { effects: unknown; expiresAt: number }) => void;
+setInterval(() => __equippedOnbellekSupur(), 60_000).unref?.();
 
 async function getEquippedItemEffectsCached(userId: string): Promise<EquippedItemEffects> {
     const now = Date.now();
@@ -225,7 +242,7 @@ async function getEquippedItemEffectsCached(userId: string): Promise<EquippedIte
     }
 
     const effects = await getEquippedItemEffects(userId);
-    equippedEffectsCache.set(userId, { effects, expiresAt: now + EQUIPPED_CACHE_TTL_MS });
+    equippedOnbellekYaz(userId, { effects, expiresAt: now + EQUIPPED_CACHE_TTL_MS });
     return effects;
 }
 

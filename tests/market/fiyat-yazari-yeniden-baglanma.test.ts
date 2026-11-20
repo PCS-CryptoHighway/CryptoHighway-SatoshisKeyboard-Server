@@ -247,3 +247,119 @@ describe('B · Bekçi — sessiz soketi atar, tek satır alarm', () => {
     expect(hata).not.toHaveBeenCalled();
   });
 });
+
+// ═══ #182 · Binance yeniden bağlanma gecikmesi (saf; tavan 60 sn — alfa kararı 11-19) ═══
+import http from 'http';
+import { AddressInfo } from 'net';
+import {
+  RETRY_AFTER_TAVAN_MS,
+  YENIDEN_JITTER,
+  __binanceAkisDurumuTest,
+  __binanceAkisiniKurTest,
+  retryAfterMs,
+  startBinancePriceStream,
+  stopBinancePriceStream,
+  yenidenBaglanmaGecikmesi,
+} from '../../src/features/market/binance.service';
+
+describe('#182 yenidenBaglanmaGecikmesi (saf)', () => {
+  it('N1 · Retry-After 24 sa ile kıskaçlanır; Node zamanlayıcı sınırını (2^31−1 ms) asla aşmaz', () => {
+    expect(RETRY_AFTER_TAVAN_MS).toBe(86_400_000);
+    expect(yenidenBaglanmaGecikmesi(0, { status: 429, retryAfterMs: 2_147_484_000 }, 0.5)).toBe(86_400_000);
+    expect(yenidenBaglanmaGecikmesi(0, { status: 418, retryAfterMs: 99_999_999_999_000 }, 0.5)).toBe(86_400_000);
+    expect(yenidenBaglanmaGecikmesi(0, { status: 429, retryAfterMs: 259_200_000 }, 0.5)).toBe(86_400_000); // 3 gün → 24 sa
+    expect(yenidenBaglanmaGecikmesi(0, { status: 429, retryAfterMs: 120_000 }, 0.5)).toBe(120_000); // sınır altı aynen
+    expect(yenidenBaglanmaGecikmesi(0, { status: 429, retryAfterMs: null }, 0.5)).toBe(60_000);
+    expect(RETRY_AFTER_TAVAN_MS).toBeLessThan(2 ** 31 - 1);
+  });
+
+  it('jitter yokken (rastgele 0.5) dizi 5 · 10 · 20 · 40 · 60 · 60 sn (X418 tabanı)', () => {
+    expect([0, 1, 2, 3, 4, 5, 9].map((n) => yenidenBaglanmaGecikmesi(n, null, 0.5))).toEqual([5_000, 10_000, 20_000, 40_000, 60_000, 60_000, 60_000]);
+  });
+
+  it('±%30 jitter aralığı; sonuç asla 60 sn tavanını aşmaz', () => {
+    expect(YENIDEN_JITTER).toBe(0.3);
+    expect(yenidenBaglanmaGecikmesi(0, null, 0)).toBe(3_500);
+    expect(yenidenBaglanmaGecikmesi(0, null, 0.999999)).toBe(6_500);
+    expect(yenidenBaglanmaGecikmesi(2, null, 0)).toBe(14_000);
+    expect(yenidenBaglanmaGecikmesi(2, null, 0.999999)).toBe(26_000);
+    for (let n = 0; n < 12; n++) {
+      for (const r of [0, 0.25, 0.5, 0.75, 0.999999]) {
+        const g = yenidenBaglanmaGecikmesi(n, null, r);
+        expect(g).toBeLessThanOrEqual(60_000);
+        expect(g).toBeGreaterThanOrEqual(1_000);
+      }
+    }
+    expect(yenidenBaglanmaGecikmesi(5, null, 0)).toBe(42_000); // tavanda aşağı jitter
+  });
+
+  it('418/429 → max(Retry-After, 60 sn); öteki HTTP durumu normal geri çekilme', () => {
+    expect(yenidenBaglanmaGecikmesi(0, { status: 429, retryAfterMs: null }, 0.5)).toBe(60_000);
+    expect(yenidenBaglanmaGecikmesi(0, { status: 418, retryAfterMs: 120_000 }, 0.5)).toBe(120_000);
+    expect(yenidenBaglanmaGecikmesi(0, { status: 429, retryAfterMs: 5_000 }, 0.5)).toBe(60_000);
+    expect(yenidenBaglanmaGecikmesi(0, { status: 503, retryAfterMs: 120_000 }, 0.5)).toBe(5_000);
+  });
+
+  it('Retry-After: saniye, HTTP tarihi, boş/bozuk', () => {
+    expect(retryAfterMs('120')).toBe(120_000);
+    expect(retryAfterMs(['30'])).toBe(30_000);
+    const simdi = Date.parse('2026-11-19T12:00:00Z');
+    expect(retryAfterMs('Thu, 19 Nov 2026 12:02:00 GMT', simdi)).toBe(120_000);
+    expect(retryAfterMs(undefined)).toBeNull();
+    expect(retryAfterMs('')).toBeNull();
+    expect(retryAfterMs('yarin')).toBeNull();
+  });
+});
+
+// ═══ #182 · 418/429 ÜRETİM BAĞLANTISI (denetçi-2 RET 11afe586 · B7 plan satırı · B8 sonHata · B9 durum kaydı) ═══
+// Yerel HTTP sunucusu el sıkışmayı reddeder; gerçek `ws` + `startBinancePriceStream`. Redis/DB istemez
+// (testi denetçinin ölçüm testinden aynen alındı).
+describe('#182 418/429 üretim yolu (gerçek ws, yerel sunucu)', () => {
+  let sunucu: http.Server;
+  let istek = 0;
+  let durum = 429;
+  let basliklar: Record<string, string> = {};
+  let warn: jest.SpyInstance;
+  const bekle = (kosul: () => boolean, ms: number) =>
+    new Promise<void>((coz, red) => {
+      const bitis = Date.now() + ms;
+      const tur = setInterval(() => {
+        if (kosul()) { clearInterval(tur); coz(); } else if (Date.now() > bitis) { clearInterval(tur); red(new Error('plan yok')); }
+      }, 20);
+    });
+  const planSatiri = () => warn.mock.calls.map((c) => String(c[0])).find((s) => s.includes('Reconnecting in')) ?? '';
+
+  beforeEach(async () => {
+    jest.spyOn(logger, 'info').mockImplementation(() => logger);
+    warn = jest.spyOn(logger, 'warn').mockImplementation(() => logger);
+    jest.spyOn(logger, 'error').mockImplementation(() => logger);
+    istek = 0;
+    sunucu = http.createServer((_q, res) => { istek++; res.writeHead(durum, basliklar); res.end('hayir'); });
+    await new Promise<void>((coz) => sunucu.listen(0, '127.0.0.1', () => coz()));
+    __binanceAkisiniKurTest(`ws://127.0.0.1:${(sunucu.address() as AddressInfo).port}`);
+  });
+  afterEach(async () => {
+    await stopBinancePriceStream();
+    await new Promise<void>((coz) => sunucu.close(() => coz()));
+    __binanceAkisiniKurTest();
+    jest.restoreAllMocks();
+  });
+
+  it('429 + Retry-After: 120 → tek plan, 120 sn; 2 sn içinde ikinci istek yok', async () => {
+    durum = 429; basliklar = { 'Retry-After': '120' };
+    startBinancePriceStream();
+    await bekle(() => __binanceAkisDurumuTest().planli, 5_000);
+    expect(__binanceAkisDurumuTest().soket).toBeNull();
+    expect(planSatiri()).toContain('HTTP 429');
+    expect(planSatiri()).toContain('Reconnecting in 120s');
+    await new Promise((r) => setTimeout(r, 2_000));
+    expect(istek).toBe(1);
+  }, 15_000);
+
+  it('418 başlıksız → 60 sn', async () => {
+    durum = 418; basliklar = {};
+    startBinancePriceStream();
+    await bekle(() => __binanceAkisDurumuTest().planli, 5_000);
+    expect(planSatiri()).toContain('Reconnecting in 60s');
+  }, 15_000);
+});

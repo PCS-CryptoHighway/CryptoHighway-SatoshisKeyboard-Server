@@ -80,6 +80,14 @@ const cronOlcumleri = new Map<string, CronOlcum>();
  * Modül-yerel `Map` süreç ömrü boyunca yaşar; testlerin birbirinin ölçümünü
  * miras almaması için açık bir sıfırlama kapısı gerekir.
  */
+
+/** #182: «dün» UTC ile (eski `setDate(getDate() - 1)` yerel saatleydi; ardından `getUTCDay` okunuyordu). */
+export function dunUtc(bugun: Date): Date {
+  const d = new Date(bugun.getTime());
+  d.setUTCDate(d.getUTCDate() - 1);
+  return d;
+}
+
 export function cronOlcumleriniSifirla(): void {
   cronOlcumleri.clear();
 }
@@ -307,8 +315,7 @@ export const initializeJobs = () => {
       /** Bugün hangi periyotlar dağıtılmalı — tek yerde, tek kere hesaplanır. */
       const periyotlar = (): Array<['DAILY' | 'WEEKLY' | 'MONTHLY', boolean]> => {
         const today = new Date();
-        const yest = new Date(today);
-        yest.setDate(yest.getDate() - 1);
+        const yest = dunUtc(today);
         return [
           ['DAILY', true],
           ['WEEKLY', yest.getUTCDay() === 0],

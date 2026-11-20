@@ -67,11 +67,15 @@ describe('terminal ⓘ koda uyar', () => {
     expect(TR['terminal.feed'].nasil[3]).toMatch(/donar/);
 
     // #389 · X418 sonrası yeniden bağlanma sabit aralık değil, artan bekleme: tek zamanlayıcı
-    // `yenidenBaglanmayiPlanla` gecikmeyi `binanceYenidenBaglanmaMs(deneme)`den alır.
+    // `yenidenBaglanmayiPlanla` gecikmeyi `yenidenBaglanmaGecikmesi(deneme, sonHata, …)`den alır
+    // (#182: jitter + 418/429); onun TABANI `binanceYenidenBaglanmaMs` — söz o diziyi anlatır.
     const kaynak = readFileSync(join(__dirname, '../../src/features/market/binance.service.ts'), 'utf8');
     const plan = kaynak.match(/function yenidenBaglanmayiPlanla\([^)]*\)\s*\{([\s\S]*?)\n\}/);
     expect(plan).not.toBeNull();
-    expect(plan![1]).toMatch(/const gecikme = binanceYenidenBaglanmaMs\(yenidenDeneme\)/);
+    expect(plan![1]).toMatch(/const gecikme = yenidenBaglanmaGecikmesi\(yenidenDeneme, sonHata, /);
+    const hesap = kaynak.match(/export function yenidenBaglanmaGecikmesi\([^)]*\)[^{]*\{([\s\S]*?)\n\}/);
+    expect(hesap).not.toBeNull();
+    expect(hesap![1]).toMatch(/const taban = binanceYenidenBaglanmaMs\(deneme\);/);
     expect(plan![1]).toMatch(/setTimeout\([\s\S]*startBinancePriceStream\(\)[\s\S]*, gecikme\)/);
     expect(kaynak).not.toMatch(/setTimeout\(startBinancePriceStream, \d+\)/);
     const dizi = Array.from({ length: 8 }, (_, n) => binanceYenidenBaglanmaMs(n) / 1000);
