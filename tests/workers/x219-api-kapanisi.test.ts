@@ -99,6 +99,6 @@ describe('X219 · API ortak kapanışı (gerçek sunucu)', () => {
     const kaynak = readFileSync(path.join(__dirname, '../../src/server.ts'), 'utf8');
     expect(kaynak).toMatch(/surecKapanisiKur\(\{/);
     expect(kaynak).toMatch(/\.\.\.apiKapanisIscileri\(server, wss\)/);
-    for (const ad of ['cron', 'binance', 'liquidationWatcher', 'redis.subscriber', 'redis.publisher', 'prisma']) expect(kaynak).toContain(`ad: '${ad}'`);
+    for (const ad of ['redisHazirKurulum', 'cron', 'binance', 'liquidationWatcher', 'redis.subscriber', 'redis.publisher', 'prisma']) expect(kaynak).toContain(`ad: '${ad}'`);
   });
 });

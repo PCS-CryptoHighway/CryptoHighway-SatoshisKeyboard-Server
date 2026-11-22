@@ -14,6 +14,7 @@ import prisma from './core/config/db';
 import { initRedis, publisher, subscriber } from './core/config/redis';
 import { surecKapanisiKur, type Durdurucu } from './core/process/surec-kapanisi';
 import { apiKapanisIscileri } from './core/process/api-kapanisi';
+import { redisHazirOluncaKur } from './core/process/redis-hazir-kurulum';
 import { initializeRedisSubscriptionsForWs, initWebSocketServer } from './sockets/wssOnline';
 import { initializeJobs } from './jobs/scheduler';
 import { startBinancePriceStream, stopBinancePriceStream } from './features/market/binance.service';
@@ -85,11 +86,28 @@ async function bootstrap() {
 
   initWebSocketServer(wss);
 
-  if (redisReady) {
-    initializeRedisSubscriptionsForWs(wss);
-  } else {
-    logger.error('❌ Redis not ready, skipping Redis subscriptions for WebSocket.');
-  }
+  // #466: WS Redis abonelikleri + LiquidationWatcher Redis subscriber HAZIR olunca
+  // kurulur — açılışta hazırsa hemen, değilse ilk `ready`de (eskiden açılışta Redis
+  // yoksa bir kez atlanıp bir daha denenmiyordu: telefona canlı fiyat gitmiyor,
+  // tasfiye bekçisi kapalı kalıyordu). Yeniden bağlanmada ikinci kez kurulmaz.
+  //
+  // Defense-in-depth: API process also runs liquidation checks against the
+  // `market:price_update` stream so margin-exhausted positions auto-close
+  // even if `run-worker` (ActiveMissionWorker) is down. Dynamic import keeps
+  // the watcher's heavy dependency graph out of server.ts init phase.
+  const redisHazirKurulum = redisHazirOluncaKur({
+    istemci: subscriber,
+    isler: [
+      { ad: 'wsRedisSubscriptions', kur: () => initializeRedisSubscriptionsForWs(wss) },
+      {
+        ad: 'liquidationWatcher',
+        kur: () => import('./features/leverage/activeMission/liquidation.watcher').then((m) => m.startLiquidationWatcher()),
+      },
+    ],
+    logger,
+  });
+  // X219: kapanıştan sonra gelen `ready` hiçbir işi başlatmaz (ilk durdurucu).
+  kapanisIscileri.unshift({ ad: 'redisHazirKurulum', dur: () => redisHazirKurulum.durdur() });
 
   // Start scheduled jobs (CoinGecko proxy, caravan, rewards, etc.)
   initializeJobs();
@@ -118,18 +136,6 @@ async function bootstrap() {
     startBinancePriceStream();
   }
 
-  // Defense-in-depth: API process also runs liquidation checks against the
-  // `market:price_update` stream so margin-exhausted positions auto-close
-  // even if `run-worker` (ActiveMissionWorker) is down. Dynamic import keeps
-  // the watcher's heavy dependency graph out of server.ts init phase.
-  if (redisReady) {
-    void import('./features/leverage/activeMission/liquidation.watcher')
-      .then(m => m.startLiquidationWatcher())
-      .catch(err => logger.error('❌ Failed to start LiquidationWatcher', { err }));
-  } else {
-    logger.error('❌ Redis not ready, skipping LiquidationWatcher.');
-  }
-
   server.listen(PORT, HOST, () => {
     logger.info(`🚀 Server is running on http://${HOST}:${PORT}`);
     // YEREL SUNUCU BONJOUR YAYINI (2026-09-28, sk-bonjour) — TestFlight bu
@@ -142,7 +148,7 @@ async function bootstrap() {
     });
     if (bonjour) kapanisIscileri.push({ ad: 'bonjour', dur: () => bonjour.durdur() });
     if (!redisReady) {
-      logger.warn('🚨 Redis not connected! Real-time updates via WebSocket WILL NOT WORK!');
+      logger.warn('🚨 Redis not connected at boot — WS subscriptions + LiquidationWatcher start when Redis becomes ready.');
     }
     // Drop'lardan önce alınmış item'ler için pair garantile (idempotent,
     // fire-and-forget). Auto-pair-on-drop fix yalnızca yeni drop'ları

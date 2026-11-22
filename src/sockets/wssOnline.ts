@@ -840,10 +840,39 @@ async function handleClientMessage(ws: AuthedSocket, userId: string, messageStri
     });
   }
 }
-export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
+/**
+ * #466 · WS'nin Redis kanalları — kanal başına TEK abonelik (idempotent).
+ *
+ * `initializeRedisSubscriptionsForWs` artık Redis hazır olunca kurulur ve kurulumu
+ * yarıda düşerse sonraki `ready`de YENİDEN çağrılır (`core/process/redis-hazir-kurulum`).
+ * İkinci çağrı, kurulmuş kanala ikinci dinleyici eklerse telefona her kare İKİ kez
+ * gider; bu küme kurulmuş kanalı atlatır, yalnız eksik kalanı kurar. Yeniden
+ * bağlanmada kurulmuş kanalları node-redis kendisi yeniler.
+ */
+const wsAboneKanallar = new Set<string>();
+
+async function wsKanalinaAboneOl(kanal: string, dinleyici: (mesaj: string) => void): Promise<void> {
+  if (wsAboneKanallar.has(kanal)) return;
+  await subscriber.subscribe(kanal, dinleyici);
+  wsAboneKanallar.add(kanal);
+}
+
+/**
+ * #466 · `/health` › `metrics.price.wsSubscription` — telefona fiyat giden yol canlı mı.
+ *   unknown — bu süreçte WS sunucusu kurulmadı (birim testi, supertest, araç)
+ *   live    — `market:price_update` aboneliği kuruldu VE subscriber şu an hazır
+ *   down    — WS sunucusu var ama abonelik yok ya da subscriber kopuk
+ */
+export function wsFiyatAboneligiDurumu(): 'live' | 'down' | 'unknown' {
+  if (!wsSunucusuKuruldu) return 'unknown';
+  return wsAboneKanallar.has(MARKET_PRICE_UPDATE_CHANNEL) && subscriber.isReady === true ? 'live' : 'down';
+}
+
+/** `true` = bütün kanallar kuruldu; `false` = biri düştü (sonraki `ready`de eksikler kurulur). */
+export async function initializeRedisSubscriptionsForWs(_wss: WebSocketServer): Promise<boolean> {
   logger.info('WS: subscribing Redis channels...');
   try {
-    await subscriber.subscribe(POSITION_CHANGE_CHANNEL, message => {
+    await wsKanalinaAboneOl(POSITION_CHANGE_CHANNEL, message => {
       //logger.debug('Redis activeMissions:change msg');
       try {
         const evt = JSON.parse(message) as PubSubEvent<ActiveMission>;
@@ -922,7 +951,7 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
     // Burada ikinci bir `ws.subscriptions.has(...)` kapısı koysaydım, istemci
     // abone olmayı unuttuğunda olay SESSİZCE düşerdi — ve o sessizlik, "abone
     // oldum ama hiç mesaj gelmiyor" sınıfının ta kendisidir.
-    await subscriber.subscribe(CLASH_CHANNEL, message => {
+    await wsKanalinaAboneOl(CLASH_CHANNEL, message => {
       try {
         const evt = JSON.parse(message) as PubSubEvent<ClashDurtu>;
         const uid = evt?.payload?.userId;
@@ -935,7 +964,7 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
     logger.info(`WS: subscribed ${CLASH_CHANNEL}`);
     // SK (2.0) · M2 — `sk:wallet` dürtüsü (Clash kalıbı: bakiye taşımaz, istemci
     // `GET /sk/wallet`i yeniden okur; hedefleme yayın noktasında).
-    await subscriber.subscribe(SK_WALLET_CHANNEL, message => {
+    await wsKanalinaAboneOl(SK_WALLET_CHANNEL, message => {
       try {
         const evt = JSON.parse(message) as PubSubEvent<SkCuzdanDurtusu>;
         if (evt?.payload?.userId) sendToClient(evt.payload.userId, { type: 'sk:wallet', payload: { reason: evt.payload.reason } });
@@ -946,7 +975,7 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
 
     logger.info(`WS: subscribed ${POSITION_CHANGE_CHANNEL}`);
 
-    await subscriber.subscribe(PCS_UPDATE_CHANNEL, message => {
+    await wsKanalinaAboneOl(PCS_UPDATE_CHANNEL, message => {
       try {
         // GÜRÜLTÜ (2026-09-10 prod ölçümü): 18 dakikada 11.654 satırın 11.292'si (%97) bu üç
         // pcs:update satırıydı; 6 HTTP satırı aralarında görünmez oldu ve 'istek yolu
@@ -997,7 +1026,7 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
     });
     logger.info(`WS: subscribed ${PCS_UPDATE_CHANNEL}`);
 
-    await subscriber.subscribe(EQUITY_UPDATE_CHANNEL, message => {
+    await wsKanalinaAboneOl(EQUITY_UPDATE_CHANNEL, message => {
       try {
         const evt = JSON.parse(message) as PubSubEvent<EquityKaresi>;
         if (!evt?.payload?.userId) return;
@@ -1018,7 +1047,7 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
     });
     logger.info(`WS: subscribed ${EQUITY_UPDATE_CHANNEL}`);
 
-    await subscriber.subscribe(NOTIFICATION_CHANNEL, message => {
+    await wsKanalinaAboneOl(NOTIFICATION_CHANNEL, message => {
       try {
         const evt = JSON.parse(message) as {
           userId: string;
@@ -1048,7 +1077,7 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
     // Subscribe to LFA Decay updates — push combo drops to clients in real-time.
     // fireStacks worker payload'ında geliyor; eskiden hardcoded 0 idi → her tick
     // iOS rozeti sıfırlıyordu ("FireMaster calismiyor" bug'ı). Artık doğru değer.
-    await subscriber.subscribe('lfa:decay_update', (msg: string) => {
+    await wsKanalinaAboneOl('lfa:decay_update', (msg: string) => {
       try {
         const evt = JSON.parse(msg) as { userId: string; combo: string; score?: string; fireStacks?: number };
         if (!evt?.userId) return;
@@ -1078,7 +1107,7 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
     // Burada subscriber tüm bağlı client'lara WS frame olarak iletir; iOS
     // RealTimeService.swift `market:price_update` topic'i parse etmek üzere
     // zaten abone (line 755-760). Per-client filter yok — fiyatlar global.
-    await subscriber.subscribe(MARKET_PRICE_UPDATE_CHANNEL, message => {
+    await wsKanalinaAboneOl(MARKET_PRICE_UPDATE_CHANNEL, message => {
       if (clients.size === 0) return;
       try {
         const evt = JSON.parse(message) as PubSubEvent<{ prices: Record<string, number> }>;
@@ -1111,7 +1140,7 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
     // doğduğu gün ölürdü — canlı sıralamada tam olarak bu yaşandı. Kare 3
     // alanlık bir "değişti" haberidir; sinyalin kendisi istemcinin kendi
     // ucundan (dilini ve oturumunu bilerek) çekilir.
-    await subscriber.subscribe(SIGNAL_UPDATE_CHANNEL, message => {
+    await wsKanalinaAboneOl(SIGNAL_UPDATE_CHANNEL, message => {
       if (clients.size === 0) return;
       const frame = sinyalKaresi(message);
       if (!frame) return; // tanınmayan gövde: sessizce yutulmaz, HİÇBİR ŞEY gönderilmez
@@ -1126,7 +1155,7 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
     // FAZ-4 — Live Event leaderboard canlı fanout. `liveEvents` topic'ine
     // abone client'lara top-N snapshot yayımlanır. Yalnız kozmetik/gösterim:
     // sıralama/skor SUNUCUDA hesaplanır, client yalnız render eder.
-    await subscriber.subscribe(LIVE_EVENT_LEADERBOARD_CHANNEL, message => {
+    await wsKanalinaAboneOl(LIVE_EVENT_LEADERBOARD_CHANNEL, message => {
       if (clients.size === 0) return;
       try {
         const evt = JSON.parse(message) as PubSubEvent<{ code: string; entries: unknown[] }>;
@@ -1163,7 +1192,7 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
     //
     // ⚠ YALNIZ ABONE OLANA: sıralama ekranını açmamış oyuncuya kare gitmez
     // (`liveEvents` emsali). Kapalı ekran için ağ trafiği yoktur.
-    await subscriber.subscribe(LEADERBOARD_UPDATE_CHANNEL, message => {
+    await wsKanalinaAboneOl(LEADERBOARD_UPDATE_CHANNEL, message => {
       if (clients.size === 0) return;
       try {
         const evt = JSON.parse(message) as PubSubEvent<{
@@ -1195,7 +1224,7 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
     // `yayinla()` ile `sk:update` kanalına yazar; burası kareyi OLDUĞU GİBİ,
     // yalnız `sk` konusuna abone olanlara iletir. Kare gizli veri taşımaz;
     // istemci REST'ten yeniden okur. Öteki M3 dilimleri bu dosyaya dokunmaz.
-    await subscriber.subscribe(SK_YAYIN_KANALI, message => {
+    await wsKanalinaAboneOl(SK_YAYIN_KANALI, message => {
       if (clients.size === 0) return;
       try {
         const kare = JSON.parse(message) as { type?: string; payload?: { tur?: string }; yon?: SkYonlendirme };
@@ -1216,7 +1245,7 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
 
     // M3 birleşim (S4-C): `sk:piyasa` kanalının `{tur:'sk:token'|'sk:manip', …}`
     // mesajı aynı `sk:update` karesine sarılır, yalnız `sk` abonelerine gider.
-    await subscriber.subscribe(SK_PIYASA_KANALI, message => {
+    await wsKanalinaAboneOl(SK_PIYASA_KANALI, message => {
       if (clients.size === 0) return;
       try {
         const m = JSON.parse(message) as { tur?: string };
@@ -1232,8 +1261,10 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
       }
     });
     logger.info(`WS: subscribed ${SK_PIYASA_KANALI}`);
+    return true;
   } catch (err) {
     logger.error(`WS: Redis subscribe fail: ${String(err)}`);
+    return false;
   }
 }
 

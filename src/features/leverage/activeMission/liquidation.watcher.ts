@@ -61,13 +61,44 @@ class LiquidationWatcher {
     terminalGozcusu.durdur();
     if (this.observeSummaryTimer) clearTimeout(this.observeSummaryTimer);
     this.observeSummaryTimer = null;
-    await subscriber.unsubscribe(PRICE_UPDATE_CHANNEL);
-    await subscriber.unsubscribe(POS_CHANGE_CHANNEL);
+    await this.dinleyicileriSok();
   }
 
+  /* #466 · bekçinin KENDİ dinleyicileri. `market:price_update` ve
+   * `activeMissions:change` kanallarını WS köprüsü (`wssOnline`) de aynı
+   * subscriber'da dinler; dinleyicisiz `unsubscribe(kanal)` o kanaldaki BÜTÜN
+   * dinleyicileri sökerdi (telefona fiyat da kesilirdi). Yalnız bunlar sökülür. */
+  private gorevDinleyici: ((raw: string) => void) | null = null;
+  private fiyatDinleyici: ((raw: string) => void) | null = null;
+
+  private async dinleyicileriSok(): Promise<void> {
+    const f = this.fiyatDinleyici;
+    const g = this.gorevDinleyici;
+    this.fiyatDinleyici = null;
+    this.gorevDinleyici = null;
+    if (f) await subscriber.unsubscribe(PRICE_UPDATE_CHANNEL, f);
+    if (g) await subscriber.unsubscribe(POS_CHANGE_CHANNEL, g);
+  }
+
+  /**
+   * #466: açılış yarıda düşerse (DB okuması, abonelik) bekçi "başladı" sanılıp
+   * KİLİTLİ kalmaz — kurulan geri alınır, hata çağırana gider; Redis hazır
+   * kurulumu (`core/process/redis-hazir-kurulum`) sonraki `ready`de yeniden dener.
+   */
   async start() {
     if (this.started) return;
     this.started = true;
+    try {
+      await this.baslat();
+    } catch (err) {
+      this.started = false;
+      terminalGozcusu.durdur();
+      await this.dinleyicileriSok().catch(() => {});
+      throw err;
+    }
+  }
+
+  private async baslat() {
     // Süreçteki TEK pencere (bkz. liquidation.safety.beginObserveWindow).
     // `activeMission.worker` da aynı fonksiyonu çağırır — aynı süreçte aynı
     // pencere, ayrı süreçte aynı kural ve aynı süre.
@@ -80,13 +111,11 @@ class LiquidationWatcher {
 
     await this.loadOpenMissions();
 
-    await subscriber.subscribe(POS_CHANGE_CHANNEL, raw =>
-      this.onMissionChange(raw),
-    );
+    this.gorevDinleyici = raw => this.onMissionChange(raw);
+    await subscriber.subscribe(POS_CHANGE_CHANNEL, this.gorevDinleyici);
     // X219: fiyat turu kayıtlı (likidasyon / SK_1 kapanışı) — API kapanışı onu yarıda kesmez.
-    await subscriber.subscribe(PRICE_UPDATE_CHANNEL, raw =>
-      void ucustakiIs(this.onPriceUpdate(raw)),
-    );
+    this.fiyatDinleyici = raw => void ucustakiIs(this.onPriceUpdate(raw));
+    await subscriber.subscribe(PRICE_UPDATE_CHANNEL, this.fiyatDinleyici);
 
     logger.info(
       `[LiquidationWatcher] started — tracking ${this.totalCount()} open positions across ${this.byBase.size} base symbols`,

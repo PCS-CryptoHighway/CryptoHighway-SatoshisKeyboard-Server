@@ -91,6 +91,25 @@ async function wsMetrigiOku(): Promise<WsMetrik> {
   }
 }
 
+/**
+ * #466 · fiyatın TELEFONA giden yarısı. `fiyatYazariDurumu` yalnız Redis'e
+ * YAZIMI ölçer; 2026-11-22'de yazar `ok` iken WS aboneliği hiç kurulmamıştı
+ * (`PUBSUB NUMSUB market:price_update` = 0) ve telefon ÇEVRİMDIŞI gördü.
+ * Süreç-içi bayrak okunur (ağ yok): NUMSUB öteki süreçlerin (worker) aboneliğini
+ * de sayardı, bu sürecin köprüsünü değil. Okunamazsa `unknown` — `live` DEĞİL.
+ */
+type FiyatAbonelik = 'live' | 'down' | 'unknown';
+
+async function fiyatAboneligiOku(): Promise<FiyatAbonelik> {
+  try {
+    const m = await import('../../sockets/wssOnline');
+    if (typeof m.wsFiyatAboneligiDurumu !== 'function') return 'unknown';
+    return m.wsFiyatAboneligiDurumu();
+  } catch {
+    return 'unknown';
+  }
+}
+
 async function cronMetrigiOku(esikMs: number): Promise<CronMetrik> {
   try {
     const m = await import('../../jobs/scheduler');
@@ -260,8 +279,18 @@ export async function health(_req: Request, res: Response) {
   // `cron` ile AYNI sözleşme — yalnız ÖLÇÜLMÜŞ aşım (`stale`) üst `status`u
   // düşürür; `off` (akış bu süreçte kapalı) ve `unknown` (taze açılış)
   // düşürmez, gövdede ADIYLA görünür. Eşik okuyucuların OFFLINE eşiğidir.
-  const fiyatMetrik = fiyatYazariDurumu();
-  const metricsOk = cronMetrik.status !== 'slow' && fiyatMetrik.status !== 'stale';
+  // #466: yazar sağlam ama WS aboneliği yoksa (`down`) fiyat telefona GİTMEZ →
+  // `unsubscribed`, ÖLÇÜLMÜŞ aşım sayılır (üst `status` degraded, HTTP 200 KALIR).
+  // `unknown` (WS sunucusu bu süreçte kurulmadı) düşürmez. `stale` öncelikli:
+  // yazar susmuşsa asıl arıza odur. `status` ilk alan kalır (deploy kapısı sözleşmesi).
+  const fiyatYazari = fiyatYazariDurumu();
+  const wsSubscription = await fiyatAboneligiOku();
+  const fiyatMetrik =
+    wsSubscription === 'down' && fiyatYazari.status !== 'stale'
+      ? { ...fiyatYazari, status: 'unsubscribed' as const, writer: fiyatYazari.status, wsSubscription }
+      : { ...fiyatYazari, wsSubscription };
+  const metricsOk =
+    cronMetrik.status !== 'slow' && fiyatMetrik.status !== 'stale' && fiyatMetrik.status !== 'unsubscribed';
   // KESİM TOHUMU (2026-10-02, `kesim.tohum`): `mail`/`season` ile AYNI
   // sözleşme — HTTP 200 kalır, ÖLÇÜLMÜŞ eksik (`seed_missing`) üst `status`u
   // düşürür: kazanılmış günlük ödül o eşya gelene dek ödenemez. `unknown`
