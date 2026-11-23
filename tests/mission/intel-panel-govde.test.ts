@@ -1,0 +1,264 @@
+/**
+ * SİNYAL PANELİ — tarayıcının GÖNDERDİĞİ gövde (#495 · #479 · 2026-11-23)
+ *
+ * ═══ NEDEN VAR ══════════════════════════════════════════════════════════
+ * Panelden iki kez «LONG · BTC %100» yayımı denendi; DB'ye iki kez de
+ * SHORT · USDT %100 düştü, araya 7 adet 400 girdi. Gövdeyi kuran JS yalnız
+ * sayfanın şablon dizesindeydi ve hiçbir test onu koşturmuyordu. Bu süit
+ * DB'siz koşar ve iki katmanı birden ölçer:
+ *
+ *   A. Sayfanın KENDİ `<script>`i (panelHtml() içinden kesilir) küçük bir
+ *      sahte DOM + sahte fetch ile koşturulur: düğmeye basılır, gidecek
+ *      gövde yakalanır. «Panel ne yolluyor» sorusunun cevabı buradan gelir.
+ *   B. Yakalanan gövde sunucunun iki kapısından geçirilir:
+ *      `panelGirdisiniDogrula` → `createSignalCommandSchema` (createSignal'in
+ *      ilk satırı). «Sunucu neyi çeviriyor ya da reddediyor» buradan gelir.
+ */
+import * as vm from 'vm';
+import { panelHtml } from '../../src/features/mission/intel-panel.html';
+import { GOVDE_KURUCU_JS } from '../../src/features/mission/intel-panel.govde';
+import { panelGirdisiniDogrula, type PanelGirdi } from '../../src/features/mission/intel-panel.dogrula';
+import { createSignalCommandSchema, updateSignalCommandSchema } from '../../src/features/mission/mission.schema';
+
+// ── Küçük sahte DOM: yalnız panel betiğinin dokunduğu yüzey ─────────────
+type Dinleyici = (ev: { target: SahteEl }) => void;
+class SahteEl {
+  value = '';
+  checked = false;
+  textContent = '';
+  className = '';
+  parent: SahteEl | null = null;
+  cocuklar: SahteEl[] = [];
+  private html = '';
+  private dinleyiciler: Record<string, Dinleyici[]> = {};
+  constructor(public tag: string) {}
+  addEventListener(tur: string, f: Dinleyici) { (this.dinleyiciler[tur] ??= []).push(f); }
+  tetikle(tur: string) { for (const f of this.dinleyiciler[tur] ?? []) f({ target: this }); }
+  click() { this.tetikle('click'); }
+  appendChild(c: SahteEl) { c.parent = this; this.cocuklar.push(c); return c; }
+  remove() { if (this.parent) this.parent.cocuklar = this.parent.cocuklar.filter(c => c !== this); }
+  get innerHTML() { return this.html; }
+  set innerHTML(h: string) {
+    this.html = h;
+    this.cocuklar = [];
+    // Betiğin satır şablonları: <input class=".." value=".."> · <select class="..">…<option selected>… · <button class="ikincil ..">
+    const re = /<(input|select|button)\s+([^>]*)>([\s\S]*?<\/select>)?/g;
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(h))) {
+      const c = new SahteEl(m[1]);
+      c.className = /class="([^"]*)"/.exec(m[2])?.[1] ?? '';
+      if (m[1] === 'input') c.value = /value="([^"]*)"/.exec(m[2])?.[1] ?? '';
+      if (m[1] === 'select') {
+        const secenekler = [...(m[3] ?? '').matchAll(/<option( selected)?>([^<]*)<\/option>/g)];
+        c.value = (secenekler.find(o => o[1]) ?? secenekler[0])?.[2] ?? '';
+      }
+      this.appendChild(c);
+    }
+  }
+  querySelectorAll(sec: string): SahteEl[] {
+    const uyar = (e: SahteEl) => (sec.startsWith('.') ? e.className.split(/\s+/).includes(sec.slice(1)) : e.tag === sec);
+    const out: SahteEl[] = [];
+    const gez = (e: SahteEl) => { for (const c of e.cocuklar) { if (uyar(c)) out.push(c); gez(c); } };
+    gez(this);
+    return out;
+  }
+  querySelector(sec: string) { return this.querySelectorAll(sec)[0] ?? null; }
+}
+
+type Istek = { yol: string; yontem: string; govde: Record<string, unknown> | undefined };
+
+/** Yayındaki sinyal (DB'de ölçülen 0ddc5da3'ün biçimi: SHORT · USDT %100 · BEARISH). */
+const YAYINDAKI = {
+  id: '0ddc5da3-2668-42df-b833-0d8f2a4a60ee',
+  truePositionLabel: 'SHORT', warningLabel: 'SHORT', reasoning: null,
+  currentMarket: 'BEARISH', marketTrend: 'DOWNTREND', trendValue: -0.4,
+  mediumTermProbability: 'MEDIUM', mtpiValue: -0.3, longTermProbability: 'MEDIUM', ltpiValue: -0.2,
+  description: 'Risk off.', executeAllowed: true, executeRules: [],
+  assets: [{ symbol: 'USDT', percentage: 100 }],
+  tr: {}, updatedAt: new Date().toISOString(), executeCount: 0, reactionCount: 0,
+};
+
+function paneliAc(onay: (metin: string) => boolean = () => true) {
+  const elemanlar: Record<string, SahteEl> = {};
+  const el = (id: string) => (elemanlar[id] ??= new SahteEl('div'));
+  // HTML'deki açılış değerleri (intel-panel.html.ts: select ilk seçenek '', onay kutusu checked, MEDIUM selected)
+  el('truePositionLabel').value = '';
+  el('mediumTermProbability').value = 'MEDIUM';
+  el('longTermProbability').value = 'MEDIUM';
+  el('executeAllowed').checked = true;
+
+  const istekler: Istek[] = [];
+  const onayMetinleri: string[] = [];
+  const fetch = (yol: string, o: { method: string; body?: string }) => {
+    istekler.push({ yol, yontem: o.method, govde: o.body ? JSON.parse(o.body) : undefined });
+    const veri = o.method === 'GET' ? { data: YAYINDAKI } : { data: { id: 'yeni' } };
+    return Promise.resolve({ ok: true, status: o.method === 'POST' ? 201 : 200, json: () => Promise.resolve(veri) });
+  };
+  const betik = /<script>([\s\S]*?)<\/script>/.exec(panelHtml())![1];
+  vm.runInNewContext(betik, {
+    document: { getElementById: el, createElement: (t: string) => new SahteEl(t) },
+    window: { confirm: (m: string) => { onayMetinleri.push(m); return onay(m); } },
+    sessionStorage: { getItem: () => null, setItem: () => undefined },
+    fetch, Promise, JSON, Number, String, isNaN, Math, Date,
+  });
+  const bekle = async () => { for (let i = 0; i < 5; i++) await new Promise(r => setImmediate(r)); };
+  /** Formu bir insanın yapacağı gibi doldurur: alan değeri + o alanın olayları. */
+  const doldurLongBtc = () => {
+    el('truePositionLabel').value = 'LONG'; el('truePositionLabel').tetikle('change');
+    for (const [id, v] of Object.entries({
+      currentMarket: 'BULLISH', marketTrend: 'UPTREND', trendValue: '0.4',
+      mtpiValue: '0.3', ltpiValue: '0.2', description: 'Majors lead.',
+    })) { el(id).value = v; el(id).tetikle('input'); }
+    const satir = el('varlikGovde').querySelector('tr')!;
+    satir.querySelector('.vSembol')!.value = 'btc'; satir.querySelector('.vSembol')!.tetikle('input');
+    satir.querySelector('.vYuzde')!.value = '100'; satir.querySelector('.vYuzde')!.tetikle('input');
+  };
+  return { el, istekler, onayMetinleri, bekle, doldurLongBtc };
+}
+
+/** Sunucunun createSignal'e kadar uyguladığı iki kapı (route: dogrula → `{tr, ...komut}` → zod). */
+function sunucuYeni(govde: Record<string, unknown>) {
+  const { hatalar, temiz } = panelGirdisiniDogrula(govde as PanelGirdi, 'yeni');
+  const { tr: _tr, ...komut } = temiz;
+  return { hatalar, temiz, zod: createSignalCommandSchema.safeParse(komut) };
+}
+
+describe('A · panel sayfasının kendi betiği — gönderilen gövde', () => {
+  it('🔴 sayfa gövde kurucuyu BİREBİR gömer (test ile tarayıcı aynı baytları koşar)', () => {
+    expect(panelHtml()).toContain(GOVDE_KURUCU_JS);
+  });
+
+  it('🔴 LONG + BTC %100 seçimi → POST gövdesi LONG · BTC %100; sunucu LONG · BTC olarak kabul eder', async () => {
+    const p = paneliAc();
+    p.doldurLongBtc();
+    p.el('yayinla').click();
+    await p.bekle();
+    const post = p.istekler.find(i => i.yontem === 'POST')!;
+    expect(post.yol).toBe('/admin/intel');
+    expect(post.govde!.truePositionLabel).toBe('LONG');
+    expect(post.govde!.assets).toEqual([{ symbol: 'BTC', percentage: 100 }]);
+    // #479: boş Gerekçe/Uyarı/TR alanları null DEĞİL — hiç yok.
+    expect('reasoning' in post.govde!).toBe(false);
+    expect('warningLabel' in post.govde!).toBe(false);
+    expect(post.govde!.tr).toEqual({});
+
+    const s = sunucuYeni(post.govde!);
+    expect(s.hatalar).toEqual([]);
+    expect(s.zod.success).toBe(true);
+    if (s.zod.success) {
+      expect(s.zod.data.truePositionLabel).toBe('LONG');
+      expect(s.zod.data.assets).toEqual([{ symbol: 'BTC', percentage: 100 }]);
+    }
+    // Onay penceresi gönderilecek gerçeği söyler.
+    expect(p.onayMetinleri[0]).toContain('Yön LONG · BTC %100');
+  });
+
+  it('🔴 KÖK (#495): Bağlan formu yayındaki SHORT · USDT ile ezer → sonraki yayın onun kopyasıdır ve panel bunu SÖYLER', async () => {
+    const p = paneliAc();
+    p.doldurLongBtc();
+    p.el('baglan').click(); // onay → true: kullanıcı yüklemeyi kabul etti
+    await p.bekle();
+    // Ezme artık SORULUR ve soru formdaki seçimi adıyla söyler.
+    expect(p.onayMetinleri[0]).toContain('Yön LONG · BTC %100');
+    expect(p.onayMetinleri[0]).toContain('YAYINDAKİ sinyal yüklenecek');
+    expect(p.el('truePositionLabel').value).toBe('SHORT');
+    expect(p.el('onGovdeNot').textContent).toContain('yayındaki sinyalin aynısı');
+
+    p.el('yayinla').click();
+    await p.bekle();
+    expect(p.onayMetinleri[1]).toContain('Yön SHORT · USDT %100');
+    expect(p.onayMetinleri[1]).toContain('YAYINDAKİ sinyalin aynısı');
+    const post = p.istekler.find(i => i.yontem === 'POST')!;
+    expect(post.govde!.truePositionLabel).toBe('SHORT');
+    expect(post.govde!.assets).toEqual([{ symbol: 'USDT', percentage: 100 }]);
+  });
+
+  it('🔴 Bağlan reddedilirse form KORUNUR, istek gitmez', async () => {
+    const p = paneliAc(m => !m.includes('YAYINDAKİ sinyal yüklenecek'));
+    p.doldurLongBtc();
+    p.el('baglan').click();
+    await p.bekle();
+    expect(p.istekler).toHaveLength(0);
+    expect(p.el('truePositionLabel').value).toBe('LONG');
+  });
+
+  it('boş formda Bağlan sormaz (ezilecek seçim yok)', async () => {
+    const p = paneliAc();
+    p.el('baglan').click();
+    await p.bekle();
+    expect(p.onayMetinleri).toHaveLength(0);
+    expect(p.istekler[0].yontem).toBe('GET');
+  });
+
+  it('🔴 yayın onayı reddedilirse POST gitmez', async () => {
+    const p = paneliAc(() => false);
+    p.doldurLongBtc();
+    p.el('yayinla').click();
+    await p.bekle();
+    expect(p.istekler).toHaveLength(0);
+  });
+
+  it('«Hepsini sat» tek satır USDT %100 yazar (bilinçli satış sinyali — kısayol yalnız tıklanınca)', async () => {
+    const p = paneliAc();
+    p.doldurLongBtc();
+    p.el('hepsiniSat').click();
+    p.el('yayinla').click();
+    await p.bekle();
+    expect(p.istekler[0].govde!.assets).toEqual([{ symbol: 'USDT', percentage: 100 }]);
+  });
+
+  it('🔴 güncellemede boş Gerekçe/Yön null = temizle; şema kabul eder (eskiden Yön null → 400)', async () => {
+    const p = paneliAc();
+    p.el('baglan').click(); // yayındaki SHORT sinyali yüklenir (reasoning yok)
+    await p.bekle();
+    p.el('truePositionLabel').value = ''; p.el('truePositionLabel').tetikle('change'); // Yön boşaltılır
+    // Uyarı etiketi de boşaltılır — yayındaki 'SHORT' kalsaydı «yön Uyarı etiketinde» kapısı reddederdi (B bölümü).
+    p.el('warningLabel').value = ''; p.el('warningLabel').tetikle('input');
+    p.el('guncelle').click();
+    await p.bekle();
+    const patch = p.istekler.find(i => i.yontem === 'PATCH')!;
+    expect(patch.govde!.reasoning).toBeNull();
+    expect(patch.govde!.truePositionLabel).toBeNull();
+    expect(patch.govde!.warningLabel).toBeNull();
+    const { hatalar, temiz } = panelGirdisiniDogrula(patch.govde as PanelGirdi, 'guncelle');
+    expect(hatalar).toEqual([]);
+    const { tr: _tr, ...komut } = temiz;
+    expect(updateSignalCommandSchema.safeParse(komut).success).toBe(true);
+  });
+});
+
+describe('B · sunucu kapıları — ölçülen gövdeler', () => {
+  const tam = {
+    currentMarket: 'BULLISH', marketTrend: 'UPTREND', trendValue: 0.4, mediumTermProbability: 'MEDIUM',
+    mtpiValue: 0.3, longTermProbability: 'MEDIUM', ltpiValue: 0.2, description: 'x',
+    executeAllowed: true, executeRules: [], assets: [{ symbol: 'BTC', percentage: 100 }],
+  };
+
+  it('🔴 #479: eski panelin null gövdesi artık createSignal şemasından geçer (dogrula null\'u atar)', () => {
+    const govde = { ...tam, truePositionLabel: 'LONG', warningLabel: null, reasoning: null, tr: { description: null, reasoning: null } };
+    // Kontrol: dogrula OLMADAN şema bu gövdeyi «reasoning: Expected string, received null» ile reddeder.
+    const ham = createSignalCommandSchema.safeParse(govde);
+    expect(ham.success).toBe(false);
+    expect(JSON.stringify(ham.error?.errors)).toContain('Expected string, received null');
+    const s = sunucuYeni(govde);
+    expect(s.hatalar).toEqual([]);
+    expect(s.zod.success).toBe(true);
+    expect('reasoning' in s.temiz).toBe(false);
+  });
+
+  it('🔴 günlükte ölçülen 15:11 gövdesi (Yön null, Uyarı etiketi "LONG") okunur sebeple reddedilir', () => {
+    const govde = { ...tam, truePositionLabel: null, warningLabel: 'LONG', reasoning: null };
+    const { hatalar } = panelGirdisiniDogrula(govde as PanelGirdi, 'yeni');
+    expect(hatalar.join(' ')).toContain('Yön" kutusundan seçilir');
+  });
+
+  it('güncellemede Yön gönderilmediyse (kısmi gövde) Uyarı etiketi yön sayılmaz', () => {
+    const { hatalar } = panelGirdisiniDogrula({ warningLabel: 'SHORT' }, 'guncelle');
+    expect(hatalar).toEqual([]);
+  });
+
+  it('Yön dolu + Uyarı etiketi yön kelimesi (yayındaki sinyalin biçimi) geçer', () => {
+    const { hatalar } = panelGirdisiniDogrula({ ...tam, truePositionLabel: 'SHORT', warningLabel: 'SHORT' }, 'yeni');
+    expect(hatalar).toEqual([]);
+  });
+});

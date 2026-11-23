@@ -108,6 +108,32 @@ describe('/admin/intel — ekranın görünmez kuralları', () => {
     expect(satir.assets).toHaveLength(2);
   }, 30000);
 
+  it('🔴 #479: boş Gerekçe/Uyarı null gelse de YAZILIR (eskiden 400 «reasoning: Expected string, received null»)', async () => {
+    const res = await panel('/admin/intel', 'post').send(
+      govde({ reasoning: null, warningLabel: null, tr: { description: null, reasoning: null } }),
+    );
+    expect(res.status).toBe(201);
+    const satir = await prisma.mission.findFirstOrThrow({ include: { assets: true } });
+    expect(satir.reasoning).toBeNull();
+    expect(satir.truePositionLabel).toBe('LONG');
+  }, 30000);
+
+  it('🔴 #495: LONG · BTC %100 gövdesi DB\'ye LONG · BTC %100 düşer (çeviren katman yok)', async () => {
+    const res = await panel('/admin/intel', 'post').send(govde({ assets: [{ symbol: 'BTC', percentage: 100 }] }));
+    expect(res.status).toBe(201);
+    const satir = await prisma.mission.findFirstOrThrow({ include: { assets: true } });
+    expect(satir.truePositionLabel).toBe('LONG');
+    expect(satir.assets.map(a => [a.symbol, a.percentage])).toEqual([['BTC', 100]]);
+  }, 30000);
+
+  it('🔴 #495: güncellemede boş Yön (null) yönü temizler — 400 değil', async () => {
+    await panel('/admin/intel', 'post').send(govde());
+    const res = await panel('/admin/intel/current', 'patch').send({ truePositionLabel: null });
+    expect(res.status).toBe(200);
+    const satir = await prisma.mission.findFirstOrThrow();
+    expect(satir.truePositionLabel).toBeNull();
+  }, 30000);
+
   it('🔴 ekranda GÖRÜNMEYEN zorunlu alan boşsa yazılmaz (iOS kartı "UNKNOWN"a düşerdi)', async () => {
     const eksik = govde();
     delete (eksik as Record<string, unknown>).mediumTermProbability;
