@@ -61,8 +61,17 @@ type ApplyResult = {
   orderId?: string;
   positionId?: string;
   amountP1x?: string;
-  error?: unknown;
+  /**
+   * #480: yalnız hata KODU (ör. `INTERNAL_ERROR`). Eskiden ham `HttpError` nesnesi
+   * gövdeye yazılıyordu: iç ayrıntı sızıyordu (KARAR 85) ve iOS `ExecuteResult.error:
+   * String?` onu çözemediği için bütün yanıt «decoding» hatasına düşüyordu.
+   */
+  error?: string;
 };
+
+/** #480: başarısız varlığın istemciye giden tek bilgisi — kod; ayrıntı günlükte kalır. */
+export const varlikHataKodu = (error: unknown): string =>
+  error instanceof HttpError && error.code ? error.code : 'INTERNAL_ERROR';
 
 const linkMissionToSession = async (positionId: string, sessionId: string) => {
   await prisma.activeMission.update({
@@ -310,7 +319,7 @@ const reconcileSignalPositions = async (params: {
         error,
         targetEnergy,
       });
-      results.push({ symbol, status: 'FAILED', error });
+      results.push({ symbol, status: 'FAILED', error: varlikHataKodu(error) });
     }
   }
 
@@ -838,6 +847,26 @@ export const executeSignal = async (userId: string, allocations?: OyuncuDagitimi
     // 6. missionLocked is now set atomically inside reconcileSignalPositions
 
     const actionHappened = results.some(result => result.status === 'OPENED' || result.status === 'SCALED');
+    const failedSymbols = results.filter(result => result.status === 'FAILED').map(result => result.symbol);
+
+    // #480 — SESSİZ BAŞARI YASAK. Hiçbir varlık açılamadı/ölçeklenemediyse ve en az
+    // biri DÜŞTÜYSE bu bir uygulama değildir: eskiden yanıt `200 · NOOP_FOLLOWING`
+    // («Sinyalleri takip ediyorsun») dönüyor, sayaç artıyor, «sinyal uygulandı»
+    // bildirimi gidiyordu. Artık hata döner ve yan etki yazılmaz; bu istekte doğan
+    // boş oturum geri alınır (yoksa yeniden denemede `missingAnyTarget` onu
+    // REOPENED_AFTER_MANUAL_CLOSE + DEVIATED sayardı — oyuncu hiçbir şey kapatmadı).
+    if (!actionHappened && failedSymbols.length > 0) {
+      if (createdSessionNow) {
+        await prisma.userMissionSession.delete({ where: { id: activeSession.id } });
+      }
+      logger.error('signal.execute.failed', { userId, failedSymbols });
+      throw new HttpError(
+        500,
+        'Signal could not be applied.',
+        { failedSymbols },
+        'SIGNAL_APPLY_FAILED',
+      );
+    }
 
     const updatedSession = await prisma.userMissionSession.update({
       where: { id: activeSession.id },
