@@ -111,6 +111,21 @@ async function trYaz(missionId: string, tr?: { description?: string | null; reas
   return n;
 }
 
+/**
+ * #495: panel reddi (400 PANEL_VALIDATION) eskiden günlüğe HİÇ düşmüyordu — 2026-11-23
+ * 19:01–19:03:50 arası 7 ret yalnız «POST /admin/intel 400» satırı bıraktı, sebep okunamadı.
+ * Sebep listesi + gövdenin yön/varlık özeti yazılır (sır yok: anahtar başlıkta, gövdede değil).
+ */
+function reddiGunluge(kip: 'yeni' | 'guncelle', girdi: PanelGirdi, hatalar: string[]): void {
+  logger.warn('intel.panel.rejected', {
+    kip,
+    hatalar,
+    truePositionLabel: girdi.truePositionLabel,
+    warningLabel: girdi.warningLabel,
+    assets: Array.isArray(girdi.assets) ? girdi.assets.map(a => `${a?.symbol}:${a?.percentage}`) : girdi.assets,
+  });
+}
+
 // ── Panel sayfası ────────────────────────────────────────────────────────
 router.get('/intel/panel', (req, res, next) => {
   try {
@@ -156,6 +171,7 @@ router.post('/intel', async (req, res, next) => {
     // (yalnız günlüğe yazar) ⇒ panelde 'kaydedilmedi' yazardı, SEBEBİ yazmazdı —
     // testle yakalandı. Sebep listesi panelin işine yarayan tek şeydir.
     if (hatalar.length) {
+      reddiGunluge('yeni', girdi, hatalar);
       return res.status(400).json({ status: 'error', code: 'PANEL_VALIDATION', message: 'Panel doğrulaması başarısız', hatalar });
     }
 
@@ -179,6 +195,7 @@ router.patch('/intel/current', async (req, res, next) => {
     // (yalnız günlüğe yazar) ⇒ panelde 'kaydedilmedi' yazardı, SEBEBİ yazmazdı —
     // testle yakalandı. Sebep listesi panelin işine yarayan tek şeydir.
     if (hatalar.length) {
+      reddiGunluge('guncelle', girdi, hatalar);
       return res.status(400).json({ status: 'error', code: 'PANEL_VALIDATION', message: 'Panel doğrulaması başarısız', hatalar });
     }
 

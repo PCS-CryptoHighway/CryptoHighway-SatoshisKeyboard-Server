@@ -110,6 +110,32 @@ export function panelGirdisiniDogrula(girdi: PanelGirdi, kip: 'yeni' | 'guncelle
       (temiz as Record<string, unknown>)[ad] = v.toUpperCase();
     }
   }
+  // ── Boş opsiyonel metinler (#479). Yeni sinyal şeması bu alanlarda `null` KABUL ETMEZ
+  // (`createSignalCommandSchema`: string | undefined) ⇒ panel boş Gerekçe'yi `null` yollayınca
+  // 400 «reasoning: Expected string, received null» dönüyordu. YENİ'de boş = alan yok (DB'de
+  // zaten null doğar); GÜNCELLE'de boş = null = «temizle» (güncelleme şeması nullable).
+  for (const ad of ['truePositionLabel', 'warningLabel', 'reasoning'] as const) {
+    const v = girdi[ad];
+    if (v === null || (typeof v === 'string' && v.trim() === '')) {
+      if (kip === 'yeni') delete temiz[ad];
+      else temiz[ad] = null;
+    }
+  }
+
+  // ── Yön Uyarı etiketine yazılmışsa (#495). Yönü oyuncu emri okur YALNIZ `truePositionLabel`dan;
+  // `warningLabel` serbest metindir. Ölçülen gövde (canlı günlük 2026-11-23 15:11):
+  // `truePositionLabel: null, warningLabel: 'LONG'` — yön boş giderdi, oyuncu pozisyon açamazdı.
+  // Güncellemede alan HİÇ gönderilmediyse yön dokunulmaz (kısmi gövde) — denetlenmez.
+  const yonBos = (kip === 'yeni' || girdi.truePositionLabel !== undefined)
+    && (girdi.truePositionLabel == null || String(girdi.truePositionLabel).trim() === '');
+  const uyariYonMu = typeof girdi.warningLabel === 'string'
+    && YON_SECENEKLERI.includes(girdi.warningLabel.trim().toUpperCase() as never);
+  if (yonBos && uyariYonMu) {
+    hatalar.push(
+      `truePositionLabel: boş ama Uyarı etiketi "${String(girdi.warningLabel).trim()}" — yön "Yön" kutusundan seçilir; Uyarı etiketi yalnız metindir`,
+    );
+  }
+
   if (girdi.truePositionLabel !== undefined && girdi.truePositionLabel !== null && girdi.truePositionLabel !== '') {
     const yon = String(girdi.truePositionLabel).trim().toUpperCase();
     if (!YON_SECENEKLERI.includes(yon as never)) {

@@ -60,7 +60,8 @@ export const createSignalCommandSchema = z.object({
 
 export const updateSignalRequestSchema = z.object({
   body: z.object({
-    truePositionLabel: z.string().optional(),
+    // #495: panel «Mevcut sinyali güncelle»de boş Yön = null = temizle (sütun nullable).
+    truePositionLabel: z.string().nullable().optional(),
     warningLabel: z.string().nullable().optional(),
     reasoning: z.string().nullable().optional(),
     currentMarket: z.string().optional(),
@@ -78,7 +79,8 @@ export const updateSignalRequestSchema = z.object({
 });
 
 export const updateSignalCommandSchema = z.object({
-  truePositionLabel: z.string().optional(),
+  // #495: panel «Mevcut sinyali güncelle»de boş Yön = null = temizle (sütun nullable).
+  truePositionLabel: z.string().nullable().optional(),
   warningLabel: z.string().nullable().optional(),
   reasoning: z.string().nullable().optional(),
   currentMarket: z.string().optional(),

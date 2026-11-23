@@ -16,6 +16,8 @@
  * `USDT` → "CASH", diğer semboller "Spot BTC", makro hükmü eşikleri
  * (>=0.5 · >0 · ==0 · >-0.5 · diğer). Amaç: "eksiksiz" gözle doğrulanabilsin.
  */
+import { GOVDE_KURUCU_JS } from './intel-panel.govde';
+
 export const panelHtml = (): string => `<!doctype html>
 <html lang="tr">
 <head>
@@ -222,12 +224,18 @@ export const panelHtml = (): string => `<!doctype html>
         <div id="onMakro" style="font-weight:600;margin:4px 0 10px"></div>
         <div class="mini">MTPI <span id="onMtpi"></span> · LTPI <span id="onLtpi"></span></div>
       </div>
+      <div class="kart">
+        <div class="baslik">Gönderilecek</div>
+        <div id="onGovde" style="font-weight:600;margin-top:4px"></div>
+        <div id="onGovdeNot" class="mini uyari" style="margin-top:4px"></div>
+      </div>
       <div class="mini">Önizleme, uygulamanın bugünkü biçimini taklit eder (yüzde yazımı dahil).</div>
     </section>
   </div>
 </div>
 
 <script>
+${GOVDE_KURUCU_JS}
 (function () {
   var AD = 'chw.intel.secret';
   var el = function (id) { return document.getElementById(id); };
@@ -366,33 +374,48 @@ export const panelHtml = (): string => `<!doctype html>
     el('onMakro').textContent = makroHukmu(mt);
     el('onMtpi').textContent = isNaN(mt) ? '—' : mt;
     el('onLtpi').textContent = isNaN(lt) ? '—' : lt;
+
+    // #495: formun GERÇEKTEN göndereceği şey, kurucunun kendisinden okunur.
+    var g = govde('yeni');
+    el('onGovde').textContent = panelGovdeOzeti(g);
+    el('onGovdeNot').textContent = yuklenen && panelAyniMi(g, yuklenen)
+      ? 'Bu, yayındaki sinyalin aynısı (Bağlan formu yayındakiyle doldurdu).'
+      : '';
   }
-  ['description', 'currentMarket', 'marketTrend', 'trendValue', 'mtpiValue', 'ltpiValue'].forEach(function (id) {
+  ['description', 'currentMarket', 'marketTrend', 'trendValue', 'mtpiValue', 'ltpiValue', 'warningLabel'].forEach(function (id) {
     el(id).addEventListener('input', ciz);
   });
   el('executeAllowed').addEventListener('change', ciz);
+  el('truePositionLabel').addEventListener('change', ciz);
 
   // ── Sunucu ────────────────────────────────────────────────────────────
-  function govde() {
-    var g = {
-      truePositionLabel: el('truePositionLabel').value || null,
-      warningLabel: el('warningLabel').value || null,
-      reasoning: el('reasoning').value || null,
+  // Gövde TEK kurucudan çıkar (intel-panel.govde.ts — testle koşturulan aynı kod).
+  // #479: boş opsiyonel alan YENİ'de gönderilmez (null 400 veriyordu), GÜNCELLE'de null = temizle.
+  function formuOku() {
+    return {
+      truePositionLabel: el('truePositionLabel').value,
+      warningLabel: el('warningLabel').value,
+      reasoning: el('reasoning').value,
       currentMarket: el('currentMarket').value,
       marketTrend: el('marketTrend').value,
-      trendValue: el('trendValue').value === '' ? undefined : Number(el('trendValue').value),
+      trendValue: el('trendValue').value,
       mediumTermProbability: el('mediumTermProbability').value,
-      mtpiValue: el('mtpiValue').value === '' ? undefined : Number(el('mtpiValue').value),
+      mtpiValue: el('mtpiValue').value,
       longTermProbability: el('longTermProbability').value,
-      ltpiValue: el('ltpiValue').value === '' ? undefined : Number(el('ltpiValue').value),
+      ltpiValue: el('ltpiValue').value,
       description: el('description').value,
       executeAllowed: el('executeAllowed').checked,
       executeRules: kurallariOku(),
       assets: varliklariOku(),
-      tr: { description: el('trDescription').value || null, reasoning: el('trReasoning').value || null },
+      trDescription: el('trDescription').value,
+      trReasoning: el('trReasoning').value,
     };
-    return g;
   }
+  function govde(kip) { return panelGovdesiKur(formuOku(), kip); }
+  // #495: Bağlan'ın en son forma bastığı gövde (yayındaki sinyal). null = hiç yüklenmedi.
+  var yuklenen = null;
+  // Sayfa açılışındaki boş form — «formda elle girilmiş seçim var mı» bununla ölçülür.
+  var acilisGovdesi = null;
   function yaz(mesaj, sinif) {
     el('sonuc').innerHTML = '<div class="' + (sinif || 'mini') + '">' + mesaj + '</div>';
   }
@@ -408,6 +431,10 @@ export const panelHtml = (): string => `<!doctype html>
   }
   function hatalariBas(c) {
     var liste = c.j && c.j.hatalar ? c.j.hatalar : null;
+    // Şema (zod) reddi tek cümlede «a: …; b: …» gelir — maddeye bölünür ki sebep okunsun.
+    if (!liste && c.kod === 400 && c.j && typeof c.j.message === 'string' && c.j.message.indexOf(': ') > 0) {
+      liste = c.j.message.split('; ');
+    }
     if (liste && liste.length) {
       yaz('<b class="hata">Kaydedilmedi (' + liste.length + ' engel):</b><ul><li>' + liste.join('</li><li>') + '</li></ul>', 'mini');
     } else {
@@ -415,7 +442,19 @@ export const panelHtml = (): string => `<!doctype html>
     }
   }
 
+  // #495: Bağlan formdaki HER alanı yayındaki sinyalle değiştirir. Formda yüklenenden
+  // (ya da açılıştaki boş formdan) farklı bir seçim varsa SORMADAN ezmez.
   el('baglan').addEventListener('click', function () {
+    var simdi = govde('yeni');
+    var taban = yuklenen || acilisGovdesi;
+    if (taban && !panelAyniMi(simdi, taban) &&
+        !window.confirm('Formdaki seçimin (' + panelGovdeOzeti(simdi) + ') silinecek ve yerine YAYINDAKİ sinyal yüklenecek. Devam edilsin mi?')) {
+      el('baglantiDurumu').innerHTML = '<span class="uyari">yüklenmedi — form korundu</span>';
+      return;
+    }
+    yayindakiniYukle();
+  });
+  function yayindakiniYukle() {
     el('baglantiDurumu').textContent = 'okunuyor…';
     istek('/admin/intel/current', 'GET').then(function (c) {
       if (!c.ok) {
@@ -423,29 +462,19 @@ export const panelHtml = (): string => `<!doctype html>
         return;
       }
       var s = c.j.data;
-      el('truePositionLabel').value = s.truePositionLabel || '';
-      el('warningLabel').value = s.warningLabel || '';
-      el('reasoning').value = s.reasoning || '';
-      el('currentMarket').value = s.currentMarket || '';
-      el('marketTrend').value = s.marketTrend || '';
-      el('trendValue').value = s.trendValue == null ? '' : s.trendValue;
-      el('mediumTermProbability').value = s.mediumTermProbability || 'MEDIUM';
-      el('mtpiValue').value = s.mtpiValue == null ? '' : s.mtpiValue;
-      el('longTermProbability').value = s.longTermProbability || 'MEDIUM';
-      el('ltpiValue').value = s.ltpiValue == null ? '' : s.ltpiValue;
-      el('description').value = s.description || '';
-      el('executeAllowed').checked = s.executeAllowed !== false;
-      el('trDescription').value = (s.tr && s.tr.description) || '';
-      el('trReasoning').value = (s.tr && s.tr.reasoning) || '';
+      var f = panelSinyaldenForm(s);
+      ['truePositionLabel', 'warningLabel', 'reasoning', 'currentMarket', 'marketTrend', 'trendValue',
+       'mediumTermProbability', 'mtpiValue', 'longTermProbability', 'ltpiValue', 'description',
+       'trDescription', 'trReasoning'].forEach(function (id) { el(id).value = f[id]; });
+      el('executeAllowed').checked = f.executeAllowed;
 
       el('varlikGovde').innerHTML = '';
-      (s.assets || []).forEach(function (a) { el('varlikGovde').appendChild(varlikSatiri(a.symbol, a.percentage)); });
-      if (!(s.assets || []).length) el('varlikGovde').appendChild(varlikSatiri('', ''));
+      f.assets.forEach(function (a) { el('varlikGovde').appendChild(varlikSatiri(a.symbol, a.percentage)); });
+      if (!f.assets.length) el('varlikGovde').appendChild(varlikSatiri('', ''));
 
       el('kuralGovde').innerHTML = '';
-      var kurallar = s.executeRules;
-      if (typeof kurallar === 'string') { try { kurallar = JSON.parse(kurallar); } catch (e) { kurallar = []; } }
-      (kurallar || []).forEach(function (k) { el('kuralGovde').appendChild(kuralSatiri(k)); });
+      f.executeRules.forEach(function (k) { el('kuralGovde').appendChild(kuralSatiri(k)); });
+      yuklenen = govde('yeni');
 
       var yas = Math.round((Date.now() - new Date(s.updatedAt).getTime()) / 36e5);
       el('yayinOzeti').innerHTML =
@@ -455,26 +484,40 @@ export const panelHtml = (): string => `<!doctype html>
       el('baglantiDurumu').innerHTML = '<span class="tamam">okundu</span>';
       ciz();
     });
-  });
+  }
 
+  // #495: her yayın, GÖNDERİLECEK gövdenin özetini gösterip onay ister; gövde yayındakinin
+  // aynısıysa bunu açıkça söyler (Bağlan'dan sonra seçim değişmeden basılan yayın kopyadır).
+  function onayla(g, eylem) {
+    var ayni = yuklenen && panelAyniMi(panelGovdesiKur(formuOku(), 'yeni'), yuklenen);
+    var metin = eylem + ': ' + panelGovdeOzeti(g) +
+      (ayni ? '\\n\\nDİKKAT: bu, YAYINDAKİ sinyalin aynısı — formda seçim değişmedi.' : '') +
+      '\\n\\nGönderilsin mi?';
+    return window.confirm(metin);
+  }
   el('yayinla').addEventListener('click', function () {
-    yaz('gönderiliyor…');
-    istek('/admin/intel', 'POST', govde()).then(function (c) {
+    var g = govde('yeni');
+    if (!onayla(g, 'Yeni sinyal')) { yaz('Gönderilmedi.'); return; }
+    yaz('gönderiliyor: ' + panelGovdeOzeti(g) + '…');
+    istek('/admin/intel', 'POST', g).then(function (c) {
       if (!c.ok) return hatalariBas(c);
-      yaz('<span class="tamam">Yeni sinyal yayınlandı.</span> Geçmişte kart açıldı, sayaçlar sıfırdan başladı, açık oturumlara bildirim gitti.');
-      el('baglan').click();
+      yaz('<span class="tamam">Yeni sinyal yayınlandı: ' + panelGovdeOzeti(g) + '.</span> Geçmişte kart açıldı, sayaçlar sıfırdan başladı, açık oturumlara bildirim gitti.');
+      yayindakiniYukle();
     });
   });
   el('guncelle').addEventListener('click', function () {
-    yaz('gönderiliyor…');
-    istek('/admin/intel/current', 'PATCH', govde()).then(function (c) {
+    var g = govde('guncelle');
+    if (!onayla(g, 'Güncelleme')) { yaz('Gönderilmedi.'); return; }
+    yaz('gönderiliyor: ' + panelGovdeOzeti(g) + '…');
+    istek('/admin/intel/current', 'PATCH', g).then(function (c) {
       if (!c.ok) return hatalariBas(c);
-      yaz('<span class="tamam">Mevcut sinyal güncellendi.</span> Sayaçlar korundu, geçmişte kart açılmadı, açık oturumlara bildirim gitti.');
-      el('baglan').click();
+      yaz('<span class="tamam">Mevcut sinyal güncellendi: ' + panelGovdeOzeti(g) + '.</span> Sayaçlar korundu, geçmişte kart açılmadı, açık oturumlara bildirim gitti.');
+      yayindakiniYukle();
     });
   });
 
   el('varlikGovde').appendChild(varlikSatiri('', ''));
+  acilisGovdesi = govde('yeni');
   ciz();
 })();
 </script>
