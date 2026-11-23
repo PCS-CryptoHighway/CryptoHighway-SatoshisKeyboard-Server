@@ -12,8 +12,28 @@ import {
   MissionAsset,
 } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';
+import { NAKIT_SEMBOLU } from './intel-panel.dogrula';
 
-const CASH_SYMBOLS = new Set(['P1X', 'CASH']);
+/**
+ * #480 (2026-11-23) — NAKİT SATIRI POZİSYON DEĞİLDİR.
+ *
+ * Kusur (ölçüldü, yerel API günlüğü 11-23 03:07:34): panelin «Hepsini sat» biçimi
+ * tek satır `USDT %100` yazar (`intel-panel.html.ts:169`: «sunucu bunu satış sinyali
+ * sayar ve açık sinyal pozisyonlarını kapatır»), ama bu küme yalnız `P1X`/`CASH`
+ * tanıyordu ve süzgeç `normalizeTradingSymbol`dan SONRA koşuyordu: `USDT` →
+ * `USDTUSD`, `CASH` → `CASHUSD` — ikisi de süzgeçten geçip emir olarak açılmaya
+ * çalışıldı (`createOrder` → «Unknown symbol: USDTUSD»). Satış sinyali hiç satış
+ * sayılmadı. 1.3'te de aynı süzgeç vardı (`ch-repos/CryptoHighwayServer`
+ * `mission.cycle.service.ts:16,48`); panelin nakit sembolü `NAKIT_SEMBOLU`
+ * (`intel-panel.dogrula.ts:30`) kümeye ve ham/normalize iki ölçeğe bağlandı.
+ */
+const CASH_SYMBOLS = new Set(['P1X', 'CASH', NAKIT_SEMBOLU]);
+
+/** Ham (`USDT`) ya da normalize (`USDTUSD`) — iki ölçekte de nakit mi? */
+export const nakitSembolMu = (symbol: string): boolean => {
+  const s = symbol.toUpperCase().trim();
+  return CASH_SYMBOLS.has(s) || (s.endsWith('USD') && CASH_SYMBOLS.has(s.slice(0, -3)));
+};
 
 const toInteger = (num: number) => Math.floor(num);
 
@@ -45,7 +65,7 @@ export const normalizeSignalAssets = (assets: { symbol: string; percentage: numb
       symbol: normalizeTradingSymbol(asset.symbol),
       percentage: asset.percentage,
     }))
-    .filter(asset => !CASH_SYMBOLS.has(asset.symbol));
+    .filter(asset => !nakitSembolMu(asset.symbol));
 };
 
 export const buildSignalHash = (assets: NormalizedAsset[]) => {
@@ -324,7 +344,10 @@ export const uygulaOyuncuDagitimi = (
   let toplam = 0;
   for (const a of allocations) {
     const sym = olcek(a.symbol);
-    if (!bilinen.has(sym)) {
+    // #480: sinyalin nakit satırı (`USDT`) döngüde YOKTUR (normalize süzer) ama
+    // istemci onu kaydırıcı olarak görür ve yollar. Nakit payı toplama sayılır,
+    // pozisyona dönüşmez; tekrar kapısı ona da uygulanır.
+    if (!bilinen.has(sym) && !nakitSembolMu(a.symbol)) {
       throw new HttpError(400, `Allocation symbol is not in this signal: ${sym}`, undefined, 'ALLOCATION_SYMBOL_UNKNOWN');
     }
     if (gorulen.has(sym)) {
@@ -364,11 +387,15 @@ export const computeTargetForUser = async (
 
   const usableBalance = toInteger(Number(signalCapital));
   // Oyuncu dağıtımı varsa döngü yüzdelerini EZER; yoksa eski davranış birebir.
+  // #480: #480 öncesi doğan döngü nakit satırını (`USDTUSD`) varlık olarak saklıyor
+  // olabilir (dev DB 11-23); o satır hedefe girmez — emir açılmaz.
   const cycleAssets = uygulaOyuncuDagitimi(
-    cycle.assets.map(asset => ({
-      symbol: asset.symbol,
-      percentage: asset.percentage,
-    })),
+    cycle.assets
+      .filter(asset => !nakitSembolMu(asset.symbol))
+      .map(asset => ({
+        symbol: asset.symbol,
+        percentage: asset.percentage,
+      })),
     allocations,
   );
 
