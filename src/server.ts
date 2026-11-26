@@ -90,6 +90,8 @@ async function bootstrap() {
   // kurulur — açılışta hazırsa hemen, değilse ilk `ready`de (eskiden açılışta Redis
   // yoksa bir kez atlanıp bir daha denenmiyordu: telefona canlı fiyat gitmiyor,
   // tasfiye bekçisi kapalı kalıyordu). Yeniden bağlanmada ikinci kez kurulmaz.
+  // #468: kurulumu düşen iş (ör. bekçinin DB okuması) Redis olayını beklemeden
+  // geri çekilmeli zamanlayıcıyla yeniden denenir (1 sn → 60 sn üst sınır).
   //
   // Defense-in-depth: API process also runs liquidation checks against the
   // `market:price_update` stream so margin-exhausted positions auto-close

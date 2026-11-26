@@ -15,6 +15,8 @@ import { fiyatYazariDurumu } from '../market/binance.service';
 // Hafif modül (db + logger): `jobs/scheduler`ı ve kesim servisini ÇEKMEZ.
 import { kesimTohumDurumu } from '../sk-kesim/kesim.tohum';
 import { SAGLIK_DENETIM_SURE_MS, sinirliDenetim, zamanAsimiMi } from './sinirli-kontrol';
+// #468: yan etkisiz saf modül (yalnız süreç içi durum) — statik ithal güvenli.
+import { hazirKurulumIsAyrintisi } from '../../core/process/redis-hazir-kurulum';
 
 // ═══════════════════════════════════════════════════════════════════════════
 // METRİK KATMANI (2026-08-22)
@@ -321,6 +323,15 @@ export async function health(_req: Request, res: Response) {
       activeMissionGridStream, // X323: raporlanır, üst `status`u boyamaz
       liquidationWatcher: liquidationWatcher.status,
       skArena: skArenaWorker.status, // M4 · S5-c: raporlanır, üst `status`u boyamaz
+    },
+    // #468: bekçinin BU süreçteki kurulumu (`up` · `retrying` · `waiting` · `starting`,
+    // kurulum yoksa `unknown`). `workers` bloğunun DIŞINDA: deploy kapısı
+    // (`scripts/lib/health-verdict.sh`) `workers` içinde yalnız `"alive"` kabul eder.
+    // Raporlanır, üst `status`u boyamaz — tasfiye yolunun hükmü `liquidationOk`
+    // (nabız) olarak aynen kalır. Hata METNİ basılmaz, yalnız zamanı.
+    liquidationWatcherSetup: hazirKurulumIsAyrintisi('liquidationWatcher') ?? {
+      status: 'unknown',
+      why: 'bekçi kurulumu bu süreçte başlatılmadı',
     },
     storefront: !storefrontRan
       ? { status: 'unknown', why: 'denetim henüz koşmadı ya da düştü' }
