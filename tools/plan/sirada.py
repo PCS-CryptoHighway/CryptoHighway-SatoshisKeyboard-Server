@@ -52,6 +52,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from indeks_kapisi import oku_indeks
 # 🔴 HAYALET İŞ SÜZGECİ — `bayat_avi`nin yol çözücüsü İÇE AKTARILIR, kopyalanmaz.
 from bayat_avi import diskte, yorumsuz_yollar, KOKLER
+from ios_koku import ios_koku  # #419
+IOS_AD = ios_koku().name      # iOS depo ailesinin kök adı (eskiden sabit önek)
 
 PLANS = Path(os.environ.get("PLANS_DIR", Path.home() / ".claude/plans"))
 DEFTER = PLANS / "is-defteri.jsonl"
@@ -163,7 +165,7 @@ def depo_bloklu(kok_adi: str) -> bool:
     if kok_adi in _BLOK_ONBELLEK:
         return _BLOK_ONBELLEK[kok_adi]
     import subprocess
-    kok = Path.home() / "Documents" / kok_adi
+    kok = next((k for k in KOKLER if k.name == kok_adi), ios_koku().parent / kok_adi)
     nobet = kok / "tools/numbers/build_borcu_guard.py"
     if not nobet.exists():
         _BLOK_ONBELLEK[kok_adi] = False       # ölçemiyorsak bloklu SAYMA
@@ -200,7 +202,7 @@ def hangi_depo(yol: str):
         if not bulunanlar:
             continue
         # 🔴 "TEK KÖK" KURALI ELENDİ VE SEBEBİ ÖLÇÜLDÜ: `tools/numbers` ÜÇ
-        # kökte birden var (CryptoHighwayIOS · -gorsel · -anatomi) — ama üçü de
+        # kökte birden var (iOS · -gorsel · -anatomi) — ama üçü de
         # AYNI PROJENİN aynalarıdır. "Birden fazla kök → ayırt edilemez" demek
         # dedektörü SÜSE çeviriyordu (hiçbir kalem bloklu bulunamadı).
         # Doğru soru: eşleşen köklerin hepsi AYNI DEPO AİLESİNDEN mi?
@@ -215,7 +217,7 @@ def bloklu_depoda(k) -> bool:
     """Kalemin adıyla andığı dosyalar BLOKLU bir depoda mı?"""
     for y in yorumsuz_yollar(k.get("kapi") or ""):
         depo = hangi_depo(y)
-        if depo and depo.startswith("CryptoHighwayIOS"):
+        if depo and depo.startswith(IOS_AD):
             return depo_bloklu(depo)
     return False
 

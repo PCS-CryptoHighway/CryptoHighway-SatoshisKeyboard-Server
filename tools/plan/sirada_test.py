@@ -130,7 +130,7 @@ def main():
     # ── S7 · BLOKLU DEPO ────────────────────────────────────────────────────
     print("S7 · itilemeyen depodaki kalem ARKAYA düşer (gizlenmez)")
     sirada._BLOK_ONBELLEK.clear()
-    sirada._BLOK_ONBELLEK["CryptoHighwayIOS"] = True      # blok SAHTE kurulur
+    sirada._BLOK_ONBELLEK[sirada.IOS_AD] = True      # blok SAHTE kurulur
     b = kayit("pk:EEE-1", kapi="nöbet: tools/numbers/yok_olan_nobet.py yazılacak")
     t = kayit("pk:EEE-2", kapi="nöbet: tools/plan/yok_olan_nobet.py yazılacak")
     hata += bekle(sirada.bloklu_depoda(b), "iOS kalemi BLOKLU sayıldı",
@@ -145,7 +145,7 @@ def main():
     hata += bekle([x["id"] for x in secim7] == ["pk:EEE-1"],
                   "bloklu kalem yine de SEÇİLİR (geciktirme, gizleme değil)")
     # Blok KALKINCA kalem kendiliğinden öne gelir — kalıcı ceza yok
-    sirada._BLOK_ONBELLEK["CryptoHighwayIOS"] = False
+    sirada._BLOK_ONBELLEK[sirada.IOS_AD] = False
     hata += bekle(not sirada.bloklu_depoda(b), "blok kalkınca kalem serbest")
     sirada._BLOK_ONBELLEK.clear()
 
