@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { sanalDolarKisaMetni, sanalDolarMetni, type ParaDili } from '../../src/features/sk-cekirdek/para.rules';
+import { isaretliSanalDolarMetni, sanalDolarKisaMetni, sanalDolarMetni, type ParaDili } from '../../src/features/sk-cekirdek/para.rules';
 
 /**
  * SANAL $ BİÇİMİ — her dil kendi kuralıyla (KARAR 52 · 2026-10-02).
@@ -21,6 +21,9 @@ import { sanalDolarKisaMetni, sanalDolarMetni, type ParaDili } from '../../src/f
  *      bir ondalık, `roundingMode: 'floor'` (§7b.5 — aşağı, −∞), $1000 altı
  *      önce tam dolara −∞'a (iOS `kisa` girdisi). Ayraç, `$` konumu, eksi,
  *      harf ve boşluk tek tek değil bütün hâlinde kilitlenir.
+ * V5 · İŞARETLİ (#506) — `isaretli` tablosu: pozitifte `+`, eksi `-`; cent'e
+ *      sıfır yuvarlanan İŞARETSİZ `$0.00` (iOS `SKSanalDolar.pnl`). Tarama:
+ *      işaretli = metin, gövdede 1–9 varsa ve negatif değilse önüne `+`.
  * V4 · TEK BİÇİMLER — TR'de en-US grubu (`$1,000`) yok, EN'de TR grubu yok;
  *      eksi ASCII `-` (U+2212 yok); `$` sonda değil.
  */
@@ -28,7 +31,7 @@ import { sanalDolarKisaMetni, sanalDolarMetni, type ParaDili } from '../../src/f
 type Satir = { p1x: number | 'NaN'; en: string; tr: string };
 const TABLO = JSON.parse(
   fs.readFileSync(path.join(__dirname, 'sanal-dolar-vektorleri.json'), 'utf-8'),
-) as { metin: Satir[]; kisa: Satir[] };
+) as { metin: Satir[]; isaretli: Satir[]; kisa: Satir[] };
 
 const girdi = (s: Satir) => (s.p1x === 'NaN' ? Number.NaN : s.p1x);
 const DILLER: readonly ParaDili[] = ['en', 'tr'];
@@ -145,5 +148,29 @@ describe('V4 · dil başına tek biçim', () => {
         expect(s).toMatch(/^-?\$\d/);
       }
     }
+  });
+});
+
+describe('V5 · işaretli: sıfır işaretsiz (#506 · iOS SKSanalDolar.pnl)', () => {
+  it('tablo dolu ve sıfır satırları var', () => {
+    expect(TABLO.isaretli.length).toBeGreaterThanOrEqual(9);
+    expect(TABLO.isaretli.filter(s => s.en === '$0.00').length).toBeGreaterThanOrEqual(3);
+  });
+
+  it.each(TABLO.isaretli.map(s => [String(s.p1x), s] as const))('isaretli %s', (_ad, s) => {
+    expect(isaretliSanalDolarMetni(girdi(s), 'en')).toBe(s.en);
+    expect(isaretliSanalDolarMetni(girdi(s), 'tr')).toBe(s.tr);
+  });
+
+  it('tarama: basılan değer sıfırsa işaret yok, değilse + / -', () => {
+    const fark: string[] = [];
+    for (const p of [...taramaGirdileri(5_000), 0, -0, 0.4, -0.4, 0.49, -0.49]) for (const d of DILLER) {
+      const m = sanalDolarMetni(p, d);
+      const beklenen = m.startsWith('-') || !/[1-9]/.test(m) ? m : '+' + m;
+      const a = isaretliSanalDolarMetni(p, d);
+      if (a !== beklenen && fark.length < 5) fark.push(`${p}/${d}: ${a} ≠ ${beklenen}`);
+    }
+    expect(fark).toEqual([]);
+    for (const d of DILLER) expect(isaretliSanalDolarMetni(-0.4, d)).not.toMatch(/^[+-]/);
   });
 });

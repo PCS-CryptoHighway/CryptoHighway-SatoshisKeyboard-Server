@@ -1,6 +1,6 @@
 import trainEn from '../../content/sk/i18n/en/train.json';
 import trainTr from '../../content/sk/i18n/tr/train.json';
-import { sanalDolarMetni } from '../sk-cekirdek/para.rules';
+import { isaretliSanalDolarMetni } from '../sk-cekirdek/para.rules';
 import { sayiMetni } from '../sk-cekirdek/sayi.rules';
 import type { TrainBildirimMetni, TrainDil } from './bildirim';
 import type { TrainTurDurumu } from './kalip.arayuz';
@@ -10,13 +10,13 @@ import type { CumleDegeri, CumleSatiri } from './sonuc.cumlesi';
 
 /**
  * İşaretli sanal $ (KARAR 52 · `SANAL-DOLAR-ISTEMCI-KURALI.md` `isaretli`):
- * tutar `sanalDolarMetni`den, oyuncunun dilinde — EN `+$1,234.50` · TR
- * `+$1.234,50` · `-$0,75`; sıfırda `+`. Önceki yerel `dolar()` iki dilde
- * en-US ve grupsuz basıyordu (`+$1234.50`), TR bildirimde nokta ondalık.
+ * tutar `isaretliSanalDolarMetni`den, oyuncunun dilinde — EN `+$1,234.50` · TR
+ * `+$1.234,50` · `-$0,75`; cent'e sıfır yuvarlanan `$0,00` işaretsiz (#506,
+ * iOS kuralı). Önceki yerel `dolar()` iki dilde en-US ve grupsuz basıyordu
+ * (`+$1234.50`), TR bildirimde nokta ondalık.
  */
 export function isaretliSanalDolar(p1x: number, dil: TrainDil): string {
-  const m = sanalDolarMetni(p1x, dil);
-  return m.startsWith('-') || m === '—' ? m : `+${m}`;
+  return isaretliSanalDolarMetni(p1x, dil);
 }
 
 /** Canlı dil rol terimi, oyuncunun dilinde (TR rozeti `SANAL $` ile aynı ad). */

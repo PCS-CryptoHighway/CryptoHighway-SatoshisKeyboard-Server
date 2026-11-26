@@ -4,7 +4,8 @@ import { isaretliSanalDolar, zilMetni } from '../../src/features/sk-train/zil.me
  * TRAIN ZİLİ · net tutar oyuncunun dilinde (KARAR 52 · K6 sanal $ kuralı · 2026-10-08)
  *
  * Z1 · net `sanalDolarMetni`den, işaretli: EN `+$1,234.50` · TR `+$1.234,50`
- *      · `-$0,75`; sıfırda `+` (istemci kuralı `isaretli`). Eski yerel
+ *      · `-$0,75`; cent'e sıfır yuvarlanan işaretsiz `$0,00` (#506 · iOS
+ *      `SKSanalDolar.pnl`; vektör `sanal-dolar-vektorleri.json` › `isaretli`). Eski yerel
  *      `dolar()` iki dilde `+$1234.50` basıyordu.
  * Z2 · `$` bir kez (KARAR 52 g); rol terimi `·` ekiyle ayrı, tutarın
  *      arkasında değil (`tr-para-bicimi` `sondaSanal` deseni geçer). Rol
@@ -17,7 +18,8 @@ describe('Train zili', () => {
     expect(isaretliSanalDolar(123_450, 'tr')).toBe('+$1.234,50');
     expect(isaretliSanalDolar(-75, 'en')).toBe('-$0.75');
     expect(isaretliSanalDolar(-75, 'tr')).toBe('-$0,75');
-    expect(isaretliSanalDolar(0, 'tr')).toBe('+$0,00');
+    expect(isaretliSanalDolar(0, 'tr')).toBe('$0,00');
+    expect(isaretliSanalDolar(-0.4, 'en')).toBe('$0.00');
     expect(isaretliSanalDolar(Number.NaN, 'en')).toBe('—');
   });
 
