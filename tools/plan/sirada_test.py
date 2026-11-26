@@ -144,6 +144,18 @@ def main():
     secim7, _ = sirada.sec([b], 3, {}, {})
     hata += bekle([x["id"] for x in secim7] == ["pk:EEE-1"],
                   "bloklu kalem yine de SEÇİLİR (geciktirme, gizleme değil)")
+    # Alt depo (-anatomi) ana iOS blokuyla YARGILANMAZ; tiresiz ana ad (IOS · CryptoHighwayIOS) yargılanır
+    gercek_hangi = sirada.hangi_depo
+    try:
+        sirada._BLOK_ONBELLEK["CryptoHighwayIOS-anatomi"] = False
+        sirada.hangi_depo = lambda y: "CryptoHighwayIOS-anatomi"
+        hata += bekle(not sirada.bloklu_depoda(b), "anatomi yolu ana iOS blokuyla yargılanmadı")
+        for ana in (sirada.IOS_AD, "CryptoHighwayIOS"):
+            sirada.hangi_depo = lambda y, ana=ana: ana
+            hata += bekle(sirada.bloklu_depoda(b), f"tiresiz ana ad ({ana}) iOS blokuyla yargılandı")
+    finally:
+        sirada.hangi_depo = gercek_hangi
+        sirada._BLOK_ONBELLEK.pop("CryptoHighwayIOS-anatomi", None)
     # Blok KALKINCA kalem kendiliğinden öne gelir — kalıcı ceza yok
     sirada._BLOK_ONBELLEK[sirada.IOS_AD] = False
     hata += bekle(not sirada.bloklu_depoda(b), "blok kalkınca kalem serbest")

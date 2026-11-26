@@ -215,7 +215,7 @@ def hangi_depo(yol: str):
         # Doğru soru: eşleşen köklerin hepsi AYNI DEPO AİLESİNDEN mi?
         aileler = {_aile(k) for k in bulunanlar}
         if len(aileler) == 1:
-            return sorted(bulunanlar)[0]
+            return sorted(bulunanlar, key=lambda k: ("-" in k, k))[0]   # tiresiz ana ad önce (tabanda da ilk sıraydı)
         return None                        # gerçekten iki AYRI depo → ayırt edilemez
     return None
 
@@ -225,7 +225,9 @@ def bloklu_depoda(k) -> bool:
     for y in yorumsuz_yollar(k.get("kapi") or ""):
         depo = hangi_depo(y)
         if depo and _aile(depo) == "iOS":
-            return depo_bloklu(IOS_AD)       # kanonik ad (önbellek anahtarı + kök çözümü)
+            # Yalnız TİRESİZ ana adlar kanonik IOS_AD'ye eşlenir; -gorsel/-anatomi
+            # kendi adıyla yargılanır (ana iOS blokuyla cezalanmaz).
+            return depo_bloklu(IOS_AD if depo in _IOS_AILE else depo)
     return False
 
 
