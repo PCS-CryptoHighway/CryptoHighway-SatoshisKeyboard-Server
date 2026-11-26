@@ -5,6 +5,8 @@
  *      ikinci de kapanınca → sRem (kullanıcı düşer)
  *   K2 A kayıtlı, B bekliyor, A kapanır → sRem YOK, B kaydolur; B kapanınca → sRem
  *   K3 tek soket normal kapanış → sRem (vakum: düzeltme temizliği öldürmedi)
+ *   K4 anlık görüntü adımı fırlatsa bile bekleyen sayacı sızmaz (`finally`): sonraki tek soket
+ *      kapanınca sRem 1 — `finally` sıradan satıra çevrilince kırmızı
  * MUTASYON: `bekleyenVarMi` iki çağrı yerinden sökülürse (eski sRem) K1/K2 kırmızı.
  * DB'siz: Redis, firebase, DB taklit (ws-erken-kapanis-413 kalıbı).
  */
@@ -54,6 +56,20 @@ jest.mock('../../src/core/config/db', () => ({
   default: { activeMission: { findMany: jest.fn().mockResolvedValue([]) } },
 }));
 
+// K4 · anlık görüntü adımını FIRLATTIRMAK için (gerçek `butceliFiyatAnlikKaresi` hatayı yutar);
+// bayrak kapalıyken gerçek fonksiyona devreder.
+let anlikFirlat = false;
+jest.mock('../../src/sockets/fiyatAnlik', () => {
+  const gercek = jest.requireActual('../../src/sockets/fiyatAnlik');
+  return {
+    ...gercek,
+    butceliFiyatAnlikKaresi: (...a: unknown[]) => {
+      if (anlikFirlat) { anlikFirlat = false; return Promise.reject(new Error('anlık görüntü düştü')); }
+      return gercek.butceliFiyatAnlikKaresi(...a);
+    },
+  };
+});
+
 import type { WebSocketServer } from 'ws';
 import { initWebSocketServer } from '../../src/sockets/wssOnline';
 import { wsKullaniciBagliMi } from '../../src/sockets/wsBaglilar';
@@ -90,6 +106,7 @@ beforeAll(() => {
 beforeEach(() => {
   sRem.mockClear();
   kapi = null;
+  anlikFirlat = false;
 });
 
 /** Kapalı bir kapı + açıcısı. */
@@ -150,4 +167,19 @@ it('K3 vakum: tek soket normal kapanış kümeden düşürür', async () => {
   await bosalt();
   expect(wsKullaniciBagliMi('k3')).toBe(false);
   expect(onlineDusumu('k3')).toBe(1);
+});
+
+it('K4 anlık görüntü fırlatsa bile bekleyen sayacı sızmaz; sonraki soket kapanınca sRem 1', async () => {
+  anlikFirlat = true;
+  verifyIdToken.mockResolvedValueOnce(auth('k4'));
+  const A = new SahteSoket();
+  await expect(baglan(A, istek('k4'))).rejects.toThrow('anlık görüntü düştü'); // VAKUM: yol gerçekten fırladı
+  expect(wsKullaniciBagliMi('k4')).toBe(false);
+  verifyIdToken.mockResolvedValueOnce(auth('k4'));
+  const B = new SahteSoket();
+  await baglan(B, istek('k4'));
+  expect(wsKullaniciBagliMi('k4')).toBe(true);
+  B.kapan();
+  await bosalt();
+  expect(onlineDusumu('k4')).toBe(1); // 🔴 sayaç sızsaydı A «bekleyen» kalır, sRem 0 olurdu
 });
