@@ -1,0 +1,10 @@
+('M1', 'düşen kurulum zamanlı yeniden denenmez', 'KIRMIZI', 'Tests:       6 failed, 1 passed, 7 total')
+('M2', 'tek tur kilidi + kuruluyor bekçisi yok (yarışta çift kurulum)', 'KIRMIZI', 'Tests:       2 failed, 5 passed, 7 total')
+('M3', 'başarıda zamanlayıcı temizlenmez', 'KIRMIZI', 'Tests:       1 failed, 6 passed, 7 total')
+('M4', 'geri çekilme üstel değil', 'KIRMIZI', 'Tests:       1 failed, 6 passed, 7 total')
+('M5', 'geri çekilmede üst sınır yok', 'KIRMIZI', 'Tests:       1 failed, 6 passed, 7 total')
+('M6', 'durdur zamanlayıcıyı temizlemez', 'KIRMIZI', 'Tests:       1 failed, 6 passed, 7 total')
+('M7', 'health bekçi kurulum alanı okunmaz', 'KIRMIZI', 'Tests:       2 failed, 1 passed, 3 total')
+('M8', 'retrying durumu waiting görünür', 'KIRMIZI', 'Tests:       1 failed, 6 passed, 7 total')
+('M9', 'son hata zamanı yazılmaz', 'KIRMIZI', 'Tests:       1 failed, 2 passed, 3 total')
+mutasyon 9/9
