@@ -144,6 +144,14 @@ def main():
     secim7, _ = sirada.sec([b], 3, {}, {})
     hata += bekle([x["id"] for x in secim7] == ["pk:EEE-1"],
                   "bloklu kalem yine de SEÇİLİR (geciktirme, gizleme değil)")
+    # Tireli kanonik kök adı (IOS-inis-tmp) ANA aile sayılır; yan depo bilinen ekle ayrılır
+    ana_t = {"IOS-inis-tmp", "IOS", "CryptoHighwayIOS"}
+    hata += bekle(sirada._aile("IOS-inis-tmp", ana_t) == "iOS" and "IOS-inis-tmp" in ana_t,
+                  "tireli kök adı ana aile sayıldı")
+    hata += bekle(sirada._aile("IOS-inis-tmp-anatomi", ana_t) == "iOS"
+                  and "IOS-inis-tmp-anatomi" in sirada._yan(ana_t),
+                  "tireli kökün -anatomi yanı yan depo sayıldı (ana değil)")
+    hata += bekle(sirada._aile("kusak-0", ana_t) == "kusak", "sunucu adı aileye karışmadı")
     # Alt depo (-anatomi) ana iOS blokuyla YARGILANMAZ; tiresiz ana ad (IOS · CryptoHighwayIOS) yargılanır
     gercek_hangi = sirada.hangi_depo
     try:

@@ -52,15 +52,26 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from indeks_kapisi import oku_indeks
 # 🔴 HAYALET İŞ SÜZGECİ — `bayat_avi`nin yol çözücüsü İÇE AKTARILIR, kopyalanmaz.
 from bayat_avi import diskte, yorumsuz_yollar, KOKLER
-from ios_koku import ios_koku  # #419
+from ios_koku import ios_koku, ios_kardes  # #419
 IOS_AD = ios_koku().name      # iOS depo ailesinin kanonik adı
-# İki ad TEK aile: kardeş `IOS*` ve kullanıcının kendi `CryptoHighwayIOS*` kopyaları.
-_IOS_AILE = tuple({IOS_AD, "CryptoHighwayIOS"})
+# Ana aile: kanonik ad (TİRELİ olabilir: `IOS-inis-tmp`), kardeş `IOS` ve kullanıcının
+# kendi `CryptoHighwayIOS`. Yan depo = ana adlardan birinin BİLİNEN eki (-gorsel/-anatomi)
+# ya da CHW_IOS_<EK>_KOK ile verilenin adı. Tireye değil bilinen eke bakılır.
+_ANA = {IOS_AD, "IOS", "CryptoHighwayIOS"}
+_EKLER = ("gorsel", "anatomi")
 
 
-def _aile(ad: str) -> str:
-    ad = ad.split("-")[0]
-    return "iOS" if ad in _IOS_AILE else ad
+def _yan(ana=None) -> set:
+    ana = _ANA if ana is None else ana
+    return {f"{a}-{e}" for a in ana for e in _EKLER} | {ios_kardes(e).name for e in _EKLER}
+
+
+def _aile(ad: str, ana=None) -> str:
+    ana = _ANA if ana is None else ana
+    if ad in ana or ad in _yan(ana):
+        return "iOS"
+    return ad.split("-")[0]
+
 
 PLANS = Path(os.environ.get("PLANS_DIR", Path.home() / ".claude/plans"))
 DEFTER = PLANS / "is-defteri.jsonl"
@@ -215,7 +226,7 @@ def hangi_depo(yol: str):
         # Doğru soru: eşleşen köklerin hepsi AYNI DEPO AİLESİNDEN mi?
         aileler = {_aile(k) for k in bulunanlar}
         if len(aileler) == 1:
-            return sorted(bulunanlar, key=lambda k: ("-" in k, k))[0]   # tiresiz ana ad önce (tabanda da ilk sıraydı)
+            return sorted(bulunanlar, key=lambda k: (k not in _ANA, k))[0]   # ana ad önce (tabanda da ilk sıraydı)
         return None                        # gerçekten iki AYRI depo → ayırt edilemez
     return None
 
@@ -227,7 +238,7 @@ def bloklu_depoda(k) -> bool:
         if depo and _aile(depo) == "iOS":
             # Yalnız TİRESİZ ana adlar kanonik IOS_AD'ye eşlenir; -gorsel/-anatomi
             # kendi adıyla yargılanır (ana iOS blokuyla cezalanmaz).
-            return depo_bloklu(IOS_AD if depo in _IOS_AILE else depo)
+            return depo_bloklu(IOS_AD if depo in _ANA else depo)
     return False
 
 
