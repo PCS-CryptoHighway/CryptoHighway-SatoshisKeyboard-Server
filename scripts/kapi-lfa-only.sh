@@ -130,7 +130,7 @@ NOKTA=$(printf '%s' "$ID_TOKEN" | tr -cd '.' | wc -c | tr -d ' ')
 if [ "$BYTES" -lt 200 ] || [ "$NOKTA" -ne 2 ]; then
   olcemedim "token şekli geçersiz: $BYTES bayt · $((NOKTA + 1)) JWT parçası (3 olmalı)"
 fi
-# Kimliğin KAYNAĞINI yaz: "uzayzihin@gmail.com" satırı operatör kendi token'ını
+# Kimliğin KAYNAĞINI yaz: varsayılan hesap satırı operatör kendi token'ını
 # verdiğinde YANLIŞ olurdu (token başka bir hesabın olabilir) — rapor uydurmaz.
 echo "   kimlik: $KIMLIK_KAYNAGI · ID token $BYTES bayt · JWT 3 parça (ekrana BASILMADI)"
 

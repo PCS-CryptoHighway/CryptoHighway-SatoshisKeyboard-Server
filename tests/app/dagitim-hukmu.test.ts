@@ -22,7 +22,7 @@ const grup = (o: Partial<BetaGrubu> = {}): BetaGrubu => ({
 describe('§1.6 · dağıtım hükmü', () => {
   it('AÇIK + geçerli build ⇒ girilebilir (bugünkü prod hâli)', () => {
     const h = dagitimHukmu([
-      grup({ name: 'uzayzihin@gmail.com', isInternalGroup: true, publicLinkEnabled: false }),
+      grup({ name: 'Ic Test Grubu', isInternalGroup: true, publicLinkEnabled: false }),
       grup(),
     ]);
     expect(h.durum).toBe('ACIK_VE_GIRILEBILIR');
