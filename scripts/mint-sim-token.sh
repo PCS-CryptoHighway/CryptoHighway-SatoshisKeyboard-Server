@@ -36,8 +36,9 @@
 # Sonuç: SSH yok, PEM yok, prod'da kod koşumu yok. Daha az hareketli parça.
 #
 # ── KULLANIM ───────────────────────────────────────────────────────────────
-#   bash scripts/mint-sim-token.sh                      # varsayılan hesap
-#   CHW_SIM_EMAIL=baska@ornek.com bash scripts/mint-sim-token.sh
+#   bash scripts/mint-sim-token.sh                      # hesap: ~/sk-data/sim-hesap (scripts/sim-hesap.sh)
+#   CHW_SIM_EMAIL=<e-posta> bash scripts/mint-sim-token.sh
+#   bash scripts/mint-sim-token.sh --yalniz-coz        # kuru: yalnız hesabı çöz (ağ yok)
 #
 #   SIM=<udid>
 #   xcrun simctl terminate "$SIM" com.pcs.cryptohighway
@@ -55,7 +56,10 @@ set -euo pipefail
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 KEY="$REPO_DIR/secrets/firebase-admin-key.json"
 OUT="$HOME/Documents/CryptoHighwayIOS/.sim-token"
-EMAIL="${CHW_SIM_EMAIL:-uzayzihin@gmail.com}"
+# Sim hesabı depoda DURMAZ (#509): CHW_SIM_EMAIL → ~/sk-data/sim-hesap → açık hata.
+. "$REPO_DIR/scripts/sim-hesap.sh"
+if [ "${1:-}" = "--yalniz-coz" ]; then sim_hesap_kuru; exit $?; fi
+EMAIL="$(sim_hesap_coz)" || exit $?
 
 if [ ! -f "$KEY" ]; then
   echo "🔴 admin anahtarı yok: $KEY"
@@ -64,12 +68,12 @@ if [ ! -f "$KEY" ]; then
 fi
 
 cd "$REPO_DIR"
-node -e "
+EMAIL="$EMAIL" node -e "
 const admin = require('firebase-admin');
 const sa = require('$KEY');
 admin.initializeApp({ credential: admin.credential.cert(sa) });
 (async () => {
-  const u = await admin.auth().getUserByEmail('$EMAIL');
+  const u = await admin.auth().getUserByEmail(process.env.EMAIL);
   const tok = await admin.auth().createCustomToken(u.uid);
   process.stdout.write(tok);
 })().catch(e => { console.error('MINT HATASI:', e.message); process.exit(1); });
@@ -86,5 +90,5 @@ if [ "$BYTES" -lt 200 ] || [ "$PARTS" -ne 2 ]; then
   exit 1
 fi
 
-echo "== TOKEN OK == $EMAIL · $BYTES bayt · JWT 3 parça · ~1 saat geçerli"
+echo "== TOKEN OK == hesap: $(sim_hesap_kaynak) · $BYTES bayt · JWT 3 parça · ~1 saat geçerli"
 echo "   → $OUT  (git-dışı; token ekrana BASILMADI)"
