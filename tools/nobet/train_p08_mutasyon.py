@@ -63,7 +63,7 @@ MUTANTLAR = [
     ('z01-tasfiye-pushsuz', KY, "  turZiliAksiyon: (sonuc) => sonuc?.kapanis === 'tasfiye',\n", '', T + TK),
     ('z02-aksiyon-baglanmaz', TS, '        await this.o.bildir(turZilBildirimi(tur, s.dersId, aksiyon), an);', '        await this.o.bildir(turZilBildirimi(tur, s.dersId), an);', TK),
     ('z03-funding-zilsiz', KY, '  olayZilleri: (_s, onceki, sonraki) => tasfiyeOlayZilleri(onceki, sonraki),\n};', '};', TK),
-    ('z04-para-metinsiz', ZM, "    case 'para': return typeof d.deger === 'number' ? isaretliSanalDolar(d.deger, dil) : null;\n", '', TK),
+    ('z04-para-metinsiz', ZM, "    case 'para': return typeof d.deger === 'number' ? pnlSanalDolar(d.deger, dil) : null;\n", '', TK),
     ('z05-funding-hepsi', KY, '  return s.fundingSatirlari.slice(o.fundingSatirlari.length).map((f) => ({', '  return s.fundingSatirlari.map((f) => ({', T),
     # S-P08 d1: D1 GET /sefer perp memosu · Z1 409 nedeni
     ('d1a-harita-memosuz', TS, '          out.set(t.id, await this.perpCanliPaylasimli(t.sembol, simdi));', '          out.set(t.id, await this.perpCanliTaze(t.sembol, simdi, null).catch(() => null));', TK),

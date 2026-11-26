@@ -29,7 +29,7 @@ import redisClient from '../../src/core/config/redis';
 import type { Mum } from '../../src/features/market/klines.service';
 import { TAZE_MS } from '../../src/features/sk-onboarding/strike.fiyat';
 import { hamDefterCevir } from '../../src/features/sk-train/derinlik';
-import { isaretliSanalDolar } from '../../src/features/sk-train/zil.metni';
+import { pnlSanalDolar } from '../../src/features/sk-train/zil.metni';
 import { trainIcerigiOku, trainSemaJson, type TrainIcerigi } from '../../src/features/sk-train/icerik.yukleyici';
 import { BellekTurMotoru, TRAIN_HATA_HTTP, TrainHatasi, type CanliFiyat, type DersSabitleri } from '../../src/features/sk-train/kalip.arayuz';
 import { KALIP_BAGLARI, kartItkisi, kartMumSecimi, kartOkumasi, kartTahmini, kartYaymasi, trainKalipKaydi } from '../../src/features/sk-train/kalip.kayit';
@@ -1876,7 +1876,7 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     const fz = z.filter((b) => b.olay.startsWith(`tur:${tur.id}:funding:`));
     expect([fz.length, fz.every((b) => b.aksiyon === false)]).toEqual([v.beklenen.funding.satirlar.length, true]);
     const ilkFunding = v.beklenen.funding.satirlar[0];
-    expect(fz[0]!.metin.en.govde).toBe(`Funding settled: ${isaretliSanalDolar(ilkFunding.tutarP1x, 'en')}.`);
+    expect(fz[0]!.metin.en.govde).toBe(`Funding settled: ${pnlSanalDolar(ilkFunding.tutarP1x, 'en')}.`);
     // funding anı geçti, kaydı yok → karar verilmez (KARAR 33 bekle); mark mumu yok → 409
     await prisma.skTrainSefer.updateMany({ where: { id: sefer.id }, data: { durum: 'VOID' } });
     p08An(V, g, g.girisMs);

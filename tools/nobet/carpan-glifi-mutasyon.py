@@ -63,7 +63,7 @@ MUTASYONLAR = [
     ("M18", "KIRMIZI", "K6 · Train zili eski yerel dolar() geri geldi", "src/features/sk-train/zil.metni.ts",
      "const m = sanalDolarMetni(p1x, dil);", "const m = `${p1x < 0 ? '-' : ''}$${(Math.abs(p1x) / 100).toFixed(2)}`; void dil;"),
     ("M19", "KIRMIZI", "K6 · Train zili $ iki kez (KARAR 52 g)", "src/features/sk-train/zil.metni.ts",
-     "isaretliSanalDolar(Number(tur.netP1x), dil)} · ${ROL_TERIMI[dil]}`", "isaretliSanalDolar(Number(tur.netP1x), dil)} ${ROL_TERIMI[dil]}`"),
+     "pnlSanalDolar(Number(tur.netP1x), dil)} · ${ROL_TERIMI[dil]}`", "pnlSanalDolar(Number(tur.netP1x), dil)} ${ROL_TERIMI[dil]}`"),
     ("M20", "KIRMIZI", "b · Gün Defteri enMetin önde × (Blok 75)", GUN_DEFTERI,
      "During a 2x window", "During a ×2 window"),
     ("M21", "KIRMIZI", "b · Gün Defteri trMetin önde × (Blok 75)", GUN_DEFTERI,

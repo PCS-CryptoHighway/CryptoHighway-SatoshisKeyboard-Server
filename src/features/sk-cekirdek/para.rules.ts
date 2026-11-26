@@ -72,16 +72,24 @@ export function sanalDolarMetni(p1x: number, dil: ParaDili): string {
 }
 
 /**
- * İşaretli sanal $ (PnL · net · bildirim): EN `+$0.75` · `-$0.75` · TR
- * `+$0,75` · `-$0,75`. SIFIR İŞARETSİZ (#506 · iOS `SKSanalDolar.pnl` ·
- * `skGovdeYonu`): basılan değer cent'e yuvarlanınca 0 ise (`$0.00`, -0,4
- * P1X dahil) `+` da `-` de yok — yüzde (`yuzdeMetni`) ile aynı kural. Sonlu
+ * İşaretli sanal $ (`SANAL-DOLAR-ISTEMCI-KURALI.md` `isaretli` · iOS
+ * `SKSanalDolar.isaretli`): EN `+$0.75` · `-$0.75` · TR `+$0,75` · `-$0,75`;
+ * SIFIRDA `+` (`+$0.00` — kural dosyasının vektörü, KARAR 52). Sonlu
  * değilse `—`. Vektör: `sanal-dolar-vektorleri.json` › `isaretli`.
  */
 export function isaretliSanalDolarMetni(p1x: number, dil: ParaDili): string {
   const m = sanalDolarMetni(p1x, dil)
-  if (m === '—' || m.startsWith('-') || Math.round(Math.abs(p1x)) === 0) return m
-  return '+' + m
+  return m === '—' || m.startsWith('-') ? m : '+' + m
+}
+
+/**
+ * PnL tutarı (#506 · iOS `SKSanalDolar.pnl` · KARAR 160 c): `isaretli` ile
+ * aynı, yalnız cent'e SIFIR yuvarlanan tutar (0, ±0,4 P1X) işaretsiz
+ * `$0.00` / `$0,00` — renk de nötr (iOS `yon` 0). Yüzde (`yuzdeMetni`) ile
+ * aynı kural. Vektör: `sanal-dolar-vektorleri.json` › `pnl`.
+ */
+export function pnlSanalDolarMetni(p1x: number, dil: ParaDili): string {
+  return Number.isFinite(p1x) && Math.round(Math.abs(p1x)) === 0 ? sanalDolarMetni(p1x, dil) : isaretliSanalDolarMetni(p1x, dil)
 }
 
 /**

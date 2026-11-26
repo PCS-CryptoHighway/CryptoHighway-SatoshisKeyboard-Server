@@ -1,11 +1,12 @@
-import { isaretliSanalDolar, zilMetni } from '../../src/features/sk-train/zil.metni';
+import { isaretliSanalDolar, pnlSanalDolar, zilMetni } from '../../src/features/sk-train/zil.metni';
 
 /**
  * TRAIN ZİLİ · net tutar oyuncunun dilinde (KARAR 52 · K6 sanal $ kuralı · 2026-10-08)
  *
  * Z1 · net `sanalDolarMetni`den, işaretli: EN `+$1,234.50` · TR `+$1.234,50`
- *      · `-$0,75`; cent'e sıfır yuvarlanan işaretsiz `$0,00` (#506 · iOS
- *      `SKSanalDolar.pnl`; vektör `sanal-dolar-vektorleri.json` › `isaretli`). Eski yerel
+ *      · `-$0,75`; sıfırda `+` (istemci kuralı `isaretli`). Zilin net'i PnL'dir:
+ *      `pnlSanalDolar` — cent'e sıfır yuvarlanan işaretsiz `$0,00` (#506 · iOS
+ *      `SKSanalDolar.pnl`; vektör `sanal-dolar-vektorleri.json` › `pnl`). Eski yerel
  *      `dolar()` iki dilde `+$1234.50` basıyordu.
  * Z2 · `$` bir kez (KARAR 52 g); rol terimi `·` ekiyle ayrı, tutarın
  *      arkasında değil (`tr-para-bicimi` `sondaSanal` deseni geçer). Rol
@@ -18,8 +19,11 @@ describe('Train zili', () => {
     expect(isaretliSanalDolar(123_450, 'tr')).toBe('+$1.234,50');
     expect(isaretliSanalDolar(-75, 'en')).toBe('-$0.75');
     expect(isaretliSanalDolar(-75, 'tr')).toBe('-$0,75');
-    expect(isaretliSanalDolar(0, 'tr')).toBe('$0,00');
-    expect(isaretliSanalDolar(-0.4, 'en')).toBe('$0.00');
+    expect(isaretliSanalDolar(0, 'tr')).toBe('+$0,00');
+    expect(pnlSanalDolar(0, 'tr')).toBe('$0,00');
+    expect(pnlSanalDolar(-0.4, 'en')).toBe('$0.00');
+    expect(pnlSanalDolar(-75, 'en')).toBe('-$0.75');
+    expect(pnlSanalDolar(123_450, 'en')).toBe('+$1,234.50');
     expect(isaretliSanalDolar(Number.NaN, 'en')).toBe('—');
   });
 
@@ -32,6 +36,11 @@ describe('Train zili', () => {
     expect(m.tr.govde).not.toMatch(/virtual/i);
     expect(m.tr.govde).not.toMatch(/\$\d+\.\d{1,2}(?!\d)/);
     expect(m.tr.govde.match(/\$/g)).toHaveLength(2); // tutar + rol terimi; tutarın arkasında ikinci $ yok
+  });
+
+  it('Z1 · tur net\'i PnL: sıfır işaretsiz (#506)', () => {
+    expect(zilMetni({ sira: 4, netP1x: BigInt(0) }, 'P02', 'KAPANDI').tr.govde).toBe('P02 · tur 4 · net $0,00 · sanal $');
+    expect(zilMetni({ sira: 4, netP1x: BigInt(0) }, 'P02', 'KAPANDI').en.govde).toBe('P02 · round 4 · net $0.00 · VIRTUAL $');
   });
 
   it('Z3 · net yoksa tutar yazılmaz; VOID kendi metni', () => {
