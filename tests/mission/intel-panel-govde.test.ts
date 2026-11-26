@@ -78,7 +78,7 @@ const YAYINDAKI = {
   tr: {}, updatedAt: new Date().toISOString(), executeCount: 0, reactionCount: 0,
 };
 
-function paneliAc(onay: (metin: string) => boolean = () => true) {
+function paneliAc(onay: (metin: string) => boolean = () => true, yayindaki: Record<string, unknown> = YAYINDAKI) {
   const elemanlar: Record<string, SahteEl> = {};
   const el = (id: string) => (elemanlar[id] ??= new SahteEl('div'));
   // HTML'deki açılış değerleri (intel-panel.html.ts: select ilk seçenek '', onay kutusu checked, MEDIUM selected)
@@ -91,7 +91,7 @@ function paneliAc(onay: (metin: string) => boolean = () => true) {
   const onayMetinleri: string[] = [];
   const fetch = (yol: string, o: { method: string; body?: string }) => {
     istekler.push({ yol, yontem: o.method, govde: o.body ? JSON.parse(o.body) : undefined });
-    const veri = o.method === 'GET' ? { data: YAYINDAKI } : { data: { id: 'yeni' } };
+    const veri = o.method === 'GET' ? { data: yayindaki } : { data: { id: 'yeni' } };
     return Promise.resolve({ ok: true, status: o.method === 'POST' ? 201 : 200, json: () => Promise.resolve(veri) });
   };
   const betik = /<script>([\s\S]*?)<\/script>/.exec(panelHtml())![1];
@@ -217,7 +217,8 @@ describe('A · panel sayfasının kendi betiği — gönderilen gövde', () => {
     p.el('guncelle').click();
     await p.bekle();
     const patch = p.istekler.find(i => i.yontem === 'PATCH')!;
-    expect(patch.govde!.reasoning).toBeNull();
+    // #505: Gerekçe yayında zaten boştu, değişmedi ⇒ hiç gönderilmez.
+    expect('reasoning' in patch.govde!).toBe(false);
     expect(patch.govde!.truePositionLabel).toBeNull();
     expect(patch.govde!.warningLabel).toBeNull();
     const { hatalar, temiz } = panelGirdisiniDogrula(patch.govde as PanelGirdi, 'guncelle');
@@ -226,32 +227,118 @@ describe('A · panel sayfasının kendi betiği — gönderilen gövde', () => {
     expect(updateSignalCommandSchema.safeParse(komut).success).toBe(true);
   });
 
-  it('🔴 #496: Bağlan\'sız BOŞ formla «Güncelle» varlık/Piyasa/Açıklama YOLLAMAZ; onay «varlıklar değişmez» der', async () => {
+  it('🔴 #505 (a): Bağlan\'sız BOŞ form değiştirilmeden «Güncelle» → istek GİTMEZ (MEDIUM/Execute/kural/TR yok)', async () => {
     const p = paneliAc();
     p.el('guncelle').click();
     await p.bekle();
-    const patch = p.istekler.find(i => i.yontem === 'PATCH')!;
-    expect('assets' in patch.govde!).toBe(false);
-    expect('currentMarket' in patch.govde!).toBe(false);
-    expect('marketTrend' in patch.govde!).toBe(false);
-    expect('description' in patch.govde!).toBe(false);
-    expect(p.onayMetinleri[0]).toContain('varlıklar değişmez');
-    expect(p.onayMetinleri[0]).not.toContain('varlık yok');
-    // Sunucu kapıları da gövdeyi varlıksız geçirir (varlıklar dokunulmaz, 400 değil).
-    const { hatalar, temiz } = panelGirdisiniDogrula(patch.govde as PanelGirdi, 'guncelle');
-    expect(hatalar).toEqual([]);
-    expect('assets' in temiz).toBe(false);
+    expect(p.istekler.filter(i => i.yontem === 'PATCH')).toHaveLength(0);
+    expect(p.onayMetinleri).toHaveLength(0);
+    expect(p.el('sonuc').innerHTML).toContain('Değişen alan yok');
   });
 
-  it('KONTROL (#496): Bağlan\'dan sonra «Güncelle» varlıkları YİNE gönderir (yalnız boş liste atlanır)', async () => {
+  it('🔴 #505 (a): Bağlan\'dan sonra hiçbir şey değiştirmeden «Güncelle» → istek GİTMEZ', async () => {
     const p = paneliAc();
     p.el('baglan').click();
     await p.bekle();
     p.el('guncelle').click();
     await p.bekle();
+    expect(p.istekler.filter(i => i.yontem === 'PATCH')).toHaveLength(0);
+  });
+
+  it('🔴 #505 (b): Bağlan\'sız formda yalnız Trend değişti → PATCH gövdesi YALNIZ marketTrend; onay o alanı sayar', async () => {
+    const p = paneliAc();
+    p.el('marketTrend').value = 'UPTREND'; p.el('marketTrend').tetikle('input');
+    p.el('guncelle').click();
+    await p.bekle();
     const patch = p.istekler.find(i => i.yontem === 'PATCH')!;
-    expect(patch.govde!.assets).toEqual([{ symbol: 'USDT', percentage: 100 }]);
-    expect(p.onayMetinleri[p.onayMetinleri.length - 1]).toContain('USDT %100');
+    expect(patch.govde).toEqual({ marketTrend: 'UPTREND' });
+    expect(p.onayMetinleri[0]).toContain('Trend: UPTREND');
+    expect(p.onayMetinleri[0]).not.toContain('olasılığı');
+    const { hatalar, temiz } = panelGirdisiniDogrula(patch.govde as PanelGirdi, 'guncelle');
+    expect(hatalar).toEqual([]);
+    expect(temiz).toEqual({ marketTrend: 'UPTREND' });
+  });
+
+  it('🔴 #505 (b): Bağlan\'dan sonra yalnız Trend değişti → yalnız marketTrend gider (yayındaki öteki alanlar gitmez)', async () => {
+    const p = paneliAc();
+    p.el('baglan').click();
+    await p.bekle();
+    p.el('marketTrend').value = 'UPTREND'; p.el('marketTrend').tetikle('input');
+    p.el('guncelle').click();
+    await p.bekle();
+    const patch = p.istekler.find(i => i.yontem === 'PATCH')!;
+    expect(patch.govde).toEqual({ marketTrend: 'UPTREND' });
+  });
+
+  it('🔴 #505 (c): Bağlan\'dan sonra dolu TR Açıklama boşaltılsa da TR gönderilmez (boş = dokunma)', async () => {
+    const p = paneliAc(() => true, { ...YAYINDAKI, tr: { description: 'Riskten kaçış.', reasoning: 'Yapı bozuldu.' } });
+    p.el('baglan').click();
+    await p.bekle();
+    expect(p.el('trDescription').value).toBe('Riskten kaçış.');
+    p.el('trDescription').value = '';
+    p.el('trReasoning').value = '   ';
+    p.el('marketTrend').value = 'UPTREND'; p.el('marketTrend').tetikle('input');
+    p.el('guncelle').click();
+    await p.bekle();
+    const patch = p.istekler.find(i => i.yontem === 'PATCH')!;
+    expect(patch.govde).toEqual({ marketTrend: 'UPTREND' });
+  });
+
+  it('🔴 #505: Bağlan TR\'yi doldurdu, TR değişmedi → TR gönderilmez (yalnız değişen Trend gider)', async () => {
+    const p = paneliAc(() => true, { ...YAYINDAKI, tr: { description: 'Riskten kaçış.' } });
+    p.el('baglan').click();
+    await p.bekle();
+    p.el('marketTrend').value = 'UPTREND'; p.el('marketTrend').tetikle('input');
+    p.el('guncelle').click();
+    await p.bekle();
+    expect(p.istekler.find(i => i.yontem === 'PATCH')!.govde).toEqual({ marketTrend: 'UPTREND' });
+  });
+
+  it('KONTROL (#505): değişen alanlar gider — Orta vade HIGH + Execute kapalı + TR dolu, öteki alanlar yok', async () => {
+    const p = paneliAc();
+    p.el('mediumTermProbability').value = 'HIGH';
+    p.el('executeAllowed').checked = false;
+    p.el('trDescription').value = 'Yeni TR.';
+    p.el('guncelle').click();
+    await p.bekle();
+    const patch = p.istekler.find(i => i.yontem === 'PATCH')!;
+    expect(patch.govde).toEqual({ mediumTermProbability: 'HIGH', executeAllowed: false, tr: { description: 'Yeni TR.' } });
+    expect(p.onayMetinleri[0]).toContain('Orta vade olasılığı: HIGH');
+    expect(p.onayMetinleri[0]).toContain('Execute açık: hayır');
+    expect(p.onayMetinleri[0]).toContain('Açıklama — Türkçe: Yeni TR.');
+  });
+
+  it('KONTROL (#496): Bağlan\'dan sonra varlık değişirse «Güncelle» varlıkları gönderir; onay onu sayar', async () => {
+    const p = paneliAc();
+    p.el('baglan').click();
+    await p.bekle();
+    const satir = p.el('varlikGovde').querySelector('tr')!;
+    satir.querySelector('.vSembol')!.value = 'BTC'; satir.querySelector('.vSembol')!.tetikle('input');
+    p.el('guncelle').click();
+    await p.bekle();
+    const patch = p.istekler.find(i => i.yontem === 'PATCH')!;
+    expect(patch.govde).toEqual({ assets: [{ symbol: 'BTC', percentage: 100 }] });
+    expect(p.onayMetinleri[p.onayMetinleri.length - 1]).toContain('Varlıklar: BTC %100');
+  });
+
+  it('🔴 #505: güncelleme onayı reddedilirse PATCH gitmez', async () => {
+    const p = paneliAc(() => false);
+    p.el('marketTrend').value = 'UPTREND';
+    p.el('guncelle').click();
+    await p.bekle();
+    expect(p.istekler).toHaveLength(0);
+  });
+
+  it('KONTROL (#505): yeni sinyal yolu aynen — boş TR/Gerekçe gönderilmez, tam gövde gider', async () => {
+    const p = paneliAc();
+    p.doldurLongBtc();
+    p.el('yayinla').click();
+    await p.bekle();
+    const post = p.istekler.find(i => i.yontem === 'POST')!;
+    expect(post.govde!.mediumTermProbability).toBe('MEDIUM');
+    expect(post.govde!.executeAllowed).toBe(true);
+    expect(post.govde!.executeRules).toEqual([]);
+    expect(post.govde!.tr).toEqual({});
   });
 });
 

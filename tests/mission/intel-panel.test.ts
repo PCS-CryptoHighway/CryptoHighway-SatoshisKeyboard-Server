@@ -274,6 +274,57 @@ describe('/admin/intel/current — güncelleme', () => {
     expect(sonra.warningLabel).toBe('Watch');
   }, 30000);
 
+  // #505: sunucu sözleşmesi — güncelleme gövdesinde OLMAYAN alana dokunulmaz; boş TR TR satırını SİLMEZ.
+  const durum = async () => {
+    const m = await prisma.mission.findFirstOrThrow({ include: { assets: { orderBy: { percentage: 'desc' } } } });
+    const tr = await prisma.contentTranslation.findMany({
+      where: { entityType: 'MISSION', entityId: m.id, locale: 'tr' }, orderBy: { field: 'asc' },
+    });
+    const { updatedAt: _u, assets, ...alanlar } = m;
+    return {
+      alanlar,
+      assets: assets.map(a => [a.symbol, a.percentage]),
+      tr: tr.map(t => [t.field, t.value]),
+    };
+  };
+  const trli = () => govde({
+    mediumTermProbability: 'HIGH', longTermProbability: 'LOW', executeAllowed: false,
+    tr: { description: 'Sepet ağırlığı majörlerde.', reasoning: 'Haftalık yapı bozulmadı.' },
+  });
+
+  it('🔴 #505 (a): boş güncelleme gövdesi ({}) 200 döner ve DB AYNEN kalır (olasılık/Execute/kural/TR dahil)', async () => {
+    await panel('/admin/intel', 'post').send(trli());
+    const once = await durum();
+    const res = await panel('/admin/intel/current', 'patch').send({});
+    expect(res.status).toBe(200);
+    expect(await durum()).toEqual(once);
+    expect(once.tr).toHaveLength(2);
+  }, 30000);
+
+  it('🔴 #505 (b): yalnız marketTrend gelen gövde YALNIZ trendi değiştirir', async () => {
+    await panel('/admin/intel', 'post').send(trli());
+    const once = await durum();
+    const res = await panel('/admin/intel/current', 'patch').send({ marketTrend: 'DOWNTREND' });
+    expect(res.status).toBe(200);
+    const sonra = await durum();
+    expect(sonra.alanlar.marketTrend).toBe('DOWNTREND');
+    expect(sonra).toEqual({ ...once, alanlar: { ...once.alanlar, marketTrend: 'DOWNTREND' } });
+  }, 30000);
+
+  it('🔴 #505 (c): boş / null TR metni gelirse TR satırları SİLİNMEZ (boş = dokunma)', async () => {
+    await panel('/admin/intel', 'post').send(trli());
+    const res = await panel('/admin/intel/current', 'patch').send({
+      warningLabel: 'Watch', tr: { description: '', reasoning: null },
+    });
+    expect(res.status).toBe(200);
+    const sonra = await durum();
+    expect(sonra.tr).toEqual([
+      ['description', 'Sepet ağırlığı majörlerde.'],
+      ['reasoning', 'Haftalık yapı bozulmadı.'],
+    ]);
+    expect(sonra.alanlar.warningLabel).toBe('Watch');
+  }, 30000);
+
   it('KONTROL (#496): dolu varlık listesi güncellemede YİNE değiştirir', async () => {
     await panel('/admin/intel', 'post').send(govde());
     const res = await panel('/admin/intel/current', 'patch').send({ assets: [{ symbol: 'USDT', percentage: 100 }] });
