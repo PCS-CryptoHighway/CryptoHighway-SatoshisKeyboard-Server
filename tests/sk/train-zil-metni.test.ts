@@ -1,4 +1,4 @@
-import { isaretliSanalDolar, pnlSanalDolar, zilMetni } from '../../src/features/sk-train/zil.metni';
+import { cumleMetni, isaretliSanalDolar, pnlSanalDolar, zilMetni } from '../../src/features/sk-train/zil.metni';
 
 /**
  * TRAIN ZİLİ · net tutar oyuncunun dilinde (KARAR 52 · K6 sanal $ kuralı · 2026-10-08)
@@ -41,6 +41,16 @@ describe('Train zili', () => {
   it('Z1 · tur net\'i PnL: sıfır işaretsiz (#506)', () => {
     expect(zilMetni({ sira: 4, netP1x: BigInt(0) }, 'P02', 'KAPANDI').tr.govde).toBe('P02 · tur 4 · net $0,00 · sanal $');
     expect(zilMetni({ sira: 4, netP1x: BigInt(0) }, 'P02', 'KAPANDI').en.govde).toBe('P02 · round 4 · net $0.00 · VIRTUAL $');
+  });
+
+  it('Z1 · sonuç cümlesi `para` değeri PnL: cent\'e sıfır işaretsiz (#506 · funding/net/ücret)', () => {
+    const DERS = { x: 'net {{n}}' };
+    const para = (deger: number) => ({ anahtar: 'x', degerler: { n: { tur: 'para' as const, deger, ondalik: 2 } } });
+    for (const v of [0, 0.4, -0.4]) {
+      expect(cumleMetni(para(v), DERS, 'en')).toBe('net $0.00');
+      expect(cumleMetni(para(v), DERS, 'tr')).toBe('net $0,00');
+    }
+    expect([cumleMetni(para(75), DERS, 'en'), cumleMetni(para(-75), DERS, 'tr')]).toEqual(['net +$0.75', 'net -$0,75']);
   });
 
   it('Z3 · net yoksa tutar yazılmaz; VOID kendi metni', () => {
