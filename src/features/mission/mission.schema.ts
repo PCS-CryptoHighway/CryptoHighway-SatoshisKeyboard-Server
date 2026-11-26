@@ -95,7 +95,8 @@ export const updateSignalCommandSchema = z.object({
   executeRules: z.array(executeRuleSchema).optional(),
   assets: z.array(signalAssetSchema).optional().refine(
     (assets) => {
-      if (!assets) return true;
+      // #496: boş liste = «varlıklara dokunma» (servis `[]`i yok sayar) — toplam denetimi yok.
+      if (!assets || assets.length === 0) return true;
       const total = assets.reduce((sum, asset) => sum + asset.percentage, 0);
       return Math.abs(total - 100) < 0.1;
     },

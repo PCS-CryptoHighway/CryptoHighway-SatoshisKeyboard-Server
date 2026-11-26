@@ -31,7 +31,8 @@ function panelBosMu(v) { return v == null || String(v).trim() === ''; }
 /**
  * Ham form değerlerinden (hepsi DOM'dan okunduğu gibi: metin, onay kutusu,
  * listeler) sunucuya gidecek gövdeyi kurar.
- * kip: 'yeni' → boş opsiyonel alan gönderilmez · 'guncelle' → boş = null (temizle).
+ * kip: 'yeni' → boş opsiyonel alan gönderilmez · 'guncelle' → boş opsiyonel = null (temizle);
+ * boş zorunlu metin (Piyasa/Trend/Açıklama) ve boş varlık listesi gönderilmez = değişmez (#496).
  */
 function panelGovdesiKur(f, kip) {
   var g = {};
@@ -45,17 +46,20 @@ function panelGovdesiKur(f, kip) {
   koy('truePositionLabel', panelBosMu(f.truePositionLabel) ? opsiyonel('truePositionLabel', '') : String(f.truePositionLabel).trim().toUpperCase());
   koy('warningLabel', opsiyonel('warningLabel', f.warningLabel));
   koy('reasoning', opsiyonel('reasoning', f.reasoning));
-  koy('currentMarket', f.currentMarket);
-  koy('marketTrend', f.marketTrend);
+  // #496: güncellemede boş zorunlu metin ve boş varlık listesi GÖNDERİLMEZ = «değiştirme».
+  var degismez = function (v) { return kip === 'guncelle' && panelBosMu(v) ? undefined : v; };
+  koy('currentMarket', degismez(f.currentMarket));
+  koy('marketTrend', degismez(f.marketTrend));
   koy('trendValue', sayi(f.trendValue));
   koy('mediumTermProbability', f.mediumTermProbability);
   koy('mtpiValue', sayi(f.mtpiValue));
   koy('longTermProbability', f.longTermProbability);
   koy('ltpiValue', sayi(f.ltpiValue));
-  koy('description', f.description);
+  koy('description', degismez(f.description));
   g.executeAllowed = !!f.executeAllowed;
   g.executeRules = f.executeRules || [];
-  g.assets = f.assets || [];
+  var varliklar = f.assets || [];
+  if (!(kip === 'guncelle' && varliklar.length === 0)) g.assets = varliklar;
   var tr = {};
   var trA = opsiyonel('tr.description', f.trDescription);
   var trG = opsiyonel('tr.reasoning', f.trReasoning);
@@ -96,9 +100,10 @@ function panelAyniMi(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
 function panelGovdeOzeti(g) {
   var yon = g.truePositionLabel === null ? 'Yön temizlenir'
     : (g.truePositionLabel ? 'Yön ' + g.truePositionLabel : 'Yön YOK (execute kapanır)');
-  var varliklar = (g.assets || []).map(function (a) {
+  // #496: güncellemede varlık listesi gönderilmezse sunucu varlıklara dokunmaz — «yok» değil, «değişmez».
+  var varliklar = g.assets === undefined ? 'varlıklar değişmez' : (g.assets.map(function (a) {
     return (a.symbol || '?') + ' %' + (a.percentage === a.percentage ? a.percentage : '?');
-  }).join(' + ') || 'varlık yok';
+  }).join(' + ') || 'varlık yok');
   var piyasa = [g.currentMarket, g.marketTrend].filter(function (x) { return !panelBosMu(x); }).join(' · ');
   return yon + ' · ' + varliklar + (piyasa ? ' · ' + piyasa : '');
 }

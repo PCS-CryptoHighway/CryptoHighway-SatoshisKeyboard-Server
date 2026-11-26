@@ -25,6 +25,8 @@ import app from '../../src/app';
 import { seed } from '../seed/seed.start';
 import { resetDatabase } from '../utils/resetDatabase';
 import * as cycleService from '../../src/features/mission/mission.cycle.service';
+import { updateCurrentSignal } from '../../src/features/mission/mission.service';
+import { setSecureContext } from '../../src/core/config/context';
 
 const ANAHTAR = 'panel-test-anahtari';
 
@@ -245,6 +247,39 @@ describe('/admin/intel/current — güncelleme', () => {
       where: { entityType: 'MISSION', entityId: once.id, field: 'description' },
     });
     expect(ceviri.value).toBe('Güncellendi.');
+  }, 30000);
+
+  it('🔴 #496: BOŞ formla «Güncelle» (assets [] · boş Piyasa/Trend/Açıklama) varlıkları ve metni SİLMEZ', async () => {
+    await panel('/admin/intel', 'post').send(govde());
+    // Bağlan'sız boş formun eski gövdesi (panel istemcisi artık bu alanları hiç yollamıyor).
+    const res = await panel('/admin/intel/current', 'patch').send({
+      currentMarket: '', marketTrend: '', description: '', executeAllowed: true, executeRules: [], assets: [], tr: {},
+    });
+    expect(res.status).toBe(200);
+    const sonra = await prisma.mission.findFirstOrThrow({ include: { assets: { orderBy: { percentage: 'desc' } } } });
+    expect(sonra.assets.map(a => [a.symbol, a.percentage])).toEqual([['BTC', 60], ['ETH', 40]]);
+    expect(sonra.currentMarket).toBe('BULLISH');
+    expect(sonra.marketTrend).toBe('UPTREND');
+    expect(sonra.description).toBe('Basket leans to majors.');
+  }, 30000);
+
+  it('🔴 #496: servis kuralı — updateCurrentSignal({ assets: [] }) varlıklara DOKUNMAZ (genel admin ucu da aynı yoldan)', async () => {
+    await panel('/admin/intel', 'post').send(govde());
+    await setSecureContext(
+      { userId: 'test-admin', roles: ['ADMIN'], permissions: ['signal/CREATE', 'signal/READ'] },
+      () => updateCurrentSignal({ assets: [], warningLabel: 'Watch' }),
+    );
+    const sonra = await prisma.mission.findFirstOrThrow({ include: { assets: { orderBy: { percentage: 'desc' } } } });
+    expect(sonra.assets.map(a => [a.symbol, a.percentage])).toEqual([['BTC', 60], ['ETH', 40]]);
+    expect(sonra.warningLabel).toBe('Watch');
+  }, 30000);
+
+  it('KONTROL (#496): dolu varlık listesi güncellemede YİNE değiştirir', async () => {
+    await panel('/admin/intel', 'post').send(govde());
+    const res = await panel('/admin/intel/current', 'patch').send({ assets: [{ symbol: 'USDT', percentage: 100 }] });
+    expect(res.status).toBe(200);
+    const sonra = await prisma.mission.findFirstOrThrow({ include: { assets: true } });
+    expect(sonra.assets.map(a => [a.symbol, a.percentage])).toEqual([['USDT', 100]]);
   }, 30000);
 
   it('KONTROL: yeni sinyal AYRI satır doğurur (iki düğme iki şey yapar)', async () => {

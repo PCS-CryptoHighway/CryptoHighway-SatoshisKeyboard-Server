@@ -410,7 +410,11 @@ export const updateCurrentSignal = async (data: unknown) => {
       throw new HttpError(404, 'No active signal found to update.');
     }
 
-    const { assets, ...signalData } = parsed;
+    const { assets: gelenVarliklar, ...signalData } = parsed;
+    // #496: boş varlık listesi = «varlıklara dokunma», SİLME DEĞİL. Eskiden `[]` doğruysa
+    // (boş dizi truthy) eski varlıklar silinip yerine hiçbir şey yazılmazdı — veri kaybı.
+    // Varlıkları açıkça silen bir eylem yok; sinyal varlıksız kalamaz (yeni sinyalde ≥1 kapısı).
+    const assets = gelenVarliklar && gelenVarliklar.length > 0 ? gelenVarliklar : undefined;
 
     // Check if there are keys to update
     if (Object.keys(signalData).length === 0 && !assets) {
