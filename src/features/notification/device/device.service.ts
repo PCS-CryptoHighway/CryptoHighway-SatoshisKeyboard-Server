@@ -23,7 +23,7 @@ export const createOrRefreshDeviceToken = async (data: unknown) => {
       // FCM/APNs token cihazı temsil eder; doğru semantik 409 değil sahipliği
       // DEVRETMEK (endüstri standardı). Eski davranış ikinci hesabın login'ini
       // kırıyordu: iOS akışı register hatasını fatal sayıyor → "Giriş Başarısız"
-      // (canlı repro: simülatörde uzayzihin → intentionalreader geçişi).
+      // (canlı repro: simülatörde birinci hesap → ikinci hesap geçişi).
       // Güvenlik: userId controller'da req.user.uid'den gelir (auth'lu) —
       // client spoof edemez; token'a fiilen sahip olan cihazın aktif kullanıcısı
       // yeni sahiptir. Aşağıdaki upsert userId'yi devreder.

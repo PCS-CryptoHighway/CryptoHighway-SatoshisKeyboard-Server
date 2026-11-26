@@ -1,17 +1,18 @@
 /**
- * Grant Ultimate ("Satoshi's Sword") subscription to uzayzihin@gmail.com.
+ * Grant Ultimate ("Satoshi's Sword") subscription to one account, given by e-mail.
  * Idempotent — safe to re-run. Local-DB only (uses .env DATABASE_URL).
  *
  * Apple productId: com.cryptohighway.sub.ultimate
  * SubscriptionPlan.tierLevel: 4
  * Plan name (drives iOS card title): "Ultimate"
  *
- * Run: npx ts-node src/scripts/grant-ultimate-uzayzihin.ts
+ * Run: npx ts-node src/scripts/grant-ultimate.ts <email>
+ *  or: GRANT_ULTIMATE_EMAIL=<email> npx ts-node src/scripts/grant-ultimate.ts
  */
 import prisma from '../core/config/db';
 import { PaymentProvider, SubscriptionStatus } from '@prisma/client';
 
-const TARGET_EMAIL = 'uzayzihin@gmail.com';
+const TARGET_EMAIL = (process.argv[2] ?? process.env.GRANT_ULTIMATE_EMAIL ?? '').trim();
 const APPLE_PRODUCT_ID = 'com.cryptohighway.sub.ultimate';
 const GOOGLE_PRODUCT_ID = 'com.cryptohighway.sub.ultimate';
 const TIER_LEVEL = 4;
@@ -20,6 +21,9 @@ const STORE_PRODUCT_ID = 'store-product-ultimate';
 const PLAN_ID = 'subscription-ultimate-monthly';
 
 async function main() {
+  if (!TARGET_EMAIL) {
+    throw new Error('Target e-mail missing: pass it as the first argument or set GRANT_ULTIMATE_EMAIL');
+  }
   const user = await prisma.user.findUnique({
     where: { email: TARGET_EMAIL },
     select: { id: true, username: true, email: true },
