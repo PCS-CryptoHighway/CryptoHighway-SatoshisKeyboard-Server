@@ -1,10 +1,14 @@
-('M1', 'düşen kurulum zamanlı yeniden denenmez', 'KIRMIZI', 'Tests:       6 failed, 1 passed, 7 total')
-('M2', 'tek tur kilidi + kuruluyor bekçisi yok (yarışta çift kurulum)', 'KIRMIZI', 'Tests:       2 failed, 5 passed, 7 total')
-('M3', 'başarıda zamanlayıcı temizlenmez', 'KIRMIZI', 'Tests:       1 failed, 6 passed, 7 total')
-('M4', 'geri çekilme üstel değil', 'KIRMIZI', 'Tests:       1 failed, 6 passed, 7 total')
-('M5', 'geri çekilmede üst sınır yok', 'KIRMIZI', 'Tests:       1 failed, 6 passed, 7 total')
-('M6', 'durdur zamanlayıcıyı temizlemez', 'KIRMIZI', 'Tests:       1 failed, 6 passed, 7 total')
+('M1', 'düşen kurulum zamanlı yeniden denenmez', 'KIRMIZI', 'Tests:       7 failed, 2 passed, 9 total')
+('M2', 'tek tur kilidi + kuruluyor bekçisi yok (yarışta çift kurulum)', 'KIRMIZI', 'Tests:       2 failed, 7 passed, 9 total')
+('M3', 'başarıda zamanlayıcı temizlenmez', 'KIRMIZI', 'Tests:       1 failed, 8 passed, 9 total')
+('M4', 'geri çekilme üstel değil', 'KIRMIZI', 'Tests:       1 failed, 8 passed, 9 total')
+('M5', 'geri çekilmede üst sınır yok', 'KIRMIZI', 'Tests:       1 failed, 8 passed, 9 total')
+('M6', 'durdur zamanlayıcıyı temizlemez', 'KIRMIZI', 'Tests:       1 failed, 8 passed, 9 total')
 ('M7', 'health bekçi kurulum alanı okunmaz', 'KIRMIZI', 'Tests:       2 failed, 1 passed, 3 total')
-('M8', 'retrying durumu waiting görünür', 'KIRMIZI', 'Tests:       1 failed, 6 passed, 7 total')
+('M8', 'retrying durumu waiting görünür', 'KIRMIZI', 'Tests:       1 failed, 8 passed, 9 total')
 ('M9', 'son hata zamanı yazılmaz', 'KIRMIZI', 'Tests:       1 failed, 2 passed, 3 total')
-mutasyon 9/9
+('M10', 'K3 (466 M3 eşi): catch dalı düşeni kuruldu sayar', 'KIRMIZI', 'Tests:       7 failed, 2 passed, 9 total')
+('M11', 'K4: turSonu durduruldu kontrolü yok', 'KIRMIZI', 'Tests:       1 failed, 8 passed, 9 total')
+('M12', 'K5: zamanlayıcı unref edilmez', 'KIRMIZI', 'Tests:       1 failed, 8 passed, 9 total')
+mutasyon 12/12
+# 466 M3 eşi = K3 (= M10 yukarıda): karne/466/mutasyon-466.py M3 çapası yeni kodda yok; aynı mutant burada KIRMIZI.

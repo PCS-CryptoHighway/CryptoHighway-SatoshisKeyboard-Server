@@ -22,6 +22,10 @@ MUT = [
   ('M7', 'health bekçi kurulum alanı okunmaz', H, [("    liquidationWatcherSetup: hazirKurulumIsAyrintisi('liquidationWatcher') ?? {", "    liquidationWatcherSetup: hazirKurulumIsAyrintisi('yokIs') ?? {")], TH),
   ('M8', 'retrying durumu waiting görünür', K, [("      ? { status: 'retrying', ...temel, nextRetryAt: sonrakiDenemeAt }", "      ? { status: 'waiting', ...temel, nextRetryAt: sonrakiDenemeAt }")], TK),
   ('M9', 'son hata zamanı yazılmaz', K, [("    hatalar.set(ad, { attempts: (onceki?.attempts ?? 0) + 1, lastErrorAt: new Date().toISOString() });", "    hatalar.set(ad, { attempts: (onceki?.attempts ?? 0) + 1, lastErrorAt: '' });")], TH),
+  # Denetçi-3 mutantları (#468 son yorum): K3 = 466 M3 eşi · K4 · K5
+  ('M10', 'K3 (466 M3 eşi): catch dalı düşeni kuruldu sayar', K, [("        durumlar.set(is.ad, 'bekliyor');\n        dusen = true;", "        durumlar.set(is.ad, 'kuruldu');\n        dusen = true;")], TK),
+  ('M11', 'K4: turSonu durduruldu kontrolü yok', K, [("    if (durduruldu) return;\n    const hepsiKuruldu", "    const hepsiKuruldu")], TK),
+  ('M12', 'K5: zamanlayıcı unref edilmez', K, [("    zamanlayici.unref?.();\n", '')], TK),
 ]
 sonuc = []
 for kod, ad, dosya, parcalar, test in MUT:

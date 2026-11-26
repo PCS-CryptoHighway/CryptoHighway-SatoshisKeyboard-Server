@@ -10,6 +10,8 @@
  *  R5 — ayrıntı: retrying (son hata zamanı + sonraki deneme) → up; kurulum yoksa null.
  *  R6 — Redis hazır değilken zamanlayıcı kurulmaz (ready bekler), düşen yokken boş tur zamanlanmaz.
  *  R7 — zamanlayıcı beklerken ready gelir ve kurulum başarır → bekleyen zamanlayıcı temizlenir.
+ *  R8 — kur() beklerken durdur() → tur düşse de yeniden deneme zamanlanmaz (denetçi K4).
+ *  R9 — yeniden deneme zamanlayıcısı süreci açık tutmaz: unref (hasRef false) (denetçi K5).
  */
 import { EventEmitter } from 'events';
 import {
@@ -186,5 +188,43 @@ describe('#468 zamanlı yeniden deneme', () => {
     expect(jest.getTimerCount()).toBe(0);
     await jest.advanceTimersByTimeAsync(60_000);
     expect(bekci).toHaveBeenCalledTimes(2);
+  });
+
+  it('R8 kur() beklerken durdur() → tur bitince yeniden deneme zamanlanmaz', async () => {
+    const ist = new SahteIstemci();
+    let reddet: (e: Error) => void = () => {};
+    const bekci = jest.fn(() => new Promise<void>((_c, r) => (reddet = r)));
+    const k = redisHazirOluncaKur({ istemci: ist, isler: [{ ad: 'liquidationWatcher', kur: bekci }], logger: sessizLog(), yenidenDeneme: GERI });
+    await bosalt();
+    expect(bekci).toHaveBeenCalledTimes(1);
+    k.durdur();
+    reddet(new Error('db yok'));
+    await k.tur();
+    await bosalt();
+    expect(jest.getTimerCount()).toBe(0);
+    await jest.advanceTimersByTimeAsync(60_000);
+    expect(bekci).toHaveBeenCalledTimes(1);
+  });
+
+  it('R9 yeniden deneme zamanlayıcısı unref — süreci açık tutmaz', async () => {
+    jest.useRealTimers();
+    const casus = jest.spyOn(global, 'setTimeout');
+    const ist = new SahteIstemci();
+    const k = redisHazirOluncaKur({
+      istemci: ist,
+      isler: [{ ad: 'liquidationWatcher', kur: async () => { throw new Error('db yok'); } }],
+      logger: sessizLog(),
+      yenidenDeneme: { ilkMs: 54_321, ustMs: 54_321 },
+    });
+    try {
+      await k.tur();
+      const i = casus.mock.calls.findIndex((c) => c[1] === 54_321);
+      expect(i).toBeGreaterThanOrEqual(0);
+      const zamanlayici = casus.mock.results[i].value as NodeJS.Timeout;
+      expect(zamanlayici.hasRef()).toBe(false);
+    } finally {
+      k.durdur();
+      casus.mockRestore();
+    }
   });
 });
