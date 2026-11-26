@@ -20,9 +20,9 @@ jest.mock('../../src/features/health/health.servise', () => ({
   checkActiveMissionWorker: jest.fn().mockResolvedValue({ ok: true, status: 'alive' }),
   checkLiquidationWatcher: jest.fn().mockResolvedValue({ ok: true, status: 'alive' }),
   checkSkArenaWorker: jest.fn().mockResolvedValue({ ok: true, status: 'alive' }),
-  checkMailTransport: jest.fn().mockResolvedValue({ ok: true, status: 'ok', ranAt: '2026-11-22T00:00:00.000Z' }),
-  checkSeasonChain: jest.fn().mockResolvedValue({ ok: true, status: 'ok', ranAt: '2026-11-22T00:00:00.000Z' }),
-  checkAppleReadiness: jest.fn().mockReturnValue({ ok: true, status: 'ok', env: 'production', ranAt: '2026-11-22T00:00:00.000Z' }),
+  checkMailTransport: jest.fn().mockResolvedValue({ ok: true, status: 'ok', ranAt: '2026-09-22T00:00:00.000Z' }),
+  checkSeasonChain: jest.fn().mockResolvedValue({ ok: true, status: 'ok', ranAt: '2026-09-22T00:00:00.000Z' }),
+  checkAppleReadiness: jest.fn().mockReturnValue({ ok: true, status: 'ok', env: 'production', ranAt: '2026-09-22T00:00:00.000Z' }),
 }));
 
 jest.mock('../../src/features/market/binance.service', () => ({
@@ -43,12 +43,12 @@ import { __setStorefrontAuditForTest } from '../../src/features/purchase/storefr
 import { TAZE_MS } from '../../src/features/sk-onboarding/strike.fiyat';
 
 const yazar = fiyatYazariDurumu as jest.MockedFunction<typeof fiyatYazariDurumu>;
-const OK: FiyatYazariDurumu = { status: 'ok', lastWriteAt: '2026-11-22T14:46:00.000Z', ageMs: 300, thresholdMs: TAZE_MS };
+const OK: FiyatYazariDurumu = { status: 'ok', lastWriteAt: '2026-09-22T14:46:00.000Z', ageMs: 300, thresholdMs: TAZE_MS };
 
 beforeEach(() => {
   __setStorefrontAuditForTest({
     violations: [],
-    ranAt: new Date('2026-11-22T13:00:00Z'),
+    ranAt: new Date('2026-09-22T13:00:00Z'),
     blockedPackKeys: new Set(),
     blockedProductIds: new Set(),
     blockedCaravanItemIds: new Set(),
