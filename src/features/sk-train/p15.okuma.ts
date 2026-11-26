@@ -34,7 +34,7 @@ export function varsayilanP15Okuyuculari(): P15Okuyuculari {
   return {
     akisOku: async (s, yon, from, to, simdi) => (liqSym(s) ? akisOku(s, yon, from, to, simdi) : null),
     // S-P15-M2: 3 sn ortak bellek + IP bütçesi (`p15.perp.ts`); ağırlık 1/okuma.
-    // #436 istisna: Binance IP bütçesi / önbellek ömrü borsanın duvar saatiyle sayılır; oyun saati (sunum ofseti) buraya girmez.
+    // #436 istisna: Binance IP bütçesi / önbellek ömrü borsanın duvar saatiyle sayılır; sunum ofseti buraya girmez (Train duvar saatinde, #436 yol 1).
     takerPayi: (s, aralik, acilisMs) => perpTakerPayiBellekli(s, aralik, acilisMs, Date.now()),
     sonEmirler: (ss, n, simdi) => sonZorunluEmirler(ss.filter(liqSym), n, simdi),
     kapsamOku: (from, to, simdi) => kapsamOku(from, to, simdi),

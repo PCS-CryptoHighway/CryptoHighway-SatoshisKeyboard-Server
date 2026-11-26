@@ -132,7 +132,7 @@ export interface MumButcesi {
 
 /** Spot bütçesi (üretim Redis'i, gerçek saat). */
 export function spotMumButcesi(tavan: number, ne: string): MumButcesi {
-  // #436 istisna: Binance IP bütçesi / önbellek ömrü borsanın duvar saatiyle sayılır; oyun saati (sunum ofseti) buraya girmez.
+  // #436 istisna: Binance IP bütçesi / önbellek ömrü borsanın duvar saatiyle sayılır; sunum ofseti buraya girmez (Train duvar saatinde, #436 yol 1).
   return { redis: redisClient as unknown as FapiRedisi, saat: () => Date.now(), tavan, ne, kapi: 'spot' };
 }
 
@@ -437,7 +437,7 @@ export function onbellekliIslemKaydi(
 ): IslemKaydiKaynagi & { boyut(): { girdi: number; ornek: number } } {
   const omurMs = ayar.omurMs ?? ISLEM_KAYDI_ONBELLEK_OMRU_MS;
   const tavan = ayar.ornekTavani ?? ISLEM_KAYDI_ONBELLEK_ORNEK_TAVANI;
-  // #436 istisna: Binance IP bütçesi / önbellek ömrü borsanın duvar saatiyle sayılır; oyun saati (sunum ofseti) buraya girmez.
+  // #436 istisna: Binance IP bütçesi / önbellek ömrü borsanın duvar saatiyle sayılır; sunum ofseti buraya girmez (Train duvar saatinde, #436 yol 1).
   const saat = ayar.saat ?? Date.now;
   const tutulan = new Map<string, { kayit: IslemKaydi; t: number }>();
   const suren = new Map<string, Promise<IslemKaydi | null>>();
@@ -592,7 +592,7 @@ export function farkOkuyucu(
 ): FarkOkuyucu {
   const omurMs = ayar.omurMs ?? FARK_ONBELLEK_OMRU_MS;
   const tavan = ayar.mumTavani ?? FARK_ONBELLEK_MUM_TAVANI;
-  // #436 istisna: Binance IP bütçesi / önbellek ömrü borsanın duvar saatiyle sayılır; oyun saati (sunum ofseti) buraya girmez.
+  // #436 istisna: Binance IP bütçesi / önbellek ömrü borsanın duvar saatiyle sayılır; sunum ofseti buraya girmez (Train duvar saatinde, #436 yol 1).
   const saat = ayar.saat ?? Date.now;
   const tutulan = new Map<string, { mumlar: FarkMumu[]; t: number }>();
   const suren = new Map<string, Promise<FarkMumu[] | null>>();

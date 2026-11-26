@@ -46,7 +46,6 @@ import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { getActiveDeviceTokensByUserId } from '../notification/device/device.service';
 import { checkUserNotificationPreference } from '../notification/preference/preference.service';
-import { sunucuZamaniMs } from '../sk-sunum/sunum.saat';
 
 export const TRAIN_BILDIRIM_ONEKI = 'train:';
 /**
@@ -133,7 +132,7 @@ export async function bugunkuPushSayisi(db: Db, userId: string, an: Date): Promi
  * Olayı zile yaz; aksiyon olayıysa ve bütçe varsa aynı satır push da taşır.
  * Hata iş akışını DURDURMAZ (bildirim defter değildir): loglanır, sonuç döner.
  */
-export async function bildir(b: TrainBildirimi, an: Date = new Date(sunucuZamaniMs()), bag: Partial<BildirimBagimliliklari> = {}): Promise<BildirimSonucu> {
+export async function bildir(b: TrainBildirimi, an: Date = new Date(), bag: Partial<BildirimBagimliliklari> = {}): Promise<BildirimSonucu> {
   const d = { ...varsayilan, ...bag };
   try {
     const anahtar = zilAnahtari(b.userId, b.olay);
@@ -167,7 +166,6 @@ export async function bildir(b: TrainBildirimi, an: Date = new Date(sunucuZamani
       // Kilit altında oyuncunun son satırından en az 1 ms sonra yaz → yazım sırası = gelen kutusu sırası.
       // Saat `@default(now())` ile aynı kaynak (Prisma istemcisi); ham SQL now() timestamptz, sütun dilimsiz → kullanılmaz.
       const son = await tx.notificationDelivery.findFirst({ where: { userId: b.userId }, orderBy: { createdAt: 'desc' }, select: { createdAt: true } });
-      // #436 istisna: `createdAt` sırası Train dışı satırların `@default(now())` duvar saatiyle aynı sütunda; ofset karışırsa gelen kutusu sırası bozulur.
       const olusma = new Date(Math.max(Date.now(), (son?.createdAt.getTime() ?? 0) + 1));
       await tx.notificationDelivery.create({
         data: {

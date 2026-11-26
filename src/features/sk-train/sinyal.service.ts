@@ -58,7 +58,6 @@ import {
 } from './kalip/sinyal-seferi';
 import { KisiselSureDtoSemasi, SinyalDtoSemasi, TurDtoSemasi, guvenliSayi, sinyalDto } from './train.schema';
 import { motorBaslangicSonucu, turDtoTemiz } from './tur.service';
-import { sunucuZamaniMs } from '../sk-sunum/sunum.saat';
 
 export const P02_KALIP = 'sinyal-seferi';
 
@@ -360,7 +359,7 @@ export async function sinyallerUcu(req: AuthRequest, res: Response, next: NextFu
   try {
     const uid = req.user?.uid;
     if (!uid) throw new HttpError(401, 'Unauthorized');
-    res.json({ data: await acikSinyaller(uid, sunucuZamaniMs()) });
+    res.json({ data: await acikSinyaller(uid, Date.now()) });
   } catch (error) {
     next(error);
   }
