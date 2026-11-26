@@ -69,7 +69,10 @@ set -uo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BASE="${CHW_API_BASE:-https://api.cryptohighway.app}"
-EMAIL="${CHW_SIM_EMAIL:-uzayzihin@gmail.com}"
+# Sim hesabı depoda DURMAZ (#509): CHW_SIM_EMAIL → ~/sk-data/sim-hesap → açık hata.
+# Yalnız yerel mint dalında gerekir (CHW_ID_TOKEN verilince çözülmez).
+. "$REPO_DIR/scripts/sim-hesap.sh"
+if [ "${1:-}" = "--yalniz-coz" ]; then sim_hesap_kuru; exit $?; fi
 ADMIN_KEY="$REPO_DIR/secrets/firebase-admin-key.json"
 IOS_PLIST="${CHW_IOS_PLIST:-$HOME/Documents/CryptoHighwayIOS/CryptoHighway/GoogleService-Info.plist}"
 
@@ -91,7 +94,8 @@ ID_TOKEN="${CHW_ID_TOKEN:-}"
 KIMLIK_KAYNAGI="CHW_ID_TOKEN (operatör verdi)"
 
 if [ -z "$ID_TOKEN" ]; then
-  KIMLIK_KAYNAGI="yerel mint + Identity Toolkit takası · $EMAIL"
+  EMAIL="$(sim_hesap_coz)" || olcemedim "sim hesabı çözülemedi (yukarıdaki 🔴 satırı: nasıl oluşturulur)"
+  KIMLIK_KAYNAGI="yerel mint + Identity Toolkit takası · hesap: $(sim_hesap_kaynak)"
   API_KEY="${FIREBASE_API_KEY:-${FIREBASE_WEB_API_KEY:-}}"
   if [ -z "$API_KEY" ] && [ -f "$REPO_DIR/.env" ]; then
     API_KEY="$(sed -n 's/^FIREBASE_API_KEY=//p; s/^FIREBASE_WEB_API_KEY=//p' "$REPO_DIR/.env" | sed -n '1p' | tr -d '"\r ')"
