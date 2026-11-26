@@ -44,8 +44,6 @@ import {
 import { getProgress } from './mission.progress.service';
 // Streak increment (recordActivity) artık LFA Omegatsu complete'ten tetiklenir (lfa.socket.ts).
 
-const CASH_SYMBOLS = new Set(['P1X', 'CASH']);
-
 type ExecuteRule = {
   label: string;
   cohort: 'BEFORE_CUTOFF' | 'AFTER_CUTOFF' | 'NO_SESSION' | 'ALL';

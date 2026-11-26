@@ -76,9 +76,30 @@ export const buildSignalHash = (assets: NormalizedAsset[]) => {
   return crypto.createHash('sha256').update(canonical).digest('hex');
 };
 
+/**
+ * #484 (2026-11-26, alfa kararı (a)) — NAKİT PAYI NAKİTTE KALIR.
+ *
+ * Eskiden faktör her zaman `100 / toplam` idi: BTC 60 · USDT 40 sinyalinde nakit
+ * satırı `normalizeSignalAssets` ile atılınca BTC 60 × (100/60) = %100'e büyüyordu;
+ * sinyalin %40 nakit sözü sessizce kayboluyor, oyuncu sinyalin istediği BTC
+ * riskinin 1,67 katını alıyordu. Sinyal içeriğinin kendi dersi (Crypto Investing ·
+ * Signal Execution Guides [150–180 sn]) pozisyon dışı payın nakitte durduğunu
+ * söyler; KARAR 66 (a) veri sessizce kaybolmaz.
+ *
+ * Kural: toplam ≤ 100 → faktör 1 (yukarı büyütme YOK; aradaki pay havuzda P1X
+ * olarak kalır). Toplam > 100 (eski/bozuk veri) → `100 / toplam` ile aşağı
+ * indirilir. Barbell'in %10'u `usableBalance`ta zaten ayrılmıştır, aynen kalır.
+ * Oyuncu dağıtımı (`uygulaOyuncuDagitimi`) aynı yoldan geçer: USDT kaydırıcısı
+ * toplama sayılır, hedefe girmez → o pay da nakitte kalır.
+ */
+export const hedefOlcekFaktoru = (totalPercentage: number): number => {
+  if (!(totalPercentage > 0)) return 0;
+  return totalPercentage > 100 ? 100 / totalPercentage : 1;
+};
+
 export const buildTargetMargins = (usableBalance: number, assets: NormalizedAsset[]) => {
   const totalPercentage = assets.reduce((acc, curr) => acc + curr.percentage, 0);
-  const normalizationFactor = totalPercentage > 0 ? 100 / totalPercentage : 0;
+  const normalizationFactor = hedefOlcekFaktoru(totalPercentage);
 
   const target = new Map<string, number>();
   for (const asset of assets) {
@@ -347,6 +368,7 @@ export const uygulaOyuncuDagitimi = (
     // #480: sinyalin nakit satırı (`USDT`) döngüde YOKTUR (normalize süzer) ama
     // istemci onu kaydırıcı olarak görür ve yollar. Nakit payı toplama sayılır,
     // pozisyona dönüşmez; tekrar kapısı ona da uygulanır.
+    // #484: o pay `buildTargetMargins`ta yukarı ölçeklenmez — havuzda nakit kalır.
     if (!bilinen.has(sym) && !nakitSembolMu(a.symbol)) {
       throw new HttpError(400, `Allocation symbol is not in this signal: ${sym}`, undefined, 'ALLOCATION_SYMBOL_UNKNOWN');
     }
@@ -400,6 +422,8 @@ export const computeTargetForUser = async (
   );
 
   const targetMargins = buildTargetMargins(usableBalance, cycleAssets);
+  // #484: karma sinyalde `targetTotal` artık `usableBalance`tan AZ olabilir (BTC 60 ·
+  // USDT 40 → %60); fark havuzda nakittir. `lastTargetAppliedUsd` bu sayıyı yazar.
   const targetTotal = Array.from(targetMargins.values()).reduce((sum, val) => sum + val, 0);
 
   logger.info('signal.computeTarget', {
