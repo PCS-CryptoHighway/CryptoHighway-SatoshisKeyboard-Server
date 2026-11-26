@@ -82,6 +82,27 @@ interface ClientInfo {
   userId: string;
 }
 const clients = new Map<string, ClientInfo>();
+// #420 · auth'u geçmiş, `sAdd` yapmış ama `clients`'a HENÜZ kaydolmamış (bağlantı
+// await'lerinde bekleyen) soket sayısı, uid başına. Aynı uid'nin bir soketi kapanırken
+// `clients.get` bekleyen öteki soketi göremez; o soket kümeye zaten eklenmiştir ve
+// `sRem` onu düşürürdü. Küme üyeliği yalnız uid'nin NE kayıtlı NE bekleyen soketi
+// kalmadığında silinir.
+// ⚠ Süreç-yerel: tek WS süreci varsayımı (`cevrimiciKumesiniSifirla` açılışta kümeyi
+// siler, `clients`/`sessionReplaced` da süreç-yerel). İkinci WS süreci eklenirse bu
+// sayaç, açılış sıfırlaması ve değiştirme yolu BİRLİKTE Redis'e taşınmalıdır.
+const bekleyenBaglantilar = new Map<string, number>();
+function bekleyenEkle(uid: string): void {
+  bekleyenBaglantilar.set(uid, (bekleyenBaglantilar.get(uid) ?? 0) + 1);
+}
+function bekleyenCikar(uid: string): void {
+  const n = (bekleyenBaglantilar.get(uid) ?? 0) - 1;
+  if (n > 0) bekleyenBaglantilar.set(uid, n);
+  else bekleyenBaglantilar.delete(uid);
+}
+/** uid'nin bağlantı await'lerinde bekleyen (kaydolmamış) başka soketi var mı? */
+function bekleyenVarMi(uid: string): boolean {
+  return (bekleyenBaglantilar.get(uid) ?? 0) > 0;
+}
 // X165: SK_1 gözcüsü equity yayınını yalnız bağlı kullanıcıya yapar (`wsBaglilar`).
 wsBagliSorgusunuKur(uid => clients.get(uid)?.ws.readyState === WebSocket.OPEN);
 // X165-S2 (KARAR 153 K2 + Ek): equityUpdate kapıda tek toplam. Açık türler
@@ -452,22 +473,31 @@ export function initWebSocketServer(wss: WebSocketServer) {
       return;
     }
 
+    // #420 · bu soket `sAdd`den kayıt kararına dek BEKLEYEN sayılır; `finally` son
+    // await'ten hemen sonra (kararla arasında await yok) kendini çıkarır — anlık
+    // görüntü fırlatsa bile sayaç sızmaz.
+    bekleyenEkle(userId);
+    let anlik: Awaited<ReturnType<typeof butceliFiyatAnlikKaresi>> | null;
     try {
-      // `sAdd` ZATEN eklendi mi bilgisini döndürür (1 yeni · 0 zaten vardı).
-      // Arkasından `sIsMember` çağırmak aynı bilgi için İKİNCİ bir Redis
-      // gidiş-dönüşüydü ve sonucu yalnız debug logunda kullanılıyordu —
-      // 1k eşzamanlı yeniden bağlanmada 1k boşa işlem. (2026-08-17)
-      const eklendi = await publisher.sAdd(REDIS_ONLINE_SET, userId);
-      logger.debug(`[WS] online set add: user=${userId} -> yeni=${eklendi}`);
-    } catch {}
+      try {
+        // `sAdd` ZATEN eklendi mi bilgisini döndürür (1 yeni · 0 zaten vardı).
+        // Arkasından `sIsMember` çağırmak aynı bilgi için İKİNCİ bir Redis
+        // gidiş-dönüşüydü ve sonucu yalnız debug logunda kullanılıyordu —
+        // 1k eşzamanlı yeniden bağlanmada 1k boşa işlem. (2026-08-17)
+        const eklendi = await publisher.sAdd(REDIS_ONLINE_SET, userId);
+        logger.debug(`[WS] online set add: user=${userId} -> yeni=${eklendi}`);
+      } catch {}
 
-    // #400 · açılış anlık görüntüsü OKUMASI burada, `clients.get`in ÜSTÜNDE: get →
-    // eskiyi kapat → send(anlik) → set arasında HİÇ await yok. (Denetim RET 66d9d015:
-    // await get ile set arasına girince aynı uid'den iki hızlı bağlantıda ilki
-    // `sessionReplaced` almıyor, açık kalıyordu.) Okuma `ANLIK_BUTCE_MS`i aşarsa kare
-    // yok. 1.x istemcisine gitmez (asOf okumaz; bayatı CANLI sayardı).
-    const ua = req.headers?.['user-agent'];
-    const anlik = eskiIstemciUa(Array.isArray(ua) ? ua[0] : ua) ? null : await butceliFiyatAnlikKaresi();
+      // #400 · açılış anlık görüntüsü OKUMASI burada, `clients.get`in ÜSTÜNDE: get →
+      // eskiyi kapat → send(anlik) → set arasında HİÇ await yok. (Denetim RET 66d9d015:
+      // await get ile set arasına girince aynı uid'den iki hızlı bağlantıda ilki
+      // `sessionReplaced` almıyor, açık kalıyordu.) Okuma `ANLIK_BUTCE_MS`i aşarsa kare
+      // yok. 1.x istemcisine gitmez (asOf okumaz; bayatı CANLI sayardı).
+      const ua = req.headers?.['user-agent'];
+      anlik = eskiIstemciUa(Array.isArray(ua) ? ua[0] : ua) ? null : await butceliFiyatAnlikKaresi();
+    } finally {
+      bekleyenCikar(userId);
+    }
 
     // Eski bağlantıyı kapat — aynı user'dan yeni bağlantı geldi.
     // iOS tarafında "sessionReplaced" mesajı alındığında reconnect tetiklenmemeli
@@ -477,7 +507,8 @@ export function initWebSocketServer(wss: WebSocketServer) {
     // kaydetme. Aynı kullanıcının başka canlı soketi yoksa online kümesi/izleme kayıtları da gider.
     if (erkenKapandi || ws.readyState !== WebSocket.OPEN) {
       clearAuthExpiryTimers(ws);
-      const baskaCanli = clients.get(userId);
+      // #420 · başka soket = kayıtlı OLAN ya da hâlâ bekleyen (kümeye eklemiş, kaydolmamış).
+      const baskaCanli = !!clients.get(userId) || bekleyenVarMi(userId);
       logger.info(`WS closed before registration: ${userId}`);
       await kapanistaTemizle(userId, !baskaCanli);
       return;
@@ -546,7 +577,8 @@ export function initWebSocketServer(wss: WebSocketServer) {
       // (`sMembers('ws:online_users')`) ⇒ o oturum boyunca boşta combo decay ve
       // ateş yükü ömrü HİÇ işlemiyor. Prod: bir pencerede 61 "replaced"/153 bağlantı.
       // ⚠ LFA mekaniği DONUK: decay formülü/eşiği değişmedi; bu bir DEFTER hatası.
-      await kapanistaTemizle(userId, kendiSoketiydi);
+      // #420 · kendi soketi olsa bile aynı uid'nin bekleyen soketi kümeye eklemişse silinmez.
+      await kapanistaTemizle(userId, kendiSoketiydi && !bekleyenVarMi(userId));
       broadcastOnlineCount();
     });
 
