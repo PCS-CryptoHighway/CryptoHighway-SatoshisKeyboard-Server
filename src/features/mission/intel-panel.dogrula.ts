@@ -145,8 +145,21 @@ export function panelGirdisiniDogrula(girdi: PanelGirdi, kip: 'yeni' | 'guncelle
     }
   }
 
+  // ── #496: GÜNCELLEMEDE boş alan = «değiştirme». Boş formla basılan «Güncelle» eskiden
+  // `assets: []` ve `currentMarket/marketTrend/description: ''` yolluyordu; boş liste mevcut
+  // varlıkları silerdi, boş metin dolu metni ezerdi. Bu alanlar yeni sinyalde zorunludur, yani
+  // «boşalt» diye meşru bir anlamları yok; varlıkları açıkça silen bir eylem de yok.
+  // (Yön/Uyarı/Gerekçe ayrı: orada boş = null = temizle, yukarıda #479.)
+  if (kip === 'guncelle') {
+    if (Array.isArray(girdi.assets) && girdi.assets.length === 0) delete temiz.assets;
+    for (const ad of ['currentMarket', 'marketTrend', 'description'] as const) {
+      const v = girdi[ad];
+      if (typeof v === 'string' && v.trim() === '') delete temiz[ad];
+    }
+  }
+
   // ── Varlıklar: sembol büyük harf · yüzde tam sayı · toplam 100
-  if (girdi.assets !== undefined) {
+  if (temiz.assets !== undefined && girdi.assets !== undefined) {
     if (!Array.isArray(girdi.assets)) {
       hatalar.push('assets: liste olmalı');
     } else {

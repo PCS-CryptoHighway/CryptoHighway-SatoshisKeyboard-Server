@@ -225,6 +225,34 @@ describe('A · panel sayfasının kendi betiği — gönderilen gövde', () => {
     const { tr: _tr, ...komut } = temiz;
     expect(updateSignalCommandSchema.safeParse(komut).success).toBe(true);
   });
+
+  it('🔴 #496: Bağlan\'sız BOŞ formla «Güncelle» varlık/Piyasa/Açıklama YOLLAMAZ; onay «varlıklar değişmez» der', async () => {
+    const p = paneliAc();
+    p.el('guncelle').click();
+    await p.bekle();
+    const patch = p.istekler.find(i => i.yontem === 'PATCH')!;
+    expect('assets' in patch.govde!).toBe(false);
+    expect('currentMarket' in patch.govde!).toBe(false);
+    expect('marketTrend' in patch.govde!).toBe(false);
+    expect('description' in patch.govde!).toBe(false);
+    expect(p.onayMetinleri[0]).toContain('varlıklar değişmez');
+    expect(p.onayMetinleri[0]).not.toContain('varlık yok');
+    // Sunucu kapıları da gövdeyi varlıksız geçirir (varlıklar dokunulmaz, 400 değil).
+    const { hatalar, temiz } = panelGirdisiniDogrula(patch.govde as PanelGirdi, 'guncelle');
+    expect(hatalar).toEqual([]);
+    expect('assets' in temiz).toBe(false);
+  });
+
+  it('KONTROL (#496): Bağlan\'dan sonra «Güncelle» varlıkları YİNE gönderir (yalnız boş liste atlanır)', async () => {
+    const p = paneliAc();
+    p.el('baglan').click();
+    await p.bekle();
+    p.el('guncelle').click();
+    await p.bekle();
+    const patch = p.istekler.find(i => i.yontem === 'PATCH')!;
+    expect(patch.govde!.assets).toEqual([{ symbol: 'USDT', percentage: 100 }]);
+    expect(p.onayMetinleri[p.onayMetinleri.length - 1]).toContain('USDT %100');
+  });
 });
 
 describe('B · sunucu kapıları — ölçülen gövdeler', () => {
@@ -260,5 +288,33 @@ describe('B · sunucu kapıları — ölçülen gövdeler', () => {
   it('Yön dolu + Uyarı etiketi yön kelimesi (yayındaki sinyalin biçimi) geçer', () => {
     const { hatalar } = panelGirdisiniDogrula({ ...tam, truePositionLabel: 'SHORT', warningLabel: 'SHORT' }, 'yeni');
     expect(hatalar).toEqual([]);
+  });
+});
+
+describe('C · #496 boş güncelleme = değiştirme (sunucu kuralı)', () => {
+  it('🔴 dogrula: güncellemede boş varlık listesi ve boş Piyasa/Trend/Açıklama temiz gövdeden ATILIR, ret yok', () => {
+    const { hatalar, temiz } = panelGirdisiniDogrula(
+      { assets: [], currentMarket: '', marketTrend: '  ', description: '', warningLabel: 'x' }, 'guncelle');
+    expect(hatalar).toEqual([]);
+    expect('assets' in temiz).toBe(false);
+    expect('currentMarket' in temiz).toBe(false);
+    expect('marketTrend' in temiz).toBe(false);
+    expect('description' in temiz).toBe(false);
+    expect(temiz.warningLabel).toBe('x');
+  });
+
+  it('KONTROL: yeni sinyalde boş varlık listesi HÂLÂ reddedilir (sinyal varlıksız doğamaz)', () => {
+    const { hatalar } = panelGirdisiniDogrula({ assets: [] }, 'yeni');
+    expect(hatalar).toContain('assets: en az bir varlık satırı gerekir');
+  });
+
+  it('KONTROL: güncellemede dolu varlık listesi yine toplam-100 denetiminden geçer', () => {
+    const { hatalar } = panelGirdisiniDogrula({ assets: [{ symbol: 'BTC', percentage: 60 }] }, 'guncelle');
+    expect(hatalar.join(' ')).toContain('tam 100 olmalı');
+  });
+
+  it('🔴 güncelleme şeması boş varlık listesini kabul eder (servis onu «dokunma» sayar)', () => {
+    expect(updateSignalCommandSchema.safeParse({ assets: [] }).success).toBe(true);
+    expect(updateSignalCommandSchema.safeParse({ assets: [{ symbol: 'BTC', percentage: 60 }] }).success).toBe(false);
   });
 });
