@@ -36,7 +36,7 @@ async function bosalt() {
 
 beforeEach(() => {
   jest.useFakeTimers();
-  jest.setSystemTime(new Date('2026-11-26T06:00:00.000Z'));
+  jest.setSystemTime(new Date('2026-09-26T06:00:00.000Z'));
 });
 afterEach(() => {
   jest.clearAllTimers();
@@ -145,8 +145,8 @@ describe('#468 zamanlı yeniden deneme', () => {
     expect(a).toEqual({
       status: 'retrying',
       attempts: 1,
-      lastErrorAt: '2026-11-26T06:00:00.000Z',
-      nextRetryAt: '2026-11-26T06:00:01.000Z',
+      lastErrorAt: '2026-09-26T06:00:00.000Z',
+      nextRetryAt: '2026-09-26T06:00:01.000Z',
     });
     expect(JSON.stringify(a)).not.toContain('gizli'); // hata metni basılmaz
     expect(hazirKurulumIsAyrintisi('liquidationWatcher')).toEqual(a);
