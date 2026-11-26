@@ -23,10 +23,14 @@ def ios_koku(ortam=None, depo_koku=None) -> Path:
 
 
 def ios_kardes(ek: str, ortam=None, depo_koku=None) -> Path:
-    """`IOS-<ek>` (gorsel · anatomi) — `CHW_IOS_<EK>_KOK` verilirse o, yoksa iOS kökünün kardeşi."""
+    """`IOS-<ek>` (gorsel · anatomi). Sıra: `CHW_IOS_<EK>_KOK` → kardeş `IOS-<ek>` (VARSA)
+    → `~/Documents/CryptoHighwayIOS-<ek>` (VARSA; kullanıcının kendi deposu) → kardeş yol
+    (hiçbiri yoksa; varlığı çağıran sınar)."""
     o = os.environ if ortam is None else ortam
     d = o.get(f"CHW_IOS_{ek.upper()}_KOK")
     if d:
         return Path(d)
     k = ios_koku(o, depo_koku)
-    return k.parent / f"{k.name}-{ek}"
+    kardes = k.parent / f"{k.name}-{ek}"
+    ev = Path.home() / "Documents" / f"CryptoHighwayIOS-{ek}"
+    return kardes if kardes.exists() or not ev.exists() else ev

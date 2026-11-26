@@ -61,14 +61,8 @@ _sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ios_koku import ios_koku, ios_kardes  # noqa: E402  (#419)
 
 # `INIS_ANATOMI_DEPO` YALNIZ mutasyon sınavı içindir (sentetik depo).
-# #419 düzeltmesi (alfa iniş zinciri 11-26): anatomi deposu bu makinede kullanıcının KENDİ
-# ~/Documents/CryptoHighwayIOS-anatomi klasöründe (başka kullanıcının değil). Kardeş
-# IOS-anatomi yoksa oraya bakılır; o da yoksa kardeş yol döner → Y3 VAKUM (sessiz yeşil yok).
-_ANATOMI_KARDES = ios_kardes("anatomi")
-_ANATOMI_EV = Path.home() / "Documents" / "CryptoHighwayIOS-anatomi"
-ANATOMI_DEPO = Path(os.environ.get("INIS_ANATOMI_DEPO")
-                    or (_ANATOMI_KARDES if _ANATOMI_KARDES.exists() or not _ANATOMI_EV.exists()
-                        else _ANATOMI_EV))
+# Yedek zinciri (kardeş → kullanıcının kendi ~/Documents kopyası → VAKUM) ortak `ios_kardes`te.
+ANATOMI_DEPO = Path(os.environ.get("INIS_ANATOMI_DEPO") or ios_kardes("anatomi"))
 CANLI = "feat/simulated-framing-compliance"
 DAL = "feat/ev-ekrani"
 ESIK_GUN = 30

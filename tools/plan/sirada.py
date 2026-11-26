@@ -53,7 +53,14 @@ from indeks_kapisi import oku_indeks
 # 🔴 HAYALET İŞ SÜZGECİ — `bayat_avi`nin yol çözücüsü İÇE AKTARILIR, kopyalanmaz.
 from bayat_avi import diskte, yorumsuz_yollar, KOKLER
 from ios_koku import ios_koku  # #419
-IOS_AD = ios_koku().name      # iOS depo ailesinin kök adı (eskiden sabit önek)
+IOS_AD = ios_koku().name      # iOS depo ailesinin kanonik adı
+# İki ad TEK aile: kardeş `IOS*` ve kullanıcının kendi `CryptoHighwayIOS*` kopyaları.
+_IOS_AILE = tuple({IOS_AD, "CryptoHighwayIOS"})
+
+
+def _aile(ad: str) -> str:
+    ad = ad.split("-")[0]
+    return "iOS" if ad in _IOS_AILE else ad
 
 PLANS = Path(os.environ.get("PLANS_DIR", Path.home() / ".claude/plans"))
 DEFTER = PLANS / "is-defteri.jsonl"
@@ -206,7 +213,7 @@ def hangi_depo(yol: str):
         # AYNI PROJENİN aynalarıdır. "Birden fazla kök → ayırt edilemez" demek
         # dedektörü SÜSE çeviriyordu (hiçbir kalem bloklu bulunamadı).
         # Doğru soru: eşleşen köklerin hepsi AYNI DEPO AİLESİNDEN mi?
-        aileler = {k.split("-")[0] for k in bulunanlar}
+        aileler = {_aile(k) for k in bulunanlar}
         if len(aileler) == 1:
             return sorted(bulunanlar)[0]
         return None                        # gerçekten iki AYRI depo → ayırt edilemez
@@ -217,8 +224,8 @@ def bloklu_depoda(k) -> bool:
     """Kalemin adıyla andığı dosyalar BLOKLU bir depoda mı?"""
     for y in yorumsuz_yollar(k.get("kapi") or ""):
         depo = hangi_depo(y)
-        if depo and depo.startswith(IOS_AD):
-            return depo_bloklu(depo)
+        if depo and _aile(depo) == "iOS":
+            return depo_bloklu(IOS_AD)       # kanonik ad (önbellek anahtarı + kök çözümü)
     return False
 
 
