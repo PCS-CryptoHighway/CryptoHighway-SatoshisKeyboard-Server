@@ -88,15 +88,10 @@ async function trYaz(missionId: string, tr?: { description?: string | null; reas
   let n = 0;
   for (const alan of ['description', 'reasoning'] as const) {
     const deger = tr[alan];
-    if (deger === undefined) continue; // dokunma
-    if (deger === null || deger.trim() === '') {
-      // Boşaltma: TR satırı silinir → oyuncu EN kaynağa düşer (yalan değil, kaynak).
-      await prisma.contentTranslation.deleteMany({
-        where: { entityType: 'MISSION', entityId: missionId, locale: 'tr', field: alan },
-      });
-      n++;
-      continue;
-    }
+    // #505: boş TR = «dokunma», SİLME DEĞİL. Eskiden null/boş metin TR satırını silerdi;
+    // boş formla basılan «Güncelle» bu yüzden yayındaki Türkçe metni yok ediyordu (veri kaybı).
+    // Panelde TR'yi açıkça silen bir eylem yok.
+    if (deger === undefined || deger === null || deger.trim() === '') continue;
     await prisma.contentTranslation.upsert({
       where: {
         entityType_entityId_locale_field: {

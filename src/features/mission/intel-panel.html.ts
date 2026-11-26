@@ -416,6 +416,10 @@ ${GOVDE_KURUCU_JS}
   var yuklenen = null;
   // Sayfa açılışındaki boş form — «formda elle girilmiş seçim var mı» bununla ölçülür.
   var acilisGovdesi = null;
+  // #505: «Güncelle»nin kıyas tabanı — İLK YÜKLENEN HAM form (Bağlan'dan sonra yayındaki
+  // sinyal, Bağlan yoksa sayfa açılışındaki form). Yalnız bundan farklı alanlar gönderilir.
+  var yuklenenForm = null;
+  var acilisFormu = null;
   function yaz(mesaj, sinif) {
     el('sonuc').innerHTML = '<div class="' + (sinif || 'mini') + '">' + mesaj + '</div>';
   }
@@ -475,6 +479,7 @@ ${GOVDE_KURUCU_JS}
       el('kuralGovde').innerHTML = '';
       f.executeRules.forEach(function (k) { el('kuralGovde').appendChild(kuralSatiri(k)); });
       yuklenen = govde('yeni');
+      yuklenenForm = formuOku();
 
       var yas = Math.round((Date.now() - new Date(s.updatedAt).getTime()) / 36e5);
       el('yayinOzeti').innerHTML =
@@ -505,19 +510,28 @@ ${GOVDE_KURUCU_JS}
       yayindakiniYukle();
     });
   });
+  // #505: güncelleme YALNIZ değişen alanları yollar; onay penceresi o alanları tek tek sayar.
   el('guncelle').addEventListener('click', function () {
-    var g = govde('guncelle');
-    if (!onayla(g, 'Güncelleme')) { yaz('Gönderilmedi.'); return; }
-    yaz('gönderiliyor: ' + panelGovdeOzeti(g) + '…');
+    var g = panelDegisenGovde(formuOku(), yuklenenForm || acilisFormu);
+    var alanlar = panelDegisenAlanlar(g);
+    if (!alanlar.length) {
+      yaz('Değişen alan yok — gönderilmedi. Yayındaki sinyal olduğu gibi duruyor.');
+      return;
+    }
+    var metin = 'Güncelleme — yalnız şu alanlar değişecek:\\n• ' + alanlar.join('\\n• ') +
+      '\\n\\nÖteki alanlar yayındaki hâliyle kalır. Gönderilsin mi?';
+    if (!window.confirm(metin)) { yaz('Gönderilmedi.'); return; }
+    yaz('gönderiliyor: ' + alanlar.join(' · ') + '…');
     istek('/admin/intel/current', 'PATCH', g).then(function (c) {
       if (!c.ok) return hatalariBas(c);
-      yaz('<span class="tamam">Mevcut sinyal güncellendi: ' + panelGovdeOzeti(g) + '.</span> Sayaçlar korundu, geçmişte kart açılmadı, açık oturumlara bildirim gitti.');
+      yaz('<span class="tamam">Mevcut sinyal güncellendi: ' + alanlar.join(' · ') + '.</span> Sayaçlar korundu, geçmişte kart açılmadı, açık oturumlara bildirim gitti.');
       yayindakiniYukle();
     });
   });
 
   el('varlikGovde').appendChild(varlikSatiri('', ''));
   acilisGovdesi = govde('yeni');
+  acilisFormu = formuOku();
   ciz();
 })();
 </script>
