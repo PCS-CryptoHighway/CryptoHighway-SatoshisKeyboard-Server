@@ -232,7 +232,8 @@ describe('S3-B efsane · konsey · oy · hall', () => {
     // Kaynaksız yol (S3-B'nin doğduğu hâl) aynen: KEYS yok → NO_KEYS, bakiye ölçülmedi.
     const bos = await efsaneyiOku(A, T0, URETIM);
     expect(bos.claim).toMatchObject({ block: 'NO_KEYS', canClaim: false, haveKeyUnits: null });
-    expect(bos.claim.reason).toMatch(/not in the game yet/);
+    expect(bos.claim.reason).toBe('Closed right now');
+    expect(bos.claim.reasonText).toEqual({ en: 'Closed right now', tr: 'Şu an kapalı' }); // #531: iOS kabuk.kapi.ipucu bytes
     expect(bos.sources).toEqual({ keys: false, keyboards: false });
 
     const c = await request(app).post('/sk/legend/claim').set('Authorization', tok(A)).send({});
@@ -320,10 +321,10 @@ describe('S3-B efsane · konsey · oy · hall', () => {
     const me = await request(app).get('/sk/council/me').set('Authorization', tok(A));
     expect(me.body).toMatchObject({ available: true, eligible: false });
     expect(await konseyFotografi(T0)).toEqual({ ok: true, yazilan: 0 });
-    // Kaynaksız yol aynen: konsey kapalı, koşul "henüz oyunda değil", fotoğraf NOT_AVAILABLE.
+    // Kaynaksız yol aynen: konsey kapalı, koşul «Closed right now» (#531), fotoğraf NOT_AVAILABLE.
     const kapali = await konseyiOku(A, T0, URETIM);
     expect([kapali.available, kapali.filled, kapali.seats.length]).toEqual([false, 0, 21]);
-    expect(kapali.condition).toMatch(/not in the game yet/);
+    expect(kapali.condition).toBe('Closed right now');
     expect(await koltugumuOku(A, T0, URETIM)).toMatchObject({ available: false, eligible: false });
     expect(await konseyFotografi(T0, URETIM)).toEqual({ ok: true, yazilan: 0, sebep: 'NOT_AVAILABLE' });
     expect(await prisma.skCouncilSeat.count()).toBe(0);

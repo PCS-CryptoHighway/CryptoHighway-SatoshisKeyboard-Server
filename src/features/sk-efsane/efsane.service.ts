@@ -62,8 +62,9 @@ export const IADE_ANAHTARI = (voteId: string) => `sk-vote-return:${voteId}`;
 /** Koşul metinleri — ekran bunları olduğu gibi yazar (kilit görünür, koşul yazılı). */
 export const KOSUL = {
   seat: 'A seat needs a Primal Ancient Legendary keyboard and an unbroken Daily Streak.',
-  noKeys: 'KEYS are not in the game yet, so the throne cannot change hands.',
-  noKeyboards: 'Primal Ancient Legendary keyboards are not in the game yet, so every seat is empty.',
+  // #531 (KARAR 167): source not installed = the closed state, iOS SKKabuk `kabuk.kapi.ipucu` bytes (web community.json council.noKeyboards · vote.keysNotInGame).
+  noKeys: 'Closed right now',
+  noKeyboards: 'Closed right now',
   noProposal: 'No proposal this week.',
   advisory: "The community votes; applying the result is the company's call, and it says so publicly.",
   shield: "The shield is paid only from a Ranked reward at the cutoff; KEYS from a wallet can't buy it.",
@@ -168,8 +169,8 @@ const SEBEP: Record<ClaimBlock, Iki> = {
 
 /** Kaynak kurulu değilken (S3-B'nin doğduğu hâl) gerekçe; EN `KOSUL`la aynı. */
 const KAYNAKSIZ: Record<'noKeys' | 'noKeyboards', Iki> = {
-  noKeys: { en: KOSUL.noKeys, tr: 'KEYS henüz oyunda değil, bu yüzden taht el değiştiremez.' },
-  noKeyboards: { en: KOSUL.noKeyboards, tr: 'Primal Ancient Legendary klavyeler henüz oyunda değil, bu yüzden her koltuk boş.' },
+  noKeys: { en: KOSUL.noKeys, tr: 'Şu an kapalı' },
+  noKeyboards: { en: KOSUL.noKeyboards, tr: 'Şu an kapalı' },
 };
 
 export function sebepMetni(block: ClaimBlock | null, k: EfsaneKaynaklari): Iki | null {

@@ -14,6 +14,9 @@
  *       sayfa sayfa eşit.
  *  B4 — Servisin oyuncuya yazdığı koşul metinleri canlı dille (mod adı
  *       Ranked; "Craft" ve "Play" yok) ve tavsiye dili taşır.
+ *  B5 — #531 (KARAR 167): kaynak kurulu değilken (KEYS · PAL) koşul ve gerekçe
+ *       kapalı hâlin onaylı baytı: iOS SKKabuk `kabuk.kapi.ipucu` (web
+ *       community.json council.noKeyboards · vote.keysNotInGame), EN + TR.
  */
 import fs from 'fs';
 import path from 'path';
@@ -21,7 +24,8 @@ import path from 'path';
 import { DEMO, KEY_PER_KEYS } from '../../src/features/sk-cekirdek/sk.config';
 import { COUNCIL_SEATS } from '../../src/features/sk-topluluk/community.rules';
 import { LEGEND_PRICE_KEY, PROTECTION_KEY } from '../../src/features/sk-topluluk/legend.rules';
-import { KOSUL } from '../../src/features/sk-efsane/efsane.service';
+import { KOSUL, sebepMetni } from '../../src/features/sk-efsane/efsane.service';
+import type { EfsaneKaynaklari } from '../../src/features/sk-efsane/efsane.kaynaklar';
 import { keysMetni } from '../../src/features/sk-forge/engel.rules';
 
 const KOK = process.cwd();
@@ -93,5 +97,13 @@ describe('ⓘ efsane · konsey · oy · hall', () => {
     }
     expect(KOSUL.advisory).toMatch(/company's call/);
     expect(KOSUL.shield).toMatch(/Ranked reward/);
+  });
+
+  it('B5 · kaynaksız koşul/gerekçe = kapalı hâlin baytı (iOS kabuk.kapi.ipucu), EN + TR', () => {
+    const KAPALI = { en: 'Closed right now', tr: 'Şu an kapalı' };
+    const BOS = { keys: null, klavye: null, sampiyon: null } as unknown as EfsaneKaynaklari;
+    expect([KOSUL.noKeys, KOSUL.noKeyboards]).toEqual([KAPALI.en, KAPALI.en]);
+    expect(sebepMetni('NO_KEYS', BOS)).toEqual(KAPALI);
+    expect(sebepMetni('NOT_PAL_OWNER', BOS)).toEqual(KAPALI);
   });
 });

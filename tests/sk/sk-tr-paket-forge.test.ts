@@ -241,7 +241,8 @@ describe('(5) KARAR 79 F-1 — efsane devir gerekçesi EN + TR tek fonksiyondan'
   it('E3: kaynaksız yol (KEYS / klavye kurulu değil) da iki dilde; hesap satırı = i18n paket:hata.hesap', () => {
     for (const b of ['NO_KEYS', 'NOT_PAL_OWNER'] as const) {
       const m = sebep(b, bos)!;
-      expect([b, /not in the game yet/.test(m.en), /henüz oyunda değil/.test(m.tr)]).toEqual([b, true, true]);
+      // #531 (KARAR 167): closed state = iOS kabuk.kapi.ipucu bytes, no «yet» promise.
+      expect([b, m]).toEqual([b, { en: 'Closed right now', tr: 'Şu an kapalı' }]);
     }
     const tr = paketTr();
     expect(sebep('WALLET_REQUIRED', tam)).toEqual({ en: paketEn()['hata.hesap'], tr: tr['hata.hesap'] });
