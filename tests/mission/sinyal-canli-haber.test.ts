@@ -83,10 +83,13 @@ describe('SİNYAL CANLI HABERİ · zincir', () => {
   });
 
   it('🔴 ③ FANOUT: wssOnline kanala ABONE olur ve kareyi gönderir', () => {
-    expect(WSS).toContain('subscriber.subscribe(SIGNAL_UPDATE_CHANNEL');
+    // #466 sonrası abonelik `wsKanalinaAboneOl` yardımcısından geçer; yardımcı
+    // gerçekten `subscriber.subscribe(kanal, dinleyici)` çağırmalı (#486).
+    expect(WSS).toMatch(/async function wsKanalinaAboneOl\([^)]*\)[^{]*\{[^}]*await subscriber\.subscribe\(kanal, dinleyici\)/);
+    expect(WSS).toContain('wsKanalinaAboneOl(SIGNAL_UPDATE_CHANNEL,');
     expect(WSS).toContain('sinyalKaresi(message)');
     // Gönderim gerçekten var: abonelik bloğunda ws.send çağrısı.
-    const blok = WSS.slice(WSS.indexOf('subscriber.subscribe(SIGNAL_UPDATE_CHANNEL'));
+    const blok = WSS.slice(WSS.indexOf('wsKanalinaAboneOl(SIGNAL_UPDATE_CHANNEL,'));
     expect(blok.slice(0, 600)).toContain('ws.send(frame)');
   });
 

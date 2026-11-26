@@ -159,9 +159,12 @@ describe('clash canlı dürtüsü', () => {
       'utf8',
     ) as string;
     expect(wss).toContain("import { CLASH_CHANNEL");
-    expect(wss).toMatch(/subscriber\.subscribe\(CLASH_CHANNEL,/);
-    // Ve literalle abone olan bir satır GERİ GELMEMELİ.
-    expect(wss).not.toMatch(/subscriber\.subscribe\(\s*['"]clash:/);
+    // #466 sonrası abonelik `wsKanalinaAboneOl` yardımcısından geçer; yardımcı
+    // gerçekten `subscriber.subscribe(kanal, dinleyici)` çağırmalı (#486).
+    expect(wss).toMatch(/async function wsKanalinaAboneOl\([^)]*\)[^{]*\{[^}]*await subscriber\.subscribe\(kanal, dinleyici\)/);
+    expect(wss).toMatch(/wsKanalinaAboneOl\(CLASH_CHANNEL,/);
+    // Ve literalle abone olan bir satır GERİ GELMEMELİ (ne yardımcıyla ne çıplak).
+    expect(wss).not.toMatch(/(?:subscriber\.subscribe|wsKanalinaAboneOl)\(\s*['"]clash:/);
   });
 
   it('🔴 EŞLEŞME DÜRTÜSÜ — kuyruktaki oyuncu yoklamak zorunda kalmaz', async () => {

@@ -111,7 +111,10 @@ describe('CANLI SIRALAMA · zincirin üç halkası', () => {
   // ── ② FANOUT ────────────────────────────────────────────────────────────
 
   it('🔴 WS KANALI DİNLİYOR ve ABONE OLANLARA GÖNDERİYOR', () => {
-    const bas = WSS.indexOf('subscribe(LEADERBOARD_UPDATE_CHANNEL');
+    // #466 sonrası abonelik `wsKanalinaAboneOl` yardımcısından geçer; yardımcı
+    // gerçekten `subscriber.subscribe(kanal, dinleyici)` çağırmalı (#486).
+    expect(WSS).toMatch(/async function wsKanalinaAboneOl\([^)]*\)[^{]*\{[^}]*await subscriber\.subscribe\(kanal, dinleyici\)/);
+    const bas = WSS.indexOf('wsKanalinaAboneOl(LEADERBOARD_UPDATE_CHANNEL,');
     expect(bas).toBeGreaterThan(-1); // vakum: abone gerçekten kurulmuş
     const blok = WSS.slice(bas, bas + 1400);
     expect(blok).toContain("type: 'leaderboard:update'");
@@ -125,7 +128,8 @@ describe('CANLI SIRALAMA · zincirin üç halkası', () => {
    * iki katmanda iki sıralama doğardı.
    */
   it('🔒 SIRALAMA LİSTESİ YAYINLANMAZ — yalnız sinyal', () => {
-    const bas = WSS.indexOf('subscribe(LEADERBOARD_UPDATE_CHANNEL');
+    const bas = WSS.indexOf('wsKanalinaAboneOl(LEADERBOARD_UPDATE_CHANNEL,');
+    expect(bas).toBeGreaterThan(-1); // vakum: boş kesit "yayınlamıyor" diye geçmesin
     const blok = WSS.slice(bas, bas + 1400);
     expect(blok).not.toContain('entries');
     expect(blok).not.toContain('rows');
