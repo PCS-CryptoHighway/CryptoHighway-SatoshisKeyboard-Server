@@ -1,7 +1,7 @@
 {
-  "surum": 1,
-  "karar": "DERSLER.md KARAR 52 · KARAR-NOTU-SANAL-DOLAR-2026-10-02.md §3 (a–f) · §4 ortak vektör tablosu",
-  "aciklama": "Sanal $ biçiminin ORTAK vektör tablosu: Server sanalDolarMetni/sanalDolarKisaMetni, iOS SKSanalDolar, RN bicim, web format.ts aynı girdiyle aynı çıktıyı verir. Girdi P1X (1 P1X = 1 cent); istemci $ ile çalışıyorsa girdi/100. Beklenenler node Intl (CLDR) ile ölçüldü: metin = Intl(dil, currency USD); kisa = Intl(dil, currency USD, compact, maximumFractionDigits 1, roundingMode floor), $1000 altı maximumFractionDigits 0. 'NaN' sonlu olmayan girdidir; çıktı '—'. TR kısa biçimde sayı ile harf arasında U+00A0 (bölünmez boşluk) vardır; dosyada karakterin kendisi durur. Negatifte −∞ yuvarlaması kademe atlatır (-99999900 → -$1M), 999.9'a kırpılmaz.",
+  "surum": 2,
+  "karar": "DERSLER.md KARAR 52 · KARAR-NOTU-SANAL-DOLAR-2026-10-02.md §3 (a–f) · §4 ortak vektör tablosu · v2: #506 isaretli (sıfırda +, kural dosyası) + pnl (cent'e sıfır işaretsiz, iOS SKSanalDolar.pnl) tabloları",
+  "aciklama": "Sanal $ biçiminin ORTAK vektör tablosu: Server sanalDolarMetni/sanalDolarKisaMetni, iOS SKSanalDolar, RN bicim, web format.ts aynı girdiyle aynı çıktıyı verir. Girdi P1X (1 P1X = 1 cent); istemci $ ile çalışıyorsa girdi/100. Beklenenler node Intl (CLDR) ile ölçüldü: metin = Intl(dil, currency USD); kisa = Intl(dil, currency USD, compact, maximumFractionDigits 1, roundingMode floor), $1000 altı maximumFractionDigits 0. 'NaN' sonlu olmayan girdidir; çıktı '—'. TR kısa biçimde sayı ile harf arasında U+00A0 (bölünmez boşluk) vardır; dosyada karakterin kendisi durur. Negatifte −∞ yuvarlaması kademe atlatır (-99999900 → -$1M), 999.9'a kırpılmaz. isaretli = metin + negatif değilse '+' (sıfırda '+$0.00', SANAL-DOLAR-ISTEMCI-KURALI). pnl (PnL yüzeyleri, iOS SKSanalDolar.pnl) = isaretli, yalnız cent'e yuvarlanınca 0 olan (0, ±0.4 P1X) İŞARETSİZ '$0.00' (v2 · #506, yüzde ile aynı kural).",
   "metin": [
     { "p1x": 0, "en": "$0.00", "tr": "$0,00" },
     { "p1x": 10, "en": "$0.10", "tr": "$0,10" },
@@ -11,6 +11,25 @@
     { "p1x": 100000, "en": "$1,000.00", "tr": "$1.000,00" },
     { "p1x": 1000000, "en": "$10,000.00", "tr": "$10.000,00" },
     { "p1x": 2000000000, "en": "$20,000,000.00", "tr": "$20.000.000,00" },
+    { "p1x": "NaN", "en": "—", "tr": "—" }
+  ],
+  "isaretli": [
+    { "p1x": 0, "en": "+$0.00", "tr": "+$0,00" },
+    { "p1x": -0.4, "en": "+$0.00", "tr": "+$0,00" },
+    { "p1x": 75, "en": "+$0.75", "tr": "+$0,75" },
+    { "p1x": -75, "en": "-$0.75", "tr": "-$0,75" },
+    { "p1x": 123450, "en": "+$1,234.50", "tr": "+$1.234,50" },
+    { "p1x": "NaN", "en": "—", "tr": "—" }
+  ],
+  "pnl": [
+    { "p1x": 0, "en": "$0.00", "tr": "$0,00" },
+    { "p1x": -0.4, "en": "$0.00", "tr": "$0,00" },
+    { "p1x": 0.4, "en": "$0.00", "tr": "$0,00" },
+    { "p1x": 0.5, "en": "+$0.01", "tr": "+$0,01" },
+    { "p1x": -0.5, "en": "-$0.01", "tr": "-$0,01" },
+    { "p1x": 75, "en": "+$0.75", "tr": "+$0,75" },
+    { "p1x": -75, "en": "-$0.75", "tr": "-$0,75" },
+    { "p1x": 123450, "en": "+$1,234.50", "tr": "+$1.234,50" },
     { "p1x": "NaN", "en": "—", "tr": "—" }
   ],
   "kisa": [

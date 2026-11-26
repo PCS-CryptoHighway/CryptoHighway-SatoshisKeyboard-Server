@@ -72,6 +72,27 @@ export function sanalDolarMetni(p1x: number, dil: ParaDili): string {
 }
 
 /**
+ * İşaretli sanal $ (`SANAL-DOLAR-ISTEMCI-KURALI.md` `isaretli` · iOS
+ * `SKSanalDolar.isaretli`): EN `+$0.75` · `-$0.75` · TR `+$0,75` · `-$0,75`;
+ * SIFIRDA `+` (`+$0.00` — kural dosyasının vektörü, KARAR 52). Sonlu
+ * değilse `—`. Vektör: `sanal-dolar-vektorleri.json` › `isaretli`.
+ */
+export function isaretliSanalDolarMetni(p1x: number, dil: ParaDili): string {
+  const m = sanalDolarMetni(p1x, dil)
+  return m === '—' || m.startsWith('-') ? m : '+' + m
+}
+
+/**
+ * PnL tutarı (#506 · iOS `SKSanalDolar.pnl` · KARAR 160 c): `isaretli` ile
+ * aynı, yalnız cent'e SIFIR yuvarlanan tutar (0, ±0,4 P1X) işaretsiz
+ * `$0.00` / `$0,00` — renk de nötr (iOS `yon` 0). Yüzde (`yuzdeMetni`) ile
+ * aynı kural. Vektör: `sanal-dolar-vektorleri.json` › `pnl`.
+ */
+export function pnlSanalDolarMetni(p1x: number, dil: ParaDili): string {
+  return Number.isFinite(p1x) && Math.round(Math.abs(p1x)) === 0 ? sanalDolarMetni(p1x, dil) : isaretliSanalDolarMetni(p1x, dil)
+}
+
+/**
  * Kısa büyüklük (KARAR 52 f): EN `$1.2K · $1.2M · $3.4B` · TR `$1,2 B ·
  * $1,2 Mn · $3,4 Mr`. Yalnız ayraç ve harf CLDR'den; yuvarlama YÖNÜ bizim:
  * SAYI POLİTİKASI §7b.5 — aşağı (−∞), `Intl`in yuvarlaması kullanılmaz

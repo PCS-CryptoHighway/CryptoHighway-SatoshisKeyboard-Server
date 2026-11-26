@@ -1,6 +1,6 @@
 import trainEn from '../../content/sk/i18n/en/train.json';
 import trainTr from '../../content/sk/i18n/tr/train.json';
-import { sanalDolarMetni } from '../sk-cekirdek/para.rules';
+import { isaretliSanalDolarMetni, pnlSanalDolarMetni } from '../sk-cekirdek/para.rules';
 import { sayiMetni } from '../sk-cekirdek/sayi.rules';
 import type { TrainBildirimMetni, TrainDil } from './bildirim';
 import type { TrainTurDurumu } from './kalip.arayuz';
@@ -10,13 +10,22 @@ import type { CumleDegeri, CumleSatiri } from './sonuc.cumlesi';
 
 /**
  * İşaretli sanal $ (KARAR 52 · `SANAL-DOLAR-ISTEMCI-KURALI.md` `isaretli`):
- * tutar `sanalDolarMetni`den, oyuncunun dilinde — EN `+$1,234.50` · TR
+ * tutar `isaretliSanalDolarMetni`den, oyuncunun dilinde — EN `+$1,234.50` · TR
  * `+$1.234,50` · `-$0,75`; sıfırda `+`. Önceki yerel `dolar()` iki dilde
  * en-US ve grupsuz basıyordu (`+$1234.50`), TR bildirimde nokta ondalık.
  */
 export function isaretliSanalDolar(p1x: number, dil: TrainDil): string {
-  const m = sanalDolarMetni(p1x, dil);
-  return m.startsWith('-') || m === '—' ? m : `+${m}`;
+  return isaretliSanalDolarMetni(p1x, dil);
+}
+
+/**
+ * PnL sanal $ (#506 · iOS `SKSanalDolar.pnl`): `isaretliSanalDolar` ile aynı,
+ * cent'e sıfır yuvarlanan tutar işaretsiz `$0,00`. Zilin bastığı her tutar
+ * bir sonuç tutarıdır (tur net'i, funding, sonuç cümlesinin net/ücret/en
+ * kötü değeri) → PnL biçimi; `+$0,00` oyuncuya kâr gibi okunuyordu.
+ */
+export function pnlSanalDolar(p1x: number, dil: TrainDil): string {
+  return pnlSanalDolarMetni(p1x, dil);
 }
 
 /** Canlı dil rol terimi, oyuncunun dilinde (TR rozeti `SANAL $` ile aynı ad). */
@@ -36,7 +45,7 @@ export function zilMetni(tur: { sira: number; netP1x: bigint | null }, dersId: s
       tr: { baslik: 'VOID · piyasa verisi alınamadı', govde: `${dersId} · tur ${tur.sira}` },
     };
   }
-  const net = (dil: TrainDil) => (tur.netP1x === null ? '' : ` · net ${isaretliSanalDolar(Number(tur.netP1x), dil)} · ${ROL_TERIMI[dil]}`);
+  const net = (dil: TrainDil) => (tur.netP1x === null ? '' : ` · net ${pnlSanalDolar(Number(tur.netP1x), dil)} · ${ROL_TERIMI[dil]}`);
   return {
     en: { baslik: 'Train · round closed', govde: `${dersId} · round ${tur.sira}${net('en')}` },
     tr: { baslik: 'Train · tur kapandı', govde: `${dersId} · tur ${tur.sira}${net('tr')}` },
@@ -71,8 +80,8 @@ function cipDegerMetni(d: CumleDegeri, dil: TrainDil): string | null {
     case 'etiket': return typeof d.deger === 'string' ? katalogMetni(d.deger, dil) : null;
     case 'sayi': return typeof d.deger === 'number' ? sayiMetni(d.deger, dil, hane) : null;
     case 'fiyat': return typeof d.deger === 'number' ? `$${sayiMetni(d.deger, dil, hane)}` : null;
-    // S-P08 · funding zili: işaretli P1X (tur zilinin net biçimi, KARAR 52 `isaretli`)
-    case 'para': return typeof d.deger === 'number' ? isaretliSanalDolar(d.deger, dil) : null;
+    // S-P08 · funding zili: işaretli P1X, tur zilinin net biçimi — PnL (#506 `pnl`: sıfır işaretsiz)
+    case 'para': return typeof d.deger === 'number' ? pnlSanalDolar(d.deger, dil) : null;
     default: return null;
   }
 }

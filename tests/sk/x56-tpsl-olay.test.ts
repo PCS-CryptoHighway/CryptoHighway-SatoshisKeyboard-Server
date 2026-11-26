@@ -31,7 +31,7 @@ import { aggTradeOrnegi, tpSlKapanisCumlesi } from '../../src/features/sk-train/
 import { MUM_GECIKME_MS, type MumKaynagi } from '../../src/features/sk-train/mum.service'
 import { TpSlGorunurDurumSemasi } from '../../src/features/sk-train/train.schema'
 import { TurServisi, type TurOrtami } from '../../src/features/sk-train/tur.service'
-import { cumleMetni, isaretliSanalDolar } from '../../src/features/sk-train/zil.metni'
+import { cumleMetni, pnlSanalDolar } from '../../src/features/sk-train/zil.metni'
 import { resetDatabase } from '../utils/resetDatabase'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -77,8 +77,8 @@ describe('X56-S · saf', () => {
       for (const a of ['tpVurdu', 'slVurdu', 'void']) expect([ders, a, EN[`${ders}.olay.${a}`] === EN[`p01.olay.${a}`], TR[`${ders}.olay.${a}`] === TR[`p01.olay.${a}`]]).toEqual([ders, a, true, true])
     }
     const c = tpSlKapanisCumlesi(kapanan('P11', 'TP', -5201, 3213))!
-    expect(cumleMetni(c, undefined, 'en')).toBe(`Round 3: TP hit · gross ${isaretliSanalDolar(3213, 'en')} · net ${isaretliSanalDolar(-5201, 'en')}`)
-    expect(cumleMetni(c, undefined, 'tr')).toBe(`Tur 3: TP geldi · brüt ${isaretliSanalDolar(3213, 'tr')} · net ${isaretliSanalDolar(-5201, 'tr')}`)
+    expect(cumleMetni(c, undefined, 'en')).toBe(`Round 3: TP hit · gross ${pnlSanalDolar(3213, 'en')} · net ${pnlSanalDolar(-5201, 'en')}`)
+    expect(cumleMetni(c, undefined, 'tr')).toBe(`Tur 3: TP geldi · brüt ${pnlSanalDolar(3213, 'tr')} · net ${pnlSanalDolar(-5201, 'tr')}`)
     expect(cumleMetni(c, undefined, 'en')).toBe('Round 3: TP hit · gross +$32.13 · net -$52.01')
     const v = tpSlKapanisCumlesi({ sira: 7, durum: 'VOID', netP1x: null, sonuc: null, durumVerisi: dv('P01') })!
     expect([cumleMetni(v, undefined, 'en'), cumleMetni(v, undefined, 'tr')]).toEqual(['Round 7 void: the missed trades could not be read.', 'Tur 7 geçersiz (VOID): kaçan işlemler okunamadı.'])
@@ -176,8 +176,8 @@ describe('X56-S · DB', () => {
     const net = Number(t.netP1x)
     expect(zil.map((z) => z.olay)).toEqual([`tur:${tur.id}:kapanis:KAPANDI`])
     expect(zil[0]!.metin).toEqual({
-      en: { baslik: 'Train · P01', govde: `Round 1: TP hit · net ${isaretliSanalDolar(net, 'en')}` },
-      tr: { baslik: 'Train · P01', govde: `Tur 1: TP geldi · net ${isaretliSanalDolar(net, 'tr')}` },
+      en: { baslik: 'Train · P01', govde: `Round 1: TP hit · net ${pnlSanalDolar(net, 'en')}` },
+      tr: { baslik: 'Train · P01', govde: `Tur 1: TP geldi · net ${pnlSanalDolar(net, 'tr')}` },
     })
     expect(zil[0]!.aksiyon).toBe(false)
     expect(JSON.parse(zil[0]!.veri!.cumle!)).toEqual({ anahtar: 'train:p01.olay.tpVurdu', degerler: { p1: { tur: 'sayi', deger: 1, ondalik: 0 }, p2: { tur: 'para', deger: net, ondalik: 2 } } })
