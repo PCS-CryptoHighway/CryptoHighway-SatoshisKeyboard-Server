@@ -119,7 +119,7 @@ export function hamDefterCevir(govde: unknown): { lastUpdateId: number; bids: Ka
 
 /**
  * Gerçek defter al. `enErkenMs`: bu andan önce alınmış (önbellekteki) defter
- * kabul edilmez. `saat` yalnız test için (varsayılan `Date.now`).
+ * kabul edilmez. `saat` yalnız test için (varsayılan duvar saati).
  */
 export async function derinlikAl(
   sembol: string,
@@ -129,6 +129,7 @@ export async function derinlikAl(
   if (!SEMBOL_DESENI.test(sembol)) throw new RangeError(`train: geçersiz sembol: ${sembol}`)
   const agirlik = DERINLIK_AGIRLIGI[limit]
   if (!agirlik) throw new RangeError(`train: desteklenmeyen derinlik: ${limit}`)
+  // #436 istisna: Binance defter önbelleği tazeliği (`alindiMs`) borsanın duvar saatiyle sayılır; oyun saati (sunum ofseti) buraya girmez.
   const saat = secenek.saat ?? Date.now
   const enErken = secenek.enErkenMs ?? Number.NEGATIVE_INFINITY
   const anahtar = derinlikOnbellekAnahtari(sembol, limit)

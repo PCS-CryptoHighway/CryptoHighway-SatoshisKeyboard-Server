@@ -14,7 +14,7 @@
  *  · Canlı fiyat bayatsa yeni tur BAŞLAMAZ (409 `MARKET_OFFLINE`).
  *  · Biten deneyim = `oyuncuKarari ∧ KAPANDI` (`bitenDeneyimMi`); VOID ve
  *    kaçırma sefere/seriye/ödüle yazılmaz. Seri/görev/ödül YAZIMI TS-5'in.
- *  · Saat enjekte (`TurOrtami.saat`); `Date.now()` yalnız varsayılan ortamda.
+ *  · Saat enjekte (`TurOrtami.saat`); varsayılan ortamda ortak oyun saati `sunucuZamaniMs` (#436).
  *
  * İkizden bilinçli farklar (DB'nin koşullu yazım ilkesi; DURUM'da):
  *  (1) Sefer durumu yalnız ACIK'tan değişir (ikiz IFLAS'ı sonradan BITTI'ye
@@ -127,6 +127,7 @@ import {
   type TikFarkOkuyucusu,
 } from './mum.service';
 import { izlemeAdimi, type IzlemeSonrasi } from './izleme';
+import { sunucuZamaniMs } from '../sk-sunum/sunum.saat';
 import {
   DersDetayDtoSemasi,
   DersKartiDtoSemasi,
@@ -793,7 +794,7 @@ let kayitOnbellegi: readonly KayitliKalip[] | null = null;
 export function varsayilanOrtam(): TurOrtami {
   return {
     db: prisma,
-    saat: () => Date.now(),
+    saat: sunucuZamaniMs, // #436: tek oyun saati (= /sk/time); karar penceresi 409'u kartın 0:00'ıyla aynı ms
     tazeMs: TAZE_MS,
     canli: redisCanliFiyat(),
     // TS-K: kalıp + bağları TEK kayıttan (kalip.kayit.ts); dizin taraması testte kayda eşitlenir.

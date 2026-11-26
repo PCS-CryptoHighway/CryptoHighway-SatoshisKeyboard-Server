@@ -248,7 +248,7 @@ export interface AkisTurDurumu {
 
 export const akisEtkinMi = (k: Pick<AkisKarti, 'durum'>) => ETKIN_KART.has(k.durum)
 export const akisEtkinKart = (d: AkisTurDurumu): AkisKarti | null => d.kartlar.find(akisEtkinMi) ?? null
-/** Sayılan kart = KİLİTLİ (okuma seçili, kilit içi an ≤ sonKararMs); SEÇİLMEDİ ve VOID yer tutmaz. Sıra `n`. */
+/** Sayılan kart = KİLİTLİ (okuma seçili, kilit içi an < sonKararMs); SEÇİLMEDİ ve VOID yer tutmaz. Sıra `n`. */
 export const akisSayilanlar = (kartlar: readonly AkisKarti[]) => kartlar.filter((k) => k.durum === 'KILITLI').sort((a, b) => a.n - b.n)
 
 const kartKopyasi = (k: AkisKarti): AkisKarti => ({ ...k, ol: k.ol && { ...k.ol, seri: k.ol.seri.map((x) => ({ ...x })) } })
@@ -294,7 +294,7 @@ export function akisBekleyenIs(c: Pick<AkisSabitleri, 'winMs' | 'retryMs'>, k: A
       if (k.sonDenemeMs === null ? simdiMs < ilk : simdiMs - k.sonDenemeMs < c.retryMs) return null
       return k.ol ? 'canli' : 'olc'
     case 'CAGRI':
-      return simdiMs > k.sonKararMs! ? 'sure' : null
+      return simdiMs >= k.sonKararMs! ? 'sure' : null // #436: süre bittiği ms'de KAPALI (P03/P16 ile tek biçim)
     default:
       return null // terminal: bir daha okunmaz (N3)
   }
@@ -312,7 +312,7 @@ export function akisDenemeUygula(
   if (!akisEtkinMi(k)) throw new RangeError(`akis: kart ${k.n} terminal (${k.durum})`)
   const y = kartKopyasi(k)
   if (k.durum === 'CAGRI') {
-    if (simdiMs <= k.sonKararMs!) throw new RangeError(`akis: kart ${k.n} çağrısı sürüyor`)
+    if (simdiMs < k.sonKararMs!) throw new RangeError(`akis: kart ${k.n} çağrısı sürüyor`)
     return damgala(girdi.canli ? { ...y, durum: 'SECILMEDI', bitisMs: simdiMs } : { ...y, durum: 'VOID', voidNeden: 'offline', bitisMs: simdiMs })
   }
   y.durum = 'KAYIT'
@@ -326,8 +326,8 @@ export function akisDenemeUygula(
 }
 
 /**
- * Seçim (plan §3 «Seçim»): `READS` dışı 400 · CAGRI kartı yok 409 `WINDOW_CLOSED` · kilit içi an > `sonKararMs` 409 `WINDOW_CLOSED`
- * (sınır dahil: an = sonKararMs kilitlenir). İsabet = seçim = ölçülen okuma.
+ * Seçim (plan §3 «Seçim»): `READS` dışı 400 · CAGRI kartı yok 409 `WINDOW_CLOSED` · kilit içi an ≥ `sonKararMs` 409 `WINDOW_CLOSED`
+ * (#436: süre bittiği ms'de KAPALI — P03 `cagri` / P16 `itki` ile tek biçim; an = sonKararMs − 1 kilitlenir). İsabet = seçim = ölçülen okuma.
  */
 export function akisSec(c: Pick<AkisSabitleri, 'okumalar'>, d: AkisTurDurumu, okuma: string, simdiMs: number, anahtar: string | null = null): AkisTurDurumu {
   if (anahtar && d.kartlar.some((x) => x.secimAnahtari === anahtar)) return d // aynı istek: no-op
@@ -335,7 +335,7 @@ export function akisSec(c: Pick<AkisSabitleri, 'okumalar'>, d: AkisTurDurumu, ok
   const i = d.kartlar.findIndex((k) => k.durum === 'CAGRI')
   if (i < 0) throw new TrainHatasi('WINDOW_CLOSED', 'No reading call is open', { durum: akisEtkinKart(d)?.durum ?? null })
   const k = d.kartlar[i]!
-  if (simdiMs > k.sonKararMs!) throw new TrainHatasi('WINDOW_CLOSED', 'Reading call closed', { sonKararMs: k.sonKararMs })
+  if (simdiMs >= k.sonKararMs!) throw new TrainHatasi('WINDOW_CLOSED', 'Reading call closed', { sonKararMs: k.sonKararMs })
   const y = durumKopyasi(d)
   y.kartlar[i] = damgala({ ...y.kartlar[i]!, durum: 'KILITLI', secim: okuma as AkisOkumaKodu, kilitMs: simdiMs, isabet: okuma === k.ol!.okuma, bitisMs: simdiMs, secimAnahtari: anahtar })
   return y

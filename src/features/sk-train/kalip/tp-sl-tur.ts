@@ -69,7 +69,7 @@
  * net + ücretler. ⚠ `durumVerisi`/`sonuc` double taşır: DB'ye ham SQL `::jsonb`
  * ile yazılır (Prisma Json double'ı 16 haneye kırpar; TS-1).
  *
- * ⚠ SAF: prisma/express/redis yok, `Date.now()` yok (saat enjekte). Uç
+ * ⚠ SAF: prisma/express/redis yok, saat okuması yok (saat enjekte). Uç
  * işleyicileri (`tpSlTurAcUcu`, `tpSlKararUcu`, `p05IsaretUcu`) motoru ve
  * veri kaynaklarını parametre alır; bugün `BellekTurMotoru`na karşı sınanır,
  * DB'li eşi (TS-1) aynı imzayı verir.

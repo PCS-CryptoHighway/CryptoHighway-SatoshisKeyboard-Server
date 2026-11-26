@@ -29,6 +29,15 @@ export function sunumSaatOfsetiMs(): number {
 }
 
 /**
+ * Tek oyun saati (#436, alfa yol a): `/sk/time`ın epoch'u ve Train'in (tur · çağrı · sefer · akış) karar saati AYNI
+ * sayıdır = duvar saati + sunum ofseti. Üretimde ofset 0 → `Date.now()` ile birebir. Sunum modu bütün oyunu birlikte
+ * kaydırır; kart 0:00 dediği milisaniyede sunucu da kapatır. Arena / kesim / Binance bütçe-önbellek saatleri buna bağlanmaz.
+ */
+export function sunucuZamaniMs(): number {
+  return Date.now() + sunumSaatOfsetiMs();
+}
+
+/**
  * Ofseti kurar, öncekini döner. Üretimde ve tavan dışında FIRLATIR (savunma:
  * uç zaten 403/400 döner; bu fonksiyon başka yoldan çağrılsa da kaydırmaz).
  */

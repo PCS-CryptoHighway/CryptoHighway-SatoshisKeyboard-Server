@@ -49,6 +49,7 @@ export function varsayilanP16SpotOrtami(): P16SpotOrtami {
   return {
     redis: redisClient as unknown as SpotRedisi,
     getir: (url, params) => axios.get(url, { params, headers: { 'User-Agent': 'CryptoHighway-Server/Proxy' }, httpsAgent: BINANCE_AJANI, timeout: 10_000, validateStatus: () => true }),
+    // #436 istisna: Binance IP bütçesi / önbellek ömrü borsanın duvar saatiyle sayılır; oyun saati (sunum ofseti) buraya girmez.
     saat: () => Date.now(),
   };
 }

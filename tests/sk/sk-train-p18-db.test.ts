@@ -331,9 +331,9 @@ describe('P18 · akisEki DB uçtan uca', () => {
     const { tur } = await kart(sefer.id, a.sym, 'k1')
     await tara(a.W + WIN + GEC)
     const son = (await kartlar(tur.id))[0]!.sonKararMs!
-    await tara(son) // sınır: henüz değil
+    await tara(son - 1) // sınır: henüz değil (#436: bitiş ms'si kapalı)
     expect((await kartlar(tur.id))[0]!.durum).toBe('CAGRI')
-    await tara(son + 1)
+    await tara(son)
     expect((await kartlar(tur.id))[0]!.durum).toBe('SECILMEDI')
     simdi = b.W + 60_000
     await kart(sefer.id, b.sym, 'k2')

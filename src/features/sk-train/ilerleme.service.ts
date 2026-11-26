@@ -67,6 +67,7 @@ import {
   type TrainDersi,
 } from './train.schema';
 import type { z } from 'zod';
+import { sunucuZamaniMs } from '../sk-sunum/sunum.saat';
 
 type DersKartiDto = z.infer<typeof DersKartiDtoSemasi>;
 type HomeDto = z.infer<typeof HomeDtoSemasi>;
@@ -402,7 +403,7 @@ async function acikSinyalSayisi(uid: string, iz: OyuncuIzi, now: Date): Promise<
 export async function trainHome(
   uid: string,
   dil: Dil,
-  now: Date = new Date(),
+  now: Date = new Date(sunucuZamaniMs()), // #436: tek oyun saati
   icerik: TrainIcerigi = trainIcerigi(),
   tablo: OdulTablosu = odulTablosu(),
 ): Promise<HomeDto> {

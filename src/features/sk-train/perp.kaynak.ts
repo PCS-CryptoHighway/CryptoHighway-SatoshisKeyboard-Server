@@ -98,6 +98,7 @@ export interface PerpButceOrtami {
   redis: FapiRedisi;
   saat(): number;
 }
+// #436 istisna: Binance IP bütçesi borsanın duvar saatiyle sayılır; oyun saati (sunum ofseti) buraya girmez.
 const varsayilanButce = (): PerpButceOrtami => ({ redis: redisClient, saat: () => Date.now() });
 
 /** Bütçeli fapi okuması: ayır → istek → sayaç düzelt / 429-418 beklemesi. Ayrılamazsa hata (çağıran null döner). */

@@ -25,7 +25,7 @@
  * Biten deneyim (§3.9): `oyuncuKarari ∧ KAPANDI`. VOID, kaçırma, oyuncu
  * yokken süresi dolan çağrı seriye/ödüle SAYILMAZ (KARAR 9b) → `bitenDeneyimMi`.
  *
- * ⚠ SAF: prisma/express/redis yok, `Date.now()` yok (saat enjekte).
+ * ⚠ SAF: prisma/express/redis yok, saat okuması yok (saat enjekte).
  */
 import type { SkTrainKapatan, SkTrainSeferDurum, SkTrainTurDurum } from '@prisma/client'
 
