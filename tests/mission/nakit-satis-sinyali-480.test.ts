@@ -78,7 +78,7 @@ const { sendNotificationEventBulk } = require('../../src/features/notification/n
 };
 
 const USER = 'u480';
-const CYCLE = { id: 'cyc-480', startedAt: new Date('2026-11-23T00:00:00Z'), assets: [] as unknown[] };
+const CYCLE = { id: 'cyc-480', startedAt: new Date('2026-09-23T00:00:00Z'), assets: [] as unknown[] };
 
 const sinyal = (assets: { symbol: string; percentage: number }[]) => ({
   id: '92083a2d-0009-4a70-93ed-f900b01daf9e',
