@@ -9,7 +9,7 @@
 #   gevşetme DEĞİL, bayat bir ölçümün düzeltilmesidir — Reader hükmü
 #   2026-09-21, gerekçesi burada:
 #
-#   0 BAYAT KOPYADA ÖLÇÜLMÜŞTÜ. Kapı `~/Documents/CryptoHighwayIOS`a bakıyor;
+#   0 BAYAT KOPYADA ÖLÇÜLMÜŞTÜ. Kapı iOS deposunun güncel ağacına (`IOS/`) bakıyor;
 #   o yol bu makinede 1.3'ün ESKİ bir kopyasını gösteriyordu (main @ 36f8aff3)
 #   ve iki bileşen o ağaçta HİÇ YOKTU. Köprü 2.0 klonuna çevrilince
 #   (tools/ortak/sunucu_koprusu.sh) kapı gerçek ağacı ölçtü:

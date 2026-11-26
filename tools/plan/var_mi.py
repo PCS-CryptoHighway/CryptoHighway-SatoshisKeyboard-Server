@@ -14,7 +14,7 @@ dosyalarının **ÜZERİNE YAZDIM**.
 İkisi de VARDI. 2026-08-22'de inmişlerdi (338081c) ve asıl test **36 test**
 taşıyordu — benim yazdığım 11'di, ve asıl olan daha iyiydi.
 
-🔴 KÖK SEBEP: üç komutu da `~/Documents/CryptoHighwayIOS` dizinindeyken
+🔴 KÖK SEBEP: üç komutu da iOS deposu dizinindeyken
 koştum, oysa sunucu worktree'sinde olduğumu sanıyordum. `cd` bir önceki
 çağrıdan kalmıştı. iOS deposunun da bir `scripts/` klasörü var ve içinde tek
 bir `asc-*` dosyası var — yani çıktı **makul göründü**. Sunucuda 26 tane var.
@@ -37,6 +37,9 @@ import argparse
 import fnmatch
 import sys
 from pathlib import Path
+import sys as _sys
+_sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ios_koku import ios_koku, ios_kardes  # noqa: E402  (#419)
 
 EV = Path.home()
 # Altı kök — MUTLAK. Bu liste boşalırsa aşağıdaki döngü hiç dönmez ve araç
@@ -60,9 +63,9 @@ EV = Path.home()
 # fark edilir ([[feedback_yokluk_iddiasi]] 3. şekil: yanlış KÖK).
 KOKLER = [
     EV / "Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0",
-    EV / "Documents/CryptoHighwayIOS",
-    EV / "Documents/CryptoHighwayIOS-gorsel",
-    EV / "Documents/CryptoHighwayIOS-anatomi",
+    ios_koku(),
+    ios_kardes("gorsel"),
+    ios_kardes("anatomi"),
     EV / ".claude/plans",
     EV / "Documents/CryptoHighwayRaporlari",
 ]

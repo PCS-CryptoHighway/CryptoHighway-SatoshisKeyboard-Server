@@ -130,7 +130,7 @@ def main():
     # ── S7 · BLOKLU DEPO ────────────────────────────────────────────────────
     print("S7 · itilemeyen depodaki kalem ARKAYA düşer (gizlenmez)")
     sirada._BLOK_ONBELLEK.clear()
-    sirada._BLOK_ONBELLEK["CryptoHighwayIOS"] = True      # blok SAHTE kurulur
+    sirada._BLOK_ONBELLEK[sirada.IOS_AD] = True      # blok SAHTE kurulur
     b = kayit("pk:EEE-1", kapi="nöbet: tools/numbers/yok_olan_nobet.py yazılacak")
     t = kayit("pk:EEE-2", kapi="nöbet: tools/plan/yok_olan_nobet.py yazılacak")
     hata += bekle(sirada.bloklu_depoda(b), "iOS kalemi BLOKLU sayıldı",
@@ -144,8 +144,28 @@ def main():
     secim7, _ = sirada.sec([b], 3, {}, {})
     hata += bekle([x["id"] for x in secim7] == ["pk:EEE-1"],
                   "bloklu kalem yine de SEÇİLİR (geciktirme, gizleme değil)")
+    # Tireli kanonik kök adı (IOS-inis-tmp) ANA aile sayılır; yan depo bilinen ekle ayrılır
+    ana_t = {"IOS-inis-tmp", "IOS", "CryptoHighwayIOS"}
+    hata += bekle(sirada._aile("IOS-inis-tmp", ana_t) == "iOS" and "IOS-inis-tmp" in ana_t,
+                  "tireli kök adı ana aile sayıldı")
+    hata += bekle(sirada._aile("IOS-inis-tmp-anatomi", ana_t) == "iOS"
+                  and "IOS-inis-tmp-anatomi" in sirada._yan(ana_t),
+                  "tireli kökün -anatomi yanı yan depo sayıldı (ana değil)")
+    hata += bekle(sirada._aile("kusak-0", ana_t) == "kusak", "sunucu adı aileye karışmadı")
+    # Alt depo (-anatomi) ana iOS blokuyla YARGILANMAZ; tiresiz ana ad (IOS · CryptoHighwayIOS) yargılanır
+    gercek_hangi = sirada.hangi_depo
+    try:
+        sirada._BLOK_ONBELLEK["CryptoHighwayIOS-anatomi"] = False
+        sirada.hangi_depo = lambda y: "CryptoHighwayIOS-anatomi"
+        hata += bekle(not sirada.bloklu_depoda(b), "anatomi yolu ana iOS blokuyla yargılanmadı")
+        for ana in (sirada.IOS_AD, "CryptoHighwayIOS"):
+            sirada.hangi_depo = lambda y, ana=ana: ana
+            hata += bekle(sirada.bloklu_depoda(b), f"tiresiz ana ad ({ana}) iOS blokuyla yargılandı")
+    finally:
+        sirada.hangi_depo = gercek_hangi
+        sirada._BLOK_ONBELLEK.pop("CryptoHighwayIOS-anatomi", None)
     # Blok KALKINCA kalem kendiliğinden öne gelir — kalıcı ceza yok
-    sirada._BLOK_ONBELLEK["CryptoHighwayIOS"] = False
+    sirada._BLOK_ONBELLEK[sirada.IOS_AD] = False
     hata += bekle(not sirada.bloklu_depoda(b), "blok kalkınca kalem serbest")
     sirada._BLOK_ONBELLEK.clear()
 

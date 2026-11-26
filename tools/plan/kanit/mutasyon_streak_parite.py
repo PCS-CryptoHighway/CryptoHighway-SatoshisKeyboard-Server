@@ -19,6 +19,9 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+import sys as _sys
+_sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from ios_koku import ios_koku, ios_kardes  # noqa: E402  (#419)
 
 KOK = Path(__file__).resolve().parents[3]
 SEED = KOK / "src/seed/streak-milestones.seed.ts"
@@ -28,7 +31,7 @@ YEDEK.mkdir(parents=True, exist_ok=True)
 SEED_Y = YEDEK / "streak-milestones.seed.ts.orijinal"
 
 GERCEK_IOS = None
-for aday in (Path.home() / "Documents/CryptoHighwayIOS",):
+for aday in (ios_koku(),):
     if (aday / "CryptoHighway/NewComponents/Common/StreakBadge.swift").exists():
         GERCEK_IOS = aday
         break

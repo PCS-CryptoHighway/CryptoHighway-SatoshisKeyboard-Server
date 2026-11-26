@@ -3,7 +3,7 @@
 """CANLIYA İNİŞ MALİYETİ — entegrasyon dalı sessizce pahalanmasın (indeks:7.18).
 
 🔴 NEDEN VAR — VE BİR SAYIYI DÜZELTTİ (2026-09-09):
-Yeni anatomi (matruşka omurga) `CryptoHighwayIOS-anatomi @ feat/ev-ekrani`
+Yeni anatomi (matruşka omurga) `IOS-anatomi @ feat/ev-ekrani`
 hattında büyüyor. Bu hattın canlıya nasıl ineceği HİÇBİR PLANDA yazılı değil
 ve kayıtlı ders şu: *"karar geciktikçe pahalanır"*.
 
@@ -56,10 +56,13 @@ import subprocess
 import sys
 from datetime import date, datetime
 from pathlib import Path
+import sys as _sys
+_sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ios_koku import ios_koku, ios_kardes  # noqa: E402  (#419)
 
 # `INIS_ANATOMI_DEPO` YALNIZ mutasyon sınavı içindir (sentetik depo).
-ANATOMI_DEPO = Path(os.environ.get("INIS_ANATOMI_DEPO")
-                    or Path.home() / "Documents/CryptoHighwayIOS-anatomi")
+# Yedek zinciri (kardeş → kullanıcının kendi ~/Documents kopyası → VAKUM) ortak `ios_kardes`te.
+ANATOMI_DEPO = Path(os.environ.get("INIS_ANATOMI_DEPO") or ios_kardes("anatomi"))
 CANLI = "feat/simulated-framing-compliance"
 DAL = "feat/ev-ekrani"
 ESIK_GUN = 30

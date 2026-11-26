@@ -58,12 +58,15 @@ import json
 import re
 import sys
 from pathlib import Path
+import sys as _sys
+_sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ios_koku import ios_koku, ios_kardes  # noqa: E402  (#419)
 
 PLANLAR = Path.home() / ".claude" / "plans" / "piksel"
 ANAYASA = PLANLAR / "anayasa.json"
 DOGRULAMA = PLANLAR / "kapi-dogrulama.json"
 KOKLER = [
-    Path.home() / "Documents/CryptoHighwayIOS",
+    ios_koku(),
     Path(__file__).resolve().parents[2],
 ]
 UZANTI = (".py", ".ts", ".tsx", ".js", ".sh", ".swift", ".jq", ".json")

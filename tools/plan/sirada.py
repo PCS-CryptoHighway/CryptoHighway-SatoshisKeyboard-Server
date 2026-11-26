@@ -52,6 +52,26 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from indeks_kapisi import oku_indeks
 # 🔴 HAYALET İŞ SÜZGECİ — `bayat_avi`nin yol çözücüsü İÇE AKTARILIR, kopyalanmaz.
 from bayat_avi import diskte, yorumsuz_yollar, KOKLER
+from ios_koku import ios_koku, ios_kardes  # #419
+IOS_AD = ios_koku().name      # iOS depo ailesinin kanonik adı
+# Ana aile: kanonik ad (TİRELİ olabilir: `IOS-inis-tmp`), kardeş `IOS` ve kullanıcının
+# kendi `CryptoHighwayIOS`. Yan depo = ana adlardan birinin BİLİNEN eki (-gorsel/-anatomi)
+# ya da CHW_IOS_<EK>_KOK ile verilenin adı. Tireye değil bilinen eke bakılır.
+_ANA = {IOS_AD, "IOS", "CryptoHighwayIOS"}
+_EKLER = ("gorsel", "anatomi")
+
+
+def _yan(ana=None) -> set:
+    ana = _ANA if ana is None else ana
+    return {f"{a}-{e}" for a in ana for e in _EKLER} | {ios_kardes(e).name for e in _EKLER}
+
+
+def _aile(ad: str, ana=None) -> str:
+    ana = _ANA if ana is None else ana
+    if ad in ana or ad in _yan(ana):
+        return "iOS"
+    return ad.split("-")[0]
+
 
 PLANS = Path(os.environ.get("PLANS_DIR", Path.home() / ".claude/plans"))
 DEFTER = PLANS / "is-defteri.jsonl"
@@ -163,7 +183,7 @@ def depo_bloklu(kok_adi: str) -> bool:
     if kok_adi in _BLOK_ONBELLEK:
         return _BLOK_ONBELLEK[kok_adi]
     import subprocess
-    kok = Path.home() / "Documents" / kok_adi
+    kok = next((k for k in KOKLER if k.name == kok_adi), ios_koku().parent / kok_adi)
     nobet = kok / "tools/numbers/build_borcu_guard.py"
     if not nobet.exists():
         _BLOK_ONBELLEK[kok_adi] = False       # ölçemiyorsak bloklu SAYMA
@@ -200,13 +220,13 @@ def hangi_depo(yol: str):
         if not bulunanlar:
             continue
         # 🔴 "TEK KÖK" KURALI ELENDİ VE SEBEBİ ÖLÇÜLDÜ: `tools/numbers` ÜÇ
-        # kökte birden var (CryptoHighwayIOS · -gorsel · -anatomi) — ama üçü de
+        # kökte birden var (iOS · -gorsel · -anatomi) — ama üçü de
         # AYNI PROJENİN aynalarıdır. "Birden fazla kök → ayırt edilemez" demek
         # dedektörü SÜSE çeviriyordu (hiçbir kalem bloklu bulunamadı).
         # Doğru soru: eşleşen köklerin hepsi AYNI DEPO AİLESİNDEN mi?
-        aileler = {k.split("-")[0] for k in bulunanlar}
+        aileler = {_aile(k) for k in bulunanlar}
         if len(aileler) == 1:
-            return sorted(bulunanlar)[0]
+            return sorted(bulunanlar, key=lambda k: (k not in _ANA, k))[0]   # ana ad önce (tabanda da ilk sıraydı)
         return None                        # gerçekten iki AYRI depo → ayırt edilemez
     return None
 
@@ -215,8 +235,10 @@ def bloklu_depoda(k) -> bool:
     """Kalemin adıyla andığı dosyalar BLOKLU bir depoda mı?"""
     for y in yorumsuz_yollar(k.get("kapi") or ""):
         depo = hangi_depo(y)
-        if depo and depo.startswith("CryptoHighwayIOS"):
-            return depo_bloklu(depo)
+        if depo and _aile(depo) == "iOS":
+            # Yalnız TİRESİZ ana adlar kanonik IOS_AD'ye eşlenir; -gorsel/-anatomi
+            # kendi adıyla yargılanır (ana iOS blokuyla cezalanmaz).
+            return depo_bloklu(IOS_AD if depo in _ANA else depo)
     return False
 
 
