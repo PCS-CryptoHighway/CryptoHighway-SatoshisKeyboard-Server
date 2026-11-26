@@ -98,7 +98,7 @@ describe('20.37 — kapanan soket, CANLI oturumun defterini silemez', () => {
     const yorumsuz = kaynak.replace(/^\s*\/\/.*$/gm, '');
     // VAKUM: dosya gerçekten okundu ve kapanış yolu var.
     expect(yorumsuz).toContain("ws.on('close'");
-    expect(yorumsuz).toContain('await kapanistaTemizle(userId, kendiSoketiydi)');
+    expect(yorumsuz).toContain('await kapanistaTemizle(userId, kendiSoketiydi && !bekleyenVarMi(userId))'); // #420
     // Ham temizlikler kapanış yolunda ARTIK YOK (yalnız yardımcının içinde).
     const kapanisBas = yorumsuz.indexOf("ws.on('close'");
     const kapanisSon = yorumsuz.indexOf("ws.on('error'", kapanisBas);
