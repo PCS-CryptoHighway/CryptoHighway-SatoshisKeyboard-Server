@@ -42,13 +42,16 @@ import json
 import re
 import sys
 from pathlib import Path
+import sys as _sys
+_sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ios_koku import ios_koku, ios_kardes  # noqa: E402  (#419)
 
 KOK = Path(__file__).resolve().parents[2]
 AN = Path.home() / ".claude/plans/piksel/anayasa.json"
 TABAN = Path(__file__).with_name("anayasa_bant_tabani.json")
 
 KOKLER = [
-    Path.home() / "Documents/CryptoHighwayIOS",
+    ios_koku(),
     KOK,
 ]
 ATLA = {"node_modules", ".git", "build", "DerivedData", "Pods", "reports"}

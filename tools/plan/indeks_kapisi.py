@@ -31,31 +31,36 @@ Kullanım:
 import argparse, json, os, re, subprocess, sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+import sys as _sys
+_sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ios_koku import ios_koku, ios_kardes  # noqa: E402  (#419)
 
 HOME = Path.home()
 PLANS = Path(os.environ.get("PLANS_DIR", HOME / ".claude/plans"))
 IDX = PLANS / "fazlar/00-INDEKS.md"
 PLAN = PLANS / "PLAN.md"   # canlı plan (T14: continue-nifty-pnueli.md Reader’ın onayladığı plan, DOKUNULMAZ)
 DOCS = HOME / "Documents"
+IOS_K = ios_koku()
+_IOS_ADLARI = (IOS_K.name, "kusak-0", ios_kardes("gorsel").name, ios_kardes("anatomi").name)
 KOKLER = [  # KAYNAK çözümleme kökleri (varsa okunur, yoksa atlanır)
     PLANS,
     DOCS / "CryptoHighwayRaporlari",
     DOCS / "CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0/docs",
     DOCS / "CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0",   # kök md'ler (HUKUM-DEFTERI …)
-    DOCS / "CryptoHighwayIOS/Doctrine",
-    DOCS / "CryptoHighwayIOS/ContentPacks",
-    DOCS / "CryptoHighwayIOS/AppStoreSubmission",
-    DOCS / "CryptoHighwayIOS",                                           # kök md'ler + karne/
-    DOCS / "CryptoHighwayIOS-gorsel",
-    DOCS / "CryptoHighwayIOS-anatomi",
-    HOME / ".claude/projects/-Users-ustareader-Documents-CryptoH1-CryptoHighwayServer/memory",
+    IOS_K / "Doctrine",
+    IOS_K / "ContentPacks",
+    IOS_K / "AppStoreSubmission",
+    IOS_K,                                           # kök md'ler + karne/
+    ios_kardes("gorsel"),
+    ios_kardes("anatomi"),
+    *HOME.glob(".claude/projects/*-CryptoH1-CryptoHighwayServer/memory"),
     HOME / ".claude/skills",
 ]
 HATLAR = {  # KAPI-5 git hatları
     "sunucu":  DOCS / "CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0",
-    "iOS":     DOCS / "CryptoHighwayIOS",
-    "gorsel":  DOCS / "CryptoHighwayIOS-gorsel",
-    "anatomi": DOCS / "CryptoHighwayIOS-anatomi",
+    "iOS":     IOS_K,
+    "gorsel":  ios_kardes("gorsel"),
+    "anatomi": ios_kardes("anatomi"),
     "RN":      DOCS / "CryptoH1/CryptoHighwayRN",
 }
 # KAPI-5 için "KOD" sayılan yollar (hat başına). Bu listenin DIŞINDA kalan bir commit
@@ -84,7 +89,7 @@ def dosya_haritasi():
     for kok in KOKLER:
         if not kok.exists():
             continue
-        derin = 1 if kok.name in ("CryptoHighwayIOS", "kusak-0", "CryptoHighwayIOS-gorsel", "CryptoHighwayIOS-anatomi") else 12
+        derin = 1 if kok.name in _IOS_ADLARI else 12
         for p in kok.rglob("*"):
             try:
                 rel = p.relative_to(kok)
@@ -92,7 +97,7 @@ def dosya_haritasi():
                 continue
             if any(part in ATLA for part in rel.parts):
                 continue
-            if len(rel.parts) > derin and kok.name in ("CryptoHighwayIOS", "kusak-0", "CryptoHighwayIOS-gorsel", "CryptoHighwayIOS-anatomi"):
+            if len(rel.parts) > derin and kok.name in _IOS_ADLARI:
                 # depo köklerinde yalnız kök md'ler + karne/ (kanıt kareleri)
                 if rel.parts[0] != "karne":
                     continue

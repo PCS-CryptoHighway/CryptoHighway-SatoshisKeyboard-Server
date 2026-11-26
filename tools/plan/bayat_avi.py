@@ -41,6 +41,9 @@ dosyalar. Bu yolları çıkarıp diskte ARARIZ.
 import argparse, json, os, re, sys
 from collections import Counter
 from pathlib import Path
+import sys as _sys
+_sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ios_koku import ios_koku, ios_kardes  # noqa: E402  (#419)
 
 PLANS = Path(os.environ.get("PLANS_DIR", Path.home() / ".claude/plans"))
 PP = PLANS / "piksel-plani-2026-08-19.json"
@@ -57,9 +60,9 @@ _SRV_WT = _SRV / ".claude/worktrees/kusak-0"
 KOKLER = [
     *( [_SRV_WT] if _SRV_WT.is_dir() else [] ),
     _SRV,
-    Path.home() / "Documents/CryptoHighwayIOS",
-    Path.home() / "Documents/CryptoHighwayIOS-gorsel",
-    Path.home() / "Documents/CryptoHighwayIOS-anatomi",
+    ios_koku(),
+    ios_kardes("gorsel"),
+    ios_kardes("anatomi"),
 ]
 # Yol gibi görünen jetonlar. Uzantı ZORUNLU: `tools/storekit/` gibi bir dizin
 # adı "dosya var mı" sorusuna cevap veremez.

@@ -69,6 +69,9 @@ import os
 import re
 import sys
 from pathlib import Path
+import sys as _sys
+_sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ios_koku import ios_koku, ios_kardes  # noqa: E402  (#419)
 
 HOME = Path.home()
 VARSAYILAN_PLANS = HOME / ".claude/plans"
@@ -78,7 +81,7 @@ IDX = PLANS / "fazlar/00-INDEKS-2.0.md"
 HARITA = PLANS / "fazlar/KAYNAK-HARITASI.md"
 
 # ⚠ ÇİPLAK AD ARANIR, YOL DEĞİL (2026-09-09): indeks `Doctrine/X.md` yazıyordu
-# ama dosya `~/Documents/CryptoHighwayIOS/Doctrine/X.md`teydi; tam yolu eşlemeye
+# ama dosya iOS deposunun `Doctrine/X.md`'sindeydi; tam yolu eşlemeye
 # çalışmak o günün yanılgısıydı. 2026-10-02'den beri ad yolun SONEKİ olarak
 # eşlenir (`coz()`): çıplak ad hâlâ çalışır, klasörlü ad artık klasörüyle bağlar.
 #

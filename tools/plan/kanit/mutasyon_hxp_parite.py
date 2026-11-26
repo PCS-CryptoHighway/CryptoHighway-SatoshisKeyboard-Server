@@ -14,9 +14,12 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+import sys as _sys
+_sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from ios_koku import ios_koku, ios_kardes  # noqa: E402  (#419)
 
 KOK = Path(__file__).resolve().parents[3]
-IOS_VIEW = Path.home() / "Documents/CryptoHighwayIOS/CryptoHighway/View/Main/HighwayPassView.swift"
+IOS_VIEW = ios_koku() / "CryptoHighway/View/Main/HighwayPassView.swift"
 TEST = "tests/faz3/hxp-rate-parity.test.ts"
 
 

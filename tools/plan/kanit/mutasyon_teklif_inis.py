@@ -20,6 +20,9 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+import sys as _sys
+_sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from ios_koku import ios_koku, ios_kardes  # noqa: E402  (#419)
 
 KOK = Path(__file__).resolve().parents[3]
 SABLON = KOK / "scripts/seed-offer-templates.ts"
@@ -30,7 +33,7 @@ YEDEK.mkdir(parents=True, exist_ok=True)
 HEDEF = {SABLON: YEDEK / "seed-offer-templates.ts.orijinal", MOTOR: YEDEK / "offer-engine.service.ts.orijinal"}
 
 GERCEK_IOS = None
-for aday in (Path.home() / "Documents/CryptoHighwayIOS",):
+for aday in (ios_koku(),):
     if (aday / "CryptoHighway/NewComponents/Terminal/CaravanSection.swift").exists():
         GERCEK_IOS = aday
         break

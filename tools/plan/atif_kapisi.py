@@ -49,14 +49,16 @@ import re
 import sys
 from collections import defaultdict
 from pathlib import Path
+import sys as _sys
+_sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ios_koku import ios_koku, ios_kardes  # noqa: E402  (#419)
 
 PLANLAR = Path.home() / ".claude" / "plans"
 KOKLER = [
     PLANLAR,
     Path.home() / ".claude",
-    Path.home() / ".claude/projects"
-    / "-Users-ustareader-Documents-CryptoH1-CryptoHighwayServer" / "memory",
-    Path.home() / "Documents/CryptoHighwayIOS",
+    *Path.home().glob(".claude/projects/*-CryptoH1-CryptoHighwayServer/memory"),
+    ios_koku(),
     Path(__file__).resolve().parents[2],
     Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
     # 2026-09-10: kapının KENDİ kuralı — "bir atıf, ÇÖZÜLEBİLDİĞİ HER KÖKE karşı
@@ -66,8 +68,8 @@ KOKLER = [
     # "diskte" öteki "kırık" sayıyordu. Mandal +6 bu yüzden kırıldı: 5'i
     # KAYNAK-HARITASI.md'nin DOĞRU çözdüğü yollardı. Kökler eşitlendi.
     Path.home() / "Documents/CryptoHighwayRaporlari",
-    Path.home() / "Documents/CryptoHighwayIOS-gorsel",
-    Path.home() / "Documents/CryptoHighwayIOS-anatomi",
+    ios_kardes("gorsel"),
+    ios_kardes("anatomi"),
 ]
 TABAN = Path(__file__).with_name("atif_taban.json")
 CIT = re.compile(r"^\s*```")

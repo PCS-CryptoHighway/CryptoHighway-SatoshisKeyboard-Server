@@ -24,8 +24,11 @@ Bu dosya her yasa için üç şeyi yazar ve ÖLÇER:
 import json
 import sys
 from pathlib import Path
+import sys as _sys
+_sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ios_koku import ios_koku, ios_kardes  # noqa: E402  (#419)
 
-IOS = Path.home() / "Documents/CryptoHighwayIOS"
+IOS = ios_koku()
 SRV = Path(__file__).resolve().parents[2]
 TABAN = Path(__file__).with_name("bes_yasa_taban.json")
 
