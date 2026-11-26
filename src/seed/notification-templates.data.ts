@@ -389,6 +389,21 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplateSeed[] = [
       { locale: 'en-US', title: 'Subscription ended', body: 'Your subscription ended because the payment could not be taken. You can start it again whenever you want.' }
     ]
   },
+  // #382 · DERSLER KARAR 183 (b) — SİLİNEN HESABIN ABONELİĞİ YENİ HESABA BAĞLANDI
+  // (2026-11-27). Ödenmiş abonelik hakkı hesap silmeyle yanmaz: aynı mağaza
+  // hesabıyla açılan yeni hesap aboneliğini geri bulur (`abonelik-arsivi.ts`).
+  // Ama bağlanma SESSİZ olmaz (KARAR 19 c emsali: kısa bildirim + kalıcı kayıt;
+  // kayıt `SubscriptionArchive.reboundAt`). Cümle yalnız OLANI söyler: sayı yok,
+  // tarih yok, vaat yok. Teslim edilmiş paketlerin yeniden gelmeyeceği de
+  // söylenir; söylenmezse oyuncu paketsiz bağlanmayı eksik teslim sanar.
+  {
+    key: 'subscription_rebound',
+    deepLink: '/store',
+    variants: [
+      { locale: 'tr-TR', title: 'Aboneliğin bu hesaba bağlandı', body: 'Mağaza hesabındaki aboneliğin artık bu hesapta geçerli. Bu abonelik için daha önce teslim edilen paketler yeniden teslim edilmez.' },
+      { locale: 'en-US', title: 'Subscription linked to this account', body: 'The subscription from your store account is now active on this account. Packs already delivered for this subscription are not delivered again.' }
+    ]
+  },
   {
     key: 'marketplace_order_filled',
     deepLink: '/market/deployments',

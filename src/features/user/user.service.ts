@@ -24,6 +24,7 @@ import {
 import { sendRewardEvent } from '../reward/reward.queue';
 import { getSecureContext } from '../../core/config/context';
 import { purgeFklessUserRows } from './guest-prune.service';
+import { abonelikleriArsivle } from '../subscription/abonelik-arsivi';
 import { getDefaultAvatar, isAllowedAvatarUrl } from '../avatar/avatar.service';
 import admin from '../../core/config/firebase';
 import { purgeLfaTrace } from '../lfa/lfa.leaderboard';
@@ -293,6 +294,18 @@ export async function deleteUser(id: string) {
         });
       }
 
+      // 🔴 ABONELİĞİN İZİ DE KALIR (DERSLER KARAR 183 · #382, 2026-11-27).
+      //
+      // Yukarıdaki arşiv yalnız `Purchase` okur; abonelik yolu `Purchase`
+      // YAZMAZ. `UserSubscription` ve `SubscriptionGrantLog` cascade ile
+      // gittiği için aboneliğin mağaza kimliği ve "ilk paket verildi" çapası
+      // iz bırakmıyordu ⇒ aynı mağaza hesabıyla açılan yeni hesap ilk satın
+      // alma paketini YENİDEN alıyordu (izole DB'de ölçüldü). Kişisiz kopya
+      // `SubscriptionArchive`a düşer; doğrulama yolu aboneliği oradan geri kurar.
+      //
+      // ⚠ SIRA: `user.delete`ten ÖNCE — sonra okunacak satır kalmaz.
+      const arsivlenenAbonelik = await abonelikleriArsivle(tx, id);
+
       // 🔴 ÇÖZÜLMEMİŞ BORCUN KİMLİĞİ SİLİNİR, KAYDI KALIR (2026-08-21).
       //
       // `PurchaseIncident` BİLEREK `User` FK'sı taşımaz — "para alındı, ürün
@@ -339,6 +352,7 @@ export async function deleteUser(id: string) {
         userId: id,
         arsivlenenSatinAlma: satinAlmalar.length,
         appleIzliOlan: satinAlmalar.filter(p => p.originalTransactionId).length,
+        arsivlenenAbonelik,
         kimliksizlestirilenOlay: kimliksizlestirilen.count,
         // Sayı BASILIYOR: "hiç satır yoktu" ile "süpürme koşmadı" aynı
         // şekle sahip olmasın ([[feedback_vakum_basari]]).

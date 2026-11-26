@@ -5440,3 +5440,29 @@ CREATE INDEX "Friend_friendId_idx" ON "Friend"("friendId");
 CREATE INDEX "MissionAsset_missionId_idx" ON "MissionAsset"("missionId");
 CREATE INDEX "Prompt_userId_idx" ON "Prompt"("userId");
 CREATE INDEX "Mission_createdAt_idx" ON "Mission"("createdAt");
+
+-- #382 · KARAR 183 (20261127120000_subscription_archive aynası): silinen hesabın abonelik izi (kişisiz).
+CREATE TABLE "SubscriptionArchive" (
+    "id" TEXT NOT NULL,
+    "originalTransactionId" TEXT NOT NULL,
+    "latestTransactionId" TEXT,
+    "platform" "PaymentProvider" NOT NULL,
+    "subscriptionPlanId" TEXT,
+    "tierLevel" INTEGER,
+    "status" "SubscriptionStatus" NOT NULL,
+    "startsAt" TIMESTAMP(3) NOT NULL,
+    "expiresAt" TIMESTAMP(3),
+    "cancelledAt" TIMESTAMP(3),
+    "grantAnchorAt" TIMESTAMP(3),
+    "isAutoRenewing" BOOLEAN NOT NULL,
+    "isTest" BOOLEAN,
+    "firstPurchaseGrantedAt" TIMESTAMP(3),
+    "lastMonthlyIndex" INTEGER,
+    "archivedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "reason" TEXT NOT NULL,
+    "reboundAt" TIMESTAMP(3),
+
+    CONSTRAINT "SubscriptionArchive_pkey" PRIMARY KEY ("id")
+);
+CREATE INDEX "SubscriptionArchive_platform_originalTransactionId_idx" ON "SubscriptionArchive"("platform", "originalTransactionId");
+CREATE INDEX "SubscriptionArchive_archivedAt_idx" ON "SubscriptionArchive"("archivedAt");

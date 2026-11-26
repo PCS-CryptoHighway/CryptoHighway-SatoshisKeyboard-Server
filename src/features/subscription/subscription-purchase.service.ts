@@ -18,6 +18,8 @@ import {
   bekleyenTeslimiKapat,
   geciciDogrulamaHatasi,
 } from '../purchase/bekleyen-teslim';
+import { abonelikBaglandiginiBildir, arsivdenDirilt } from './abonelik-arsivi';
+import { abonelikAktifMi } from './subscription.predicate';
 
 /**
  * Kullanıcı abonelik satın alır (İlk satın alma)
@@ -219,6 +221,10 @@ export const purchaseSubscription = async (data: {
         : addMonthsUTC(new Date(), 1);
     }
 
+    // #382 — abonelik bu istekte silinmiş bir hesabın arşivinden geri kurulduysa
+    // `true`: oyuncuya transaction yazıldıktan SONRA haber verilir.
+    let arsivdenBaglandi = false;
+
     // UserSubscription oluştur
     const subscription = await prisma.$transaction(async tx => {
       // Mevcut abonelik var mı kontrol et
@@ -229,6 +235,41 @@ export const purchaseSubscription = async (data: {
       // plan-değişimi dalı eski planın rolünü "bu kullanıcının" sanıp
       // sökmesin diye: o rol DEVRALANA bu abonelikten hiç verilmemişti.
       let devredildi = false;
+
+      // ═══ 🔴 #382 · SİLİNEN HESABIN ABONELİĞİ ARŞİVDEN GERİ KURULUR ═══
+      // (DERSLER KARAR 183, 2026-11-27)
+      //
+      // Hesap silinince bu satır ve grant çapaları cascade ile gider; aşağıdaki
+      // "yeni abonelik" dalı aynı mağaza kimliğini HİÇ GÖRÜLMEMİŞ sanıp ilk
+      // satın alma paketini YENİDEN veriyordu (izole DB'de ölçüldü: sil →
+      // yeni hesap → aynı işlem = paket ikinci kez).
+      //
+      // Kural: silme aboneliğin hafızasını silmez. Arşivde bu kimlik varsa
+      // satır arşivdeki hâliyle bu hesaba geri kurulur ve AŞAĞIDAKİ MEVCUT
+      // dallar aynen işler — tekrar (paket yok) · yükseltme · süresi geçmiş
+      // dönüş (yeni ödemenin paketi). İlk paketi veren tek dal "yeni abonelik"
+      // dalıdır; geri kurulan satır oraya hiç düşmez.
+      //
+      // Ödenmiş hak yanmaz (aynı mağaza hesabı aboneliğini yeni hesabında
+      // bulur); sessiz de bağlanmaz: arşiv satırı damgalanır, oyuncuya
+      // bildirim gider (transaction'dan sonra, aşağıda).
+      if (!existing) {
+        const geriKurulan = await arsivdenDirilt(tx, {
+          userId,
+          platform: provider,
+          originalTransactionId,
+          sunulanIslem: validationResult.transactionId,
+          sunulanPlan: subscriptionPlan,
+          sunulanUrunId: storeProduct.id,
+        });
+        if (geriKurulan) {
+          existing = geriKurulan;
+          // Arşivdeki planın rolü BU hesaba bu abonelikten hiç verilmedi —
+          // devirle aynı gerekçe: plan değişimi dalı onu sökmeye kalkmasın.
+          devredildi = true;
+          arsivdenBaglandi = true;
+        }
+      }
 
       if (existing) {
         // Denetim fix (CRITICAL, 2026-07-25) — eski davranış HER durumda 409
@@ -642,6 +683,12 @@ export const purchaseSubscription = async (data: {
     // anahtar iOS Decodable'ı kırmaz; eski istemciler etkilenmez.
     // Teslim yazıldı ⇒ açık bekleyen teslim kaydı kapanır (KARAR 19b).
     await bekleyenTeslimiKapat(provider, validationResult.transactionId, `delivered:${subscription.id}`);
+
+    // #382 · KARAR 183 (b) — bağlanma sessiz olmaz (kalıcı kayıt arşiv satırında).
+    // Yalnız abonelik bu istekten CANLI çıktıysa: şablon "bu hesapta geçerli" der.
+    if (arsivdenBaglandi && abonelikAktifMi(subscription, new Date())) {
+      abonelikBaglandiginiBildir(userId, originalTransactionId);
+    }
 
     return { ...subscription, grant: grantSummary };
   } catch (error) {

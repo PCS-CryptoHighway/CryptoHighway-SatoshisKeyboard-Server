@@ -819,6 +819,75 @@ model PurchaseArchive {
   @@index([archivedAt])
 }
 
+/// SİLİNEN HESABIN ABONELİK İZİ — `PurchaseArchive`ın abonelik ikizi
+/// (DERSLER KARAR 183 · sk-orkestra #382, 2026-11-27).
+///
+/// 🔴 NEDEN VAR: `PurchaseArchive`ın başlığı aboneliğin `originalTransactionId`sini
+/// korumak için yazıldığını söyler, ama o tablo `Purchase` satırının şeklindedir
+/// (`type PurchaseType` · `status PurchaseStatus` · tutar) ve `deleteUser` onu
+/// yalnız `Purchase`tan besler. Abonelik yolu ise `Purchase` satırı YAZMAZ.
+/// `UserSubscription` ile `SubscriptionGrantLog` `User`a `onDelete: Cascade`
+/// bağlıdır ⇒ hesap silinince aboneliğin mağaza kimliği VE "ilk paket verildi"
+/// çapası (`subscriptionId · FIRST_PURCHASE · 0`) iz bırakmadan gidiyordu.
+/// İzole DB'de ölçüldü: aynı mağaza hesabıyla açılan yeni hesap aynı işlemi
+/// gönderince doğrulama onu hiç görülmemiş bir abonelik sanıyor ve ilk
+/// satın alma paketini YENİDEN veriyordu.
+///
+/// Bu satır silinen `UserSubscription`ın KİŞİSİZ kopyasıdır. Yeni hesap aynı
+/// mağaza kimliğini sunduğunda abonelik "satırı hiç silinmemiş gibi" geri
+/// kurulur (`features/subscription/abonelik-arsivi.ts`): ödenen hak yanmaz,
+/// ilk paket ve teslim edilmiş ayın paketi yenilenmez.
+///
+/// ═══ GİZLİLİK DURUŞU — `PurchaseArchive` ile AYNI ═══════════════════════
+/// Hesap kimliği YOKTUR, hash'i de yoktur. Kalan şey mağazanın kendi işlem
+/// kimlikleri, plan izi ve tarihlerdir; tek başına kişiye geri götürmeye yetmez.
+model SubscriptionArchive {
+  id String @id @default(uuid())
+
+  /// `UserSubscription.originalTransactionId` ile AYNI değer: Apple
+  /// `originalTransactionId` · Google sipariş kimliği ya da `purchaseToken`.
+  originalTransactionId String
+  /// Silinen hesabın sunucuya en son bildirdiği işlem. Yeni hesap AYNI işlemi
+  /// sunarsa bu bir tekrardır (karşılığı teslim edilmişti); farklıysa mevcut
+  /// yol onu yeni bir işlem olarak değerlendirir.
+  latestTransactionId   String?
+  platform              PaymentProvider
+
+  /// Plan izi — FK YOK: plan silinse de iz yaşar.
+  subscriptionPlanId String?
+  tierLevel          Int?
+
+  /// Silme anındaki hâl — `UserSubscription` alanlarıyla birebir aynı anlam.
+  status         SubscriptionStatus
+  startsAt       DateTime
+  expiresAt      DateTime?
+  cancelledAt    DateTime?
+  grantAnchorAt  DateTime?
+  isAutoRenewing Boolean
+  isTest         Boolean?
+
+  /// 🔴 "İLK PAKET VERİLDİ" ÇAPASININ ARŞİVİ — `SubscriptionGrantLog`
+  /// (`FIRST_PURCHASE`, 0) satırının `grantedAt`i. NULL = bu satıra ilk paket
+  /// hiç verilmemişti. Geri alınmış (`revokedAt`) grant da "verildi" sayılır:
+  /// yaşayan satırda da ilk paket abonelik ömründe bir kezdir.
+  firstPurchaseGrantedAt DateTime?
+  /// Verilmiş en yüksek `MONTHLY_RENEWAL` `monthIndex`i; NULL = aylık paket
+  /// hiç verilmedi. Geri kurulan satırın sayaç çapası bundan hesaplanır —
+  /// yoksa teslim edilmiş ayın paketi yeni hesaba İKİNCİ kez verilirdi.
+  lastMonthlyIndex       Int?
+
+  /// Arşive düştüğü an (= hesabın silindiği an).
+  archivedAt DateTime  @default(now())
+  /// Neden arşivlendi. Bugün tek değer: "account_deleted".
+  reason     String
+  /// Yeni bir hesaba bağlandığı an — KALICI KAYIT (KARAR 183 b). Kimin
+  /// bağladığı burada YAZMAZ; o bilgi canlı `UserSubscription` satırındadır.
+  reboundAt  DateTime?
+
+  @@index([platform, originalTransactionId])
+  @@index([archivedAt])
+}
+
 /// SATIN ALMA OLAY KAYDI — "para alındı, ürün yok" ANININ TEK İZİ (2026-08-21).
 ///
 /// 🔴 NEDEN VAR: teslim zinciri şöyle işliyor —

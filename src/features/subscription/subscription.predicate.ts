@@ -72,6 +72,19 @@ export function aktifAbonelikWhere(now: Date): Prisma.UserSubscriptionWhereInput
 }
 
 /**
+ * Aynı yüklemin BELLEK İÇİ hâli — elde zaten bir satır varken (#382: arşivden
+ * geri kurulan abonelik canlı mı). `aktifAbonelikWhere` ile AYNI iki şart;
+ * biri değişirse öteki de değişmeli (nöbet:
+ * `tests/subscription/abonelik-arsivi-kurallar.test.ts`).
+ */
+export function abonelikAktifMi(
+  sub: { status: SubscriptionStatus; expiresAt: Date | null },
+  now: Date,
+): boolean {
+  return sub.status === SubscriptionStatus.ACTIVE && (sub.expiresAt === null || sub.expiresAt > now);
+}
+
+/**
  * Aynı yüklem, kullanıcıyla birlikte — dört çağrı yerinin ihtiyacı budur.
  */
 export function kullanicininAktifAboneligiWhere(

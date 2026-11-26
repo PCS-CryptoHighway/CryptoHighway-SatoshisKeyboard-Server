@@ -12,6 +12,12 @@ import {
 } from './grant/subscription-grant.service';
 import { SubscriptionGrantReason } from '@prisma/client';
 import { ensurePermission } from '../../core/services/permission.service';
+import {
+  abonelikBaglandiginiBildir,
+  arsivdenDirilt,
+  ilkPaketArsivdeVerilmis,
+} from './abonelik-arsivi';
+import { abonelikAktifMi } from './subscription.predicate';
 
 /**
  * Restore subscription from Google Play
@@ -52,9 +58,25 @@ const geriYuklemedePaketiVer = async (
   userId: string,
   tierLevel: number,
   subscriptionId: string,
+  originalTransactionId: string,
   tx: Prisma.TransactionClient,
 ): Promise<void> => {
   if (!(tierLevel >= 1 && tierLevel <= 4)) return;
+  // 🔴 #382 · KARAR 183 (a) — ilk satın alma paketi MAĞAZA KİMLİĞİ başına bir kez.
+  //
+  // Aşağıdaki `FIRST_PURCHASE#0` anahtarı çifte teslimi SATIR başına engeller;
+  // hesap silinince satır da anahtar da gider. Silinen hesaptan geri kurulan
+  // satırın grant defteri boştur ⇒ bu "kendini onaran" çağrı paketi İKİNCİ
+  // kez verirdi (izole DB'de ölçüldü). "Verildi" bilgisinin kalan tek kaydı
+  // silme arşividir. Arşiv "verilmedi" diyorsa (ilk teslim hiç olmamışsa)
+  // paket burada teslim edilir — 6.34'ün onardığı hâl aynen korunur.
+  if (await ilkPaketArsivdeVerilmis(tx, PaymentProvider.GOOGLE, originalTransactionId)) {
+    logger.info('subscription.restore.firstGrantSkipped.archived', {
+      subscriptionId,
+      originalTransactionId,
+    });
+    return;
+  }
   await grantTierRewards(
     userId,
     tierLevel as TierLevel,
@@ -174,7 +196,7 @@ export const restoreSubscription = async (data: { purchaseToken: string; product
     }
 
     // Check if user already has this subscription
-    const existingSubscription = await prisma.userSubscription.findUnique({
+    const kayitliAbonelik = await prisma.userSubscription.findUnique({
       where: { originalTransactionId },
       include: {
         subscriptionPlan: true,
@@ -185,7 +207,7 @@ export const restoreSubscription = async (data: { purchaseToken: string; product
     // onun aboneliğini/rolünü güncelleyemez. Restore yalnız KENDİ satın almanı geri yükler.
     // Önceden existingSubscription.userId üzerinden işlem yapılıyor, ctx.userId ile
     // karşılaştırılmıyordu → başkasının aboneliğini manipülasyon riski.
-    if (existingSubscription && existingSubscription.userId !== userId) {
+    if (kayitliAbonelik && kayitliAbonelik.userId !== userId) {
       throw new HttpError(
         409,
         'This purchase is associated with a different account',
@@ -193,6 +215,36 @@ export const restoreSubscription = async (data: { purchaseToken: string; product
         'RESTORE_OWNERSHIP_MISMATCH',
       );
     }
+
+    // ═══ 🔴 #382 · SİLİNEN HESABIN ABONELİĞİ ARŞİVDEN GERİ KURULUR ═══
+    // (DERSLER KARAR 183, 2026-11-27 — `subscription-purchase.service`in ikizi)
+    //
+    // Canlı satır yoksa ama silme arşivinde bu mağaza kimliği varsa, abonelik
+    // arşivdeki hâliyle bu hesaba geri kurulur ve aşağıdaki "mevcut abonelik"
+    // dalı aynen işler (durum · bitiş · rol). Ödenmiş hak yanmaz; ilk paketi
+    // `geriYuklemedePaketiVer`in arşiv kapısı yeniden vermez. Bağlanma sessiz
+    // değildir: arşiv satırı damgalanır, oyuncuya bildirim gider (aşağıda).
+    const geriKurulan = kayitliAbonelik
+      ? null
+      : await prisma.$transaction(tx =>
+          arsivdenDirilt(tx, {
+            userId,
+            platform: PaymentProvider.GOOGLE,
+            originalTransactionId,
+            sunulanIslem: validationResult.transactionId,
+            sunulanPlan: subscriptionPlan,
+            sunulanUrunId: storeProduct.id,
+          }),
+        );
+
+    const existingSubscription =
+      kayitliAbonelik ??
+      (geriKurulan
+        ? await prisma.userSubscription.findUnique({
+            where: { id: geriKurulan.id },
+            include: { subscriptionPlan: true },
+          })
+        : null);
 
     if (existingSubscription) {
       // Update existing subscription
@@ -228,6 +280,7 @@ export const restoreSubscription = async (data: { purchaseToken: string; product
           existingSubscription.userId,
           updated.subscriptionPlan.tierLevel,
           updated.id,
+          originalTransactionId,
           tx,
         );
 
@@ -239,6 +292,12 @@ export const restoreSubscription = async (data: { purchaseToken: string; product
 
         return updated;
       });
+
+      // #382 · KARAR 183 (b) — bağlanma sessiz olmaz; yalnız abonelik bu
+      // istekten CANLI çıktıysa (şablon "bu hesapta geçerli" der).
+      if (geriKurulan && abonelikAktifMi(updatedSubscription, new Date())) {
+        abonelikBaglandiginiBildir(userId, originalTransactionId);
+      }
 
       return updatedSubscription;
     }
@@ -284,6 +343,7 @@ export const restoreSubscription = async (data: { purchaseToken: string; product
         userId,
         subscriptionPlan.tierLevel,
         newSubscription.id,
+        originalTransactionId,
         tx,
       );
 
