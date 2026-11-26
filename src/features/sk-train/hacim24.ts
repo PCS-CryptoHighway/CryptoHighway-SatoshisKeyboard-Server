@@ -138,6 +138,7 @@ export async function hacim24Al(sembol: string, omurMs: number, secenek: { saat?
 export async function ticker24Al(sembol: string, omurMs: number, secenek: { saat?: () => number } = {}): Promise<Ticker24Sonucu> {
   if (!SEMBOL_DESENI.test(sembol)) throw new RangeError(`train: geçersiz sembol: ${sembol}`)
   if (!(omurMs > 0)) throw new RangeError('train: hacim önbellek ömrü pozitif olmalı')
+  // #436 istisna: Binance IP bütçesi / önbellek ömrü borsanın duvar saatiyle sayılır; sunum ofseti buraya girmez (Train duvar saatinde, #436 yol 1).
   const saat = secenek.saat ?? Date.now
   const anahtar = hacim24OnbellekAnahtari(sembol)
 

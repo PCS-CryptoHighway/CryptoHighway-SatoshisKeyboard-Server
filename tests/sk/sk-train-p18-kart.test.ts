@@ -100,7 +100,7 @@ describe('S-P18-2 · akis kart durum makinesi', () => {
     expect([k2.durum, k2.deneme, k2.ol?.okuma, k2.sonKararMs, akisBekleyenIs(C, k2, W + WIN + 65_000, GEC)]).toEqual(['KAYIT', 2, 'H', null, 'canli'])
     const k3 = akisDenemeUygula(C, k2, { olcu: null, canli: canli(W + WIN + 64_000) }, W + WIN + 65_000)
     expect([k3.durum, k3.sonKararMs]).toEqual(['CAGRI', W + WIN + 64_000 + 60_000])
-    expect([akisBekleyenIs(C, k3, k3.sonKararMs!, GEC), akisBekleyenIs(C, k3, k3.sonKararMs! + 1, GEC)]).toEqual([null, 'sure'])
+    expect([akisBekleyenIs(C, k3, k3.sonKararMs! - 1, GEC), akisBekleyenIs(C, k3, k3.sonKararMs!, GEC)]).toEqual([null, 'sure']) // #436: bitiş ms'si kapalı
     // Kapanışta açılan KAYIT kartı da ilk denemesini kapanış + gecikmede yapar
     const kk = akisKartEkle(C, bos, { sym: 'BTCUSDT', W, kapandi: true, simdiMs: W + WIN + 1_000 }).kartlar[0]!
     expect([akisBekleyenIs(C, kk, W + WIN + 1_000, GEC), akisBekleyenIs(C, kk, W + WIN + GEC, GEC)]).toEqual([null, 'olc'])
@@ -139,12 +139,14 @@ describe('S-P18-2 · akis kart durum makinesi', () => {
     expect(() => akisSec(C, c, 'X', son - 100)).toThrow(kod('INVALID_DECISION', 400))
     expect(() => akisSec(C, c, 'A', son + 100)).toThrow(kod('WINDOW_CLOSED', 409))
     const ok = akisSec(C, c, 'A', son - 100).kartlar[0]!
-    const iska = akisSec(C, c, 'H', son).kartlar[0]!
+    const iska = akisSec(C, c, 'H', son - 1).kartlar[0]!
+    expect(() => akisSec(C, c, 'A', son)).toThrow(kod('WINDOW_CLOSED', 409)) // #436: bitiş ms'si kapalı
     expect([ok.durum, ok.secim, ok.isabet, ok.kilitMs, iska.isabet]).toEqual(['KILITLI', 'A', true, son - 100, false])
     const secilmedi = akisDenemeUygula(C, c.kartlar[0]!, { olcu: null, canli: canli(son + 1) }, son + 1)
     const offline = akisDenemeUygula(C, c.kartlar[0]!, { olcu: null, canli: null }, son + 1)
     expect([secilmedi.durum, secilmedi.voidNeden, offline.durum, offline.voidNeden]).toEqual(['SECILMEDI', null, 'VOID', 'offline'])
-    expect(() => akisDenemeUygula(C, c.kartlar[0]!, { olcu: null, canli: null }, son)).toThrow(RangeError) // çağrı sürüyor
+    expect(() => akisDenemeUygula(C, c.kartlar[0]!, { olcu: null, canli: null }, son - 1)).toThrow(RangeError) // çağrı sürüyor
+    expect(akisDenemeUygula(C, c.kartlar[0]!, { olcu: null, canli: canli(son) }, son).durum).toBe('SECILMEDI') // #436: bitiş ms'si kapalı
   })
 
   it('(h)(i) tur: 6 sayılan kartla KAPANDI (etkin kart varken değil); VOID / SEÇİLMEDİ yer tutmaz; seri günü = 6. sayılan kartın kilit anı', () => {

@@ -121,6 +121,12 @@ export interface SunucuZamani {
   iso: string;
   /** Unix epoch, milisaniye — uyanış beat'lerinin saydığı sayı. */
   epochMs: number;
+  /**
+   * #436 yol 1: sunum ofseti (ms) — `epochMs` = duvar saati + `saatOfsetMs`. Üretimde HER ZAMAN 0.
+   * Borsa verisiyle yaşayan yüzeyler (Train geri sayımı) duvar saatini `epochMs − saatOfsetMs` ile bulur;
+   * Train sunucusu karar penceresini duvar saatiyle kıyaslar (`tur.service.ts` `varsayilanOrtam`).
+   */
+  saatOfsetMs: number;
 }
 
 /**
@@ -129,8 +135,9 @@ export interface SunucuZamani {
  * bakmak zorundadır.
  */
 export function sunucuZamani(): SunucuZamani {
-  const now = new Date(Date.now() + sunumSaatOfsetiMs()); // M5 · S6-c: presenter ofseti, yalnız üretim dışı (`sk-sunum/sunum.saat.ts`)
-  return { iso: now.toISOString(), epochMs: now.getTime() };
+  const saatOfsetMs = sunumSaatOfsetiMs(); // M5 · S6-c: presenter ofseti, yalnız üretim dışı (`sk-sunum/sunum.saat.ts`)
+  const now = new Date(Date.now() + saatOfsetMs);
+  return { iso: now.toISOString(), epochMs: now.getTime(), saatOfsetMs };
 }
 
 export interface SkBootstrap {

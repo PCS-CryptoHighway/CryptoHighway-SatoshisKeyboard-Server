@@ -69,7 +69,7 @@
  * `baglam` (bakiye, ATR mumları) SUNUCUDA eklenir — TS-1'in DB'li yolu da
  * `p08AcisKarari` ile kurar, istemci gövdesini doğrudan `dogrula`ya vermez.
  *
- * ⚠ SAF: prisma/express/redis yok, `Date.now()` yok (saat enjekte).
+ * ⚠ SAF: prisma/express/redis yok, saat okuması yok (saat enjekte).
  */
 import { z } from 'zod'
 

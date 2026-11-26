@@ -42,6 +42,7 @@ router.use(skKapisi);
  *               properties:
  *                 iso: { type: string, format: date-time }
  *                 epochMs: { type: integer, format: int64 }
+ *                 saatOfsetMs: { type: integer, description: 'Sunum ofseti (ms); üretimde 0. Duvar saati = epochMs − saatOfsetMs (#436)' }
  *       404:
  *         description: SK yüzeyi kapalı (bayrak kapalı doğar)
  */
@@ -67,6 +68,7 @@ router.get('/time', timeHandler);
  *                   properties:
  *                     iso: { type: string, format: date-time }
  *                     epochMs: { type: integer, format: int64 }
+ *                     saatOfsetMs: { type: integer, description: 'Sunum ofseti (ms); üretimde 0 (#436)' }
  *                 globalFlags:
  *                   type: object
  *                   additionalProperties: { type: boolean }

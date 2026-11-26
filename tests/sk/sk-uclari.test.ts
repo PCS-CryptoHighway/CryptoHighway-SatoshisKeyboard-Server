@@ -85,6 +85,8 @@ describe('/sk uçları', () => {
     expect(res.body.epochMs).toBeLessThanOrEqual(sonra + 1000);
     // ISO ve epoch AYNI anı söylemeli (iki alan iki kaynak olmamalı).
     expect(new Date(res.body.iso).getTime()).toBe(res.body.epochMs);
+    // #436 yol 1: ofset açıkça verilir; sunum kurulmamışken 0.
+    expect(res.body.saatOfsetMs).toBe(0);
   });
 
   it('Y4 · bayrak AÇIKKEN /sk/bootstrap yalnız gerçek veriyi döner', async () => {

@@ -793,6 +793,8 @@ let kayitOnbellegi: readonly KayitliKalip[] | null = null;
 export function varsayilanOrtam(): TurOrtami {
   return {
     db: prisma,
+    // #436 yol 1: Train DUVAR saatinde — karar penceresi borsa tik/mum zamanından doğar (`cagri.ts:334`, `itki.ts:264`, `akis.ts:323`);
+    // sunum ofseti buraya girmez. İstemci geri sayımı `/sk/time` `epochMs − saatOfsetMs` ile aynı saati bulur.
     saat: () => Date.now(),
     tazeMs: TAZE_MS,
     canli: redisCanliFiyat(),

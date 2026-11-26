@@ -262,8 +262,11 @@ describe('P6 · GET /sk/time ofseti yalnız üretim dışı', () => {
     expect(fark).toBeGreaterThan(SAAT - 5_000);
     expect(fark).toBeLessThan(SAAT + 5_000);
     expect(Date.parse(t.body.iso)).toBe(t.body.epochMs);
+    expect(t.body.saatOfsetMs).toBe(SAAT); // #436 yol 1: istemci duvar saatini epochMs − saatOfsetMs ile bulur
+    expect(Math.abs(t.body.epochMs - t.body.saatOfsetMs - Date.now())).toBeLessThan(5_000);
     const b = await request(app).get('/sk/bootstrap');
     expect(b.body.time.epochMs - Date.now()).toBeGreaterThan(SAAT - 5_000);
+    expect(b.body.time.saatOfsetMs).toBe(SAAT);
     // arena ve kesim saatleri BU ofsete bağlı değil
     expect(Math.abs(arenaSimdi().getTime() - Date.now())).toBeLessThan(5_000);
     expect(Math.abs(kesimSimdi().getTime() - Date.now())).toBeLessThan(5_000);
@@ -275,6 +278,7 @@ describe('P6 · GET /sk/time ofseti yalnız üretim dışı', () => {
     await ortamda('production', async () => {
       const t = await request(app).get('/sk/time');
       expect(Math.abs(t.body.epochMs - Date.now())).toBeLessThan(5_000);
+      expect(t.body.saatOfsetMs).toBe(0); // #436: üretimde 0
       expect((await al(ADMIN, '/sk/sunum/durum')).body.saatOfsetMs).toBe(0);
     });
     const t2 = await request(app).get('/sk/time');

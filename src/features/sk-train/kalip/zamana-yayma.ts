@@ -56,7 +56,7 @@
  * kurulabilir). Plan süresi dolduktan sonra bırakma yok (WINDOW_CLOSED: sonuç
  * belirlendi, karne geliyor).
  *
- * ⚠ SAF: DB/Redis/saat yok; `Date.now()` yok.
+ * ⚠ SAF: DB/Redis/saat okuması yok.
  */
 import { z } from 'zod'
 
