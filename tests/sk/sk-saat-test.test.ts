@@ -115,6 +115,7 @@ export const GELECEK_TARIH: Record<string, [number, string]> = {
   'tests/sk/sk-efsane.test.ts': [10, `fikstür T0 = 2026-10-05; kural çağrıları anı parametre alır, G10 HTTP okuması T0 + 4 güne sabit (2027-06-07 bombası kapandı); ${UZAK}`],
   'tests/sk/sk-paket.test.ts': [3, UZAK],
   'tests/sk/sk-train-icerik.test.ts': [10, 'C-P09 (2026-11-02) + S-P04k (2026-11-05) + C-P10 (2026-11-05) + C-P11 (2026-11-06) + C-P12 (2026-11-06) + C-P14 (2026-11-06) + C-P15 (2026-11-06) + C-P16 (2026-11-06) + C-P17 (2026-11-06) + C-P18 (2026-11-12) telif ölçüm tarihleri: p09.json · p04.json · p10.json · p11.json · p12.json · p14.json · p15.json · p16.json · p17.json · p18.json `telif.olcumTarihi` ile eşitlik — saat okunmaz, takvim kayınca değişmez'],
+  'tests/subscription/abonelik-arsivi-kurallar.test.ts': [4, 'sabit fikstür tarihleri (simdi 2026-11-27 ×2 · ileri 2026-12-20 · gecmis 2026-11-01): abonelik bitişi simdi\'den ileri olmalı; diriltmeHali / aktifAbonelikWhere / abonelikAktifMi anı parametre alır — saat okunmaz, takvim kayınca değişmez'],
   'tests/subscription/subscription-expiry.test.ts': [1, UZAK],
 };
 
