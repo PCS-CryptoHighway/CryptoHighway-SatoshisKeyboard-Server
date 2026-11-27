@@ -265,6 +265,8 @@ export const purchaseSubscription = async (data: {
       // plan-değişimi dalı eski planın rolünü "bu kullanıcının" sanıp
       // sökmesin diye: o rol DEVRALANA bu abonelikten hiç verilmemişti.
       let devredildi = false;
+      // #535 — devirde devralana verilecek rol (aşağıda, defter okunduktan sonra).
+      let devirRolu: { satirPlanRol: string | null; sunulanPlanRol: string | null } | null = null;
 
       // ═══ 🔴 #382 · SİLİNEN HESABIN ABONELİĞİ ARŞİVDEN GERİ KURULUR ═══
       // (DERSLER KARAR 183, 2026-11-27)
@@ -366,10 +368,10 @@ export const purchaseSubscription = async (data: {
             });
           }
           // Devralan, planı değişmese de rolü BU abonelikten almalı.
-          if (subscriptionPlan.roleToAssignId) {
-            // yoksa doğar, yarışsız (ON CONFLICT DO NOTHING): boş update'li upsert SELECT + INSERT koşar, eşzamanlı ilk yazımda P2002 atardı.
-            await tx.userRole.createMany({ data: { userId, roleId: subscriptionPlan.roleToAssignId }, skipDuplicates: true });
-          }
+          // #535 — rol, işlemin geçmiş olup olmadığı (defter, tekrar kapısından
+          // sonra okunur) belli olunca verilir: geçmiş işlemle devirde satırın
+          // planı değişmez, rol de satırın bugünkü planınınkidir.
+          devirRolu = { satirPlanRol: eskiPlanRol ?? null, sunulanPlanRol: subscriptionPlan.roleToAssignId };
           // Sessiz kalmaz: bir hakkın hesap değiştirmesi ölçülebilir olmalı.
           logger.warn('subscription.purchase.ownershipTransferred', {
             subscriptionId: existing.id,
@@ -384,6 +386,10 @@ export const purchaseSubscription = async (data: {
         // 2) REPLAY — aynı transaction tekrar bildirildi (retry/restore yarışı).
         //    İdempotent 200: mevcut abonelik döner, grant çifti yok (unique log).
         if (existing.latestTransactionId === validationResult.transactionId) {
+          if (devirRolu?.sunulanPlanRol) {
+            // yoksa doğar, yarışsız (ON CONFLICT DO NOTHING): boş update'li upsert SELECT + INSERT koşar, eşzamanlı ilk yazımda P2002 atardı.
+            await tx.userRole.createMany({ data: { userId, roleId: devirRolu.sunulanPlanRol }, skipDuplicates: true });
+          }
           logger.info('subscription.purchase.replay', {
             subscriptionId: existing.id,
             transactionId: validationResult.transactionId,
@@ -405,8 +411,8 @@ export const purchaseSubscription = async (data: {
         //
         // Defter işlemi tanıyorsa (paketi bağlanmış ya da daha önce
         // değerlendirilip paketsiz geçmiş) bu sunum PAKET ÜRETMEZ. Satırın
-        // güncellenmesi (plan · bitiş · rol) aşağıda aynen sürer; kapanan
-        // yalnız paket yoludur.
+        // durumu da (plan · bitiş · rol) geçmiş işlemle geri yazılmaz — #535,
+        // hemen aşağıda.
         const oncekiKayit = await islemKaydi(tx, islem.platform, islem.transactionId);
         const islemGorulmus = oncekiKayit !== null;
         const paketsizGecis = (dal: 'UPGRADE' | 'MONTHLY_RENEWAL') =>
@@ -419,6 +425,56 @@ export const purchaseSubscription = async (data: {
             firstSeenVia: oncekiKayit?.source,
             grantedReason: oncekiKayit?.grantReason ?? null,
           });
+
+        // ═══ 🔴 #535 · ESKİ İŞLEM SATIR DURUMUNU GERİ ÇEKMEZ ═══════════════
+        //
+        // #533 eski işlemin PAKETİNİ kapattı; satırın DURUMU (plan · rol · son
+        // işlem · bitiş · durum) yine o eski işleme göre yazılıyordu. İzole
+        // DB'de ölçüldü: alt plana düşmüş abone eski ÜST plan işlemini sundu →
+        // satır üst plana ve üst role döndü → sonraki alt yenilemenin bildirimi
+        // kademeyi satırdan okuyup ÜST kademenin aylık paketini verdi (+4000
+        // yerine 1500). Bitmiş abonelikte aynı sunum satırı ACTIVE yapıp rolü
+        // geri veriyordu.
+        //
+        // Kural: defterin TANIDIĞI işlem, satırın bugünkü hâlinden eskiyse
+        // satırı yazmaz. "Eski" imzalı bitişten okunur: işlemin bitişi satırın
+        // bitişinden ÖNCEYSE o dönem geçmiştir. Kanıt yoksa (imzalı bitiş ya da
+        // satır bitişi yok) defterin tanıdığı işlem de satırı yazmaz — tanınan
+        // bir işlemin satırı ileri taşıdığı tek hâl, bildirimin önce teslim
+        // ettiği yenilemedir ve onun bitişi satıra zaten yazılmıştır (eşit).
+        // O yol açık kalır: düşürmenin planı satıra istemcinin sunumuyla iner.
+        const imzaliBitis = validationResult.expiresAtMs ? new Date(validationResult.expiresAtMs) : null;
+        const gecmisIslem =
+          islemGorulmus &&
+          existing.latestTransactionId !== validationResult.transactionId &&
+          !(imzaliBitis && existing.expiresAt && imzaliBitis.getTime() >= existing.expiresAt.getTime());
+
+        // Devirde bekletilen rol: geçmiş işlemde satırın bugünkü planınınki,
+        // değilse sunulan planınki (eski davranış).
+        if (devirRolu) {
+          const rolId = gecmisIslem ? devirRolu.satirPlanRol : devirRolu.sunulanPlanRol;
+          if (rolId) {
+            await tx.userRole.createMany({ data: { userId, roleId: rolId }, skipDuplicates: true });
+          }
+        }
+
+        // #535 — geçmiş işlem: paket yok (#533) ve satır geri yazılmaz.
+        if (gecmisIslem) {
+          logger.info('subscription.purchase.pastTransaction.noStateChange', {
+            userId,
+            subscriptionId: existing.id,
+            transactionId: validationResult.transactionId,
+            latestTransactionId: existing.latestTransactionId,
+            presentedExpiresAt: imzaliBitis?.toISOString() ?? null,
+            rowExpiresAt: existing.expiresAt?.toISOString() ?? null,
+            presentedPlanId: subscriptionPlan.id,
+            rowPlanId: existing.subscriptionPlanId,
+          });
+          return await tx.userSubscription.findUniqueOrThrow({
+            where: { id: existing.id },
+            include: { subscriptionPlan: true },
+          });
+        }
 
         // 3) UPGRADE / CROSSGRADE / erken-yenileme — aynı kullanıcı, YENİ
         //    transaction: satır güncellenir (plan/tx/expiry/ACTIVE), plan
