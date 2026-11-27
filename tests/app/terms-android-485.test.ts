@@ -22,7 +22,11 @@ import app from '../../src/app';
 import { DEFAULT_DISCLAIMERS, DEFAULT_DISCLAIMERS_TR, platformaGore } from '../../src/features/app/disclaimer.config';
 
 const sha12 = (s: string) => createHash('sha256').update(s).digest('hex').slice(0, 12);
-const yilsiz = (html: string) => html.replace(/© \d{4}/, '© YYYY');
+// alfa 11-27 (policy v7, sk-orkestra #382 C3): «Last Updated» tarihi taban baytındaki değere (2026-10-26) çekilir —
+// sabitlenen taban sayfası o tarihi taşıyordu; tarihin doğruluğu `politika-surumu.test.ts` nöbetinin işi, bu nöbet
+// yalnız gövde baytını korur. Kanıt: tarih eşlenince eski hash aynen tuttu (7/7), yani gövdede başka fark 0.
+const yilsiz = (html: string) =>
+  html.replace(/© \d{4}/, '© YYYY').replace(/(Last Updated|Son Güncelleme): \d{4}-\d{2}-\d{2}/g, '$1: 2026-10-26');
 const APPLE_ONLY = /Apple|App Store|StoreKit|reportaproblem|EULA/;
 
 function bolum(html: string, no: string): string[] {
