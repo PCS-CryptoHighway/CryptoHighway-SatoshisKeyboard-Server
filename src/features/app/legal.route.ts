@@ -63,7 +63,7 @@ const APPLE_EULA_URL = 'https://www.apple.com/legal/internet-services/itunes/dev
  * kararıdır (yazım düzeltmesi ≠ hak değişikliği). Nöbetin işi kararı
  * vermek değil, karar verilmeden değişikliğin SESSİZCE geçmesini önlemek.
  */
-const LAST_UPDATED = '2026-10-26';
+const LAST_UPDATED = '2026-11-27';
 
 /**
  * İstemcinin karşılaştıracağı sürüm. ARTAN tamsayı.
@@ -148,10 +148,14 @@ const LAST_UPDATED = '2026-10-26';
 // 2026-10-26 · v6 kalır — Blok 485 (onay 126 Y-1): §5 Apple ödeme maddeleri Android çıktısında düşer;
 // yenileme maddesine Google Play eşi («… shown on Google Play unless you cancel it»; süre iddiası yok).
 // iOS/varsayılan çıktı aynen; 482 ile aynı sınıf → sürüm artmaz. Hash günceldir.
-export const POLICY_VERSION = 6;
+// 2026-11-27 · v7 — §5 VERİ SAKLAMA'ya yeni madde (Reader 2026-11-27 «C3 olur»; sk-orkestra #382 KARAR 183 +
+// #533): silinen hesabın abonelik / satın alma mağaza referansı ve hesap kimliksiz işlem kaydı kötüye kullanımı
+// önlemek için kalır. Silmeden sonra saklanan veri kategorisinin açıklanması v2/v4 emsaliyle MATERYAL → sürüm
+// artar, istemci bildirimi devreye girer. TR metin bağımsız okumadan geçti (KARAR 88 c). Hash günceldir.
+export const POLICY_VERSION = 7;
 
 /** Bkz. yukarıdaki blok. Nöbet bu değeri yeniden hesaplayıp karşılaştırır. */
-export const POLICY_CONTENT_HASH = '5d355aa8b411eaef';
+export const POLICY_CONTENT_HASH = 'a6b58de35f53dbbd';
 
 export const POLICY_LAST_UPDATED = LAST_UPDATED;
 
@@ -249,6 +253,7 @@ Refund requests: when you request a refund for an in-app purchase, Apple may ask
 Specifically:
 • Account deletion takes effect immediately. There is no waiting period and it cannot be undone.
 • Purchase records are kept without your account identifier — only the store's own transaction reference, the amount and the date remain. That is enough to match a refund from Apple; it is not enough to trace the purchase back to you.
+• If your account had a subscription or an in-app purchase, these also stay after you delete it: the store's own reference for that purchase or subscription (for example Apple's original transaction ID), and a record of the store transactions we processed for it, without your account identifier. We use them only to prevent abuse: we do not grant the first-purchase pack again to an account that was deleted and opened again, and the same store account can still restore a subscription it has already paid for.
 • If a purchase was charged but the item was not delivered, we keep that record open until it is resolved. Your account identifier is removed from it when you delete your account; the store transaction reference stays so the charge can still be reconciled.
 • Net-worth snapshots used to draw your progress charts are deleted after 90 days.
 • Gameplay logs and first-party analytics live only as long as your account does — deleting your account deletes them with it.
@@ -398,6 +403,7 @@ Bu sağlayıcılar hizmeti sunmak için verileri bizim adımıza işler. Ayrıca
 Ayrıntılı olarak:
 • Hesap silme ANINDA geçerli olur. Bekleme süresi yoktur ve geri alınamaz.
 • Satın alma kayıtları hesap kimliğin OLMADAN tutulur — yalnızca mağazanın kendi işlem referansı, tutar ve tarih kalır. Bu, Apple'dan gelen bir iadeyi eşleştirmeye yeter; satın almayı sana geri götürmeye yetmez.
+• Hesabında bir abonelik ya da uygulama içi satın alma varsa, hesabını sildikten sonra şunlar da kalır: mağazanın o satın alma ya da abonelik için verdiği kendi referansı (örneğin Apple'ın orijinal işlem kimliği) ve bunun için işlediğimiz mağaza işlemlerinin hesap kimliğin olmadan tutulan kaydı. Bunları yalnızca kötüye kullanımı önlemek için kullanırız: silinip yeniden açılan bir hesaba ilk satın alma paketini ikinci kez vermeyiz; aynı mağaza hesabı ise ücretini ödediği bir aboneliği yine geri yükleyebilir.
 • Bir satın almadan ücret alındığı hâlde ürün teslim edilmediyse, o kaydı çözülene kadar açık tutarız. Hesabını sildiğinde kimliğin o kayıttan çıkarılır; mağaza işlem referansı, ücretin mutabakatı yapılabilsin diye kalır.
 • İlerleme grafiklerini çizmek için kullanılan net değer anlık görüntüleri 90 gün sonra silinir.
 • Oynanış günlükleri ve kendi analitiğimiz yalnızca hesabın yaşadığı sürece durur — hesabını silmek onları da siler.
