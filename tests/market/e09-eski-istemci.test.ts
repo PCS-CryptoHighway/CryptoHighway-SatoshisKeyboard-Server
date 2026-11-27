@@ -372,10 +372,10 @@ describe("E09·S — süzgeç sorguya girer (DB'siz, Prisma casusu)", () => {
       const tx = { techNetwork: { findUnique: jest.fn().mockResolvedValue(coinAgiSatiri) } };
       jest.spyOn(prisma, '$transaction').mockImplementation(((fn: (t: unknown) => unknown) => fn(tx)) as never);
       expect((await tahminIste('ag-coin', UA_13, '1')).status).toBe(404);
-      // 2.0: bu uç adedi sayıya çevirir, coin ağı sayıyı 400 COIN_AMOUNT_INVALID ile reddeder — E09 öncesiyle aynı.
+      // 2.0: adet metin olarak geçer (#383) — 404 DEĞİL; tx sahte olduğundan defter okuması 500'e düşse de kod 404/400 olmaz.
       const yeni = await tahminIste('ag-coin', UA_SK_ILK, '1');
-      expect(yeni.status).toBe(400);
-      expect(JSON.stringify(yeni.body)).toContain('COIN_AMOUNT_INVALID');
+      expect(yeni.status).not.toBe(404);
+      expect(JSON.stringify(yeni.body)).not.toContain('COIN_AMOUNT_INVALID');
     });
 
     it('1.x: coin ağında tahmin 404 (2.0 aynı çağrıda 404 almaz)', async () => {

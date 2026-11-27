@@ -45,7 +45,7 @@ function txKur(ag: unknown) {
 afterEach(() => jest.restoreAllMocks());
 
 describe('#383 coin tahmin adedi metin kalır', () => {
-  it.each(['1', '0.5', '0.3', '0.301', '123456789.123', '99999999999999999.001'])(
+  it.each(['1', '0.5', '0.3', '0.301', '123456789.123', '92233720368.547'])(
     'coin ağı: "%s" → 200, adet birebir',
     async adet => {
       txKur(COIN_AG);

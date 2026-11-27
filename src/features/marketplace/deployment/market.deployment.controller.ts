@@ -112,7 +112,8 @@ export const getMarketQuoteHandler = async (
     const result = await getMarketQuote(
       techNetworkId as string,
       side as MarketDeploymentSide,
-      Number(quantity),
+      // #383: adet METİN kalır (coin ağı metin ister; genel ağı servis tamsayıya çözer).
+      String(quantity),
       priceCap ? String(priceCap) : null,
       eskiIstemciMi(req),
     );
