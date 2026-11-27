@@ -30,6 +30,7 @@ import { removeSubscriptionRoleSafely } from './subscription-role.guard';
 import { computeMonthIndex, grantAnchorOf } from './grant/month-index';
 import { grantSatiriSec } from '../../jobs/subscription-monthly-grant.job';
 import type { MagazaIslemi } from './grant/islem-defteri';
+import { arsiviSonlandir } from './abonelik-arsivi';
 
 
 /**
@@ -657,6 +658,17 @@ async function updateSubscriptionStatus(
 
   // Eğer abonelik yoksa, Purchase'tan userId'yi bul ve yeni abonelik oluştur
   if (!subscription) {
+    // ═══ 🔴 #534 A · SİLİNEN HESABIN ARŞİVİ BAYAT KALMAZ ═══════════════════
+    //
+    // Canlı satır yoksa abonelik silinen bir hesabın arşivinde olabilir
+    // (#382). İade / iptal / bitiş bildirimi burada hiçbir şey yazmıyordu:
+    // arşiv ACTIVE kalıyor, aynı mağaza işlemini sunan yeni hesap aboneliği
+    // CANLI ve rolüyle geri kuruyordu (izole DB'de ölçüldü: silme → iade →
+    // yeni hesap ⇒ ACTIVE, dönem sonu cron aylık paketi). Kural: sonlandıran
+    // bildirim, satır yaşasaydı ona ne yazacaksa arşive de onu yazar.
+    if (status === SubscriptionStatus.CANCELED || status === SubscriptionStatus.EXPIRED) {
+      await arsiviSonlandir(prisma, originalTransactionId, status, expiresAt);
+    }
     // Purchase'tan userId'yi bul
     const purchase = await prisma.purchase.findFirst({
       where: {

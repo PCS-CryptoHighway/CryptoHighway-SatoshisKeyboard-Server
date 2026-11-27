@@ -110,6 +110,37 @@ export async function abonelikleriArsivle(
 }
 
 /**
+ * #534 A — CANLI SATIRI OLMAYAN ABONELİĞİN SONLANDIRAN BİLDİRİMİ ARŞİVE YAZILIR.
+ *
+ * Silinen hesabın aboneliği iade / iptal (`CANCELED`) ya da bitiş (`EXPIRED`)
+ * bildirimi aldığında yaşayan satır yoktur; arşiv dokunulmadan kalırsa aynı
+ * mağaza kimliğini sunan yeni hesap aboneliği silme anındaki (canlı) hâliyle
+ * geri kurar. Satır yaşasaydı yazılacak olan (durum · bitiş · otomatik
+ * yenileme kapalı) arşive yazılır; bitiş bilinmiyorsa (`null`) dokunulmaz.
+ * @returns güncellenen arşiv satırı sayısı
+ */
+export async function arsiviSonlandir(
+  db: Prisma.TransactionClient,
+  originalTransactionId: string,
+  status: SubscriptionStatus,
+  expiresAt: Date | null,
+): Promise<number> {
+  const { count } = await db.subscriptionArchive.updateMany({
+    where: { originalTransactionId, reboundAt: null },
+    data: {
+      status,
+      isAutoRenewing: false,
+      ...(expiresAt ? { expiresAt } : {}),
+      ...(status === 'CANCELED' ? { cancelledAt: new Date() } : {}),
+    },
+  });
+  if (count > 0) {
+    logger.info('subscription.archive.terminated', { originalTransactionId, status, count });
+  }
+  return count;
+}
+
+/**
  * GERİ KURULAN SATIRIN SAYAÇ ÇAPASI.
  *
  * Aylık paketin çift verilmesini `SubscriptionGrantLog` (`subscriptionId ·
