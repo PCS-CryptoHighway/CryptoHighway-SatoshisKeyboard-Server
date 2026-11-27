@@ -5466,3 +5466,21 @@ CREATE TABLE "SubscriptionArchive" (
 );
 CREATE INDEX "SubscriptionArchive_platform_originalTransactionId_idx" ON "SubscriptionArchive"("platform", "originalTransactionId");
 CREATE INDEX "SubscriptionArchive_archivedAt_idx" ON "SubscriptionArchive"("archivedAt");
+
+-- #533 (20261127130000_subscription_transaction_ledger aynası): abonelik işlem defteri — bir mağaza işlem kimliği en çok bir paket (kişisiz).
+CREATE TABLE "SubscriptionTransactionLedger" (
+    "id" TEXT NOT NULL,
+    "platform" "PaymentProvider" NOT NULL,
+    "transactionId" TEXT NOT NULL,
+    "originalTransactionId" TEXT NOT NULL,
+    "grantReason" "SubscriptionGrantReason",
+    "grantMonthIndex" INTEGER,
+    "grantTierLevel" INTEGER,
+    "grantedAt" TIMESTAMP(3),
+    "source" TEXT NOT NULL,
+    "seenAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "SubscriptionTransactionLedger_pkey" PRIMARY KEY ("id")
+);
+CREATE UNIQUE INDEX "SubscriptionTransactionLedger_platform_transactionId_key" ON "SubscriptionTransactionLedger"("platform", "transactionId");
+CREATE INDEX "SubscriptionTransactionLedger_platform_originalTransactionI_idx" ON "SubscriptionTransactionLedger"("platform", "originalTransactionId");

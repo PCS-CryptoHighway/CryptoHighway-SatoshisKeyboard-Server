@@ -11,6 +11,12 @@
  * Aynı monthIndex iki kez atanamaz → webhook replay veya cron çakışmasında
  * ikinci çağrı `existing` hit → erken return. Grant asla double olmaz.
  *
+ * 🔴 #533 — o üçlü bir SAYAÇTIR, ödemenin kimliği değil: yükseltme ve süresi
+ * geçmiş dönüş paketi "son sıra + 1" ile yazıldığı için aynı mağaza işlemi her
+ * sunulduğunda yeni bir üçlü doğuyordu. Mağaza işlemi karşılığı verilen paket
+ * artık İŞLEMİN KENDİSİNE de kilitlenir (`GrantContext.islem` ·
+ * `grant/islem-defteri.ts`): bir mağaza işlem kimliği en çok bir paket üretir.
+ *
  * Transform prensibi: Early adopter welcome content (3.000 GOLD + 3 master)
  * bu servisin DIŞINDA, tryGrantEarlyUserReward içinde korunur. Buradan
  * gelen FIRST_PURCHASE / EARLY_ADOPTER grant'ı tier tablosu içeriğidir.
@@ -21,6 +27,14 @@ import { invalidateEquippedEffectsCache } from "../../lfa/lfa.service";
 import logger from '../../../core/config/logger';
 import { addUserItemByCode } from '../../user/item/user.item.service';
 import { TIER_GRANTS, TierGrantContent } from './tier-grant.config';
+import {
+  islemKaydi,
+  islemKilidi,
+  islemePaketBagla,
+  islemiGorulduYaz,
+  paketiBagli,
+  type MagazaIslemi,
+} from './islem-defteri';
 
 export type TierLevel = 1 | 2 | 3 | 4;
 
@@ -37,6 +51,17 @@ export interface GrantContext {
    */
   priceMilliunits?: number;
   priceCurrency?: string;
+  /**
+   * 🔴 BU PAKETİN KARŞILIĞI OLAN MAĞAZA İŞLEMİ (#533).
+   *
+   * Verilirse «bir mağaza işlem kimliği en çok BİR paket üretir» kuralı burada
+   * uygulanır: paketi bağlı işlem ikinci kez paket alamaz, verilen paket aynı
+   * transaction içinde işleme bağlanır (`grant/islem-defteri.ts`).
+   *
+   * Verilmezse kapı koşmaz. Mağaza işlemi olmayan paketler böyledir: cron
+   * telafisi (ödemeyi görmez, takvimi sayar) ve kurucu hediyesi.
+   */
+  islem?: MagazaIslemi;
 }
 
 /**
@@ -108,6 +133,45 @@ export async function grantTierRewards(
   ctx: GrantContext,
   tx: Prisma.TransactionClient,
 ): Promise<GrantSummary | null> {
+  // ═══ 🔴 #533 · BİR MAĞAZA İŞLEM KİMLİĞİ EN ÇOK BİR PAKET ÜRETİR ═══════════
+  //
+  // Aşağıdaki sıra kilidi `(abonelik, sebep, sıra)` üçlüsünü korur; ama
+  // yükseltme ve süresi geçmiş dönüş paketinin sırası "son sıra + 1"dir, yani
+  // AYNI ödeme her sunulduğunda YENİ bir üçlü doğar ve bu kilit onu yeni bir
+  // paket sanar. Ödemenin kendi kimliği ayrıca kilitlenir ve sorulur:
+  // paketi bağlı işlem buradan ikinci kez geçemez.
+  //
+  // ⚠ SIRA: işlem kilidi sıra kilidinden ÖNCE. Bütün çağıranlar aynı sırayla
+  // alır (işlem → sıra); ters sıra iki akışı çapraz bekletirdi.
+  if (ctx.islem) {
+    await islemKilidi(tx, ctx.islem.platform, ctx.islem.transactionId);
+    const kayit = await islemKaydi(tx, ctx.islem.platform, ctx.islem.transactionId);
+    if (paketiBagli(kayit)) {
+      logger.info('subscription.grant.transactionAlreadyGranted', {
+        userId,
+        subscriptionId: ctx.subscriptionId,
+        reason: ctx.reason,
+        monthIndex: ctx.monthIndex,
+        platform: ctx.islem.platform,
+        transactionId: ctx.islem.transactionId,
+        grantedReason: kayit?.grantReason,
+        grantedMonthIndex: kayit?.grantMonthIndex,
+        grantedAt: kayit?.grantedAt?.toISOString(),
+      });
+      return null;
+    }
+    // İşlem deftere HEMEN girer (paketsiz, "görüldü"); paket aşağıda verilirse
+    // bu satıra bağlanır. İki sebep:
+    //  · Sıra aşağıda "zaten verilmiş" çıkarsa (ör. yenileme bildiriminden
+    //    önce koşan cron) işlem yine de değerlendirilmiş sayılır; satın alma
+    //    ucu ona sonradan başka bir sırayla paket üretmez.
+    //  · Defter satırı oyuncunun eşya satırlarından ÖNCE yazılır. Satın alma
+    //    ucu da satırın eski son işlemini eşyalardan önce yazar; iki akış aynı
+    //    işlem kaydında karşılaşırsa bekleyen taraf eşya kilidi tutmaz
+    //    (çapraz bekleme olmaz).
+    await islemiGorulduYaz(tx, ctx.islem);
+  }
+
   // ═══ 🔴 YARIŞ KİLİDİ — "önce OKU sonra YAZ" satın almayı düşürüyordu ═══
   //
   // Aşağıdaki idempotency kontrolü read-then-write'tır: eşzamanlı iki akış
@@ -153,6 +217,8 @@ export async function grantTierRewards(
       reason: ctx.reason,
       monthIndex: ctx.monthIndex,
     });
+    // #533 — bu sıranın paketi başka bir yoldan teslim edilmişti; işlem
+    // yukarıda deftere "görüldü" diye girdi, paket bağlanmaz.
     return null;
   }
 
@@ -180,12 +246,23 @@ export async function grantTierRewards(
     },
   });
 
+  // 5. #533 — paket, karşılığı olan mağaza işlemine BAĞLANIR (aynı transaction:
+  //    paket yazıldıysa bağ da yazılmıştır).
+  if (ctx.islem) {
+    await islemePaketBagla(tx, ctx.islem, {
+      reason: ctx.reason,
+      monthIndex: ctx.monthIndex,
+      tierLevel,
+    });
+  }
+
   logger.info('subscription.grant.applied', {
     userId,
     subscriptionId: ctx.subscriptionId,
     reason: ctx.reason,
     monthIndex: ctx.monthIndex,
     tierLevel,
+    transactionId: ctx.islem?.transactionId,
   });
 
   return summarize(content);

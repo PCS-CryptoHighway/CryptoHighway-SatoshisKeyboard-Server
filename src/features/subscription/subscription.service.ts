@@ -29,6 +29,7 @@ import { respondToConsumptionRequest } from './consumption.service';
 import { removeSubscriptionRoleSafely } from './subscription-role.guard';
 import { computeMonthIndex, grantAnchorOf } from './grant/month-index';
 import { grantSatiriSec } from '../../jobs/subscription-monthly-grant.job';
+import type { MagazaIslemi } from './grant/islem-defteri';
 
 
 /**
@@ -47,6 +48,16 @@ export async function applyMonthlyGrantForOriginalTx(
   at: Date = new Date(),
   /** Apple'ın BU işlem için bildirdiği gerçek tutar — biliniyorsa deftere yazılır. */
   odeme?: { priceMilliunits?: number; priceCurrency?: string },
+  /**
+   * 🔴 #533 — yenilemenin MAĞAZA İŞLEM kimliği (imzalı yükteki `transactionId`).
+   *
+   * Aylık paket bu işleme bağlanır. Aynı ödeme satın alma ucundan da sunulursa
+   * (önce ya da sonra) ikinci bir paket üretemez: sıra hesabı iki yolda farklı
+   * çıksa bile işlem kimliği aynıdır. İzole DB'de ölçüldü: süresi geçmiş dönüş
+   * ödemesini önce istemci sundu (sıra 1), bildirim sonra geldi ve sayaç ödeme
+   * anı için sıra 0 üretti ⇒ tek ödemeye iki paket.
+   */
+  islemKimligi?: string,
 ) {
   const sub = await prisma.userSubscription.findUnique({
     where: { originalTransactionId },
@@ -79,6 +90,15 @@ export async function applyMonthlyGrantForOriginalTx(
     return;
   }
   const monthIndex = computeMonthIndex(grantAnchorOf(sub), at);
+  const islem: MagazaIslemi | undefined = islemKimligi
+    ? {
+        // Bu yol Apple bildirimidir: işlem kimliği Apple'ın imzalı yükünden gelir.
+        platform: PaymentProvider.APPLE,
+        transactionId: islemKimligi,
+        originalTransactionId,
+        kaynak: 'webhook',
+      }
+    : undefined;
   await prisma.$transaction(async tx => {
     await grantTierRewards(
       sub.userId,
@@ -89,6 +109,7 @@ export async function applyMonthlyGrantForOriginalTx(
         monthIndex,
         priceMilliunits: odeme?.priceMilliunits,
         priceCurrency: odeme?.priceCurrency,
+        islem,
       },
       tx,
     );
@@ -176,12 +197,18 @@ export const processAppleWebhook = async (body: { signedPayload: string }) => {
           const odemeAni = transactionInfo.purchaseDate
             ? new Date(Number(transactionInfo.purchaseDate))
             : new Date();
-          await applyMonthlyGrantForOriginalTx(originalTransactionId, odemeAni, {
-            // Apple yenileme tutarını BU olayda gönderiyor; katalog tahmini
-            // yerine ÖLÇÜLEN tutar deftere geçer.
-            priceMilliunits: transactionInfo.price,
-            priceCurrency: transactionInfo.currency,
-          });
+          await applyMonthlyGrantForOriginalTx(
+            originalTransactionId,
+            odemeAni,
+            {
+              // Apple yenileme tutarını BU olayda gönderiyor; katalog tahmini
+              // yerine ÖLÇÜLEN tutar deftere geçer.
+              priceMilliunits: transactionInfo.price,
+              priceCurrency: transactionInfo.currency,
+            },
+            // #533 — paket yenilemenin KENDİ işlemine bağlanır.
+            transactionInfo.transactionId,
+          );
         }
         break;
 

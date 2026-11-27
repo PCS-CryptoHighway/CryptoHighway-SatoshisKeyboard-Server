@@ -20,6 +20,12 @@ import {
 } from '../purchase/bekleyen-teslim';
 import { abonelikBaglandiginiBildir, arsivdenDirilt } from './abonelik-arsivi';
 import { abonelikAktifMi } from './subscription.predicate';
+import {
+  islemKaydi,
+  islemKilidi,
+  islemiGorulduYaz,
+  type MagazaIslemi,
+} from './grant/islem-defteri';
 
 /**
  * Kullanıcı abonelik satın alır (İlk satın alma)
@@ -225,8 +231,32 @@ export const purchaseSubscription = async (data: {
     // `true`: oyuncuya transaction yazıldıktan SONRA haber verilir.
     let arsivdenBaglandi = false;
 
+    // ═══ 🔴 #533 · BİR MAĞAZA İŞLEM KİMLİĞİ EN ÇOK BİR PAKET ÜRETİR ═══════
+    //
+    // Bu isteğin sunduğu mağaza işlemi. Aşağıdaki üç paket çağrısı da (ilk
+    // paket · yükseltme · süresi geçmiş dönüş) paketi BU işleme bağlar; paketi
+    // bağlı işlem `grantTierRewards`tan ikinci kez geçemez
+    // (`grant/islem-defteri.ts`).
+    const islem: MagazaIslemi = {
+      platform: provider,
+      transactionId: validationResult.transactionId,
+      originalTransactionId,
+      kaynak: 'purchase',
+    };
+
     // UserSubscription oluştur
     const subscription = await prisma.$transaction(async tx => {
+      // 🔴 #533 — AYNI İŞLEMİN EŞZAMANLI SUNUMLARI SIRAYA GİRER, ve bu
+      // transaction'ın İLK işidir (satır okunmadan ÖNCE).
+      //
+      // Ölçüldü (izole DB): aynı yeni yükseltme işlemi aynı anda dört kez
+      // sunuldu, DÖRT yükseltme paketi yazıldı. Dördü de satırı "son işlem
+      // başka" hâliyle OKUDU, satır kilidinde sıraya girdi ve her biri
+      // sayacın o anki değerine bir ekleyip kendi paketini aldı. Kilit
+      // okumadan önce alınınca ikinci sunum birincinin yazdığı satırı görür
+      // ve aşağıdaki tekrar dalından döner: paket yok, sayaç ve çapa da oynamaz.
+      await islemKilidi(tx, islem.platform, islem.transactionId);
+
       // Mevcut abonelik var mı kontrol et
       let existing = await tx.userSubscription.findUnique({
         where: { originalTransactionId },
@@ -364,6 +394,32 @@ export const purchaseSubscription = async (data: {
           });
         }
 
+        // ═══ 🔴 #533 · TEKRAR KAPISI YALNIZ SON İŞLEMİ TANIYORDU ═══════════
+        //
+        // Yukarıdaki kapı satırın SON işlem kimliğine bakar. Araya başka bir
+        // işlem girdiği anda eski işlem "yeni" görünür ve aşağıdaki dallar ona
+        // sayaçtan yeni bir sıra, yani YENİ BİR PAKET verirdi. İzole DB'de
+        // ölçüldü: alt plan işlemi ↔ üst plan işlemi dönüşümlü sunulunca her
+        // turda yeni yükseltme paketi; T1 ↔ T2 dönüşümlü sunulunca her turda
+        // yeni aylık paket; abonelik bittikten sonra da aynı.
+        //
+        // Defter işlemi tanıyorsa (paketi bağlanmış ya da daha önce
+        // değerlendirilip paketsiz geçmiş) bu sunum PAKET ÜRETMEZ. Satırın
+        // güncellenmesi (plan · bitiş · rol) aşağıda aynen sürer; kapanan
+        // yalnız paket yoludur.
+        const oncekiKayit = await islemKaydi(tx, islem.platform, islem.transactionId);
+        const islemGorulmus = oncekiKayit !== null;
+        const paketsizGecis = (dal: 'UPGRADE' | 'MONTHLY_RENEWAL') =>
+          logger.info('subscription.purchase.replayedTransaction.noGrant', {
+            userId,
+            subscriptionId: existing?.id,
+            transactionId: islem.transactionId,
+            branch: dal,
+            firstSeenAt: oncekiKayit?.seenAt.toISOString(),
+            firstSeenVia: oncekiKayit?.source,
+            grantedReason: oncekiKayit?.grantReason ?? null,
+          });
+
         // 3) UPGRADE / CROSSGRADE / erken-yenileme — aynı kullanıcı, YENİ
         //    transaction: satır güncellenir (plan/tx/expiry/ACTIVE), plan
         //    değiştiyse rol değişimi + yeni tier'ın first-grant'i UPGRADE
@@ -425,6 +481,21 @@ export const purchaseSubscription = async (data: {
           include: { subscriptionPlan: true },
         });
 
+        // #533 — satırın ESKİ son işlemi deftere geçer. Defterden önce doğmuş
+        // (ya da son işlemini başka bir yazıcıdan almış) satırda o işlemin
+        // kaydı yoktur; yazılmasa, araya bu işlem girdikten sonra yeniden
+        // sunulduğunda "hiç görülmemiş" sayılıp paket üretirdi. O işlem bu
+        // satırda zaten işlenmişti: "görüldü" diye yazılır, paketi bağlıysa
+        // kaydına dokunulmaz.
+        if (existing.latestTransactionId) {
+          await islemiGorulduYaz(tx, {
+            platform: existing.platform,
+            transactionId: existing.latestTransactionId,
+            originalTransactionId,
+            kaynak: 'rotation',
+          });
+        }
+
         if (planChanged) {
           // Eski tier rolünü kaldır (farklıysa), yenisini ata.
           const newRoleId = subscriptionPlan.roleToAssignId;
@@ -475,7 +546,11 @@ export const purchaseSubscription = async (data: {
           const oldTierLevel = oldPlan?.tierLevel ?? 0;
           const gercekYukseltme = newTierLevel > oldTierLevel;
 
-          if (newTierLevel >= 1 && newTierLevel <= 4 && gercekYukseltme) {
+          if (newTierLevel >= 1 && newTierLevel <= 4 && gercekYukseltme && islemGorulmus) {
+            // #533 — bu işlem daha önce değerlendirildi: yükseltme paketi
+            // ödeme başına BİR kezdir, sunum başına değil.
+            paketsizGecis('UPGRADE');
+          } else if (newTierLevel >= 1 && newTierLevel <= 4 && gercekYukseltme) {
             // Bu aboneliğin en yüksek UPGRADE index'inin bir fazlası.
             const sonUpgrade = await tx.subscriptionGrantLog.findFirst({
               where: {
@@ -495,6 +570,7 @@ export const purchaseSubscription = async (data: {
                 // Yükseltmede Apple ORANTILI ücret alır — tek gerçek kaynak bu.
                 priceMilliunits: validationResult.priceMilliunits,
                 priceCurrency: validationResult.priceCurrency,
+                islem,
               },
               tx,
             );
@@ -518,7 +594,12 @@ export const purchaseSubscription = async (data: {
         // vermemek için `!planChanged` şart.
         if (lapsed && !planChanged) {
           const tierLevel = subscriptionPlan.tierLevel as TierLevel;
-          if (tierLevel >= 1 && tierLevel <= 4) {
+          if (tierLevel >= 1 && tierLevel <= 4 && islemGorulmus) {
+            // #533 — bu işlem daha önce değerlendirildi: dönüş paketi YOK ve
+            // sayaç çapası da OYNAMAZ. Çapa kaydırılsaydı sayaç bugün için
+            // verilmemiş bir sıra üretir, cron o sırayı paket diye verirdi.
+            paketsizGecis('MONTHLY_RENEWAL');
+          } else if (tierLevel >= 1 && tierLevel <= 4) {
             // Eski hayatın en yüksek aylık index'inin bir fazlası — çakışma yok.
             const lastMonthly = await tx.subscriptionGrantLog.findFirst({
               where: {
@@ -539,6 +620,7 @@ export const purchaseSubscription = async (data: {
                 monthIndex,
                 priceMilliunits: validationResult.priceMilliunits,
                 priceCurrency: validationResult.priceCurrency,
+                islem,
               },
               tx,
             );
@@ -559,6 +641,12 @@ export const purchaseSubscription = async (data: {
             });
           }
         }
+
+        // #533 — işlem bu uçta DEĞERLENDİRİLDİ. Paket bağlandıysa kaydı
+        // `grantTierRewards` yazdı (bu çağrı ona dokunmaz); bağlanmadıysa
+        // (yenileme · düşürme · yatay geçiş) "görüldü" diye yazılır ki
+        // sonradan yeniden sunulduğunda paket üretmesin.
+        await islemiGorulduYaz(tx, islem);
 
         logger.info('subscription.purchase.upgraded', {
           subscriptionId: updated.id,
@@ -665,6 +753,7 @@ export const purchaseSubscription = async (data: {
             monthIndex: 0,
             priceMilliunits: validationResult.priceMilliunits,
             priceCurrency: validationResult.priceCurrency,
+            islem,
           },
           tx,
         );

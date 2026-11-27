@@ -18,6 +18,7 @@ import {
   ilkPaketArsivdeVerilmis,
 } from './abonelik-arsivi';
 import { abonelikAktifMi } from './subscription.predicate';
+import { islemKilidi, islemiGorulduYaz, type MagazaIslemi } from './grant/islem-defteri';
 
 /**
  * Restore subscription from Google Play
@@ -59,9 +60,21 @@ const geriYuklemedePaketiVer = async (
   tierLevel: number,
   subscriptionId: string,
   originalTransactionId: string,
+  /** Geri yüklenen jetonun doğrulanmış İŞLEM kimliği (`validationResult.transactionId`). */
+  islemKimligi: string,
   tx: Prisma.TransactionClient,
 ): Promise<void> => {
   if (!(tierLevel >= 1 && tierLevel <= 4)) return;
+  // 🔴 #533 — paket, geri yüklenen MAĞAZA İŞLEMİNE bağlanır. Bu ucun teslim
+  // ettiği işlem satın alma ucundan yeniden sunulduğunda ikinci bir paket
+  // üretemez; satın alma ucunun teslim ettiği işlem de burada ikinci kez
+  // paket alamaz (`grant/islem-defteri.ts`).
+  const islem: MagazaIslemi = {
+    platform: PaymentProvider.GOOGLE,
+    transactionId: islemKimligi,
+    originalTransactionId,
+    kaynak: 'restore',
+  };
   // 🔴 #382 · KARAR 183 (a) — ilk satın alma paketi MAĞAZA KİMLİĞİ başına bir kez.
   //
   // Aşağıdaki `FIRST_PURCHASE#0` anahtarı çifte teslimi SATIR başına engeller;
@@ -75,6 +88,8 @@ const geriYuklemedePaketiVer = async (
       subscriptionId,
       originalTransactionId,
     });
+    // #533 — işlem bu uçta değerlendirildi (paketi silinen hesaba verilmişti).
+    await islemiGorulduYaz(tx, islem);
     return;
   }
   await grantTierRewards(
@@ -84,6 +99,7 @@ const geriYuklemedePaketiVer = async (
       reason: SubscriptionGrantReason.FIRST_PURCHASE,
       subscriptionId,
       monthIndex: 0,
+      islem,
     },
     tx,
   );
@@ -249,6 +265,9 @@ export const restoreSubscription = async (data: { purchaseToken: string; product
     if (existingSubscription) {
       // Update existing subscription
       const updatedSubscription = await prisma.$transaction(async tx => {
+        // #533 — aynı işlemin eşzamanlı sunumları sıraya girer; satıra
+        // dokunmadan ÖNCE (satın alma ucuyla aynı kilit sırası).
+        await islemKilidi(tx, PaymentProvider.GOOGLE, validationResult.transactionId);
         const updated = await tx.userSubscription.update({
           where: { id: existingSubscription.id },
           data: {
@@ -266,6 +285,22 @@ export const restoreSubscription = async (data: { purchaseToken: string; product
           },
         });
 
+        // #533 — satırın ESKİ son işlemi deftere geçer (satın alma ucunun
+        // ikizi): defterden önce doğmuş satırda o işlemin kaydı yoktur;
+        // yazılmasa, yerini bu işleme bıraktıktan sonra satın alma ucundan
+        // sunulduğunda "hiç görülmemiş" sayılıp paket üretirdi.
+        if (
+          existingSubscription.latestTransactionId &&
+          existingSubscription.latestTransactionId !== validationResult.transactionId
+        ) {
+          await islemiGorulduYaz(tx, {
+            platform: existingSubscription.platform,
+            transactionId: existingSubscription.latestTransactionId,
+            originalTransactionId,
+            kaynak: 'rotation',
+          });
+        }
+
         // Ensure role is assigned
         const roleToAssignId = existingSubscription.subscriptionPlan.roleToAssignId;
         if (roleToAssignId) {
@@ -281,6 +316,7 @@ export const restoreSubscription = async (data: { purchaseToken: string; product
           updated.subscriptionPlan.tierLevel,
           updated.id,
           originalTransactionId,
+          validationResult.transactionId,
           tx,
         );
 
@@ -304,6 +340,8 @@ export const restoreSubscription = async (data: { purchaseToken: string; product
 
     // Create new subscription
     const subscription = await prisma.$transaction(async tx => {
+      // #533 — aynı işlemin eşzamanlı sunumları sıraya girer (bkz. yukarıdaki dal).
+      await islemKilidi(tx, PaymentProvider.GOOGLE, validationResult.transactionId);
       const newSubscription = await tx.userSubscription.create({
         data: {
           userId,
@@ -344,6 +382,7 @@ export const restoreSubscription = async (data: { purchaseToken: string; product
         subscriptionPlan.tierLevel,
         newSubscription.id,
         originalTransactionId,
+        validationResult.transactionId,
         tx,
       );
 

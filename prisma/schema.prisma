@@ -888,6 +888,57 @@ model SubscriptionArchive {
   @@index([archivedAt])
 }
 
+/// ABONELİK İŞLEM DEFTERİ — «bir mağaza işlem kimliği en çok BİR paket üretir»
+/// (sk-orkestra #533, 2026-11-27 · emsal DERSLER KARAR 183 a · KARAR 129).
+///
+/// 🔴 NEDEN VAR: paketin kilidi `SubscriptionGrantLog` (`subscriptionId · reason ·
+/// monthIndex`) bir SAYAÇTIR, ödemenin kimliği değil. Yükseltme paketi ve süresi
+/// geçmiş dönüş paketi "son sıra + 1" ile yazıldığı, tekrar kapısı da yalnız SON
+/// işlem kimliğine baktığı için aynı mağaza işlemi her sunulduğunda yeni bir
+/// anahtar — yeni bir paket — doğuyordu. İzole DB'de ölçüldü
+/// (`tests/subscription/islem-tek-paket.test.ts`): kendi iki eski işlemini
+/// dönüşümlü sunan hesap her turda yeni yükseltme / aylık paket alıyordu.
+///
+/// Bu tablo her mağaza işlemini BİR kez kaydeder. Paketi bağlanmış işlem hiçbir
+/// yoldan (satın alma ucu · geri yükleme ucu · Apple yenileme bildirimi) ikinci
+/// paketi üretmez (`features/subscription/grant/islem-defteri.ts`).
+///
+/// ═══ KİŞİSİZ — `SubscriptionArchive` ile AYNI duruş ═══════════════════════
+/// Hesap kimliği YOKTUR, hiçbir tabloya bağ YOKTUR. Hesap silinse de, abonelik
+/// başka hesaba devredilse de kayıt yaşar: paket hesaba değil MAĞAZA İŞLEMİNE
+/// bir kezdir. Kalan şey mağazanın kendi işlem kimlikleri, paketin türü ve
+/// tarihlerdir; tek başına kişiye geri götürmeye yetmez.
+model SubscriptionTransactionLedger {
+  id String @id @default(uuid())
+
+  platform              PaymentProvider
+  /// Mağazanın İŞLEM kimliği: Apple `transactionId` · Google sipariş kimliği ya
+  /// da `purchaseToken` (`IValidationResult.transactionId`).
+  transactionId         String
+  /// Aboneliğin mağaza kimliği (`UserSubscription.originalTransactionId`) —
+  /// denetim ve arama içindir, kilit DEĞİLDİR.
+  originalTransactionId String
+
+  /// 🔴 BU İŞLEME BAĞLANAN PAKET — `SubscriptionGrantLog` satırının türü, sırası
+  /// ve kademesi. Üçü birlikte dolar. NULL = işlem görüldü ve değerlendirildi,
+  /// paket BAĞLANMADI (ör. etkin abonelikte istemcinin sunduğu yenileme: onun
+  /// paketini bildirim / cron verir).
+  grantReason     SubscriptionGrantReason?
+  grantMonthIndex Int?
+  grantTierLevel  Int?
+  /// Paketin bağlandığı an. NULL = paket bağlanmadı.
+  grantedAt       DateTime?
+
+  /// İşlemin deftere İLK girdiği yol: "purchase" · "restore" · "webhook" ·
+  /// "rotation" (satırın eski son işlemi; defterden önce doğmuş satırlar).
+  source String
+  /// İşlemin sunucuya ilk göründüğü an.
+  seenAt DateTime @default(now())
+
+  @@unique([platform, transactionId])
+  @@index([platform, originalTransactionId])
+}
+
 /// SATIN ALMA OLAY KAYDI — "para alındı, ürün yok" ANININ TEK İZİ (2026-08-21).
 ///
 /// 🔴 NEDEN VAR: teslim zinciri şöyle işliyor —
@@ -2085,6 +2136,10 @@ model UserSubscription {
 /// Subscription tier grant'larının idempotency anchor'ı.
 /// Aynı (subscriptionId, reason, monthIndex) üçlüsü bir kez çalışabilir; Apple webhook
 /// replay'i veya cron tekrarları ikinci kez grant atamaz. Plan §10 spec'i bu tablo üstünde.
+///
+/// 🔴 #533 — bu üçlü bir SAYAÇTIR, ödemenin kimliği değil (yükseltme ve süresi
+/// geçmiş dönüş paketinin sırası "son sıra + 1"dir). Aynı MAĞAZA İŞLEMİNİN ikinci
+/// bir paket üretmesini bu tablo değil `SubscriptionTransactionLedger` engeller.
 model SubscriptionGrantLog {
   id             String                  @id @default(uuid())
   userId         String
