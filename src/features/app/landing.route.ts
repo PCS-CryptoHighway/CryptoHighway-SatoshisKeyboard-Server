@@ -98,6 +98,17 @@ const COPY = {
       ['/privacy', 'Privacy Policy'],
       ['/terms', 'Terms of Use'],
     ],
+    // #460 (Reader 2026-11-27 «bende bekleyen her şeyi onaylıyorum.», ONAY-PAKETI-2026-11-26 C1–C4/S1–S4):
+    // SSS cevapları sitenin onaylı cümlelerinden kurulur (faqOf); yeni bayt yalnız `freeLine`.
+    freeLine: 'Yes. CryptoHighway is free on the App Store, with optional in-app purchases.',
+    liveVirtual: 'Every chart is live, every balance is virtual.',
+    faqHead: 'QUESTIONS',
+    faqQ: [
+      'What are the best crypto games?',
+      'Is there a free crypto game?',
+      'Is there a crypto game on iOS?',
+      'What is the best crypto game right now?',
+    ],
     footer: 'CryptoHighway · a Pcs Yazılım game',
   },
   tr: {
@@ -144,6 +155,15 @@ const COPY = {
       ['/privacy?lang=tr', 'Gizlilik Politikası'],
       ['/terms?lang=tr', 'Kullanım Şartları'],
     ],
+    freeLine: "Evet. CryptoHighway App Store'da ücretsiz; isteğe bağlı uygulama içi satın almalar var.",
+    liveVirtual: 'Her grafik canlı, her bakiye sanal.',
+    faqHead: 'SORULAR',
+    faqQ: [
+      'En iyi kripto oyunları hangileri?',
+      'Ücretsiz kripto oyunu var mı?',
+      "iOS'ta kripto oyunu var mı?",
+      'Şu an en iyi kripto oyunu hangisi?',
+    ],
     footer: 'CryptoHighway · bir Pcs Yazılım oyunu',
   },
 } as const;
@@ -182,6 +202,19 @@ export function koltukSatiri(lang: Lang, sayac: number | null): string {
   return `<p class="founder-count">${c.seatsLine} ${binlik(sayac, ayrac)} ${c.seatsOf} ${binlik(KURUCU_KONTENJANI, ayrac)}</p>`;
 }
 
+const ilkCumle = (t: string) => `${t.split('. ')[0]}.`;
+
+/** #460 SSS: dört soru, cevaplar sitenin onaylı cümleleriyle (C1–C4). Saf; test dışarıdan okur. */
+export function faqOf(lang: Lang): { q: string; a: string }[] {
+  const c = COPY[lang];
+  return [
+    { q: c.faqQ[0], a: `${c.sub} ${c.liveVirtual}` },
+    { q: c.faqQ[1], a: `${c.freeLine} ${c.liveVirtual}` },
+    { q: c.faqQ[2], a: `${c.status} ${c.how[0][1]} ${c.how[1][1]} ${ilkCumle(c.how[2][1])}` },
+    { q: c.faqQ[3], a: `${ilkCumle(c.sub)} ${c.founderLine}` },
+  ];
+}
+
 /**
  * SAF: `sayac` parametredir, DB'ye buradan gidilmez (route okur). Varsayılan
  * `null` = "ölçülmedi" → satır yok; mevcut nöbetler `renderLanding('en')`
@@ -202,6 +235,16 @@ function render(lang: Lang, sayac: number | null = null): string {
       </div>`;
     })
     .join('');
+  const faq = faqOf(lang);
+  const faqJsonLd = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') },
+    })),
+  }).replace(/</g, '\\u003c');
   return renderPage({
     lang,
     path: '/',
@@ -241,7 +284,11 @@ function render(lang: Lang, sayac: number | null = null): string {
   <p class="honest">${c.honest}</p>
   <p class="more"><a href="${lang === 'tr' ? '/honest?lang=tr' : '/honest'}">${c.honestMore}</a></p>
 
-  <div class="status">▸ ${c.status}</div>
+  <h2>${c.faqHead}</h2>
+  ${faq.map((f) => `<p class="honest"><strong>${f.q}</strong><br>${f.a}</p>`).join('\n  ')}
+  <script type="application/ld+json">${faqJsonLd}</script>
+
+  <div class="status">▸ ${c.status} ${c.freeLine}</div>
 `,
     script: `<script>
   (function () {

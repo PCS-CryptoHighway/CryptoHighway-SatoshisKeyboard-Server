@@ -108,7 +108,7 @@ const KLAVYELI = { skKeyboard: true } as const;
 const fiyatYok = (m: MarketId) =>
   istemciHatasi(409, `Live ${m} price is not available`, { marketId: m }, 'PRICE_OFFLINE');
 const rankedKapali = () =>
-  new HttpError(409, 'Ranked is not open yet', undefined, 'RANKED_NOT_OPEN');
+  new HttpError(409, 'Ranked is closed right now.', undefined, 'RANKED_NOT_OPEN');
 const tetikGecersiz = (field: string) =>
   istemciHatasi(422, `Trigger ${field} is not valid for this side and price`, { field }, 'TRIGGER_INVALID');
 const bulunamadi = () => new HttpError(404, 'Position not found', undefined, 'POSITION_NOT_FOUND');
