@@ -19,7 +19,7 @@ import prisma from '../core/config/db';
 import logger from '../core/config/logger';
 import { SubscriptionStatus, SubscriptionGrantReason } from '@prisma/client';
 import { grantTierRewards, TierLevel } from '../features/subscription/grant/subscription-grant.service';
-import { computeMonthIndex, grantAnchorOf } from '../features/subscription/grant/month-index';
+import { addMonthsUTC, computeMonthIndex, grantAnchorOf } from '../features/subscription/grant/month-index';
 
 
 /**
@@ -207,6 +207,28 @@ export async function processMonthlySubscriptionGrants(now: Date = new Date()): 
       const monthIndex = computeMonthIndex(grantAnchorOf(sub), now);
       if (monthIndex < 1) {
         // İlk ay — first-grant zaten purchaseSubscription / tryGrantEarlyUserReward'da atandı.
+        skipped++;
+        continue;
+      }
+
+      // ═══ 🔴 #534 C · DÖNEMİN ÖDEMESİ GÖRÜLMEDEN SIRA İLERLEMEZ ═══════════
+      //
+      // Sayaç günü sayar, saati değil: 15 Ekim 14:00'te başlayan abonelik
+      // 15 Kasım 03:00 cron'unda sıra 1 üretiyordu — dönem 11 saat sonra
+      // bitecekken ve ikinci ödeme yokken (izole DB'de ölçüldü: yenilemesi
+      // kapalı abonelik `MONTHLY_RENEWAL#1` aldı). Kural: N. ayın paketi, N.
+      // dönemin ödemesi satıra yansımışsa verilir; ödenmiş bitiş N. dönemin
+      // başlangıcını (çapa + N ay) GEÇMİYORSA o dönem ödenmemiştir. Yenileme
+      // geldiğinde bitiş ileri taşınır, ertesi cron paketi verir (bildirim
+      // yolu zaten verdiyse defter atlar). Bitişi olmayan satır (kurucu
+      // hediyesi · ömürlük) ödeme dönemi taşımaz, eskisi gibi takvimle sayar.
+      if (sub.expiresAt && sub.expiresAt.getTime() <= addMonthsUTC(grantAnchorOf(sub), monthIndex).getTime()) {
+        logger.info('cron:subscription.monthlyGrant.donemOdenmedi', {
+          subscriptionId: sub.id,
+          userId: sub.userId,
+          monthIndex,
+          expiresAt: sub.expiresAt.toISOString(),
+        });
         skipped++;
         continue;
       }
