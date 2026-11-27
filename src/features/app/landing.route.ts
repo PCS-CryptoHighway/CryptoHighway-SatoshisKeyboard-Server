@@ -102,7 +102,6 @@ const COPY = {
     // SSS cevapları sitenin onaylı cümlelerinden kurulur (faqOf); yeni bayt yalnız `freeLine`.
     freeLine: 'Yes. CryptoHighway is free on the App Store, with optional in-app purchases.',
     liveVirtual: 'Every chart is live, every balance is virtual.',
-    faqHead: 'QUESTIONS',
     faqQ: [
       'What are the best crypto games?',
       'Is there a free crypto game?',
@@ -157,7 +156,6 @@ const COPY = {
     ],
     freeLine: "Evet. CryptoHighway App Store'da ücretsiz; isteğe bağlı uygulama içi satın almalar var.",
     liveVirtual: 'Her grafik canlı, her bakiye sanal.',
-    faqHead: 'SORULAR',
     faqQ: [
       'En iyi kripto oyunları hangileri?',
       'Ücretsiz kripto oyunu var mı?',
@@ -284,7 +282,6 @@ function render(lang: Lang, sayac: number | null = null): string {
   <p class="honest">${c.honest}</p>
   <p class="more"><a href="${lang === 'tr' ? '/honest?lang=tr' : '/honest'}">${c.honestMore}</a></p>
 
-  <h2>${c.faqHead}</h2>
   ${faq.map((f) => `<p class="honest"><strong>${f.q}</strong><br>${f.a}</p>`).join('\n  ')}
   <script type="application/ld+json">${faqJsonLd}</script>
 
