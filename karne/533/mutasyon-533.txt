@@ -1,0 +1,206 @@
+#533 mutasyon karnesi (tür: para) · ağaç ucu d36913b3 · her mutant ayrı izole DB (scripts/test-izole.sh) · 2026-11-27
+testler: tests/subscription/islem-tek-paket.test.ts (S) · islem-defteri.test.ts (M) · islem-defteri-yapi.test.ts (Y)
+sütunlar: kod · sonuç · kırmızı/toplam · S/M/Y kırmızı sayısı · ad
+M01 · KIRMIZI · 9/57 · S1/M7/Y1 · paketi bağlı işlem kapıdan geçer (bağlı mı sorusu sökülü)
+M02 · KIRMIZI · 2/57 · S0/M1/Y1 · grantTierRewards işlem kilidini almaz
+M03 · KIRMIZI · 3/57 · S0/M2/Y1 · işlem deftere erken girmez (sırası verilmiş işlem iz bırakmaz)
+M04 · KIRMIZI · 15/57 · S1/M13/Y1 · verilen paket işleme bağlanmaz
+M05 · KIRMIZI · 4/57 · S0/M4/Y0 · görülen işlem bağlı sayılır (bildirim görülmüş yenilemenin paketini veremez)
+M06 · KIRMIZI · 2/57 · S0/M1/Y1 · bağlama dolu satırın üstüne yazar
+M07 · KIRMIZI · 4/57 · S1/M3/Y0 · defter araması sağlayıcıya bakmaz (hep APPLE)
+M08 · KIRMIZI · 2/57 · S0/M1/Y1 · satın alma ucu işlem kilidini almaz (eşzamanlı kopya satırı eski hâliyle okur)
+M09 · KIRMIZI · 9/57 · S4/M4/Y1 · satın alma ucu yalnız PAKETİ BAĞLI işlemi tanır (görülmüş işlem yeni sayılır)
+M10 · KIRMIZI · 2/57 · S1/M0/Y1 · yükseltme dalında görülmüş işlem kapısı yok
+M11 · KIRMIZI · 9/57 · S3/M5/Y1 · süresi geçmiş dönüş dalında görülmüş işlem kapısı yok
+M12 · KIRMIZI · 6/57 · S0/M6/Y0 · satın alma ucu değerlendirdiği işlemi deftere yazmaz
+M13 · KIRMIZI · 1/57 · S1/M0/Y0 · satın alma ucu satırın eski son işlemini deftere yazmaz
+M14 · KIRMIZI · 5/57 · S0/M4/Y1 · ilk paket işleme bağlanmaz
+M15 · KIRMIZI · 2/57 · S0/M1/Y1 · yükseltme paketi işleme bağlanmaz
+M16 · KIRMIZI · 3/57 · S1/M1/Y1 · süresi geçmiş dönüş paketi işleme bağlanmaz
+M17 · KIRMIZI · 2/57 · S0/M1/Y1 · geri yükleme paketi işleme bağlamaz
+M18 · KIRMIZI · 2/57 · S0/M2/Y0 · geri yükleme satırın eski son işlemini deftere yazmaz
+M19 · KIRMIZI · 1/57 · S0/M1/Y0 · geri yükleme arşiv kapısında işlemi deftere yazmaz
+M20 · KIRMIZI · 1/57 · S0/M0/Y1 · geri yükleme (mevcut satır) işlem kilidini almaz
+M21 · KIRMIZI · 7/57 · S2/M4/Y1 · yenileme bildirimi işlem kimliğini geçirmez
+M22 · KIRMIZI · 5/57 · S2/M3/Y0 · yenileme bildirimi işlemi yanlış sağlayıcıyla yazar
+M23 · KIRMIZI · 30/57 · S14/M16/Y0 · "görüldü" yazımı var olan satırda düşer (çakışmayı yutmaz)
+M24 · KIRMIZI · 25/57 · S10/M13/Y2 · iki katman birlikte sökülü (M01 + M10 + M11): bağlı işlem hiçbir kapıda durmaz
+mutasyon 24/24 öldü · davranış testiyle (S ya da M) ölen 23 · yalnız yapısal testle ölen 1
+kontrol (mutasyonsuz, tur sonu): Tests: 57 passed, 57 total
+
+düşen testler (mutant başına):
+M01 paketi bağlı işlem kapıdan geçer (bağlı mı sorusu sökülü)
+    [S] 🔴 süresi geçmiş dönüş ödemesini önce istemci sunar, bildirim sonra gelir: TEK paket
+    [M] aynı işlem bildirim yolundan BAŞKA bir sırayla yeniden gelse de ikinci paket çıkmaz
+    [M] istemcinin hiç sunmadığı yenileme: bildirim deftere "webhook" yoluyla, paketiyle yazar
+    [M] 🔴 AYNI işlem, iki AYRI sıra: ikincisi `null` döner — sıra kilidi bunu tutamaz, işlem kilidi tutar
+    [M] görülmüş ama paketsiz işlem bu kapıdan YENİ bir sırayla geçer ve paketi bağlanır (bildirimin yolu açık kalır)
+    [M] işlemsiz çağrı (cron · hediye) deftere satır YAZMAZ ve defterden etkilenmez
+    [M] 🔴 EŞZAMANLI: aynı işlem iki ayrı sırayla aynı anda — TEK paket
+    [M] başka sağlayıcının aynı kimlikli işlemi AYRI işlemdir (kilit sağlayıcı + işlem kimliği)
+    [Y] 🔴 `grantTierRewards`: işlem kilidi → bağlı mı → deftere gir → sıra kilidi → paket → bağla
+M02 grantTierRewards işlem kilidini almaz
+    [M] 🔴 EŞZAMANLI: aynı işlem iki ayrı sırayla aynı anda — TEK paket
+    [Y] 🔴 `grantTierRewards`: işlem kilidi → bağlı mı → deftere gir → sıra kilidi → paket → bağla
+M03 işlem deftere erken girmez (sırası verilmiş işlem iz bırakmaz)
+    [M] 🔴 sırası ZATEN verilmiş işlem (cron önce koşmuş): paket yok, işlem "görüldü" diye yazılır
+    [M] 🔴 o ayın paketini cron verdiyse bildirim işlemi "görüldü" yazar; satın alma ucu sonradan paket üretmez
+    [Y] 🔴 `grantTierRewards`: işlem kilidi → bağlı mı → deftere gir → sıra kilidi → paket → bağla
+M04 verilen paket işleme bağlanmaz
+    [M] 🔴 ilk satın alma: işlem deftere PAKETİYLE girer (sebep · sıra · kademe · yol)
+    [M] 🔴 etkin abonelikte istemcinin sunduğu yenileme: "görüldü" — paketsiz
+    [M] 🔴 GÖRÜLEN ≠ BAĞLI: bildirim o yenilemenin aylık paketini VERİR ve aynı satıra bağlar
+    [M] aynı işlem bildirim yolundan BAŞKA bir sırayla yeniden gelse de ikinci paket çıkmaz
+    [M] istemcinin hiç sunmadığı yenileme: bildirim deftere "webhook" yoluyla, paketiyle yazar
+    [M] 🔴 yükseltme: paket yükseltme İŞLEMİNE bağlanır (UPGRADE · sıra · YENİ kademe)
+    [M] 🔴 süresi geçmiş dönüş: paket dönüş ÖDEMESİNE bağlanır (MONTHLY_RENEWAL · sıra · kademe)
+    [M] 🔴 AYNI işlem, iki AYRI sıra: ikincisi `null` döner — sıra kilidi bunu tutamaz, işlem kilidi tutar
+    [M] görülmüş ama paketsiz işlem bu kapıdan YENİ bir sırayla geçer ve paketi bağlanır (bildirimin yolu açık kalır)
+    [M] 🔴 EŞZAMANLI: aynı işlem iki ayrı sırayla aynı anda — TEK paket
+    [M] başka sağlayıcının aynı kimlikli işlemi AYRI işlemdir (kilit sağlayıcı + işlem kimliği)
+    [M] 🔴 geri yükleme satırın ESKİ son işlemini deftere yazar (defterden önce doğmuş satır)
+    [M] 🔴 hesap silinince defter satırları YAŞAR ve hiçbir alanında hesap kimliği yoktur
+    [Y] 🔴 `grantTierRewards`: işlem kilidi → bağlı mı → deftere gir → sıra kilidi → paket → bağla
+    [S] 🔴 süresi geçmiş dönüş ödemesini önce istemci sunar, bildirim sonra gelir: TEK paket
+M05 görülen işlem bağlı sayılır (bildirim görülmüş yenilemenin paketini veremez)
+    [M] 🔴 GÖRÜLEN ≠ BAĞLI: bildirim o yenilemenin aylık paketini VERİR ve aynı satıra bağlar
+    [M] aynı işlem bildirim yolundan BAŞKA bir sırayla yeniden gelse de ikinci paket çıkmaz
+    [M] görülmüş ama paketsiz işlem bu kapıdan YENİ bir sırayla geçer ve paketi bağlanır (bildirimin yolu açık kalır)
+    [M] "görüldü" satırı paketsizdir; bağlanınca ilk görülme anı ve yolu DEĞİŞMEZ
+M06 bağlama dolu satırın üstüne yazar
+    [M] 🔴 paketi bağlı satırın ÜSTÜNE YAZILMAZ: ikinci bağlama kaydı değiştirmez ve sessiz kalmaz
+    [Y] defter modülü paket VERMEZ ve hesap kimliği yazmaz
+M07 defter araması sağlayıcıya bakmaz (hep APPLE)
+    [M] başka sağlayıcının aynı kimlikli işlemi AYRI işlemdir (kilit sağlayıcı + işlem kimliği)
+    [M] 🔴 geri yükleme satırın ESKİ son işlemini deftere yazar (defterden önce doğmuş satır)
+    [M] 🔴 arşiv kapısından paketsiz geçen işlem de deftere düşer; satın alma ucundan sunulunca paket üretmez
+    [S] 🔴 G2 · geri yüklemenin paketini teslim ettiği işlem, abonelik bitince satın alma ucundan sunulur: paket çıkmaz
+M08 satın alma ucu işlem kilidini almaz (eşzamanlı kopya satırı eski hâliyle okur)
+    [M] 🔴 EŞZAMANLI süresi geçmiş dönüş: aynı YENİ ödeme dört kez — TEK aylık paket, sayaç BİR kez ilerler
+    [Y] 🔴 satın alma ucu: işlem kilidi transaction'ın İLK işidir (satır okunmadan önce)
+M09 satın alma ucu yalnız PAKETİ BAĞLI işlemi tanır (görülmüş işlem yeni sayılır)
+    [M] 🔴 satırın son işlemi BAŞKA bir yazıcıyla değişse de, bu uçta değerlendirilmiş işlem paket üretmez
+    [M] 🔴 o ayın paketini cron verdiyse bildirim işlemi "görüldü" yazar; satın alma ucu sonradan paket üretmez
+    [M] 🔴 geri yükleme satırın ESKİ son işlemini deftere yazar (defterden önce doğmuş satır)
+    [M] 🔴 arşiv kapısından paketsiz geçen işlem de deftere düşer; satın alma ucundan sunulunca paket üretmez
+    [Y] 🔴 satın alma ucu: görülmüş işlem iki paket dalına da giremez; kayıt tekrar kapısından SONRA okunur
+    [S] 🔴 BİTMİŞ ABONELİK · paketi teslim edilmiş iki eski işlem dönüşümlü sunulur: aylık paket çıkmaz
+    [S] 🔴 ALT PLANA DÜŞMÜŞ ABONELİK · üst planın eski YENİLEME işlemi yeniden sunulur: yükseltme paketi çıkmaz
+    [S] 🔴 DEFTERDEN ÖNCE DOĞMUŞ SATIR · eski "son işlem" araya yenisi girdikten sonra yeniden sunulur: paket çıkmaz
+    [S] 🔴 abonelik bitmiş, hesap silinmiş; yeni hesap silinen hesabın SON OLMAYAN eski işlemini sunar: paket çıkmaz
+M10 yükseltme dalında görülmüş işlem kapısı yok
+    [Y] 🔴 satın alma ucu: görülmüş işlem iki paket dalına da giremez; kayıt tekrar kapısından SONRA okunur
+    [S] 🔴 ALT PLANA DÜŞMÜŞ ABONELİK · üst planın eski YENİLEME işlemi yeniden sunulur: yükseltme paketi çıkmaz
+M11 süresi geçmiş dönüş dalında görülmüş işlem kapısı yok
+    [Y] 🔴 satın alma ucu: görülmüş işlem iki paket dalına da giremez; kayıt tekrar kapısından SONRA okunur
+    [S] 🔴 BİTMİŞ ABONELİK · paketi teslim edilmiş iki eski işlem dönüşümlü sunulur: aylık paket çıkmaz
+    [S] 🔴 DEFTERDEN ÖNCE DOĞMUŞ SATIR · eski "son işlem" araya yenisi girdikten sonra yeniden sunulur: paket çıkmaz
+    [S] 🔴 abonelik bitmiş, hesap silinmiş; yeni hesap silinen hesabın SON OLMAYAN eski işlemini sunar: paket çıkmaz
+    [M] 🔴 satırın son işlemi BAŞKA bir yazıcıyla değişse de, bu uçta değerlendirilmiş işlem paket üretmez
+    [M] 🔴 süresi geçmiş abonelikte görülmüş işlem sayaç çapasını OYNATMAZ
+    [M] 🔴 o ayın paketini cron verdiyse bildirim işlemi "görüldü" yazar; satın alma ucu sonradan paket üretmez
+    [M] 🔴 geri yükleme satırın ESKİ son işlemini deftere yazar (defterden önce doğmuş satır)
+    [M] 🔴 arşiv kapısından paketsiz geçen işlem de deftere düşer; satın alma ucundan sunulunca paket üretmez
+M12 satın alma ucu değerlendirdiği işlemi deftere yazmaz
+    [M] 🔴 etkin abonelikte istemcinin sunduğu yenileme: "görüldü" — paketsiz
+    [M] 🔴 GÖRÜLEN ≠ BAĞLI: bildirim o yenilemenin aylık paketini VERİR ve aynı satıra bağlar
+    [M] aynı işlem bildirim yolundan BAŞKA bir sırayla yeniden gelse de ikinci paket çıkmaz
+    [M] istemcinin hiç sunmadığı yenileme: bildirim deftere "webhook" yoluyla, paketiyle yazar
+    [M] 🔴 satırın son işlemi BAŞKA bir yazıcıyla değişse de, bu uçta değerlendirilmiş işlem paket üretmez
+    [M] 🔴 hesap silinince defter satırları YAŞAR ve hiçbir alanında hesap kimliği yoktur
+M13 satın alma ucu satırın eski son işlemini deftere yazmaz
+    [S] 🔴 DEFTERDEN ÖNCE DOĞMUŞ SATIR · eski "son işlem" araya yenisi girdikten sonra yeniden sunulur: paket çıkmaz
+M14 ilk paket işleme bağlanmaz
+    [M] 🔴 ilk satın alma: işlem deftere PAKETİYLE girer (sebep · sıra · kademe · yol)
+    [M] 🔴 etkin abonelikte istemcinin sunduğu yenileme: "görüldü" — paketsiz
+    [M] 🔴 yükseltme: paket yükseltme İŞLEMİNE bağlanır (UPGRADE · sıra · YENİ kademe)
+    [M] 🔴 hesap silinince defter satırları YAŞAR ve hiçbir alanında hesap kimliği yoktur
+    [Y] 🔴 satın alma ucu: üç paket çağrısı da (ilk paket · yükseltme · süresi geçmiş dönüş) işlemi geçirir
+M15 yükseltme paketi işleme bağlanmaz
+    [M] 🔴 yükseltme: paket yükseltme İŞLEMİNE bağlanır (UPGRADE · sıra · YENİ kademe)
+    [Y] 🔴 satın alma ucu: üç paket çağrısı da (ilk paket · yükseltme · süresi geçmiş dönüş) işlemi geçirir
+M16 süresi geçmiş dönüş paketi işleme bağlanmaz
+    [M] 🔴 süresi geçmiş dönüş: paket dönüş ÖDEMESİNE bağlanır (MONTHLY_RENEWAL · sıra · kademe)
+    [Y] 🔴 satın alma ucu: üç paket çağrısı da (ilk paket · yükseltme · süresi geçmiş dönüş) işlemi geçirir
+    [S] 🔴 süresi geçmiş dönüş ödemesini önce istemci sunar, bildirim sonra gelir: TEK paket
+M17 geri yükleme paketi işleme bağlamaz
+    [M] 🔴 geri yükleme satırın ESKİ son işlemini deftere yazar (defterden önce doğmuş satır)
+    [Y] 🔴 geri yükleme ucu: ilk paket çağrısı geri yüklenen işlemi geçirir
+M18 geri yükleme satırın eski son işlemini deftere yazmaz
+    [M] 🔴 geri yükleme satırın ESKİ son işlemini deftere yazar (defterden önce doğmuş satır)
+    [M] 🔴 arşiv kapısından paketsiz geçen işlem de deftere düşer; satın alma ucundan sunulunca paket üretmez
+M19 geri yükleme arşiv kapısında işlemi deftere yazmaz
+    [M] 🔴 arşiv kapısından paketsiz geçen işlem de deftere düşer; satın alma ucundan sunulunca paket üretmez
+M20 geri yükleme (mevcut satır) işlem kilidini almaz
+    [Y] 🔴 geri yükleme ucu: iki transaction da işlem kilidini satıra dokunmadan ÖNCE alır
+M21 yenileme bildirimi işlem kimliğini geçirmez
+    [Y] 🔴 Apple yenileme bildirimi: aylık paket yenilemenin KENDİ işlemine bağlanır
+    [M] 🔴 GÖRÜLEN ≠ BAĞLI: bildirim o yenilemenin aylık paketini VERİR ve aynı satıra bağlar
+    [M] aynı işlem bildirim yolundan BAŞKA bir sırayla yeniden gelse de ikinci paket çıkmaz
+    [M] istemcinin hiç sunmadığı yenileme: bildirim deftere "webhook" yoluyla, paketiyle yazar
+    [M] 🔴 o ayın paketini cron verdiyse bildirim işlemi "görüldü" yazar; satın alma ucu sonradan paket üretmez
+    [S] 🔴 bildirimin teslim ettiği yenileme, abonelik bitince satın alma ucunda yeniden sunulur: paket çıkmaz
+    [S] 🔴 süresi geçmiş dönüş ödemesini önce istemci sunar, bildirim sonra gelir: TEK paket
+M22 yenileme bildirimi işlemi yanlış sağlayıcıyla yazar
+    [S] 🔴 bildirimin teslim ettiği yenileme, abonelik bitince satın alma ucunda yeniden sunulur: paket çıkmaz
+    [S] 🔴 süresi geçmiş dönüş ödemesini önce istemci sunar, bildirim sonra gelir: TEK paket
+    [M] 🔴 GÖRÜLEN ≠ BAĞLI: bildirim o yenilemenin aylık paketini VERİR ve aynı satıra bağlar
+    [M] istemcinin hiç sunmadığı yenileme: bildirim deftere "webhook" yoluyla, paketiyle yazar
+    [M] 🔴 o ayın paketini cron verdiyse bildirim işlemi "görüldü" yazar; satın alma ucu sonradan paket üretmez
+M23 "görüldü" yazımı var olan satırda düşer (çakışmayı yutmaz)
+    [S] 🔴 H1 · alt plan işlemi ↔ üst plan işlemi: her turda YENİ yükseltme paketi çıkmaz
+    [S] 🔴 H2 · aynı plan, T1 (PURCHASE) ↔ T2 (RENEWAL): her turda YENİ aylık paket çıkmaz
+    [S] 🔴 BİTMİŞ ABONELİK · paketi teslim edilmiş iki eski işlem dönüşümlü sunulur: aylık paket çıkmaz
+    [S] 🔴 ALT PLANA DÜŞMÜŞ ABONELİK · üst planın eski YENİLEME işlemi yeniden sunulur: yükseltme paketi çıkmaz
+    [S] 🔴 DEFTERDEN ÖNCE DOĞMUŞ SATIR · eski "son işlem" araya yenisi girdikten sonra yeniden sunulur: paket çıkmaz
+    [S] 🔴 EŞZAMANLI · aynı yeni işlem aynı anda dört kez sunulur: TEK paket
+    [S] 🔴 bildirimin teslim ettiği yenileme, abonelik bitince satın alma ucunda yeniden sunulur: paket çıkmaz
+    [S] 🔴 süresi geçmiş dönüş ödemesini önce istemci sunar, bildirim sonra gelir: TEK paket
+    [S] 🔴 abonelik bitmiş, hesap silinmiş; yeni hesap silinen hesabın SON OLMAYAN eski işlemini sunar: paket çıkmaz
+    [S] G1 · uç tek başına: iki işlem dönüşümlü geri yüklenir, ilk paket BİR kez
+    [S] 🔴 G2 · geri yüklemenin paketini teslim ettiği işlem, abonelik bitince satın alma ucundan sunulur: paket çıkmaz
+    [S] düşürmeden sonra YENİ işlemle ikinci yükseltme kendi paketini alır
+    [S] 🔴 eski işlemler araya girse de sonuç aynı: iki yükseltme ödemesi, iki yükseltme paketi
+    [S] süresi geçmiş abonelikte YENİ ödeme aylık paketini alır; ardından gelen YENİ yenileme bildirimi de
+    [M] 🔴 etkin abonelikte istemcinin sunduğu yenileme: "görüldü" — paketsiz
+    [M] 🔴 GÖRÜLEN ≠ BAĞLI: bildirim o yenilemenin aylık paketini VERİR ve aynı satıra bağlar
+    [M] aynı işlem bildirim yolundan BAŞKA bir sırayla yeniden gelse de ikinci paket çıkmaz
+    [M] istemcinin hiç sunmadığı yenileme: bildirim deftere "webhook" yoluyla, paketiyle yazar
+    [M] 🔴 yükseltme: paket yükseltme İŞLEMİNE bağlanır (UPGRADE · sıra · YENİ kademe)
+    [M] 🔴 süresi geçmiş dönüş: paket dönüş ÖDEMESİNE bağlanır (MONTHLY_RENEWAL · sıra · kademe)
+    [M] görülmüş ama paketsiz işlem bu kapıdan YENİ bir sırayla geçer ve paketi bağlanır (bildirimin yolu açık kalır)
+    [M] 🔴 "görüldü" yazımı var olan satıra DOKUNMAZ: bağlı paket silinmez
+    [M] 🔴 satırın son işlemi BAŞKA bir yazıcıyla değişse de, bu uçta değerlendirilmiş işlem paket üretmez
+    [M] 🔴 süresi geçmiş abonelikte görülmüş işlem sayaç çapasını OYNATMAZ
+    [M] 🔴 EŞZAMANLI süresi geçmiş dönüş: aynı YENİ ödeme dört kez — TEK aylık paket, sayaç BİR kez ilerler
+    [M] 🔴 o ayın paketini cron verdiyse bildirim işlemi "görüldü" yazar; satın alma ucu sonradan paket üretmez
+    [M] 🔴 geri yükleme satırın ESKİ son işlemini deftere yazar (defterden önce doğmuş satır)
+    [M] 🔴 arşiv kapısından paketsiz geçen işlem de deftere düşer; satın alma ucundan sunulunca paket üretmez
+    [M] 🔴 hesap silinince defter satırları YAŞAR ve hiçbir alanında hesap kimliği yoktur
+    [M] 🔴 abonelik başka hesaba DEVREDİLSE de eski sahibin işlemleri yeni sahibe paket üretmez; yeni ödeme paketini alır
+M24 iki katman birlikte sökülü (M01 + M10 + M11): bağlı işlem hiçbir kapıda durmaz
+    [S] 🔴 H1 · alt plan işlemi ↔ üst plan işlemi: her turda YENİ yükseltme paketi çıkmaz
+    [S] 🔴 H2 · aynı plan, T1 (PURCHASE) ↔ T2 (RENEWAL): her turda YENİ aylık paket çıkmaz
+    [S] 🔴 BİTMİŞ ABONELİK · paketi teslim edilmiş iki eski işlem dönüşümlü sunulur: aylık paket çıkmaz
+    [S] 🔴 ALT PLANA DÜŞMÜŞ ABONELİK · üst planın eski YENİLEME işlemi yeniden sunulur: yükseltme paketi çıkmaz
+    [S] 🔴 DEFTERDEN ÖNCE DOĞMUŞ SATIR · eski "son işlem" araya yenisi girdikten sonra yeniden sunulur: paket çıkmaz
+    [S] 🔴 bildirimin teslim ettiği yenileme, abonelik bitince satın alma ucunda yeniden sunulur: paket çıkmaz
+    [S] 🔴 süresi geçmiş dönüş ödemesini önce istemci sunar, bildirim sonra gelir: TEK paket
+    [S] 🔴 abonelik bitmiş, hesap silinmiş; yeni hesap silinen hesabın SON OLMAYAN eski işlemini sunar: paket çıkmaz
+    [S] 🔴 G2 · geri yüklemenin paketini teslim ettiği işlem, abonelik bitince satın alma ucundan sunulur: paket çıkmaz
+    [S] 🔴 eski işlemler araya girse de sonuç aynı: iki yükseltme ödemesi, iki yükseltme paketi
+    [M] aynı işlem bildirim yolundan BAŞKA bir sırayla yeniden gelse de ikinci paket çıkmaz
+    [M] istemcinin hiç sunmadığı yenileme: bildirim deftere "webhook" yoluyla, paketiyle yazar
+    [M] 🔴 AYNI işlem, iki AYRI sıra: ikincisi `null` döner — sıra kilidi bunu tutamaz, işlem kilidi tutar
+    [M] görülmüş ama paketsiz işlem bu kapıdan YENİ bir sırayla geçer ve paketi bağlanır (bildirimin yolu açık kalır)
+    [M] işlemsiz çağrı (cron · hediye) deftere satır YAZMAZ ve defterden etkilenmez
+    [M] 🔴 EŞZAMANLI: aynı işlem iki ayrı sırayla aynı anda — TEK paket
+    [M] başka sağlayıcının aynı kimlikli işlemi AYRI işlemdir (kilit sağlayıcı + işlem kimliği)
+    [M] 🔴 satırın son işlemi BAŞKA bir yazıcıyla değişse de, bu uçta değerlendirilmiş işlem paket üretmez
+    [M] 🔴 süresi geçmiş abonelikte görülmüş işlem sayaç çapasını OYNATMAZ
+    [M] 🔴 o ayın paketini cron verdiyse bildirim işlemi "görüldü" yazar; satın alma ucu sonradan paket üretmez
+    [M] 🔴 geri yükleme satırın ESKİ son işlemini deftere yazar (defterden önce doğmuş satır)
+    [M] 🔴 arşiv kapısından paketsiz geçen işlem de deftere düşer; satın alma ucundan sunulunca paket üretmez
+    [M] 🔴 abonelik başka hesaba DEVREDİLSE de eski sahibin işlemleri yeni sahibe paket üretmez; yeni ödeme paketini alır
+    [Y] 🔴 `grantTierRewards`: işlem kilidi → bağlı mı → deftere gir → sıra kilidi → paket → bağla
+    [Y] 🔴 satın alma ucu: görülmüş işlem iki paket dalına da giremez; kayıt tekrar kapısından SONRA okunur
