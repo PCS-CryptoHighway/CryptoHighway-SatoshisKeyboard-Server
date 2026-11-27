@@ -796,12 +796,20 @@ describe('kişisiz ve kalıcı', () => {
     });
     expect((await satir(otx)).userId).toBe(b); // vakum: devir gerçekleşti
     expect(yeni.grant ?? null).not.toBeNull();
-    expect(await paketler(b)).toEqual([{ reason: 'MONTHLY_RENEWAL', monthIndex: 1, tierLevel: 1 }]);
+    // #534 B — aboneliğin grant defteri satırla birlikte B'ye geçer: A'nın
+    // ilk paketinin kaydı artık B'nin kimliğinde (içerik A'da kaldı; Gold
+    // yalnız B'nin kendi ödemesinin paketi).
+    const devir = [
+      { reason: 'FIRST_PURCHASE', monthIndex: 0, tierLevel: 1 },
+      { reason: 'MONTHLY_RENEWAL', monthIndex: 1, tierLevel: 1 },
+    ];
+    expect(await paketler(b)).toEqual(devir);
+    expect(await paketler(a)).toEqual([]);
 
     // B, A'nın eski işlemini sunar.
     await appleSun(b, t1);
 
-    expect(await paketler(b)).toEqual([{ reason: 'MONTHLY_RENEWAL', monthIndex: 1, tierLevel: 1 }]);
+    expect(await paketler(b)).toEqual(devir);
     expect(await altin(b)).toBe(1500);
   }, 60000);
 });

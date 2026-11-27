@@ -364,6 +364,18 @@ export const purchaseSubscription = async (data: {
             data: { userId },
           });
           devredildi = true;
+          // ═══ 🔴 #534 B · GRANT DEFTERİ SATIRLA BİRLİKTE DEVREDİLİR ═══
+          // Defter satırları (`SubscriptionGrantLog`) `userId`ye cascade
+          // bağlıdır. Eski sahibin kimliğinde kalınca onun silinmesiyle
+          // gidiyordu; cron o ayın sırasını defterde bulamayıp paketi yeni
+          // sahibe YENİDEN veriyordu (izole DB'de ölçüldü: A → B → C → D
+          // zincirinde her halkada +1 aylık paket). Defter aboneliğindir:
+          // satır kime geçtiyse defteri de ona geçer. Clawback zaten
+          // `subscriptionId` ile okur; iade davranışı değişmez.
+          await tx.subscriptionGrantLog.updateMany({
+            where: { subscriptionId: existing.id },
+            data: { userId },
+          });
           // Eski sahibin bu abonelikten aldığı rol GÜVENLİ sökücüyle: taban
           // rol ve başka canlı aboneliğin verdiği rol korunur.
           if (eskiPlanRol) {
