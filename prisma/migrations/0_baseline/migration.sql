@@ -1161,6 +1161,7 @@ CREATE TABLE "UserSubscription" (
     "storeProductId" TEXT,
     "originalTransactionId" TEXT,
     "latestTransactionId" TEXT,
+    "latestPurchaseAt" TIMESTAMP(3),
     "platform" "PaymentProvider" NOT NULL,
     "status" "SubscriptionStatus" NOT NULL DEFAULT 'ACTIVE',
     "startsAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,

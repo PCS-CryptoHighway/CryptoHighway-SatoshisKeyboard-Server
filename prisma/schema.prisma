@@ -2069,6 +2069,10 @@ model UserSubscription {
 
   originalTransactionId String?            @unique
   latestTransactionId   String?
+  /// #535 — `latestTransactionId`nin İMZALI ALIM ANI (Apple `purchaseDate`).
+  /// Defterin tanımadığı bir işlemin satırın bugünkü döneminden eski olup
+  /// olmadığı buna göre okunur. NULL = bilinmiyor (eski satır · Google · geri kurulan).
+  latestPurchaseAt      DateTime?
   platform              PaymentProvider
   status                SubscriptionStatus @default(ACTIVE)
   startsAt              DateTime           @default(now())

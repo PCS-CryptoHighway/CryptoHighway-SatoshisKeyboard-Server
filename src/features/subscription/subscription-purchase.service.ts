@@ -32,6 +32,9 @@ import {
  * Bu endpoint frontend'den çağrılır, satın alma doğrulanır ve UserSubscription oluşturulur
  * Sonrasında webhook'lar aboneliği yönetir (yenileme, iptal, vs.)
  */
+/** #535 — tanınmayan işlemde «geçmiş dönem» payı: fatura yeniden denemesi alım anını kaydırabilir. */
+const GECMIS_ALIM_PAYI_MS = 3 * 86_400_000;
+
 export const purchaseSubscription = async (data: {
   storeProductId: string;
   receipt: string;
@@ -220,6 +223,8 @@ export const purchaseSubscription = async (data: {
     // etmek yerine ölçmek. (2) Yoksa kırpmalı ay aritmetiği. Sağlayıcı bitiş
     // göndermeyen bir üründe (ya da Google yolunda) davranış eskisi gibi kalır,
     // yalnız gün taşması olmaz.
+    // #535 — Apple'ın imzalı alım anı; satırın son işleminin alım anı olarak saklanır.
+    const alimAni = validationResult.purchaseDateMs ? new Date(validationResult.purchaseDateMs) : null;
     let expiresAt: Date | null = null;
     if (subscriptionPlan.duration === 'MONTHLY') {
       expiresAt = validationResult.expiresAtMs
@@ -444,10 +449,40 @@ export const purchaseSubscription = async (data: {
         // ettiği yenilemedir ve onun bitişi satıra zaten yazılmıştır (eşit).
         // O yol açık kalır: düşürmenin planı satıra istemcinin sunumuyla iner.
         const imzaliBitis = validationResult.expiresAtMs ? new Date(validationResult.expiresAtMs) : null;
-        const gecmisIslem =
+        //
+        // Tur 2 (denetim RET, #535): defterin TANIMADIĞI işlem de eski olabilir
+        // — defter göçü geriye doldurma yapmaz; inişten önce alt plana düşmüş
+        // abone StoreKit geçmişindeki imzalı eski üst plan işlemini sunabilir.
+        // Orada bitiş karşılaştırması meşru yolu kapatırdı (uzun dönemli
+        // satırdan yükseltmenin yeni dönemi satırın bitişinden önce biter).
+        // Kanıt imzalı ALIM ANIDIR: sunulan işlemin alım anı satırın son
+        // işleminin alım anından (`latestPurchaseAt`) ESKİYSE işlem geçmiş bir
+        // dönemin ödemesidir. Sütundan önce doğmuş satırda (NULL) son alım,
+        // aylık planın ödenmiş bitişinden bir ay geri sayılır (pay: 3 gün —
+        // fatura yeniden denemesi alım anını kaydırabilir). Alım anı
+        // bilinmiyorsa kural uygulanmaz (eski davranış).
+        const sonIslemMi = existing.latestTransactionId === validationResult.transactionId;
+        let gecmisIslem =
           islemGorulmus &&
-          existing.latestTransactionId !== validationResult.transactionId &&
+          !sonIslemMi &&
           !(imzaliBitis && existing.expiresAt && imzaliBitis.getTime() >= existing.expiresAt.getTime());
+        if (!islemGorulmus && !sonIslemMi && alimAni) {
+          if (existing.latestPurchaseAt) {
+            // Son işlemin alım anı biliniyor (#535 sonrası yazılmış satır).
+            gecmisIslem = alimAni.getTime() < existing.latestPurchaseAt.getTime();
+          } else if (existing.expiresAt) {
+            // Bilinmiyor (sütundan önce doğmuş satır): aylık planda son ödeme,
+            // ödenmiş bitişten bir ay geridedir.
+            const satirPlani = await tx.subscriptionPlan.findUnique({
+              where: { id: existing.subscriptionPlanId },
+              select: { duration: true },
+            });
+            if (satirPlani?.duration === 'MONTHLY') {
+              const tahminiSonAlim = addMonthsUTC(existing.expiresAt, -1).getTime();
+              gecmisIslem = alimAni.getTime() < tahminiSonAlim - GECMIS_ALIM_PAYI_MS;
+            }
+          }
+        }
 
         // Devirde bekletilen rol: geçmiş işlemde satırın bugünkü planınınki,
         // değilse sunulan planınki (eski davranış).
@@ -466,6 +501,8 @@ export const purchaseSubscription = async (data: {
             transactionId: validationResult.transactionId,
             latestTransactionId: existing.latestTransactionId,
             presentedExpiresAt: imzaliBitis?.toISOString() ?? null,
+            presentedPurchaseDateMs: validationResult.purchaseDateMs ?? null,
+            ledgerKnown: islemGorulmus,
             rowExpiresAt: existing.expiresAt?.toISOString() ?? null,
             presentedPlanId: subscriptionPlan.id,
             rowPlanId: existing.subscriptionPlanId,
@@ -523,6 +560,8 @@ export const purchaseSubscription = async (data: {
             // KİMLİĞİ.
             storeProductId: storeProduct.id,
             latestTransactionId: validationResult.transactionId,
+            // #535 — son işlemin imzalı alım anı (bilinmiyorsa NULL).
+            latestPurchaseAt: alimAni,
             platform: provider,
             status: SubscriptionStatus.ACTIVE,
             expiresAt,
@@ -762,6 +801,8 @@ export const purchaseSubscription = async (data: {
           storeProductId: storeProduct.id,
           originalTransactionId,
           latestTransactionId: validationResult.transactionId,
+            // #535 — son işlemin imzalı alım anı (bilinmiyorsa NULL).
+            latestPurchaseAt: alimAni,
           platform: provider,
           status: SubscriptionStatus.ACTIVE,
           startsAt: new Date(),

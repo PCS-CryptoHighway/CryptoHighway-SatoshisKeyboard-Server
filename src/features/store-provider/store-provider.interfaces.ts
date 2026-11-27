@@ -76,6 +76,12 @@ export interface IValidationResult {
    * `undefined`. `undefined` "bilinmiyor"dur, "şimdi" DEĞİL.
    */
   expiresAtMs?: number;
+  /**
+   * APPLE'IN İMZALI ALIM ANI (ms) — `JWSTransactionDecodedPayload.purchaseDate`.
+   * #535: defterin tanımadığı bir işlemin satırın bugünkü dönemine göre ESKİ
+   * olup olmadığı bundan okunur. `undefined` = bilinmiyor (kural uygulanmaz).
+   */
+  purchaseDateMs?: number;
 }
 
 export interface ISubscriptionDetails {

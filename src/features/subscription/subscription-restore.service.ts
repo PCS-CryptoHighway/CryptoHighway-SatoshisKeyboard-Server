@@ -275,6 +275,8 @@ export const restoreSubscription = async (data: { purchaseToken: string; product
             expiresAt,
             isAutoRenewing,
             latestTransactionId: validationResult.transactionId,
+            // #535 — geri yüklenen işlemin alım anı bilinmiyor: eski değer bu işleme ait değil.
+            latestPurchaseAt: null,
             // 0.18 — CANLILIK. Geri yükleme de bir DOĞRULAMA sonucudur;
             // `null` yazılmaz (bilinen bir değeri bilinmeyene çevirmek olurdu),
             // yalnız adaptör söylediyse güncellenir.

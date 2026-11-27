@@ -276,6 +276,8 @@ export class AppleStoreAdapter implements IStoreAdapter {
         // Aynı gerekçe: Apple bunu ZATEN gönderiyor, buraya kadar taşınmıyordu.
         // Abonelik bitişi artık TAHMİN değil, İMZALI gerçek.
         expiresAtMs: transactionInfo.expiresDate,
+        // #535 — imzalı alım anı: tanınmayan eski işlemi ayırt etmenin kanıtı.
+        purchaseDateMs: transactionInfo.purchaseDate,
         isTest: transactionInfo.environment === Environment.SANDBOX,
       };
     } catch (error: any) {
