@@ -91,7 +91,7 @@ const COPY = {
     seatsOf: 'of',
     honestHead: 'THE HONEST PART',
     honest:
-      'No real money. No deposits, no withdrawals, no cash-out — nothing to invest and nothing to lose but your excuses. Every chart is live, every balance is virtual.',
+      'No real money in any trade. No deposits, no withdrawals, no cash-out — nothing to invest and nothing to lose but your excuses. Every chart is live, every balance is virtual.',
     honestMore: 'The full honest part →',
     status: 'Live on the App Store — <a href="https://apps.apple.com/app/id6758083635">open the listing</a>.',
     links: [
@@ -147,7 +147,7 @@ const COPY = {
     seatsOf: '/',
     honestHead: 'DÜRÜST KISIM',
     honest:
-      'Gerçek para yok. Yatırma, çekme, nakde çevirme yok — yatıracak bir şey de yok, bahanelerin dışında kaybedecek bir şey de. Her grafik canlı, her bakiye sanal.',
+      'İşlemlerde gerçek para yok. Yatırma, çekme, nakde çevirme yok — yatıracak bir şey de yok, bahanelerin dışında kaybedecek bir şey de. Her grafik canlı, her bakiye sanal.',
     honestMore: 'Dürüst kısmın tamamı →',
     status: 'App Store\'da yayında — <a href="https://apps.apple.com/app/id6758083635">mağaza sayfası</a>.',
     links: [
