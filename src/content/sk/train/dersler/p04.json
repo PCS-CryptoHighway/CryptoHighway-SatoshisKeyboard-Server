@@ -59,7 +59,7 @@
     "Not reached in 24 hours: NOT TESTED, no points.",
     "No price record for a minute: VOID, no points.",
     "Scoring can take minutes or a day.",
-    "A round is 3 zones. A scored zone frees a slot.",
+    "A round is 3 zones; scored ones still count.",
     "Drawing a zone is not a trade: no order, no fee.",
     "Leave the app: zones still score on real candles.",
     "No connection: OFFLINE, and drawing is locked."
@@ -114,7 +114,7 @@
     "24 saatte ulaşılmazsa: SINANMADI, puan yok.",
     "Bir dakikanın fiyat kaydı yoksa: VOID, puan yok.",
     "Puanlama dakikalar da sürebilir, bir gün de.",
-    "Bir tur 3 bölgedir. Puanlanan bölge yer açar.",
+    "Bir tur 3 bölgedir; puanlanan bölge de sayılır.",
     "Bölge çizmek işlem değildir: emir yok, ücret yok.",
     "Çıksan da bölgeler gerçek mumlarla puanlanır.",
     "Bağlantı yoksa: ÇEVRİMDIŞI, çizim kilitlenir."
