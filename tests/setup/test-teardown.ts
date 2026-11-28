@@ -85,13 +85,22 @@ const closeQueueIfLoaded = async (modulePath: string, exportName: string) => {
       }
       // ioredis istemcisinin kendisi de susturulur (close sırasında yeniden
       // bağlanma denemesi buradan da yayılabiliyor).
-      try {
-        const client = await (queue as unknown as { client?: Promise<any> }).client;
-        if (client && typeof client.on === 'function') {
-          client.on('error', () => undefined);
-        }
-      } catch {
-        // istemci zaten kapalıysa sorun değil
+      //
+      // 🔴 BEKLENMEZ (#384, 2026-11-28): `queue.client` bağlantı «hazır» SÖZÜDÜR
+      // (bullmq RedisConnection.client → `this.initializing`). Redis erişilemezken
+      // hiç çözülmez; eskiden burada `await` vardı ve kanca 15 sn'de düşüyordu:
+      // «Exceeded timeout of 15000 ms for a hook» — testler 7/7 yeşilken süit
+      // kırmızı, mutasyon betiğinin çıkış kodu anlamsız. Bağlantı hazırsa söz
+      // çözülmüş durumdadır ve `.then` aşağıdaki `close()`'dan ÖNCE koşar (aynı
+      // davranış); hazır değilse `close()` istemciyi kendisi `disconnect()` eder.
+      const clientSozu = (queue as unknown as { client?: Promise<any> }).client;
+      if (clientSozu && typeof clientSozu.then === 'function') {
+        clientSozu.then(
+          (client: any) => {
+            if (client && typeof client.on === 'function') client.on('error', () => undefined);
+          },
+          () => undefined, // istemci zaten kapalıysa sorun değil
+        );
       }
       await queue.close();
     }
