@@ -18,7 +18,7 @@ boyunca yazılmaz.**
 **Postgres'i başlatmak** (LC_ALL şart, yoksa "postmaster became multithreaded"):
 ```
 LC_ALL=C /opt/homebrew/opt/postgresql@16/bin/pg_ctl -D ~/sk-data/pg -o "-p 5433 -k /tmp" -l ~/sk-data/log/pg.log start
-/opt/homebrew/bin/redis-server --port 6380 --dir ~/sk-data/redis --daemonize yes --logfile ~/sk-data/log/redis.log
+/opt/homebrew/bin/redis-server --port 6380 --bind "127.0.0.1 -::1" --dir ~/sk-data/redis --daemonize yes --logfile ~/sk-data/log/redis.log
 ```
 Homebrew ustareader'a ait: **çalıştırılır, kurulum yapılmaz**; gerekirse Reader'dan istenir.
 
