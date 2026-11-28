@@ -59,4 +59,15 @@ describe('landing — kök sayfa', () => {
     expect(res.text).toContain('Live on the App Store');
     expect(res.text).toContain('apps.apple.com/app/id6758083635');
   });
+
+  // #536 (Reader 2026-11-28): «gerçek para yok» iddiası uygulama içi satın
+  // almalarla (SSS #460) çelişmesin — ilk cümle işlemlere bağlanır.
+  it('dürüstlük bloğu #536: ilk cümle işlemlere bağlı, yalın iddia yok', async () => {
+    const en = await request(app).get('/?lang=en');
+    expect(en.text).toContain('No real money in any trade.');
+    expect(en.text).not.toContain('No real money.');
+    const tr = await request(app).get('/?lang=tr');
+    expect(tr.text).toContain('İşlemlerde gerçek para yok.');
+    expect(tr.text).not.toContain('Gerçek para yok.');
+  });
 });
