@@ -606,4 +606,13 @@ describe('İ6 · #129 KARAR 174 bağlantı satırları: listelenmeyen yol oyuncu
     expect(t).not.toMatch(/d\.yol === yol/);
   });
 
+  // #550: p09 tur kuralı cümlesi motora uyar (sefer = 1 tur; kilitliyse yer açılmaz) — eski «yer açar» cümlesi geri gelmesin.
+  it('p09 tur kuralı cümlesi (#550): yeni söz birebir var, eski «yer açar» yok', () => {
+    const ham = fs.readFileSync(path.join(KOK, 'src/content/sk/train/dersler/p09.json'), 'utf8');
+    expect(ham).toContain('A round is 3 reads; scored ones still count.');
+    expect(ham).toContain('Bir tur 3 okumadır; puanlanan okuma da sayılır.');
+    expect(ham).not.toContain('frees a slot');
+    expect(ham).not.toContain('Puanlanan okuma yer açar');
+  });
+
 });
